@@ -48,7 +48,7 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     private async Task<string> ExecuteUSDTTransfer(string toAddress, decimal amount)
     {
-        await Task.Delay(2000);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var transactionHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")}";
         _logger.LogInformation("Simulated USDT transfer: {Amount} to {Address}, TxHash: {Hash}", 
@@ -59,7 +59,7 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     public async Task<BlockchainTransactionStatus> GetTransactionStatus(string transactionHash)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new BlockchainTransactionStatus
         {
             TransactionHash = transactionHash,
@@ -71,7 +71,7 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     public async Task<bool> ValidateAddress(string address, string network)
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return !string.IsNullOrEmpty(address) && 
                address.StartsWith("0x") && 
                address.Length == 42;

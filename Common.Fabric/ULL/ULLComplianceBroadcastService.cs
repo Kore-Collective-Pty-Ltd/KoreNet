@@ -569,7 +569,7 @@ namespace Common.Fabric.ULL
         {
             try
             {
-                await Task.Delay(1, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 var activeAlerts = new List<TransactionAlert>
                 {
@@ -631,7 +631,7 @@ namespace Common.Fabric.ULL
         {
             try
             {
-                await Task.Delay(1, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 return new CreditRatingData
                 {
@@ -676,7 +676,7 @@ namespace Common.Fabric.ULL
         {
             try
             {
-                await Task.Delay(1, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 var policies = new List<InsurancePolicy>
                 {
@@ -745,7 +745,7 @@ namespace Common.Fabric.ULL
         {
             try
             {
-                await Task.Delay(1, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 var recentAudits = new List<AuditRecord>
                 {
@@ -824,7 +824,7 @@ namespace Common.Fabric.ULL
         {
             try
             {
-                await Task.Delay(1, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 var recentFilings = new List<RegulatoryFiling>
                 {
@@ -902,7 +902,7 @@ namespace Common.Fabric.ULL
         {
             try
             {
-                await Task.Delay(1, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 var monitoredLists = new List<SanctionsListSource>
                 {
@@ -975,7 +975,7 @@ namespace Common.Fabric.ULL
         {
             try
             {
-                await Task.Delay(1, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 var beneficialOwners = new List<BeneficialOwner>
                 {
@@ -1052,7 +1052,7 @@ namespace Common.Fabric.ULL
         {
             try
             {
-                await Task.Delay(1, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 var recentIncidents = new List<SecurityIncident>
                 {

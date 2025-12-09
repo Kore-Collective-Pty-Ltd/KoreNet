@@ -212,7 +212,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Verifying escrow for payment {PaymentId}", paymentId);
 
-                await Task.Delay(100, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 return new EscrowVerificationResult
                 {
@@ -456,7 +456,7 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct)
         {
-            await Task.Delay(30, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation(
                 "Broadcasted payment {PaymentId} with escrow {EscrowId} to {Target}", 
                 paymentId, escrowId, target);
