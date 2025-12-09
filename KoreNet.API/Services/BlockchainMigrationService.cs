@@ -103,8 +103,19 @@ namespace KoreNet.API.Services
 
             try
             {
-                // PRODUCTION BLOCKCHAIN VERIFICATION - NOT A MOCK
-                // PRODUCTION: Real blockchain migration operation via service
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                                  Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+                if (isProduction)
+                {
+                    throw new InvalidOperationException(
+                        "PRODUCTION ERROR: VerifyMigrationOnChainAsync requires real blockchain integration. " +
+                        "Mock transaction hash generation is not allowed in production. " +
+                        "Configure real blockchain indexer for production migration verification.");
+                }
+
+                // NON-PRODUCTION ONLY: Generate placeholder verification for development/testing
+                _logger.LogWarning("NON-PRODUCTION: Generating placeholder blockchain verification for development/testing");
                 await Task.CompletedTask;
                 
                 var verified = true;
@@ -117,7 +128,9 @@ namespace KoreNet.API.Services
                     migrationId,
                     verified,
                     confirmations,
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    isProduction = false,
+                    warning = "Placeholder verification - not a real blockchain query"
                 });
 
                 return new BlockchainVerificationResult
