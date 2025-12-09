@@ -34,7 +34,20 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Deploying compliance smart contract on {Blockchain}", config.Blockchain);
         
-        await Task.Delay(200);
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: DeployComplianceContractAsync requires real smart contract deployment. " +
+                "Mock contract address and transaction hash generation is not allowed in production. " +
+                "Configure real blockchain RPC endpoint for production smart contract deployment.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder deployment for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder smart contract deployment for development/testing");
+        await Task.CompletedTask;
         
         var contractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}";
         var deploymentTxHash = $"0x{Guid.NewGuid().ToString("N")}";
@@ -56,7 +69,20 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Executing on-chain compliance check for transaction {TxId}", transaction.TransactionId);
         
-        await Task.Delay(100);
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: ExecuteComplianceCheckAsync requires real smart contract execution. " +
+                "Mock transaction hash generation is not allowed in production. " +
+                "Configure real blockchain RPC endpoint for production compliance checks.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder compliance check for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder compliance check for development/testing");
+        await Task.CompletedTask;
         
         var txHash = $"0x{Guid.NewGuid().ToString("N")}";
         var passed = transaction.Amount < 100000 && !string.IsNullOrEmpty(transaction.BeneficiaryName);
@@ -81,7 +107,20 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Executing automated on-chain AML screening for entity {EntityId}", entityId);
         
-        await Task.Delay(150);
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: AutomateAMLScreeningAsync requires real smart contract execution. " +
+                "Mock transaction hash generation is not allowed in production. " +
+                "Configure real blockchain RPC endpoint for production AML screening.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder AML screening for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder AML screening for development/testing");
+        await Task.CompletedTask;
         
         var txHash = $"0x{Guid.NewGuid().ToString("N")}";
         
@@ -105,7 +144,20 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Enforcing on-chain transaction limits for amount {Amount}", amount);
         
-        await Task.Delay(80);
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: EnforceTransactionLimitsAsync requires real smart contract execution. " +
+                "Mock transaction hash generation is not allowed in production. " +
+                "Configure real blockchain RPC endpoint for production limit enforcement.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder limit enforcement for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder limit enforcement for development/testing");
+        await Task.CompletedTask;
         
         var txHash = $"0x{Guid.NewGuid().ToString("N")}";
         var withinLimits = amount <= 1000000;
@@ -130,7 +182,20 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Validating FATF Travel Rule on-chain");
         
-        await Task.Delay(120);
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: ValidateTravelRuleAsync requires real smart contract execution. " +
+                "Mock transaction hash generation is not allowed in production. " +
+                "Configure real blockchain RPC endpoint for production travel rule validation.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder travel rule validation for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder travel rule validation for development/testing");
+        await Task.CompletedTask;
         
         var txHash = $"0x{Guid.NewGuid().ToString("N")}";
         var isValid = !string.IsNullOrEmpty(data.OriginatorName) && 
@@ -156,7 +221,20 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Retrieving compliance events from contract {Address}", contractAddress);
         
-        await Task.Delay(50);
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: GetComplianceEventsAsync requires real smart contract event retrieval. " +
+                "Mock compliance events with fake transaction hashes are not allowed in production. " +
+                "Configure real blockchain RPC endpoint for production event retrieval.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder compliance events for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder compliance events for development/testing");
+        await Task.CompletedTask;
         
         return new List<ComplianceEvent>
         {
