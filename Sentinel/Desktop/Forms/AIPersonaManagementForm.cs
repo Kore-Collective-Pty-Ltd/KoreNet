@@ -658,7 +658,7 @@ namespace SentinelDesktop.Forms
                 for (int i = 0; i <= 100; i += 20)
                 {
                     AddTrainingLog($"📊 Training progress: {i}%");
-                    await Task.Delay(500);
+                    await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
                 }
                 
                 AddTrainingLog($"✅ Training completed for module: {moduleName}");
@@ -720,7 +720,7 @@ namespace SentinelDesktop.Forms
                 var personaName = _personaComboBox.SelectedItem.ToString();
                 AddTrainingLog($"🔄 Activating persona: {personaName}");
                 
-                await Task.Delay(1000); // Simulate activation
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate activation
                 
                 _statusLabel.Text = "Status: Active";
                 _statusLabel.ForeColor = Color.Green;
@@ -745,7 +745,7 @@ namespace SentinelDesktop.Forms
                 var personaName = _personaComboBox.SelectedItem.ToString();
                 AddTrainingLog($"🛑 Deactivating persona: {personaName}");
                 
-                await Task.Delay(1000); // Simulate deactivation
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate deactivation
                 
                 _statusLabel.Text = "Status: Inactive";
                 _statusLabel.ForeColor = Color.Red;

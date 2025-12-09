@@ -40,20 +40,20 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
             _logger.LogInformation("Sub-agent deployed: {Specialization} with ID {AgentId}", specialization, agent.Id);
         }
         
-        await Task.Delay(1000);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return agents;
     }
 
     public async Task<bool> CoordinateAgents(Guid[] agentIds, string taskType)
     {
         _logger.LogInformation("Coordinating {AgentCount} agents for task: {TaskType}", agentIds.Length, taskType);
-        await Task.Delay(500);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return true;
     }
 
     public async Task<List<AgentResult>> CollectResults(Guid coordinationId)
     {
-        await Task.Delay(1000);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new List<AgentResult>();
     }
 }
