@@ -1256,6 +1256,18 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     private async Task<BlockchainAnchorInfo> AnchorToBlockchainAsync(object payload, CancellationToken ct)
     {
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: AnchorToBlockchainAsync requires real blockchain integration. " +
+                "Mock transaction hash generation is not allowed in production. " +
+                "Configure real Ethereum/KoreChain node for production blockchain anchoring.");
+        }
+
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder blockchain anchor for development/testing");
         var transactionHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".ToLower();
         var contractAddress = _configuration["Blockchain:EscrowContractAddress"] ?? "0x742d35Cc6634C0532925a3b844Bc9e7595f1E4E3";
 
@@ -1265,7 +1277,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
             contractAddress,
             network = "ethereum",
             payload,
-            timestamp = DateTime.UtcNow
+            timestamp = DateTime.UtcNow,
+            isProduction = false,
+            warning = "Placeholder anchor - not a real blockchain transaction"
         }, ct);
 
         return new BlockchainAnchorInfo

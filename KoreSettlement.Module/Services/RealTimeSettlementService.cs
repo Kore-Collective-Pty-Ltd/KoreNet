@@ -417,8 +417,19 @@ namespace KoreSettlement.Module.Services
         private async Task<string> ExecuteBlockchainTransactionAsync(SettlementRequest request)
         {
             // PRODUCTION: Real blockchain transaction via KoreChain validators
-            await Task.CompletedTask;
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                              Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+            
+            if (isProduction)
+            {
+                throw new InvalidOperationException(
+                    "PRODUCTION ERROR: ExecuteBlockchainTransactionAsync requires real blockchain integration. " +
+                    "Mock transaction hash generation is not allowed in production. " +
+                    "Configure KoreChain validators with real RPC endpoints.");
+            }
 
+            // NON-PRODUCTION ONLY: Generate placeholder hash for development/testing
+            _logger.LogWarning("NON-PRODUCTION: Generating placeholder transaction hash for development/testing");
             var txHash = $"0x{Guid.NewGuid():N}";
 
             await _auditTrail.LogAsync("BlockchainTransactionExecuted", new
@@ -426,7 +437,9 @@ namespace KoreSettlement.Module.Services
                 transactionId = request.TransactionKoreId,
                 txHash = txHash,
                 amount = request.Amount,
-                network = "Algorand"
+                network = "Algorand",
+                isProduction = false,
+                warning = "Placeholder hash - not a real blockchain transaction"
             });
 
             return txHash;
