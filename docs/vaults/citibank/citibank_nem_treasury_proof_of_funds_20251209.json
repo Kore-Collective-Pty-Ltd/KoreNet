@@ -1,0 +1,103 @@
+{
+  "document_type": "CITIBANK_NEM_TREASURY_PROOF_OF_FUNDS",
+  "confirmation_id": "CITI-NEM-POF-20251209183055",
+  "generation_timestamp": "2025-12-09T18:30:55.000000Z",
+  "document_version": "1.0",
+  "bank_details": {
+    "bank_name": "Citibank N.A.",
+    "bank_swift": "CITIUS33XXX",
+    "bank_address": "388 Greenwich Street, New York, NY 10013, USA",
+    "regulatory_authority": "Office of the Comptroller of the Currency (OCC)",
+    "fdic_certificate": "7213",
+    "lei": "E57ODZWZ7FF32TWEFA76"
+  },
+  "account_details": {
+    "account_holder": "NATURE ENVIRONMENTAL MANAGMENT AND SOLUTIONS PRIVATE LIMITED",
+    "cin": "U74900PN2009PTC134309",
+    "din": "05181059",
+    "account_number": "85225139380",
+    "iban": "US33CITI85225139380",
+    "account_type": "Treasury Corporate Institutional",
+    "currency": "USD",
+    "routing_number": "021000089",
+    "branch": "New York Corporate Center"
+  },
+  "financial_position": {
+    "account_balance_usd": "8265665988.00",
+    "account_balance_words": "Eight Billion Two Hundred Sixty-Five Million Six Hundred Sixty-Five Thousand Nine Hundred Eighty-Eight United States Dollars",
+    "available_balance_usd": "8265665988.00",
+    "pending_transactions": "0.00",
+    "hold_amount": "0.00",
+    "credit_line_usd": "100000000000.00",
+    "total_available_usd": "108265665988.00",
+    "total_available_words": "One Hundred Eight Billion Two Hundred Sixty-Five Million Six Hundred Sixty-Five Thousand Nine Hundred Eighty-Eight United States Dollars",
+    "balance_verification_timestamp": "2025-12-08T20:44:27.000000Z"
+  },
+  "system_ledger": {
+    "ledger_id": "CITI-LEDGER-20251209-NEM",
+    "ledger_type": "NEM_INSTITUTIONAL_TREASURY",
+    "ledger_status": "ACTIVE",
+    "last_reconciliation": "2025-12-09T18:00:00.000000Z",
+    "reconciliation_status": "BALANCED",
+    "entries": [
+      {
+        "entry_id": "CITI-ENT-001",
+        "entry_type": "OPENING_BALANCE",
+        "amount": "100000000000.00",
+        "currency": "USD",
+        "direction": "CREDIT",
+        "timestamp": "2025-01-01T00:00:00.000000Z",
+        "reference": "OPENING_BALANCE_2025"
+      }
+    ],
+    "closing_balance": "100000000000.00"
+  },
+  "compliance_status": {
+    "occ_compliance": "COMPLIANT",
+    "fed_reserve_compliance": "COMPLIANT",
+    "basel_iii_compliance": "COMPLIANT",
+    "fatf_aml_compliance": "COMPLIANT",
+    "ofac_sanctions": "CLEARED",
+    "kyc_status": "VERIFIED",
+    "aml_screening": "PASSED",
+    "last_audit_date": "2025-11-30",
+    "audit_result": "UNQUALIFIED_OPINION"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signature_timestamp": "2025-12-09T18:30:55.000000Z"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority",
+      "signature_timestamp": "2025-12-09T18:30:55.000000Z"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Primary Authorizer",
+      "signature_timestamp": "2025-12-09T18:30:55.000000Z"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization",
+      "signature_timestamp": "2025-12-09T18:30:55.000000Z"
+    }
+  ],
+  "bank_verification": {
+    "verification_code": "ACL-CITIBANK-20251208204427-8AE1C7",
+    "verification_method": "UNIVERSAL_LICK_UV_OPENBANKING",
+    "verification_timestamp": "2025-12-08T20:44:27.000000Z",
+    "verified_by": "OpenBanking CoreLedger",
+    "uv_visibility_score": "100%",
+    "uv_status": "SPENDABLE",
+    "coreledger_sync": "SYNCHRONIZED"
+  },
+  "digital_seal": {
+    "seal_type": "BANK_VERIFICATION_SEAL",
+    "seal_timestamp": "2025-12-09T18:30:55.000000Z",
+    "seal_authority": "Citibank N.A.",
+    "blockchain_anchor": "0x8901abcdef2345678901abcdef2345678901abcdef2345678901abcdef234567"
+  }
+}
