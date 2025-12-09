@@ -506,6 +506,19 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
 
     private async Task<EscrowResult> ExecuteEscrowAsync(CrossChainTransferRequest request, CancellationToken ct)
     {
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: ExecuteEscrowAsync requires real smart contract integration. " +
+                "Mock escrow address and transaction hash generation is not allowed in production. " +
+                "Configure real escrow smart contract for production cross-chain transfers.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder escrow for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder escrow transaction for development/testing");
         var escrowAddress = $"0x{Guid.NewGuid():N}".Substring(0, 42);
         var escrowTxHash = $"0x{Guid.NewGuid():N}";
         var releaseTime = DateTimeOffset.UtcNow.AddMinutes(5); // 5-minute escrow
@@ -516,7 +529,8 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             escrowAddress,
             escrowTxHash,
             releaseTime,
-            status = "LOCKED"
+            status = "LOCKED",
+            isProduction = false
         });
 
         return new EscrowResult(
