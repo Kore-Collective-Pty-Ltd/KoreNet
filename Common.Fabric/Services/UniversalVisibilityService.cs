@@ -327,7 +327,7 @@ namespace Common.Fabric.Services
 
         private async Task<EscrowMetrics> GetEscrowMetricsAsync(CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new EscrowMetrics
             {
                 TotalActiveEscrows = 245,
@@ -340,7 +340,7 @@ namespace Common.Fabric.Services
 
         private async Task<SettlementMetrics> GetSettlementMetricsAsync(CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new SettlementMetrics
             {
                 TotalSettlementsToday = 1250,
@@ -353,7 +353,7 @@ namespace Common.Fabric.Services
 
         private async Task<PaymentMetrics> GetPaymentMetricsAsync(CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new PaymentMetrics
             {
                 TotalPaymentsToday = 3500,

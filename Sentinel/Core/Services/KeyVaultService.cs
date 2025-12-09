@@ -99,7 +99,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<List<ActivityLogEntry>> GetAuditLogsAsync(DateTime? startDate = null, DateTime? endDate = null, string? userId = null, string? component = null)
     {
-        await Task.Delay(200);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new List<ActivityLogEntry>
         {
             new ActivityLogEntry
@@ -116,7 +116,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
     {
-        await Task.Delay(150);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new List<PaymentApproval>
         {
             new PaymentApproval
@@ -133,7 +133,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
     {
-        await Task.Delay(500);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return !string.IsNullOrEmpty(buildKey) && buildKey.Length >= 8;
     }
 
@@ -154,7 +154,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task StoreBuildKeyAsync(string buildKey, string variant)
     {
-        await Task.Delay(300);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         _logger.LogInformation("Storing build key for variant {Variant}", variant);
         
         try

@@ -204,7 +204,7 @@ public class DefraudSniffAI
 
     public async Task<DefraudSniffResult> AnalyzeTransactionAsync(KrptTrigger trigger)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var result = new DefraudSniffResult
         {

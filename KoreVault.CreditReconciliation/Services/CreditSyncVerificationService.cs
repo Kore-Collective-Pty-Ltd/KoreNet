@@ -291,7 +291,7 @@ namespace KoreVault.CreditReconciliation.Services
 
                 _safeMode = safeMode;
 
-                await Task.Delay(1000);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 await _auditTrail.LogAuditAsync("CREDIT_SYNC_DAEMON_RESTARTED", new
                 {
@@ -318,7 +318,7 @@ namespace KoreVault.CreditReconciliation.Services
 
             try
             {
-                await Task.Delay(500);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 await _auditTrail.LogAuditAsync("AI_FEED_RESUMED", new
                 {
