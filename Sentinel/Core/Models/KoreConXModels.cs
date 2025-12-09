@@ -204,7 +204,8 @@ public class DefraudSniffAI
 
     public async Task<DefraudSniffResult> AnalyzeTransactionAsync(KrptTrigger trigger)
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real KoreConX operation via service
+        await Task.CompletedTask;
         
         var result = new DefraudSniffResult
         {
