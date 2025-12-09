@@ -171,6 +171,20 @@ public class KoreSettlementGrpcService : KoreSettlement.Module.Protos.KoreSettle
             orderingInstitution = request.OrderingInstitution
         });
 
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: IssueMT910 requires real SWIFT integration. " +
+                "Mock MT910 message generation is not allowed in production. " +
+                "Configure SWIFT Alliance gateway for real MT910 issuance.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder MT910 for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder MT910 message for development/testing");
+        
         var mt910 = new Protos.MT910
         {
             MessageId = $"MT910-{Guid.NewGuid():N}",
@@ -187,11 +201,12 @@ public class KoreSettlementGrpcService : KoreSettlement.Module.Protos.KoreSettle
         mt910.AuditTrail.Add($"MT910 issued at {DateTime.UtcNow:O}");
         mt910.AuditTrail.Add($"Receiver BIC: {request.ReceiverBic}");
         mt910.AuditTrail.Add($"Ordering Institution: {request.OrderingInstitution}");
+        mt910.AuditTrail.Add("WARNING: This is a non-production placeholder MT910");
 
         return new Protos.MT910Response
         {
             Success = true,
-            Message = "MT910 confirmation message issued successfully",
+            Message = "MT910 confirmation message issued successfully (NON-PRODUCTION)",
             Mt910 = mt910
         };
     }
