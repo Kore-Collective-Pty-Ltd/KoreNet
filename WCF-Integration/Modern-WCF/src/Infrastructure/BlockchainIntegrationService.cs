@@ -323,7 +323,21 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
     {
         _logger.LogInformation("Bridging {Amount} from {From} to {To}",
             amount, fromChain, toChain);
-        await Task.Delay(100);
+        
+        var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                          Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+
+        if (isProduction)
+        {
+            throw new InvalidOperationException(
+                "PRODUCTION ERROR: BridgeTransferAsync requires real cross-chain bridge integration. " +
+                "Mock bridge transaction hash generation is not allowed in production. " +
+                "Configure real bridge service for production cross-chain transfers.");
+        }
+
+        // NON-PRODUCTION ONLY: Generate placeholder bridge transaction for development/testing
+        _logger.LogWarning("NON-PRODUCTION: Generating placeholder bridge transaction for development/testing");
+        await Task.CompletedTask;
         
         return new BlockchainResponse
         {
