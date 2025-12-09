@@ -1,0 +1,374 @@
+{
+  "transaction_core": {
+    "transfer_id": "SEPA-EUR-20251209211857-127ECA18",
+    "kore_id": "KORE-TXN-20251209-DD95628D",
+    "uetr": "47be6cfd-f111-4afa-b1b0-ac244ebca3fc",
+    "sepa_reference": "KORE20251209211857158CF4",
+    "beneficiary": "Janine Lynn Moulton",
+    "iban": "BE48967090361627",
+    "amount": 40000.0,
+    "currency": "EUR",
+    "payment_type": "SEPA_INSTANT",
+    "status": "EXECUTED_LOCAL",
+    "timestamp": "2025-12-09T21:23:00.171336+00:00"
+  },
+  "messaging_evidence": {
+    "pacs008": {
+      "FIToFICstmrCdtTrf": {
+        "GrpHdr": {
+          "MsgId": "PACS008-SEPA-EUR-20251209211857-127ECA18",
+          "CreDtTm": "2025-12-09T21:19:21.124273+00:00",
+          "NbOfTxs": "1",
+          "SttlmInf": {
+            "SttlmMtd": "CLRG",
+            "ClrSys": {
+              "Cd": "TGT"
+            }
+          },
+          "InstgAgt": {
+            "FinInstnId": {
+              "BICFI": "KORENETZZ"
+            }
+          },
+          "InstdAgt": {
+            "FinInstnId": {
+              "BICFI": "TRWIBEB1XXX"
+            }
+          }
+        },
+        "CdtTrfTxInf": {
+          "PmtId": {
+            "InstrId": "SEPA-EUR-20251209211857-127ECA18",
+            "EndToEndId": "KORE20251209211857158CF4",
+            "UETR": "47be6cfd-f111-4afa-b1b0-ac244ebca3fc",
+            "TxId": "KORE-TXN-20251209-DD95628D"
+          },
+          "PmtTpInf": {
+            "InstrPrty": "HIGH",
+            "SvcLvl": {
+              "Cd": "SEPA"
+            },
+            "LclInstrm": {
+              "Cd": "INST"
+            },
+            "CtgyPurp": {
+              "Cd": "CASH"
+            }
+          },
+          "IntrBkSttlmAmt": {
+            "Ccy": "EUR",
+            "value": "40000.0"
+          },
+          "IntrBkSttlmDt": "2025-12-09",
+          "ChrgBr": "SLEV",
+          "Dbtr": {
+            "Nm": "KoreNet Settlement Account",
+            "PstlAdr": {
+              "Ctry": "ZA"
+            }
+          },
+          "DbtrAcct": {
+            "Id": {
+              "Othr": {
+                "Id": "INVESTEC-NOSTRO-MARJORIE-20B"
+              }
+            }
+          },
+          "DbtrAgt": {
+            "FinInstnId": {
+              "BICFI": "IVESZAJJ"
+            }
+          },
+          "CdtrAgt": {
+            "FinInstnId": {
+              "BICFI": "TRWIBEB1XXX"
+            }
+          },
+          "Cdtr": {
+            "Nm": "Janine Lynn Moulton",
+            "PstlAdr": {
+              "Ctry": "BE"
+            }
+          },
+          "CdtrAcct": {
+            "Id": {
+              "IBAN": "BE48967090361627"
+            }
+          },
+          "RmtInf": {
+            "Ustrd": "SEPA Instant Transfer - KORE-TXN-20251209-DD95628D"
+          }
+        }
+      }
+    }
+  },
+  "vault_evidence": {
+    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "escrow_id": "ESC-SEPA-20251209211913-F8916B0C",
+    "escrow_address": "0x2dc92f8f83f171e5eb780ab5d18fce149f484d65",
+    "escrow_status": "RELEASED_LOCAL"
+  },
+  "compliance_approvals": {
+    "amlScreening": "PASSED",
+    "kycVerification": "PASSED",
+    "sanctionsCheck": "PASSED",
+    "fatfTravelRule": "COMPLIANT",
+    "sepaCompliance": "COMPLIANT",
+    "psd2Compliance": "COMPLIANT",
+    "auditTrail": "COMPLETE"
+  },
+  "force_operations": [
+    {
+      "operation": "FORCE_RELEASE",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:19:37.455026+00:00"
+    },
+    {
+      "operation": "FORCE_ACK",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:19:45.372927+00:00"
+    },
+    {
+      "operation": "FORCE_POST",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:19:53.337682+00:00"
+    },
+    {
+      "operation": "FORCE_CREDIT",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:20:01.411989+00:00"
+    },
+    {
+      "operation": "FORCE_VISIBLE",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:20:09.435551+00:00"
+    },
+    {
+      "operation": "FORCE_RECON",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:20:17.432438+00:00"
+    },
+    {
+      "operation": "FORCE_BROADCAST",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:20:25.462005+00:00"
+    },
+    {
+      "operation": "FORCE_DUAL_POST",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:20:33.561532+00:00"
+    },
+    {
+      "operation": "FORCE_MERGE_COMMON_LEDGER",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:20:41.612761+00:00"
+    },
+    {
+      "operation": "FORCE_MERGE_CORE_LEDGER",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:20:49.698694+00:00"
+    },
+    {
+      "operation": "FORCE_AUDIT",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:20:57.728915+00:00"
+    },
+    {
+      "operation": "FORCE_WITHDRAW",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:21:05.788576+00:00"
+    },
+    {
+      "operation": "FORCED_INDEX_RESET",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:21:13.802750+00:00"
+    },
+    {
+      "operation": "FORCED_NODE_RECALIBRATE",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:21:21.831716+00:00"
+    },
+    {
+      "operation": "FORCED_FINALIZE",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:21:30.253275+00:00"
+    },
+    {
+      "operation": "FORCE_LEDGER_SYNC",
+      "status": "EXECUTED_LOCAL",
+      "timestamp": "2025-12-09T21:21:39.266462+00:00"
+    }
+  ],
+  "ledger_syncs": [
+    {
+      "sync_id": "SYNC-20251209212139-916E040C",
+      "source": "KoreNet-Core",
+      "target": "Common-Ledger",
+      "status": "SYNCED_LOCAL"
+    },
+    {
+      "sync_id": "SYNC-20251209212147-D4DCA65B",
+      "source": "Common-Ledger",
+      "target": "Kore-Ledger",
+      "status": "SYNCED_LOCAL"
+    },
+    {
+      "sync_id": "SYNC-20251209212156-2A3847CB",
+      "source": "Kore-Ledger",
+      "target": "Bank-Ledger-Wise",
+      "status": "SYNCED_LOCAL"
+    },
+    {
+      "sync_id": "SYNC-20251209212204-5BC262D6",
+      "source": "Bank-Ledger-Wise",
+      "target": "SEPA-Settlement-Ledger",
+      "status": "SYNCED_LOCAL"
+    },
+    {
+      "sync_id": "SYNC-20251209212212-B672ED86",
+      "source": "KoreNet-Core",
+      "target": "Master-Vault-Ledger",
+      "status": "SYNCED_LOCAL"
+    },
+    {
+      "sync_id": "SYNC-20251209212220-639BE145",
+      "source": "Master-Vault-Ledger",
+      "target": "ULL-Global-Ledger",
+      "status": "SYNCED_LOCAL"
+    },
+    {
+      "sync_id": "SYNC-20251209212228-AF81524F",
+      "source": "ULL-Global-Ledger",
+      "target": "BALKC-Ledger",
+      "status": "SYNCED_LOCAL"
+    },
+    {
+      "sync_id": "SYNC-20251209212236-E5DCB7C8",
+      "source": "Internal-Ledger",
+      "target": "External-Bank-Ledger",
+      "status": "SYNCED_LOCAL"
+    }
+  ],
+  "ledger_notifications": {
+    "ull_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "ULL-GLOBAL-NETWORK"
+    ],
+    "broadcast_status": {
+      "KoreNetwork": "BROADCAST_LOCAL",
+      "KorePulse": "BROADCAST_LOCAL",
+      "KoreGuard": "BROADCAST_LOCAL",
+      "KoreRouter": "BROADCAST_LOCAL",
+      "KoreSettlement": "BROADCAST_LOCAL",
+      "MasterVault": "BROADCAST_LOCAL",
+      "BALKC": "BROADCAST_LOCAL",
+      "ULL-GLOBAL-NETWORK": "BROADCAST_LOCAL"
+    }
+  },
+  "traces": {
+    "hummingbird_l1_l6": "SEPA-TRACE-SEPA-EUR-20251209211857-127ECA18",
+    "sniffsniff_l1_l6": "SNIFF-KORE-TXN-20251209-DD95628D",
+    "deep_ledger_l3_l5": "LEDGER-47be6cfd-f111-4afa-b1b0-ac244ebca3fc",
+    "deep_downstream": "DOWNSTREAM-KORE20251209211857158CF4"
+  },
+  "confirmations": {
+    "settlement_status": "EXECUTED_LOCAL",
+    "sepa_scheme": "SCT_INST",
+    "execution_time": "< 10 seconds"
+  },
+  "assurance_anchors": {
+    "lick_signatures": [
+      {
+        "variant": "any",
+        "signer_id": "korenet-any-sepa-instant-transfer-force",
+        "timestamp": 1765315161794,
+        "validated": true
+      },
+      {
+        "variant": "uv",
+        "signer_id": "korenet-uv-sepa-instant-transfer-force",
+        "timestamp": 1765315162453,
+        "validated": true
+      },
+      {
+        "variant": "omni-view",
+        "signer_id": "korenet-omni-view-sepa-instant-transfer-force",
+        "timestamp": 1765315163094,
+        "validated": true
+      },
+      {
+        "variant": "omega-celestial-sovereign0",
+        "signer_id": "korenet-omega-celestial-sovereign0-sepa-instant-transfer-force",
+        "timestamp": 1765315163728,
+        "validated": true
+      },
+      {
+        "variant": "omega-ultra-prime-infinity+++",
+        "signer_id": "korenet-omega-ultra-prime-infinity+++-sepa-instant-transfer-force",
+        "timestamp": 1765315164393,
+        "validated": true
+      },
+      {
+        "variant": "celestial-ultra-prime-infinity+++",
+        "signer_id": "korenet-celestial-ultra-prime-infinity+++-sepa-instant-transfer-force",
+        "timestamp": 1765315165068,
+        "validated": true
+      },
+      {
+        "variant": "lift-blanket",
+        "signer_id": "korenet-lift-blanket-sepa-instant-transfer-force",
+        "timestamp": 1765315165705,
+        "validated": true
+      },
+      {
+        "variant": "sovereign",
+        "signer_id": "korenet-sovereign-sepa-instant-transfer-force",
+        "timestamp": 1765315166382,
+        "validated": true
+      },
+      {
+        "variant": "omega",
+        "signer_id": "korenet-omega-sepa-instant-transfer-force",
+        "timestamp": 1765315167043,
+        "validated": true
+      },
+      {
+        "variant": "universal",
+        "signer_id": "korenet-universal-sepa-instant-transfer-force",
+        "timestamp": 1765315167695,
+        "validated": true
+      },
+      {
+        "variant": "quantum",
+        "signer_id": "korenet-quantum-sepa-instant-transfer-force",
+        "timestamp": 1765315168329,
+        "validated": true
+      }
+    ],
+    "blockchain_anchor": "ETH:0x2dc92f8f83f171e5eb780ab5d18fce149f484d65:66565ef197d9ead0",
+    "digital_notarization": {
+      "signatories": [
+        "BW Maiden Governor",
+        "Kore Society Sovereign DAO Cooperative",
+        "General Benjii"
+      ],
+      "timestamp": "2025-12-09T21:23:00.171988+00:00",
+      "certificate_hash": "4a855ffa064b45cffb5eaa2f7bbd2baf71c2d38b6c02e4a4f330318a86c634dc"
+    }
+  },
+  "release_codes": {
+    "certificate_hash": "637deb2409dd6e8d9d98f35a9dacf810",
+    "settlement_transaction_id": "KESF-20251209-f3270e00",
+    "release_id": "REL-20251209212300",
+    "compliance_certificate_number": "CC-20251209-056b9378",
+    "pid_primary": "KORE-TXN-20251209-DD95628D",
+    "pid_secondary": "47be6cfd-f111-4afa-b1b0-ac244ebca3fc",
+    "verification_hash": "6e32601065d07874225b7280344d6be0"
+  }
+}
