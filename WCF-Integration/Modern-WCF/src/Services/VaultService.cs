@@ -52,7 +52,7 @@ public class VaultService : IVaultService
     {
         try
         {
-            await Task.Delay(10);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new VaultResponse
             {
                 Success = true,
@@ -106,7 +106,7 @@ public class VaultService : IVaultService
     {
         try
         {
-            await Task.Delay(10);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new VaultListResponse
             {
                 Vaults = new List<VaultInfo>

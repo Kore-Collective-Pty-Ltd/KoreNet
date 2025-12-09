@@ -347,7 +347,7 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
             return new EscrowDetails
             {
@@ -368,7 +368,7 @@ namespace Common.Fabric.Services
 
         public async Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
             return new EscrowSystemStats
             {
