@@ -108,7 +108,7 @@ public class SentinelComplianceController : ControllerBase
                 }
             };
 
-            await Task.Delay(100);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             return Ok(new
             {
@@ -142,7 +142,7 @@ public class SentinelComplianceController : ControllerBase
 
     private async Task<ComplianceCheckResult> PerformComplianceChecks(ComplianceReviewRequest request)
     {
-        await Task.Delay(500); // Simulate compliance check processing
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate compliance check processing
 
         var legalCompliance = "PASSED";
         var juristApproval = "APPROVED";

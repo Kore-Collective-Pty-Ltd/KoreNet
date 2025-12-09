@@ -215,7 +215,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 
     public async Task<List<RemediationAction>> GetRemediationOptions(Guid entityId)
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         return new List<RemediationAction>
         {

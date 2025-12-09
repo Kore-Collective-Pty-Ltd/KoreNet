@@ -98,7 +98,7 @@ namespace KoreNet.TestClient
                 }
                 
                 // Small delay between requests
-                await Task.Delay(500);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             }
 
             Console.WriteLine("\n📊 Certificate Information:");

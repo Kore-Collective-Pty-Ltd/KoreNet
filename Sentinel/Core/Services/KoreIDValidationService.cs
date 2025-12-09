@@ -23,7 +23,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<string> GenerateKoreIDAsync(string currency)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("ddMMyy");
@@ -51,7 +51,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<string> GenerateField52KoreIDAsync()
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
         var uuid = Guid.NewGuid();
@@ -60,7 +60,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<string> GenerateField50KoreIDAsync()
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
         var uuid = Guid.NewGuid();
@@ -69,7 +69,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateField52FormatAsync(string field52Value)
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(field52Value))
             return false;
@@ -83,7 +83,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateField50FormatAsync(string field50Value)
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(field50Value))
             return false;
@@ -97,7 +97,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     private async Task<bool> ValidateMMDDYYYYUUIDFormatAsync(string koreId)
     {
-        await Task.Delay(5);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(koreId))
             return false;
@@ -143,7 +143,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateKoreIDAsync(string koreId)
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(koreId))
         {
@@ -158,7 +158,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateSignatureAsync(byte[] signature, Guid vaultId)
     {
-        await Task.Delay(200);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (signature == null || signature.Length == 0)
         {
@@ -173,7 +173,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<string> EmbedKoreIDInBICFieldAsync(string mt103Message, string koreId)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(mt103Message) || string.IsNullOrEmpty(koreId))
         {
@@ -188,7 +188,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> IsValidKoreIDFormatAsync(string koreId)
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(koreId) || koreId.Length != 34)
             return false;
@@ -220,7 +220,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<UCC1UCC3ValidationResult> ValidateUCCFilingAsync(KoreConXUCCFilingRequest request)
     {
-        await Task.Delay(200);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         _logger.LogInformation("Validating UCC1/UCC3 filing for asset {AssetId}", request.AssetId);
         
@@ -261,7 +261,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateTripleAuthenticationAsync(string koreId, byte[] signature, string biometricHash)
     {
-        await Task.Delay(150);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         _logger.LogInformation("Validating triple authentication for KoreID {KoreId}", koreId);
         

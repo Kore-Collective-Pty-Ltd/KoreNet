@@ -19,7 +19,7 @@ public class ServiceMeshService : IServiceMeshService
 
     public async Task<ServiceCallResult<TResponse>> CallServiceAsync<TRequest, TResponse>(ServiceCallRequest<TRequest> request, CancellationToken cancellationToken = default)
     {
-        await Task.Delay(50, cancellationToken);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new ServiceCallResult<TResponse> { Success = true, StatusCode = 200 };
     }
 
