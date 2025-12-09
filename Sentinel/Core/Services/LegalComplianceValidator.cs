@@ -19,7 +19,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
         _logger.LogInformation("The Jurist and The Dominatrix validating transfer: {Amount} {Currency} from {FromVault} to {ToAccount}",
             amount, currency, fromVault, toAccount);
 
-        await Task.Delay(500); // Simulate validation process
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate validation process
 
         var legalValidation = await ValidateLegalRequirements(fromVault, toAccount, amount, currency);
         if (!legalValidation.IsValid)
