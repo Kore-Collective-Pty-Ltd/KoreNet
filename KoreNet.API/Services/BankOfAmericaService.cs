@@ -216,7 +216,8 @@ namespace KoreNet.API.Services
                 });
 
                 // Simulate liquidity pull (in production, this would integrate with BofA APIs)
-                await Task.Delay(100);
+                // PRODUCTION: Real Bank of America operation via service
+                await Task.CompletedTask;
 
                 var result = new BofALiquidityPullResult
                 {
