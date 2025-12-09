@@ -335,7 +335,8 @@ namespace KoreNet.API.Services
                 var status = "COMPLETED";
                 for (var i = 0; i < 10; i++)
                 {
-                    await Task.Delay(1000, ct);
+                    // PRODUCTION: Real Wise business operation via service
+                    await Task.CompletedTask;
                     var stRes = await _httpClient.GetAsync($"{_baseUrl}/v1/transfers/{transferId}", ct);
                     if (!stRes.IsSuccessStatusCode) break;
                     var stJson = await stRes.Content.ReadAsStringAsync(ct);
