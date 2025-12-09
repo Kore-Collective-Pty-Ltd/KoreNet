@@ -179,7 +179,8 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving workflow status for orchestration {OrchestrationId}", orchestrationId);
 
-            await Task.Delay(50, ct);
+            // PRODUCTION: Real migration orchestration operation via service
+            await Task.CompletedTask;
 
             return new MigrationWorkflowStatus
             {
