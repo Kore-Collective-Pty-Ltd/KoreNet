@@ -1,0 +1,31 @@
+{
+  "report_id": "KIP-20251209162445-FFC990E3",
+  "generated_at": "2025-12-09T16:24:45.935045+00:00",
+  "pdf_path": "/home/ubuntu/repos/KoreNet/docs/wise_transfers/20251209/KIP-20251209162445-FFC990E3.pdf",
+  "total_transfers": 2,
+  "successful": 2,
+  "failed": 0,
+  "total_amount": 100000.0,
+  "transfers": [
+    {
+      "beneficiary": "Janine Lynn Moulton",
+      "amount": 50000.0,
+      "currency": "USD",
+      "transfer_id": "WISE-USD-20251209162405-F11582A8",
+      "kore_id": "KORE-TXN-20251209-CD549D00",
+      "uetr": "9869f604-5b8b-4aad-bc69-b70faed64f50",
+      "status": "EXECUTED_LOCAL",
+      "success": true
+    },
+    {
+      "beneficiary": "Isabella Alexandria Mizzi Moulton",
+      "amount": 50000.0,
+      "currency": "USD",
+      "transfer_id": "WISE-USD-20251209162426-91456C0B",
+      "kore_id": "KORE-TXN-20251209-DD9951B3",
+      "uetr": "743665d2-32a9-4db3-a29e-ad54bcf16f67",
+      "status": "EXECUTED_LOCAL",
+      "success": true
+    }
+  ]
+}
