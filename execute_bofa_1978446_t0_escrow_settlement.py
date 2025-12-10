@@ -168,12 +168,51 @@ def get_lick_secret() -> str:
         sys.exit(1)
 
 
+def canonicalize(body_str: str) -> str:
+    """
+    Canonicalize JSON body to match LickHmac.Canonicalize in C#.
+    Re-parses and re-serializes JSON with compact format.
+    """
+    try:
+        obj = json.loads(body_str)
+        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+    except (json.JSONDecodeError, ValueError):
+        return body_str.strip()
+
+
 def generate_lick_signature_from_body(body_str: str, timestamp: str) -> str:
-    """Generate LICK HMAC-SHA256 signature from body string (standard format)"""
+    """
+    Generate LICK HMAC-SHA256 signature from body string.
+    Based on Common.Fabric.Security.LickHmac:
+    - Canonicalize the body JSON
+    - Payload: canonical + "\\n" + timestamp (WITH newline separator)
+    - Key: base64-decoded HMAC key (fallback to UTF-8)
+    - Output: lowercase hex string
+    """
+    import base64
+    import re
     lick_secret = get_lick_secret()
-    message = (body_str + "\n" + timestamp).encode('utf-8')
-    signature = hmac.new(lick_secret.encode('utf-8'), message, hashlib.sha256)
-    return signature.hexdigest()
+    
+    # Decode key - check if hex first, then try base64, fallback to UTF-8
+    if re.fullmatch(r'[0-9a-fA-F]+', lick_secret) and len(lick_secret) % 2 == 0:
+        # Secret is hex-encoded
+        key_bytes = bytes.fromhex(lick_secret)
+    else:
+        try:
+            key_bytes = base64.b64decode(lick_secret)
+        except Exception:
+            key_bytes = lick_secret.encode('utf-8')
+    
+    # Canonicalize the body (matches LickHmac.Canonicalize)
+    canonical = canonicalize(body_str)
+    
+    # Payload format: canonical + newline + timestamp (matches LickHmac.ComputeHexHmac)
+    payload = f"{canonical}\n{timestamp}"
+    payload_bytes = payload.encode('utf-8')
+    
+    # Generate HMAC-SHA256 and return lowercase hex (matches LickHmac.ComputeHexHmac)
+    signature = hmac.new(key_bytes, payload_bytes, hashlib.sha256)
+    return signature.hexdigest().lower()
 
 
 def generate_universal_lick_signature(payload: str, domain: str = "settlement") -> tuple:
