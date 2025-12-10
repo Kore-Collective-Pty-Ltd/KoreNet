@@ -157,7 +157,7 @@ metadata:
   namespace: korepulse
   labels:
     app: korepulse
-    version: "7.7.7"
+    version: "10.7.7"
 spec:
   replicas: 3
   strategy:
@@ -172,7 +172,7 @@ spec:
     metadata:
       labels:
         app: korepulse
-        version: "7.7.7"
+        version: "10.7.7"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
@@ -190,7 +190,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: korepulse
-        image: korenetsacr.azurecr.io/korepulse:7.7.7
+        image: korenetsacr.azurecr.io/korepulse:10.7.7
         imagePullPolicy: Always
         ports:
         - name: http
@@ -278,7 +278,7 @@ spec:
           timeoutSeconds: 3
           failureThreshold: 3
       - name: analytics-engine
-        image: korenetsacr.azurecr.io/korepulse-analytics:7.7.7
+        image: korenetsacr.azurecr.io/korepulse-analytics:10.7.7
         imagePullPolicy: Always
         ports:
         - name: http

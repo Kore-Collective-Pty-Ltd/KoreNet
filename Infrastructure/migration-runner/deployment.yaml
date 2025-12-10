@@ -75,7 +75,7 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: migration-runner
-            image: korenetsacr.azurecr.io/korenet/migration-runner:7.7.7
+            image: korenetsacr.azurecr.io/korenet/migration-runner:10.7.7
             imagePullPolicy: Always
             ports:
             - name: health

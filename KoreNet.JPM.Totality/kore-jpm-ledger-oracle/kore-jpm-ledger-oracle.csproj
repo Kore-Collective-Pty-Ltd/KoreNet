@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.JPM.LedgerOracle</RootNamespace>
     <AssemblyName>kore-jpm-ledger-oracle</AssemblyName>
-    <Version>7.7.77</Version>
+    <Version>10.7.77</Version>
     <Authors>Kore Collective</Authors>
     <Company>Kore Collective Pty Ltd</Company>
     <Product>KoreNet JPM Ledger Oracle</Product>

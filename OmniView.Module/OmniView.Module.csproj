@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>OmniView.Module</RootNamespace>
     <AssemblyName>OmniView.Module</AssemblyName>
-    <Version>7.7.7</Version>
+    <Version>10.7.7</Version>
     <Authors>Kore Collective</Authors>
     <Description>Omni-View KoreNet Visibility and Intelligence Suite - End-to-end observability across KoreVault, KoreLedger, KoreID, KorePulse, KoreChain, KorePay rails, webhooks, and connected banks</Description>
   </PropertyGroup>
