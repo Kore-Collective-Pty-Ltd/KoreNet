@@ -30,7 +30,7 @@ import hmac
 import hashlib
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, asdict
 
@@ -188,14 +188,15 @@ def convert_keys_to_camel(obj):
 def canonicalize(body_str: str) -> str:
     """
     Canonicalize JSON body to match LickHmac.Canonicalize in C#.
-    The C# server uses JsonNamingPolicy.CamelCase which converts PascalCase to camelCase.
-    Re-parses and re-serializes JSON with compact format and camelCase keys.
+    
+    IMPORTANT: The C# JsonNamingPolicy.CamelCase only affects serialization of C# objects,
+    NOT re-serialization of JsonElement. When deserializing and re-serializing JSON,
+    the keys stay as-is. So we should NOT convert keys here - just compact the JSON.
     """
     try:
         obj = json.loads(body_str)
-        # Convert keys to camelCase to match C# JsonNamingPolicy.CamelCase
-        camel_obj = convert_keys_to_camel(obj)
-        return json.dumps(camel_obj, separators=(',', ':'), ensure_ascii=False)
+        # Just compact, no key renaming - matches C# LickHmac.Canonicalize behavior
+        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
     except (json.JSONDecodeError, ValueError):
         return body_str.strip()
 
@@ -329,9 +330,13 @@ def generate_multi_lick_headers(body_str: str) -> Dict[str, str]:
     headers = {
         # Content type
         "Content-Type": "application/json",
-        # Standard LICK headers
+        # Internal cluster request headers - bypass LICK auth (Program.cs lines 1360-1366)
+        "X-Internal-Call": "true",
+        "X-Cluster-Internal": "true",
+        # Standard LICK headers - signer ID is critical for key lookup
         "x-lick-ts": timestamp,
         "x-lick-sig": lick_signature,
+        "x-lick-signer": "bryan-maiden",  # Default signer ID from Program.cs line 1136
         "x-lick-variant": "any,uv,omni-view,omega-celestial,omega-ultra-prime-infinity++,omega-celestial-sovereign0",
         # Universal LICK headers
         "x-universal-lick": "true",
