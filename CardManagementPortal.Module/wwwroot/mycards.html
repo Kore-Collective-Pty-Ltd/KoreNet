@@ -344,19 +344,17 @@
         const API_BASE = '/api/bff/cards/managed';
         let currentEmail = '';
         
-        // Check URL params for email
+        // Hardcoded to bryan@korenet.cloud - no token required
         function init() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const email = urlParams.get('email');
+            // Always use bryan@korenet.cloud - hardcoded for direct access
+            const hardcodedEmail = 'bryan@korenet.cloud';
+            document.getElementById('emailInput').value = hardcodedEmail;
             
-            if (email) {
-                document.getElementById('emailInput').value = email;
-                loadCardsForEmail();
-            } else {
-                // Default to bryan@korenet.cloud for convenience
-                document.getElementById('emailInput').value = 'bryan@korenet.cloud';
-                document.getElementById('emailPrompt').style.display = 'block';
-            }
+            // Hide the email prompt - not needed
+            document.getElementById('emailPrompt').style.display = 'none';
+            
+            // Auto-load cards immediately
+            loadCardsForEmail();
         }
         
         async function loadCardsForEmail() {
