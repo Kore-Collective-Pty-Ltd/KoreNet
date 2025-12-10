@@ -59,7 +59,7 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 5
       - name: rate-limiter
-        image: korenetsacr.azurecr.io/korenet/rate-limiter:7.7.7
+        image: korenetsacr.azurecr.io/korenet/rate-limiter:10.7.7
         ports:
         - containerPort: 8081
         env:

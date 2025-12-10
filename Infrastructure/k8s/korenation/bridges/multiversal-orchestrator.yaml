@@ -6,7 +6,7 @@ metadata:
   labels:
     app: multiversal-orchestrator
     component: orchestrator
-    version: "7.7.7"
+    version: "10.7.7"
 spec:
   replicas: 10
   selector:
@@ -17,12 +17,12 @@ spec:
       labels:
         app: multiversal-orchestrator
         component: orchestrator
-        version: "7.7.7"
+        version: "10.7.7"
     spec:
       serviceAccountName: korenet-deploy
       containers:
       - name: orchestrator
-        image: korenetsacr.azurecr.io/multiversal-orchestrator:7.7.7
+        image: korenetsacr.azurecr.io/multiversal-orchestrator:10.7.7
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -41,7 +41,7 @@ spec:
         - name: ORCHESTRATOR_MODE
           value: "MULTIVERSAL"
         - name: ORCHESTRATOR_VERSION
-          value: "7.7.7"
+          value: "10.7.7"
         - name: UNIVERSAL_BLOCKCHAIN_BRIDGE_ENDPOINT
           value: "http://universal-blockchain-bridge.universal-bridges.svc.cluster.local:8080"
         - name: UNIVERSAL_VALE_BRIDGE_ENDPOINT
@@ -195,7 +195,7 @@ data:
     multiversal:
       orchestrator:
         name: "Multiversal Bridge Orchestrator"
-        version: "7.7.7"
+        version: "10.7.7"
         mode: "production"
         domains:
           - name: "Blockchain"

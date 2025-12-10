@@ -113,7 +113,7 @@ metadata:
   namespace: korepassport
   labels:
     app: korepassport
-    version: "7.7.7"
+    version: "10.7.7"
 spec:
   replicas: 3
   strategy:
@@ -128,7 +128,7 @@ spec:
     metadata:
       labels:
         app: korepassport
-        version: "7.7.7"
+        version: "10.7.7"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
@@ -136,7 +136,7 @@ spec:
       serviceAccountName: korepassport
       containers:
       - name: korepassport
-        image: korenetsacr.azurecr.io/korepassport:7.7.7
+        image: korenetsacr.azurecr.io/korepassport:10.7.7
         imagePullPolicy: Always
         ports:
         - name: http

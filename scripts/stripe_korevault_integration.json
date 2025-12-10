@@ -1,6 +1,6 @@
 {
   "stripe_korevault_integration": {
-    "version": "7.7.7",
+    "version": "10.7.7",
     "description": "Stripe webhook auto-injection pipeline integrated with KoreVault DevOps",
     "azure_key_vault": {
       "vault_name": "koreconfigsa",

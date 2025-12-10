@@ -1,7 +1,7 @@
 replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/cardcorrespondence
-  tag: 7.7.7
+  tag: 10.7.7
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
