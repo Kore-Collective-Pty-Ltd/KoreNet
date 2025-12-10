@@ -165,11 +165,44 @@ def get_lick_secret() -> str:
 
 
 def generate_lick_signature_from_body(body_str: str, timestamp: str) -> str:
-    """Generate LICK HMAC-SHA256 signature from body string"""
+    """Generate LICK HMAC-SHA256 signature from body string (standard format)"""
     lick_secret = get_lick_secret()
     message = (body_str + "\n" + timestamp).encode('utf-8')
     signature = hmac.new(lick_secret.encode('utf-8'), message, hashlib.sha256)
     return signature.hexdigest()
+
+
+def generate_universal_lick_signature(payload: str, domain: str = "settlement") -> tuple:
+    """
+    Generate Universal LICK signature using the UniversalLickService format.
+    Format: LICK-UNI-{base64_signature}
+    Message: {level}|{domain}|{timestamp}|{payload}
+    Level 2 = Universal (for amounts $100,000+)
+    """
+    import base64
+    
+    lick_secret = get_lick_secret()
+    timestamp = datetime.utcnow().isoformat()
+    level = 2  # Universal LICK level
+    
+    # Build message in Universal LICK format: level|domain|timestamp|payload
+    message = f"{level}|{domain}|{timestamp}|{payload}"
+    message_bytes = message.encode('utf-8')
+    
+    # Get key bytes - try base64 decode first, fallback to UTF-8
+    try:
+        key_bytes = base64.b64decode(lick_secret)
+    except Exception:
+        key_bytes = lick_secret.encode('utf-8')
+    
+    # Generate HMAC-SHA256 signature
+    signature = hmac.new(key_bytes, message_bytes, hashlib.sha256)
+    sig_base64 = base64.b64encode(signature.digest()).decode('utf-8')
+    
+    # Format: LICK-UNI-{base64_signature}
+    universal_sig = f"LICK-UNI-{sig_base64}"
+    
+    return universal_sig, timestamp
 
 
 def serialize_payload(payload: Dict[str, Any]) -> str:
@@ -178,21 +211,32 @@ def serialize_payload(payload: Dict[str, Any]) -> str:
 
 
 def generate_multi_lick_headers(body_str: str) -> Dict[str, str]:
-    """Generate comprehensive LICK authentication headers with all variants"""
+    """Generate comprehensive LICK authentication headers with all variants including Universal LICK"""
     timestamp = str(int(time.time()))
     lick_signature = generate_lick_signature_from_body(body_str, timestamp)
     
+    # Generate Universal LICK signature
+    universal_sig, universal_ts = generate_universal_lick_signature(body_str, "settlement")
+    
     return {
+        # Standard LICK headers
         "x-lick-ts": timestamp,
         "x-lick-sig": lick_signature,
         "x-lick-variant": "any,uv,omni-view,omega-celestial,omega-ultra-prime-infinity++,omega-celestial-sovereign0",
+        # Universal LICK headers
+        "x-universal-lick": "true",
+        "x-universal-lick-sig": universal_sig,
+        "x-universal-lick-ts": universal_ts,
+        "x-universal-lick-domain": "settlement",
+        "x-universal-lick-level": "2",
+        # Additional headers
         "x-sentinel-trace": str(uuid.uuid4()),
-        "x-krpt-route": "universal-gateway",
+        "x-krpt-route": "universal-lick",
         "x-omnivision-enabled": "true",
         "x-omega-celestial": "sovereign",
         "x-omega-ultra-prime": "infinity+++",
         "Idempotency-Key": str(uuid.uuid4()),
-        "audit_tags": "production,escrow,high-value,bofa,mx-pain,t0-settlement,forced-release"
+        "audit_tags": "production,escrow,high-value,bofa,mx-pain,t0-settlement,forced-release,universal-lick"
     }
 
 
