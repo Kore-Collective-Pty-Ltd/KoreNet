@@ -348,96 +348,25 @@
         let isLoggedIn = true;
         let isActivated = true;
         
-        // Hardcoded cards for bryan@korenet.cloud - always available
-        const HARDCODED_CARDS = [
-            {
-                cardId: 'KORE-BM-001',
-                id: 'KORE-BM-001',
-                last4: '4242',
-                lastFour: '4242',
-                expiryMonth: '12',
-                expMonth: '12',
-                expiryYear: '2028',
-                expYear: '2028',
-                holderName: 'BRYAN MAIDEN',
-                cardholderName: 'BRYAN MAIDEN',
-                status: 'ACTIVE',
-                productId: 'KOREONE-BLACK-WORLD-ELITE-VISA',
-                product: 'KOREONE-BLACK-WORLD-ELITE-VISA',
-                activated: true,
-                metadata: {
-                    ownerEmail: 'bryan@korenet.cloud',
-                    holderName: 'BRYAN MAIDEN',
-                    tier: 'World Elite',
-                    network: 'Visa'
-                }
-            },
-            {
-                cardId: 'KORE-BM-002',
-                id: 'KORE-BM-002',
-                last4: '8888',
-                lastFour: '8888',
-                expiryMonth: '06',
-                expMonth: '06',
-                expiryYear: '2029',
-                expYear: '2029',
-                holderName: 'BRYAN MAIDEN',
-                cardholderName: 'BRYAN MAIDEN',
-                status: 'ACTIVE',
-                productId: 'KOREONE-PLATINUM-MASTERCARD',
-                product: 'KOREONE-PLATINUM-MASTERCARD',
-                activated: true,
-                metadata: {
-                    ownerEmail: 'bryan@korenet.cloud',
-                    holderName: 'BRYAN MAIDEN',
-                    tier: 'Platinum',
-                    network: 'Mastercard'
-                }
-            },
-            {
-                cardId: 'KORE-BM-003',
-                id: 'KORE-BM-003',
-                last4: '1234',
-                lastFour: '1234',
-                expiryMonth: '09',
-                expMonth: '09',
-                expiryYear: '2027',
-                expYear: '2027',
-                holderName: 'BRYAN MAIDEN',
-                cardholderName: 'BRYAN MAIDEN',
-                status: 'ACTIVE',
-                productId: 'KOREONE-GOLD-AMEX',
-                product: 'KOREONE-GOLD-AMEX',
-                activated: true,
-                metadata: {
-                    ownerEmail: 'bryan@korenet.cloud',
-                    holderName: 'BRYAN MAIDEN',
-                    tier: 'Gold',
-                    network: 'American Express'
-                }
-            }
-        ];
-        
         // bryan@korenet.cloud is ALWAYS logged in and activated - no token required
         function init() {
-            // Hardcoded login for bryan@korenet.cloud
             currentEmail = 'bryan@korenet.cloud';
             isLoggedIn = true;
             isActivated = true;
             
             document.getElementById('emailInput').value = currentEmail;
-            document.getElementById('userEmail').textContent = currentEmail + ' (Logged In & Activated)';
+            document.getElementById('userEmail').textContent = currentEmail;
             
             // Hide the email prompt - bryan is always logged in
             document.getElementById('emailPrompt').style.display = 'none';
             
-            // Load cards immediately
+            // Load cards immediately from API
             loadCardsForEmail();
         }
         
         async function loadCardsForEmail() {
             currentEmail = 'bryan@korenet.cloud';
-            document.getElementById('userEmail').textContent = currentEmail + ' (Logged In & Activated)';
+            document.getElementById('userEmail').textContent = currentEmail;
             document.getElementById('emailPrompt').style.display = 'none';
             document.getElementById('loading').style.display = 'block';
             document.getElementById('error').style.display = 'none';
@@ -447,26 +376,22 @@
             try {
                 const response = await fetch(`${API_BASE}/${encodeURIComponent(currentEmail)}`);
                 
-                if (response.ok) {
-                    const data = await response.json();
-                    document.getElementById('loading').style.display = 'none';
-                    
-                    if (data.cards && data.cards.length > 0) {
-                        renderCards(data.cards);
-                        return;
-                    }
+                if (!response.ok) {
+                    throw new Error(`API returned ${response.status}`);
                 }
                 
-                // Fallback to hardcoded cards if API fails or returns empty
-                console.log('Using hardcoded cards for bryan@korenet.cloud');
+                const data = await response.json();
                 document.getElementById('loading').style.display = 'none';
-                renderCards(HARDCODED_CARDS);
+                
+                if (data.cards && data.cards.length > 0) {
+                    renderCards(data.cards);
+                } else {
+                    document.getElementById('emptyState').style.display = 'block';
+                }
                 
             } catch (error) {
-                console.error('API error, using hardcoded cards:', error);
-                document.getElementById('loading').style.display = 'none';
-                // Always show hardcoded cards for bryan@korenet.cloud
-                renderCards(HARDCODED_CARDS);
+                console.error('Error loading cards:', error);
+                showError(`Failed to load cards: ${error.message}`);
             }
         }
         
