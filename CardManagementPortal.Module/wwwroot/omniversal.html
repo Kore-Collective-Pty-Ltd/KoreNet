@@ -9,13 +9,58 @@
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
+        .domain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .domain-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .domain-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        .domain-icon { font-size: 32px; margin-bottom: 10px; }
+        .domain-name { font-weight: 600; color: var(--kore-gray-700); margin-bottom: 5px; }
+        .domain-status { font-size: 13px; padding: 4px 12px; border-radius: 20px; display: inline-block; }
+        .domain-status.operational { background: #d4edda; color: #155724; }
+        .domain-status.degraded { background: #fff3cd; color: #856404; }
+        .domain-status.critical { background: #f8d7da; color: #721c24; }
+        .module-category { margin-bottom: 30px; }
+        .module-category-title { font-size: 18px; font-weight: 600; color: var(--kore-gray-700); margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid var(--kore-primary); }
+        .module-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+        .module-item { background: white; border-radius: 8px; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .module-info { flex: 1; }
+        .module-name { font-weight: 600; color: var(--kore-gray-700); }
+        .module-desc { font-size: 12px; color: var(--kore-gray-500); margin-top: 3px; }
+        .module-version { font-size: 11px; color: var(--kore-gray-400); margin-top: 2px; }
+        .workflow-card { background: white; border-radius: 8px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .workflow-info h4 { margin: 0 0 5px 0; color: var(--kore-gray-700); }
+        .workflow-info p { margin: 0; font-size: 13px; color: var(--kore-gray-500); }
+        .network-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; margin-top: 15px; }
+        .network-card { background: white; border-radius: 8px; padding: 15px; text-align: center; }
+        .network-logo { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .metric-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--kore-gray-200); }
+        .metric-row:last-child { border-bottom: none; }
+        .metric-label { color: var(--kore-gray-600); }
+        .metric-value { font-weight: 600; color: var(--kore-gray-700); }
+        .sync-btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .sync-btn:hover { opacity: 0.9; }
+        .sync-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 </head>
 <body>
     <div class="container">
         <div id="headerContainer"></div>
         
-        <h1 class="page-title">🌌 Omniversal - World Expert Omniversal Portal</h1>
+        <h1 class="page-title">Omniversal - World Expert Omniversal Portal</h1>
         
         <div class="stats-grid">
             <div class="stat-card">
@@ -39,8 +84,11 @@
         <div class="tabs">
             <button class="tab active" data-tab="overview">Omniversal Overview</button>
             <button class="tab" data-tab="modules">Cross-Module Integration</button>
+            <button class="tab" data-tab="networks">Card Networks</button>
+            <button class="tab" data-tab="swift">SWIFT Bridge</button>
             <button class="tab" data-tab="orchestration">Orchestration</button>
             <button class="tab" data-tab="monitoring">Monitoring</button>
+            <button class="tab" data-tab="access">UAL/ULL</button>
         </div>
         
         <div id="alertContainer"></div>
@@ -49,7 +97,7 @@
             <div class="kore-card">
                 <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Omniversal System Overview</h2>
                 <div class="alert alert-info" style="margin-bottom: 20px;">
-                    The Omniversal Portal provides unified access to all KoreNet ecosystem services with military-grade cross-module integration across KorePulse, KoreRouter, KoreOracle, KoreVault, KoreID, escrow, blockchain, and payment gateways.
+                    The Omniversal Portal provides unified access to all KoreNet ecosystem services with military-grade cross-module integration across KorePulse, KoreRouter, KoreOracle, KoreVault, KoreID, escrow, blockchain, payment gateways, SWIFT bridge, and 40+ integrated modules.
                 </div>
                 <div id="overviewContainer">
                     <div class="loading-spinner">
@@ -67,6 +115,30 @@
                     <div class="loading-spinner">
                         <div class="spinner"></div>
                         <p>Loading cross-module integrations...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-networks" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Card Networks Status</h2>
+                <div id="networksContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading card networks...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-swift" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">SWIFT Blockchain Bridge</h2>
+                <div id="swiftContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading SWIFT bridge status...</p>
                     </div>
                 </div>
             </div>
@@ -91,6 +163,18 @@
                     <div class="loading-spinner">
                         <div class="spinner"></div>
                         <p>Loading monitoring data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-access" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Universal Access & Ledger Layers</h2>
+                <div id="accessContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading UAL/ULL status...</p>
                     </div>
                 </div>
             </div>
@@ -126,11 +210,16 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadOverview();
-                await loadModules();
-                await loadOrchestration();
-                await loadMonitoring();
-                await loadStatistics();
+                await Promise.all([
+                    loadOverview(),
+                    loadModules(),
+                    loadNetworks(),
+                    loadSwiftBridge(),
+                    loadOrchestration(),
+                    loadMonitoring(),
+                    loadAccessLayers(),
+                    loadStatistics()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -143,120 +232,372 @@
                 const container = document.getElementById('overviewContainer');
                 const overview = await KoreCore.bffFetch('/omniversal/overview');
                 
+                const domainIcons = {
+                    cards: '💳', blockchain: '⛓️', treasury: '🏦', payments: '💸',
+                    orchestration: '🎯', monitoring: '📊', identity: '🪪', vaults: '🔐',
+                    integration: '🔗', exchange: '📈', regional: '🌍', access: '🔑',
+                    security: '🛡️', compliance: '✓', special: '⭐', messaging: '📨', advanced: '🚀'
+                };
+                
+                const domains = overview.majorDomains || {};
+                let domainsHtml = '<div class="domain-grid">';
+                
+                for (const [key, domain] of Object.entries(domains)) {
+                    const statusClass = (domain.status || 'Unknown').toLowerCase();
+                    domainsHtml += `
+                        <div class="domain-card">
+                            <div class="domain-icon">${domainIcons[key] || '📦'}</div>
+                            <div class="domain-name">${key.charAt(0).toUpperCase() + key.slice(1)}</div>
+                            <div class="domain-status ${statusClass}">${domain.status || 'Unknown'}</div>
+                            <div style="font-size: 12px; color: var(--kore-gray-500); margin-top: 8px;">${domain.services || 0} services</div>
+                        </div>
+                    `;
+                }
+                domainsHtml += '</div>';
+                
                 container.innerHTML = `
-                    <div class="grid grid-3">
-                        <div class="kore-card">
-                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KorePulse</h4>
-                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
-                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                    <div class="grid grid-4" style="margin-bottom: 25px;">
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">${overview.totalServices || 0}</div>
+                            <div style="color: var(--kore-gray-600);">Total Services</div>
                         </div>
-                        <div class="kore-card">
-                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KoreRouter</h4>
-                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
-                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">${overview.healthyServices || 0}</div>
+                            <div style="color: var(--kore-gray-600);">Healthy</div>
                         </div>
-                        <div class="kore-card">
-                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KoreOracle</h4>
-                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
-                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-warning);">${overview.degradedServices || 0}</div>
+                            <div style="color: var(--kore-gray-600);">Degraded</div>
                         </div>
-                        <div class="kore-card">
-                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KoreVault</h4>
-                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
-                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
-                        </div>
-                        <div class="kore-card">
-                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">KoreID</h4>
-                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
-                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
-                        </div>
-                        <div class="kore-card">
-                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Blockchain</h4>
-                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">✓</div>
-                            <div style="margin-top: 10px; color: var(--kore-gray-600);">Connected</div>
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">${Math.round(overview.averageLatencyMs || 0)}ms</div>
+                            <div style="color: var(--kore-gray-600);">Avg Latency</div>
                         </div>
                     </div>
+                    <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Domain Status</h3>
+                    ${domainsHtml}
                 `;
                 
             } catch (error) {
                 console.error('Overview loading error:', error);
-                document.getElementById('overviewContainer').innerHTML = '<div class="alert alert-error">Failed to load omniversal overview</div>';
+                document.getElementById('overviewContainer').innerHTML = '<div class="alert alert-error">Failed to load omniversal overview: ' + KoreCore.mapError(error) + '</div>';
             }
         }
         
         async function loadModules() {
             try {
                 const container = document.getElementById('modulesContainer');
-                const modules = await KoreCore.bffFetch('/omniversal/modules');
+                const data = await KoreCore.bffFetch('/omniversal/modules');
                 
-                if (!modules || modules.length === 0) {
+                if (!data || !data.modules || data.modules.length === 0) {
                     container.innerHTML = '<div class="empty-state">No modules found</div>';
                     return;
                 }
                 
-                container.innerHTML = modules.map(module => `
-                    <div class="kore-card" style="margin-bottom: 15px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <div style="font-weight: 600;">${module.name || 'N/A'}</div>
-                                <div style="font-size: 13px; color: var(--kore-gray-500);">${module.description || 'N/A'}</div>
+                const modulesByCategory = {};
+                data.modules.forEach(module => {
+                    const cat = module.category || 'Other';
+                    if (!modulesByCategory[cat]) modulesByCategory[cat] = [];
+                    modulesByCategory[cat].push(module);
+                });
+                
+                let html = `<div style="margin-bottom: 20px; color: var(--kore-gray-600);">Total: ${data.totalModules} modules integrated</div>`;
+                
+                for (const [category, modules] of Object.entries(modulesByCategory)) {
+                    html += `
+                        <div class="module-category">
+                            <div class="module-category-title">${category} (${modules.length})</div>
+                            <div class="module-list">
+                                ${modules.map(m => `
+                                    <div class="module-item">
+                                        <div class="module-info">
+                                            <div class="module-name">${m.name}</div>
+                                            <div class="module-desc">${m.description || ''}</div>
+                                            <div class="module-version">${m.version || ''}</div>
+                                        </div>
+                                        ${KoreUI.renderStatusBadge(m.integrated ? 'active' : 'inactive')}
+                                    </div>
+                                `).join('')}
                             </div>
-                            <div>${KoreUI.renderStatusBadge(module.status || 'active')}</div>
                         </div>
-                    </div>
-                `).join('');
+                    `;
+                }
+                
+                container.innerHTML = html;
                 
             } catch (error) {
                 console.error('Modules loading error:', error);
-                document.getElementById('modulesContainer').innerHTML = '<div class="alert alert-error">Failed to load cross-module integrations</div>';
+                document.getElementById('modulesContainer').innerHTML = '<div class="alert alert-error">Failed to load cross-module integrations: ' + KoreCore.mapError(error) + '</div>';
+            }
+        }
+        
+        async function loadNetworks() {
+            try {
+                const container = document.getElementById('networksContainer');
+                const data = await KoreCore.bffFetch('/networks/status');
+                
+                const networkColors = { 'VISA': '#1A1F71', 'MC': '#EB001B', 'AMEX': '#006FCF', 'DINERS': '#004A97', 'DISCOVER': '#FF6000' };
+                
+                let html = `
+                    <div style="margin-bottom: 20px;">
+                        <span style="font-weight: 600;">Gateway Status:</span> 
+                        ${KoreUI.renderStatusBadge(data.gatewayStatus === 'Operational' ? 'active' : 'warning')}
+                    </div>
+                    <div class="network-grid">
+                        ${data.networks.map(n => `
+                            <div class="network-card">
+                                <div class="network-logo" style="color: ${networkColors[n.code] || '#333'}">${n.code}</div>
+                                <div style="font-weight: 600; margin-bottom: 5px;">${n.network}</div>
+                                ${KoreUI.renderStatusBadge(n.status === 'Active' ? 'active' : 'warning')}
+                                <div style="font-size: 11px; color: var(--kore-gray-500); margin-top: 8px;">Mode: ${n.mode}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: var(--kore-gray-700); margin-bottom: 10px;">Supported Currencies</h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            ${(data.supportedCurrencies || []).map(c => `<span style="background: var(--kore-gray-100); padding: 4px 12px; border-radius: 20px; font-size: 13px;">${c}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Networks loading error:', error);
+                document.getElementById('networksContainer').innerHTML = '<div class="alert alert-error">Failed to load card networks: ' + KoreCore.mapError(error) + '</div>';
+            }
+        }
+        
+        async function loadSwiftBridge() {
+            try {
+                const container = document.getElementById('swiftContainer');
+                const data = await KoreCore.bffFetch('/swift-bridge/status');
+                
+                let html = `
+                    <div class="grid grid-2" style="margin-bottom: 25px;">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 10px;">SWIFT Bridge</h4>
+                            ${KoreUI.renderStatusBadge(data.swiftBridgeStatus === 'Operational' ? 'active' : 'warning')}
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 10px;">ISO 20022</h4>
+                            ${KoreUI.renderStatusBadge(data.iso20022Status === 'Operational' ? 'active' : 'warning')}
+                        </div>
+                    </div>
+                    
+                    <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Supported Message Types</h4>
+                    <div class="grid grid-2" style="margin-bottom: 25px;">
+                        ${(data.supportedMessageTypes || []).map(m => `
+                            <div style="background: var(--kore-gray-50); padding: 12px; border-radius: 8px;">
+                                <div style="font-weight: 600; color: var(--kore-primary);">${m.type}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-600);">${m.description}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Connected Banks (Vale Bridge)</h4>
+                    <div class="grid grid-4" style="margin-bottom: 25px;">
+                        ${(data.connectedBanks || []).map(b => `
+                            <div class="kore-card" style="text-align: center;">
+                                <div style="font-weight: 600;">${b.name}</div>
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">${b.bic}</div>
+                                ${KoreUI.renderStatusBadge(b.status === 'Connected' ? 'active' : 'warning')}
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Statistics</h4>
+                    <div class="kore-card">
+                        <div class="metric-row">
+                            <span class="metric-label">Messages Processed Today</span>
+                            <span class="metric-value">${(data.statistics?.messagesProcessedToday || 0).toLocaleString()}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Average Processing Time</span>
+                            <span class="metric-value">${data.statistics?.averageProcessingTimeMs || 0}ms</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Success Rate</span>
+                            <span class="metric-value">${data.statistics?.successRate || 0}%</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('SWIFT bridge loading error:', error);
+                document.getElementById('swiftContainer').innerHTML = '<div class="alert alert-error">Failed to load SWIFT bridge status: ' + KoreCore.mapError(error) + '</div>';
             }
         }
         
         async function loadOrchestration() {
             try {
                 const container = document.getElementById('orchestrationContainer');
-                const orchestration = await KoreCore.bffFetch('/omniversal/orchestration');
+                const data = await KoreCore.bffFetch('/omniversal/orchestration');
                 
-                container.innerHTML = `
-                    <div class="kore-card">
-                        <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Orchestration Status</h4>
-                        <div style="font-size: 14px; color: var(--kore-gray-600);">
-                            All systems orchestrated and synchronized across the omniversal network.
+                let html = `
+                    <div style="margin-bottom: 20px;">
+                        <span style="font-weight: 600;">Orchestration Status:</span> 
+                        ${KoreUI.renderStatusBadge(data.orchestrationReady ? 'active' : 'warning')}
+                    </div>
+                    
+                    <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Components</h4>
+                    <div class="grid grid-5" style="margin-bottom: 25px;">
+                        ${(data.components || []).map(c => `
+                            <div class="kore-card" style="text-align: center;">
+                                <div style="font-weight: 600;">${c.name}</div>
+                                ${KoreUI.renderStatusBadge(c.status === 'Operational' ? 'active' : 'warning')}
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Available Workflows</h4>
+                    ${(data.availableWorkflows || []).map(w => `
+                        <div class="workflow-card">
+                            <div class="workflow-info">
+                                <h4>${w.name}</h4>
+                                <p>${w.description}</p>
+                            </div>
+                            <button class="sync-btn" onclick="executeWorkflow('${w.id}')">Execute</button>
                         </div>
+                    `).join('')}
+                    
+                    <div style="margin-top: 25px; text-align: center;">
+                        <button class="sync-btn" onclick="triggerOmniversalSync()" id="syncAllBtn">
+                            Trigger Omniversal Sync
+                        </button>
                     </div>
                 `;
                 
+                container.innerHTML = html;
+                
             } catch (error) {
                 console.error('Orchestration loading error:', error);
-                document.getElementById('orchestrationContainer').innerHTML = '<div class="alert alert-error">Failed to load orchestration data</div>';
+                document.getElementById('orchestrationContainer').innerHTML = '<div class="alert alert-error">Failed to load orchestration data: ' + KoreCore.mapError(error) + '</div>';
             }
         }
         
         async function loadMonitoring() {
             try {
                 const container = document.getElementById('monitoringContainer');
-                const monitoring = await KoreCore.bffFetch('/omniversal/monitoring');
+                const data = await KoreCore.bffFetch('/omniversal/monitoring');
                 
-                container.innerHTML = `
-                    <div class="grid grid-2">
-                        <div class="kore-card">
-                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">System Uptime</h4>
-                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
-                                ${monitoring.uptime || 99.99}%
-                            </div>
+                let html = `
+                    <div class="grid grid-5" style="margin-bottom: 25px;">
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 28px; font-weight: 800; color: var(--kore-success);">${data.metrics?.uptimePercent || 99.9}%</div>
+                            <div style="color: var(--kore-gray-600);">Uptime</div>
                         </div>
-                        <div class="kore-card">
-                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Response Time</h4>
-                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
-                                ${monitoring.responseTime || 0}ms
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 28px; font-weight: 800; color: var(--kore-primary);">${data.metrics?.averageResponseTimeMs || 0}ms</div>
+                            <div style="color: var(--kore-gray-600);">Avg Response</div>
+                        </div>
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 28px; font-weight: 800; color: var(--kore-warning);">${data.metrics?.activeAlerts || 0}</div>
+                            <div style="color: var(--kore-gray-600);">Active Alerts</div>
+                        </div>
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 28px; font-weight: 800; color: var(--kore-success);">${data.metrics?.resolvedToday || 0}</div>
+                            <div style="color: var(--kore-gray-600);">Resolved Today</div>
+                        </div>
+                        <div class="kore-card" style="text-align: center;">
+                            <div style="font-size: 28px; font-weight: 800; color: var(--kore-gray-700);">${(data.metrics?.totalEventsToday || 0).toLocaleString()}</div>
+                            <div style="color: var(--kore-gray-600);">Events Today</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Monitoring Components</h4>
+                    <div class="grid grid-5" style="margin-bottom: 25px;">
+                        ${(data.components || []).map(c => `
+                            <div class="kore-card" style="text-align: center;">
+                                <div style="font-weight: 600;">${c.name}</div>
+                                ${KoreUI.renderStatusBadge(c.status === 'Active' ? 'active' : 'warning')}
                             </div>
+                        `).join('')}
+                    </div>
+                    
+                    <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Recent Events</h4>
+                    <div class="kore-card">
+                        ${(data.recentEvents || []).map(e => `
+                            <div class="metric-row">
+                                <span>
+                                    <span style="background: ${e.type === 'INFO' ? '#d4edda' : e.type === 'WARNING' ? '#fff3cd' : '#f8d7da'}; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-right: 10px;">${e.type}</span>
+                                    ${e.message}
+                                </span>
+                                <span class="metric-value" style="font-size: 12px;">${new Date(e.timestamp).toLocaleTimeString()}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Monitoring loading error:', error);
+                document.getElementById('monitoringContainer').innerHTML = '<div class="alert alert-error">Failed to load monitoring data: ' + KoreCore.mapError(error) + '</div>';
+            }
+        }
+        
+        async function loadAccessLayers() {
+            try {
+                const container = document.getElementById('accessContainer');
+                const [ualData, ullData] = await Promise.all([
+                    KoreCore.bffFetch('/ual/status'),
+                    KoreCore.bffFetch('/ull/status')
+                ]);
+                
+                let html = `
+                    <div class="grid grid-2" style="margin-bottom: 25px;">
+                        <div class="kore-card">
+                            <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">UAL - Universal Access Layer</h3>
+                            ${KoreUI.renderStatusBadge(ualData.status === 'Operational' ? 'active' : 'warning')}
+                            <p style="color: var(--kore-gray-600); margin-top: 10px;">${ualData.description}</p>
+                            
+                            <h4 style="color: var(--kore-gray-700); margin: 20px 0 10px;">Access Levels</h4>
+                            ${(ualData.accessLevels || []).map(l => `
+                                <div class="metric-row">
+                                    <span>
+                                        <strong>${l.level}</strong>
+                                        <span style="font-size: 12px; color: var(--kore-gray-500); margin-left: 10px;">${l.description}</span>
+                                    </span>
+                                    <span class="metric-value">${l.permissions} perms</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="kore-card">
+                            <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">ULL - Universal Ledger Layer</h3>
+                            ${KoreUI.renderStatusBadge(ullData.status === 'Operational' ? 'active' : 'warning')}
+                            <p style="color: var(--kore-gray-600); margin-top: 10px;">${ullData.description}</p>
+                            
+                            <h4 style="color: var(--kore-gray-700); margin: 20px 0 10px;">Supported Currencies</h4>
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                ${(ullData.supportedCurrencies || []).map(c => `
+                                    <span style="background: var(--kore-gray-100); padding: 4px 12px; border-radius: 20px; font-size: 13px;">${c}</span>
+                                `).join('')}
+                            </div>
+                            
+                            <h4 style="color: var(--kore-gray-700); margin: 20px 0 10px;">Connected Ledgers</h4>
+                            ${(ullData.connectedLedgers || []).map(l => `
+                                <div class="metric-row">
+                                    <span>
+                                        <strong>${l.name}</strong>
+                                        ${KoreUI.renderStatusBadge(l.status === 'Synced' ? 'active' : 'warning')}
+                                    </span>
+                                    <span class="metric-value" style="font-size: 12px;">Last: ${new Date(l.lastSync).toLocaleTimeString()}</span>
+                                </div>
+                            `).join('')}
                         </div>
                     </div>
                 `;
                 
+                container.innerHTML = html;
+                
             } catch (error) {
-                console.error('Monitoring loading error:', error);
-                document.getElementById('monitoringContainer').innerHTML = '<div class="alert alert-error">Failed to load monitoring data</div>';
+                console.error('Access layers loading error:', error);
+                document.getElementById('accessContainer').innerHTML = '<div class="alert alert-error">Failed to load UAL/ULL status: ' + KoreCore.mapError(error) + '</div>';
             }
         }
         
@@ -271,6 +612,33 @@
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function triggerOmniversalSync() {
+            const btn = document.getElementById('syncAllBtn');
+            btn.disabled = true;
+            btn.textContent = 'Syncing...';
+            
+            try {
+                const result = await KoreCore.bffFetch('/omniversal/sync', { method: 'POST' });
+                KoreUI.Toast.success(`Sync complete: ${result.modulessynced}/${result.totalModules} modules synced`);
+                await loadOverview();
+            } catch (error) {
+                KoreUI.Toast.error('Sync failed: ' + KoreCore.mapError(error));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Trigger Omniversal Sync';
+            }
+        }
+        
+        async function executeWorkflow(workflowId) {
+            try {
+                KoreUI.Toast.info(`Executing workflow: ${workflowId}...`);
+                const result = await KoreCore.bffFetch('/orchestration/sync-all', { method: 'POST' });
+                KoreUI.Toast.success('Workflow executed successfully');
+            } catch (error) {
+                KoreUI.Toast.error('Workflow failed: ' + KoreCore.mapError(error));
             }
         }
         
