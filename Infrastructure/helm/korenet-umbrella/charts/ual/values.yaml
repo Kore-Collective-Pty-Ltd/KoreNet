@@ -1,6 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/ual
-  tag: 7.7.7
+  tag: 10.7.7
   pullPolicy: Always
 replicaCount: 2
 service:
@@ -60,7 +60,7 @@ serviceAccount:
 
 # UAL Configuration
 ual:
-  version: "7.7.7"
+  version: "10.7.7"
   moduleName: "Universal Abstraction Layer"
   description: "Unified facade to all KoreNet Universal services"
   features:

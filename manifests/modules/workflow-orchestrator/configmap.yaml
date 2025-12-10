@@ -9,7 +9,7 @@ metadata:
 data:
   # API Configuration
   api.base_url: "https://api.kore.network"
-  api.version: "v7.7.7"
+  api.version: "v10.7.7"
   api.timeout: "30"
   
   # Workflow Configuration
@@ -22,9 +22,9 @@ data:
   vault.enabled: "true"
   vault.base_url: "https://vault.kore.network"
   ull.enabled: "true"
-  ull.broadcast_endpoint: "/api/v7.7.7/ull/broadcast"
+  ull.broadcast_endpoint: "/api/v10.7.7/ull/broadcast"
   swift.enabled: "true"
-  swift.endpoint: "/api/v7.7.7/swift/transfer"
+  swift.endpoint: "/api/v10.7.7/swift/transfer"
   
   # Security Configuration
   auth.jwt_required: "true"
