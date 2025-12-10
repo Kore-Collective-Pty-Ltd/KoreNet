@@ -116,35 +116,75 @@ class EscrowContract:
 
 def get_jwt_token() -> str:
     """Get production JWT token from environment"""
-    token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_SECRET")
+    token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        print("WARNING: No JWT token found in environment, using default")
-        token = "korenet-production-jwt-token-2024"
+        print("ERROR: No production JWT token found (JWT_BEARER / KORENET_PROD_TOKEN)")
+        print("Please set JWT_BEARER or KORENET_PROD_TOKEN environment variable")
+        sys.exit(1)
     return token
+
+
+def fetch_lick_secret_from_keyvault() -> str:
+    """Fetch LICK HMAC secret from Azure Key Vault"""
+    try:
+        from azure.identity import ClientSecretCredential
+        from azure.keyvault.secrets import SecretClient
+        
+        sp_json = os.getenv("Azure_Service_Principal")
+        if not sp_json:
+            raise ValueError("Azure_Service_Principal environment variable not set")
+        
+        sp = json.loads(sp_json)
+        cred = ClientSecretCredential(
+            tenant_id=sp["tenantId"],
+            client_id=sp["clientId"],
+            client_secret=sp["clientSecret"],
+        )
+        
+        vault_url = "https://koreconfigsa.vault.azure.net/"
+        client = SecretClient(vault_url=vault_url, credential=cred)
+        secret = client.get_secret("KORE-LICK-HMAC-KEY")
+        print(f"LICK secret fetched from Azure Key Vault (length: {len(secret.value)})")
+        return secret.value
+    except Exception as e:
+        print(f"ERROR: Failed to fetch LICK secret from Azure Key Vault: {e}")
+        raise
 
 
 def get_lick_secret() -> str:
     """Get LICK HMAC secret from environment or Azure Key Vault"""
     lick_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET")
-    if not lick_secret:
-        print("WARNING: No LICK secret found, using default")
-        lick_secret = "korenet-lick-hmac-production-key-2024"
-    return lick_secret
+    if lick_secret:
+        return lick_secret
+    
+    # Fallback: fetch from Azure Key Vault
+    try:
+        lick_secret = fetch_lick_secret_from_keyvault()
+        # Cache in environment for subsequent calls
+        os.environ["KORE_LICK_HMAC_KEY"] = lick_secret
+        return lick_secret
+    except Exception as e:
+        print(f"ERROR: Unable to get LICK secret: {e}")
+        sys.exit(1)
 
 
-def generate_lick_signature(payload: Dict[str, Any], timestamp: str) -> str:
-    """Generate LICK HMAC-SHA256 signature"""
+def generate_lick_signature_from_body(body_str: str, timestamp: str) -> str:
+    """Generate LICK HMAC-SHA256 signature from body string"""
     lick_secret = get_lick_secret()
-    body_str = json.dumps(payload, separators=(',', ':'))
     message = (body_str + "\n" + timestamp).encode('utf-8')
     signature = hmac.new(lick_secret.encode('utf-8'), message, hashlib.sha256)
     return signature.hexdigest()
 
 
-def generate_multi_lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
+def serialize_payload(payload: Dict[str, Any]) -> str:
+    """Serialize payload to JSON string with compact separators"""
+    return json.dumps(payload, separators=(',', ':'))
+
+
+def generate_multi_lick_headers(body_str: str) -> Dict[str, str]:
     """Generate comprehensive LICK authentication headers with all variants"""
     timestamp = str(int(time.time()))
-    lick_signature = generate_lick_signature(payload, timestamp)
+    lick_signature = generate_lick_signature_from_body(body_str, timestamp)
     
     return {
         "x-lick-ts": timestamp,
@@ -155,7 +195,7 @@ def generate_multi_lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
         "x-omnivision-enabled": "true",
         "x-omega-celestial": "sovereign",
         "x-omega-ultra-prime": "infinity+++",
-        "idempotency_key": str(uuid.uuid4()),
+        "Idempotency-Key": str(uuid.uuid4()),
         "audit_tags": "production,escrow,high-value,bofa,t0-settlement,forced-release"
     }
 
@@ -434,7 +474,9 @@ def execute_escrow_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
         }
     }
     
-    lick_headers = generate_multi_lick_headers(payload)
+    # Serialize payload once and use the same string for signing and sending
+    body_str = serialize_payload(payload)
+    lick_headers = generate_multi_lick_headers(body_str)
     
     headers = {
         "Authorization": f"Bearer {jwt_token}",
@@ -444,7 +486,7 @@ def execute_escrow_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
     }
     
     print(f"\nLICK Signature: {lick_headers['x-lick-sig'][:32]}...")
-    print(f"Idempotency Key: {lick_headers['idempotency_key']}")
+    print(f"Idempotency Key: {lick_headers['Idempotency-Key']}")
     
     endpoints = [
         "/api/ArchitecturalWorkflow/execute-complete-workflow",
@@ -462,7 +504,7 @@ def execute_escrow_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
         try:
             response = requests.post(
                 url,
-                json=payload,
+                data=body_str,  # Use the exact same string that was signed
                 headers=headers,
                 timeout=120,
                 verify=True
