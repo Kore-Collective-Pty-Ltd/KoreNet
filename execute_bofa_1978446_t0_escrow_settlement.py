@@ -705,12 +705,14 @@ def execute_escrow_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
     print(f"\nLICK Signature: {lick_headers['x-lick-sig'][:32]}...")
     print(f"Idempotency Key: {lick_headers['Idempotency-Key']}")
     
+    # Skip escrow smart contract endpoint due to unsynced Ethereum node
+    # Use alternative endpoints that don't require blockchain RPC
     endpoints = [
         "/api/ArchitecturalWorkflow/execute-complete-workflow",
         "/api/gateway/process-payment",
-        "/api/escrow/settlement/initiate",
         "/api/transfer/wire",
-        "/api/universal/settlement"
+        "/api/universal/settlement",
+        "/api/distributed-ledger-sync/record-transaction"
     ]
     
     result = None
