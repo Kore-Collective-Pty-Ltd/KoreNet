@@ -169,11 +169,30 @@ def get_lick_secret() -> str:
 
 
 def generate_lick_signature_from_body(body_str: str, timestamp: str) -> str:
-    """Generate LICK HMAC-SHA256 signature from body string (standard format)"""
+    """
+    Generate LICK HMAC-SHA256 signature from body string (standard format).
+    Based on BarclaysOpenBankingController.ValidateLickSignatureAsync:
+    - Payload: body + timestamp (NO newline separator)
+    - Key: base64-decoded HMAC key
+    - Output: base64-encoded signature
+    """
+    import base64
     lick_secret = get_lick_secret()
-    message = (body_str + "\n" + timestamp).encode('utf-8')
-    signature = hmac.new(lick_secret.encode('utf-8'), message, hashlib.sha256)
-    return signature.hexdigest()
+    
+    # Key is base64-encoded in Azure Key Vault, decode it first
+    try:
+        key_bytes = base64.b64decode(lick_secret)
+    except Exception:
+        # Fallback to UTF-8 encoding if not valid base64
+        key_bytes = lick_secret.encode('utf-8')
+    
+    # Payload format: body + timestamp (NO newline, matches C# implementation)
+    payload = body_str + timestamp
+    payload_bytes = payload.encode('utf-8')
+    
+    # Generate HMAC-SHA256 and return base64-encoded signature
+    signature = hmac.new(key_bytes, payload_bytes, hashlib.sha256)
+    return base64.b64encode(signature.digest()).decode('ascii')
 
 
 def generate_universal_lick_signature(payload: str, domain: str = "settlement") -> tuple:
