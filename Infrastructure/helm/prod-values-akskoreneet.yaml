@@ -153,7 +153,7 @@ licksovereign:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/licksovereign
-    tag: "7.7.7"
+    tag: "10.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -242,8 +242,8 @@ paylockx-monitor:
         hosts:
           - monitor.korenet.cloud
   image:
-    repository: korenetsacr.azurecr.io/paylockx:7.7.7-frontend
-    tag: "7.7.7"
+    repository: korenetsacr.azurecr.io/paylockx:10.7.7-frontend
+    tag: "10.7.7"
     pullPolicy: Always
 
 controlcenter:
@@ -398,8 +398,8 @@ cryptohost-service:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/cryptohost:7.7.7-service
-    tag: "7.7.7"
+    repository: korenetsacr.azurecr.io/cryptohost:10.7.7-service
+    tag: "10.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -467,7 +467,7 @@ kores2siban:
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: "7.7.7"
+    tag: "10.7.7"
     pullPolicy: Always
   ingress:
     enabled: true

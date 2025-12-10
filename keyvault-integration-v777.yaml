@@ -1,4 +1,4 @@
-# KoreNet v7.7.7 Azure Key Vault Integration
+# KoreNet v10.7.7 Azure Key Vault Integration
 # Implements secure secret management using Azure Key Vault CSI driver
 # Follows Azure security best practices for financial services
 
@@ -10,7 +10,7 @@ metadata:
   labels:
     app: korenet
     component: security
-    version: v7.7.7
+    version: v10.7.7
 spec:
   provider: azure
   parameters:
@@ -105,7 +105,7 @@ metadata:
   labels:
     app: korenet
     component: configuration
-    version: v7.7.7
+    version: v10.7.7
 data:
   # Azure resource identifiers (non-sensitive)
   AZURE_KEYVAULT_NAME: "korenet-keyvault-prod"

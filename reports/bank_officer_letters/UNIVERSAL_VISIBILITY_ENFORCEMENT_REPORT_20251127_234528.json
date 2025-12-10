@@ -89,7 +89,7 @@
   "lickSigningStatus": {
     "endpoint": "https://lick.korenet.cloud",
     "health": "HEALTHY",
-    "version": "7.7.7"
+    "version": "10.7.7"
   },
   "bankOfficerLettersGenerated": 0,
   "bankOfficerLettersRequired": 0,
