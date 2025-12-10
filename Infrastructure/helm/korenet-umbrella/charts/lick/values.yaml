@@ -1,6 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/lick
-  tag: 7.7.7
+  tag: 10.7.7
   pullPolicy: Always
 replicaCount: 2
 service:
@@ -66,7 +66,7 @@ autoRecovery:
   backoffLimit: 3
   image:
     repository: korenetsacr.azurecr.io/lick-autofix
-    tag: 7.7.7
+    tag: 10.7.7
     pullPolicy: Always
   postgres:
     host: postgres.korenet.svc

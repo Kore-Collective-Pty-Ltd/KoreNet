@@ -4,55 +4,55 @@
     "path": "KoreCard.Module",
     "dockerfile": "KoreCard.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korecard",
-    "version": "7.7.7"
+    "version": "10.7.7"
   },
   {
     "name": "korecardgateway",
     "path": "KoreCardGateway.Module",
     "dockerfile": "KoreCardGateway.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korecardgateway",
-    "version": "7.7.7"
+    "version": "10.7.7"
   },
   {
     "name": "korevirtualcardmanager",
     "path": "KoreVirtualCardManager.Module",
     "dockerfile": "KoreVirtualCardManager.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korevirtualcardmanager",
-    "version": "7.7.7"
+    "version": "10.7.7"
   },
   {
     "name": "cardcorrespondence",
     "path": "CardCorrespondence.Module",
     "dockerfile": "CardCorrespondence.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/cardcorrespondence",
-    "version": "7.7.7"
+    "version": "10.7.7"
   },
   {
     "name": "korecardorchestrator",
     "path": "KoreCardOrchestrator.Module",
     "dockerfile": "KoreCardOrchestrator.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korecardorchestrator",
-    "version": "7.7.7"
+    "version": "10.7.7"
   },
   {
     "name": "sentinel-persona",
     "path": "Sentinel.Persona.Module",
     "dockerfile": "Sentinel.Persona.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/sentinel-persona",
-    "version": "7.7.7"
+    "version": "10.7.7"
   },
   {
     "name": "korenet-api",
     "path": "KoreNet.API",
     "dockerfile": "KoreNet.API/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/api",
-    "version": "7.7.7"
+    "version": "10.7.7"
   },
   {
     "name": "cardportal",
     "path": "CardManagementPortal.Module",
     "dockerfile": "CardManagementPortal.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/cardportal",
-    "version": "7.7.7"
+    "version": "10.7.7"
   }
 ]

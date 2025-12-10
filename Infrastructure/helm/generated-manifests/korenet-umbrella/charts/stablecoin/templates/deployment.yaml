@@ -45,7 +45,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/api:7.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:10.7.7"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
