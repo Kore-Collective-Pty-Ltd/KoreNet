@@ -15,7 +15,7 @@ metadata:
   labels:
     app: universal-blockchain-bridge
     component: blockchain-bridge
-    version: "7.7.7"
+    version: "10.7.7"
 spec:
   replicas: 5
   selector:
@@ -26,12 +26,12 @@ spec:
       labels:
         app: universal-blockchain-bridge
         component: blockchain-bridge
-        version: "7.7.7"
+        version: "10.7.7"
     spec:
       serviceAccountName: korenet-deploy
       containers:
       - name: blockchain-bridge
-        image: korenetsacr.azurecr.io/universal-blockchain-bridge:7.7.7
+        image: korenetsacr.azurecr.io/universal-blockchain-bridge:10.7.7
         imagePullPolicy: Always
         ports:
         - containerPort: 8080

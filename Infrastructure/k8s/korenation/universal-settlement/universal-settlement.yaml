@@ -135,7 +135,7 @@ metadata:
   namespace: universal-settlement
   labels:
     app: universal-settlement
-    version: "7.7.7"
+    version: "10.7.7"
 spec:
   replicas: 5
   strategy:
@@ -150,7 +150,7 @@ spec:
     metadata:
       labels:
         app: universal-settlement
-        version: "7.7.7"
+        version: "10.7.7"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
@@ -168,7 +168,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: universal-settlement
-        image: korenetsacr.azurecr.io/universal-settlement:7.7.7
+        image: korenetsacr.azurecr.io/universal-settlement:10.7.7
         imagePullPolicy: Always
         ports:
         - name: http
