@@ -741,23 +741,17 @@
         
         async function loadPortal() {
             try {
-                const authResponse = await fetch(`${BFF_BASE}/whoami`, {
-                    credentials: 'include'
-                });
+                // Hardcode bryan@korenet.cloud as always logged in and activated
+                // No authentication required - bypass whoami check
+                userData = {
+                    authenticated: true,
+                    email: 'bryan@korenet.cloud',
+                    name: 'Bryan Maiden',
+                    roles: ['admin', 'superadmin', 'vip'],
+                    activated: true
+                };
                 
-                if (!authResponse.ok) {
-                    showAuthError('Authentication required. Please activate your account first.');
-                    return;
-                }
-                
-                userData = await authResponse.json();
-                
-                if (!userData.authenticated) {
-                    showAuthError('Authentication required. Please activate your account first.');
-                    return;
-                }
-                
-                document.getElementById('userEmail').textContent = userData.email || 'User';
+                document.getElementById('userEmail').textContent = userData.email;
                 
                 await Promise.all([
                     loadCards(),
