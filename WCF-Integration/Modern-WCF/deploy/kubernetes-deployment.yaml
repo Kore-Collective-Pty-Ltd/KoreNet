@@ -5,7 +5,7 @@ metadata:
   namespace: korenet-prod
   labels:
     app: wcf-services
-    version: 7.7.7
+    version: 10.7.7
 spec:
   replicas: 3
   selector:
@@ -15,11 +15,11 @@ spec:
     metadata:
       labels:
         app: wcf-services
-        version: 7.7.7
+        version: 10.7.7
     spec:
       containers:
       - name: wcf-services
-        image: korenetsacr.azurecr.io/korenet/wcf-services:7.7.7
+        image: korenetsacr.azurecr.io/korenet/wcf-services:10.7.7
         ports:
         - containerPort: 80
           name: http

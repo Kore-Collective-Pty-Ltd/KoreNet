@@ -1,5 +1,5 @@
 
-version: "7.7.7"
+version: "10.7.7"
 name: "vale-omniversal-liquidity-bridge"
 
 sovereign_fiat:

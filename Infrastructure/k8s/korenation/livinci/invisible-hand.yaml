@@ -20,7 +20,7 @@ spec:
       serviceAccountName: livinci-sa
       containers:
       - name: economic-engine
-        image: korenetsacr.azurecr.io/korenet/invisible-hand:7.7.7
+        image: korenetsacr.azurecr.io/korenet/invisible-hand:10.7.7
         ports:
         - containerPort: 8080
         - containerPort: 9090

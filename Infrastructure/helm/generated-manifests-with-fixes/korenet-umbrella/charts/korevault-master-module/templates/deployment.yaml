@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: korevault-master
-          image: "korenetsacr.azurecr.io/korenet/api:7.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:10.7.7"
           imagePullPolicy: Always
           ports:
             - name: http

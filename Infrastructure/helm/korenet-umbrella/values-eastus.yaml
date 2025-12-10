@@ -2,7 +2,7 @@
 global:
   environment: "production"
   region: "eastus"
-  imageTag: "7.7.7"
+  imageTag: "10.7.7"
 
 ingress:
   enabled: true
@@ -54,7 +54,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "7.7.7"
+    tag: "10.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -69,7 +69,7 @@ mesh:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "7.7.7"
+    tag: "10.7.7"
   env:
     - name: MESH_ENABLED
       value: "true"
