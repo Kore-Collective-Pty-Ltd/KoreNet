@@ -233,7 +233,7 @@ namespace KoreNet.API.Controllers
         public string BeneficiaryName { get; set; } = string.Empty;
         public string SettlementStatus { get; set; } = string.Empty;
         public DateTime ProcessedAt { get; set; }
-        public List<ExecutionStep> ExecutionSteps { get; set; } = new();
+        public List<Models.ExecutionStep> ExecutionSteps { get; set; } = new();
         public Dictionary<string, bool> ForcedOperations { get; set; } = new();
         public ComplianceResult? Compliance { get; set; }
         public PidCodesResult? PidCodes { get; set; }
