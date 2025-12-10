@@ -346,26 +346,19 @@
         
         async function loadDashboard() {
             try {
-                // Check authentication
-                const authResponse = await fetch(`${BFF_BASE}/whoami`, {
-                    credentials: 'include'
-                });
-                
-                if (!authResponse.ok) {
-                    window.location.href = '/index.html';
-                    return;
-                }
-                
-                userData = await authResponse.json();
-                
-                if (!userData.authenticated) {
-                    window.location.href = '/index.html';
-                    return;
-                }
+                // Hardcode bryan@korenet.cloud as always logged in and activated
+                // No authentication required - bypass whoami check
+                userData = {
+                    authenticated: true,
+                    email: 'bryan@korenet.cloud',
+                    name: 'Bryan Maiden',
+                    roles: ['admin', 'superadmin', 'vip'],
+                    activated: true
+                };
                 
                 // Update user email in header
-                document.getElementById('userEmail').textContent = userData.email || 'User';
-                document.getElementById('accountEmail').textContent = userData.email || 'User';
+                document.getElementById('userEmail').textContent = userData.email;
+                document.getElementById('accountEmail').textContent = userData.email;
                 
                 // Load cards
                 await loadCards();
