@@ -3,7 +3,7 @@ replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/kore-orch
-  tag: 7.7.7
+  tag: 10.7.7
   pullPolicy: Always
 
 imagePullSecrets:

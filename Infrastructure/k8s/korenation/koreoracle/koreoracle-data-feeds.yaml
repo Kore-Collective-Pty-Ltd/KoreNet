@@ -117,7 +117,7 @@ metadata:
   namespace: koreoracle
   labels:
     app: koreoracle
-    version: "7.7.7"
+    version: "10.7.7"
 spec:
   replicas: 5
   strategy:
@@ -132,7 +132,7 @@ spec:
     metadata:
       labels:
         app: koreoracle
-        version: "7.7.7"
+        version: "10.7.7"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
@@ -150,7 +150,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: koreoracle
-        image: korenetsacr.azurecr.io/koreoracle:7.7.7
+        image: korenetsacr.azurecr.io/koreoracle:10.7.7
         imagePullPolicy: Always
         ports:
         - name: http

@@ -1,6 +1,6 @@
 global:
   registry: korenetsacr.azurecr.io
-  version: 7.7.7
+  version: 10.7.7
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
@@ -28,7 +28,7 @@ global:
   # Branding Configuration - Omega Ultra Sovereign Edition
   branding:
     tier: "Omega Ultra"
-    version: "7.7.7"
+    version: "10.7.7"
     modes:
       militarySovereign: true
       omniversal: true
@@ -40,7 +40,7 @@ global:
   omegaUltraSovereign:
     enabled: true
     mode: "READ_ONLY"
-    version: "7.7.7"
+    version: "10.7.7"
     krpt:
       enabled: true
       retentionPeriod: "P7Y"
@@ -176,7 +176,7 @@ inspectorgadget:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
-    tag: 7.7.7
+    tag: 10.7.7
 koretunnel:
   enabled: true
 korevault-master:
@@ -280,7 +280,7 @@ monitoring:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/monitoring
-    tag: 7.7.7
+    tag: 10.7.7
 benjii:
   enabled: true
 vip:
@@ -306,43 +306,43 @@ koreorchestrator:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 7.7.7
+    tag: 10.7.7
 extensions:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/extensions
-    tag: 7.7.7
+    tag: 10.7.7
 integrations:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/integrations
-    tag: 7.7.7
+    tag: 10.7.7
 validation:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: 7.7.7
+    tag: 10.7.7
 smartcontracts:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/smartcontracts
-    tag: 7.7.7
+    tag: 10.7.7
 azureaifoundry:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
-    tag: 7.7.7
+    tag: 10.7.7
 enterprise-orchestration:
   enabled: true
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
-    tag: 7.7.7
+    tag: 10.7.7
 korecardgateway:
   enabled: true
 korevirtualcardmanager:
@@ -361,7 +361,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: 7.7.7
+    tag: 10.7.7
   service:
     type: ClusterIP
     port: 80
@@ -387,7 +387,7 @@ kores2siban:
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: 7.7.7
+    tag: 10.7.7
   ingress:
     enabled: true
     host: s2siban.korenet.cloud
@@ -419,13 +419,13 @@ admin-portal:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/admin-portal
-    tag: 7.7.7
+    tag: 10.7.7
 omniview:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: 7.7.7
+    tag: 10.7.7
   service:
     type: ClusterIP
     port: 80
@@ -453,7 +453,7 @@ omniview:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: OmniView__Version
-      value: "7.7.7"
+      value: "10.7.7"
     - name: OmniView__Edition
       value: "Omega Ultra Sovereign Edition"
     - name: OmniView__FabricDataEndpoint
@@ -481,7 +481,7 @@ sentinel-omniview:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 7.7.7
+    tag: 10.7.7
   service:
     type: ClusterIP
     port: 80
@@ -517,7 +517,7 @@ korequantum:
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korequantum
-    tag: 7.7.7
+    tag: 10.7.7
   service:
     type: ClusterIP
     http:
@@ -575,7 +575,7 @@ koreglobal:
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: 7.7.7
+    tag: 10.7.7
   service:
     type: ClusterIP
     http:
@@ -635,7 +635,7 @@ koreaudit:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/koreaudit
-    tag: 7.7.7
+    tag: 10.7.7
   service:
     type: ClusterIP
     http:
@@ -695,7 +695,7 @@ kore-orch:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/kore-orch
-    tag: 7.7.7
+    tag: 10.7.7
   service:
     type: ClusterIP
     http:

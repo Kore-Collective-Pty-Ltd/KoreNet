@@ -1,7 +1,7 @@
 
 global:
   registry: korenetsacr.azurecr.io
-  version: 7.7.7
+  version: 10.7.7
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
@@ -9,7 +9,7 @@ global:
   productionMode: true
   allowMocks: false
   strictProduction: true
-  omega777Enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  omega777Enabled: true  # AlphaOmega (Omega777) v10.7.7 - GLOBALLY ACTIVATED
   militarySovereignMode: true  # Military-grade sovereign capabilities
   omniversalWorkloadExpert: true  # Omniversal workload orchestration
   enhancedIntegration: true  # Enhanced cross-module integration
@@ -498,9 +498,9 @@ credit-settlement:
   replicaCount: 2
 
 alphaomega:
-  enabled: true  # AlphaOmega (Omega777) v7.7.7 - GLOBALLY ACTIVATED
+  enabled: true  # AlphaOmega (Omega777) v10.7.7 - GLOBALLY ACTIVATED
   replicaCount: 3  # Increased for production workload
-  version: 7.7.7
+  version: 10.7.7
   grpcEndpoint: alphaomega-service.korenet.svc.cluster.local:50051
   features:
     genesisBlockLinking: true

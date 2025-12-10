@@ -390,7 +390,7 @@
         "PASSPORT",
         "SYMBOLIC"
       ],
-      "version": "7.7.7"
+      "version": "10.7.7"
     },
     "military_passport": {
       "enabled": true,
