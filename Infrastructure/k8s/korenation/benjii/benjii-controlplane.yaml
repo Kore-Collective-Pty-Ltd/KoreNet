@@ -28,7 +28,7 @@ spec:
         fsGroup: 1000
       containers:
       - name: controlplane
-        image: korenetsacr.azurecr.io/korenet/benjii-controlplane:7.7.7
+        image: korenetsacr.azurecr.io/korenet/benjii-controlplane:10.7.7
         ports:
         - name: http
           containerPort: 8080

@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: koretreasury
-          image: korenetsacr.azurecr.io/koretreasury:7.7.7
+          image: korenetsacr.azurecr.io/koretreasury:10.7.7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

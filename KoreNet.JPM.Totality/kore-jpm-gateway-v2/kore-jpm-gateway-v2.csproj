@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.JPM.Gateway</RootNamespace>
     <AssemblyName>kore-jpm-gateway-v2</AssemblyName>
-    <Version>7.7.77</Version>
+    <Version>10.7.77</Version>
     <Authors>Kore Collective</Authors>
     <Company>Kore Collective Pty Ltd</Company>
     <Product>KoreNet JPM Totality Gateway</Product>

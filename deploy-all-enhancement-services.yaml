@@ -33,7 +33,7 @@ spec:
     spec:
       containers:
       - name: extensions
-        image: korenetsacr.azurecr.io/extensions:7.7.7
+        image: korenetsacr.azurecr.io/extensions:10.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -104,7 +104,7 @@ spec:
     spec:
       containers:
       - name: integrations
-        image: korenetsacr.azurecr.io/integrations:7.7.7
+        image: korenetsacr.azurecr.io/integrations:10.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -175,7 +175,7 @@ spec:
     spec:
       containers:
       - name: monitoring
-        image: korenetsacr.azurecr.io/monitoring:7.7.7
+        image: korenetsacr.azurecr.io/monitoring:10.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -246,7 +246,7 @@ spec:
     spec:
       containers:
       - name: validation
-        image: korenetsacr.azurecr.io/validation:7.7.7
+        image: korenetsacr.azurecr.io/validation:10.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -317,7 +317,7 @@ spec:
     spec:
       containers:
       - name: smartcontracts
-        image: korenetsacr.azurecr.io/smartcontracts:7.7.7
+        image: korenetsacr.azurecr.io/smartcontracts:10.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -388,7 +388,7 @@ spec:
     spec:
       containers:
       - name: azureaifoundry
-        image: korenetsacr.azurecr.io/azureaifoundry:7.7.7
+        image: korenetsacr.azurecr.io/azureaifoundry:10.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051

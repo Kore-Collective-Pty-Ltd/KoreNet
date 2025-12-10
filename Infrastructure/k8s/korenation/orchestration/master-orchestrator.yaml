@@ -255,7 +255,7 @@ metadata:
   namespace: kore-orchestration
   labels:
     app: master-orchestrator
-    version: "7.7.7"
+    version: "10.7.7"
     tier: orchestration
 spec:
   replicas: 3
@@ -271,7 +271,7 @@ spec:
     metadata:
       labels:
         app: master-orchestrator
-        version: "7.7.7"
+        version: "10.7.7"
         tier: orchestration
       annotations:
         prometheus.io/scrape: "true"
@@ -291,7 +291,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: orchestrator
-        image: korenetsacr.azurecr.io/master-orchestrator:7.7.7
+        image: korenetsacr.azurecr.io/master-orchestrator:10.7.7
         imagePullPolicy: Always
         ports:
         - name: grpc
