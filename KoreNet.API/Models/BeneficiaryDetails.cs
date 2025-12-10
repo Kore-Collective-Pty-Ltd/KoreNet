@@ -10,6 +10,7 @@ namespace KoreNet.API.Models
         public string SwiftCode { get; set; } = string.Empty;
         public string AccountHolderName { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
+        public string BankAddress { get; set; } = string.Empty;
         public string Currency { get; set; } = string.Empty;
         public BeneficiaryContact Contact { get; set; } = new();
     }
