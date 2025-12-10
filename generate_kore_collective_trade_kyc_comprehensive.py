@@ -4,6 +4,8 @@ Kore Collective Pty Ltd - Comprehensive Trade KYC Document Generator
 Enhanced version with all sections, board resolution, BofA confirmations,
 vault certificate, and proper page breaks using KeepTogether.
 
+Uses the official Kore Collective Final Template with dark background.
+
 Directors: Bryan Wayne Maiden, Francis Hendrika van Heerden
 """
 
@@ -26,6 +28,32 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, cm
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from reportlab.pdfgen import canvas
+
+
+TEMPLATE_BACKGROUND_PATH = "docs/templates/kore_collective_header.png"
+
+
+def add_kore_collective_background(canvas_obj, doc):
+    """Add Kore Collective template background to each page"""
+    canvas_obj.saveState()
+    
+    page_width, page_height = A4
+    
+    if os.path.exists(TEMPLATE_BACKGROUND_PATH):
+        canvas_obj.drawImage(
+            TEMPLATE_BACKGROUND_PATH,
+            0, 0,
+            width=page_width,
+            height=page_height,
+            preserveAspectRatio=False,
+            mask='auto'
+        )
+    else:
+        canvas_obj.setFillColor(colors.Color(0.02, 0.05, 0.1))
+        canvas_obj.rect(0, 0, page_width, page_height, fill=1, stroke=0)
+    
+    canvas_obj.restoreState()
 
 
 class KoreCollectiveComprehensiveTradeKYCGenerator:
@@ -34,11 +62,13 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         self.setup_custom_styles()
         self.timestamp = datetime.datetime.now(datetime.timezone.utc)
         self.document_id = f"KC-KYC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.use_dark_template = True
         
     def setup_custom_styles(self):
-        """Setup custom PDF styles for Kore Collective template"""
+        """Setup custom PDF styles for Kore Collective template with dark background"""
         self.kore_blue = colors.Color(0.05, 0.2, 0.4)
         self.kore_gold = colors.Color(0.8, 0.65, 0.2)
+        self.kore_magenta = colors.Color(0.7, 0.1, 0.4)
         self.bofa_red = colors.Color(0.86, 0.08, 0.19)
         self.barclays_blue = colors.Color(0.0, 0.67, 0.87)
         
@@ -48,7 +78,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             fontSize=24,
             spaceAfter=20,
             alignment=TA_CENTER,
-            textColor=self.kore_blue,
+            textColor=colors.white,
             fontName="Helvetica-Bold",
         )
         
@@ -68,7 +98,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             fontSize=14,
             spaceAfter=12,
             spaceBefore=15,
-            textColor=self.kore_blue,
+            textColor=colors.white,
             fontName="Helvetica-Bold",
         )
         
@@ -88,6 +118,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             fontSize=10,
             spaceAfter=6,
             alignment=TA_JUSTIFY,
+            textColor=colors.white,
         )
         
         self.small_style = ParagraphStyle(
@@ -95,7 +126,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             parent=self.styles["Normal"],
             fontSize=8,
             spaceAfter=4,
-            textColor=colors.grey,
+            textColor=colors.Color(0.7, 0.7, 0.7),
         )
         
         self.center_style = ParagraphStyle(
@@ -104,6 +135,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             fontSize=10,
             spaceAfter=6,
             alignment=TA_CENTER,
+            textColor=colors.white,
         )
         
         self.footer_style = ParagraphStyle(
@@ -111,7 +143,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             parent=self.styles["Normal"],
             fontSize=8,
             alignment=TA_CENTER,
-            textColor=colors.grey,
+            textColor=colors.Color(0.7, 0.7, 0.7),
         )
         
         self.certificate_style = ParagraphStyle(
@@ -121,12 +153,14 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             spaceAfter=8,
             alignment=TA_CENTER,
             fontName="Helvetica-Bold",
-            textColor=self.kore_blue,
+            textColor=colors.white,
         )
 
     def create_letterhead(self):
-        """Create Kore Collective letterhead"""
+        """Create Kore Collective letterhead - minimal for dark template (logo is in background)"""
         elements = []
+        
+        elements.append(Spacer(1, 60))
         
         letterhead_data = [
             [
@@ -134,7 +168,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
                     "LetterheadTitle",
                     parent=self.styles["Normal"],
                     fontSize=18,
-                    textColor=self.kore_blue,
+                    textColor=colors.white,
                     fontName="Helvetica-Bold",
                     alignment=TA_CENTER,
                 )),
@@ -144,7 +178,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
                     "LetterheadReg",
                     parent=self.styles["Normal"],
                     fontSize=9,
-                    textColor=colors.grey,
+                    textColor=colors.Color(0.7, 0.7, 0.7),
                     alignment=TA_CENTER,
                 )),
             ],
@@ -162,7 +196,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
                     "LetterheadAddress",
                     parent=self.styles["Normal"],
                     fontSize=8,
-                    textColor=colors.grey,
+                    textColor=colors.Color(0.7, 0.7, 0.7),
                     alignment=TA_CENTER,
                 )),
             ],
@@ -171,7 +205,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
                     "LetterheadContact",
                     parent=self.styles["Normal"],
                     fontSize=8,
-                    textColor=colors.grey,
+                    textColor=colors.Color(0.7, 0.7, 0.7),
                     alignment=TA_CENTER,
                 )),
             ],
@@ -215,7 +249,8 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         ref_table.setStyle(TableStyle([
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('TEXTCOLOR', (0, 0), (0, -1), self.kore_blue),
+            ('TEXTCOLOR', (0, 0), (0, -1), self.kore_gold),
+            ('TEXTCOLOR', (1, 0), (1, -1), colors.white),
             ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
             ('ALIGN', (1, 0), (1, -1), 'LEFT'),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
@@ -1438,7 +1473,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         elements.extend(self.create_authorization_section())
         elements.extend(self.create_footer())
         
-        doc.build(elements)
+        doc.build(elements, onFirstPage=add_kore_collective_background, onLaterPages=add_kore_collective_background)
         
         return filename, self.document_id
 
