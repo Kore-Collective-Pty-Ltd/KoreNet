@@ -195,6 +195,116 @@ builder.Services.AddHttpClient("KoreTreasuryAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["KORETREASURY_API_URL"] ?? "https://koretreasury.korenet.cloud");
 });
 
+builder.Services.AddHttpClient("KoreLedgerAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KORELEDGER_API_URL"] ?? "https://koreledger.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreAuditAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREAUDIT_API_URL"] ?? "https://koreaudit.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreBridgeAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREBRIDGE_API_URL"] ?? "https://korebridge.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("SwiftBridgeAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SWIFTBRIDGE_API_URL"] ?? "https://swiftbridge.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("AtomicSwapAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ATOMICSWAP_API_URL"] ?? "https://atomicswap.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("StablecoinAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["STABLECOIN_API_URL"] ?? "https://stablecoin.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreDexAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREDEX_API_URL"] ?? "https://koredex.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreExchangeAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREEXCHANGE_API_URL"] ?? "https://koreexchange.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("SaharaSandsAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SAHARASANDS_API_URL"] ?? "https://sahara.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("AfroNexusAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["AFRONEXUS_API_URL"] ?? "https://afronexus.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("CommodityHubAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["COMMODITYHUB_API_URL"] ?? "https://commodityhub.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("UALAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["UAL_API_URL"] ?? "https://ual.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("ULLAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ULL_API_URL"] ?? "https://ull.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreCardGatewayAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KORECARDGATEWAY_API_URL"] ?? "https://korecardgateway.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("QuestAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["QUEST_API_URL"] ?? "https://quest.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("OneKoreAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ONEKORE_API_URL"] ?? "https://onekore.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreHQAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREHQ_API_URL"] ?? "https://korehq.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("SentinelAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SENTINEL_API_URL"] ?? "https://sentinel.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreGuardAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREGUARD_API_URL"] ?? "https://koreguard.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("SmartContractsAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SMARTCONTRACTS_API_URL"] ?? "https://smartcontracts.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("LICKAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["LICK_API_URL"] ?? "https://lick.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreISO20022API", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREISO20022_API_URL"] ?? "https://koreiso.korenet.cloud");
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
