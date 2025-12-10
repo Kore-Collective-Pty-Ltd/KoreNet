@@ -6,7 +6,7 @@ metadata:
   labels:
     app: universal-vale-bridge
     component: vale-bridge
-    version: "7.7.7"
+    version: "10.7.7"
 spec:
   replicas: 5
   selector:
@@ -17,12 +17,12 @@ spec:
       labels:
         app: universal-vale-bridge
         component: vale-bridge
-        version: "7.7.7"
+        version: "10.7.7"
     spec:
       serviceAccountName: korenet-deploy
       containers:
       - name: vale-bridge
-        image: korenetsacr.azurecr.io/universal-vale-bridge:7.7.7
+        image: korenetsacr.azurecr.io/universal-vale-bridge:10.7.7
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -156,7 +156,7 @@ data:
     vale:
       bridge:
         name: "Universal Vale Bridge"
-        version: "7.7.7"
+        version: "10.7.7"
         mode: "production"
         capacity:
           total: "700000000 DCCNY"

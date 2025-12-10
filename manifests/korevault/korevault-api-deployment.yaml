@@ -36,9 +36,9 @@ spec:
 
       - name: korevault-api
 
-        image: korenetsacr.azurecr.io/korevault:7.7.7-services:7.7.7
+        image: korenetsacr.azurecr.io/korevault:10.7.7-services:10.7.7
 
-        image: korenetsacr.azurecr.io/korevault:7.7.7-services:latest
+        image: korenetsacr.azurecr.io/korevault:10.7.7-services:latest
 
         ports:
 

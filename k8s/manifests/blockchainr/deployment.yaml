@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: blockchainr
-          image: korenetsacr.azurecr.io/blockchainr:7.7.7
+          image: korenetsacr.azurecr.io/blockchainr:10.7.7
           imagePullPolicy: IfNotPresent
           ports:
             - name: grpc

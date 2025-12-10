@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: korevault
-          image: korenetsacr.azurecr.io/korevault:7.7.7-services:latest
+          image: korenetsacr.azurecr.io/korevault:10.7.7-services:latest
           imagePullPolicy: Always
           command: ["dotnet", "KoreVault.Master.dll"]
           ports:

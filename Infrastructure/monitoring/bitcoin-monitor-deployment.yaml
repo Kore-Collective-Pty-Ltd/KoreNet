@@ -47,7 +47,7 @@ spec:
     spec:
       containers:
       - name: bitcoin-monitor
-        image: korenetsacr.azurecr.io/korenet/bitcoin-monitor:7.7.7
+        image: korenetsacr.azurecr.io/korenet/bitcoin-monitor:10.7.7
         imagePullPolicy: Always
         command: ["python3"]
         args: ["/app/bitcoin-monitor.py", "--continuous", "300"]
