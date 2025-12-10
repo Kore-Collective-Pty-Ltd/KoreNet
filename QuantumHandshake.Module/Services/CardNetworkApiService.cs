@@ -48,7 +48,7 @@ namespace QuantumHandshake.Module.Services
                     Name = "Visa",
                     ApiUrl = configuration["CardNetworks:Visa:ApiUrl"] ?? 
                              Environment.GetEnvironmentVariable("VISA_API_URL") ?? 
-                             "https://sandbox.api.visa.com",
+                             "https://api.visa.com",
                     ApiKey = configuration["CardNetworks:Visa:ApiKey"] ?? 
                              Environment.GetEnvironmentVariable("VISA_API_KEY") ?? 
                              string.Empty,
@@ -61,7 +61,7 @@ namespace QuantumHandshake.Module.Services
                     Name = "MasterCard",
                     ApiUrl = configuration["CardNetworks:MasterCard:ApiUrl"] ?? 
                              Environment.GetEnvironmentVariable("MASTERCARD_API_URL") ?? 
-                             "https://sandbox.api.mastercard.com",
+                             "https://api.mastercard.com",
                     ApiKey = configuration["CardNetworks:MasterCard:ApiKey"] ?? 
                              Environment.GetEnvironmentVariable("MASTERCARD_API_KEY") ?? 
                              string.Empty,
