@@ -3290,14 +3290,14 @@ public class CardPortalBFFController : ControllerBase
                 smartContractValidation = true,
                 consensusRequired = true,
                 realTimeStatus = true,
-                networks = new[]
+                networks = new object[]
                 {
-                    new { name = "Ethereum", status = "Active", blockHeight = 21350000, gasPrice = "25 gwei" },
-                    new { name = "Bitcoin", status = "Active", blockHeight = 875000, feeRate = "15 sat/vB" },
-                    new { name = "Polygon", status = "Active", blockHeight = 65000000, gasPrice = "50 gwei" },
-                    new { name = "Solana", status = "Active", slot = 300000000, priorityFee = "0.00001 SOL" },
-                    new { name = "BNB Chain", status = "Active", blockHeight = 45000000, gasPrice = "3 gwei" },
-                    new { name = "Tron", status = "Active", blockHeight = 68000000, energyPrice = "420 sun" }
+                    new { name = "Ethereum", status = "Active", blockHeight = 21350000, fee = "25 gwei" },
+                    new { name = "Bitcoin", status = "Active", blockHeight = 875000, fee = "15 sat/vB" },
+                    new { name = "Polygon", status = "Active", blockHeight = 65000000, fee = "50 gwei" },
+                    new { name = "Solana", status = "Active", blockHeight = 300000000, fee = "0.00001 SOL" },
+                    new { name = "BNB Chain", status = "Active", blockHeight = 45000000, fee = "3 gwei" },
+                    new { name = "Tron", status = "Active", blockHeight = 68000000, fee = "420 sun" }
                 },
                 timestamp = DateTime.UtcNow
             });
