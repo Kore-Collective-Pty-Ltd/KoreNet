@@ -18,6 +18,12 @@ namespace KoreNet.API.Models
         public string RequestorEmail { get; set; } = string.Empty;
         public string Environment { get; set; } = "production";
         public string Priority { get; set; } = "Critical";
+        
+        /// <summary>
+        /// Enable auto-approval for internal KoreNet operations.
+        /// When true, bypasses manual validation requirements and auto-generates compliance documentation IDs.
+        /// </summary>
+        public bool AutoApproval { get; set; } = true;
     }
 
 
@@ -63,6 +69,12 @@ namespace KoreNet.API.Models
         public string BoardApprovalDocId { get; set; } = string.Empty;
         public bool CorrespondentBankConfirmed { get; set; }
         public bool SwiftUetrEnabled { get; set; } = true;
+        
+        /// <summary>
+        /// Indicates that auto-approval has been applied to this request.
+        /// When true, compliance documentation IDs are auto-generated.
+        /// </summary>
+        public bool AutoApproved { get; set; }
     }
 
     public class EscrowSettlementResult
