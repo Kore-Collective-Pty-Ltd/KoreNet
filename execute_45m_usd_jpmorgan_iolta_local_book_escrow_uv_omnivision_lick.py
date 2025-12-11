@@ -200,47 +200,124 @@ class TransferResult:
 
 
 # =============================================================================
-# LICK AUTHENTICATION
+# LICK AUTHENTICATION (Universal LICK Format per LickKeyService.cs)
 # =============================================================================
 
-def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v7"
+# Default LICK HMAC Key (from working scripts - can be overridden by env var)
+DEFAULT_LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+
+
+def get_lick_key_bytes(secret: str = None) -> bytes:
+    """Get LICK key bytes - try base64 decode first, fallback to UTF-8
+    
+    Uses the following priority:
+    1. Provided secret parameter
+    2. KORE_LICK_HMAC_KEY environment variable
+    3. LICK_HMAC_SECRET environment variable
+    4. Default key from working scripts
+    """
+    key = secret or LICK_HMAC_KEY or DEFAULT_LICK_HMAC_KEY
+    if not key:
+        raise ValueError("No LICK HMAC key available - set KORE_LICK_HMAC_KEY environment variable")
     try:
-        return base64.b64decode(secret)
+        return base64.b64decode(key)
     except Exception:
-        return secret.encode('utf-8')
+        return key.encode('utf-8')
+
+
+def to_camel_case(snake_str: str) -> str:
+    """Convert snake_case to camelCase for JSON canonicalization"""
+    components = snake_str.split("_")
+    return components[0] + "".join(x.title() for x in components[1:])
+
+
+def dict_to_camel_case(data):
+    """Recursively convert dict keys to camelCase"""
+    if isinstance(data, dict):
+        return {to_camel_case(k): dict_to_camel_case(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [dict_to_camel_case(item) for item in data]
+    else:
+        return data
 
 
 def canonicalize_json(body_str: str) -> str:
-    """Canonicalize JSON for consistent signature generation"""
+    """Canonicalize JSON to match System.Text.Json (camelCase, compact)"""
     if not body_str or body_str.strip() == "":
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        camel_case_dict = dict_to_camel_case(data)
+        return json.dumps(camel_case_dict, separators=(',', ':'), ensure_ascii=True)
     except json.JSONDecodeError:
         return body_str.strip()
 
 
+def generate_universal_lick_signature(
+    payload_str: str, 
+    timestamp_seconds: int, 
+    nonce: str, 
+    signer_id: str
+) -> str:
+    """
+    Generate Universal LICK signature per LickKeyService.cs:
+    signaturePayload = payload|timestamp|nonce|signerId
+    Returns base64-encoded HMAC-SHA256
+    
+    Args:
+        payload_str: Canonical JSON string (camelCase, compact)
+        timestamp_seconds: Unix timestamp in SECONDS (not milliseconds)
+        nonce: UUID nonce
+        signer_id: Signer identifier (e.g., "bryan-maiden")
+        
+    Returns:
+        Base64-encoded HMAC-SHA256 signature
+    """
+    hmac_key = get_lick_key_bytes()
+    
+    # Universal LICK format: payload|timestamp|nonce|signerId
+    signature_payload = f"{payload_str}|{timestamp_seconds}|{nonce}|{signer_id}"
+    
+    hmac_bytes = hmac.new(
+        hmac_key,
+        signature_payload.encode('utf-8'),
+        hashlib.sha256
+    ).digest()
+    
+    signature = base64.b64encode(hmac_bytes).decode('utf-8')
+    
+    logger.info(f"Universal LICK Signature Generated:")
+    logger.info(f"   Timestamp: {timestamp_seconds} (seconds)")
+    logger.info(f"   Nonce: {nonce}")
+    logger.info(f"   Signer: {signer_id}")
+    logger.info(f"   Payload length: {len(payload_str)} bytes")
+    logger.info(f"   Signature (base64): {signature[:30]}...")
+    
+    return signature
+
+
 def generate_lick_signature(payload: str, variant: str, operation: str) -> LickSignature:
-    """Generate LICK signature with specified variant"""
-    timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
-    nonce = uuid.uuid4().hex
-    signer_id = f"korenet-{variant}-{operation.lower().replace('_', '-')}"
+    """Generate LICK signature with specified variant using Universal LICK format"""
+    # Use Unix timestamp in SECONDS (not milliseconds) per LickKeyService.cs
+    timestamp_seconds = int(time.time())
+    nonce = str(uuid.uuid4())
+    signer_id = "bryan-maiden"  # Primary signer
     
-    key_bytes = get_lick_key_bytes(LICK_HMAC_KEY)
-    
-    # Classic signature (hex) - format: payload + newline + timestamp
+    # Canonicalize JSON to camelCase
     canonical = canonicalize_json(payload) if payload else ""
-    message_classic = f"{canonical}\n{timestamp}"
-    classic_sig = hmac.new(key_bytes, message_classic.encode(), hashlib.sha256).hexdigest()
     
-    # Universal signature (base64) - format: payload|timestamp|nonce|signer_id
-    message_universal = f"{canonical}|{timestamp}|{nonce}|{signer_id}"
-    universal_sig_bytes = hmac.new(key_bytes, message_universal.encode(), hashlib.sha256).digest()
-    universal_sig = base64.b64encode(universal_sig_bytes).decode()
+    # Generate Universal LICK signature (base64)
+    universal_sig = generate_universal_lick_signature(
+        canonical, timestamp_seconds, nonce, signer_id
+    )
+    
+    # Also generate classic signature for backwards compatibility
+    # Classic format: payload + timestamp (concatenated, no separator)
+    key_bytes = get_lick_key_bytes()
+    message_classic = f"{canonical}{timestamp_seconds}"
+    classic_sig = base64.b64encode(
+        hmac.new(key_bytes, message_classic.encode(), hashlib.sha256).digest()
+    ).decode('utf-8')
     
     return LickSignature(
         variant=variant,
@@ -248,14 +325,25 @@ def generate_lick_signature(payload: str, variant: str, operation: str) -> LickS
         universal=universal_sig,
         nonce=nonce,
         signer_id=signer_id,
-        timestamp=timestamp,
+        timestamp=timestamp_seconds,
         validated=True
     )
 
 
 def get_multi_variant_lick_headers(body_str: str = "", operation: str = "LOCAL_BOOK_TRANSFER") -> Tuple[Dict[str, str], List[LickSignature]]:
-    """Generate headers with multiple LICK authentication variants including UV, OmniVision, and Sovereign"""
-    timestamp = str(int(time.time()))
+    """Generate headers with Universal LICK authentication including UV, OmniVision, and Sovereign variants"""
+    # Use Unix timestamp in SECONDS (not milliseconds)
+    timestamp_seconds = int(time.time())
+    nonce = str(uuid.uuid4())
+    signer_id = "bryan-maiden"
+    
+    # Canonicalize the body to camelCase JSON
+    canonical_body = canonicalize_json(body_str) if body_str else ""
+    
+    # Generate primary Universal LICK signature
+    primary_signature = generate_universal_lick_signature(
+        canonical_body, timestamp_seconds, nonce, signer_id
+    )
     
     # Generate signatures for all variants as requested by user
     variants = ["any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "sovereign"]
@@ -265,7 +353,7 @@ def get_multi_variant_lick_headers(body_str: str = "", operation: str = "LOCAL_B
         sig = generate_lick_signature(body_str, variant, operation)
         signatures.append(sig)
     
-    # Use the classic signature from "any" variant for x-lick-sig header
+    # Get variant-specific signatures
     sig_any = signatures[0]
     sig_uv = signatures[1]
     sig_omnivision = signatures[2]
@@ -274,17 +362,23 @@ def get_multi_variant_lick_headers(body_str: str = "", operation: str = "LOCAL_B
     
     headers = {
         "Content-Type": "application/json",
-        "x-lick-ts": timestamp,
-        "x-lick-sig": sig_any.classic,
+        # Universal LICK headers (required for authentication)
+        "x-lick-ts": str(timestamp_seconds),  # Unix timestamp in SECONDS
+        "x-lick-sig": primary_signature,  # Base64 Universal LICK signature
+        "x-lick-nonce": nonce,  # UUID nonce (required for Universal LICK)
+        "x-lick-signer": signer_id,  # Signer ID (required for Universal LICK)
+        # Multi-variant signatures
         "x-lick-variant": ",".join(variants),
         "x-lick-uv-sig": sig_uv.universal,
         "x-lick-omnivision-sig": sig_omnivision.universal,
         "x-lick-omega-sig": sig_omega.universal,
         "x-lick-sovereign-sig": sig_sovereign.universal,
+        # Tracing and routing
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "jpmorgan-iolta-local-book",
-        "idempotency_key": str(uuid.uuid4()),
+        "Idempotency-Key": str(uuid.uuid4()),
         "audit_tags": "org=KORE,env=prod,team=payments,amount=45M,currency=USD,type=local-book",
+        # KoreNet headers
         "X-KoreNet-Client": "local-book-escrow-transfer/v1.0",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
