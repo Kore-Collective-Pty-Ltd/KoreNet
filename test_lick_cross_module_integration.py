@@ -13,7 +13,7 @@ def test_api_to_fabric():
         response = requests.get(
             f"{API_URL}/api/vault/list",
             headers={"Authorization": f"Bearer {TOKEN}"},
-            verify=False,
+            verify=True,
             timeout=30,
         )
         print(f"API → Fabric: {response.status_code}")
@@ -38,7 +38,7 @@ def test_lick_signature_generation():
                 "Content-Type": "application/json",
             },
             json={"data": "test-data-001", "authorizedBy": "General Benjii"},
-            verify=False,
+            verify=True,
             timeout=30,
         )
         print(f"LICK Signature Generation: {response.status_code}")
@@ -68,7 +68,7 @@ def test_batch_signatures():
                 "dataItems": {"item1": "data1", "item2": "data2", "item3": "data3"},
                 "authorizedBy": "General Benjii",
             },
-            verify=False,
+            verify=True,
             timeout=30,
         )
         print(f"Batch Signatures: {response.status_code}")

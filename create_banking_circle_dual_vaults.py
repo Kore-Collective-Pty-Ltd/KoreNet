@@ -137,8 +137,8 @@ def create_banking_circle_vault(auth_token, vault_number):
             f"{API_BASE_URL}/vault/create-banking-circle-vault",
             json=vault_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -195,8 +195,8 @@ def configure_banking_circle_pairing(auth_token, vault_id, vault_number):
             f"{API_BASE_URL}/vault/{vault_id}/pair-bank-account",
             json=pairing_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 

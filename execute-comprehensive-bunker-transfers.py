@@ -41,8 +41,8 @@ def create_uba_ghana_vault():
             f"{LOCAL_URL}/api/institutionalvault/uba-ghana/create-vault",
             json=vault_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -80,8 +80,8 @@ def create_ecobank_ghana_vault():
             f"{LOCAL_URL}/api/institutionalvault/ecobank-ghana/create-vault",
             json=vault_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -124,8 +124,8 @@ def execute_fnb_bank_transfer():
             f"{LOCAL_URL}/api/institutionalvault/fnb/bank-transfer",
             json=transfer_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -166,8 +166,8 @@ def execute_bunker_bitcoin_transfer(amount, destination, recipient_name):
             f"{LOCAL_URL}/api/bunkervault/command",
             json=bunker_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -213,8 +213,8 @@ def execute_bunker_ethereum_transfer(amount, destination, recipient_name):
             f"{LOCAL_URL}/api/bunkervault/command",
             json=bunker_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -263,8 +263,8 @@ def execute_original_kcsa_transfers():
             f"{LOCAL_URL}/api/transfer/crypto-transfer-legacy",
             json=usdt_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -295,8 +295,8 @@ def execute_original_kcsa_transfers():
             f"{LOCAL_URL}/api/transfer/bitcoin-transfer",
             json=btc_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -328,8 +328,8 @@ def check_bunker_status():
         response = requests.get(
             f"{LOCAL_URL}/api/bunkervault/status",
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=10,
         )
 

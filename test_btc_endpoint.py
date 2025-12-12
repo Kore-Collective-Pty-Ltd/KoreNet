@@ -13,7 +13,7 @@ def test_btc_node_status():
 
     api_urls = [
         "http://localhost:5000",
-        "http://localhost:8081",
+        "https://api.korenet.cloud",
         "https://api.korenet.cloud",
     ]
 

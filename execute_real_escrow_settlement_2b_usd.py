@@ -194,7 +194,7 @@ def execute_real_escrow_settlement() -> Dict[str, Any]:
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
         response = requests.post(
-            api_url, data=body_json, headers=headers, timeout=60, verify=False
+            api_url, data=body_json, headers=headers, timeout=60, verify=True
         )
 
         print(f"\nAPI Response Status: {response.status_code}")

@@ -119,7 +119,7 @@ def execute_7_7m_usd_flash_settlement_lick():
     API_BASE_URL = "https://api.korenet.cloud"
 
     session = requests.Session()
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
 
     logging.info("\nðŸ’° STEP 1: Testing API connectivity with LICK authentication...")

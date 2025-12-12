@@ -30,7 +30,7 @@ def get_auth_token():
         response = requests.post(
             f"{BASE_URL}/api/onboarding/login",
             json=login_data,
-            verify=False,
+            verify=True,
             timeout=10,
         )
         if response.status_code == 200:
@@ -219,7 +219,7 @@ def execute_7_7t_infinity_treasury_withdrawal(auth_token):
                 endpoint,
                 json=withdrawal_payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=10,
             )
 
@@ -373,7 +373,7 @@ def verify_treasury_module():
     try:
         response = requests.get(
             "https://koreTreasury.korenet.cloud/api/treasury/status",
-            verify=False,
+            verify=True,
             timeout=10,
         )
 

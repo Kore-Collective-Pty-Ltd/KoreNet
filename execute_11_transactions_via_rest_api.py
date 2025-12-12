@@ -12,7 +12,7 @@ import time
 from datetime import datetime
 from typing import Dict, List, Any, Optional
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "http://localhost:8081")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
 TRANSACTIONS = [

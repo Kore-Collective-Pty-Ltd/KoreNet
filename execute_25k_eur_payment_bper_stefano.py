@@ -19,9 +19,9 @@ def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
     login_data = {"email": "eddy@korenet.vip", "password": "B0zzwell"}
 
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(
-        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False
+        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=True
     )
     if response.status_code == 200:
         result = response.json()
@@ -118,8 +118,8 @@ def execute_25k_eur_bper_payment(auth_token):
         f"{LOCAL_URL}/api/pacs/008.001.08",
         json=pacs_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -146,8 +146,8 @@ def execute_25k_eur_bper_payment(auth_token):
             f"{BASE_URL}/api/institutionalvault/dubai/payment",
             json=payment_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

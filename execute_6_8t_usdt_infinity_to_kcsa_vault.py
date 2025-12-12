@@ -87,7 +87,7 @@ def execute_vault_to_vault_transfer():
 
     try:
         response = requests.post(
-            endpoint, json=payload, headers=headers, verify=False, timeout=30
+            endpoint, json=payload, headers=headers, verify=True, timeout=30
         )
 
         print(f"\n📡 Response Status: {response.status_code}")

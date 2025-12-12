@@ -153,7 +153,7 @@ def dissolve_pairings_and_escrow():
             json=dissolve_pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -180,7 +180,7 @@ def dissolve_pairings_and_escrow():
             json=dissolve_escrow_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -234,7 +234,7 @@ def move_vault_to_absa():
             json=migration_request,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -295,7 +295,7 @@ def generate_new_absa_account():
             json=account_data,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -345,7 +345,7 @@ def pair_with_strategic_five_account(vault_id, absa_account):
             json=pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -430,7 +430,7 @@ def sync_with_all_systems(vault_id):
             json=sync_request,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -489,7 +489,7 @@ def register_vault_with_absa(vault_id, account_number):
             json=registration_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -555,7 +555,7 @@ def deploy_vault_configuration(vault_id):
             json=deployment_request,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

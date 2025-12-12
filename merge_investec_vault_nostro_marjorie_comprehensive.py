@@ -136,7 +136,7 @@ def pair_vault_with_nostro_account():
             json=pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -190,7 +190,7 @@ def sync_vault_with_master():
             json=sync_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -254,7 +254,7 @@ def verify_vault_account_registration():
         response = requests.get(
             f"{API_BASE_URL}/api/v1/vaults/{config['vault_id']}",
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=30,
         )
 

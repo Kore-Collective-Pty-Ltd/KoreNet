@@ -183,7 +183,7 @@ class Marjorie133MEntryToEntryWorkflow:
                     headers=headers,
                     json=payment_data,
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
                 logger.info(f"📊 Response Status: {response.status_code}")

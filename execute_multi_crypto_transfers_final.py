@@ -78,8 +78,8 @@ def execute_multi_crypto_transfers():
             response = requests.post(
                 f"{API_BASE_URL}/api/transfer/crypto-transfer-legacy",
                 json=transfer_data,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,  # SSL hostname mismatch workaround
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,  # SSL hostname mismatch workaround
                 timeout=30,
             )
 

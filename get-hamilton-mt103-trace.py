@@ -44,11 +44,11 @@ def get_mt103_trace():
                     "swiftCode": "IRVTUS3N",
                     "routingBank": "New York Mellon",
                 }
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.post(endpoint, json=mock_payload, verify=False)
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.post(endpoint, json=mock_payload, verify=True)
             else:
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.get(endpoint, verify=False)
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.get(endpoint, verify=True)
 
             if response.status_code == 200:
                 result = response.json()

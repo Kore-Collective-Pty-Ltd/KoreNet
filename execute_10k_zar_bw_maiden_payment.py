@@ -151,7 +151,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
         print(f"📦 Payload: {json.dumps(payload, indent=2)[:300]}...")
         try:
             response = requests.post(
-                endpoint, headers=headers, json=payload, timeout=30, verify=False
+                endpoint, headers=headers, json=payload, timeout=30, verify=True
             )
 
             print(f"📡 Response Status: {response.status_code}")
@@ -238,7 +238,7 @@ def execute_mt199_nudge(
         print(f"📨 Attempting MT199 nudge via {endpoint}...")
         try:
             response = requests.post(
-                endpoint, headers=headers, json=mt199_payload, timeout=30, verify=False
+                endpoint, headers=headers, json=mt199_payload, timeout=30, verify=True
             )
 
             if response.status_code in [200, 201, 202]:

@@ -95,7 +95,7 @@ def step1_check_or_create_recipient() -> Dict[str, Any]:
         f"{API_BASE}/api/v1/treasury/recipients",
         headers=headers,
         data=body,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code in [200, 201]:
@@ -133,7 +133,7 @@ def step2_create_reservation(recipient_code: str) -> Dict[str, Any]:
         f"{API_BASE}/api/v1/treasury/reservations",
         headers=headers,
         data=body,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code in [200, 201]:
@@ -176,7 +176,7 @@ def step3_create_transfer(reservation_id: str, recipient_code: str) -> Dict[str,
         f"{API_BASE}/api/v1/treasury/transfers",
         headers=headers,
         data=body,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code in [200, 201]:
@@ -200,7 +200,7 @@ def step4_commit_reservation(reservation_id: str) -> Dict[str, Any]:
         f"{API_BASE}/api/v1/treasury/reservations/{reservation_id}/commit",
         headers=headers,
         data=body,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code in [200, 201]:

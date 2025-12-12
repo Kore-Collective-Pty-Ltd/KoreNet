@@ -280,7 +280,7 @@ class HSBCHKToBofAE2ESettlement:
                 json=credit_line_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -382,7 +382,7 @@ class HSBCHKToBofAE2ESettlement:
                 json=payment_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -463,7 +463,7 @@ class HSBCHKToBofAE2ESettlement:
                 json=kip_resync_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -508,7 +508,7 @@ class HSBCHKToBofAE2ESettlement:
                 json=settlement_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -557,7 +557,7 @@ class HSBCHKToBofAE2ESettlement:
                 json=ull_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:

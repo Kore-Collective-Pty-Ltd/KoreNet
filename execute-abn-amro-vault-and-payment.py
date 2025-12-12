@@ -15,9 +15,9 @@ def get_auth_token():
         "password": os.getenv("KORENET_PASSWORD", ""),
     }
 
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(
-        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False
+        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=True
     )
     if response.status_code == 200:
         result = response.json()
@@ -79,8 +79,8 @@ def create_abn_amro_vault_1b_eur(auth_token):
         f"{LOCAL_URL}/api/institutionalvault/dubai/create-vault",
         json=dubai_vault_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -152,8 +152,8 @@ def execute_10m_eur_payment_em_swart(auth_token):
         f"{LOCAL_URL}/api/institutionalvault/dubai/payment",
         json=dubai_payment_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:

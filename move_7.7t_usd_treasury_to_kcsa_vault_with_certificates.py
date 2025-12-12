@@ -125,7 +125,7 @@ def execute_treasury_to_kcsa_vault_transfer():
                 endpoint,
                 json=transfer_payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=30,
             )
 

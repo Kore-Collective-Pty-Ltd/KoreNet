@@ -127,7 +127,7 @@ class VaultToOvexBitcoinPurchase:
             transfer_url = f"{self.korenet_api_url}/transfer/ovex-bitcoin"
 
             response = requests.post(
-                transfer_url, json=transfer_request, headers=headers, timeout=60, verify=False
+                transfer_url, json=transfer_request, headers=headers, timeout=60, verify=True
             )
 
             if response.status_code == 200:

@@ -34,7 +34,7 @@ def get_auth_token():
 
     login_data = {"email": email, "password": password}
     response = requests.post(
-        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False
+        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=True
     )
     if response.status_code == 200:
         result = response.json()
@@ -66,8 +66,8 @@ def cancel_previous_payment(auth_token):
         f"{LOCAL_URL}/api/pacs/cancel-payment",
         json=cancel_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -128,7 +128,7 @@ def force_urgent_sepa_payment_5m_eur(auth_token):
         f"{LOCAL_URL}/management/approved-sepa-transfer",
         json=approved_payment_payload,
         headers=headers,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -168,8 +168,8 @@ def force_urgent_sepa_payment_5m_eur(auth_token):
             f"{LOCAL_URL}/api/vault/force-payment",
             json=vault_force_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

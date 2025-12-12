@@ -289,7 +289,7 @@ def execute_s2siban_transfer(jwt_token, payment_number, release_codes):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -321,7 +321,7 @@ def execute_s2siban_transfer(jwt_token, payment_number, release_codes):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

@@ -42,7 +42,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 if os.getenv("ENVIRONMENT") == "development":
     pass
-#     API_BASE_URL = "http://localhost:8081/api/v1"
+#     API_BASE_URL = "https://api.korenet.cloud/api/v1"
 
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
@@ -480,7 +480,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 # if os.getenv("ENVIRONMENT") == "development":
 
-#     API_BASE_URL = "http://localhost:8081/api/v1"
+#     API_BASE_URL = "https://api.korenet.cloud/api/v1"
 
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 

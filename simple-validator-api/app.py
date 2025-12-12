@@ -134,6 +134,6 @@ if __name__ == "__main__":
     print("   - Tron: http://localhost:8090")
     print("💰 KCSA Vault ready for transfers")
     print(
-        f"🌐 API running on {os.getenv('KORENET_API_URL', 'http://localhost:8081/api')}"
+        f"🌐 API running on {os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}"
     )
     app.run(host="0.0.0.0", port=8081, debug=True)

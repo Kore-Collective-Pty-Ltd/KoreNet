@@ -176,7 +176,7 @@ class SpartanGlobalVaultCreator:
                 json=payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:

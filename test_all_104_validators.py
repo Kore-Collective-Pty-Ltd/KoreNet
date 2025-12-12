@@ -22,7 +22,7 @@ BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    BASE_URL = "http://localhost:8081/api"
+    BASE_URL = "https://api.korenet.cloud/api"
 
 
 def test_bitcoin_validators():
@@ -485,7 +485,7 @@ BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    BASE_URL = "http://localhost:8081/api"
+    BASE_URL = "https://api.korenet.cloud/api"
 
 
 def test_bitcoin_validators():

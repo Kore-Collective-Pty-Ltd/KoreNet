@@ -80,7 +80,7 @@ def execute_vault_transfer(transfer_data, transfer_name):
             url,
             json=transfer_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=120
         )
         

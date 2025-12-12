@@ -72,8 +72,8 @@ def test_api_with_production_jwt():
             headers=headers,
             json=payload,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"\nðŸ“Š Status Code: {response.status_code}")

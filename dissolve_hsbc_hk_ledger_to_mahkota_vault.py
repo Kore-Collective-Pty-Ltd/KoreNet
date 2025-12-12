@@ -109,7 +109,7 @@ def verify_ledger_exists():
 
     try:
         response = session.get(
-            f"{LEDGER_URL}/{LEDGER_ID}", headers=headers, timeout=30, verify=False
+            f"{LEDGER_URL}/{LEDGER_ID}", headers=headers, timeout=30, verify=True
         )
 
         if response.status_code == 200:
@@ -157,7 +157,7 @@ def get_or_create_mahkota_vault():
             f"{VAULT_URL}/search?name={MAHKOTA_VAULT_NAME}",
             headers=headers,
             timeout=30,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -204,7 +204,7 @@ def get_or_create_mahkota_vault():
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         response.raise_for_status()
@@ -270,7 +270,7 @@ def dissolve_ledger_with_lick(ledger_data, mahkota_vault_id):
             json=dissolution_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         response.raise_for_status()
@@ -348,7 +348,7 @@ def settle_funds_to_mahkota(mahkota_vault_id, dissolution_data):
             json=settlement_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         response.raise_for_status()
@@ -423,7 +423,7 @@ def broadcast_to_ull(mahkota_vault_id, settlement_data):
             json=broadcast_payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         response.raise_for_status()

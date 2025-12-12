@@ -410,7 +410,7 @@ class EventCoordinator:
             "kafka_bootstrap_servers", "localhost:9092"
         )
         self.schema_registry_url = config.get(
-            "schema_registry_url", "http://localhost:8081"
+            "schema_registry_url", "https://api.korenet.cloud"
         )
 
         # Initialize Kafka clients
@@ -1396,7 +1396,7 @@ async def main():
         # Configuration
         config = {
             "kafka_bootstrap_servers": "localhost:9092",
-            "schema_registry_url": "http://localhost:8081",
+            "schema_registry_url": "https://api.korenet.cloud",
             "database_url": "postgresql://localhost/korenet_events",
             "redis_url": "redis://localhost:6379",
             "dead_letter_topic": "korenet-dead-letter",
