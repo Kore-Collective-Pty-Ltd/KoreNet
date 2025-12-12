@@ -4,11 +4,12 @@ Execute 10 ETH transfer using KoreNet EthereumValidatorService
 Direct API call to the validator service for real blockchain operations
 """
 
-import requests
 import json
 import os
 import sys
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")

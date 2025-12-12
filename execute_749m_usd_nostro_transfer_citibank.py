@@ -7,12 +7,13 @@ Amount: 749,000,000 USD
 Settlement: T+0 Real-time Flash Settlement
 """
 
-import requests
 import json
-import time
-import os
 import logging
+import os
+import time
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -33,8 +34,9 @@ def get_production_auth_token():
         prod_token = None
 
     try:
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
 

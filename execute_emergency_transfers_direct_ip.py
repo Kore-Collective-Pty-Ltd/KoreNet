@@ -5,16 +5,17 @@ Bypassing DNS resolution issues using direct IP address
 150,000 EUR to Luke + 150,000 USD to Lara
 """
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import os
-import uuid
 import time
-import hmac
-import hashlib
-import base64
+import uuid
+from datetime import datetime, timedelta, timezone
+
 import jwt
-from datetime import datetime, timezone, timedelta
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 

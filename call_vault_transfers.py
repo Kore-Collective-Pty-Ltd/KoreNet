@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-import requests
-import json
-import jwt
 import datetime
+import json
 import os
-from typing import Dict, Any
+from typing import Any, Dict
+
+import jwt
+import requests
 
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET",

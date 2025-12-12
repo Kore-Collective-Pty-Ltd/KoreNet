@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env python3
 """Debug payload validation issues with KoreNet API"""
 
-import requests
 import json
 import uuid
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 

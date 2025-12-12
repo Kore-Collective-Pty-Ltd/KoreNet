@@ -1,12 +1,13 @@
 ﻿#!/usr/bin/env python3
 
-import os
-import json
-import uuid
 import datetime
+import json
 import logging
+import os
+import uuid
+from typing import Any, Dict, List
+
 import requests
-from typing import Dict, Any, List
 from requests.exceptions import RequestException
 
 logging.basicConfig(

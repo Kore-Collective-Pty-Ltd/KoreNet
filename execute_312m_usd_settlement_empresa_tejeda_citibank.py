@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 
 def execute_312m_usd_settlement():

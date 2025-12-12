@@ -4,24 +4,25 @@ Execute 4 x 1.7 Trillion EUR S2S IBAN Transfers from Mahkota Vault to UBS Switze
 PRODUCTION VERSION - Real transfers with actual API calls and PDF generation
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
 import time
 import uuid
-import json
-import hmac
-import hashlib
-import logging
-import requests
-from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+
+import requests
+import urllib3
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-import urllib3
 
 try:
-    from azure.keyvault.secrets import SecretClient
     from azure.identity import DefaultAzureCredential
+    from azure.keyvault.secrets import SecretClient
 
     AZURE_AVAILABLE = True
 except ImportError:

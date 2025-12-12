@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-import socket
-import requests
 import os
+import socket
+
+import requests
 
 
 def test_dns_resolution():

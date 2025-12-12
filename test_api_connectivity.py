@@ -1,13 +1,14 @@
 ﻿#!/usr/bin/env python3
 """Test KoreNet API connectivity with LICK authentication"""
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import uuid
-import hmac
-import hashlib
-import base64
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 

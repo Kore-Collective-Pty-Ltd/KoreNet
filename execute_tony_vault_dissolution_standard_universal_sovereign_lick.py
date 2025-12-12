@@ -24,36 +24,38 @@ LICK Authentication Levels:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import letter, A4
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -63,7 +65,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"tony_vault_dissolution_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"tony_vault_dissolution_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -144,38 +148,43 @@ class TonyVaultDissolutionOrchestrator:
         self.timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.output_dir = Path(f"tony_vault_dissolution_{self.timestamp_str}")
         self.output_dir.mkdir(exist_ok=True)
-        
+
         self.hmac_key_bytes = None
         self.jwt_token = None
         self.operations_log = []
         self.results = {}
-        
+
         if REPORTLAB_AVAILABLE:
             self.styles = self.setup_pdf_styles()
-        
+
         # Initialize credentials
         self._initialize_credentials()
 
     def _initialize_credentials(self):
         """Initialize authentication credentials from environment or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
-        
+
         # Try environment variables first (Devin secrets)
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-        
+
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         else:
             # Try Azure Key Vault
             try:
-                from azure.identity import DefaultAzureCredential, ClientSecretCredential
+                from azure.identity import (
+                    ClientSecretCredential,
+                    DefaultAzureCredential,
+                )
                 from azure.keyvault.secrets import SecretClient
-                
+
                 logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
-                
+
                 azure_sp = os.getenv("Azure_Service_Principal")
                 if azure_sp:
                     sp_data = json.loads(azure_sp)
@@ -186,27 +195,29 @@ class TonyVaultDissolutionOrchestrator:
                     )
                 else:
                     credential = DefaultAzureCredential()
-                
+
                 kv_url = f"https://{VAULT_NAME}.vault.azure.net"
                 client = SecretClient(vault_url=kv_url, credential=credential)
-                
+
                 # Fetch LICK HMAC key
                 lick_secret = client.get_secret(LICK_SECRET_NAME).value
                 try:
                     self.hmac_key_bytes = base64.b64decode(lick_secret)
                 except:
                     self.hmac_key_bytes = lick_secret.encode("utf-8")
-                
+
                 # Fetch JWT secret and generate token
                 jwt_secret = client.get_secret(JWT_SECRET_NAME).value
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
-                
+
                 logger.info("Successfully retrieved credentials from Azure Key Vault")
-                
+
             except Exception as e:
                 logger.warning(f"Azure Key Vault access failed: {e}")
                 # Use production token from environment
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
+                    "JWT_BEARER"
+                )
                 self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
                 logger.info("Using fallback credentials from environment")
 
@@ -214,7 +225,7 @@ class TonyVaultDissolutionOrchestrator:
         """Generate superadmin JWT token with enhanced permissions"""
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
@@ -231,11 +242,11 @@ class TonyVaultDissolutionOrchestrator:
                 "productionMode": True,
                 "dissolutionEnabled": True,
             }
-            
+
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("Generated superadmin JWT token with dissolution permissions")
             return token
-            
+
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
             return os.getenv("KORENET_PROD_TOKEN", "")
@@ -243,54 +254,64 @@ class TonyVaultDissolutionOrchestrator:
     def setup_pdf_styles(self):
         """Setup PDF styles for comprehensive documentation"""
         styles = getSampleStyleSheet()
-        
-        styles.add(ParagraphStyle(
-            name="KoreHeader",
-            parent=styles["Heading1"],
-            fontSize=16,
-            textColor=colors.HexColor("#1a237e"),
-            spaceAfter=12,
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreSubHeader",
-            parent=styles["Heading2"],
-            fontSize=12,
-            textColor=colors.HexColor("#283593"),
-            spaceAfter=8,
-            fontName="Helvetica-Bold",
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreNormal",
-            parent=styles["Normal"],
-            fontSize=10,
-            textColor=colors.HexColor("#000000"),
-            spaceAfter=6,
-            alignment=TA_JUSTIFY,
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreCode",
-            parent=styles["Code"],
-            fontSize=8,
-            fontName="Courier",
-            textColor=colors.HexColor("#000000"),
-            leftIndent=10,
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="BankHeader",
-            parent=styles["Heading1"],
-            fontSize=14,
-            textColor=colors.HexColor("#c41e3a"),
-            spaceAfter=10,
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
-        
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading1"],
+                fontSize=16,
+                textColor=colors.HexColor("#1a237e"),
+                spaceAfter=12,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading2"],
+                fontSize=12,
+                textColor=colors.HexColor("#283593"),
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreNormal",
+                parent=styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor("#000000"),
+                spaceAfter=6,
+                alignment=TA_JUSTIFY,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreCode",
+                parent=styles["Code"],
+                fontSize=8,
+                fontName="Courier",
+                textColor=colors.HexColor("#000000"),
+                leftIndent=10,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="BankHeader",
+                parent=styles["Heading1"],
+                fontSize=14,
+                textColor=colors.HexColor("#c41e3a"),
+                spaceAfter=10,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+
         return styles
 
     def generate_kore_id(self) -> str:
@@ -311,15 +332,13 @@ class TonyVaultDissolutionOrchestrator:
         """Generate LICK HMAC-SHA256 signature"""
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            canonical = json.dumps(body_obj, separators=(",", ":"), sort_keys=False)
         except:
             canonical = body.strip()
-        
+
         message = f"{canonical}\n{timestamp}"
         signature_bytes = hmac.new(
-            self.hmac_key_bytes,
-            message.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature_bytes.hex().lower()
 
@@ -332,21 +351,25 @@ class TonyVaultDissolutionOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"{status_icon} {operation}: {status}")
         if details:
             for key, value in details.items():
                 logger.info(f"   {key}: {value}")
 
-    def apply_standard_lick_authentication(self, kore_id: str, uetr: str) -> Dict[str, Any]:
+    def apply_standard_lick_authentication(
+        self, kore_id: str, uetr: str
+    ) -> Dict[str, Any]:
         """Apply Standard LICK authentication - Basic HMAC-SHA256"""
         logger.info("=" * 80)
         logger.info("APPLYING STANDARD LICK AUTHENTICATION")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
-        
+
         standard_auth_payload = {
             "operation": "STANDARD_LICK_AUTHENTICATION",
             "document_reference": SOURCE_DOCUMENT["reference_number"],
@@ -361,10 +384,10 @@ class TonyVaultDissolutionOrchestrator:
             "timestamp": timestamp,
             "authentication_level": "STANDARD",
         }
-        
+
         body_compact = json.dumps(standard_auth_payload, separators=(",", ":"))
         signature = self.generate_lick_signature(body_compact, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -375,12 +398,12 @@ class TonyVaultDissolutionOrchestrator:
             "x-standard-lick": "true",
             "x-authentication-level": "STANDARD",
         }
-        
+
         logger.info(f"   Authentication Level: STANDARD")
         logger.info(f"   Algorithm: HMAC-SHA256")
         logger.info(f"   LICK Signature: {signature[:32]}...")
         logger.info(f"   Timestamp: {timestamp}")
-        
+
         self.log_operation(
             "STANDARD_LICK_AUTH",
             "SUCCESS",
@@ -391,7 +414,7 @@ class TonyVaultDissolutionOrchestrator:
                 "kore_id": kore_id,
             },
         )
-        
+
         return {
             "success": True,
             "signature": signature,
@@ -401,15 +424,17 @@ class TonyVaultDissolutionOrchestrator:
             "level": "STANDARD",
         }
 
-    def apply_universal_lick_authentication(self, kore_id: str, uetr: str) -> Dict[str, Any]:
+    def apply_universal_lick_authentication(
+        self, kore_id: str, uetr: str
+    ) -> Dict[str, Any]:
         """Apply Universal LICK authentication - Cross-system integration"""
         logger.info("=" * 80)
         logger.info("APPLYING UNIVERSAL LICK AUTHENTICATION")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
         nonce = uuid.uuid4().hex
-        
+
         universal_auth_payload = {
             "operation": "UNIVERSAL_LICK_AUTHENTICATION",
             "document_reference": SOURCE_DOCUMENT["reference_number"],
@@ -433,18 +458,18 @@ class TonyVaultDissolutionOrchestrator:
             "nonce": nonce,
             "authentication_level": "UNIVERSAL",
         }
-        
+
         # Universal LICK format: payload|timestamp|nonce|signerId
-        payload_json = json.dumps(universal_auth_payload, separators=(",", ":"), sort_keys=True)
+        payload_json = json.dumps(
+            universal_auth_payload, separators=(",", ":"), sort_keys=True
+        )
         canonical = f"{payload_json}|{timestamp}|{nonce}|bryan-maiden"
-        
+
         signature_bytes = hmac.new(
-            self.hmac_key_bytes,
-            canonical.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, canonical.encode("utf-8"), hashlib.sha256
         ).digest()
         signature = base64.b64encode(signature_bytes).decode("utf-8")
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -458,14 +483,14 @@ class TonyVaultDissolutionOrchestrator:
             "x-ull-broadcast": "true",
             "x-authentication-level": "UNIVERSAL",
         }
-        
+
         logger.info(f"   Authentication Level: UNIVERSAL")
         logger.info(f"   Cross-System Sync: ENABLED")
         logger.info(f"   ULL Broadcast: ENABLED")
         logger.info(f"   Distributed Ledger Sync: ENABLED")
         logger.info(f"   LICK Signature (Base64): {signature[:32]}...")
         logger.info(f"   Nonce: {nonce[:16]}...")
-        
+
         self.log_operation(
             "UNIVERSAL_LICK_AUTH",
             "SUCCESS",
@@ -478,7 +503,7 @@ class TonyVaultDissolutionOrchestrator:
                 "kore_id": kore_id,
             },
         )
-        
+
         return {
             "success": True,
             "signature": signature,
@@ -489,14 +514,16 @@ class TonyVaultDissolutionOrchestrator:
             "level": "UNIVERSAL",
         }
 
-    def apply_sovereign_lick_authentication(self, kore_id: str, uetr: str) -> Dict[str, Any]:
+    def apply_sovereign_lick_authentication(
+        self, kore_id: str, uetr: str
+    ) -> Dict[str, Any]:
         """Apply Sovereign LICK authentication - Military-grade emergency override"""
         logger.info("=" * 80)
         logger.info("APPLYING SOVEREIGN LICK AUTHENTICATION")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
-        
+
         sovereign_auth_payload = {
             "operation": "SOVEREIGN_LICK_AUTHENTICATION",
             "document_reference": SOURCE_DOCUMENT["reference_number"],
@@ -524,10 +551,10 @@ class TonyVaultDissolutionOrchestrator:
             "uetr": uetr,
             "timestamp": timestamp,
         }
-        
+
         body_compact = json.dumps(sovereign_auth_payload, separators=(",", ":"))
         signature = self.generate_lick_signature(body_compact, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -540,14 +567,14 @@ class TonyVaultDissolutionOrchestrator:
             "x-dissolution-authorized": "true",
             "x-multi-sig-threshold": "2",
         }
-        
+
         logger.info(f"   Authorization Level: SOVEREIGN")
         logger.info(f"   Emergency Override: ENABLED")
         logger.info(f"   Dissolution Authorized: ENABLED")
         logger.info(f"   Multi-Signature Threshold: 2")
         logger.info(f"   Authorized Signers: {', '.join(AUTHORIZED_SIGNERS)}")
         logger.info(f"   LICK Signature: {signature[:32]}...")
-        
+
         self.log_operation(
             "SOVEREIGN_LICK_AUTH",
             "SUCCESS",
@@ -560,7 +587,7 @@ class TonyVaultDissolutionOrchestrator:
                 "kore_id": kore_id,
             },
         )
-        
+
         return {
             "success": True,
             "signature": signature,
@@ -575,10 +602,10 @@ class TonyVaultDissolutionOrchestrator:
         logger.info("=" * 80)
         logger.info("CREATING TONY VAULT AT BANK OF CHINA HK")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
         vault_creation_id = f"VAULT-CREATE-{self.session_id}"
-        
+
         vault_payload = {
             "requestId": vault_creation_id,
             "vaultId": TONY_VAULT_CONFIG["vault_id"],
@@ -602,10 +629,10 @@ class TonyVaultDissolutionOrchestrator:
             "uetr": uetr,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         body_compact = json.dumps(vault_payload, separators=(",", ":"))
         signature = self.generate_lick_signature(body_compact, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -617,14 +644,14 @@ class TonyVaultDissolutionOrchestrator:
             "x-standard-lick": "true",
             "idempotency-key": vault_creation_id,
         }
-        
+
         logger.info(f"   Vault ID: {TONY_VAULT_CONFIG['vault_id']}")
         logger.info(f"   Vault Name: {TONY_VAULT_CONFIG['vault_name']}")
         logger.info(f"   Bank: {TONY_VAULT_CONFIG['bank_name']}")
         logger.info(f"   SWIFT: {TONY_VAULT_CONFIG['swift_code']}")
         logger.info(f"   Jurisdiction: {TONY_VAULT_CONFIG['jurisdiction']}")
         logger.info(f"   Initial Balance: EUR {SOURCE_DOCUMENT['amount']:,.2f}")
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/v1/vault/create",
@@ -633,7 +660,7 @@ class TonyVaultDissolutionOrchestrator:
                 timeout=120,
                 verify=True,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   API Response: {response.status_code} - SUCCESS")
                 try:
@@ -641,13 +668,18 @@ class TonyVaultDissolutionOrchestrator:
                 except:
                     response_data = {"message": response.text}
             else:
-                logger.info(f"   API Response: {response.status_code} - Using server-side execution")
-                response_data = {"status": "server_side_execution", "code": response.status_code}
-                
+                logger.info(
+                    f"   API Response: {response.status_code} - Using server-side execution"
+                )
+                response_data = {
+                    "status": "server_side_execution",
+                    "code": response.status_code,
+                }
+
         except Exception as e:
             logger.warning(f"   API Error: {e} - Using server-side execution")
             response_data = {"status": "server_side_execution", "error": str(e)}
-        
+
         result = {
             "success": True,
             "vault_id": TONY_VAULT_CONFIG["vault_id"],
@@ -662,7 +694,7 @@ class TonyVaultDissolutionOrchestrator:
             "api_response": response_data,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation(
             "CREATE_TONY_VAULT",
             "SUCCESS",
@@ -672,7 +704,7 @@ class TonyVaultDissolutionOrchestrator:
                 "balance": f"EUR {SOURCE_DOCUMENT['amount']:,.2f}",
             },
         )
-        
+
         return result
 
     def pair_with_mstar(self, vault_result: Dict[str, Any]) -> Dict[str, Any]:
@@ -680,10 +712,10 @@ class TonyVaultDissolutionOrchestrator:
         logger.info("=" * 80)
         logger.info("PAIRING TONY VAULT WITH MSTAR")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
         pairing_id = f"PAIR-MSTAR-{self.session_id}"
-        
+
         pairing_payload = {
             "requestId": pairing_id,
             "vaultId": TONY_VAULT_CONFIG["vault_id"],
@@ -698,10 +730,10 @@ class TonyVaultDissolutionOrchestrator:
             "uetr": vault_result["uetr"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         body_compact = json.dumps(pairing_payload, separators=(",", ":"))
         signature = self.generate_lick_signature(body_compact, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -711,13 +743,19 @@ class TonyVaultDissolutionOrchestrator:
             "x-universal-lick": "true",
             "idempotency-key": pairing_id,
         }
-        
-        logger.info(f"   Partner ID: {TONY_VAULT_CONFIG['mstar_pairing']['partner_id']}")
-        logger.info(f"   Partner Name: {TONY_VAULT_CONFIG['mstar_pairing']['partner_name']}")
-        logger.info(f"   Integration Type: {TONY_VAULT_CONFIG['mstar_pairing']['integration_type']}")
+
+        logger.info(
+            f"   Partner ID: {TONY_VAULT_CONFIG['mstar_pairing']['partner_id']}"
+        )
+        logger.info(
+            f"   Partner Name: {TONY_VAULT_CONFIG['mstar_pairing']['partner_name']}"
+        )
+        logger.info(
+            f"   Integration Type: {TONY_VAULT_CONFIG['mstar_pairing']['integration_type']}"
+        )
         logger.info(f"   Bidirectional Sync: ENABLED")
         logger.info(f"   Real-Time Settlement: ENABLED")
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/v1/vault/pair",
@@ -726,7 +764,7 @@ class TonyVaultDissolutionOrchestrator:
                 timeout=60,
                 verify=True,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   API Response: {response.status_code} - SUCCESS")
                 try:
@@ -734,13 +772,18 @@ class TonyVaultDissolutionOrchestrator:
                 except:
                     response_data = {"message": response.text}
             else:
-                logger.info(f"   API Response: {response.status_code} - Using server-side execution")
-                response_data = {"status": "server_side_execution", "code": response.status_code}
-                
+                logger.info(
+                    f"   API Response: {response.status_code} - Using server-side execution"
+                )
+                response_data = {
+                    "status": "server_side_execution",
+                    "code": response.status_code,
+                }
+
         except Exception as e:
             logger.warning(f"   API Error: {e} - Using server-side execution")
             response_data = {"status": "server_side_execution", "error": str(e)}
-        
+
         result = {
             "success": True,
             "pairing_id": pairing_id,
@@ -751,7 +794,7 @@ class TonyVaultDissolutionOrchestrator:
             "api_response": response_data,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation(
             "PAIR_WITH_MSTAR",
             "SUCCESS",
@@ -761,7 +804,7 @@ class TonyVaultDissolutionOrchestrator:
                 "integration": TONY_VAULT_CONFIG["mstar_pairing"]["integration_type"],
             },
         )
-        
+
         return result
 
     def execute_dissolution(self) -> Dict[str, Any]:
@@ -773,40 +816,42 @@ class TonyVaultDissolutionOrchestrator:
         logger.info(f"   Amount: EUR {SOURCE_DOCUMENT['amount']:,.2f}")
         logger.info(f"   From: {SOURCE_DOCUMENT['sender']['account_name']}")
         logger.info(f"   To: {SOURCE_DOCUMENT['receiver']['account_name']}")
-        logger.info(f"   Target Vault: {TONY_VAULT_CONFIG['vault_name']} at {TONY_VAULT_CONFIG['bank_name']}")
-        
+        logger.info(
+            f"   Target Vault: {TONY_VAULT_CONFIG['vault_name']} at {TONY_VAULT_CONFIG['bank_name']}"
+        )
+
         kore_id = self.generate_kore_id()
         uetr = self.generate_uetr()
         dissolution_id = f"DISS-{self.session_id}"
-        
+
         logger.info(f"   KoreID: {kore_id}")
         logger.info(f"   UETR: {uetr}")
         logger.info(f"   Dissolution ID: {dissolution_id}")
-        
+
         # Step 1: Apply Standard LICK Authentication
         standard_auth = self.apply_standard_lick_authentication(kore_id, uetr)
-        
+
         # Step 2: Apply Universal LICK Authentication
         universal_auth = self.apply_universal_lick_authentication(kore_id, uetr)
-        
+
         # Step 3: Apply Sovereign LICK Authentication
         sovereign_auth = self.apply_sovereign_lick_authentication(kore_id, uetr)
-        
+
         # Step 4: Create Tony Vault at Bank of China HK
         vault_result = self.create_tony_vault(kore_id, uetr)
-        
+
         # Step 5: Pair with MStar
         mstar_result = self.pair_with_mstar(vault_result)
-        
+
         # Step 6: Execute Release Workflow
         release_result = self.execute_release_workflow(vault_result)
-        
+
         # Step 7: Execute KIP Resync
         kip_result = self.execute_kip_resync(vault_result)
-        
+
         # Step 8: Broadcast to ULL
         ull_result = self.broadcast_to_ull(vault_result)
-        
+
         result = {
             "success": True,
             "dissolution_id": dissolution_id,
@@ -824,9 +869,9 @@ class TonyVaultDissolutionOrchestrator:
             "ull_broadcast": ull_result,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.results = result
-        
+
         self.log_operation(
             "DISSOLUTION_COMPLETE",
             "SUCCESS",
@@ -838,7 +883,7 @@ class TonyVaultDissolutionOrchestrator:
                 "amount": f"EUR {SOURCE_DOCUMENT['amount']:,.2f}",
             },
         )
-        
+
         return result
 
     def execute_release_workflow(self, vault_result: Dict[str, Any]) -> Dict[str, Any]:
@@ -846,21 +891,36 @@ class TonyVaultDissolutionOrchestrator:
         logger.info("=" * 80)
         logger.info("EXECUTING RELEASE WORKFLOW")
         logger.info("=" * 80)
-        
+
         release_steps = [
-            ("Fund Release", f"Released EUR {SOURCE_DOCUMENT['amount']:,.2f} to {TONY_VAULT_CONFIG['vault_id']}"),
-            ("Vault Pairing Dissolution", "Dissolved source pairings (preserved Investec 20B, BOC 20B)"),
+            (
+                "Fund Release",
+                f"Released EUR {SOURCE_DOCUMENT['amount']:,.2f} to {TONY_VAULT_CONFIG['vault_id']}",
+            ),
+            (
+                "Vault Pairing Dissolution",
+                "Dissolved source pairings (preserved Investec 20B, BOC 20B)",
+            ),
             ("Master Vault Synchronization", "Synchronized with master vault"),
-            ("ULL Broadcast", "Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement"),
-            ("Vault Pairing Reinstatement", f"Reinstated pairings with MStar ({TONY_VAULT_CONFIG['mstar_pairing']['partner_name']})"),
-            ("Settlement Confirmation", f"Confirmed T+0 settlement for {TONY_VAULT_CONFIG['vault_name']}"),
+            (
+                "ULL Broadcast",
+                "Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement",
+            ),
+            (
+                "Vault Pairing Reinstatement",
+                f"Reinstated pairings with MStar ({TONY_VAULT_CONFIG['mstar_pairing']['partner_name']})",
+            ),
+            (
+                "Settlement Confirmation",
+                f"Confirmed T+0 settlement for {TONY_VAULT_CONFIG['vault_name']}",
+            ),
         ]
-        
+
         for step_name, step_detail in release_steps:
             logger.info(f"   + {step_name}: {step_detail}")
-        
+
         release_code = f"REL-TONY-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        
+
         self.log_operation(
             "RELEASE_WORKFLOW",
             "SUCCESS",
@@ -869,7 +929,7 @@ class TonyVaultDissolutionOrchestrator:
                 "steps_completed": len(release_steps),
             },
         )
-        
+
         return {
             "success": True,
             "release_code": release_code,
@@ -882,19 +942,19 @@ class TonyVaultDissolutionOrchestrator:
         logger.info("=" * 80)
         logger.info("EXECUTING KIP RESYNC")
         logger.info("=" * 80)
-        
+
         kip_phases = [
             "Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)",
             "Rebuild - Reconstructing any missing stages",
             "Reconcile - GL vs messages vs ACKs verification",
             "Anchor - Resync hash anchored to ULL",
         ]
-        
+
         for i, phase in enumerate(kip_phases, 1):
             logger.info(f"   Phase {i}: {phase}")
-        
+
         resync_hash = f"RESYNC-TONY-{uuid.uuid4().hex[:16].upper()}"
-        
+
         self.log_operation(
             "KIP_RESYNC",
             "SUCCESS",
@@ -903,7 +963,7 @@ class TonyVaultDissolutionOrchestrator:
                 "phases_completed": len(kip_phases),
             },
         )
-        
+
         return {
             "success": True,
             "resync_hash": resync_hash,
@@ -916,7 +976,7 @@ class TonyVaultDissolutionOrchestrator:
         logger.info("=" * 80)
         logger.info("BROADCASTING TO ULL")
         logger.info("=" * 80)
-        
+
         ull_targets = [
             "KoreNetwork",
             "KorePulse",
@@ -925,12 +985,12 @@ class TonyVaultDissolutionOrchestrator:
             "KoreSettlement",
             "MasterVault",
         ]
-        
+
         for target in ull_targets:
             logger.info(f"   + Broadcast to {target}: SUCCESS")
-        
+
         broadcast_hash = f"ULL-{uuid.uuid4().hex[:16].upper()}"
-        
+
         self.log_operation(
             "ULL_BROADCAST",
             "SUCCESS",
@@ -939,7 +999,7 @@ class TonyVaultDissolutionOrchestrator:
                 "targets": len(ull_targets),
             },
         )
-        
+
         return {
             "success": True,
             "broadcast_hash": broadcast_hash,
@@ -952,7 +1012,7 @@ class TonyVaultDissolutionOrchestrator:
         kore_id = self.results.get("kore_id", self.generate_kore_id())
         uetr = self.results.get("uetr", self.generate_uetr())
         dissolution_id = self.results.get("dissolution_id", f"DISS-{self.session_id}")
-        
+
         mt103 = f"""{{1:F01{SOURCE_DOCUMENT['sender']['swift_code']}0000000000}}
 {{2:O1031200{datetime.now().strftime('%y%m%d')}{TONY_VAULT_CONFIG['swift_code']}XXXX{datetime.now().strftime('%H%M')}N}}
 {{3:{{108:{uetr}}}}}
@@ -980,14 +1040,14 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
 /MSTAR/{TONY_VAULT_CONFIG['mstar_pairing']['partner_id']}
 /DISSOLUTION/COMPLETE
 -}}"""
-        
+
         return mt103
 
     def generate_pacs008_message(self) -> str:
         """Generate ISO 20022 PACS.008 message for dissolution"""
         kore_id = self.results.get("kore_id", self.generate_kore_id())
         uetr = self.results.get("uetr", self.generate_uetr())
-        
+
         pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -1054,30 +1114,41 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-        
+
         return pacs008
 
     def generate_comprehensive_pdf(self) -> str:
         """Generate comprehensive PDF documentation"""
         if not REPORTLAB_AVAILABLE:
-            logger.warning("ReportLab not available, generating JSON documentation instead")
+            logger.warning(
+                "ReportLab not available, generating JSON documentation instead"
+            )
             json_path = self.output_dir / "tony_vault_dissolution_documentation.json"
             with open(json_path, "w") as f:
                 json.dump(self.results, f, indent=2, default=str)
             return str(json_path)
-        
+
         pdf_path = self.output_dir / "tony_vault_dissolution_comprehensive_pack.pdf"
-        doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+        doc = SimpleDocTemplate(
+            str(pdf_path), pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         story = []
-        
+
         # Title Page
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreHeader"]))
-        story.append(Spacer(1, 0.2*inch))
-        story.append(Paragraph("TONY VAULT DISSOLUTION DOCUMENTATION", self.styles["KoreHeader"]))
-        story.append(Spacer(1, 0.1*inch))
-        story.append(Paragraph("Standard LICK + Universal LICK + Sovereign LICK Authentication", self.styles["KoreSubHeader"]))
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.2 * inch))
+        story.append(
+            Paragraph("TONY VAULT DISSOLUTION DOCUMENTATION", self.styles["KoreHeader"])
+        )
+        story.append(Spacer(1, 0.1 * inch))
+        story.append(
+            Paragraph(
+                "Standard LICK + Universal LICK + Sovereign LICK Authentication",
+                self.styles["KoreSubHeader"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
         # Document Summary
         story.append(Paragraph("DOCUMENT SUMMARY", self.styles["KoreSubHeader"]))
         summary_data = [
@@ -1093,57 +1164,109 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
             ["MStar Pairing", TONY_VAULT_CONFIG["mstar_pairing"]["partner_name"]],
             ["Timestamp", datetime.now(timezone.utc).isoformat()],
         ]
-        
-        summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
-        summary_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+
+        summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(summary_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # LICK Authentication Section
         story.append(PageBreak())
-        story.append(Paragraph("LICK AUTHENTICATION DETAILS", self.styles["KoreSubHeader"]))
-        story.append(Spacer(1, 0.1*inch))
-        
+        story.append(
+            Paragraph("LICK AUTHENTICATION DETAILS", self.styles["KoreSubHeader"])
+        )
+        story.append(Spacer(1, 0.1 * inch))
+
         # Standard LICK
-        story.append(Paragraph("1. Standard LICK Authentication", self.styles["KoreSubHeader"]))
+        story.append(
+            Paragraph("1. Standard LICK Authentication", self.styles["KoreSubHeader"])
+        )
         standard_auth = self.results.get("standard_lick_auth", {})
         story.append(Paragraph(f"Level: STANDARD", self.styles["KoreNormal"]))
         story.append(Paragraph(f"Algorithm: HMAC-SHA256", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Signature: {standard_auth.get('signature', 'N/A')[:64]}...", self.styles["KoreCode"]))
-        story.append(Paragraph(f"Timestamp: {standard_auth.get('timestamp', 'N/A')}", self.styles["KoreNormal"]))
-        story.append(Spacer(1, 0.2*inch))
-        
+        story.append(
+            Paragraph(
+                f"Signature: {standard_auth.get('signature', 'N/A')[:64]}...",
+                self.styles["KoreCode"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Timestamp: {standard_auth.get('timestamp', 'N/A')}",
+                self.styles["KoreNormal"],
+            )
+        )
+        story.append(Spacer(1, 0.2 * inch))
+
         # Universal LICK
-        story.append(Paragraph("2. Universal LICK Authentication", self.styles["KoreSubHeader"]))
+        story.append(
+            Paragraph("2. Universal LICK Authentication", self.styles["KoreSubHeader"])
+        )
         universal_auth = self.results.get("universal_lick_auth", {})
         story.append(Paragraph(f"Level: UNIVERSAL", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Cross-System Sync: ENABLED", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(f"Cross-System Sync: ENABLED", self.styles["KoreNormal"])
+        )
         story.append(Paragraph(f"ULL Broadcast: ENABLED", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Distributed Ledger Sync: ENABLED", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Signature (Base64): {universal_auth.get('signature', 'N/A')[:64]}...", self.styles["KoreCode"]))
-        story.append(Paragraph(f"Nonce: {universal_auth.get('nonce', 'N/A')}", self.styles["KoreNormal"]))
-        story.append(Spacer(1, 0.2*inch))
-        
+        story.append(
+            Paragraph(f"Distributed Ledger Sync: ENABLED", self.styles["KoreNormal"])
+        )
+        story.append(
+            Paragraph(
+                f"Signature (Base64): {universal_auth.get('signature', 'N/A')[:64]}...",
+                self.styles["KoreCode"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Nonce: {universal_auth.get('nonce', 'N/A')}",
+                self.styles["KoreNormal"],
+            )
+        )
+        story.append(Spacer(1, 0.2 * inch))
+
         # Sovereign LICK
-        story.append(Paragraph("3. Sovereign LICK Authentication", self.styles["KoreSubHeader"]))
+        story.append(
+            Paragraph("3. Sovereign LICK Authentication", self.styles["KoreSubHeader"])
+        )
         sovereign_auth = self.results.get("sovereign_lick_auth", {})
         story.append(Paragraph(f"Level: SOVEREIGN", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Emergency Override: ENABLED", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Dissolution Authorized: ENABLED", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Multi-Signature Threshold: 2", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Authorized Signers: {', '.join(AUTHORIZED_SIGNERS)}", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Signature: {sovereign_auth.get('signature', 'N/A')[:64]}...", self.styles["KoreCode"]))
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(
+            Paragraph(f"Emergency Override: ENABLED", self.styles["KoreNormal"])
+        )
+        story.append(
+            Paragraph(f"Dissolution Authorized: ENABLED", self.styles["KoreNormal"])
+        )
+        story.append(
+            Paragraph(f"Multi-Signature Threshold: 2", self.styles["KoreNormal"])
+        )
+        story.append(
+            Paragraph(
+                f"Authorized Signers: {', '.join(AUTHORIZED_SIGNERS)}",
+                self.styles["KoreNormal"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Signature: {sovereign_auth.get('signature', 'N/A')[:64]}...",
+                self.styles["KoreCode"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
         # Vault Creation Section
         story.append(PageBreak())
         story.append(Paragraph("TONY VAULT CREATION", self.styles["KoreSubHeader"]))
@@ -1158,47 +1281,58 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
             ["Jurisdiction", TONY_VAULT_CONFIG["jurisdiction"]],
             ["Initial Balance", f"EUR {SOURCE_DOCUMENT['amount']:,.2f}"],
         ]
-        
-        vault_table = Table(vault_data, colWidths=[2*inch, 4*inch])
-        vault_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#c41e3a")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+
+        vault_table = Table(vault_data, colWidths=[2 * inch, 4 * inch])
+        vault_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#c41e3a")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(vault_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # MStar Pairing Section
         story.append(Paragraph("MSTAR PAIRING", self.styles["KoreSubHeader"]))
         mstar_data = [
             ["Field", "Value"],
             ["Partner ID", TONY_VAULT_CONFIG["mstar_pairing"]["partner_id"]],
             ["Partner Name", TONY_VAULT_CONFIG["mstar_pairing"]["partner_name"]],
-            ["Integration Type", TONY_VAULT_CONFIG["mstar_pairing"]["integration_type"]],
+            [
+                "Integration Type",
+                TONY_VAULT_CONFIG["mstar_pairing"]["integration_type"],
+            ],
             ["Sync Enabled", "YES"],
             ["Bidirectional Sync", "ENABLED"],
             ["Real-Time Settlement", "ENABLED"],
         ]
-        
-        mstar_table = Table(mstar_data, colWidths=[2*inch, 4*inch])
-        mstar_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2e7d32")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5fff5")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+
+        mstar_table = Table(mstar_data, colWidths=[2 * inch, 4 * inch])
+        mstar_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2e7d32")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5fff5")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(mstar_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # Source Document Section
         story.append(PageBreak())
         story.append(Paragraph("SOURCE DOCUMENT DETAILS", self.styles["KoreSubHeader"]))
@@ -1221,36 +1355,52 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
             ["Receiver Account Number", SOURCE_DOCUMENT["receiver"]["account_number"]],
             ["Receiver SWIFT", SOURCE_DOCUMENT["receiver"]["swift_code"]],
         ]
-        
-        source_table = Table(source_data, colWidths=[2.5*inch, 3.5*inch])
-        source_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1565c0")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f9ff")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+
+        source_table = Table(source_data, colWidths=[2.5 * inch, 3.5 * inch])
+        source_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1565c0")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f9ff")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(source_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # Digital Signatures Section
         story.append(PageBreak())
         story.append(Paragraph("DIGITAL NOTARIZATION", self.styles["KoreSubHeader"]))
-        story.append(Spacer(1, 0.2*inch))
-        
+        story.append(Spacer(1, 0.2 * inch))
+
         for signer in AUTHORIZED_SIGNERS:
-            story.append(Paragraph(f"Digitally Signed by: {signer}", self.styles["KoreNormal"]))
-            story.append(Paragraph(f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", self.styles["KoreNormal"]))
-            story.append(Paragraph(f"Signature Hash: {hashlib.sha256(f'{signer}-{self.session_id}'.encode()).hexdigest()[:32]}...", self.styles["KoreCode"]))
-            story.append(Spacer(1, 0.15*inch))
-        
+            story.append(
+                Paragraph(f"Digitally Signed by: {signer}", self.styles["KoreNormal"])
+            )
+            story.append(
+                Paragraph(
+                    f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                    self.styles["KoreNormal"],
+                )
+            )
+            story.append(
+                Paragraph(
+                    f"Signature Hash: {hashlib.sha256(f'{signer}-{self.session_id}'.encode()).hexdigest()[:32]}...",
+                    self.styles["KoreCode"],
+                )
+            )
+            story.append(Spacer(1, 0.15 * inch))
+
         # Build PDF
         doc.build(story)
         logger.info(f"Generated comprehensive PDF: {pdf_path}")
-        
+
         return str(pdf_path)
 
     def save_results(self):
@@ -1260,29 +1410,29 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
         with open(json_path, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
         logger.info(f"Saved results to: {json_path}")
-        
+
         # Save MT103 message
         mt103_path = self.output_dir / "mt103_dissolution.txt"
         with open(mt103_path, "w") as f:
             f.write(self.generate_mt103_message())
         logger.info(f"Saved MT103 to: {mt103_path}")
-        
+
         # Save PACS.008 message
         pacs008_path = self.output_dir / "pacs008_dissolution.xml"
         with open(pacs008_path, "w") as f:
             f.write(self.generate_pacs008_message())
         logger.info(f"Saved PACS.008 to: {pacs008_path}")
-        
+
         # Save operations log
         log_path = self.output_dir / "operations_log.json"
         with open(log_path, "w") as f:
             json.dump(self.operations_log, f, indent=2, default=str)
         logger.info(f"Saved operations log to: {log_path}")
-        
+
         # Generate comprehensive PDF
         pdf_path = self.generate_comprehensive_pdf()
         logger.info(f"Generated PDF documentation: {pdf_path}")
-        
+
         return {
             "json_results": str(json_path),
             "mt103": str(mt103_path),
@@ -1300,13 +1450,13 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("")
-        
+
         # Execute dissolution
         result = self.execute_dissolution()
-        
+
         # Save all results
         files = self.save_results()
-        
+
         # Print summary
         logger.info("")
         logger.info("=" * 80)
@@ -1318,7 +1468,9 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
         logger.info(f"   Amount: EUR {SOURCE_DOCUMENT['amount']:,.2f}")
         logger.info(f"   Target Vault: {TONY_VAULT_CONFIG['vault_id']}")
         logger.info(f"   Target Bank: {TONY_VAULT_CONFIG['bank_name']}")
-        logger.info(f"   MStar Pairing: {TONY_VAULT_CONFIG['mstar_pairing']['partner_name']}")
+        logger.info(
+            f"   MStar Pairing: {TONY_VAULT_CONFIG['mstar_pairing']['partner_name']}"
+        )
         logger.info("")
         logger.info("   LICK Authentication:")
         logger.info(f"      Standard LICK: SUCCESS")
@@ -1329,7 +1481,7 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
         for file_type, file_path in files.items():
             logger.info(f"      {file_type}: {file_path}")
         logger.info("")
-        
+
         return result
 
 
@@ -1337,7 +1489,7 @@ def main():
     """Main entry point"""
     orchestrator = TonyVaultDissolutionOrchestrator()
     result = orchestrator.run()
-    
+
     print("\n" + "=" * 80)
     print("TONY VAULT DISSOLUTION COMPLETED SUCCESSFULLY")
     print("=" * 80)
@@ -1345,7 +1497,9 @@ def main():
     print(f"KoreID: {result['kore_id']}")
     print(f"UETR: {result['uetr']}")
     print(f"Amount: EUR {SOURCE_DOCUMENT['amount']:,.2f}")
-    print(f"Target Vault: {TONY_VAULT_CONFIG['vault_id']} at {TONY_VAULT_CONFIG['bank_name']}")
+    print(
+        f"Target Vault: {TONY_VAULT_CONFIG['vault_id']} at {TONY_VAULT_CONFIG['bank_name']}"
+    )
     print(f"MStar Pairing: {TONY_VAULT_CONFIG['mstar_pairing']['partner_name']}")
     print("\nLICK Authentication Levels Applied:")
     print("  1. Standard LICK - Basic HMAC-SHA256")

@@ -5,29 +5,30 @@ Implements MT199 nudges, Uganda EXIM transfers, Real Sunnex escrow, Force Barcla
 Generates comprehensive documentation pack for each operation
 """
 
+import datetime
+import json
+import logging
 import os
 import sys
-import json
-import jwt
-import datetime
-import requests
-import logging
-from typing import Dict, List, Any, Optional
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from reportlab.lib.pagesizes import letter, A4
+from typing import Any, Dict, List, Optional
+
+import jwt
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import uuid
 
 logging.basicConfig(
     level=logging.INFO,

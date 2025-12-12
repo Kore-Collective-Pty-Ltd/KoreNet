@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 
-import requests
 import json
 import os
 from datetime import datetime, timezone
+
+import requests
 
 
 def execute_133m_zar_settlement():

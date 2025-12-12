@@ -7,19 +7,20 @@ Using ALL 4 Authentication Methods for Production Execution
 3. Direct API Calls (KORENET_PROD_TOKEN)
 4. Fabric gRPC Service (fabric.korenet.cloud:443)
 """
-import requests
-import json
-import jwt
-import datetime
-import os
-import uuid
-import hmac
-import hashlib
 import base64
-import grpc
+import datetime
+import hashlib
+import hmac
+import json
+import os
 import subprocess
-from azure.keyvault.secrets import SecretClient
+import uuid
+
+import grpc
+import jwt
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 JWT_SECRET = os.getenv(
     "JWT_SECRET",

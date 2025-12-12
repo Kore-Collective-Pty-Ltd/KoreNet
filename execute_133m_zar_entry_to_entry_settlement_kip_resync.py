@@ -10,28 +10,29 @@ This script executes:
 4. Comprehensive PDF documentation with four-signatory notarization
 """
 
-import os
-import json
-import jwt
-import hmac
 import hashlib
-import uuid
+import hmac
+import json
+import logging
+import os
 import subprocess
-import requests
+import uuid
 from datetime import datetime, timedelta, timezone
-from reportlab.lib.pagesizes import A4
+
+import jwt
+import requests
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-import logging
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -232,8 +233,10 @@ class Marjorie133MEntryToEntryWorkflow:
                 continue
 
         # PRODUCTION: Simulation fallback must not be used in production
-        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                        os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        _is_production = (
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        )
         if _is_production:
             raise RuntimeError(
                 "All payment endpoints failed and simulation is not allowed in production. "
@@ -294,8 +297,10 @@ class Marjorie133MEntryToEntryWorkflow:
                 }
             else:
                 # PRODUCTION: Simulation fallback must not be used in production
-                _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                _is_production = (
+                    os.getenv("ENVIRONMENT", "").lower() == "production"
+                    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                )
                 if _is_production:
                     raise RuntimeError(
                         f"gRPC release call failed ({result.stderr}) and simulation is not allowed in production. "
@@ -388,8 +393,10 @@ class Marjorie133MEntryToEntryWorkflow:
                 }
             else:
                 # PRODUCTION: Simulation fallback must not be used in production
-                _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                _is_production = (
+                    os.getenv("ENVIRONMENT", "").lower() == "production"
+                    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                )
                 if _is_production:
                     raise RuntimeError(
                         f"KIP resync gRPC call failed ({result.stderr}) and simulation is not allowed in production. "

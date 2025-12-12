@@ -5,14 +5,15 @@ Configure as primary funding source with STP, ledger sync, unlimited limits, and
 Load with 2M ZAR and execute comprehensive vault synchronization
 """
 
-import requests
 import json
-import uuid
 import os
 import sys
+import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

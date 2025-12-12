@@ -9,15 +9,12 @@ Process 978,000 ZAR payment to TymeBank account 510-022-85785 for TM Mokoena
 """
 
 
+import datetime
 import json
+import os
+from typing import Any, Dict
 
 import requests
-
-import datetime
-
-import os
-
-from typing import Dict, Any
 
 
 class TymeBankTMPaymentProcessor:

@@ -4,12 +4,13 @@ TymeBank Card Pairing Script using KoreCard Endpoints
 Pairs TymeBank card with KoreNet vault using provider-agnostic KoreCard API
 """
 
+import json
 import os
 import sys
-import json
-import requests
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

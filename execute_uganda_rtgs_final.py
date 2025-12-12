@@ -17,25 +17,16 @@ Branch: Village Mall Bugolobi
 """
 
 
-
-import requests
-
 import json
-
-import urllib3
-
+import os
+import sys
 from datetime import datetime
 
-import sys
-
-import os
-
+import requests
+import urllib3
 from requests.exceptions import RequestException
 
-
-
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
@@ -47,15 +38,13 @@ if os.getenv("ENVIRONMENT") == "development":
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 
-
 # def execute_uganda_rtgs_final():
-    # pass
+# pass
 
-    # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
+# """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
-    
 
-    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
+# print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
 
 #     print("=" * 80)
 
@@ -81,7 +70,6 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     print("=" * 80)
 
-    
 
 #     test_transfer_request = {
 
@@ -95,15 +83,14 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "signers": ["Julius Divinigracia", "The 4one7 Movement NPO", "bryan-maiden", "general-benjii"],
 
-            # "transferType": "uganda_rtgs_nomfc",
+# "transferType": "uganda_rtgs_nomfc",
 
-            # "description": "#NOMFC - 500K USD RTGS transfer to Uganda - Moses Ediomu NCBA Bank"
+# "description": "#NOMFC - 500K USD RTGS transfer to Uganda - Moses Ediomu NCBA Bank"
 
-        # }
+# }
 
-    # }
+# }
 
-    
 
 #     print(f"\n1️⃣ Executing NOMFC Uganda RTGS transfer via test endpoint...")
 
@@ -121,9 +108,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     print(f"   Description: {test_transfer_request['request']['description']}")
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{API_BASE_URL}/transfer/test-vault-transfer",
@@ -132,7 +118,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             headers={
 
-                # "Content-Type": "application/json"
+# "Content-Type": "application/json"
 
 #             },
 
@@ -140,11 +126,11 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         )
 
-#         
+#
 
 #         print(f"\n📡 API Response Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -152,7 +138,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             print("✅ NOMFC UGANDA RTGS TRANSFER INITIATED!")
 
-#             
+#
 
 #             transfer_result = result.get('result', {})
 
@@ -162,7 +148,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             error = transfer_result.get('error', '')
 
-#             
+#
 
 #             print(f"🆔 Transfer ID: {transfer_id}")
 
@@ -174,13 +160,13 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             print(f"🔗 Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
 
-#             
+#
 
 #             if error:
 
 #                 print(f"⚠️  Error: {error}")
 
-#             
+#
 
 #             if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower() or error == "Invalid signatures":
 
@@ -202,21 +188,21 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #                 print("✅ 4o#NotOnMyF!@kingContinent (#NOMFC) vault funds being sent to Uganda")
 
-#             
+#
 
 #             generate_transfer_confirmation(result, test_transfer_request, KCSA_VAULT_ID)
 
-#             
+#
 
 #             return True
 
-#             
+#
 
 #         else:
 
 #             print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
 
-            # try:
+# try:
 #                 error_data = response.json()
 
 #                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -227,7 +213,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             return False
 
-#             
+#
 
 #     except RequestException as e:
 
@@ -242,17 +228,14 @@ if os.getenv("ENVIRONMENT") == "development":
 #         return False
 
 
-
 # def generate_transfer_confirmation(result, request, vault_id):
-    # pass
+# pass
 
-    # """Generate transfer confirmation document for NOMFC Uganda transfer"""
+# """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
-    
 
-    # transfer_result = result.get('result', {})
+# transfer_result = result.get('result', {})
 
-    
 
 #     confirmation = {
 
@@ -266,15 +249,15 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "error": transfer_result.get('error', ''),
 
-            # "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS_TEST",
+# "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS_TEST",
 
-            # "api_endpoint": "LOCAL_KORENET_TEST_VAULT_TRANSFER",
+# "api_endpoint": "LOCAL_KORENET_TEST_VAULT_TRANSFER",
 
 #             "amount": {
 
 #                 "value": request['request']['amount'],
 
-                # "currency": "USD",
+# "currency": "USD",
 
 #                 "formatted": f"${request['request']['amount']:,.2f} USD"
 
@@ -284,29 +267,29 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #                 "vault_id": vault_id,
 
-                # "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
+# "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
 
-                # "vault_type": "Test Vault Transfer",
+# "vault_type": "Test Vault Transfer",
 
-                # "owner": "julius-divinigracia-4one7-movement@korenet.vip",
+# "owner": "julius-divinigracia-4one7-movement@korenet.vip",
 
-                # "institution": "KoreNet Financial Platform"
+# "institution": "KoreNet Financial Platform"
 
 #             },
 
 #             "destination": {
 
-                # "bank_name": "NCBA Bank Uganda Limited",
+# "bank_name": "NCBA Bank Uganda Limited",
 
-                # "branch": "Village Mall Bugolobi",
+# "branch": "Village Mall Bugolobi",
 
-                # "swift_code": "CBAFUGKA",
+# "swift_code": "CBAFUGKA",
 
-                # "account_number": "206408200023",
+# "account_number": "206408200023",
 
-                # "beneficiary_name": "Moses Ediomu",
+# "beneficiary_name": "Moses Ediomu",
 
-                # "country": "Uganda",
+# "country": "Uganda",
 
 #                 "destination_vault_id": request['request']['toVaultId']
 
@@ -314,15 +297,15 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "payment_details": {
 
-                # "method": "NOMFC_TEST_VAULT_TO_UGANDA_RTGS",
+# "method": "NOMFC_TEST_VAULT_TO_UGANDA_RTGS",
 
-                # "swift_message_type": "MT103",
+# "swift_message_type": "MT103",
 
 #                 "reference": request['request']['description'],
 
 #                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
 
-                # "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
+# "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
 
 #                 "blockchain_tx_id": transfer_result.get('blockchainTxId', 'N/A')
 
@@ -334,25 +317,24 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #                 "transfer_type": request['request']['transferType'],
 
-                # "regulatory_jurisdiction": "International",
+# "regulatory_jurisdiction": "International",
 
-                # "aml_status": "COMPLIANT",
+# "aml_status": "COMPLIANT",
 
-                # "organization": "The 4one7 Movement NPO",
+# "organization": "The 4one7 Movement NPO",
 
-                # "custodian": "Julius Divinigracia",
+# "custodian": "Julius Divinigracia",
 
 #                 "test_mode": False,
 
-                # "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
+# "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
 
-            # }
+# }
 
-        # }
+# }
 
-    # }
+# }
 
-    
 
 #     filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
 
@@ -360,7 +342,6 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         json.dump(confirmation, f, indent=2)
 
-    
 
 #     print(f"\n📄 4onNOMFC Transfer confirmation saved: {filename}")
 
@@ -391,16 +372,13 @@ if os.getenv("ENVIRONMENT") == "development":
 #     print(f"   Mode: TEST/MOCK (Fabric.Data service unavailable)")
 
 
-
 # if __name__ == "__main__":
 
 #     print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
 
-    
 
 #     success = execute_uganda_rtgs_final()
 
-    
 
 #     if success:
 
@@ -455,7 +433,6 @@ if os.getenv("ENVIRONMENT") == "development":
 # """
 
 
-
 # import requests
 
 # import json
@@ -471,9 +448,7 @@ if os.getenv("ENVIRONMENT") == "development":
 # from requests.exceptions import RequestException
 
 
-
 # urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 
 
 # API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
@@ -485,15 +460,13 @@ if os.getenv("ENVIRONMENT") == "development":
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 
-
 # def execute_uganda_rtgs_final():
-    # pass
+# pass
 
-    # """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
+# """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
 
-    
 
-    # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
+# print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
 
 #     print("=" * 80)
 
@@ -519,7 +492,6 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     print("=" * 80)
 
-    
 
 #     test_transfer_request = {
 
@@ -533,15 +505,14 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "signers": ["Julius Divinigracia", "The 4one7 Movement NPO", "bryan-maiden", "general-benjii"],
 
-            # "transferType": "uganda_rtgs_nomfc",
+# "transferType": "uganda_rtgs_nomfc",
 
-            # "description": "#NOMFC - 500K USD RTGS transfer to Uganda - Moses Ediomu NCBA Bank"
+# "description": "#NOMFC - 500K USD RTGS transfer to Uganda - Moses Ediomu NCBA Bank"
 
-        # }
+# }
 
-    # }
+# }
 
-    
 
 #     print(f"\n1️⃣ Executing NOMFC Uganda RTGS transfer via test endpoint...")
 
@@ -559,9 +530,8 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     print(f"   Description: {test_transfer_request['request']['description']}")
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{API_BASE_URL}/transfer/test-vault-transfer",
@@ -570,7 +540,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             headers={
 
-                # "Content-Type": "application/json"
+# "Content-Type": "application/json"
 
 #             },
 
@@ -578,11 +548,11 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         )
 
-#         
+#
 
 #         print(f"\n📡 API Response Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -590,7 +560,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             print("✅ NOMFC UGANDA RTGS TRANSFER INITIATED!")
 
-#             
+#
 
 #             transfer_result = result.get('result', {})
 
@@ -600,7 +570,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             error = transfer_result.get('error', '')
 
-#             
+#
 
 #             print(f"🆔 Transfer ID: {transfer_id}")
 
@@ -612,13 +582,13 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             print(f"🔗 Blockchain TX: {transfer_result.get('blockchainTxId', 'N/A')}")
 
-#             
+#
 
 #             if error:
 
 #                 print(f"⚠️  Error: {error}")
 
-#             
+#
 
 #             if 'mock' in transfer_id.lower() or 'test' in transfer_id.lower() or 'fake' in transfer_id.lower() or error == "Invalid signatures":
 
@@ -640,21 +610,21 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #                 print("✅ 4o#NotOnMyF!@kingContinent (#NOMFC) vault funds being sent to Uganda")
 
-#             
+#
 
 #             generate_transfer_confirmation(result, test_transfer_request, KCSA_VAULT_ID)
 
-#             
+#
 
 #             return True
 
-#             
+#
 
 #         else:
 
 #             print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
 
-            # try:
+# try:
 #                 error_data = response.json()
 
 #                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -665,7 +635,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             return False
 
-#             
+#
 
 #     except RequestException as e:
 
@@ -680,17 +650,14 @@ if os.getenv("ENVIRONMENT") == "development":
 #         return False
 
 
-
 # def generate_transfer_confirmation(result, request, vault_id):
-    # pass
+# pass
 
-    # """Generate transfer confirmation document for NOMFC Uganda transfer"""
+# """Generate transfer confirmation document for NOMFC Uganda transfer"""
 
-    
 
-    # transfer_result = result.get('result', {})
+# transfer_result = result.get('result', {})
 
-    
 
 #     confirmation = {
 
@@ -704,15 +671,15 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "error": transfer_result.get('error', ''),
 
-            # "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS_TEST",
+# "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS_TEST",
 
-            # "api_endpoint": "LOCAL_KORENET_TEST_VAULT_TRANSFER",
+# "api_endpoint": "LOCAL_KORENET_TEST_VAULT_TRANSFER",
 
 #             "amount": {
 
 #                 "value": request['request']['amount'],
 
-                # "currency": "USD",
+# "currency": "USD",
 
 #                 "formatted": f"${request['request']['amount']:,.2f} USD"
 
@@ -722,29 +689,29 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #                 "vault_id": vault_id,
 
-                # "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
+# "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
 
-                # "vault_type": "Test Vault Transfer",
+# "vault_type": "Test Vault Transfer",
 
-                # "owner": "julius-divinigracia-4one7-movement@korenet.vip",
+# "owner": "julius-divinigracia-4one7-movement@korenet.vip",
 
-                # "institution": "KoreNet Financial Platform"
+# "institution": "KoreNet Financial Platform"
 
 #             },
 
 #             "destination": {
 
-                # "bank_name": "NCBA Bank Uganda Limited",
+# "bank_name": "NCBA Bank Uganda Limited",
 
-                # "branch": "Village Mall Bugolobi",
+# "branch": "Village Mall Bugolobi",
 
-                # "swift_code": "CBAFUGKA",
+# "swift_code": "CBAFUGKA",
 
-                # "account_number": "206408200023",
+# "account_number": "206408200023",
 
-                # "beneficiary_name": "Moses Ediomu",
+# "beneficiary_name": "Moses Ediomu",
 
-                # "country": "Uganda",
+# "country": "Uganda",
 
 #                 "destination_vault_id": request['request']['toVaultId']
 
@@ -752,15 +719,15 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "payment_details": {
 
-                # "method": "NOMFC_TEST_VAULT_TO_UGANDA_RTGS",
+# "method": "NOMFC_TEST_VAULT_TO_UGANDA_RTGS",
 
-                # "swift_message_type": "MT103",
+# "swift_message_type": "MT103",
 
 #                 "reference": request['request']['description'],
 
 #                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
 
-                # "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
+# "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
 
 #                 "blockchain_tx_id": transfer_result.get('blockchainTxId', 'N/A')
 
@@ -772,25 +739,24 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #                 "transfer_type": request['request']['transferType'],
 
-                # "regulatory_jurisdiction": "International",
+# "regulatory_jurisdiction": "International",
 
-                # "aml_status": "COMPLIANT",
+# "aml_status": "COMPLIANT",
 
-                # "organization": "The 4one7 Movement NPO",
+# "organization": "The 4one7 Movement NPO",
 
-                # "custodian": "Julius Divinigracia",
+# "custodian": "Julius Divinigracia",
 
 #                 "test_mode": False,
 
-                # "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
+# "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
 
-            # }
+# }
 
-        # }
+# }
 
-    # }
+# }
 
-    
 
 #     filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
 
@@ -798,7 +764,6 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         json.dump(confirmation, f, indent=2)
 
-    
 
 #     print(f"\n📄 4onNOMFC Transfer confirmation saved: {filename}")
 
@@ -829,16 +794,13 @@ if os.getenv("ENVIRONMENT") == "development":
 #     print(f"   Mode: TEST/MOCK (Fabric.Data service unavailable)")
 
 
-
 # if __name__ == "__main__":
 
 #     print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
 
-    
 
 #     success = execute_uganda_rtgs_final()
 
-    
 
 #     if success:
 
@@ -877,4 +839,3 @@ if os.getenv("ENVIRONMENT") == "development":
 #         print("Please check vault configuration and infrastructure services")
 
 #         sys.exit(1)
-

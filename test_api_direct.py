@@ -1,8 +1,9 @@
 ﻿#!/usr/bin/env python3
 
-import requests
-import os
 import json
+import os
+
+import requests
 
 
 def test_api_direct():

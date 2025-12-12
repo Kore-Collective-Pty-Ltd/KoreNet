@@ -9,18 +9,12 @@ Executes the original transfers requested by Bryan using existing validator infr
 """
 
 
-import requests
-
 import json
-
-import time
-
 import os
-
+import time
 from datetime import datetime
 
-import os
-
+import requests
 
 TRANSFERS = [
     {
@@ -428,14 +422,11 @@ Executes the original transfers requested by Bryan using existing validator infr
 """
 
 
-import requests
-
 import json
-
 import time
-
 from datetime import datetime
 
+import requests
 
 TRANSFERS = [
     {

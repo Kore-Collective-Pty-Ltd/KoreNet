@@ -4,16 +4,17 @@ Execute FNB Dixon Post-Payment Report with LICK and JWT Authentication
 Calls the automated payment PDF service for comprehensive payment reporting
 """
 
-import os
-import json
 import datetime
-import requests
 import hashlib
 import hmac
-import uuid
-import time
-from typing import Dict, Any, Optional
+import json
 import logging
+import os
+import time
+import uuid
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -52,8 +53,8 @@ class FNBDixonPostPaymentReporter:
     def get_lick_hmac_key(self) -> bytes:
         """Get LICK HMAC key from environment or Azure Key Vault"""
         try:
-            from azure.keyvault.secrets import SecretClient
             from azure.identity import DefaultAzureCredential
+            from azure.keyvault.secrets import SecretClient
 
             credential = DefaultAzureCredential()
             client = SecretClient(
