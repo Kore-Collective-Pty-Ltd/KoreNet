@@ -972,20 +972,58 @@ public class CardPortalBFFController : ControllerBase
             var isPhysical = request.CardType?.ToLower().Contains("physical") ?? false;
             var endpoint = isPhysical ? "/v1/cards/issue/physical" : "/v1/cards/issue/virtual";
             
-            var requestBody = new
+            // Validate shipping address for physical cards
+            if (isPhysical && string.IsNullOrWhiteSpace(request.ShippingAddress))
             {
-                holderKoreId = userEmail,
-                productId = request.ProductId ?? "PRODUCT-Mastercard",
-                currency = currency,
-                spendingLimit = request.SpendingLimit ?? 100000,
-                metadata = new Dictionary<string, string>
+                return BadRequest(new { 
+                    error = "Shipping address required", 
+                    message = "Physical cards require a shipping address",
+                    code = "SHIPPING_ADDRESS_REQUIRED"
+                });
+            }
+            
+            // Build request body based on card type with Omega Celestial Ultra security
+            object requestBody;
+            if (isPhysical)
+            {
+                requestBody = new
                 {
-                    { "cardholderName", request.CardholderName ?? userEmail },
-                    { "cardType", request.CardType ?? "KoreOne Black" },
-                    { "requestedBy", userEmail },
-                    { "isPhysical", isPhysical.ToString() }
-                }
-            };
+                    holderKoreId = userEmail,
+                    productId = request.ProductId ?? "PRODUCT-Mastercard",
+                    currency = currency,
+                    shippingAddress = request.ShippingAddress,
+                    metadata = new Dictionary<string, string>
+                    {
+                        { "cardholderName", request.CardholderName ?? userEmail },
+                        { "cardType", request.CardType ?? "KoreOne Black Physical" },
+                        { "requestedBy", userEmail },
+                        { "isPhysical", "True" },
+                        { "omegaSecurityLevel", "PrimeSovereignInfinityPlusPlusPlus" },
+                        { "omegaCelestialUltraEnabled", "True" },
+                        { "quantumSecurityEnabled", "True" }
+                    }
+                };
+            }
+            else
+            {
+                requestBody = new
+                {
+                    holderKoreId = userEmail,
+                    productId = request.ProductId ?? "PRODUCT-Mastercard",
+                    currency = currency,
+                    spendingLimit = request.SpendingLimit ?? 100000,
+                    metadata = new Dictionary<string, string>
+                    {
+                        { "cardholderName", request.CardholderName ?? userEmail },
+                        { "cardType", request.CardType ?? "KoreOne Black Virtual" },
+                        { "requestedBy", userEmail },
+                        { "isPhysical", "False" },
+                        { "omegaSecurityLevel", "PrimeSovereignInfinityPlusPlusPlus" },
+                        { "omegaCelestialUltraEnabled", "True" },
+                        { "quantumSecurityEnabled", "True" }
+                    }
+                };
+            }
 
             _logger.LogInformation("Requesting {CardType} card for {Email} in {Currency} via {Endpoint}", 
                 isPhysical ? "physical" : "virtual", userEmail, currency, endpoint);
@@ -5047,7 +5085,7 @@ public class CardPortalBFFController : ControllerBase
 public record FreezeRequest(bool Freeze, string? Reason);
 public record TransactionErrorLogRequest(string Context, string EntityId, string Operation, int? StatusCode, string? ErrorCode, string? ErrorMessage);
 public record VaultTransferRequest(string ToVaultId, decimal Amount, string Currency, string? Reference);
-public record RequestCardRequest(string? CardholderName, string? CardType, string? Currency, decimal? InitialBalance, string? ProductId, double? SpendingLimit);
+public record RequestCardRequest(string? CardholderName, string? CardType, string? Currency, decimal? InitialBalance, string? ProductId, double? SpendingLimit, string? ShippingAddress);
 public record LinkBankRequest(string BankName, string? AccountType);
 public record CreateVaultRequest(string VaultName, string? Currency, string? VaultType);
 public record CardLoadRequest(string CardId, decimal Amount, string? Currency, string? Source);
