@@ -155,9 +155,7 @@ class UrgentEmiratesRedirectionWorkflow:
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
                 + "Z",
                 "executionMode": "URGENT_REDIRECTION_WORKFLOW",
-                "authorizationBypass": True,
-                "superadminOverride": True,
-                "bypassApproval": True,
+                "autoApproval": True,
                 "serverSideExecution": True,
                 "fundingSource": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "settlementMode": "T+0",
