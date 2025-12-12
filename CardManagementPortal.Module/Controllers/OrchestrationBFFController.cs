@@ -48,7 +48,7 @@ public class OrchestrationBFFController : ControllerBase
                 requestId = Guid.NewGuid().ToString(),
                 userId = userId,
                 userEmail = userEmail,
-                level = "Military",
+                level = "PrimeSovereignInfinityPlusPlusPlus",
                 orchestrationType = request.OrchestrationType,
                 enableBlockchainIntegration = true,
                 enableCrossLevelIntegration = true,
@@ -60,6 +60,14 @@ public class OrchestrationBFFController : ControllerBase
                 enableKoreNowIntegration = true,
                 enablePassportIntegration = true,
                 enableSymbolicIntegration = true,
+                enableOmegaCelestialUltra = true,
+                enableQuantumSecurity = true,
+                enableSovereignMode = true,
+                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
+                lickEnabled = true,
+                uvEnabled = true,
+                omnivisionEnabled = true,
+                omegaCelestialUltraEnabled = true,
                 parameters = request.Parameters
             };
 
@@ -130,7 +138,13 @@ public class OrchestrationBFFController : ControllerBase
                 loadBalancing = true,
                 intelligentFailover = true,
                 crossModuleRouting = true,
-                performanceMonitoring = true
+                performanceMonitoring = true,
+                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
+                enableOmegaCelestialUltra = true,
+                enableQuantumSecurity = true,
+                lickEnabled = true,
+                uvEnabled = true,
+                omnivisionEnabled = true
             };
 
             var response = await orchestratorClient.PostAsync(
@@ -206,17 +220,25 @@ public class OrchestrationBFFController : ControllerBase
                 passportType = "SOVEREIGN_GLOBAL_MILITARY",
                 attributes = new
                 {
-                    level = "Military",
-                    expertStatus = "World Expert",
+                    level = "PrimeSovereignInfinityPlusPlusPlus",
+                    expertStatus = "World Expert Omniversal Military Global Sovereign",
                     globalAccess = true,
                     militaryGrade = true,
                     universalRights = true,
                     omniversalCapabilities = true,
-                    citizenshipLevel = "FULL_CITIZEN"
+                    citizenshipLevel = "FULL_CITIZEN",
+                    omegaCelestialUltraEnabled = true,
+                    quantumSecurityEnabled = true
                 },
                 verifiableCredentials = true,
                 biometricRequired = request.BiometricRequired,
-                crossReferenceCheck = true
+                crossReferenceCheck = true,
+                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
+                enableOmegaCelestialUltra = true,
+                enableQuantumSecurity = true,
+                lickEnabled = true,
+                uvEnabled = true,
+                omnivisionEnabled = true
             };
 
             var response = await orchestratorClient.PostAsync(
