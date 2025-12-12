@@ -2,12 +2,13 @@
 """
 Debug JWT validation by exactly matching Program.cs logic
 """
-import requests
-import json
-import jwt
 import base64
 import hashlib
+import json
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 
 def generate_jwt_matching_program_cs():

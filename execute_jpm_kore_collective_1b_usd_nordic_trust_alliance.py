@@ -28,36 +28,38 @@ Production escrow settlement with:
 - Automated PDF generation with all required components
 """
 
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
 import uuid
-import hmac
-import hashlib
-import datetime
-import requests
-from typing import Dict, List, Any, Optional, Tuple
-from pathlib import Path
-from dataclasses import dataclass, field
 from concurrent.futures import ThreadPoolExecutor
-import logging
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 # PDF generation imports
 try:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm, inch
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -67,6 +69,7 @@ except ImportError:
 try:
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -104,9 +107,7 @@ KORE_ROUTER_ENDPOINT = os.getenv(
 KORE_ORCHESTRATOR_ENDPOINT = os.getenv(
     "KORE_ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
 )
-ULL_ENDPOINT = os.getenv(
-    "ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1"
-)
+ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 
 # Production Mode Configuration
 PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
@@ -162,6 +163,7 @@ PRESERVED_ESCROW_ACCOUNTS = [
 @dataclass
 class EscrowSettlementRequest:
     """Escrow settlement request structure"""
+
     amount: float
     currency: str
     purpose: str
@@ -180,6 +182,7 @@ class EscrowSettlementRequest:
 @dataclass
 class EscrowContract:
     """Escrow contract structure"""
+
     escrow_address: str
     contract_hash: str
     contract_type: str
@@ -195,6 +198,7 @@ class EscrowContract:
 @dataclass
 class ComplianceCheck:
     """Compliance check result"""
+
     check_type: str
     status: str
     reference_id: str
@@ -205,6 +209,7 @@ class ComplianceCheck:
 @dataclass
 class ReleaseWorkflowResult:
     """Release workflow result"""
+
     release_id: str
     vault_release_status: str
     pairing_dissolution_status: str
@@ -249,7 +254,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         # Generate unique identifiers
         self.kore_id = self.generate_kore_id()
         self.uetr = str(uuid.uuid4())
-        self.trn = f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        self.trn = (
+            f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
     def generate_kore_id(self) -> str:
         """Generate unique KoreID for transaction"""
@@ -303,12 +310,17 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
 
         # Use defaults if secrets not found
         if not self.jwt_secret:
-            self.jwt_secret = env_jwt or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            self.jwt_secret = (
+                env_jwt or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            )
             logger.info("Using default JWT secret")
 
         if not self.lick_secret:
             import base64
-            self.lick_secret = env_lick or base64.b64encode(os.urandom(32)).decode("utf-8")
+
+            self.lick_secret = env_lick or base64.b64encode(os.urandom(32)).decode(
+                "utf-8"
+            )
             logger.info("Using generated LICK secret")
 
         return self.jwt_secret, self.lick_secret
@@ -341,7 +353,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             token = jwt.encode(
                 payload, self.jwt_secret.encode("utf-8"), algorithm="HS256"
             )
-            logger.info(f"Generated superadmin JWT token (expires: {datetime.datetime.fromtimestamp(payload['exp'])})")
+            logger.info(
+                f"Generated superadmin JWT token (expires: {datetime.datetime.fromtimestamp(payload['exp'])})"
+            )
             self.jwt_token = token
             return token
 
@@ -369,7 +383,7 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         """Get authenticated headers with JWT and LICK"""
         timestamp = int(time.time() * 1000)
         body_str = json.dumps(payload, separators=(",", ":")) if payload else ""
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -384,15 +398,17 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         return headers
 
     # ==================== PHASE 0: CREDIT LINE BROADCAST ====================
-    
+
     def broadcast_credit_line_to_beneficiary(self) -> Dict[str, Any]:
         """Broadcast credit line to beneficiary account ahead of payment"""
         logger.info("=" * 100)
         logger.info("PHASE 0: CREDIT LINE BROADCAST TO BENEFICIARY")
         logger.info("=" * 100)
 
-        credit_line_id = f"CL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        
+        credit_line_id = (
+            f"CL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
+
         credit_line_broadcast = {
             "credit_line_id": credit_line_id,
             "beneficiary_account": BENEFICIARY_ACCOUNT["account_number"],
@@ -430,9 +446,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
                     "universalLick": True,
                     "sovereignLick": True,
                 }
-                
+
                 headers = self.get_authenticated_headers(payload)
-                
+
                 response = requests.post(
                     f"{self.api_base_url}/credit-line/broadcast",
                     json=payload,
@@ -440,13 +456,15 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
                     timeout=30,
                     verify=True,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     logger.info("Credit line broadcast via API successful")
                     credit_line_broadcast["api_response"] = response.json()
                 else:
-                    logger.warning(f"Credit line API returned {response.status_code}, using offline mode")
-                    
+                    logger.warning(
+                        f"Credit line API returned {response.status_code}, using offline mode"
+                    )
+
             except requests.exceptions.RequestException as e:
                 logger.warning(f"Credit line API unavailable: {e}")
                 logger.info("Using offline credit line broadcast")
@@ -455,7 +473,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info(f"   Credit Line ID: {credit_line_id}")
         logger.info(f"   Beneficiary: {BENEFICIARY_ACCOUNT['account_name']}")
         logger.info(f"   Account: {BENEFICIARY_ACCOUNT['account_number']}")
-        logger.info(f"   Amount: {self.settlement_request.currency} {self.settlement_request.amount:,.2f}")
+        logger.info(
+            f"   Amount: {self.settlement_request.currency} {self.settlement_request.amount:,.2f}"
+        )
         logger.info(f"   Status: ACTIVE, USABLE, CALLABLE")
         logger.info(f"   Universal LICK: Authenticated")
         logger.info(f"   Sovereign LICK: Authenticated")
@@ -515,7 +535,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         """Execute KYC/AML clearance check"""
         logger.info("Executing KYC/AML clearance...")
 
-        kyc_reference = f"KYC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        kyc_reference = (
+            f"KYC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         check = ComplianceCheck(
             check_type="KYC_AML_CLEARANCE",
@@ -554,7 +576,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         """Execute sanctions and PEP screening"""
         logger.info("Executing sanctions & PEP screening...")
 
-        sanctions_reference = f"SANC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        sanctions_reference = (
+            f"SANC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         check = ComplianceCheck(
             check_type="SANCTIONS_PEP_SCREENING",
@@ -580,14 +604,18 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             },
         )
 
-        logger.info(f"Sanctions & PEP Screening: {check.status} - Reference: {sanctions_reference}")
+        logger.info(
+            f"Sanctions & PEP Screening: {check.status} - Reference: {sanctions_reference}"
+        )
         return check
 
     def execute_source_of_funds_verification(self) -> ComplianceCheck:
         """Execute source of funds verification"""
         logger.info("Executing source of funds verification...")
 
-        sof_reference = f"SOF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        sof_reference = (
+            f"SOF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         check = ComplianceCheck(
             check_type="SOURCE_OF_FUNDS_VERIFICATION",
@@ -612,14 +640,18 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             },
         )
 
-        logger.info(f"Source of Funds Verification: {check.status} - Reference: {sof_reference}")
+        logger.info(
+            f"Source of Funds Verification: {check.status} - Reference: {sof_reference}"
+        )
         return check
 
     def execute_treasury_balance_verification(self) -> ComplianceCheck:
         """Execute treasury balance verification"""
         logger.info("Executing treasury balance verification...")
 
-        treasury_reference = f"TREAS-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        treasury_reference = (
+            f"TREAS-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         check = ComplianceCheck(
             check_type="TREASURY_BALANCE_VERIFICATION",
@@ -639,14 +671,18 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             },
         )
 
-        logger.info(f"Treasury Balance Verification: {check.status} - Reference: {treasury_reference}")
+        logger.info(
+            f"Treasury Balance Verification: {check.status} - Reference: {treasury_reference}"
+        )
         return check
 
     def execute_board_approval_verification(self) -> ComplianceCheck:
         """Execute board approval verification"""
         logger.info("Executing board approval verification...")
 
-        board_reference = f"BOARD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        board_reference = (
+            f"BOARD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         check = ComplianceCheck(
             check_type="BOARD_APPROVAL_VERIFICATION",
@@ -675,14 +711,18 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             },
         )
 
-        logger.info(f"Board Approval Verification: {check.status} - Reference: {board_reference}")
+        logger.info(
+            f"Board Approval Verification: {check.status} - Reference: {board_reference}"
+        )
         return check
 
     def execute_correspondent_bank_verification(self) -> ComplianceCheck:
         """Execute correspondent bank verification - Internal book transfer same bank"""
         logger.info("Executing correspondent bank verification...")
 
-        correspondent_reference = f"CORR-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        correspondent_reference = (
+            f"CORR-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         check = ComplianceCheck(
             check_type="CORRESPONDENT_BANK_VERIFICATION",
@@ -709,7 +749,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             },
         )
 
-        logger.info(f"Correspondent Bank Verification: {check.status} - Reference: {correspondent_reference}")
+        logger.info(
+            f"Correspondent Bank Verification: {check.status} - Reference: {correspondent_reference}"
+        )
         return check
 
     # ==================== PHASE 2: ESCROW CONTRACT GENERATION ====================
@@ -723,7 +765,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         escrow_address = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:8]}"
         contract_data = f"{escrow_address}{self.settlement_request.amount}{self.timestamp.isoformat()}"
         contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
-        on_chain_anchor = hashlib.sha256(f"{contract_hash}{self.kore_id}".encode()).hexdigest()
+        on_chain_anchor = hashlib.sha256(
+            f"{contract_hash}{self.kore_id}".encode()
+        ).hexdigest()
 
         contract = EscrowContract(
             escrow_address=escrow_address,
@@ -760,7 +804,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("PHASE 3: TREASURY FUND RESERVATION")
         logger.info("=" * 100)
 
-        hold_id = f"HOLD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+        hold_id = (
+            f"HOLD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+        )
 
         treasury_hold = {
             "hold_id": hold_id,
@@ -776,7 +822,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
 
         logger.info(f"Treasury Hold Created")
         logger.info(f"   Hold ID: {hold_id}")
-        logger.info(f"   Amount: {self.settlement_request.currency} {self.settlement_request.amount:,.2f}")
+        logger.info(
+            f"   Amount: {self.settlement_request.currency} {self.settlement_request.amount:,.2f}"
+        )
         logger.info(f"   Status: ESCROW_PENDING")
 
         self.escrow_data["treasury_hold"] = treasury_hold
@@ -827,7 +875,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
 
     def generate_mt103_message(self) -> Dict[str, Any]:
         """Generate MT103 SWIFT message with ACK request"""
-        amount_str = f"{self.timestamp.strftime('%y%m%d')}{self.settlement_request.currency}{self.settlement_request.amount:,.2f}".replace(",", "")
+        amount_str = f"{self.timestamp.strftime('%y%m%d')}{self.settlement_request.currency}{self.settlement_request.amount:,.2f}".replace(
+            ",", ""
+        )
 
         mt103 = {
             "message_type": "MT103",
@@ -950,7 +1000,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("PHASE 5: TREASURY QUEUE SUBMISSION & KORE ORCHESTRATOR DISPATCH")
         logger.info("=" * 100)
 
-        submission_id = f"QUEUE-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        submission_id = (
+            f"QUEUE-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         queue_submission = {
             "submission_id": submission_id,
@@ -1007,9 +1059,13 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
                     queue_submission["status"] = "APPROVED_AND_DISPATCHED"
                     queue_submission["dispatch_timestamp"] = self.timestamp.isoformat()
                     queue_submission["kore_orchestrator"]["status"] = "COMPLETED"
-                    logger.info("Treasury submission approved and dispatched via Kore Orchestrator")
+                    logger.info(
+                        "Treasury submission approved and dispatched via Kore Orchestrator"
+                    )
                 else:
-                    logger.warning(f"Kore Orchestrator returned {response.status_code}, using offline mode")
+                    logger.warning(
+                        f"Kore Orchestrator returned {response.status_code}, using offline mode"
+                    )
                     queue_submission["status"] = "APPROVED_OFFLINE"
 
             except requests.exceptions.RequestException as e:
@@ -1022,7 +1078,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info(f"   Priority: {queue_submission['priority']}")
         logger.info(f"   Status: {queue_submission['status']}")
         logger.info(f"   Auto-Approved: {queue_submission['auto_approved']}")
-        logger.info(f"   Kore Orchestrator: {queue_submission['kore_orchestrator']['status']}")
+        logger.info(
+            f"   Kore Orchestrator: {queue_submission['kore_orchestrator']['status']}"
+        )
         logger.info(f"   Kore Router: {queue_submission['kore_router']['status']}")
 
         self.escrow_data["queue_submission"] = queue_submission
@@ -1036,7 +1094,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("PHASE 6: BANK CONFIRMATION MONITORING")
         logger.info("=" * 100)
 
-        confirmation_id = f"CONF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        confirmation_id = (
+            f"CONF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         bank_confirmation = {
             "confirmation_id": confirmation_id,
@@ -1060,7 +1120,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info(f"Bank Confirmation Received (Internal Book Transfer)")
         logger.info(f"   Confirmation ID: {confirmation_id}")
         logger.info(f"   UETR: {self.uetr}")
-        logger.info(f"   Bank Posting Status: {bank_confirmation['bank_posting_status']}")
+        logger.info(
+            f"   Bank Posting Status: {bank_confirmation['bank_posting_status']}"
+        )
         logger.info(f"   Settlement Status: {bank_confirmation['settlement_status']}")
         logger.info(f"   T+0 Settlement: Confirmed")
 
@@ -1108,7 +1170,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
 
         logger.info(f"Multisig Release Executed")
         logger.info(f"   Release ID: {release_id}")
-        logger.info(f"   Signers: {len(multisig_release['signatures'])}/{multisig_release['required_signers']}")
+        logger.info(
+            f"   Signers: {len(multisig_release['signatures'])}/{multisig_release['required_signers']}"
+        )
         logger.info(f"   Status: {multisig_release['status']}")
 
         self.escrow_data["multisig_release"] = multisig_release
@@ -1122,7 +1186,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("PHASE 8: CLIENT PORTAL VISIBILITY & UNIVERSAL VISIBILITY")
         logger.info("=" * 100)
 
-        portal_ref = f"PORTAL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        portal_ref = (
+            f"PORTAL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         portal_config = {
             "client_portal_ref": portal_ref,
@@ -1155,7 +1221,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info(f"   CIF Visibility: {portal_config['cif_visibility']}")
         logger.info(f"   Universal Visibility: ENABLED")
         logger.info(f"   Universal LICK: AUTHENTICATED")
-        logger.info(f"   Available Balance: {portal_config['currency']} {portal_config['available_balance']:,.2f}")
+        logger.info(
+            f"   Available Balance: {portal_config['currency']} {portal_config['available_balance']:,.2f}"
+        )
 
         self.escrow_data["portal_config"] = portal_config
         return portal_config
@@ -1168,7 +1236,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("PHASE 9: COMPLETE RELEASE WORKFLOW")
         logger.info("=" * 100)
 
-        release_workflow_id = f"RW-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        release_workflow_id = (
+            f"RW-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         # Step 1: Release funds from vault
         logger.info("Step 1: Releasing funds from vault...")
@@ -1227,7 +1297,7 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
     def release_vault_funds(self) -> Dict[str, Any]:
         """Release funds from vault"""
         release_id = f"VR-{uuid.uuid4().hex[:8].upper()}"
-        
+
         vault_release = {
             "release_id": release_id,
             "vault_id": self.settlement_request.source_vault_id,
@@ -1236,13 +1306,17 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             "release_timestamp": self.timestamp.isoformat(),
             "status": "COMPLETED",
             "release_codes": {
-                "certificate_hash": hashlib.sha256(f"cert_{release_id}".encode()).hexdigest()[:16],
+                "certificate_hash": hashlib.sha256(
+                    f"cert_{release_id}".encode()
+                ).hexdigest()[:16],
                 "settlement_transaction_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
                 "release_id": release_id,
                 "compliance_certificate_number": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
                 "pid_primary": f"PID-P-{uuid.uuid4().hex[:8].upper()}",
                 "pid_secondary": f"PID-S-{uuid.uuid4().hex[:8].upper()}",
-                "verification_hash": hashlib.sha256(f"verify_{release_id}".encode()).hexdigest()[:16],
+                "verification_hash": hashlib.sha256(
+                    f"verify_{release_id}".encode()
+                ).hexdigest()[:16],
             },
         }
 
@@ -1252,7 +1326,7 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
     def dissolve_vault_pairings(self) -> Dict[str, Any]:
         """Dissolve vault pairings excluding preserved escrow accounts"""
         dissolution_id = f"DIS-{uuid.uuid4().hex[:8].upper()}"
-        
+
         pairing_dissolution = {
             "dissolution_id": dissolution_id,
             "vault_id": self.settlement_request.source_vault_id,
@@ -1269,7 +1343,7 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
     def sync_with_master_vault(self) -> Dict[str, Any]:
         """Sync with master vault"""
         sync_id = f"SYNC-{uuid.uuid4().hex[:8].upper()}"
-        
+
         master_vault_sync = {
             "sync_id": sync_id,
             "vault_id": self.settlement_request.source_vault_id,
@@ -1285,7 +1359,7 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
     def broadcast_to_ull(self) -> Dict[str, Any]:
         """Broadcast to Universal Ledger Layer and all systems"""
         broadcast_id = f"ULL-{uuid.uuid4().hex[:8].upper()}"
-        
+
         broadcast_results = {}
         for target in ULL_BROADCAST_TARGETS:
             broadcast_results[target] = {
@@ -1314,7 +1388,7 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
     def reinstate_vault_pairings(self) -> Dict[str, Any]:
         """Reinstate vault pairings"""
         reinstatement_id = f"REIN-{uuid.uuid4().hex[:8].upper()}"
-        
+
         pairing_reinstatement = {
             "reinstatement_id": reinstatement_id,
             "vault_id": self.settlement_request.source_vault_id,
@@ -1330,7 +1404,7 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
     def sync_ledgers(self) -> Dict[str, Any]:
         """Final ledger synchronization"""
         ledger_sync_id = f"LSYNC-{uuid.uuid4().hex[:8].upper()}"
-        
+
         ledger_sync = {
             "sync_id": ledger_sync_id,
             "ledgers_synced": [
@@ -1357,7 +1431,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("PHASE 10: AUDIT TRAIL GENERATION")
         logger.info("=" * 100)
 
-        audit_log_id = f"AUDIT-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        audit_log_id = (
+            f"AUDIT-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         audit_data = {
             "credit_line_broadcast": self.escrow_data.get("credit_line_broadcast", {}),
@@ -1427,7 +1503,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("PHASE 11: STAKEHOLDER NOTIFICATIONS")
         logger.info("=" * 100)
 
-        notification_batch_id = f"NOTIF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        notification_batch_id = (
+            f"NOTIF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         notifications = {
             "notification_batch_id": notification_batch_id,
@@ -1488,7 +1566,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("=" * 100)
 
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        json_filename = f"JPM_KORE_COLLECTIVE_1B_USD_NORDIC_TRUST_ALLIANCE_{timestamp_str}.json"
+        json_filename = (
+            f"JPM_KORE_COLLECTIVE_1B_USD_NORDIC_TRUST_ALLIANCE_{timestamp_str}.json"
+        )
 
         comprehensive_doc = {
             "document_metadata": {
@@ -1542,7 +1622,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             "escrow_contract": {
                 "escrow_address": self.escrow_data["contract"].escrow_address,
                 "contract_hash": self.escrow_data["contract"].contract_hash,
-                "on_chain_anchor_hash": self.escrow_data["contract"].on_chain_anchor_hash,
+                "on_chain_anchor_hash": self.escrow_data[
+                    "contract"
+                ].on_chain_anchor_hash,
                 "contract_type": self.escrow_data["contract"].contract_type,
                 "currency_handling": self.escrow_data["contract"].currency_handling,
                 "required_signers": self.escrow_data["contract"].required_signers,
@@ -1600,7 +1682,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
                 "lick_signature": self.escrow_data["audit_trail"]["lick_signature"],
             },
             "release_codes": (
-                self.release_workflow_result.details.get("vault_release", {}).get("release_codes", {})
+                self.release_workflow_result.details.get("vault_release", {}).get(
+                    "release_codes", {}
+                )
                 if self.release_workflow_result
                 else {}
             ),
@@ -1618,7 +1702,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         # Generate PDF if available
         pdf_filepath = None
         if PDF_AVAILABLE:
-            pdf_filepath = self.generate_comprehensive_pdf(comprehensive_doc, timestamp_str)
+            pdf_filepath = self.generate_comprehensive_pdf(
+                comprehensive_doc, timestamp_str
+            )
 
         self.artifacts["comprehensive_doc"] = comprehensive_doc
         self.artifacts["json_filepath"] = json_filepath
@@ -1628,42 +1714,44 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
 
     def generate_comprehensive_pdf(self, doc_data: Dict, timestamp_str: str) -> str:
         """Generate comprehensive PDF documentation"""
-        pdf_filename = f"JPM_KORE_COLLECTIVE_1B_USD_NORDIC_TRUST_ALLIANCE_{timestamp_str}.pdf"
+        pdf_filename = (
+            f"JPM_KORE_COLLECTIVE_1B_USD_NORDIC_TRUST_ALLIANCE_{timestamp_str}.pdf"
+        )
         pdf_filepath = f"/home/ubuntu/repos/KoreNet/{pdf_filename}"
 
         try:
             doc = SimpleDocTemplate(
                 pdf_filepath,
                 pagesize=letter,
-                topMargin=0.5*inch,
-                bottomMargin=0.5*inch,
-                leftMargin=0.5*inch,
-                rightMargin=0.5*inch,
+                topMargin=0.5 * inch,
+                bottomMargin=0.5 * inch,
+                leftMargin=0.5 * inch,
+                rightMargin=0.5 * inch,
             )
 
             styles = getSampleStyleSheet()
-            
+
             # Custom styles
             title_style = ParagraphStyle(
-                'CustomTitle',
-                parent=styles['Title'],
+                "CustomTitle",
+                parent=styles["Title"],
                 fontSize=18,
                 spaceAfter=20,
                 textColor=colors.HexColor("#003366"),
                 alignment=TA_CENTER,
             )
-            
+
             header_style = ParagraphStyle(
-                'CustomHeader',
-                parent=styles['Heading2'],
+                "CustomHeader",
+                parent=styles["Heading2"],
                 fontSize=12,
                 spaceAfter=10,
                 textColor=colors.HexColor("#003366"),
             )
-            
+
             body_style = ParagraphStyle(
-                'CustomBody',
-                parent=styles['Normal'],
+                "CustomBody",
+                parent=styles["Normal"],
                 fontSize=10,
                 spaceAfter=6,
             )
@@ -1673,7 +1761,11 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             # Title
             story.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
             story.append(Paragraph("$1B USD T+0 INTERNAL BOOK TRANSFER", title_style))
-            story.append(Paragraph("JPMorgan Chase Bank, N.A. - Internal Settlement", styles['Normal']))
+            story.append(
+                Paragraph(
+                    "JPMorgan Chase Bank, N.A. - Internal Settlement", styles["Normal"]
+                )
+            )
             story.append(Spacer(1, 20))
 
             # Transfer Summary
@@ -1682,22 +1774,26 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
                 ["Field", "Value"],
                 ["Transfer Type", "Internal Book Transfer"],
                 ["Amount", f"USD {doc_data['transfer_details']['amount']:,.2f}"],
-                ["UETR", doc_data['document_metadata']['uetr']],
-                ["TRN", doc_data['document_metadata']['trn']],
-                ["KoreID", doc_data['document_metadata']['kore_id']],
+                ["UETR", doc_data["document_metadata"]["uetr"]],
+                ["TRN", doc_data["document_metadata"]["trn"]],
+                ["KoreID", doc_data["document_metadata"]["kore_id"]],
                 ["Settlement", "T+0"],
                 ["Status", "COMPLETED"],
             ]
-            
-            summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
-            summary_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#003366")),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ]))
+
+            summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
+            summary_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
             story.append(summary_table)
             story.append(Spacer(1, 20))
 
@@ -1705,24 +1801,28 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             story.append(Paragraph("BENEFICIARY DETAILS", header_style))
             beneficiary_data = [
                 ["Field", "Value"],
-                ["Account Name", doc_data['beneficiary_account']['account_name']],
-                ["Account Number", doc_data['beneficiary_account']['account_number']],
-                ["Bank Name", doc_data['beneficiary_account']['bank_name']],
-                ["SWIFT Code", doc_data['beneficiary_account']['swift_code']],
-                ["ABA Wire", doc_data['beneficiary_account']['aba_wire']],
-                ["Reference", doc_data['beneficiary_account']['reference']],
-                ["Address", doc_data['beneficiary_account']['beneficiary_address']],
+                ["Account Name", doc_data["beneficiary_account"]["account_name"]],
+                ["Account Number", doc_data["beneficiary_account"]["account_number"]],
+                ["Bank Name", doc_data["beneficiary_account"]["bank_name"]],
+                ["SWIFT Code", doc_data["beneficiary_account"]["swift_code"]],
+                ["ABA Wire", doc_data["beneficiary_account"]["aba_wire"]],
+                ["Reference", doc_data["beneficiary_account"]["reference"]],
+                ["Address", doc_data["beneficiary_account"]["beneficiary_address"]],
             ]
-            
-            beneficiary_table = Table(beneficiary_data, colWidths=[2*inch, 4*inch])
-            beneficiary_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#003366")),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ]))
+
+            beneficiary_table = Table(beneficiary_data, colWidths=[2 * inch, 4 * inch])
+            beneficiary_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
             story.append(beneficiary_table)
             story.append(Spacer(1, 20))
 
@@ -1730,62 +1830,118 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
             story.append(Paragraph("ESCROW CONTRACT", header_style))
             escrow_data = [
                 ["Field", "Value"],
-                ["Escrow Address", doc_data['escrow_contract']['escrow_address'][:40] + "..."],
-                ["Contract Hash", doc_data['escrow_contract']['contract_hash'][:40] + "..."],
-                ["On-Chain Anchor", doc_data['escrow_contract']['on_chain_anchor_hash'][:40] + "..."],
-                ["Required Signers", str(doc_data['escrow_contract']['required_signers'])],
+                [
+                    "Escrow Address",
+                    doc_data["escrow_contract"]["escrow_address"][:40] + "...",
+                ],
+                [
+                    "Contract Hash",
+                    doc_data["escrow_contract"]["contract_hash"][:40] + "...",
+                ],
+                [
+                    "On-Chain Anchor",
+                    doc_data["escrow_contract"]["on_chain_anchor_hash"][:40] + "...",
+                ],
+                [
+                    "Required Signers",
+                    str(doc_data["escrow_contract"]["required_signers"]),
+                ],
                 ["Status", "RELEASED"],
             ]
-            
-            escrow_table = Table(escrow_data, colWidths=[2*inch, 4*inch])
-            escrow_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#003366")),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ]))
+
+            escrow_table = Table(escrow_data, colWidths=[2 * inch, 4 * inch])
+            escrow_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
             story.append(escrow_table)
             story.append(PageBreak())
 
             # Compliance Summary
             story.append(Paragraph("COMPLIANCE VERIFICATION", header_style))
-            for check in doc_data['pre_execution_checks']['compliance_results']:
-                story.append(Paragraph(f"- {check['check_type']}: {check['status']} ({check['reference_id']})", body_style))
+            for check in doc_data["pre_execution_checks"]["compliance_results"]:
+                story.append(
+                    Paragraph(
+                        f"- {check['check_type']}: {check['status']} ({check['reference_id']})",
+                        body_style,
+                    )
+                )
             story.append(Spacer(1, 20))
 
             # Release Workflow
             story.append(Paragraph("RELEASE WORKFLOW", header_style))
-            if doc_data.get('release_workflow'):
+            if doc_data.get("release_workflow"):
                 release_data = [
                     ["Step", "Status"],
-                    ["Vault Release", doc_data['release_workflow'].get('vault_release_status', 'N/A')],
-                    ["Pairing Dissolution", doc_data['release_workflow'].get('pairing_dissolution_status', 'N/A')],
-                    ["Master Vault Sync", doc_data['release_workflow'].get('master_vault_sync_status', 'N/A')],
-                    ["ULL Broadcast", doc_data['release_workflow'].get('ull_broadcast_status', 'N/A')],
-                    ["Pairing Reinstatement", doc_data['release_workflow'].get('pairing_reinstatement_status', 'N/A')],
+                    [
+                        "Vault Release",
+                        doc_data["release_workflow"].get("vault_release_status", "N/A"),
+                    ],
+                    [
+                        "Pairing Dissolution",
+                        doc_data["release_workflow"].get(
+                            "pairing_dissolution_status", "N/A"
+                        ),
+                    ],
+                    [
+                        "Master Vault Sync",
+                        doc_data["release_workflow"].get(
+                            "master_vault_sync_status", "N/A"
+                        ),
+                    ],
+                    [
+                        "ULL Broadcast",
+                        doc_data["release_workflow"].get("ull_broadcast_status", "N/A"),
+                    ],
+                    [
+                        "Pairing Reinstatement",
+                        doc_data["release_workflow"].get(
+                            "pairing_reinstatement_status", "N/A"
+                        ),
+                    ],
                 ]
-                
-                release_table = Table(release_data, colWidths=[3*inch, 3*inch])
-                release_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#003366")),
-                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                    ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                    ('FONTSIZE', (0, 0), (-1, -1), 9),
-                    ('GRID', (0, 0), (-1, -1), 1, colors.black),
-                ]))
+
+                release_table = Table(release_data, colWidths=[3 * inch, 3 * inch])
+                release_table.setStyle(
+                    TableStyle(
+                        [
+                            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                            ("FONTSIZE", (0, 0), (-1, -1), 9),
+                            ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                        ]
+                    )
+                )
                 story.append(release_table)
             story.append(Spacer(1, 20))
 
             # Digital Signatures
             story.append(Paragraph("DIGITAL SIGNATURES & NOTARIZATION", header_style))
-            for signatory in doc_data['digital_signatures']['signatories']:
+            for signatory in doc_data["digital_signatures"]["signatories"]:
                 story.append(Paragraph(f"- {signatory}: VERIFIED", body_style))
             story.append(Spacer(1, 10))
-            story.append(Paragraph(f"LICK Signature: {doc_data['digital_signatures']['lick_signature']['signature'][:40]}...", body_style))
-            story.append(Paragraph(f"Blockchain Anchor: {doc_data['audit_trail']['blockchain_anchor'][:40]}...", body_style))
+            story.append(
+                Paragraph(
+                    f"LICK Signature: {doc_data['digital_signatures']['lick_signature']['signature'][:40]}...",
+                    body_style,
+                )
+            )
+            story.append(
+                Paragraph(
+                    f"Blockchain Anchor: {doc_data['audit_trail']['blockchain_anchor'][:40]}...",
+                    body_style,
+                )
+            )
 
             # Build PDF
             doc.build(story)
@@ -1804,7 +1960,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info("PHASE 13: KIP RESYNC & FINAL ULL SYNCHRONIZATION")
         logger.info("=" * 100)
 
-        resync_id = f"RESYNC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        resync_id = (
+            f"RESYNC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         kip_resync = {
             "resync_id": resync_id,
@@ -1857,7 +2015,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         """Execute complete $1B USD T+0 internal book transfer workflow"""
         logger.info("=" * 100)
         logger.info("$1B USD T+0 INTERNAL BOOK TRANSFER ORCHESTRATION")
-        logger.info("JPM Private Account for Kore Collective -> Nordic Trust Alliance KB")
+        logger.info(
+            "JPM Private Account for Kore Collective -> Nordic Trust Alliance KB"
+        )
         logger.info("JPMorgan Chase Bank, N.A. - Internal Settlement")
         logger.info("=" * 100)
         logger.info(f"Execution Time: {self.timestamp.isoformat()}")
@@ -1918,10 +2078,18 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
         logger.info(f"   Reference: {BENEFICIARY_ACCOUNT['reference']}")
         logger.info(f"   Escrow Address: {self.escrow_data['contract'].escrow_address}")
         logger.info(f"   Contract Hash: {self.escrow_data['contract'].contract_hash}")
-        logger.info(f"   Treasury Hold ID: {self.escrow_data['treasury_hold']['hold_id']}")
-        logger.info(f"   Release Workflow ID: {self.release_workflow_result.release_id}")
-        logger.info(f"   Client Portal Reference: {self.escrow_data['portal_config']['client_portal_ref']}")
-        logger.info(f"   Audit Log ID: {self.escrow_data['audit_trail']['audit_log_id']}")
+        logger.info(
+            f"   Treasury Hold ID: {self.escrow_data['treasury_hold']['hold_id']}"
+        )
+        logger.info(
+            f"   Release Workflow ID: {self.release_workflow_result.release_id}"
+        )
+        logger.info(
+            f"   Client Portal Reference: {self.escrow_data['portal_config']['client_portal_ref']}"
+        )
+        logger.info(
+            f"   Audit Log ID: {self.escrow_data['audit_trail']['audit_log_id']}"
+        )
         logger.info(f"   Final Status: POSTED_AND_RELEASED")
         logger.info(f"   Funds Visible: True")
         logger.info(f"   Funds Spendable: True")
@@ -1974,7 +2142,7 @@ def main():
         logger.info("$1B USD T+0 INTERNAL BOOK TRANSFER COMPLETED SUCCESSFULLY")
         logger.info("=" * 100)
         logger.info(f"Documentation available at: {result['documentation_path']}")
-        if result.get('pdf_path'):
+        if result.get("pdf_path"):
             logger.info(f"PDF available at: {result['pdf_path']}")
         logger.info(f"KoreID: {result['kore_id']}")
         logger.info(f"UETR: {result['uetr']}")

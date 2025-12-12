@@ -1,13 +1,14 @@
 ﻿#!/usr/bin/env python3
 """Execute comprehensive card resync via direct API calls using production JWT"""
 
-import requests
 import json
 import uuid
 from datetime import datetime, timezone
+
+import requests
+import urllib3
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

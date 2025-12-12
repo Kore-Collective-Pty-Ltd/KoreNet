@@ -3,11 +3,12 @@
 Alternative SpectroCoin Transfer Endpoints Investigation
 Find working endpoints for 5M USDT/USD transfers
 """
-import requests
-import json
-import jwt
 import hashlib
+import json
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 
 def generate_working_jwt_token():

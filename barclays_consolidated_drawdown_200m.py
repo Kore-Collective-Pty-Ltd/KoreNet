@@ -4,27 +4,28 @@ Barclays 200M USD Institutional Drawdown with Consolidated PDF Generation
 Includes MT103, OTT, PACS.008, deep ledger traces, and compliance documentation
 """
 
-import json
-import requests
 import datetime
-import os
-import uuid
 import hashlib
 import hmac
-from typing import Dict, Any, List
-from reportlab.lib.pagesizes import letter, A4
+import json
+import os
+import uuid
+from typing import Any, Dict, List
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 
 class BarclaysConsolidatedDrawdownProcessor:

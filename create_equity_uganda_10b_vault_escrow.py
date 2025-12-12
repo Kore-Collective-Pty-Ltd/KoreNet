@@ -11,14 +11,15 @@ Bank Details:
 - Swift Code: EQBLUKA
 """
 
-import requests
 import json
-import urllib3
-from datetime import datetime, timezone
-import sys
-import os
-from requests.exceptions import RequestException
 import logging
+import os
+import sys
+from datetime import datetime, timezone
+
+import requests
+import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -29,9 +30,14 @@ logger = logging.getLogger(__name__)
 
 LOCAL_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 # PRODUCTION: Mock mode must be explicitly disabled in production
-_is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false" if _is_production else "true").lower() == "true"
+_is_production = (
+    os.getenv("ENVIRONMENT", "").lower() == "production"
+    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+)
+MOCK_MODE = (
+    os.getenv("KORENET_MOCK_MODE", "false" if _is_production else "true").lower()
+    == "true"
+)
 
 if _is_production and MOCK_MODE:
     raise RuntimeError(

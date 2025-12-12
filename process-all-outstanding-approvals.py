@@ -9,14 +9,11 @@ Automatically approves all pending payment approvals requiring Bryan and Benjii 
 """
 
 
-import requests
-
 import json
-
 import time
-
 from datetime import datetime
 
+import requests
 
 BASE_URL = "https://api.korenet.cloud/api"
 
@@ -344,16 +341,12 @@ Automatically approves all pending payment approvals requiring Bryan and Benjii 
 """
 
 
-import requests
-
 import json
-
+import os
 import time
-
 from datetime import datetime
 
-import os
-
+import requests
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 

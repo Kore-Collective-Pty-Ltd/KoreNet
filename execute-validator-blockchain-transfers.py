@@ -5,12 +5,13 @@ Uses native validator endpoints instead of external APIs for real blockchain tra
 NO MOCK HASHES - Only real blockchain transactions via validator services
 """
 
-import requests
 import json
 import os
 import sys
 import time
 from datetime import datetime
+
+import requests
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 if os.getenv("ENVIRONMENT") == "development":

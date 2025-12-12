@@ -6,10 +6,11 @@ FINAL STEP: Execute 250B USD Infinity Account Withdrawal
 - 10B ZAR to Standard Bank nostro account
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 
 
 def execute_250b_infinity_withdrawal():

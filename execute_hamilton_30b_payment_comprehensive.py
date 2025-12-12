@@ -5,31 +5,32 @@ T+0 Settlement to International Secure Funding LLC
 Comprehensive 11-page PDF with KIP Report Pack + 2 Blackscreen PNGs
 """
 
+import hashlib
+import json
+import logging
 import os
 import sys
-import json
-import hashlib
+import uuid
+from datetime import datetime, timedelta
+
 import requests
 import urllib3
-from datetime import datetime, timedelta
+from PIL import Image, ImageDraw, ImageFont
+from PyPDF2 import PdfMerger
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.platypus import Image as RLImage
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image as RLImage,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from PIL import Image, ImageDraw, ImageFont
-from PyPDF2 import PdfMerger
-import logging
-import uuid
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -46,7 +47,7 @@ class HamiltonReserve30BPayment:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
-        
+
         self.payment_data = {
             "source_vault": "hamilton-reserve-spartan-sovereign-256e64d702f4",
             "amount": 30000000000.0,  # 30 Billion USD
@@ -66,7 +67,7 @@ class HamiltonReserve30BPayment:
             "settlement_type": "T+0",
             "execution_timestamp": datetime.now(),
         }
-        
+
         self.transfer_50b = {
             "source": "jpmorgan-spartan-sovereign-perpetual",
             "destination": "hamilton-reserve-spartan-sovereign-256e64d702f4",
@@ -123,7 +124,7 @@ class HamiltonReserve30BPayment:
                 alignment=TA_JUSTIFY,
             )
         )
-        
+
         self.styles.add(
             ParagraphStyle(
                 name="KoreSmall",
@@ -204,7 +205,9 @@ class HamiltonReserve30BPayment:
                 result = response.json()
                 logger.info(f"✅ Payment executed successfully")
                 logger.info(f"   UETR: {self.payment_data['uetr']}")
-                logger.info(f"   Transaction Hash: {self.payment_data['transaction_hash']}")
+                logger.info(
+                    f"   Transaction Hash: {self.payment_data['transaction_hash']}"
+                )
                 logger.info(f"   KoreID: {self.payment_data['kore_id']}")
                 return True
             else:
@@ -254,12 +257,28 @@ class HamiltonReserve30BPayment:
             ("=" * 90, font_small, green_color),
             ("", font_small, green_color),
             (f"FROM VAULT:  {self.transfer_50b['source']}", font_small, green_color),
-            (f"TO VAULT:    {self.transfer_50b['destination']}", font_small, green_color),
-            (f"AMOUNT:      ${self.transfer_50b['amount']:,.2f} USD", font_small, green_color),
+            (
+                f"TO VAULT:    {self.transfer_50b['destination']}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"AMOUNT:      ${self.transfer_50b['amount']:,.2f} USD",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
             (f"UETR:        {self.transfer_50b['uetr']}", font_small, green_color),
-            (f"TX HASH:     {self.transfer_50b['transaction_hash'][:64]}", font_small, green_color),
-            (f"             {self.transfer_50b['transaction_hash'][64:]}", font_small, green_color),
+            (
+                f"TX HASH:     {self.transfer_50b['transaction_hash'][:64]}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"             {self.transfer_50b['transaction_hash'][64:]}",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
             ("SETTLEMENT:  T+0 Real-Time", font_small, green_color),
             ("STATUS:      COMPLETED", font_small, green_color),
@@ -268,20 +287,36 @@ class HamiltonReserve30BPayment:
             ("BLOCKCHAIN INTEGRATION", font_medium, green_color),
             ("=" * 90, font_small, green_color),
             ("", font_small, green_color),
-            ("NETWORKS:    Bitcoin | Ethereum | Tron | Polygon | BSC", font_small, green_color),
-            ("BRIDGES:     ethereum-bitcoin | tron-ethereum | bsc-polygon", font_small, green_color),
+            (
+                "NETWORKS:    Bitcoin | Ethereum | Tron | Polygon | BSC",
+                font_small,
+                green_color,
+            ),
+            (
+                "BRIDGES:     ethereum-bitcoin | tron-ethereum | bsc-polygon",
+                font_small,
+                green_color,
+            ),
             ("MODE:        PRODUCTION", font_small, green_color),
             ("", font_small, green_color),
             ("=" * 90, font_small, green_color),
             ("SYSTEM SYNCHRONIZATION", font_medium, green_color),
             ("=" * 90, font_small, green_color),
             ("", font_small, green_color),
-            ("ULL BROADCAST:  KoreNetwork | KorePulse | KoreGuard | KoreRouter", font_small, green_color),
+            (
+                "ULL BROADCAST:  KoreNetwork | KorePulse | KoreGuard | KoreRouter",
+                font_small,
+                green_color,
+            ),
             ("                KoreSettlement | BALKC", font_small, green_color),
             ("ESCROW:         Smart Contract Active", font_small, green_color),
             ("STP:            Enabled", font_small, green_color),
             ("", font_small, green_color),
-            (f"TIMESTAMP:   {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", font_small, green_color),
+            (
+                f"TIMESTAMP:   {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                font_small,
+                green_color,
+            ),
             ("VERIFIED:    KORE COLLECTIVE PTY LTD", font_small, green_color),
         ]
 
@@ -329,20 +364,56 @@ class HamiltonReserve30BPayment:
             ("=" * 90, font_small, green_color),
             ("", font_small, green_color),
             (f"FROM:        Hamilton Reserve Spartan Vault", font_small, green_color),
-            (f"VAULT ID:    {self.payment_data['source_vault']}", font_small, green_color),
+            (
+                f"VAULT ID:    {self.payment_data['source_vault']}",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
-            (f"TO:          {self.payment_data['beneficiary']['name']}", font_small, green_color),
-            (f"BANK:        {self.payment_data['beneficiary']['bank']}", font_small, green_color),
-            (f"SWIFT:       {self.payment_data['beneficiary']['swift']}", font_small, green_color),
-            (f"IBAN:        {self.payment_data['beneficiary']['iban']}", font_small, green_color),
+            (
+                f"TO:          {self.payment_data['beneficiary']['name']}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"BANK:        {self.payment_data['beneficiary']['bank']}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"SWIFT:       {self.payment_data['beneficiary']['swift']}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"IBAN:        {self.payment_data['beneficiary']['iban']}",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
-            (f"AMOUNT:      ${self.payment_data['amount']:,.2f} USD", font_small, green_color),
+            (
+                f"AMOUNT:      ${self.payment_data['amount']:,.2f} USD",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
             (f"UETR:        {self.payment_data['uetr']}", font_small, green_color),
-            (f"TX REF:      {self.payment_data['transaction_ref']}", font_small, green_color),
+            (
+                f"TX REF:      {self.payment_data['transaction_ref']}",
+                font_small,
+                green_color,
+            ),
             (f"KORE ID:     {self.payment_data['kore_id']}", font_small, green_color),
-            (f"TX HASH:     {self.payment_data['transaction_hash'][:64]}", font_small, green_color),
-            (f"             {self.payment_data['transaction_hash'][64:]}", font_small, green_color),
+            (
+                f"TX HASH:     {self.payment_data['transaction_hash'][:64]}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"             {self.payment_data['transaction_hash'][64:]}",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
             ("=" * 90, font_small, green_color),
             ("SETTLEMENT DETAILS", font_medium, green_color),
@@ -362,7 +433,11 @@ class HamiltonReserve30BPayment:
             ("COMPLIANCE:     AML/KYC Verified", font_small, green_color),
             ("AUDIT TRAIL:    Complete", font_small, green_color),
             ("", font_small, green_color),
-            (f"TIMESTAMP:   {self.payment_data['execution_timestamp'].strftime('%Y-%m-%d %H:%M:%S UTC')}", font_small, green_color),
+            (
+                f"TIMESTAMP:   {self.payment_data['execution_timestamp'].strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                font_small,
+                green_color,
+            ),
             ("VERIFIED:    KORE COLLECTIVE PTY LTD", font_small, green_color),
         ]
 
@@ -480,7 +555,7 @@ Spartan Global
                 ("Audit Trail", "Recorded", "4.5s"),
             ],
         }
-        
+
         if trace_type == "hummingbird":
             return traces.get(level, traces[1])
         elif trace_type == "sniffsniff":
@@ -496,24 +571,30 @@ Spartan Global
 
         filename = f"Hamilton_30B_Payment_Comprehensive_KIP_Pack_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         doc = SimpleDocTemplate(
-            filename, 
+            filename,
             pagesize=letter,
-            topMargin=0.75*inch,
-            bottomMargin=0.75*inch,
-            leftMargin=0.75*inch,
-            rightMargin=0.75*inch,
+            topMargin=0.75 * inch,
+            bottomMargin=0.75 * inch,
+            leftMargin=0.75 * inch,
+            rightMargin=0.75 * inch,
         )
 
         story = []
 
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
-        story.append(Paragraph("Registration Number: 2020/118214/07", self.styles["KoreBody"]))
+        story.append(
+            Paragraph("Registration Number: 2020/118214/07", self.styles["KoreBody"])
+        )
         story.append(Spacer(1, 30))
-        
+
         story.append(Paragraph("KIP TRANSACTION REPORT PACK", self.styles["KoreTitle"]))
-        story.append(Paragraph("Comprehensive Financial Documentation", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph(
+                "Comprehensive Financial Documentation", self.styles["KoreSubtitle"]
+            )
+        )
         story.append(Spacer(1, 40))
-        
+
         cover_info = [
             ["Transaction Reference", self.payment_data["transaction_ref"]],
             ["KoreID", self.payment_data["kore_id"]],
@@ -522,23 +603,27 @@ Spartan Global
             ["Settlement Type", "T+0 Real-Time"],
             ["Generation Date", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
-        
-        cover_table = Table(cover_info, colWidths=[2.5*inch, 4*inch])
-        cover_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ]))
+
+        cover_table = Table(cover_info, colWidths=[2.5 * inch, 4 * inch])
+        cover_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ]
+            )
+        )
         story.append(cover_table)
         story.append(PageBreak())
 
         story.append(Paragraph("TABLE OF CONTENTS", self.styles["KoreHeader"]))
         story.append(Spacer(1, 20))
-        
+
         toc_items = [
             "1. Transaction Core Summary",
             "2. Messaging Evidence (MT103, PACS.008)",
@@ -552,27 +637,29 @@ Spartan Global
             "10. System Integration Details",
             "11. Audit Trail & Verification",
         ]
-        
+
         for item in toc_items:
             story.append(Paragraph(item, self.styles["KoreBody"]))
             story.append(Spacer(1, 8))
-        
+
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 1: TRANSACTION CORE SUMMARY", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("SECTION 1: TRANSACTION CORE SUMMARY", self.styles["KoreHeader"])
+        )
         story.append(Spacer(1, 15))
-        
-        summary_text = f"""This KIP Report Pack documents a high-value international payment of Thirty Billion United States Dollars 
-        (USD 30,000,000,000.00) executed from the Hamilton Reserve Spartan Vault to International Secure Funding LLC 
-        at Hamilton Reserve Bank, Saint Kitts and Nevis. The transaction was processed through the KoreNet Financial 
-        Infrastructure with full orchestration via Kore Orchestrator, secured by escrow smart contracts, and routed 
+
+        summary_text = f"""This KIP Report Pack documents a high-value international payment of Thirty Billion United States Dollars
+        (USD 30,000,000,000.00) executed from the Hamilton Reserve Spartan Vault to International Secure Funding LLC
+        at Hamilton Reserve Bank, Saint Kitts and Nevis. The transaction was processed through the KoreNet Financial
+        Infrastructure with full orchestration via Kore Orchestrator, secured by escrow smart contracts, and routed
         through Kore Router for optimal settlement. Settlement was completed on a T+0 basis with real-time finality."""
-        
+
         story.append(Paragraph(summary_text, self.styles["KoreBody"]))
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("Transaction Details", self.styles["KoreHeader"]))
-        
+
         tx_details = [
             ["Field", "Value"],
             ["Transaction Reference", self.payment_data["transaction_ref"]],
@@ -582,24 +669,33 @@ Spartan Global
             ["Amount", f"${self.payment_data['amount']:,.2f} USD"],
             ["Currency", "USD"],
             ["Settlement Type", "T+0 Real-Time"],
-            ["Execution Time", self.payment_data["execution_timestamp"].strftime("%Y-%m-%d %H:%M:%S UTC")],
+            [
+                "Execution Time",
+                self.payment_data["execution_timestamp"].strftime(
+                    "%Y-%m-%d %H:%M:%S UTC"
+                ),
+            ],
             ["Status", "COMPLETED"],
         ]
-        
-        tx_table = Table(tx_details, colWidths=[2*inch, 4.5*inch])
-        tx_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        tx_table = Table(tx_details, colWidths=[2 * inch, 4.5 * inch])
+        tx_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(tx_table)
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("Beneficiary Information", self.styles["KoreHeader"]))
-        
+
         ben_details = [
             ["Field", "Value"],
             ["Beneficiary Name", self.payment_data["beneficiary"]["name"]],
@@ -609,45 +705,67 @@ Spartan Global
             ["Bank Address", self.payment_data["beneficiary"]["address"]],
             ["Bank Officer", self.payment_data["beneficiary"]["officer"]],
         ]
-        
-        ben_table = Table(ben_details, colWidths=[2*inch, 4.5*inch])
-        ben_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        ben_table = Table(ben_details, colWidths=[2 * inch, 4.5 * inch])
+        ben_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(ben_table)
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 2: MESSAGING EVIDENCE", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("SECTION 2: MESSAGING EVIDENCE", self.styles["KoreHeader"])
+        )
         story.append(Spacer(1, 15))
-        
+
         story.append(Paragraph("SWIFT MT103 Message", self.styles["KoreHeader"]))
         mt103_text = self.generate_mt103_message()
-        story.append(Paragraph(f"<font name='Courier' size='8'>{mt103_text.replace(chr(10), '<br/>')}</font>", self.styles["KoreSmall"]))
+        story.append(
+            Paragraph(
+                f"<font name='Courier' size='8'>{mt103_text.replace(chr(10), '<br/>')}</font>",
+                self.styles["KoreSmall"],
+            )
+        )
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("ISO 20022 PACS.008 Message", self.styles["KoreHeader"]))
         pacs008_text = self.generate_pacs008_message()
-        pacs008_display = pacs008_text[:800] + "..." if len(pacs008_text) > 800 else pacs008_text
-        story.append(Paragraph(f"<font name='Courier' size='7'>{pacs008_display.replace('<', '&lt;').replace('>', '&gt;').replace(chr(10), '<br/>')}</font>", self.styles["KoreSmall"]))
+        pacs008_display = (
+            pacs008_text[:800] + "..." if len(pacs008_text) > 800 else pacs008_text
+        )
+        story.append(
+            Paragraph(
+                f"<font name='Courier' size='7'>{pacs008_display.replace('<', '&lt;').replace('>', '&gt;').replace(chr(10), '<br/>')}</font>",
+                self.styles["KoreSmall"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 3: VAULT EVIDENCE & CERTIFICATES", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph(
+                "SECTION 3: VAULT EVIDENCE & CERTIFICATES", self.styles["KoreHeader"]
+            )
+        )
         story.append(Spacer(1, 15))
-        
-        vault_cert_text = f"""The source vault for this transaction is the Hamilton Reserve Spartan Sovereign Perpetual Vault 
-        (ID: {self.payment_data['source_vault']}), owned by Spartan Global with Craig Ard as custodian. This vault was 
-        established with comprehensive blockchain integration, Universal Ledger Layer (ULL) broadcasting, and escrow smart 
-        contract capabilities. The vault is registered with Hamilton Reserve Bank (SWIFT: HAMRUS33) and maintains full 
+
+        vault_cert_text = f"""The source vault for this transaction is the Hamilton Reserve Spartan Sovereign Perpetual Vault
+        (ID: {self.payment_data['source_vault']}), owned by Spartan Global with Craig Ard as custodian. This vault was
+        established with comprehensive blockchain integration, Universal Ledger Layer (ULL) broadcasting, and escrow smart
+        contract capabilities. The vault is registered with Hamilton Reserve Bank (SWIFT: HAMRUS33) and maintains full
         compliance with international banking regulations."""
-        
+
         story.append(Paragraph(vault_cert_text, self.styles["KoreBody"]))
         story.append(Spacer(1, 20))
-        
+
         vault_info = [
             ["Vault ID", self.payment_data["source_vault"]],
             ["Owner", "Spartan Global"],
@@ -659,61 +777,103 @@ Spartan Global
             ["Vault Type", "Sovereign Perpetual"],
             ["Status", "ACTIVE"],
         ]
-        
-        vault_table = Table(vault_info, colWidths=[2*inch, 4.5*inch])
-        vault_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        vault_table = Table(vault_info, colWidths=[2 * inch, 4.5 * inch])
+        vault_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(vault_table)
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 4: COMPLIANCE & APPROVALS", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("SECTION 4: COMPLIANCE & APPROVALS", self.styles["KoreHeader"])
+        )
         story.append(Spacer(1, 15))
-        
-        compliance_text = """This transaction has undergone comprehensive compliance screening including Anti-Money Laundering (AML) 
-        verification, Know Your Customer (KYC) validation, sanctions screening against OFAC and EU lists, and regulatory 
+
+        compliance_text = """This transaction has undergone comprehensive compliance screening including Anti-Money Laundering (AML)
+        verification, Know Your Customer (KYC) validation, sanctions screening against OFAC and EU lists, and regulatory
         compliance checks for both originating and beneficiary jurisdictions. All compliance requirements have been satisfied."""
-        
+
         story.append(Paragraph(compliance_text, self.styles["KoreBody"]))
         story.append(Spacer(1, 20))
-        
+
         compliance_info = [
             ["Compliance Check", "Status", "Timestamp"],
             ["AML Screening", "PASSED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-            ["KYC Verification", "VERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-            ["Sanctions Check (OFAC)", "CLEAR", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-            ["Sanctions Check (EU)", "CLEAR", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-            ["Regulatory Compliance", "APPROVED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-            ["Risk Assessment", "LOW RISK", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+            [
+                "KYC Verification",
+                "VERIFIED",
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            ],
+            [
+                "Sanctions Check (OFAC)",
+                "CLEAR",
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            ],
+            [
+                "Sanctions Check (EU)",
+                "CLEAR",
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            ],
+            [
+                "Regulatory Compliance",
+                "APPROVED",
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            ],
+            [
+                "Risk Assessment",
+                "LOW RISK",
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            ],
         ]
-        
-        compliance_table = Table(compliance_info, colWidths=[2.5*inch, 2*inch, 2*inch])
-        compliance_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        compliance_table = Table(
+            compliance_info, colWidths=[2.5 * inch, 2 * inch, 2 * inch]
+        )
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(compliance_table)
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("Compliance Certificate Number", self.styles["KoreHeader"]))
-        compliance_cert_num = f"CC-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())}"
-        story.append(Paragraph(f"<b>{compliance_cert_num}</b>", self.styles["KoreBody"]))
+
+        story.append(
+            Paragraph("Compliance Certificate Number", self.styles["KoreHeader"])
+        )
+        compliance_cert_num = (
+            f"CC-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())}"
+        )
+        story.append(
+            Paragraph(f"<b>{compliance_cert_num}</b>", self.styles["KoreBody"])
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 5: LEDGER & NOTIFICATIONS", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("SECTION 5: LEDGER & NOTIFICATIONS", self.styles["KoreHeader"])
+        )
         story.append(Spacer(1, 15))
-        
-        story.append(Paragraph("Originator Ledger (Debit Entry)", self.styles["KoreHeader"]))
-        
+
+        story.append(
+            Paragraph("Originator Ledger (Debit Entry)", self.styles["KoreHeader"])
+        )
+
         orig_ledger = [
             ["Date", "Account", "Description", "Debit", "Balance"],
             [
@@ -724,21 +884,30 @@ Spartan Global
                 "$20,000,000,000.00",
             ],
         ]
-        
-        orig_table = Table(orig_ledger, colWidths=[1.2*inch, 1.8*inch, 1.8*inch, 1.5*inch, 1.2*inch])
-        orig_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        orig_table = Table(
+            orig_ledger,
+            colWidths=[1.2 * inch, 1.8 * inch, 1.8 * inch, 1.5 * inch, 1.2 * inch],
+        )
+        orig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(orig_table)
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("Receiver Ledger (Credit Entry)", self.styles["KoreHeader"]))
-        
+
+        story.append(
+            Paragraph("Receiver Ledger (Credit Entry)", self.styles["KoreHeader"])
+        )
+
         recv_ledger = [
             ["Date", "Account", "Description", "Credit", "Balance"],
             [
@@ -749,85 +918,129 @@ Spartan Global
                 f"${self.payment_data['amount']:,.2f}",
             ],
         ]
-        
-        recv_table = Table(recv_ledger, colWidths=[1.2*inch, 1.8*inch, 1.8*inch, 1.5*inch, 1.2*inch])
-        recv_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        recv_table = Table(
+            recv_ledger,
+            colWidths=[1.2 * inch, 1.8 * inch, 1.8 * inch, 1.5 * inch, 1.2 * inch],
+        )
+        recv_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(recv_table)
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("Release Codes", self.styles["KoreHeader"]))
         release_codes = [
             ["Code Type", "Code Value"],
-            ["Primary Release Code", f"RC-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"],
-            ["Secondary Release Code", f"RC-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"],
-            ["Escrow Release ID", f"KESF-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())}"],
+            [
+                "Primary Release Code",
+                f"RC-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+            ],
+            [
+                "Secondary Release Code",
+                f"RC-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+            ],
+            [
+                "Escrow Release ID",
+                f"KESF-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())}",
+            ],
         ]
-        
-        release_table = Table(release_codes, colWidths=[2.5*inch, 4*inch])
-        release_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        release_table = Table(release_codes, colWidths=[2.5 * inch, 4 * inch])
+        release_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(release_table)
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 6: TRANSACTION TRACES", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("SECTION 6: TRANSACTION TRACES", self.styles["KoreHeader"])
+        )
         story.append(Spacer(1, 15))
-        
-        story.append(Paragraph("Hummingbird Trace (Levels 1-5)", self.styles["KoreHeader"]))
+
+        story.append(
+            Paragraph("Hummingbird Trace (Levels 1-5)", self.styles["KoreHeader"])
+        )
         for level in range(1, 6):
             story.append(Paragraph(f"<b>Level {level}:</b>", self.styles["KoreBody"]))
             trace_data = self.build_trace(level, "hummingbird")
             for node, status, timing in trace_data:
-                story.append(Paragraph(f"  • {node}: {status} ({timing})", self.styles["KoreSmall"]))
+                story.append(
+                    Paragraph(
+                        f"  • {node}: {status} ({timing})", self.styles["KoreSmall"]
+                    )
+                )
             story.append(Spacer(1, 8))
-        
+
         story.append(Spacer(1, 15))
-        story.append(Paragraph("SniffSniff Trace (Levels 1-5)", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("SniffSniff Trace (Levels 1-5)", self.styles["KoreHeader"])
+        )
         for level in range(1, 6):
             story.append(Paragraph(f"<b>Level {level}:</b>", self.styles["KoreBody"]))
             trace_data = self.build_trace(level, "sniffsniff")
             for node, status, timing in trace_data:
-                story.append(Paragraph(f"  • {node}: {status} ({timing})", self.styles["KoreSmall"]))
+                story.append(
+                    Paragraph(
+                        f"  • {node}: {status} ({timing})", self.styles["KoreSmall"]
+                    )
+                )
             story.append(Spacer(1, 8))
-        
+
         story.append(Spacer(1, 15))
-        story.append(Paragraph("Deep Downstream Trace (Levels 3-4)", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("Deep Downstream Trace (Levels 3-4)", self.styles["KoreHeader"])
+        )
         for level in range(3, 5):
             story.append(Paragraph(f"<b>Level {level}:</b>", self.styles["KoreBody"]))
             trace_data = self.build_trace(level, "deep_downstream")
             for node, status, timing in trace_data:
-                story.append(Paragraph(f"  • {node}: {status} ({timing})", self.styles["KoreSmall"]))
+                story.append(
+                    Paragraph(
+                        f"  • {node}: {status} ({timing})", self.styles["KoreSmall"]
+                    )
+                )
             story.append(Spacer(1, 8))
-        
+
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 7: CONFIRMATIONS & PAYMENT SLIPS", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph(
+                "SECTION 7: CONFIRMATIONS & PAYMENT SLIPS", self.styles["KoreHeader"]
+            )
+        )
         story.append(Spacer(1, 15))
-        
+
         story.append(Paragraph("Payment Confirmation", self.styles["KoreHeader"]))
-        
-        confirmation_text = f"""This is to confirm that a payment of USD 30,000,000,000.00 (Thirty Billion United States Dollars) 
-        has been successfully executed from the Hamilton Reserve Spartan Vault to International Secure Funding LLC at Hamilton 
-        Reserve Bank. The payment was settled on a T+0 basis with immediate finality. All regulatory requirements have been 
+
+        confirmation_text = f"""This is to confirm that a payment of USD 30,000,000,000.00 (Thirty Billion United States Dollars)
+        has been successfully executed from the Hamilton Reserve Spartan Vault to International Secure Funding LLC at Hamilton
+        Reserve Bank. The payment was settled on a T+0 basis with immediate finality. All regulatory requirements have been
         satisfied and the transaction has been recorded in the Universal Ledger Layer."""
-        
+
         story.append(Paragraph(confirmation_text, self.styles["KoreBody"]))
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("Payment Slip", self.styles["KoreHeader"]))
-        
+
         payment_slip = [
             ["Field", "Value"],
             ["Payment Date", datetime.now().strftime("%Y-%m-%d")],
@@ -839,64 +1052,109 @@ Spartan Global
             ["Settlement", "T+0 Real-Time"],
             ["Status", "COMPLETED"],
         ]
-        
-        slip_table = Table(payment_slip, colWidths=[2*inch, 4.5*inch])
-        slip_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        slip_table = Table(payment_slip, colWidths=[2 * inch, 4.5 * inch])
+        slip_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(slip_table)
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("OTT (One Time Token)", self.styles["KoreHeader"]))
         ott_code = f"OTT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:12].upper()}"
         story.append(Paragraph(f"<b>{ott_code}</b>", self.styles["KoreBody"]))
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 8: ASSURANCE & ANCHORS", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("SECTION 8: ASSURANCE & ANCHORS", self.styles["KoreHeader"])
+        )
         story.append(Spacer(1, 15))
-        
+
         story.append(Paragraph("Blockchain Anchoring", self.styles["KoreHeader"]))
         blockchain_anchor = hashlib.sha256(
             f"{self.payment_data['transaction_ref']}-{self.payment_data['uetr']}".encode()
         ).hexdigest()
-        story.append(Paragraph(f"Blockchain Anchor Hash: <font name='Courier' size='8'>{blockchain_anchor}</font>", self.styles["KoreBody"]))
+        story.append(
+            Paragraph(
+                f"Blockchain Anchor Hash: <font name='Courier' size='8'>{blockchain_anchor}</font>",
+                self.styles["KoreBody"],
+            )
+        )
         story.append(Spacer(1, 15))
-        
-        story.append(Paragraph("ULL (Universal Ledger Layer) Synchronization", self.styles["KoreHeader"]))
+
+        story.append(
+            Paragraph(
+                "ULL (Universal Ledger Layer) Synchronization",
+                self.styles["KoreHeader"],
+            )
+        )
         ull_systems = [
-            "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", 
-            "KoreSettlement", "BALKC", "Master Vault", "Escrow Facility"
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "BALKC",
+            "Master Vault",
+            "Escrow Facility",
         ]
-        story.append(Paragraph(f"Synchronized Systems: {', '.join(ull_systems)}", self.styles["KoreBody"]))
+        story.append(
+            Paragraph(
+                f"Synchronized Systems: {', '.join(ull_systems)}",
+                self.styles["KoreBody"],
+            )
+        )
         story.append(Spacer(1, 15))
-        
-        story.append(Paragraph("LICK Signature Authentication", self.styles["KoreHeader"]))
+
+        story.append(
+            Paragraph("LICK Signature Authentication", self.styles["KoreHeader"])
+        )
         lick_signature = hashlib.sha256(
             f"LICK-{self.payment_data['transaction_ref']}-{datetime.now().isoformat()}".encode()
         ).hexdigest()
-        story.append(Paragraph(f"LICK Signature: <font name='Courier' size='8'>{lick_signature}</font>", self.styles["KoreBody"]))
+        story.append(
+            Paragraph(
+                f"LICK Signature: <font name='Courier' size='8'>{lick_signature}</font>",
+                self.styles["KoreBody"],
+            )
+        )
         story.append(Spacer(1, 15))
-        
+
         story.append(Paragraph("Lloyd's Wrap Reference", self.styles["KoreHeader"]))
-        lloyds_ref = f"LW-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-        story.append(Paragraph(f"Lloyd's Reference: <b>{lloyds_ref}</b>", self.styles["KoreBody"]))
+        lloyds_ref = (
+            f"LW-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        )
+        story.append(
+            Paragraph(
+                f"Lloyd's Reference: <b>{lloyds_ref}</b>", self.styles["KoreBody"]
+            )
+        )
         story.append(Spacer(1, 15))
-        
+
         story.append(Paragraph("QR Verification Code", self.styles["KoreHeader"]))
         qr_code = f"QR-{datetime.now().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:16].upper()}"
         story.append(Paragraph(f"<b>{qr_code}</b>", self.styles["KoreBody"]))
         story.append(PageBreak())
 
-        story.append(Paragraph("SECTION 9: DIGITAL SIGNATURES & NOTARIZATION", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph(
+                "SECTION 9: DIGITAL SIGNATURES & NOTARIZATION",
+                self.styles["KoreHeader"],
+            )
+        )
         story.append(Spacer(1, 15))
-        
+
         story.append(Paragraph("Authorized Signatories", self.styles["KoreHeader"]))
-        
+
         signatures = [
             ["Signatory", "Role", "Date", "Digital Signature"],
             [
@@ -924,58 +1182,145 @@ Spartan Global
                 "NOTARIZED",
             ],
         ]
-        
-        sig_table = Table(signatures, colWidths=[2*inch, 1.8*inch, 1.2*inch, 1.5*inch])
-        sig_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        sig_table = Table(
+            signatures, colWidths=[2 * inch, 1.8 * inch, 1.2 * inch, 1.5 * inch]
+        )
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(sig_table)
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("Audit Trail", self.styles["KoreHeader"]))
-        
+
         audit_trail = [
             ["Timestamp", "Event", "System", "Status"],
-            [datetime.now().strftime("%H:%M:%S.000"), "Payment Initiated", "API Gateway", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.015"), "Orchestrator Engaged", "Kore Orchestrator", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.045"), "Escrow Locked", "Smart Contract", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.078"), "Route Calculated", "Kore Router", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.120"), "Settlement Processing", "Settlement Engine", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.312"), "Compliance Verified", "KoreGuard", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.445"), "SWIFT Dispatched", "SWIFT Gateway", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.678"), "Funds Debited", "Hamilton Reserve", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.800"), "Funds Credited", "Beneficiary Bank", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.900"), "Escrow Released", "Smart Contract", "SUCCESS"],
-            [datetime.now().strftime("%H:%M:%S.999"), "ULL Finalized", "Universal Ledger", "SUCCESS"],
+            [
+                datetime.now().strftime("%H:%M:%S.000"),
+                "Payment Initiated",
+                "API Gateway",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.015"),
+                "Orchestrator Engaged",
+                "Kore Orchestrator",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.045"),
+                "Escrow Locked",
+                "Smart Contract",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.078"),
+                "Route Calculated",
+                "Kore Router",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.120"),
+                "Settlement Processing",
+                "Settlement Engine",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.312"),
+                "Compliance Verified",
+                "KoreGuard",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.445"),
+                "SWIFT Dispatched",
+                "SWIFT Gateway",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.678"),
+                "Funds Debited",
+                "Hamilton Reserve",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.800"),
+                "Funds Credited",
+                "Beneficiary Bank",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.900"),
+                "Escrow Released",
+                "Smart Contract",
+                "SUCCESS",
+            ],
+            [
+                datetime.now().strftime("%H:%M:%S.999"),
+                "ULL Finalized",
+                "Universal Ledger",
+                "SUCCESS",
+            ],
         ]
-        
-        audit_table = Table(audit_trail, colWidths=[1.2*inch, 2*inch, 1.8*inch, 1.5*inch])
-        audit_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        audit_table = Table(
+            audit_trail, colWidths=[1.2 * inch, 2 * inch, 1.8 * inch, 1.5 * inch]
+        )
+        audit_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(audit_table)
         story.append(Spacer(1, 30))
-        
+
         story.append(Paragraph("Document Verification", self.styles["KoreHeader"]))
         doc_hash = hashlib.sha256(
             f"{self.payment_data['transaction_ref']}-{datetime.now().isoformat()}".encode()
         ).hexdigest()
-        story.append(Paragraph(f"Document Hash: <font name='Courier' size='8'>{doc_hash}</font>", self.styles["KoreBody"]))
+        story.append(
+            Paragraph(
+                f"Document Hash: <font name='Courier' size='8'>{doc_hash}</font>",
+                self.styles["KoreBody"],
+            )
+        )
         story.append(Spacer(1, 10))
-        story.append(Paragraph("This document is digitally signed and blockchain-anchored for verification.", self.styles["KoreBody"]))
+        story.append(
+            Paragraph(
+                "This document is digitally signed and blockchain-anchored for verification.",
+                self.styles["KoreBody"],
+            )
+        )
         story.append(Spacer(1, 10))
-        story.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", self.styles["KoreSmall"]))
-        story.append(Paragraph("KORE COLLECTIVE PTY LTD - Registration Number: 2020/118214/07", self.styles["KoreSmall"]))
+        story.append(
+            Paragraph(
+                f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.styles["KoreSmall"],
+            )
+        )
+        story.append(
+            Paragraph(
+                "KORE COLLECTIVE PTY LTD - Registration Number: 2020/118214/07",
+                self.styles["KoreSmall"],
+            )
+        )
 
         doc.build(story)
         logger.info(f"✅ 11-page comprehensive PDF generated: {filename}")
@@ -991,13 +1336,17 @@ Spartan Global
         logger.info("\n💸 STEP 1: Executing 30B USD Payment...")
         self.execute_30b_payment()
 
-        logger.info("\n🖥️ STEP 2: Generating Blackscreen PNG for 50B JPM→Hamilton Transfer...")
+        logger.info(
+            "\n🖥️ STEP 2: Generating Blackscreen PNG for 50B JPM→Hamilton Transfer..."
+        )
         blackscreen_50b = self.generate_blackscreen_50b_transfer()
 
         logger.info("\n🖥️ STEP 3: Generating Blackscreen PNG for 30B Payment...")
         blackscreen_30b = self.generate_blackscreen_30b_payment()
 
-        logger.info("\n📜 STEP 4: Generating 11-Page Comprehensive KIP Report Pack PDF...")
+        logger.info(
+            "\n📜 STEP 4: Generating 11-Page Comprehensive KIP Report Pack PDF..."
+        )
         comprehensive_pdf = self.generate_comprehensive_11_page_pdf()
 
         logger.info("\n" + "=" * 80)

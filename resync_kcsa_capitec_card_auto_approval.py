@@ -4,16 +4,17 @@ Production card resync for MR C KOTZE Capitec card using auto approval mechanism
 Bypasses signature requirements using AllowAnonymous endpoints and LICK authentication
 """
 
-import requests
+import hashlib
+import hmac
 import json
 import os
 import time
 import uuid
-import hmac
-import hashlib
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

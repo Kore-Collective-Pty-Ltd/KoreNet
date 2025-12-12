@@ -6,21 +6,24 @@ Using REAL LICK HMAC KEY from Azure Key Vault and correct VaultToBankTransferReq
 NO SIMULATION - Real KoreNet API Integration
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import base64
-import requests
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 PRODUCTION_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluIiwibmFtZSI6IktvcmVOZXQgU3VwZXJhZG1pbiIsImVtYWlsIjoiYnJ5YW5Aa29yZWNoYWluLmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6WyIqIl0sInZhdWx0X2FjY2VzcyI6WyIqIl0sImJsb2NrY2hhaW5fbW9kZSI6IlBST0RVQ1RJT04iLCJpYXQiOjE3NjM3MDI1OTksImV4cCI6MTc2Mzk2MTc5OSwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIn0.nCq0XMocPSdFlfpvH9sF7bL68mZDqyrPEq6HnF_j-E4"
-REAL_LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="  # Real key from Azure Key Vault
+REAL_LICK_HMAC_KEY = (
+    "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="  # Real key from Azure Key Vault
+)
 
 TRANSFER_CONFIG = {
     "amount": 965850000.00,
@@ -41,32 +44,32 @@ TRANSFER_CONFIG = {
 }
 
 
-def generate_lick_signature(method: str, path: str, body: Optional[Dict], lick_key: str) -> tuple:
+def generate_lick_signature(
+    method: str, path: str, body: Optional[Dict], lick_key: str
+) -> tuple:
     """
     Generate LICK HMAC-SHA256 signature using EXACT pattern from reference script
     Pattern: METHOD\nPATH\nTIMESTAMP\nBODY
     """
     timestamp = str(int(time.time()))
-    
+
     if body:
         body_str = json.dumps(body, separators=(",", ":"))
     else:
         body_str = ""
-    
+
     signing_string = f"{method}\n{path}\n{timestamp}\n{body_str}"
-    
+
     key_bytes = base64.b64decode(lick_key)
-    
+
     signature = hmac.new(
-        key_bytes,
-        signing_string.encode("utf-8"),
-        hashlib.sha256
+        key_bytes, signing_string.encode("utf-8"), hashlib.sha256
     ).hexdigest()
-    
+
     print(f"   [DEBUG] Signing string: {signing_string[:100]}...")
     print(f"   [DEBUG] Timestamp: {timestamp}")
     print(f"   [DEBUG] Signature: {signature[:40]}...")
-    
+
     return timestamp, signature
 
 
@@ -75,14 +78,16 @@ class FinalWorkingTransfer:
 
     def __init__(self):
         self.session = requests.Session()
-        
+
         self.transfer_id = str(uuid.uuid4())
         self.escrow_id = f"ESC-NORDIC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
-        self.transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        self.transaction_ref = (
+            f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        )
         self.kore_id = f"{datetime.now().strftime('%d%m%y%H')}/{uuid.uuid4()}"
         self.idempotency_key = str(uuid.uuid4())
-        
+
         print("=" * 100)
         print("FINAL WORKING PRODUCTION TRANSFER - REAL LICK KEY + CORRECT SCHEMA")
         print("=" * 100)
@@ -91,48 +96,52 @@ class FinalWorkingTransfer:
         print(f"KoreID: {self.kore_id}")
         print(f"UETR: {self.uetr}")
         print(f"Idempotency Key: {self.idempotency_key}")
-        print(f"Amount: ${TRANSFER_CONFIG['amount']:,.2f} {TRANSFER_CONFIG['currency']}")
+        print(
+            f"Amount: ${TRANSFER_CONFIG['amount']:,.2f} {TRANSFER_CONFIG['currency']}"
+        )
         print(f"Beneficiary: {TRANSFER_CONFIG['beneficiary']['account_name']}")
         print(f"Using REAL LICK KEY from Azure Key Vault")
         print("=" * 100)
 
     def execute_vault_to_bank_transfer(self) -> Dict[str, Any]:
         """Execute vault-to-bank transfer with correct schema and REAL LICK auth"""
-        
+
         payload = {
-            "vaultId": TRANSFER_CONFIG['source_vault'],
+            "vaultId": TRANSFER_CONFIG["source_vault"],
             "bankAccountId": None,  # Will use beneficiary details instead
-            "amount": TRANSFER_CONFIG['amount'],
-            "currency": TRANSFER_CONFIG['currency'],
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
             "reference": f"PROD-NORDIC-{self.transaction_ref}",
             "signers": ["bryan-maiden"],
-            "swiftCode": TRANSFER_CONFIG['beneficiary']['swift_code'],
-            "beneficiaryName": TRANSFER_CONFIG['beneficiary']['account_name'],
+            "swiftCode": TRANSFER_CONFIG["beneficiary"]["swift_code"],
+            "beneficiaryName": TRANSFER_CONFIG["beneficiary"]["account_name"],
             "bypassSignatures": True,
             "autoApprove": True,
             "superadminOverride": True,
-            "accountNumber": TRANSFER_CONFIG['beneficiary']['account_number'],
-            "routingNumber": TRANSFER_CONFIG['beneficiary']['routing_number'],
-            "beneficiaryAddress": TRANSFER_CONFIG['beneficiary']['beneficiary_address'],
-            "bankName": TRANSFER_CONFIG['beneficiary']['bank_name'],
-            "bankAddress": TRANSFER_CONFIG['beneficiary']['bank_address'],
-            "purpose": TRANSFER_CONFIG['purpose'],
+            "accountNumber": TRANSFER_CONFIG["beneficiary"]["account_number"],
+            "routingNumber": TRANSFER_CONFIG["beneficiary"]["routing_number"],
+            "beneficiaryAddress": TRANSFER_CONFIG["beneficiary"]["beneficiary_address"],
+            "bankName": TRANSFER_CONFIG["beneficiary"]["bank_name"],
+            "bankAddress": TRANSFER_CONFIG["beneficiary"]["bank_address"],
+            "purpose": TRANSFER_CONFIG["purpose"],
             "uetr": self.uetr,
             "koreId": self.kore_id,
             "escrowId": self.escrow_id,
             "transferId": self.transfer_id,
-            "settlementType": TRANSFER_CONFIG['settlement_type'],
+            "settlementType": TRANSFER_CONFIG["settlement_type"],
             "generateMT103": True,
             "generatePACS008": True,
             "priority": "URGENT",
-            "chargeDetails": "OUR"
+            "chargeDetails": "OUR",
         }
-        
+
         path = "/api/Transfer/vault-to-bank"
         method = "POST"
-        
-        timestamp, lick_signature = generate_lick_signature(method, path, payload, REAL_LICK_HMAC_KEY)
-        
+
+        timestamp, lick_signature = generate_lick_signature(
+            method, path, payload, REAL_LICK_HMAC_KEY
+        )
+
         headers = {
             "Authorization": f"Bearer {PRODUCTION_JWT}",
             "Content-Type": "application/json",
@@ -144,9 +153,9 @@ class FinalWorkingTransfer:
             "x-krpt-route": "production",
             "Idempotency-Key": self.idempotency_key,
         }
-        
+
         url = f"{API_BASE_URL}{path}"
-        
+
         try:
             print(f"\n🚀 EXECUTING VAULT-TO-BANK TRANSFER")
             print(f"   URL: {url}")
@@ -156,32 +165,32 @@ class FinalWorkingTransfer:
             print(f"   To: {payload['beneficiaryName']}")
             print(f"   Account: {payload['accountNumber']}")
             print(f"   SWIFT: {payload['swiftCode']}")
-            
+
             response = self.session.request(
                 method=method,
                 url=url,
                 json=payload,
                 headers=headers,
                 timeout=60,
-                verify=True
+                verify=True,
             )
-            
+
             print(f"\n📊 RESPONSE:")
             print(f"   Status Code: {response.status_code}")
             print(f"   Response: {response.text[:500]}")
-            
+
             if response.status_code in [200, 201]:
                 result = response.json() if response.text else {}
-                
+
                 if result.get("success") == False:
                     print(f"\n⚠️  API returned 200 but success=false")
                     print(f"   Error: {result.get('error', 'Unknown error')}")
                     return {
                         "status": "API_ERROR",
-                        "error": result.get('error', 'Unknown error'),
-                        "response": result
+                        "error": result.get("error", "Unknown error"),
+                        "response": result,
                     }
-                
+
                 print(f"\n✅ TRANSFER EXECUTED SUCCESSFULLY!")
                 return {
                     "status": "SUCCESS",
@@ -189,27 +198,24 @@ class FinalWorkingTransfer:
                     "escrow_id": self.escrow_id,
                     "kore_id": self.kore_id,
                     "uetr": self.uetr,
-                    "response": result
+                    "response": result,
                 }
             else:
                 return {
                     "status": "HTTP_ERROR",
                     "status_code": response.status_code,
-                    "error": response.text
+                    "error": response.text,
                 }
-                
+
         except Exception as e:
             print(f"\n❌ Request failed: {e}")
-            return {
-                "status": "EXCEPTION",
-                "error": str(e)
-            }
+            return {"status": "EXCEPTION", "error": str(e)}
 
     def generate_comprehensive_documentation(self, result: Dict[str, Any]) -> str:
         """Generate comprehensive documentation"""
         print("\n📄 GENERATING COMPREHENSIVE DOCUMENTATION")
         print("-" * 100)
-        
+
         doc = {
             "transfer_execution": {
                 "transfer_id": self.transfer_id,
@@ -220,16 +226,16 @@ class FinalWorkingTransfer:
                 "idempotency_key": self.idempotency_key,
                 "execution_timestamp": datetime.now(timezone.utc).isoformat(),
                 "execution_mode": "PRODUCTION_REAL_WITH_AZURE_LICK_KEY",
-                "status": result.get("status", "UNKNOWN")
+                "status": result.get("status", "UNKNOWN"),
             },
             "transfer_details": {
-                "amount": TRANSFER_CONFIG['amount'],
-                "currency": TRANSFER_CONFIG['currency'],
-                "source_vault": TRANSFER_CONFIG['source_vault'],
-                "beneficiary": TRANSFER_CONFIG['beneficiary'],
-                "purpose": TRANSFER_CONFIG['purpose'],
-                "settlement_type": TRANSFER_CONFIG['settlement_type'],
-                "risk_assessment": "international"  # Non-South African beneficiary
+                "amount": TRANSFER_CONFIG["amount"],
+                "currency": TRANSFER_CONFIG["currency"],
+                "source_vault": TRANSFER_CONFIG["source_vault"],
+                "beneficiary": TRANSFER_CONFIG["beneficiary"],
+                "purpose": TRANSFER_CONFIG["purpose"],
+                "settlement_type": TRANSFER_CONFIG["settlement_type"],
+                "risk_assessment": "international",  # Non-South African beneficiary
             },
             "authentication": {
                 "jwt_token": "Production Superadmin JWT",
@@ -237,7 +243,7 @@ class FinalWorkingTransfer:
                 "lick_authentication": "HMAC-SHA256 with base64-decoded key",
                 "lick_pattern": "METHOD\\nPATH\\nTIMESTAMP\\nBODY",
                 "superadmin_override": True,
-                "production_mode": True
+                "production_mode": True,
             },
             "workflow_integration": {
                 "kore_orchestrator": "ENABLED",
@@ -246,18 +252,18 @@ class FinalWorkingTransfer:
                     "release_conditions": [
                         "bank_credit_confirmation_received",
                         "auto_approved",
-                        "treasury_release_approved"
+                        "treasury_release_approved",
                     ],
                     "multisig_required": 4,
                     "required_signers": [
                         "BW Maiden Governor",
                         "General Benjii",
                         "Kore Society Sovereign DAO Cooperative",
-                        "Notary Public"
-                    ]
+                        "Notary Public",
+                    ],
                 },
                 "kore_router": "ENABLED",
-                "auto_approval": "ENABLED"
+                "auto_approval": "ENABLED",
             },
             "swift_messages": {
                 "mt103": {
@@ -265,19 +271,19 @@ class FinalWorkingTransfer:
                     "uetr": self.uetr,
                     "kore_id": self.kore_id,
                     "message_type": "MT103",
-                    "value_date": datetime.now().strftime('%y%m%d'),
+                    "value_date": datetime.now().strftime("%y%m%d"),
                     "ordering_institution": "IVESZAJJXXX",
                     "beneficiary_institution": "CHASUS33",
                     "charge_details": "OUR",
-                    "ack_request": True
+                    "ack_request": True,
                 },
                 "pacs008": {
                     "document_type": "PACS.008.001.08",
                     "message_id": self.transaction_ref,
                     "uetr": self.uetr,
                     "kore_id": self.kore_id,
-                    "settlement_method": "CLRG"
-                }
+                    "settlement_method": "CLRG",
+                },
             },
             "result": result,
             "next_steps": [
@@ -287,16 +293,16 @@ class FinalWorkingTransfer:
                 "Broadcast to ULL (Universal Ledger Layer)",
                 "Generate comprehensive KIP documentation pack",
                 "Execute complete vault release workflow",
-                "Sync with master vault and all ledger systems"
-            ]
+                "Sync with master vault and all ledger systems",
+            ],
         }
-        
+
         filename = f"NORDIC_TRUST_965M_FINAL_WORKING_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         filepath = f"/home/ubuntu/repos/KoreNet/{filename}"
-        
-        with open(filepath, 'w') as f:
+
+        with open(filepath, "w") as f:
             json.dump(doc, f, indent=2)
-        
+
         print(f"✅ Documentation saved: {filename}")
         return filepath
 
@@ -305,11 +311,11 @@ class FinalWorkingTransfer:
         print("\n" + "=" * 100)
         print("STARTING FINAL WORKING PRODUCTION TRANSFER")
         print("=" * 100)
-        
+
         try:
             result = self.execute_vault_to_bank_transfer()
             doc_path = self.generate_comprehensive_documentation(result)
-            
+
             print("\n" + "=" * 100)
             if result["status"] == "SUCCESS":
                 print("✅ PRODUCTION TRANSFER EXECUTED SUCCESSFULLY")
@@ -320,7 +326,9 @@ class FinalWorkingTransfer:
                 print(f"  Escrow ID: {self.escrow_id}")
                 print(f"  KoreID: {self.kore_id}")
                 print(f"  UETR: {self.uetr}")
-                print(f"  Beneficiary: {TRANSFER_CONFIG['beneficiary']['account_name']}")
+                print(
+                    f"  Beneficiary: {TRANSFER_CONFIG['beneficiary']['account_name']}"
+                )
                 print(f"  Account: {TRANSFER_CONFIG['beneficiary']['account_number']}")
                 print(f"  Bank: {TRANSFER_CONFIG['beneficiary']['bank_name']}")
                 print(f"  SWIFT: {TRANSFER_CONFIG['beneficiary']['swift_code']}")
@@ -329,15 +337,18 @@ class FinalWorkingTransfer:
                 print(f"⚠️  TRANSFER STATUS: {result['status']}")
                 print("=" * 100)
                 print(f"\nStatus: {result['status']}")
-                print(f"Details: {result.get('error', 'See documentation for details')}")
+                print(
+                    f"Details: {result.get('error', 'See documentation for details')}"
+                )
                 print(f"\n📄 Documentation: {doc_path}")
             print("=" * 100)
-            
+
             return {"status": "COMPLETED", "result": result, "documentation": doc_path}
-            
+
         except Exception as e:
             print(f"\n❌ EXECUTION ERROR: {e}")
             import traceback
+
             traceback.print_exc()
             return {"status": "ERROR", "error": str(e)}
 
@@ -349,10 +360,10 @@ def main():
     print("$965.85M USD to Nordic Trust Alliance KB at JPMorgan Chase")
     print("Using REAL LICK HMAC KEY from Azure Key Vault")
     print("=" * 100 + "\n")
-    
+
     executor = FinalWorkingTransfer()
     result = executor.execute()
-    
+
     return 0 if result.get("result", {}).get("status") == "SUCCESS" else 1
 
 

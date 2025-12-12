@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 
-import os
-import requests
-import json
-import jwt
 import datetime
+import json
+import os
 import sys
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import jwt
+import requests
 
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"

@@ -4,12 +4,13 @@ Execute 10 ETH transfer using KoreNet BunkerVaultController
 Real blockchain operations via Ethereum Reserve Vault
 """
 
-import requests
 import json
 import os
 import sys
-import jwt
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 API_BASE_URL = "https://api.korenet.cloud"
@@ -20,8 +21,8 @@ CURRENCY = "ETH"
 
 def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
     """Process JWT secret EXACTLY like Program.cs lines 163-199"""
-    import hashlib
     import base64
+    import hashlib
 
     try:
         decoded_secret = base64.b64decode(jwt_secret)

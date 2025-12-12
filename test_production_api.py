@@ -3,9 +3,10 @@
 Test production API with new JWT token bypassing SSL verification
 """
 
+import os
+
 import requests
 import urllib3
-import os
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

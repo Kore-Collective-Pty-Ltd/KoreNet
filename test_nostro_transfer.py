@@ -1,11 +1,12 @@
 ﻿#!/usr/bin/env python3
 """Test nostro transfer endpoint with different authentication methods"""
 
-import requests
 import json
-import uuid
 import os
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 
 def test_nostro_with_jwt():

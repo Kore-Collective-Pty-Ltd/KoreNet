@@ -4,15 +4,17 @@ Execute Comprehensive Release Workflow for All Transfers
 Follows sequence: release â†’ dissolve â†’ sync â†’ broadcast â†’ reinstate â†’ document
 """
 
-import requests
-import json
-import time
-import os
-import logging
-from datetime import datetime
-from requests.exceptions import RequestException
-from typing import Dict, Any, List
 import concurrent.futures
+import json
+import logging
+import os
+import time
+from datetime import datetime
+from typing import Any, Dict, List
+
+import requests
+from requests.exceptions import RequestException
+
 from master_vault_blackscreen_capture import (
     MasterVaultBlackscreenCapture,
     integrate_blackscreen_with_master_vault_sync,
@@ -106,8 +108,9 @@ def get_production_auth_token():
         prod_token = None
 
     try:
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
 

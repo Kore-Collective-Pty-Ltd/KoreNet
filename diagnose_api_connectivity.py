@@ -3,11 +3,12 @@
 Diagnose KoreNet API connectivity and DNS issues
 """
 
-import socket
-import requests
 import json
+import socket
 import sys
 from urllib.parse import urlparse
+
+import requests
 
 
 def test_dns_resolution(hostname):

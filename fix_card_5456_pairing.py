@@ -10,15 +10,16 @@ This script creates proper BankAccountPairing database records linking:
 - Vault 1560706447 → Account 1560706447 (vault-as-account registration)
 """
 
+import json
 import os
 import sys
-import json
 import time
+from datetime import datetime, timedelta, timezone
+
 import jwt
 import requests
-from datetime import datetime, timezone, timedelta
-from requests.exceptions import RequestException
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

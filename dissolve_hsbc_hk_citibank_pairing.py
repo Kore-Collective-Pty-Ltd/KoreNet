@@ -4,11 +4,12 @@ Dissolve HSBC Hong Kong Vault Pairing with Citibank
 Removes Citibank from the Vale bridge configuration while preserving other bank connections
 """
 
-import requests
 import json
-import uuid
 import os
+import uuid
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

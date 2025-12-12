@@ -2,13 +2,14 @@
 """
 Test crypto-transfer endpoints with fixed JWT token containing proper role claims
 """
-import requests
-import json
-import sys
-import os
-import jwt
 import base64
+import json
+import os
+import sys
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 
 def generate_fixed_jwt_token():

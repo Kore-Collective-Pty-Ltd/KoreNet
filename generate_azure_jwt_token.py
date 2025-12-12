@@ -4,16 +4,17 @@ Generate JWT tokens with Azure Identity integration for KoreNet API
 Based on Azure configuration format with korenet.cloud issuer and korenet.api audience
 """
 
-import os
-import json
-import jwt
 import datetime
 import hashlib
+import json
+import os
 import secrets
 import sys
+from typing import Any, Dict, Optional
+
+import jwt
 import requests
 import urllib3
-from typing import Dict, Any, Optional
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

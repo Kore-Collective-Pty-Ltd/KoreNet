@@ -13,21 +13,12 @@ Process 10M USDT TRC20 payment to TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
 import os
+from typing import Any, Dict
 
-
-from typing import Dict, Any
-
-
+import requests
 from requests.exceptions import RequestException
 
 
@@ -444,21 +435,12 @@ Process 10M USDT TRC20 payment to TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
 import os
+from typing import Any, Dict
 
-
-from typing import Dict, Any
-
-
+import requests
 from requests.exceptions import RequestException
 
 

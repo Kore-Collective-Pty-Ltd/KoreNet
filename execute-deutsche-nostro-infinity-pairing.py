@@ -1,9 +1,10 @@
 ﻿#!/usr/bin/env python3
-import requests
 import json
-import time
 import os
+import time
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")

@@ -2,14 +2,15 @@
 """
 Production execution of $2B USD escrow settlement for Hire One Vet
 """
-import requests
-import json
-import jwt
-import hmac
-import hashlib
 import base64
-from datetime import datetime, timedelta
+import hashlib
+import hmac
+import json
 import time
+from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 # Secrets from Azure Key Vault
 JWT_SECRET = "/qeyIN5KxgP2Ik3u7KfKi2vTbN/RzCoS2IJlPy5SNBCStQI60hlV0XE8XaIe1swvV3QO4Dtjv6odC1IEYve2RQ=="
@@ -17,10 +18,11 @@ LICK_HMAC_SECRET = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
 
 API_BASE_URL = "https://api.korenet.cloud"
 
+
 def generate_superadmin_jwt():
     """Generate superadmin JWT token with enhanced permissions"""
     print("Generating superadmin JWT token...")
-    
+
     now = datetime.utcnow()
     payload = {
         "sub": "superadmin@korenet.cloud",
@@ -43,35 +45,35 @@ def generate_superadmin_jwt():
             "transfers.write",
             "escrow:initiate",
             "escrow:release",
-            "escrow:monitor"
+            "escrow:monitor",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(hours=24)).timestamp()),
-        "nbf": int(now.timestamp())
+        "nbf": int(now.timestamp()),
     }
-    
+
     token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
     print(f"✓ JWT token generated (expires in 24 hours)")
     return token
+
 
 def generate_lick_signature(body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     # Decode base64 secret
     secret_bytes = base64.b64decode(LICK_HMAC_SECRET)
-    
+
     # Create message with newline separator
     message = f"{body_json}\n{timestamp}"
-    
+
     # Generate HMAC-SHA256 signature
     signature = hmac.new(
-        secret_bytes,
-        message.encode('utf-8'),
-        hashlib.sha256
+        secret_bytes, message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
-    
+
     return signature
+
 
 def execute_escrow_settlement():
     """Execute $2B USD escrow settlement for Hire One Vet"""
@@ -84,10 +86,10 @@ def execute_escrow_settlement():
     print(f"Amount: $2,000,000,000.00 USD")
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print("=" * 80)
-    
+
     # Generate JWT token
     jwt_token = generate_superadmin_jwt()
-    
+
     # Prepare request payload
     request_payload = {
         "amount": 2000000000.00,
@@ -103,8 +105,8 @@ def execute_escrow_settlement():
             "contact": {
                 "name": "Bob Beringer",
                 "email": "bob@hireonevet.com",
-                "phone": "+12404756858"
-            }
+                "phone": "+12404756858",
+            },
         },
         "escrowContract": {
             "platform": "KoreNet Escrow Framework",
@@ -113,12 +115,12 @@ def execute_escrow_settlement():
             "currencyHandling": "fiat-rail (USD) with on-chain USD stablecoin mirror / proof-of-funds",
             "settlementPolicy": {
                 "requestedSettlement": "T+0",
-                "finality": "subject to beneficiary bank credit and treasury confirmation"
+                "finality": "subject to beneficiary bank credit and treasury confirmation",
             },
             "multisig": {
                 "requiredSigners": 2,
-                "signerRoles": ["Treasury_Signer", "Legal_Signer"]
-            }
+                "signerRoles": ["Treasury_Signer", "Legal_Signer"],
+            },
         },
         "preExecutionChecks": {
             "kycDocId": f"KYC-HIRE-ONE-VET-{datetime.utcnow().strftime('%Y%m%d')}",
@@ -126,39 +128,39 @@ def execute_escrow_settlement():
             "sourceOfFundsDocId": f"SOF-KORENET-TREASURY-{datetime.utcnow().strftime('%Y%m%d')}",
             "treasuryBalanceProofId": f"TREASURY-BALANCE-2B-USD-{datetime.utcnow().strftime('%Y%m%d')}",
             "boardApprovalDocId": f"BOARD-APPROVAL-2B-ESCROW-{datetime.utcnow().strftime('%Y%m%d')}",
-            "correspondentBankConfirmed": True
-        }
+            "correspondentBankConfirmed": True,
+        },
     }
-    
-    body_json = json.dumps(request_payload, separators=(',', ':'))
+
+    body_json = json.dumps(request_payload, separators=(",", ":"))
     timestamp = str(int(time.time()))
-    
+
     # Generate LICK signature
     lick_signature = generate_lick_signature(body_json, timestamp)
-    
+
     # Prepare headers with dual authentication
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {jwt_token}",
         "x-lick-ts": timestamp,
-        "x-lick-sig": lick_signature
+        "x-lick-sig": lick_signature,
     }
-    
+
     print(f"\n📤 Sending request to {API_BASE_URL}/api/escrow/settlement/initiate")
     print(f"Authentication: Bearer JWT + LICK HMAC-SHA256")
     print(f"LICK Timestamp: {timestamp}")
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/api/escrow/settlement/initiate",
             json=request_payload,
             headers=headers,
             timeout=120,
-            verify=True
+            verify=True,
         )
-        
+
         print(f"\n📥 Response Status: {response.status_code}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"\n✅ ESCROW SETTLEMENT EXECUTED SUCCESSFULLY")
@@ -167,55 +169,65 @@ def execute_escrow_settlement():
             print(f"Contract Hash: {result.get('escrowContractHash')}")
             print(f"Treasury Hold ID: {result.get('treasuryHoldId')}")
             print(f"UETR: {result.get('uetr')}")
-            print(f"Bank Instruction Reference: {result.get('bankInstructionReference')}")
+            print(
+                f"Bank Instruction Reference: {result.get('bankInstructionReference')}"
+            )
             print(f"Client Portal Reference: {result.get('clientPortalRef')}")
             print(f"Final Status: {result.get('finalStatus')}")
             print(f"Initiated At: {result.get('initiatedAt')}")
             print("=" * 80)
-            
-            if result.get('errorMessage'):
+
+            if result.get("errorMessage"):
                 print(f"\n⚠️  Error Message: {result['errorMessage']}")
-                if 'FAILED' in result.get('errorMessage', ''):
+                if "FAILED" in result.get("errorMessage", ""):
                     print(f"\n❌ VAULT DEBIT FAILED - No real funds moved")
                     print(f"Error: {result['errorMessage']}")
                     return False
-            
+
             # Save result to file
             result_file = f"/tmp/hire_one_vet_escrow_settlement_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(result_file, 'w') as f:
+            with open(result_file, "w") as f:
                 json.dump(result, f, indent=2)
             print(f"\n💾 Result saved to: {result_file}")
-            
+
             # Check execution steps
-            if 'executionSteps' in result:
+            if "executionSteps" in result:
                 print(f"\n📋 Execution Steps:")
-                for step in result['executionSteps']:
-                    status_icon = "✓" if step['status'] == 'COMPLETED' else "⚠" if step['status'] == 'IN_PROGRESS' else "✗"
-                    print(f"  {status_icon} Step {step['stepNumber']}: {step['stepName']} - {step['status']}")
-                    if step.get('details'):
+                for step in result["executionSteps"]:
+                    status_icon = (
+                        "✓"
+                        if step["status"] == "COMPLETED"
+                        else "⚠" if step["status"] == "IN_PROGRESS" else "✗"
+                    )
+                    print(
+                        f"  {status_icon} Step {step['stepNumber']}: {step['stepName']} - {step['status']}"
+                    )
+                    if step.get("details"):
                         print(f"     {step['details']}")
-            
+
             return True
-            
+
         else:
             print(f"\n❌ ESCROW SETTLEMENT FAILED")
             print(f"Status Code: {response.status_code}")
             print(f"Response: {response.text}")
             return False
-            
+
     except Exception as e:
         print(f"\n❌ Exception during execution: {e}")
         import traceback
+
         traceback.print_exc()
         return False
+
 
 if __name__ == "__main__":
     print("\n🚀 INITIATING PRODUCTION ESCROW SETTLEMENT")
     print(f"Target: Hire One Vet - $2,000,000,000.00 USD")
     print(f"Execution Time: {datetime.utcnow().isoformat()}Z\n")
-    
+
     success = execute_escrow_settlement()
-    
+
     if success:
         print(f"\n✅ PRODUCTION ESCROW SETTLEMENT COMPLETED SUCCESSFULLY")
         print(f"\nNext Steps:")

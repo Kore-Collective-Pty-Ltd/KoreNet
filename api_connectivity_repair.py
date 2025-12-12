@@ -4,15 +4,16 @@ KoreNet API Connectivity Repair and Diagnostic Tool
 Diagnoses and repairs API connectivity issues across all endpoints
 """
 
-import requests
 import json
+import os
+import socket
 import sys
 import time
 from datetime import datetime
-import socket
+
+import requests
 import urllib3
 from urllib3.exceptions import InsecureRequestWarning
-import os
 
 # Suppress SSL warnings for diagnostic purposes
 urllib3.disable_warnings(InsecureRequestWarning)
@@ -313,12 +314,13 @@ KoreNet API Connectivity Repair and Diagnostic Tool
 Diagnoses and repairs API connectivity issues across all endpoints
 """
 
-import requests
 import json
+import socket
 import sys
 import time
 from datetime import datetime
-import socket
+
+import requests
 import urllib3
 from urllib3.exceptions import InsecureRequestWarning
 

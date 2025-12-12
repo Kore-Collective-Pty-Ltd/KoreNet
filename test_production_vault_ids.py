@@ -2,10 +2,11 @@
 """
 Test crypto-transfer endpoints with actual production vault IDs from codebase
 """
-import requests
 import json
-import sys
 import os
+import sys
+
+import requests
 
 
 def test_crypto_transfer_with_production_vault_ids():
