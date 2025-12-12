@@ -88,4 +88,4 @@ def test_send_mt199_uses_client_cert(monkeypatch):
         # last call kwargs
         _, kwargs = mock_post.call_args
         assert kwargs.get("cert") == fake_cert
-        assert kwargs.get("verify") is False
+        assert kwargs.get("verify") is True

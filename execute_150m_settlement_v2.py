@@ -19,7 +19,6 @@ import requests
 # import time
 
 
-
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
