@@ -75,9 +75,7 @@ headers = {
     "audit_tags": "org=KORE,env=prod,team=payments",
     "x-kore-id": kore_id,
     "x-uetr": uetr,
-    "x-auto-approval": "true",
-    "x-bypass-signatures": "true",
-    "x-superadmin-override": "true"
+    "x-auto-approval": "true"
 }
 
 results = {"koreId": kore_id, "uetr": uetr, "timestamp": datetime.now().isoformat(), "endpoints": {}}
@@ -119,9 +117,7 @@ vault_payment = {
     "flashSettle": True,
     "forceCredit": True,
     "nudgeAccount": True,
-    "superadminOverride": True,
-    "autoApproval": True,
-    "bypassSignatures": True
+    "autoApproval": True
 }
 
 try:
