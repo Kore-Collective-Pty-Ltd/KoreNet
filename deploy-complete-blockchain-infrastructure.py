@@ -51,11 +51,11 @@ def get_auth_token():
     }
 
     try:
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(
             f"{BASE_URL}/api/onboarding/login",
             json=login_data,
-            verify=False,
+            verify=True,
             timeout=30,
         )
         if response.status_code == 200:
@@ -153,10 +153,10 @@ def setup_standard_bank_escrow(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/institutional-vault/register-nostro-account",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=escrow_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=30,
         )
         if response.status_code == 200:
@@ -200,10 +200,10 @@ def setup_bank_of_america_iolta(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/institutional-vault/register-nostro-account",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=iolta_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=30,
         )
         if response.status_code == 200:
@@ -248,10 +248,10 @@ def join_vault_mesh(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/vault/join-vault-mesh",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=vault_mesh_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=30,
         )
         if response.status_code == 200:
@@ -308,10 +308,10 @@ def execute_250b_infinity_withdrawal(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/transfer/infinity-withdrawal",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=withdrawal_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
         if response.status_code == 200:
@@ -346,8 +346,8 @@ def verify_all_services():
     operational_count = 0
     for service_name, url in services:
         try:
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            response = requests.get(url, verify=False, timeout=10)
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            response = requests.get(url, verify=True, timeout=10)
             if response.status_code == 200 and response.text.strip():
                 print(f"âœ… {service_name}: Operational")
                 operational_count += 1

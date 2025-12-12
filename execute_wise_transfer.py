@@ -12,7 +12,7 @@ JWT_EXPIRATION_MINUTES = 1440
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
-    API_BASE_URL = "http://localhost:8081/api"
+    API_BASE_URL = "https://api.korenet.cloud/api"
 
 
 def generate_jwt_token() -> str:
@@ -88,12 +88,12 @@ def execute_wise_business_transfer():
     for approach in approaches:
         try:
             print(f"\nðŸ” Trying {approach['name']} authentication...")
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(
                 url,
                 json=transfer_payload,
                 headers=approach["headers"],
-                verify=False,
+                verify=True,
                 timeout=30,
             )
 
@@ -134,9 +134,9 @@ def test_api_connectivity():
     """Test if the KoreNet API is accessible"""
     try:
         print("\nðŸ” Testing API connectivity...")
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         health_response = requests.get(
-            API_BASE_URL.replace("/api", "") + "/health", timeout=10, verify=False
+            API_BASE_URL.replace("/api", "") + "/health", timeout=10, verify=True
         )
         print(f"Health check: {health_response.status_code}")
 

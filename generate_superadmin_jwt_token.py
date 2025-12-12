@@ -59,7 +59,7 @@ def test_token_authentication(token: str, api_base_url: str = None) -> bool:
     if api_base_url is None:
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         if os.getenv("ENVIRONMENT") == "development":
-            api_base_url = "http://localhost:8081"
+            api_base_url = "https://api.korenet.cloud"
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",

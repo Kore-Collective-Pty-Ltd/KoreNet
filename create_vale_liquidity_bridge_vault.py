@@ -168,7 +168,7 @@ def create_vale_liquidity_bridge_vault():
             data=body_json,
             headers=headers,
             timeout=90,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"📥 Response Status: {response.status_code}")
@@ -204,7 +204,7 @@ def verify_vault_exists():
 
     try:
         response = requests.get(
-            f"{API_BASE_URL}/api/vault", headers=headers, timeout=30, verify=False
+            f"{API_BASE_URL}/api/vault", headers=headers, timeout=30, verify=True
         )
 
         if response.status_code == 200:

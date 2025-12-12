@@ -30,7 +30,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 
 if ENVIRONMENT == "development":
-    API_BASE_URL = "http://localhost:8081/api/v1"
+    API_BASE_URL = "https://api.korenet.cloud/api/v1"
 
 DEED_FILE_PATH = "/home/ubuntu/repos/KoreNet/sa_bank_ledgers_1b_zar/DEED_OF_ASSIGNMENT_SA_BANKS_12B_ZAR.txt"
 LEDGER_PACKAGES_DIR = "/home/ubuntu/repos/KoreNet/sa_bank_ledgers_1b_zar"

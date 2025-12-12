@@ -323,7 +323,7 @@ def fetch_server_time() -> Optional[int]:
     
     for endpoint in endpoints:
         try:
-            response = requests.get(endpoint, timeout=10, verify=False)
+            response = requests.get(endpoint, timeout=10, verify=True)
             if response.status_code == 200:
                 data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
                 if 'timestamp' in data:
@@ -498,7 +498,7 @@ def create_escrow_contract(
                 data=payload_str,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:
@@ -563,7 +563,7 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> bo
                 data=payload_str,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:
@@ -610,7 +610,7 @@ def optimize_routing(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Dict
                 data=payload_str,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code == 200:
@@ -780,7 +780,7 @@ def broadcast_to_ull(transfer_result: TransferResult, hmac_key_bytes: bytes) -> 
                 data=payload_str,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:
@@ -834,7 +834,7 @@ def validate_compliance(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> D
                 data=payload_str,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code == 200:
@@ -952,7 +952,7 @@ def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Tran
                 data=payload_str,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             logger.info(f"Response Status: {response.status_code}")

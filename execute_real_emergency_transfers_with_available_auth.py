@@ -59,9 +59,9 @@ def execute_luke_eur_transfer():
     for endpoint in endpoints:
         try:
             print(f"\nðŸ”„ Trying endpoint: {endpoint}")
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(
-                endpoint, json=luke_payload, headers=headers, verify=False, timeout=60
+                endpoint, json=luke_payload, headers=headers, verify=True, timeout=60
             )
 
             print(f"Status Code: {response.status_code}")
@@ -170,9 +170,9 @@ def execute_lara_usd_transfer():
     for endpoint in endpoints:
         try:
             print(f"\nðŸ”„ Trying endpoint: {endpoint}")
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(
-                endpoint, json=lara_payload, headers=headers, verify=False, timeout=60
+                endpoint, json=lara_payload, headers=headers, verify=True, timeout=60
             )
 
             print(f"Status Code: {response.status_code}")
@@ -259,8 +259,8 @@ def test_api_connectivity():
     for endpoint in test_endpoints:
         try:
             print(f"\nðŸ”„ Testing: {endpoint}")
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            response = requests.get(endpoint, headers=headers, verify=False, timeout=30)
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            response = requests.get(endpoint, headers=headers, verify=True, timeout=30)
             print(f"Status Code: {response.status_code}")
 
             if response.status_code == 200:

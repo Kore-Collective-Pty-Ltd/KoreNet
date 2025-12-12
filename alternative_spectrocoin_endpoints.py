@@ -145,9 +145,9 @@ def test_alternative_transfer_endpoints():
                 json=scenario["data"],
                 headers=request_headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             print(f"Status Code: {response.status_code}")

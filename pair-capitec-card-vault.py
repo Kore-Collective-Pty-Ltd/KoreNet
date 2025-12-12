@@ -32,7 +32,7 @@ def pair_capitec_card_to_vault():
         "cardType": "capitec_debit",
     }
 
-    api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8081/api")
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
     print("💳 Card Details:")
     print(f"   Cardholder: {card_details['cardholderName']}")

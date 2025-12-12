@@ -87,7 +87,7 @@ try:
         json=transfer_payload,
         headers=headers,
         timeout=120,
-        verify=False
+        verify=True
     )
     
     logger.info(f"📊 Transfer Response Status: {response.status_code}")

@@ -205,7 +205,7 @@ def get_session():
 
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
     session.verify = False  # Bypass SSL verification for production KoreNet API
 
@@ -268,9 +268,9 @@ def create_sasfin_vault():
 
         # logger.info(f"Initiating vault creation to {VAULT_URL}/paylockx")
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-        # response = session.post(f"{VAULT_URL}/paylockx", json=payload, headers=headers, timeout=45, verify=False)
+        # response = session.post(f"{VAULT_URL}/paylockx", json=payload, headers=headers, timeout=45, verify=True)
 
         # response.raise_for_status()
 
@@ -1226,7 +1226,7 @@ def create_sasfin_vault():
 
 # if os.getenv("ENVIRONMENT") == "development":
 
-    # API_BASE_URL = "http://localhost:8081/api/v1"
+    # API_BASE_URL = "https://api.korenet.cloud/api/v1"
 
 # VAULT_URL = f"{API_BASE_URL}/vault"
 

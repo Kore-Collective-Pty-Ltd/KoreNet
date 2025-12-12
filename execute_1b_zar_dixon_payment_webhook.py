@@ -94,7 +94,7 @@ def execute_payment_webhook_transfer():
             json=webhook_payload,
             headers=webhook_headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Payment Webhook Response Status: {response.status_code}")

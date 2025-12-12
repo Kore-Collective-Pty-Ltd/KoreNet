@@ -276,7 +276,7 @@ class TonyVaultRegistrationOrchestrator:
                 json=registration_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:
@@ -371,7 +371,7 @@ class TonyVaultRegistrationOrchestrator:
                 json=bridge_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:
@@ -508,7 +508,7 @@ class TonyVaultRegistrationOrchestrator:
                 json=feature_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:
@@ -602,7 +602,7 @@ class TonyVaultRegistrationOrchestrator:
                 json=sync_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:

@@ -28,7 +28,7 @@ API_ENDPOINTS = [
     "https://api.korenet.vip",
     "https://api.kore.vet",
     "https://korenet-api.azurewebsites.net",
-    "http://localhost:8081",
+    "https://api.korenet.cloud",
     "https://korenet-production-api.azurecontainerapps.io",
 ]
 
@@ -95,7 +95,7 @@ def test_endpoint_connectivity(endpoint):
             response = requests.get(
                 url,
                 timeout=10,
-                verify=False,  # Disable SSL verification for diagnostic
+                verify=True,  # Disable SSL verification for diagnostic
                 allow_redirects=True,
             )
 
@@ -209,7 +209,7 @@ def test_authenticated_access(endpoint):
                 f"{endpoint}/api/health",
                 headers=auth_test["headers"],
                 timeout=10,
-                verify=False,
+                verify=True,
             )
 
             print(f"   {auth_test['name']}: {response.status_code}")
@@ -331,7 +331,7 @@ API_ENDPOINTS = [
     "https://api.korenet.vip",
     "https://api.kore.vet",
     "https://korenet-api.azurewebsites.net",
-    "http://localhost:8081",
+    "https://api.korenet.cloud",
     "https://korenet-production-api.azurecontainerapps.io",
 ]
 
@@ -398,7 +398,7 @@ def test_endpoint_connectivity(endpoint):
             response = requests.get(
                 url,
                 timeout=10,
-                verify=False,  # Disable SSL verification for diagnostic
+                verify=True,  # Disable SSL verification for diagnostic
                 allow_redirects=True,
             )
 
@@ -512,7 +512,7 @@ def test_authenticated_access(endpoint):
                 f"{endpoint}/api/health",
                 headers=auth_test["headers"],
                 timeout=10,
-                verify=False,
+                verify=True,
             )
 
             print(f"   {auth_test['name']}: {response.status_code}")

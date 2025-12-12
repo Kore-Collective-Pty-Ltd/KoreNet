@@ -38,7 +38,7 @@ API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
     pass
-#     API_BASE = "http://localhost:8081/api"
+#     API_BASE = "https://api.korenet.cloud/api"
 
 SOURCE_VAULT_ID = "12345678-1234-5678-9abc-123456789012"  # KCSA vault as source
 

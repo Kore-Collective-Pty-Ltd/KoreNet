@@ -381,7 +381,7 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
                 data=canonical_json,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             logger.info(f"Response Status: {response.status_code}")

@@ -122,7 +122,7 @@ def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
     ]
 
     session = requests.Session()
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
 
     for url in urls:

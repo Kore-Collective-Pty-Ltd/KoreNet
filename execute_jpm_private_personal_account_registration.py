@@ -340,7 +340,7 @@ def register_personal_account(kore_id: str) -> Dict[str, Any]:
                 data=canonical_json,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             logger.info(f"   Response Status: {response.status_code}")
@@ -503,7 +503,7 @@ def enable_internet_banking(personal_account: Dict[str, Any], corporate_account:
                 data=canonical_json,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             logger.info(f"   Response Status: {response.status_code}")
@@ -610,7 +610,7 @@ def allocate_credit_line(personal_account: Dict[str, Any]) -> Dict[str, Any]:
                 data=canonical_json,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             logger.info(f"   Response Status: {response.status_code}")
@@ -713,7 +713,7 @@ def execute_initial_transfer(personal_account: Dict[str, Any], corporate_account
                 data=canonical_json,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             logger.info(f"   Response Status: {response.status_code}")
@@ -799,7 +799,7 @@ def sync_with_openbanking(personal_account: Dict[str, Any]) -> Dict[str, Any]:
                 data=canonical_json,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             logger.info(f"   Response Status: {response.status_code}")
@@ -886,7 +886,7 @@ def execute_kip_resync(personal_account: Dict[str, Any], transfer_result: Dict[s
                 data=canonical_json,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             logger.info(f"   Response Status: {response.status_code}")

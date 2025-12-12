@@ -117,7 +117,7 @@ def execute_vale_to_okx_eth_transfer():
         print(f"\n🚀 EXECUTING REAL 4 ETH TRANSFER...")
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
         if os.getenv("ENVIRONMENT") == "development":
-            base = "http://localhost:8081/api/v1"
+            base = "https://api.korenet.cloud/api/v1"
 
         # Use ethereum-transfer endpoint for ETH transfers
         response = requests.post(

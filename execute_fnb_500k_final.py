@@ -48,7 +48,7 @@ def execute_transfer():
     try:
         print("📡 Sending transfer request to production API...")
         response = requests.post(
-            url, headers=headers, json=payload, timeout=90, verify=False
+            url, headers=headers, json=payload, timeout=90, verify=True
         )
 
         print(f"Status Code: {response.status_code}")

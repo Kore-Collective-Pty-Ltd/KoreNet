@@ -100,7 +100,7 @@ def verify_services_operational():
 
     for service_name, url in services_to_check:
         try:
-            response = requests.get(url, verify=False, timeout=30)
+            response = requests.get(url, verify=True, timeout=30)
             if response.status_code == 200:
                 print(f"✅ {service_name} operational")
                 operational_count += 1

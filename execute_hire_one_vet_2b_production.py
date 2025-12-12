@@ -154,7 +154,7 @@ def execute_escrow_settlement():
             json=request_payload,
             headers=headers,
             timeout=120,
-            verify=False
+            verify=True
         )
         
         print(f"\n📥 Response Status: {response.status_code}")

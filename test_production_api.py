@@ -36,13 +36,13 @@ def test_production_pairing():
         print("ðŸ“¡ Sending request to production API...")
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         if os.getenv("ENVIRONMENT") == "development":
-            base = "http://localhost:8081/api"
+            base = "https://api.korenet.cloud/api"
         response = requests.post(
             f"{base}/transfer/pair-bank-account",
             json=payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=15,
         )
 

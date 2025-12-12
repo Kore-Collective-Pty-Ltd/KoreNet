@@ -125,8 +125,8 @@ def create_citibank_institutional_vault(auth_token):
             f"{API_BASE_URL}/InstitutionalVault/citibank/create-institutional-vault",
             json=vault_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -179,8 +179,8 @@ def configure_citibank_vault_pairing(auth_token, vault_id):
             f"{API_BASE_URL}/vault/{vault_id}/pair-bank-account",
             json=pairing_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 

@@ -174,7 +174,7 @@ def execute_http_fabric_fallback(payment_request, metadata):
                 headers=headers,
                 json=payment_request,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             print(f"   Status: {response.status_code}")

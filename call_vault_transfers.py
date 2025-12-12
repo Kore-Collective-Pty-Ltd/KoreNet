@@ -24,7 +24,7 @@ API_BASE_URL = (
 KORE_API_KEY = os.getenv("KORE_API_KEY") or os.getenv("KORENET_API_KEY")
 
 if os.getenv("ENVIRONMENT") == "development":
-    API_BASE_URL = "http://localhost:8081/api"
+    API_BASE_URL = "https://api.korenet.cloud/api"
 
 
 def generate_jwt_token() -> str:
@@ -83,7 +83,7 @@ def make_transfer_request(endpoint: str, payload: Dict[str, Any]) -> Dict[str, A
         try:
             print(f"  Trying {approach['name']}...")
             response = requests.post(
-                url, json=payload, headers=approach["headers"], verify=False, timeout=30
+                url, json=payload, headers=approach["headers"], verify=True, timeout=30
             )
 
             print(f"  Status: {response.status_code}")

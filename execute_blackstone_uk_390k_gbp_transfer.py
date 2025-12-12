@@ -26,12 +26,12 @@ def get_auth_token():
 
     try:
         headers = {"Host": "api.korenet.cloud", "Content-Type": "application/json"}
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(
             f"{LOCAL_API_BASE}/api/onboarding/login",
             json=login_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=30,
         )
         if response.status_code == 200:
@@ -81,8 +81,8 @@ def execute_blackstone_uk_transfer():
             f"{LOCAL_API_BASE}/api/transfer/blackstone-uk-dual-routing-transfer",
             json=transfer_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=120,
         )
 
@@ -215,7 +215,7 @@ def main():
         print("   âŒ Verify multi-signature requirements")
 
         print("\nðŸ”§ TROUBLESHOOTING:")
-        print("   1. Verify KoreNet API is running on localhost:8081")
+        print("   1. Verify KoreNet API is running on api.korenet.cloud")
         print("   2. Check authentication credentials")
         print("   3. Ensure multi-signature validation is configured")
         print("   4. Verify Wise GBP account routing")

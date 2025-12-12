@@ -96,8 +96,8 @@ def dissolve_hsbc_hk_citibank_pairing():
             json=dissolution_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -149,8 +149,8 @@ def update_vault_configuration(updated_config):
             json=config_update_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -199,8 +199,8 @@ def verify_dissolution():
             f"{API_BASE_URL}/api/vault/HSBC_HK_INSTITUTIONAL_50B/configuration",
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

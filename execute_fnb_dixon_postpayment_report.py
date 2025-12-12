@@ -122,7 +122,7 @@ class FNBDixonPostPaymentReporter:
         try:
             logger.info("Testing API connectivity...")
             response = requests.get(
-                f"{self.api_base_url}/health", timeout=10, verify=False
+                f"{self.api_base_url}/health", timeout=10, verify=True
             )
             if response.status_code == 200:
                 logger.info(f"API health check passed: {response.json()}")
@@ -152,7 +152,7 @@ class FNBDixonPostPaymentReporter:
                 f"{self.api_base_url}/api/test-auth",
                 headers=jwt_headers,
                 timeout=10,
-                verify=False,
+                verify=True,
             )
             if jwt_response.status_code == 200:
                 auth_status["jwt"] = True
@@ -172,7 +172,7 @@ class FNBDixonPostPaymentReporter:
                 json={"test": "lick_verification"},
                 headers=lick_headers,
                 timeout=10,
-                verify=False,
+                verify=True,
             )
             if lick_response.status_code in [200, 404]:
                 auth_status["lick"] = True
@@ -208,7 +208,7 @@ class FNBDixonPostPaymentReporter:
                 json=self.fnb_dixon_payment_data,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             logger.info(f"Response Status: {response.status_code}")

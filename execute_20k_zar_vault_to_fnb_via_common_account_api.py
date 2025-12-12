@@ -139,7 +139,7 @@ def execute_api_call(endpoint, payload, description, use_auto_approval=True):
             json=payload,
             headers=headers,
             timeout=90,
-            verify=False
+            verify=True
         )
         
         print(f"\n{'='*60}")

@@ -114,7 +114,7 @@ def execute_production_vault_transfer(token: str) -> Dict[str, Any]:
                 headers=headers,
                 json=transfer_payload,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             print(f"📡 Response Status: {response.status_code}")
@@ -173,7 +173,7 @@ def execute_fnb_direct_transfer(token: str) -> Dict[str, Any]:
         print(f"\n🏦 Attempting FNB direct transfer via {endpoint}...")
         try:
             response = requests.post(
-                endpoint, headers=headers, json=fnb_payload, timeout=30, verify=False
+                endpoint, headers=headers, json=fnb_payload, timeout=30, verify=True
             )
 
             print(f"📡 Response Status: {response.status_code}")

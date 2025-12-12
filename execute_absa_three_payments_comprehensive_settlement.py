@@ -214,7 +214,7 @@ class ABSAThreePaymentsSettlement:
 
         try:
             response = requests.post(
-                endpoint, json=payload, headers=headers, timeout=120, verify=False
+                endpoint, json=payload, headers=headers, timeout=120, verify=True
             )
 
             if response.status_code == 200:
@@ -252,7 +252,7 @@ class ABSAThreePaymentsSettlement:
 
         try:
             response = requests.post(
-                endpoint, json=payload, headers=headers, timeout=120, verify=False
+                endpoint, json=payload, headers=headers, timeout=120, verify=True
             )
 
             if response.status_code == 200:

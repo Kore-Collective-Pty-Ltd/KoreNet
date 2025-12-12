@@ -119,7 +119,7 @@ class ValeVaultDualCardComprehensive:
                 json=dissolve_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -225,7 +225,7 @@ class ValeVaultDualCardComprehensive:
                 json=pairing_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -304,7 +304,7 @@ class ValeVaultDualCardComprehensive:
                 json=card_load_request,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -378,7 +378,7 @@ class ValeVaultDualCardComprehensive:
                 json=authorization_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -449,7 +449,7 @@ class ValeVaultDualCardComprehensive:
                 json=release_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -499,7 +499,7 @@ class ValeVaultDualCardComprehensive:
                 json=sync_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -552,7 +552,7 @@ class ValeVaultDualCardComprehensive:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -613,7 +613,7 @@ class ValeVaultDualCardComprehensive:
                 json=reinstate_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

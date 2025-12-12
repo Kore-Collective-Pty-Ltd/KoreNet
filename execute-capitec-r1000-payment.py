@@ -50,7 +50,7 @@ def execute_capitec_r1000_payment():
     print(f"Branch: {transfer_payload['BranchCode']}")
 
     try:
-        test_response = requests.get(TEST_URL, verify=False)
+        test_response = requests.get(TEST_URL, verify=True)
         if test_response.status_code == 200:
             print(f"✅ API connectivity verified")
     except Exception as e:
@@ -63,7 +63,7 @@ def execute_capitec_r1000_payment():
         print(f"\n🔗 Trying test endpoint: {test_endpoint}")
 
         response = requests.post(
-            test_endpoint, json=transfer_payload, headers=headers, verify=False
+            test_endpoint, json=transfer_payload, headers=headers, verify=True
         )
 
         if response.status_code == 200:
@@ -95,7 +95,7 @@ def execute_capitec_r1000_payment():
                 f"{BASE_URL}/test-vault-transfer",
                 json=vault_payload,
                 headers=headers,
-                verify=False,
+                verify=True,
             )
 
             if fallback_response.status_code == 200:

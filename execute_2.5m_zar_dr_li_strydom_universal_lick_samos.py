@@ -186,7 +186,7 @@ def execute_treasury_transfer_with_lick(kore_id: str) -> Dict[str, Any]:
                 json=payload,
                 headers=headers,
                 timeout=120,
-                verify=False,  # Self-signed cert
+                verify=True,  # Self-signed cert
             )
             
             logger.info(f"   Response Status: {response.status_code}")

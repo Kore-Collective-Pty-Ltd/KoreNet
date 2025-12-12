@@ -84,17 +84,17 @@ def make_api_request(endpoint, path, method="GET", data=None):
 
     try:
         if method == "GET":
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            response = requests.get(url, headers=headers, timeout=120, verify=False)
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            response = requests.get(url, headers=headers, timeout=120, verify=True)
         elif method == "POST":
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(
-                url, json=data, headers=headers, timeout=120, verify=False
+                url, json=data, headers=headers, timeout=120, verify=True
             )
         elif method == "PUT":
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.put(
-                url, json=data, headers=headers, timeout=120, verify=False
+                url, json=data, headers=headers, timeout=120, verify=True
             )
 
         logger.info(f"ðŸ“¡ {method} {ip}{path} -> {response.status_code}")

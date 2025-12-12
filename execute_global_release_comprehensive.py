@@ -168,7 +168,7 @@ class GlobalReleaseOrchestrator:
                 f"{API_BASE_URL}/vault/all",
                 headers={"Authorization": f"Bearer {JWT_TOKEN}"},
                 timeout=60,
-                verify=False
+                verify=True
             )
             
             logger.info(f"API Response: {response.status_code}")
@@ -263,7 +263,7 @@ class GlobalReleaseOrchestrator:
                 json=payload,
                 headers=headers,
                 timeout=120,
-                verify=False
+                verify=True
             )
             
             logger.info(f"API Response: {response.status_code}")
@@ -369,7 +369,7 @@ class GlobalReleaseOrchestrator:
                 json=payload,
                 headers=headers,
                 timeout=120,
-                verify=False
+                verify=True
             )
             
             logger.info(f"API Response: {response.status_code}")

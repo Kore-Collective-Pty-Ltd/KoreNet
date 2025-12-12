@@ -204,9 +204,9 @@ class GCBVaultOrchestrator:
             print(f"🔄 Trying local API: {url}")
             
             if method == "POST":
-                response = self.session.post(url, json=payload, headers=headers, timeout=30, verify=False)
+                response = self.session.post(url, json=payload, headers=headers, timeout=30, verify=True)
             elif method == "GET":
-                response = self.session.get(url, headers=headers, timeout=30, verify=False)
+                response = self.session.get(url, headers=headers, timeout=30, verify=True)
             
             if response.status_code == 200:
                 return response.json()

@@ -123,7 +123,7 @@ def get_session():
         total=3, backoff_factor=2, status_forcelist=[408, 502, 503, 504]
     )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
     return session
 

@@ -46,7 +46,7 @@ def test_api_connectivity():
     """Test API connectivity"""
     try:
         logger.info("Testing API connectivity...")
-        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10, verify=False)
+        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10, verify=True)
         logger.info(f"Health endpoint response: {response.status_code}")
         if response.status_code == 200:
             result = response.json()
@@ -132,7 +132,7 @@ def execute_forced_credit_transfer():
             json=forced_credit_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Forced Credit Response Status: {response.status_code}")

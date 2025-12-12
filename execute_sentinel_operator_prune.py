@@ -58,7 +58,7 @@ def execute_prune():
                 json=prune_request,
                 headers=headers,
                 timeout=30,
-                verify=False
+                verify=True
             )
             
             print(f"[RESPONSE] Status: {response.status_code}")
