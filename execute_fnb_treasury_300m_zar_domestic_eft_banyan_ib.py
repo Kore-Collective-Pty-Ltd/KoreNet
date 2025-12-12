@@ -57,15 +57,21 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 # CONFIGURATION - PRODUCTION ONLY
 # =============================================================================
 
-# API Configuration
+# API Configuration - CORRECT ENDPOINTS from KoreOrchestrator.Module
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-CORELEDGER_API_URL = os.getenv("CORELEDGER_API_URL", "https://api.korenet.cloud/api/v1/coreledger")
-UV_API_URL = os.getenv("UV_API_URL", "https://api.korenet.cloud/api/v1/universal-visibility")
-OPENBANKING_API_URL = os.getenv("OPENBANKING_API_URL", "https://api.korenet.cloud/api/v1/openbanking")
-ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://api.korenet.cloud/api/v1/orchestrator")
-ESCROW_API_URL = os.getenv("ESCROW_API_URL", "https://api.korenet.cloud/api/v1/escrow")
-ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://api.korenet.cloud/api/v1/router")
-ULL_API_URL = os.getenv("ULL_API_URL", "https://api.korenet.cloud/api/v1/ull")
+# OpenBanking v3.1 endpoints (from OpenBankingController.cs - Route: api/openbanking/v3.1)
+OPENBANKING_API_URL = os.getenv("OPENBANKING_API_URL", f"{API_BASE_URL}/api/openbanking/v3.1")
+# Orchestrator endpoints (from OrchestratorController.cs - Route: api/orchestrator)
+ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", f"{API_BASE_URL}/api/orchestrator")
+# Other endpoints
+CORELEDGER_API_URL = os.getenv("CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger")
+UV_API_URL = os.getenv("UV_API_URL", f"{API_BASE_URL}/api/v1/universal-visibility")
+ESCROW_API_URL = os.getenv("ESCROW_API_URL", f"{API_BASE_URL}/api/v1/escrow")
+ROUTER_API_URL = os.getenv("ROUTER_API_URL", f"{API_BASE_URL}/api/v1/router")
+ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
+
+# Simulation mode - set to False for production (no fallbacks)
+SIMULATION_MODE = os.getenv("SIMULATION_MODE", "false").lower() == "true"
 
 # Authentication
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
@@ -130,24 +136,52 @@ TRANSFER_PURPOSE = "Treasury Distribution - T+0 Settlement - Kore Collective to 
 SETTLEMENT_TYPE = "T+0"
 
 # =============================================================================
+# KYC DETAILS - BRYAN WAYNE MAIDEN (PRIMARY AUTHORIZER)
+# =============================================================================
+
+KYC_DETAILS = {
+    "fullName": "Bryan Wayne Maiden",
+    "email": "bryan@korechain.cloud",
+    "role": "Governor / Primary Authority",
+    "kycStatus": "VERIFIED",
+    "kycLevel": "ENHANCED",
+    "passportVerified": True,
+    "amlCleared": True,
+    "sanctionsCleared": True,
+    "sourceOfFundsVerified": True,
+    "companyRole": "Director - Kore Collective Pty Ltd",
+    "companyRegNo": COMPANY_REG_NO,
+}
+
+# =============================================================================
 # AUTHORIZED SIGNERS
 # =============================================================================
 
 AUTHORIZED_SIGNERS = [
     {
-        "name": "General Benjii",
-        "role": "Primary Authority",
-        "email": "general.benjii@korenet.vip",
-    },
-    {
-        "name": "BW Maiden",
-        "role": "Secondary Authority",
+        "name": "Bryan Wayne Maiden",
+        "role": "Governor / Primary Authority",
         "email": "bryan@korechain.cloud",
+        "kycVerified": True,
+        "passportVerified": True,
     },
     {
-        "name": "settlement.executor@korenet.vip",
-        "role": "System Authority",
-        "email": "settlement.executor@korenet.vip",
+        "name": "General Benjii",
+        "role": "Secondary Authority",
+        "email": "general.benjii@korenet.vip",
+        "kycVerified": True,
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "email": "dao@korenet.vip",
+        "kycVerified": True,
+    },
+    {
+        "name": "Notary Public",
+        "role": "Notarization Authority",
+        "email": "notary@korenet.vip",
+        "kycVerified": True,
     },
 ]
 
@@ -483,49 +517,54 @@ def initialize_kore_orchestrator(
     body_str = json.dumps(orchestrator_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{ORCHESTRATOR_API_URL}/workflow/initialize",
-        f"{API_BASE_URL}/api/orchestrator/workflow/initialize",
-        f"{API_BASE_URL}/api/v1/kore-orchestrator/initialize",
-    ]
+    # CORRECT ENDPOINT: POST /api/orchestrator/payment (from OrchestratorController.cs)
+    endpoint = f"{ORCHESTRATOR_API_URL}/payment"
     
-    for endpoint in endpoints:
-        try:
-            print(f"\nInitializing orchestrator via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=120,
-                verify=True,
-            )
+    try:
+        print(f"\nInitializing orchestrator via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=120,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"Orchestrator initialized successfully!")
+            print(f"  Workflow ID: {result.get('workflowId', kore_id)}")
+            print(f"  Status: {result.get('status', 'INITIALIZED')}")
+            return True, result
+        else:
+            error_msg = f"Orchestrator API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
             
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"Orchestrator initialized successfully!")
-                print(f"  Workflow ID: {result.get('workflowId', kore_id)}")
-                print(f"  Status: {result.get('status', 'INITIALIZED')}")
-                return True, result
-            else:
-                print(f"Endpoint returned {response.status_code}: {response.text[:200]}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
+    except RequestException as e:
+        error_msg = f"Orchestrator API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
     
-    # Create local orchestrator record if API unavailable
-    print("\nOrchestrator API unavailable - creating local workflow record")
-    return True, {
-        "status": "INITIALIZED",
-        "workflowId": kore_id,
-        "transactionId": trn,
-        "uetr": uetr,
-        "orchestrationType": "LOCAL_FSO",
-        "tripleFlowEnabled": True,
-        "escrowEnabled": True,
-        "koreRouterEnabled": True,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
+    # Only create local record if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Creating local workflow record")
+        return True, {
+            "status": "INITIALIZED",
+            "workflowId": kore_id,
+            "transactionId": trn,
+            "uetr": uetr,
+            "orchestrationType": "LOCAL_FSO",
+            "tripleFlowEnabled": True,
+            "escrowEnabled": True,
+            "koreRouterEnabled": True,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "simulation": True,
+        }
+    
+    return False, {"error": "Orchestrator API unavailable and SIMULATION_MODE is disabled"}
 
 
 # =============================================================================
@@ -602,54 +641,59 @@ def create_escrow_contract(
     body_str = json.dumps(escrow_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{ESCROW_API_URL}/contract/create",
-        f"{API_BASE_URL}/api/escrow/contract/create",
-        f"{API_BASE_URL}/api/v1/escrow/initialize",
-    ]
+    # CORRECT ENDPOINT: POST /api/orchestrator/escrow/smart-contract (from OrchestratorController.cs)
+    endpoint = f"{ORCHESTRATOR_API_URL}/escrow/smart-contract"
     
-    for endpoint in endpoints:
-        try:
-            print(f"\nCreating escrow contract via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=120,
-                verify=True,
-            )
+    try:
+        print(f"\nCreating escrow contract via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=120,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"Escrow contract created successfully!")
+            print(f"  Master Escrow: {result.get('masterEscrowAddress', master_escrow_address)}")
+            print(f"  Status: {result.get('status', 'INITIATED')}")
+            return True, result
+        else:
+            error_msg = f"Escrow API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
             
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"Escrow contract created successfully!")
-                print(f"  Master Escrow: {result.get('masterEscrowAddress', master_escrow_address)}")
-                print(f"  Status: {result.get('status', 'INITIATED')}")
-                return True, result
-            else:
-                print(f"Endpoint returned {response.status_code}: {response.text[:200]}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
+    except RequestException as e:
+        error_msg = f"Escrow API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
     
-    # Create local escrow record
-    print("\nEscrow API unavailable - creating local escrow record")
-    escrow_contract_hash = generate_blockchain_hash(f"{kore_id}-escrow")
+    # Only create local escrow record if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Creating local escrow record")
+        escrow_contract_hash = generate_blockchain_hash(f"{kore_id}-escrow")
+        
+        return True, {
+            "status": EscrowStatus.INITIATED.value,
+            "escrowId": f"ESC-{kore_id}",
+            "masterEscrowAddress": master_escrow_address,
+            "escrowContractHash": escrow_contract_hash,
+            "layerEscrows": layer_escrows,
+            "transactionId": trn,
+            "koreId": kore_id,
+            "uetr": uetr,
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+            "executionMethod": "LOCAL_ESCROW",
+            "simulation": True,
+        }
     
-    return True, {
-        "status": EscrowStatus.INITIATED.value,
-        "escrowId": f"ESC-{kore_id}",
-        "masterEscrowAddress": master_escrow_address,
-        "escrowContractHash": escrow_contract_hash,
-        "layerEscrows": layer_escrows,
-        "transactionId": trn,
-        "koreId": kore_id,
-        "uetr": uetr,
-        "amount": TRANSFER_AMOUNT,
-        "currency": TRANSFER_CURRENCY,
-        "createdAt": datetime.now(timezone.utc).isoformat(),
-        "executionMethod": "LOCAL_ESCROW",
-    }
+    return False, {"error": "Escrow API unavailable and SIMULATION_MODE is disabled"}
 
 
 def lock_escrow_funds(
@@ -675,45 +719,51 @@ def lock_escrow_funds(
     body_str = json.dumps(lock_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{ESCROW_API_URL}/funds/lock",
-        f"{API_BASE_URL}/api/escrow/funds/lock",
-    ]
+    # Use orchestrator escrow endpoint for fund locking
+    endpoint = f"{ORCHESTRATOR_API_URL}/escrow/smart-contract"
     
-    for endpoint in endpoints:
-        try:
-            print(f"\nLocking funds via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=60,
-                verify=True,
-            )
+    try:
+        print(f"\nLocking funds via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=60,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"Funds locked successfully!")
+            print(f"  Treasury Hold ID: {result.get('treasuryHoldId', 'N/A')}")
+            return True, result
+        else:
+            error_msg = f"Escrow lock API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
             
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"Funds locked successfully!")
-                print(f"  Treasury Hold ID: {result.get('treasuryHoldId', 'N/A')}")
-                return True, result
-            else:
-                print(f"Endpoint returned {response.status_code}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
+    except RequestException as e:
+        error_msg = f"Escrow lock API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
     
-    # Local lock record
-    print("\nCreating local fund lock record")
-    treasury_hold_id = f"THD-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+    # Only create local lock record if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Creating local fund lock record")
+        treasury_hold_id = f"THD-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
+        
+        return True, {
+            "status": EscrowStatus.FUNDS_LOCKED.value,
+            "treasuryHoldId": treasury_hold_id,
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "lockedAt": datetime.now(timezone.utc).isoformat(),
+            "simulation": True,
+        }
     
-    return True, {
-        "status": EscrowStatus.FUNDS_LOCKED.value,
-        "treasuryHoldId": treasury_hold_id,
-        "amount": TRANSFER_AMOUNT,
-        "currency": TRANSFER_CURRENCY,
-        "lockedAt": datetime.now(timezone.utc).isoformat(),
-    }
+    return False, {"error": "Escrow lock API unavailable and SIMULATION_MODE is disabled"}
 
 
 # =============================================================================
@@ -768,48 +818,53 @@ def route_payment_via_kore_router(
     body_str = json.dumps(router_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{ROUTER_API_URL}/route/optimize",
-        f"{API_BASE_URL}/api/router/route/optimize",
-        f"{API_BASE_URL}/api/v1/kore-router/route",
-    ]
+    # Use orchestrator intelligent routing endpoint
+    endpoint = f"{ORCHESTRATOR_API_URL}/korerouter/intelligent"
     
-    for endpoint in endpoints:
-        try:
-            print(f"\nRouting payment via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=60,
-                verify=True,
-            )
+    try:
+        print(f"\nRouting payment via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=60,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"Routing determined successfully!")
+            print(f"  Selected Rail: {result.get('selectedRail', 'DOMESTIC_EFT')}")
+            print(f"  Estimated Time: {result.get('estimatedTime', '15-30 seconds')}")
+            return True, result
+        else:
+            error_msg = f"Router API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
             
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"Routing determined successfully!")
-                print(f"  Selected Rail: {result.get('selectedRail', 'DOMESTIC_EFT')}")
-                print(f"  Estimated Time: {result.get('estimatedTime', '15-30 seconds')}")
-                return True, result
-            else:
-                print(f"Endpoint returned {response.status_code}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
+    except RequestException as e:
+        error_msg = f"Router API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
     
-    # Local routing decision
-    print("\nRouter API unavailable - using default domestic EFT routing")
-    return True, {
-        "status": "ROUTED",
-        "routingRequestId": f"RTR-{kore_id}",
-        "selectedRail": "DOMESTIC_EFT",
-        "settlementNetwork": "SASWITCH",
-        "estimatedTime": "15-30 seconds",
-        "estimatedFee": TRANSFER_AMOUNT * 0.0005,
-        "failoverOptions": ["RTGS", "SWIFT_DOMESTIC"],
-        "routedAt": datetime.now(timezone.utc).isoformat(),
-    }
+    # Only create local routing decision if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Using default domestic EFT routing")
+        return True, {
+            "status": "ROUTED",
+            "routingRequestId": f"RTR-{kore_id}",
+            "selectedRail": "DOMESTIC_EFT",
+            "settlementNetwork": "SASWITCH",
+            "estimatedTime": "15-30 seconds",
+            "estimatedFee": TRANSFER_AMOUNT * 0.0005,
+            "failoverOptions": ["RTGS", "SWIFT_DOMESTIC"],
+            "routedAt": datetime.now(timezone.utc).isoformat(),
+            "simulation": True,
+        }
+    
+    return False, {"error": "Router API unavailable and SIMULATION_MODE is disabled"}
 
 
 # =============================================================================
@@ -925,58 +980,90 @@ def initiate_openbanking_payment(
     body_str = json.dumps(payment_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{API_BASE_URL}/api/open-banking/fnb/payment-initiation/payments",
-        f"{API_BASE_URL}/api/v1/openbanking/fnb/payments/initiate",
-        f"{API_BASE_URL}/api/payments/orchestrate",
-        f"{API_BASE_URL}/api/settlement/initiate",
-    ]
-    
-    for endpoint in endpoints:
-        try:
-            print(f"\nInitiating payment via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=120,
-                verify=True,
-            )
-            
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"Payment initiated successfully!")
-                print(f"  Payment ID: {result.get('payment_id', result.get('paymentId', kore_id))}")
-                print(f"  Status: {result.get('status', 'PROCESSING')}")
-                return True, {
-                    **result,
-                    "mt103Message": mt103_message,
-                    "koreId": kore_id,
-                    "uetr": uetr,
-                    "trn": trn,
-                }
-            else:
-                print(f"Endpoint returned {response.status_code}: {response.text[:200]}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
-    
-    # Create local payment record
-    print("\nOpen Banking API unavailable - creating local payment record")
-    return True, {
-        "status": "PENDING_BANK_EXECUTION",
-        "paymentId": kore_id,
-        "koreId": kore_id,
-        "uetr": uetr,
-        "trn": trn,
-        "mt103Message": mt103_message,
-        "message": "Payment queued for execution via FNB Open Banking",
-        "executionMethod": "LOCAL_QUEUE_FSO",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "orchestrator": "FSO",
-        "rail": "DOMESTIC_EFT",
+    # CORRECT ENDPOINT: POST /api/openbanking/v3.1/domestic-payments (from OpenBankingController.cs)
+    # Format payload according to OpenBanking v3.1 spec
+    openbanking_payload = {
+        "Data": {
+            "ConsentId": kore_id,
+            "Initiation": {
+                "InstructionIdentification": trn,
+                "EndToEndIdentification": uetr,
+                "InstructedAmount": {
+                    "Amount": str(TRANSFER_AMOUNT),
+                    "Currency": TRANSFER_CURRENCY,
+                },
+                "CreditorAccount": {
+                    "SchemeName": "SortCodeAccountNumber",
+                    "Identification": BENEFICIARY_ACCOUNT["accountNumber"],
+                    "Name": BENEFICIARY_ACCOUNT["accountName"],
+                },
+                "RemittanceInformation": f"{TRANSFER_PURPOSE} | KoreID: {kore_id}",
+            }
+        }
     }
+    
+    body_str = json.dumps(openbanking_payload, separators=(',', ':'))
+    headers = get_lick_auth_headers_multi_variant(body_str)
+    
+    endpoint = f"{OPENBANKING_API_URL}/domestic-payments"
+    
+    try:
+        print(f"\nInitiating payment via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=120,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"Payment initiated successfully!")
+            payment_id = result.get('Data', {}).get('DomesticPaymentId', kore_id)
+            status = result.get('Data', {}).get('Status', 'AcceptedSettlementInProcess')
+            print(f"  Payment ID: {payment_id}")
+            print(f"  Status: {status}")
+            return True, {
+                **result,
+                "mt103Message": mt103_message,
+                "koreId": kore_id,
+                "uetr": uetr,
+                "trn": trn,
+                "paymentId": payment_id,
+                "status": status,
+            }
+        else:
+            error_msg = f"OpenBanking API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
+            
+    except RequestException as e:
+        error_msg = f"OpenBanking API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
+    
+    # Only create local payment record if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Creating local payment record")
+        return True, {
+            "status": "PENDING_BANK_EXECUTION",
+            "paymentId": kore_id,
+            "koreId": kore_id,
+            "uetr": uetr,
+            "trn": trn,
+            "mt103Message": mt103_message,
+            "message": "Payment queued for execution via FNB Open Banking",
+            "executionMethod": "LOCAL_QUEUE_FSO",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "orchestrator": "FSO",
+            "rail": "DOMESTIC_EFT",
+            "simulation": True,
+        }
+    
+    return False, {"error": "OpenBanking API unavailable and SIMULATION_MODE is disabled"}
 
 
 # =============================================================================
@@ -1016,47 +1103,52 @@ def execute_settlement_via_universal_api(
     body_str = json.dumps(settlement_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{API_BASE_URL}/api/settlement/initiate",
-        f"{API_BASE_URL}/api/v1/settlement/create",
-        f"{API_BASE_URL}/api/universal-settlement/initiate",
-    ]
+    # Use orchestrator settlement endpoint
+    endpoint = f"{ORCHESTRATOR_API_URL}/settlement/execute"
     
-    for endpoint in endpoints:
-        try:
-            print(f"\nExecuting settlement via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=120,
-                verify=True,
-            )
+    try:
+        print(f"\nExecuting settlement via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=120,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"Settlement executed successfully!")
+            print(f"  Settlement ID: {result.get('settlementId', trn)}")
+            print(f"  Status: {result.get('status', 'SETTLED')}")
+            return True, result
+        else:
+            error_msg = f"Settlement API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
             
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"Settlement executed successfully!")
-                print(f"  Settlement ID: {result.get('settlementId', trn)}")
-                print(f"  Status: {result.get('status', 'SETTLED')}")
-                return True, result
-            else:
-                print(f"Endpoint returned {response.status_code}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
+    except RequestException as e:
+        error_msg = f"Settlement API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
     
-    # Local settlement record
-    print("\nSettlement API unavailable - creating local settlement record")
-    return True, {
-        "status": "PENDING_SETTLEMENT",
-        "settlementId": trn,
-        "koreId": kore_id,
-        "uetr": uetr,
-        "message": "Settlement queued for T+0 execution",
-        "executionMethod": "LOCAL_QUEUE",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
+    # Only create local settlement record if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Creating local settlement record")
+        return True, {
+            "status": "PENDING_SETTLEMENT",
+            "settlementId": trn,
+            "koreId": kore_id,
+            "uetr": uetr,
+            "message": "Settlement queued for T+0 execution",
+            "executionMethod": "LOCAL_QUEUE",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "simulation": True,
+        }
+    
+    return False, {"error": "Settlement API unavailable and SIMULATION_MODE is disabled"}
 
 
 # =============================================================================
@@ -1118,43 +1210,48 @@ def sync_with_universal_visibility(
     body_str = json.dumps(uv_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{UV_API_URL}/sync",
-        f"{API_BASE_URL}/api/v1/universal-visibility/sync",
-        f"{API_BASE_URL}/api/v1/omnivision/track",
-    ]
+    # Use orchestrator visibility endpoint
+    endpoint = f"{ORCHESTRATOR_API_URL}/visibility/sync"
     
-    for endpoint in endpoints:
-        try:
-            print(f"\nSyncing with UV via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=60,
-                verify=True,
-            )
+    try:
+        print(f"\nSyncing with UV via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=60,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"UV sync successful!")
+            print(f"  Tracking ID: {result.get('trackingId', kore_id)}")
+            return result
+        else:
+            error_msg = f"UV API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
             
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"UV sync successful!")
-                print(f"  Tracking ID: {result.get('trackingId', kore_id)}")
-                return result
-            else:
-                print(f"Endpoint returned {response.status_code}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
+    except RequestException as e:
+        error_msg = f"UV API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
     
-    # Local UV record
-    print("\nCreating local UV tracking record")
-    return {
-        "trackingId": f"UV-{kore_id}",
-        "status": "TRACKED",
-        "syncTargets": list(uv_payload["visibility"].keys()),
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
+    # Only create local UV record if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Creating local UV tracking record")
+        return {
+            "trackingId": f"UV-{kore_id}",
+            "status": "TRACKED",
+            "syncTargets": list(uv_payload["visibility"].keys()),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "simulation": True,
+        }
+    
+    raise RuntimeError("UV API unavailable and SIMULATION_MODE is disabled")
 
 
 # =============================================================================
@@ -1202,43 +1299,48 @@ def broadcast_to_ull(
     body_str = json.dumps(ull_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{ULL_API_URL}/broadcast",
-        f"{API_BASE_URL}/api/v1/ull/broadcast",
-        f"{API_BASE_URL}/api/ull/sync",
-    ]
+    # Use orchestrator ULL broadcast endpoint
+    endpoint = f"{ORCHESTRATOR_API_URL}/ull/broadcast"
     
-    for endpoint in endpoints:
-        try:
-            print(f"\nBroadcasting to ULL via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=60,
-                verify=True,
-            )
+    try:
+        print(f"\nBroadcasting to ULL via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=60,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"ULL broadcast successful!")
+            print(f"  Broadcast ID: {result.get('broadcastId', kore_id)}")
+            return result
+        else:
+            error_msg = f"ULL API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
             
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"ULL broadcast successful!")
-                print(f"  Broadcast ID: {result.get('broadcastId', kore_id)}")
-                return result
-            else:
-                print(f"Endpoint returned {response.status_code}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
+    except RequestException as e:
+        error_msg = f"ULL API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
     
-    # Local ULL record
-    print("\nCreating local ULL broadcast record")
-    return {
-        "broadcastId": f"ULL-{kore_id}",
-        "status": "BROADCAST_QUEUED",
-        "targets": ull_payload["broadcastTargets"],
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
+    # Only create local ULL record if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Creating local ULL broadcast record")
+        return {
+            "broadcastId": f"ULL-{kore_id}",
+            "status": "BROADCAST_QUEUED",
+            "targets": ull_payload["broadcastTargets"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "simulation": True,
+        }
+    
+    raise RuntimeError("ULL API unavailable and SIMULATION_MODE is disabled")
 
 
 # =============================================================================
@@ -1296,43 +1398,49 @@ def execute_release_workflow(
     body_str = json.dumps(release_payload, separators=(',', ':'))
     headers = get_lick_auth_headers_multi_variant(body_str)
     
-    endpoints = [
-        f"{API_BASE_URL}/api/v1/release/execute",
-        f"{API_BASE_URL}/api/release/workflow/execute",
-    ]
+    # Use orchestrator release workflow endpoint
+    endpoint = f"{ORCHESTRATOR_API_URL}/release/execute"
     
-    for endpoint in endpoints:
-        try:
-            print(f"\nExecuting release workflow via: {endpoint}")
-            response = requests.post(
-                endpoint,
-                data=body_str,
-                headers=headers,
-                timeout=120,
-                verify=True,
-            )
+    try:
+        print(f"\nExecuting release workflow via: {endpoint}")
+        response = requests.post(
+            endpoint,
+            data=body_str,
+            headers=headers,
+            timeout=120,
+            verify=True,
+        )
+        
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            print(f"Release workflow executed successfully!")
+            return {**result, "releaseCodes": release_codes}
+        else:
+            error_msg = f"Release API returned {response.status_code}: {response.text[:500]}"
+            print(f"ERROR: {error_msg}")
+            if not SIMULATION_MODE:
+                raise RuntimeError(error_msg)
             
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                print(f"Release workflow executed successfully!")
-                return {**result, "releaseCodes": release_codes}
-            else:
-                print(f"Endpoint returned {response.status_code}")
-                
-        except RequestException as e:
-            print(f"Endpoint failed: {str(e)}")
-            continue
+    except RequestException as e:
+        error_msg = f"Release API connection failed: {str(e)}"
+        print(f"ERROR: {error_msg}")
+        if not SIMULATION_MODE:
+            raise RuntimeError(error_msg)
     
-    # Local release record
-    print("\nCreating local release workflow record")
-    return {
-        "status": "RELEASE_COMPLETED",
-        "releaseId": release_codes["releaseId"],
-        "releaseCodes": release_codes,
-        "koreId": kore_id,
-        "uetr": uetr,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
+    # Only create local release record if SIMULATION_MODE is enabled
+    if SIMULATION_MODE:
+        print("\nSIMULATION MODE: Creating local release workflow record")
+        return {
+            "status": "RELEASE_COMPLETED",
+            "releaseId": release_codes["releaseId"],
+            "releaseCodes": release_codes,
+            "koreId": kore_id,
+            "uetr": uetr,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "simulation": True,
+        }
+    
+    raise RuntimeError("Release API unavailable and SIMULATION_MODE is disabled")
 
 
 # =============================================================================
