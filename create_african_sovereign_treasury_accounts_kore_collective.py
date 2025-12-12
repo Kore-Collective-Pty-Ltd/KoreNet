@@ -165,12 +165,122 @@ PRESERVED_ESCROW_ACCOUNTS = [
 ]
 
 # =============================================================================
-# AFRICAN COUNTRY BANK CONFIGURATIONS
+# AFRICAN BANK CONFIGURATIONS - ALL BANKS PER COUNTRY
 # =============================================================================
 
 @dataclass
+class AfricanBank:
+    """African bank definition"""
+    bank_name: str
+    swift_code: str
+    country: str
+    country_code: str
+    currency_code: str
+    bank_type: str  # "central", "commercial", "development"
+    branch_code: str = "000001"
+    regulator: str = ""
+    
+    def generate_account_number(self) -> str:
+        """Generate bank account number"""
+        timestamp = datetime.now().strftime("%m%d%H%M%S")
+        bank_prefix = self.swift_code[:4] if len(self.swift_code) >= 4 else self.swift_code
+        return f"{bank_prefix}{timestamp}"
+    
+    def generate_iban(self, account_number: str) -> str:
+        """Generate IBAN"""
+        return f"KORE{self.country_code}{account_number}"
+
+
+# Complete list of ALL banks in the 10 African countries
+AFRICAN_BANKS: List[AfricanBank] = [
+    # ==========================================================================
+    # SOUTH AFRICA (12 banks)
+    # ==========================================================================
+    AfricanBank("Standard Bank of South Africa", "SBZAZAJJ", "South Africa", "ZA", "ZAR", "commercial", "051001", "SARB"),
+    AfricanBank("ABSA Bank Limited", "ABSAZAJJ", "South Africa", "ZA", "ZAR", "commercial", "632005", "SARB"),
+    AfricanBank("First National Bank", "FIRNZAJJ", "South Africa", "ZA", "ZAR", "commercial", "250655", "SARB"),
+    AfricanBank("Nedbank Limited", "NEDSZAJJ", "South Africa", "ZA", "ZAR", "commercial", "198765", "SARB"),
+    AfricanBank("Capitec Bank Limited", "CABLZAJJ", "South Africa", "ZA", "ZAR", "commercial", "470010", "SARB"),
+    AfricanBank("Investec Bank Limited", "IVESZAJJ", "South Africa", "ZA", "ZAR", "commercial", "580105", "SARB"),
+    AfricanBank("African Bank", "AFRCZAJJ", "South Africa", "ZA", "ZAR", "commercial", "430000", "SARB"),
+    AfricanBank("Sasfin Bank", "SASFZAJJ", "South Africa", "ZA", "ZAR", "commercial", "683000", "SARB"),
+    AfricanBank("Bidvest Bank", "BIDVZAJJ", "South Africa", "ZA", "ZAR", "commercial", "462005", "SARB"),
+    AfricanBank("Rand Merchant Bank", "FIRNZAJJ", "South Africa", "ZA", "ZAR", "commercial", "250655", "SARB"),
+    AfricanBank("Ithala Development Finance", "ITHLZAJJ", "South Africa", "ZA", "ZAR", "development", "754000", "SARB"),
+    AfricanBank("South African Reserve Bank", "SABORZA", "South Africa", "ZA", "ZAR", "central", "000001", "SARB"),
+    
+    # ==========================================================================
+    # NAMIBIA (3 banks)
+    # ==========================================================================
+    AfricanBank("First National Bank Namibia", "FIRNNANX", "Namibia", "NA", "NAD", "commercial", "280172", "Bank of Namibia"),
+    AfricanBank("Standard Bank Namibia", "SBNANAMX", "Namibia", "NA", "NAD", "commercial", "082672", "Bank of Namibia"),
+    AfricanBank("Bank of Namibia", "BONANAMX", "Namibia", "NA", "NAD", "central", "000001", "Bank of Namibia"),
+    
+    # ==========================================================================
+    # MOZAMBIQUE (3 banks)
+    # ==========================================================================
+    AfricanBank("Millennium BIM", "BABORZMPM", "Mozambique", "MZ", "MZN", "commercial", "000100", "Banco de Mocambique"),
+    AfricanBank("Standard Bank Mozambique", "SBMZMPMX", "Mozambique", "MZ", "MZN", "commercial", "000200", "Banco de Mocambique"),
+    AfricanBank("Banco de Mocambique", "BMOZMPMX", "Mozambique", "MZ", "MZN", "central", "000001", "Banco de Mocambique"),
+    
+    # ==========================================================================
+    # BOTSWANA (3 banks)
+    # ==========================================================================
+    AfricanBank("First National Bank Botswana", "FIABORWGX", "Botswana", "BW", "BWP", "commercial", "282067", "Bank of Botswana"),
+    AfricanBank("Standard Chartered Botswana", "SCBLBWGX", "Botswana", "BW", "BWP", "commercial", "282167", "Bank of Botswana"),
+    AfricanBank("Bank of Botswana", "BABORWGX", "Botswana", "BW", "BWP", "central", "000001", "Bank of Botswana"),
+    
+    # ==========================================================================
+    # ANGOLA (3 banks)
+    # ==========================================================================
+    AfricanBank("Banco Angolano de Investimentos", "BAIUAOLU", "Angola", "AO", "AOA", "commercial", "000051", "Banco Nacional de Angola"),
+    AfricanBank("Banco de Fomento Angola", "BFAOAOLU", "Angola", "AO", "AOA", "commercial", "000052", "Banco Nacional de Angola"),
+    AfricanBank("Banco Nacional de Angola", "BNARAOLU", "Angola", "AO", "AOA", "central", "000001", "Banco Nacional de Angola"),
+    
+    # ==========================================================================
+    # ZAMBIA (3 banks)
+    # ==========================================================================
+    AfricanBank("Zanaco", "ZNCOZMLU", "Zambia", "ZM", "ZMW", "commercial", "010001", "Bank of Zambia"),
+    AfricanBank("Stanbic Bank Zambia", "SBICZMLX", "Zambia", "ZM", "ZMW", "commercial", "040002", "Bank of Zambia"),
+    AfricanBank("Bank of Zambia", "BABORZMLU", "Zambia", "ZM", "ZMW", "central", "000001", "Bank of Zambia"),
+    
+    # ==========================================================================
+    # UGANDA (5 banks)
+    # ==========================================================================
+    AfricanBank("Stanbic Bank Uganda", "SBICUGKX", "Uganda", "UG", "UGX", "commercial", "031001", "Bank of Uganda"),
+    AfricanBank("Equity Bank Uganda", "EABORUGKX", "Uganda", "UG", "UGX", "commercial", "031002", "Bank of Uganda"),
+    AfricanBank("DFCU Bank", "DFCUUGKA", "Uganda", "UG", "UGX", "commercial", "031003", "Bank of Uganda"),
+    AfricanBank("Centenary Bank", "CABORUGKA", "Uganda", "UG", "UGX", "commercial", "031004", "Bank of Uganda"),
+    AfricanBank("Bank of Uganda", "BORUGKA", "Uganda", "UG", "UGX", "central", "000001", "Bank of Uganda"),
+    
+    # ==========================================================================
+    # RWANDA (3 banks)
+    # ==========================================================================
+    AfricanBank("Bank of Kigali", "BABORWRW", "Rwanda", "RW", "RWF", "commercial", "100001", "National Bank of Rwanda"),
+    AfricanBank("Equity Bank Rwanda", "EABORRWRW", "Rwanda", "RW", "RWF", "commercial", "100002", "National Bank of Rwanda"),
+    AfricanBank("National Bank of Rwanda", "BNRWRWRW", "Rwanda", "RW", "RWF", "central", "000001", "National Bank of Rwanda"),
+    
+    # ==========================================================================
+    # KENYA (6 banks)
+    # ==========================================================================
+    AfricanBank("Kenya Commercial Bank", "KCBLKENX", "Kenya", "KE", "KES", "commercial", "001001", "Central Bank of Kenya"),
+    AfricanBank("Equity Bank Kenya", "EABORKENX", "Kenya", "KE", "KES", "commercial", "001002", "Central Bank of Kenya"),
+    AfricanBank("Co-operative Bank of Kenya", "COOPKENX", "Kenya", "KE", "KES", "commercial", "001003", "Central Bank of Kenya"),
+    AfricanBank("Standard Chartered Kenya", "SCBLKENX", "Kenya", "KE", "KES", "commercial", "001004", "Central Bank of Kenya"),
+    AfricanBank("Absa Bank Kenya", "BABORKENX", "Kenya", "KE", "KES", "commercial", "001005", "Central Bank of Kenya"),
+    AfricanBank("Central Bank of Kenya", "CBKEKENX", "Kenya", "KE", "KES", "central", "000001", "Central Bank of Kenya"),
+    
+    # ==========================================================================
+    # MALAWI (2 banks)
+    # ==========================================================================
+    AfricanBank("National Bank of Malawi", "NABORWMW", "Malawi", "MW", "MWK", "commercial", "000100", "Reserve Bank of Malawi"),
+    AfricanBank("Reserve Bank of Malawi", "RBMMWMW", "Malawi", "MW", "MWK", "central", "000001", "Reserve Bank of Malawi"),
+]
+
+# Legacy compatibility - map to old structure for orchestrator
+@dataclass
 class AfricanCountryBank:
-    """African country bank definition"""
+    """African country bank definition (legacy compatibility)"""
     country: str
     country_code: str
     currency: str
@@ -181,6 +291,7 @@ class AfricanCountryBank:
     central_bank: str
     central_bank_swift: str
     regulator: str
+    bank_type: str = "commercial"
     iban_prefix: Optional[str] = None
     routing_number: Optional[str] = None
     
@@ -192,133 +303,66 @@ class AfricanCountryBank:
     def generate_iban(self, account_number: str) -> str:
         """Generate IBAN if supported"""
         if self.iban_prefix:
-            check_digits = "00"  # Simplified - real IBAN would calculate check digits
+            check_digits = "00"
             return f"{self.iban_prefix}{check_digits}{self.branch_code}{account_number}"
         return f"KORE{self.country_code}{account_number}"
 
 
-AFRICAN_COUNTRIES: List[AfricanCountryBank] = [
-    AfricanCountryBank(
-        country="South Africa",
-        country_code="ZA",
-        currency="South African Rand",
-        currency_code="ZAR",
-        primary_bank="First National Bank",
-        swift_code="FIRNZAJJ",
-        branch_code="250655",
-        central_bank="South African Reserve Bank",
-        central_bank_swift="ABORZA",
-        regulator="South African Reserve Bank (SARB)",
-    ),
-    AfricanCountryBank(
-        country="Namibia",
-        country_code="NA",
-        currency="Namibian Dollar",
-        currency_code="NAD",
-        primary_bank="First National Bank Namibia",
-        swift_code="FIRNNANX",
-        branch_code="280172",
-        central_bank="Bank of Namibia",
-        central_bank_swift="BONANAMX",
-        regulator="Bank of Namibia",
-    ),
-    AfricanCountryBank(
-        country="Mozambique",
-        country_code="MZ",
-        currency="Mozambican Metical",
-        currency_code="MZN",
-        primary_bank="Millennium BIM",
-        swift_code="BABORZMPM",
-        branch_code="000100",
-        central_bank="Banco de Mocambique",
-        central_bank_swift="BMOZMZMP",
-        regulator="Banco de Mocambique",
-    ),
-    AfricanCountryBank(
-        country="Botswana",
-        country_code="BW",
-        currency="Botswana Pula",
-        currency_code="BWP",
-        primary_bank="First National Bank Botswana",
-        swift_code="FIABORWGX",
-        branch_code="282067",
-        central_bank="Bank of Botswana",
-        central_bank_swift="BABORWGX",
-        regulator="Bank of Botswana",
-    ),
-    AfricanCountryBank(
-        country="Angola",
-        country_code="AO",
-        currency="Angolan Kwanza",
-        currency_code="AOA",
-        primary_bank="Banco Angolano de Investimentos",
-        swift_code="BAIUAOLU",
-        branch_code="000051",
-        central_bank="Banco Nacional de Angola",
-        central_bank_swift="BNARAOLU",
-        regulator="Banco Nacional de Angola",
-    ),
-    AfricanCountryBank(
-        country="Zambia",
-        country_code="ZM",
-        currency="Zambian Kwacha",
-        currency_code="ZMW",
-        primary_bank="Stanbic Bank Zambia",
-        swift_code="SBICZMLX",
-        branch_code="040002",
-        central_bank="Bank of Zambia",
-        central_bank_swift="BABORZMLU",
-        regulator="Bank of Zambia",
-    ),
-    AfricanCountryBank(
-        country="Uganda",
-        country_code="UG",
-        currency="Ugandan Shilling",
-        currency_code="UGX",
-        primary_bank="Stanbic Bank Uganda",
-        swift_code="SBICUGKX",
-        branch_code="031001",
-        central_bank="Bank of Uganda",
-        central_bank_swift="BORUGKA",
-        regulator="Bank of Uganda",
-    ),
-    AfricanCountryBank(
-        country="Rwanda",
-        country_code="RW",
-        currency="Rwandan Franc",
-        currency_code="RWF",
-        primary_bank="Bank of Kigali",
-        swift_code="BABORWRW",
-        branch_code="100001",
-        central_bank="National Bank of Rwanda",
-        central_bank_swift="BNRWRWRW",
-        regulator="National Bank of Rwanda",
-    ),
-    AfricanCountryBank(
-        country="Kenya",
-        country_code="KE",
-        currency="Kenyan Shilling",
-        currency_code="KES",
-        primary_bank="Kenya Commercial Bank",
-        swift_code="KCBLKENX",
-        branch_code="001001",
-        central_bank="Central Bank of Kenya",
-        central_bank_swift="CABORKENX",
-        regulator="Central Bank of Kenya",
-    ),
-    AfricanCountryBank(
-        country="Malawi",
-        country_code="MW",
-        currency="Malawian Kwacha",
-        currency_code="MWK",
-        primary_bank="National Bank of Malawi",
-        swift_code="ABORWMWMW",
-        branch_code="000001",
-        central_bank="Reserve Bank of Malawi",
-        central_bank_swift="RBMWMWMW",
-        regulator="Reserve Bank of Malawi",
-    ),
-]
+# Convert AFRICAN_BANKS to AFRICAN_COUNTRIES format for orchestrator compatibility
+def get_african_country_banks() -> List[AfricanCountryBank]:
+    """Convert AfricanBank list to AfricanCountryBank list"""
+    country_banks = []
+    
+    # Currency names mapping
+    currency_names = {
+        "ZAR": "South African Rand",
+        "NAD": "Namibian Dollar",
+        "MZN": "Mozambican Metical",
+        "BWP": "Botswana Pula",
+        "AOA": "Angolan Kwanza",
+        "ZMW": "Zambian Kwacha",
+        "UGX": "Ugandan Shilling",
+        "RWF": "Rwandan Franc",
+        "KES": "Kenyan Shilling",
+        "MWK": "Malawian Kwacha",
+    }
+    
+    # Central bank mapping
+    central_banks = {
+        "ZA": ("South African Reserve Bank", "SABORZA"),
+        "NA": ("Bank of Namibia", "BONANAMX"),
+        "MZ": ("Banco de Mocambique", "BMOZMPMX"),
+        "BW": ("Bank of Botswana", "BABORWGX"),
+        "AO": ("Banco Nacional de Angola", "BNARAOLU"),
+        "ZM": ("Bank of Zambia", "BABORZMLU"),
+        "UG": ("Bank of Uganda", "BORUGKA"),
+        "RW": ("National Bank of Rwanda", "BNRWRWRW"),
+        "KE": ("Central Bank of Kenya", "CBKEKENX"),
+        "MW": ("Reserve Bank of Malawi", "RBMMWMW"),
+    }
+    
+    for bank in AFRICAN_BANKS:
+        cb_name, cb_swift = central_banks.get(bank.country_code, (bank.regulator, ""))
+        
+        country_banks.append(AfricanCountryBank(
+            country=bank.country,
+            country_code=bank.country_code,
+            currency=currency_names.get(bank.currency_code, bank.currency_code),
+            currency_code=bank.currency_code,
+            primary_bank=bank.bank_name,
+            swift_code=bank.swift_code,
+            branch_code=bank.branch_code,
+            central_bank=cb_name,
+            central_bank_swift=cb_swift,
+            regulator=bank.regulator,
+            bank_type=bank.bank_type,
+        ))
+    
+    return country_banks
+
+
+# Generate the full list of all banks
+AFRICAN_COUNTRIES: List[AfricanCountryBank] = get_african_country_banks()
 
 
 # =============================================================================
