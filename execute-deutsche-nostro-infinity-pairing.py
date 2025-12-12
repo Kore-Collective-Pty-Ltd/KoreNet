@@ -1,14 +1,15 @@
 ﻿#!/usr/bin/env python3
-import requests
 import json
-import time
 import os
+import time
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
-    BASE_URL = "http://localhost:8081/api"
+    BASE_URL = "https://api.korenet.cloud/api"
 PRODUCTION_URL = BASE_URL
 
 
@@ -24,9 +25,9 @@ def get_auth_token():
                 "password": os.getenv("KORENET_PASSWORD", ""),
             }
 
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(
-                f"{url}/onboarding/login", json=login_data, verify=False, timeout=10
+                f"{url}/onboarding/login", json=login_data, verify=True, timeout=10
             )
             if response.status_code == 200:
                 result = response.json()
@@ -40,11 +41,11 @@ def get_auth_token():
                     "loginType": "vip",
                 }
 
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 vip_response = requests.post(
                     f"{url}/onboarding/vip-login",
                     json=vip_login_data,
-                    verify=False,
+                    verify=True,
                     timeout=10,
                 )
                 if vip_response.status_code == 200:
@@ -100,8 +101,8 @@ def create_marjorie_bingham_nostro_vault(auth_token):
         f"{BASE_URL}/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -160,8 +161,8 @@ def create_deutsche_nostro_infinity_pairing(auth_token):
         f"{BASE_URL}/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -206,8 +207,8 @@ def execute_nostro_transfer(auth_token, source_vault_id, destination_vault_id):
         f"{BASE_URL}/transfer/nostro-transfer",
         json=transfer_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -263,8 +264,8 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
         f"{BASE_URL}/swift/generate-mt103",
         json=mt103_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -306,8 +307,8 @@ def pair_fnb_vault_with_alpha_robotic(auth_token):
             f"{BASE_URL}/institutionalvault/fnb/pair-account",
             json=pairing_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -350,8 +351,8 @@ def execute_r90m_fnb_transfer(auth_token, fnb_vault_id):
             f"{BASE_URL}/transfer/fnb-from-vault",
             json=transfer_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 

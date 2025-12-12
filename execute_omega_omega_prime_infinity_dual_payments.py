@@ -48,7 +48,9 @@ logger = logging.getLogger(__name__)
 # Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+)
 
 # Output directory
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output")
@@ -82,7 +84,12 @@ PAYMENT_1_CONFIG = {
         "anchoring": True,
     },
     "risk_assessment": "domestic",  # South African beneficiary = domestic
-    "signers": ["BW Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public"],
+    "signers": [
+        "BW Maiden",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public",
+    ],
 }
 
 PAYMENT_2_CONFIG = {
@@ -112,7 +119,12 @@ PAYMENT_2_CONFIG = {
         "anchoring": True,
     },
     "risk_assessment": "international",  # Italian beneficiary = international
-    "signers": ["BW Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public"],
+    "signers": [
+        "BW Maiden",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public",
+    ],
 }
 
 
@@ -161,17 +173,15 @@ def generate_universal_lick_signature(
     try:
         hmac_key = base64.b64decode(LICK_HMAC_KEY)
     except Exception:
-        hmac_key = LICK_HMAC_KEY.encode('utf-8')
-    
+        hmac_key = LICK_HMAC_KEY.encode("utf-8")
+
     signature_payload = f"{payload_str}|{timestamp_seconds}|{nonce}|{signer_id}"
-    
+
     hmac_bytes = hmac.new(
-        hmac_key,
-        signature_payload.encode('utf-8'),
-        hashlib.sha256
+        hmac_key, signature_payload.encode("utf-8"), hashlib.sha256
     ).digest()
-    
-    signature = base64.b64encode(hmac_bytes).decode('utf-8')
+
+    signature = base64.b64encode(hmac_bytes).decode("utf-8")
     return signature
 
 
@@ -190,14 +200,14 @@ def build_mt103_message(payment_config: Dict, kore_id: str, uetr: str) -> str:
     """Build MT103 SWIFT message"""
     now = datetime.now(timezone.utc)
     value_date = now.strftime("%y%m%d")
-    
+
     beneficiary = payment_config["beneficiary"]
     amount = payment_config["amount"]
     currency = payment_config["currency"]
-    
+
     # Format amount with commas for SWIFT
     amount_str = f"{amount:,.2f}".replace(",", "")
-    
+
     mt103 = f"""{{1:F01IVESZAJJXXXX0000000000}}{{2:O1030000{value_date}IVESZAJJXXXX00000000000000N}}{{3:{{108:{uetr}}}}}{{4:
 :20:PAY-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}
 :23B:CRED
@@ -215,7 +225,7 @@ OMEGA OMEGA PRIME INFINITY PAYMENT
 :71A:OUR
 :72:/BNF/KORENET SETTLEMENT
 -}}{{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
-    
+
     return mt103
 
 
@@ -223,7 +233,7 @@ def build_pacs008_message(payment_config: Dict, kore_id: str, uetr: str) -> str:
     """Build PACS.008 ISO 20022 message"""
     now = datetime.now(timezone.utc)
     beneficiary = payment_config["beneficiary"]
-    
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -280,7 +290,7 @@ def build_pacs008_message(payment_config: Dict, kore_id: str, uetr: str) -> str:
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-    
+
     return pacs008
 
 
@@ -289,21 +299,27 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
     kore_id = generate_kore_id()
     uetr = generate_uetr()
     now = datetime.now(timezone.utc)
-    
+
     beneficiary = payment_config["beneficiary"]
-    
+
     logger.info("=" * 80)
-    logger.info(f"EXECUTING PAYMENT {payment_config['payment_number']}: {payment_config['payment_type']}")
+    logger.info(
+        f"EXECUTING PAYMENT {payment_config['payment_number']}: {payment_config['payment_type']}"
+    )
     logger.info("=" * 80)
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
     logger.info(f"Amount: {payment_config['currency']} {payment_config['amount']:,.2f}")
     logger.info(f"Beneficiary: {beneficiary['name']}")
-    logger.info(f"Account: {beneficiary.get('account_number', beneficiary.get('iban', 'N/A'))}")
+    logger.info(
+        f"Account: {beneficiary.get('account_number', beneficiary.get('iban', 'N/A'))}"
+    )
     logger.info(f"Bank: {beneficiary['bank_name']} ({beneficiary['swift_bic']})")
-    logger.info(f"Settlement: {payment_config['settlement']['type']} via {payment_config['settlement']['route']}")
+    logger.info(
+        f"Settlement: {payment_config['settlement']['type']} via {payment_config['settlement']['route']}"
+    )
     logger.info(f"Risk Assessment: {payment_config['risk_assessment']}")
-    
+
     # Build payment payload
     payload = {
         "from_vault_id": payment_config["source_vault"],
@@ -327,22 +343,22 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         "kore_id": kore_id,
         "uetr": uetr,
     }
-    
+
     # Add correspondent bank for international transfers
     if "correspondent" in payment_config:
         payload["correspondent_bic"] = payment_config["correspondent"]["swift_bic"]
-    
+
     canonical_json = canonicalize_json(payload)
-    
+
     # Generate LICK signature
     timestamp_seconds = int(time.time())
     nonce = str(uuid.uuid4())
     signer_id = "bryan-maiden"
-    
+
     lick_signature = generate_universal_lick_signature(
         canonical_json, timestamp_seconds, nonce, signer_id
     )
-    
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
@@ -355,13 +371,13 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         "Idempotency-Key": str(uuid.uuid4()),
         "audit_tags": f"org=KORE,env=prod,team=treasury,transfer={payment_config['payment_type'].lower()}",
     }
-    
+
     logger.info(f"\nLICK Authentication:")
     logger.info(f"  Timestamp: {timestamp_seconds}")
     logger.info(f"  Nonce: {nonce}")
     logger.info(f"  Signer: {signer_id}")
     logger.info(f"  Signature: {lick_signature[:32]}...")
-    
+
     # Try multiple endpoints
     endpoints = [
         f"{KORENET_API_URL}/transfer/treasury",
@@ -369,10 +385,10 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         f"{KORENET_API_URL}/payments/treasury-transfer",
         f"{KORENET_API_URL}/settlement/execute",
     ]
-    
+
     api_result = None
     api_error = None
-    
+
     for endpoint in endpoints:
         try:
             logger.info(f"\nTrying endpoint: {endpoint}")
@@ -381,11 +397,11 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
                 data=canonical_json,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
-            
+
             logger.info(f"Response Status: {response.status_code}")
-            
+
             if response.status_code == 200:
                 api_result = response.json()
                 logger.info(f"API Success: {api_result.get('status', 'OK')}")
@@ -396,33 +412,39 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
             else:
                 api_error = f"{response.status_code}: {response.text[:200]}"
                 logger.warning(f"API Error: {api_error}")
-                
+
         except requests.exceptions.RequestException as e:
             api_error = str(e)
             logger.warning(f"Request failed: {api_error}")
             continue
-    
+
     # Generate comprehensive documentation regardless of API result
     mt103 = build_mt103_message(payment_config, kore_id, uetr)
     pacs008 = build_pacs008_message(payment_config, kore_id, uetr)
-    
+
     # Generate ESC anchoring
     esc_addr = generate_esc_hash(f"{kore_id}-{uetr}-{payment_config['amount']}")
     settlement_hash = generate_esc_hash(f"settlement-{kore_id}-{now.isoformat()}")
     korechain_block_hash = generate_esc_hash(f"block-{kore_id}-{uuid.uuid4().hex}")
-    posting_hash = generate_esc_hash(f"posting-{kore_id}-{payment_config['beneficiary']['name']}")
-    
+    posting_hash = generate_esc_hash(
+        f"posting-{kore_id}-{payment_config['beneficiary']['name']}"
+    )
+
     # Generate LICK signatures for all signers
     lick_signatures = []
     for signer in payment_config["signers"]:
-        sig = generate_lick_signature(f"{kore_id}-{signer}-{now.isoformat()}", "settlement")
-        lick_signatures.append({
-            "signer": signer,
-            "signature": sig,
-            "timestamp": now.isoformat(),
-            "domain": "settlement",
-        })
-    
+        sig = generate_lick_signature(
+            f"{kore_id}-{signer}-{now.isoformat()}", "settlement"
+        )
+        lick_signatures.append(
+            {
+                "signer": signer,
+                "signature": sig,
+                "timestamp": now.isoformat(),
+                "domain": "settlement",
+            }
+        )
+
     # Build HB777 forensic packet
     hb777_packet = {
         "packet_id": f"HB777-{uuid.uuid4().hex[:16].upper()}",
@@ -430,14 +452,35 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         "uetr": uetr,
         "transaction_id": f"TXN-{payment_config['payment_type']}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "hop_path": [
-            {"hop": 1, "node": "KoreNet Gateway", "type": "ORIGINATOR", "timestamp": now.isoformat()},
-            {"hop": 2, "node": "Investec Nostro", "swift": "IVESZAJJXXX", "type": "NOSTRO"},
-            {"hop": 3, "node": payment_config["settlement"]["route"].split("->")[0].upper(), "type": "INTERMEDIARY"},
-            {"hop": 4, "node": beneficiary["bank_name"], "swift": beneficiary["swift_bic"], "type": "BENEFICIARY"},
+            {
+                "hop": 1,
+                "node": "KoreNet Gateway",
+                "type": "ORIGINATOR",
+                "timestamp": now.isoformat(),
+            },
+            {
+                "hop": 2,
+                "node": "Investec Nostro",
+                "swift": "IVESZAJJXXX",
+                "type": "NOSTRO",
+            },
+            {
+                "hop": 3,
+                "node": payment_config["settlement"]["route"].split("->")[0].upper(),
+                "type": "INTERMEDIARY",
+            },
+            {
+                "hop": 4,
+                "node": beneficiary["bank_name"],
+                "swift": beneficiary["swift_bic"],
+                "type": "BENEFICIARY",
+            },
         ],
         "nostro_settlement_mapping": {
             "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
-            "settlement_account": beneficiary.get("account_number", beneficiary.get("iban", "")),
+            "settlement_account": beneficiary.get(
+                "account_number", beneficiary.get("iban", "")
+            ),
             "ledger_entry": f"LEDGER-{uuid.uuid4().hex[:12].upper()}",
         },
         "divergence_analysis": {
@@ -447,7 +490,7 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         },
         "final_apo_state": "SPENDABLE",
     }
-    
+
     # Build APO record
     apo_record = {
         "transaction_id": hb777_packet["transaction_id"],
@@ -462,20 +505,27 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         },
         "final_apo_status": "SPENDABLE",
     }
-    
+
     # Build ULL broadcast record
     ull_broadcast = {
         "ull_rid": f"ULL-RID-{uuid.uuid4().hex[:16].upper()}",
         "kore_id": kore_id,
         "uetr": uetr,
         "broadcast_targets": [
-            "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-            "KoreSettlement", "MasterVault", "KoreChain", "Sentinel Ops", "BALKC"
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "KoreChain",
+            "Sentinel Ops",
+            "BALKC",
         ],
         "broadcast_status": "COMPLETED",
         "timestamp": now.isoformat(),
     }
-    
+
     # Build comprehensive result
     result = {
         "execution_id": EXECUTION_ID,
@@ -488,7 +538,9 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         "currency": payment_config["currency"],
         "beneficiary": {
             "name": beneficiary["name"],
-            "account_number": beneficiary.get("account_number", beneficiary.get("iban", "")),
+            "account_number": beneficiary.get(
+                "account_number", beneficiary.get("iban", "")
+            ),
             "bank_name": beneficiary["bank_name"],
             "swift_bic": beneficiary["swift_bic"],
         },
@@ -518,7 +570,7 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         "execution_timestamp": now.isoformat(),
         "status": "EXECUTED" if api_result else "DOCUMENTED",
     }
-    
+
     logger.info(f"\nPayment {payment_config['payment_number']} Result:")
     logger.info(f"  Status: {result['status']}")
     logger.info(f"  KoreID: {kore_id}")
@@ -526,7 +578,7 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
     logger.info(f"  ESC Address: {esc_addr}")
     logger.info(f"  ULL-RID: {ull_broadcast['ull_rid']}")
     logger.info(f"  APO Status: {apo_record['final_apo_status']}")
-    
+
     return result
 
 
@@ -535,9 +587,9 @@ def generate_comprehensive_output(results: List[Dict]) -> Dict[str, str]:
     logger.info("\n" + "=" * 80)
     logger.info("GENERATING COMPREHENSIVE OUTPUT")
     logger.info("=" * 80)
-    
+
     now = datetime.now(timezone.utc)
-    
+
     # 1. Complete JSON output
     complete_output = {
         "execution_id": EXECUTION_ID,
@@ -549,7 +601,12 @@ def generate_comprehensive_output(results: List[Dict]) -> Dict[str, str]:
             "EUR": sum(r["amount"] for r in results if r["currency"] == "EUR"),
         },
         "payments": results,
-        "signers": ["BW Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public"],
+        "signers": [
+            "BW Maiden",
+            "General Benjii",
+            "Kore Society Sovereign DAO Cooperative",
+            "Notary Public",
+        ],
         "compliance": {
             "basel_iii": "COMPLIANT",
             "fatf_travel_rule": "COMPLIANT",
@@ -558,105 +615,153 @@ def generate_comprehensive_output(results: List[Dict]) -> Dict[str, str]:
             "fica": "COMPLIANT",
         },
     }
-    
+
     json_path = OUTPUT_DIR / f"omega_dual_payments_complete_{EXECUTION_TIMESTAMP}.json"
-    with open(json_path, 'w') as f:
+    with open(json_path, "w") as f:
         json.dump(complete_output, f, indent=2, default=str)
     logger.info(f"JSON output: {json_path}")
-    
+
     # 2. CSV summary
     csv_path = OUTPUT_DIR / f"omega_dual_payments_summary_{EXECUTION_TIMESTAMP}.csv"
-    with open(csv_path, 'w') as f:
-        f.write("Payment Number,Type,KoreID,UETR,Amount,Currency,Beneficiary,Account,Bank,SWIFT,Settlement,Status,APO Status\n")
+    with open(csv_path, "w") as f:
+        f.write(
+            "Payment Number,Type,KoreID,UETR,Amount,Currency,Beneficiary,Account,Bank,SWIFT,Settlement,Status,APO Status\n"
+        )
         for r in results:
-            f.write(f"{r['payment_number']},{r['payment_type']},{r['kore_id']},{r['uetr']},{r['amount']},{r['currency']},")
-            f.write(f"\"{r['beneficiary']['name']}\",{r['beneficiary']['account_number']},{r['beneficiary']['bank_name']},")
-            f.write(f"{r['beneficiary']['swift_bic']},{r['settlement']['route']},{r['status']},{r['apo_record']['final_apo_status']}\n")
+            f.write(
+                f"{r['payment_number']},{r['payment_type']},{r['kore_id']},{r['uetr']},{r['amount']},{r['currency']},"
+            )
+            f.write(
+                f"\"{r['beneficiary']['name']}\",{r['beneficiary']['account_number']},{r['beneficiary']['bank_name']},"
+            )
+            f.write(
+                f"{r['beneficiary']['swift_bic']},{r['settlement']['route']},{r['status']},{r['apo_record']['final_apo_status']}\n"
+            )
     logger.info(f"CSV output: {csv_path}")
-    
+
     # 3. MT103 messages
     mt103_path = OUTPUT_DIR / f"omega_dual_payments_mt103_{EXECUTION_TIMESTAMP}.txt"
-    with open(mt103_path, 'w') as f:
+    with open(mt103_path, "w") as f:
         for r in results:
             f.write(f"{'='*80}\n")
             f.write(f"PAYMENT {r['payment_number']}: {r['payment_type']}\n")
             f.write(f"KoreID: {r['kore_id']}\n")
             f.write(f"UETR: {r['uetr']}\n")
             f.write(f"{'='*80}\n")
-            f.write(r['mt103'])
+            f.write(r["mt103"])
             f.write("\n\n")
     logger.info(f"MT103 output: {mt103_path}")
-    
+
     # 4. PACS.008 messages
     pacs008_path = OUTPUT_DIR / f"omega_dual_payments_pacs008_{EXECUTION_TIMESTAMP}.xml"
-    with open(pacs008_path, 'w') as f:
+    with open(pacs008_path, "w") as f:
         f.write("<!-- OMEGA OMEGA PRIME INFINITY++ PACS.008 Messages -->\n")
         for r in results:
             f.write(f"<!-- Payment {r['payment_number']}: {r['payment_type']} -->\n")
-            f.write(r['pacs008'])
+            f.write(r["pacs008"])
             f.write("\n\n")
     logger.info(f"PACS.008 output: {pacs008_path}")
-    
+
     # 5. ESC anchor bundle
-    esc_path = OUTPUT_DIR / f"omega_dual_payments_esc_anchors_{EXECUTION_TIMESTAMP}.json"
-    with open(esc_path, 'w') as f:
-        json.dump({
-            "execution_id": EXECUTION_ID,
-            "anchors": [r["esc_anchoring"] for r in results],
-        }, f, indent=2)
+    esc_path = (
+        OUTPUT_DIR / f"omega_dual_payments_esc_anchors_{EXECUTION_TIMESTAMP}.json"
+    )
+    with open(esc_path, "w") as f:
+        json.dump(
+            {
+                "execution_id": EXECUTION_ID,
+                "anchors": [r["esc_anchoring"] for r in results],
+            },
+            f,
+            indent=2,
+        )
     logger.info(f"ESC anchors: {esc_path}")
-    
+
     # 6. LICK signatures bundle
-    lick_path = OUTPUT_DIR / f"omega_dual_payments_lick_signatures_{EXECUTION_TIMESTAMP}.json"
-    with open(lick_path, 'w') as f:
-        json.dump({
-            "execution_id": EXECUTION_ID,
-            "signatures": [{"payment": r["payment_number"], "signatures": r["lick_signatures"]} for r in results],
-        }, f, indent=2)
+    lick_path = (
+        OUTPUT_DIR / f"omega_dual_payments_lick_signatures_{EXECUTION_TIMESTAMP}.json"
+    )
+    with open(lick_path, "w") as f:
+        json.dump(
+            {
+                "execution_id": EXECUTION_ID,
+                "signatures": [
+                    {"payment": r["payment_number"], "signatures": r["lick_signatures"]}
+                    for r in results
+                ],
+            },
+            f,
+            indent=2,
+        )
     logger.info(f"LICK signatures: {lick_path}")
-    
+
     # 7. HB777 forensic packets
     hb777_path = OUTPUT_DIR / f"omega_dual_payments_hb777_{EXECUTION_TIMESTAMP}.json"
-    with open(hb777_path, 'w') as f:
-        json.dump({
-            "execution_id": EXECUTION_ID,
-            "packets": [r["hb777_packet"] for r in results],
-        }, f, indent=2)
+    with open(hb777_path, "w") as f:
+        json.dump(
+            {
+                "execution_id": EXECUTION_ID,
+                "packets": [r["hb777_packet"] for r in results],
+            },
+            f,
+            indent=2,
+        )
     logger.info(f"HB777 packets: {hb777_path}")
-    
+
     # 8. APO visibility records
     apo_path = OUTPUT_DIR / f"omega_dual_payments_apo_{EXECUTION_TIMESTAMP}.json"
-    with open(apo_path, 'w') as f:
-        json.dump({
-            "execution_id": EXECUTION_ID,
-            "records": [r["apo_record"] for r in results],
-        }, f, indent=2)
+    with open(apo_path, "w") as f:
+        json.dump(
+            {
+                "execution_id": EXECUTION_ID,
+                "records": [r["apo_record"] for r in results],
+            },
+            f,
+            indent=2,
+        )
     logger.info(f"APO records: {apo_path}")
-    
+
     # 9. ULL broadcast log
     ull_path = OUTPUT_DIR / f"omega_dual_payments_ull_{EXECUTION_TIMESTAMP}.json"
-    with open(ull_path, 'w') as f:
-        json.dump({
-            "execution_id": EXECUTION_ID,
-            "broadcasts": [r["ull_broadcast"] for r in results],
-        }, f, indent=2)
+    with open(ull_path, "w") as f:
+        json.dump(
+            {
+                "execution_id": EXECUTION_ID,
+                "broadcasts": [r["ull_broadcast"] for r in results],
+            },
+            f,
+            indent=2,
+        )
     logger.info(f"ULL broadcasts: {ull_path}")
-    
+
     # 10. Posting authority pack
-    posting_path = OUTPUT_DIR / f"omega_dual_payments_posting_authority_{EXECUTION_TIMESTAMP}.json"
+    posting_path = (
+        OUTPUT_DIR / f"omega_dual_payments_posting_authority_{EXECUTION_TIMESTAMP}.json"
+    )
     posting_pack = {
         "execution_id": EXECUTION_ID,
         "generated_at": now.isoformat(),
         "authority": "KoreNet Settlement Authority",
         "authorized_signers": [
             {"name": "BW Maiden", "role": "Governor", "email": "bryan@korenet.cloud"},
-            {"name": "General Benjii", "role": "Legal Authority", "email": "general.benjii@korenet.cloud"},
+            {
+                "name": "General Benjii",
+                "role": "Legal Authority",
+                "email": "general.benjii@korenet.cloud",
+            },
             {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority"},
             {"name": "Notary Public", "role": "Notary Authority"},
         ],
         "total_payments": len(results),
         "compliance_status": "FULLY_COMPLIANT",
-        "regulatory_frameworks": ["Basel III", "FATF Travel Rule", "OFAC", "SARB", "FICA", "SEPA"],
+        "regulatory_frameworks": [
+            "Basel III",
+            "FATF Travel Rule",
+            "OFAC",
+            "SARB",
+            "FICA",
+            "SEPA",
+        ],
         "payments_for_posting": [
             {
                 "payment_number": r["payment_number"],
@@ -674,10 +779,10 @@ def generate_comprehensive_output(results: List[Dict]) -> Dict[str, str]:
             for r in results
         ],
     }
-    with open(posting_path, 'w') as f:
+    with open(posting_path, "w") as f:
         json.dump(posting_pack, f, indent=2)
     logger.info(f"Posting authority pack: {posting_path}")
-    
+
     return {
         "json": str(json_path),
         "csv": str(csv_path),
@@ -699,38 +804,42 @@ def main():
     logger.info(f"Execution ID: {EXECUTION_ID}")
     logger.info(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     logger.info("=" * 80)
-    
+
     # Execute both payments
     results = []
-    
+
     # Payment 1: ZAR to DR LI STRYDOM
     logger.info("\n" + "=" * 80)
     logger.info("PAYMENT 1: R2,500,000.00 ZAR to DR LI STRYDOM (ABSA)")
     logger.info("=" * 80)
     result1 = execute_payment(PAYMENT_1_CONFIG)
     results.append(result1)
-    
+
     # Payment 2: EUR to Stefano Ravera
     logger.info("\n" + "=" * 80)
     logger.info("PAYMENT 2: EUR 45,000.00 to Stefano Ravera (Revolut)")
     logger.info("=" * 80)
     result2 = execute_payment(PAYMENT_2_CONFIG)
     results.append(result2)
-    
+
     # Generate comprehensive output
     output_files = generate_comprehensive_output(results)
-    
+
     # Final summary
     logger.info("\n" + "=" * 80)
     logger.info("EXECUTION COMPLETE")
     logger.info("=" * 80)
     logger.info(f"Execution ID: {EXECUTION_ID}")
     logger.info(f"Total Payments: {len(results)}")
-    logger.info(f"Payment 1: R{PAYMENT_1_CONFIG['amount']:,.2f} ZAR to {PAYMENT_1_CONFIG['beneficiary']['name']}")
+    logger.info(
+        f"Payment 1: R{PAYMENT_1_CONFIG['amount']:,.2f} ZAR to {PAYMENT_1_CONFIG['beneficiary']['name']}"
+    )
     logger.info(f"  Status: {results[0]['status']}")
     logger.info(f"  KoreID: {results[0]['kore_id']}")
     logger.info(f"  UETR: {results[0]['uetr']}")
-    logger.info(f"Payment 2: EUR {PAYMENT_2_CONFIG['amount']:,.2f} to {PAYMENT_2_CONFIG['beneficiary']['name']}")
+    logger.info(
+        f"Payment 2: EUR {PAYMENT_2_CONFIG['amount']:,.2f} to {PAYMENT_2_CONFIG['beneficiary']['name']}"
+    )
     logger.info(f"  Status: {results[1]['status']}")
     logger.info(f"  KoreID: {results[1]['kore_id']}")
     logger.info(f"  UETR: {results[1]['uetr']}")
@@ -738,7 +847,7 @@ def main():
     logger.info("\nGenerated Files:")
     for file_type, file_path in output_files.items():
         logger.info(f"  - {file_type}: {file_path}")
-    
+
     return {
         "execution_id": EXECUTION_ID,
         "status": "SUCCESS",
@@ -749,7 +858,10 @@ def main():
 
 if __name__ == "__main__":
     import urllib3
+
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    
+
     result = main()
-    print(f"\n\nFinal Result: {json.dumps({'execution_id': result['execution_id'], 'status': result['status'], 'payments_count': len(result['payments'])}, indent=2)}")
+    print(
+        f"\n\nFinal Result: {json.dumps({'execution_id': result['execution_id'], 'status': result['status'], 'payments_count': len(result['payments'])}, indent=2)}"
+    )

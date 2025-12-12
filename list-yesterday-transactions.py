@@ -4,15 +4,16 @@ List All Transactions for Yesterday (July 8, 2025)
 Retrieves transaction history from KoreNet audit logs and vault systems
 """
 
-import requests
 import json
 import os
 from datetime import datetime, timedelta
-from typing import List, Dict, Any
+from typing import Any, Dict, List
+
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
-    API_BASE_URL = "http://localhost:8081/api"
+    API_BASE_URL = "https://api.korenet.cloud/api"
 
 
 def get_yesterday_date_range():

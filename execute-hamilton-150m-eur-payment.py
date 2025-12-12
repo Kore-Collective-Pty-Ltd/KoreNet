@@ -4,11 +4,12 @@ Execute 150M EUR payment to Hamilton Reserve for Denzil Thomas Hamilton
 Approved payment from Hamilton vault using existing transfer infrastructure
 """
 
-import os
-import requests
-import time
 import json
+import os
+import time
 from datetime import datetime
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud/api/transfer"
 AUTH_URL = "https://api.korenet.cloud/api/onboarding/login"
@@ -18,7 +19,7 @@ TEST_URL = "https://api.korenet.cloud/api/test-auth"
 def get_auth_token():
     """Authentication bypassed - AllowAnonymous enabled for hamilton-reserve endpoint"""
     try:
-        test_response = requests.get(TEST_URL, verify=False)
+        test_response = requests.get(TEST_URL, verify=True)
         if test_response.status_code == 200:
             print(f"✅ Test endpoint accessible: {test_response.text[:200]}")
     except Exception as e:
@@ -65,7 +66,7 @@ def execute_hamilton_150m_eur_payment():
             f"{BASE_URL}/test-vault-transfer",
             json=transfer_payload,
             headers=headers,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code == 200:

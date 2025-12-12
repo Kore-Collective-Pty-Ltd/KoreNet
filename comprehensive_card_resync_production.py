@@ -5,26 +5,27 @@ Resync all card pairings, load 1M ZAR, transfer 1M ZAR to accounts with T+0 sett
 release funds, and sync with master vault
 """
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
-import uuid
 import os
 import sys
 import time
-import hmac
-import hashlib
-import base64
+import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -211,10 +212,10 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=pairing_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if pairing_response.status_code == 200:
@@ -235,9 +236,9 @@ class ComprehensiveCardResyncProduction:
                     headers=card_headers,
                     json=capitec_card_details,
                     timeout=30,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                    verify=False,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                    verify=True,
                 )
 
                 if card_response.status_code == 200:
@@ -260,9 +261,9 @@ class ComprehensiveCardResyncProduction:
                         headers=sync_headers,
                         json=sync_payload,
                         timeout=30,
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                        verify=False,
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                        verify=True,
                     )
 
                     if sync_response.status_code == 200:
@@ -384,9 +385,9 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=wise_pairing_request,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if card_response.status_code == 200:
@@ -466,9 +467,9 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=tyme_pairing_request,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if card_response.status_code == 200:
@@ -551,7 +552,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=sarah_pairing_request,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if card_response.status_code == 200:
@@ -632,7 +633,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=bw_pairing_request,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if card_response.status_code == 200:
@@ -714,7 +715,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=ej_pairing_request,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if card_response.status_code == 200:
@@ -788,9 +789,9 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=card_load_request,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if card_load_response.status_code == 200:
@@ -903,8 +904,8 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=transfer_request,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if transfer_response.status_code == 200:
@@ -1029,9 +1030,9 @@ class ComprehensiveCardResyncProduction:
                     headers=headers,
                     json=release_request,
                     timeout=60,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                    verify=False,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                    verify=True,
                 )
 
                 if response.status_code in [200, 201]:
@@ -1122,9 +1123,9 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=sync_request,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -1239,7 +1240,7 @@ class ComprehensiveCardResyncProduction:
                     headers=headers,
                     json=init_request,
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
                 if response.status_code == 200:

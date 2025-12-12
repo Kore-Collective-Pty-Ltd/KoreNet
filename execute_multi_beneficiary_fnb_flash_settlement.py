@@ -1,12 +1,13 @@
 ﻿#!/usr/bin/env python3
 
-import os
-import json
-import uuid
 import datetime
+import json
 import logging
+import os
+import uuid
+from typing import Any, Dict, List
+
 import requests
-from typing import Dict, Any, List
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -91,10 +92,10 @@ def execute_multi_beneficiary_flash_settlement(
         try:
             response = requests.post(
                 f"{api_base}/transfers/execute-multi-beneficiary-flash-settlement",
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 json=payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=30,
             )
 
@@ -174,10 +175,10 @@ def pair_with_fnb_institutional_vault(
         try:
             response = requests.post(
                 f"{api_base}/vaults/pair-fnb-institutional",
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 json=payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=30,
             )
 
@@ -244,10 +245,10 @@ def apply_force_credit_and_nudge(
         try:
             response = requests.post(
                 f"{api_base}/transfers/apply-force-credit-nudge",
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 json=payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=30,
             )
 
@@ -324,10 +325,10 @@ def execute_release_workflow(
         try:
             response = requests.post(
                 f"{api_base}/workflows/execute-release-step",
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 json=payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=30,
             )
 
@@ -387,10 +388,10 @@ def withdraw_to_recipient_accounts(
         try:
             response = requests.post(
                 f"{api_base}/transfers/withdraw-to-recipient",
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 json=payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=30,
             )
 
@@ -470,10 +471,10 @@ def sync_all_ledgers_and_broadcast_ull(
         try:
             response = requests.post(
                 f"{api_base}/ledgers/sync-and-broadcast",
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 json=payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=30,
             )
 

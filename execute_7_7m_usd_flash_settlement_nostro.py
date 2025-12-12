@@ -1,11 +1,12 @@
 ﻿#!/usr/bin/env python3
 
-import requests
 import json
 import logging
 import os
 import time
 from datetime import datetime, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -41,7 +42,7 @@ def execute_7_7m_usd_flash_settlement_nostro():
         return False
 
     session = requests.Session()
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
 
     headers = {
@@ -241,9 +242,14 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
 
 if __name__ == "__main__":
     # PRODUCTION: Mock mode must be explicitly disabled in production
-    _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                    os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-    mock_mode = os.getenv("KORENET_MOCK_MODE", "false" if _is_production else "true").lower() == "true"
+    _is_production = (
+        os.getenv("ENVIRONMENT", "").lower() == "production"
+        or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    )
+    mock_mode = (
+        os.getenv("KORENET_MOCK_MODE", "false" if _is_production else "true").lower()
+        == "true"
+    )
 
     if _is_production and mock_mode:
         raise RuntimeError(
