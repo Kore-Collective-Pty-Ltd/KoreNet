@@ -11,117 +11,105 @@ Using PACS webhook endpoint that bypassed authentication successfully in previou
 """
 
 
-
-import requests
-
-import json
-
 import datetime
-
+import json
+import os
 from decimal import Decimal
 
-
-
-import os
+import requests
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
     pass
 
-        # pass
-#     KORENET_API_BASE = "http://localhost:8081/api"
+    # pass
+#     KORENET_API_BASE = "https://api.korenet.cloud/api"
 
 # PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
-
 # SETTLEMENT_DATA = {
 
-    # "messageId": "KORENET-INF01-USD8500K-20250813",
+# "messageId": "KORENET-INF01-USD8500K-20250813",
 
-    # "instructionId": "INF01-8500K-001",
+# "instructionId": "INF01-8500K-001",
 
-    # "endToEndId": "KORENET-PAYMENT-008",
+# "endToEndId": "KORENET-PAYMENT-008",
 
-    # "transactionId": "KORENET-TX-8500K-20250813",
+# "transactionId": "KORENET-TX-8500K-20250813",
 
 #     "amount": 8500000.00,  # $8.5M USD
 
-    # "currency": "USD",
+# "currency": "USD",
 
-    # "debtorBIC": "KORENETVXXX",
+# "debtorBIC": "KORENETVXXX",
 
-    # "creditorBIC": "BOFAUS3N",
+# "creditorBIC": "BOFAUS3N",
 
-    # "creationDateTime": "2025-08-13T12:00:00Z",
+# "creationDateTime": "2025-08-13T12:00:00Z",
 
-    # "priority": "HIGH",
+# "priority": "HIGH",
 
-    # "settlementRail": "SWIFT",
+# "settlementRail": "SWIFT",
 
-    # "settlementMethod": "CLRG",
+# "settlementMethod": "CLRG",
 
-    # "chargeBearer": "OUR"
+# "chargeBearer": "OUR"
 
 # }
-
 
 
 # DEBTOR_INFO = {
 
-    # "name": "KoreNet INF-01-SOV Vault Custody",
+# "name": "KoreNet INF-01-SOV Vault Custody",
 
-    # "address": "KoreNet Primary Settlement Node",
+# "address": "KoreNet Primary Settlement Node",
 
-    # "country": "US"
+# "country": "US"
 
 # }
-
 
 
 # CREDITOR_INFO = {
 
-    # "name": "Bank of America Beneficiary",
+# "name": "Bank of America Beneficiary",
 
-    # "address": "Bank of America Branch",
+# "address": "Bank of America Branch",
 
-    # "city": "United States",
+# "city": "United States",
 
-    # "state": "US",
+# "state": "US",
 
-    # "postalCode": "00000",
+# "postalCode": "00000",
 
-    # "country": "US",
+# "country": "US",
 
-    # "accountId": "138135116634"
+# "accountId": "138135116634"
 
 # }
-
 
 
 # REQUIRED_SIGNERS = [
 
 #     "General Benjii",
 
-#     "BW Maiden", 
+#     "BW Maiden",
 
 #     "settlement.executor@korenet.vip"
 
 # ]
 
 
-
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
-
 # def test_api_connectivity():
-    # pass
+# pass
 
-    # """Test API connectivity"""
+# """Test API connectivity"""
 
-    # try:
+# try:
 
 #         print("Testing API connectivity...")
 
@@ -146,13 +134,12 @@ if os.getenv("ENVIRONMENT") == "development":
 #         return False
 
 
-
 # def execute_8500k_usd_settlement():
-    # pass
+# pass
 
-    # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
+# """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
-    # print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
+# print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
 
 #     print(f"From: {SETTLEMENT_DATA['debtorBIC']} ({DEBTOR_INFO['name']})")
 
@@ -178,7 +165,6 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     print("-" * 80)
 
-    
 
 #     if not test_api_connectivity():
 
@@ -186,7 +172,6 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         return None
 
-    
 
 #     settlement_request = {
 
@@ -214,9 +199,9 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         "settlementRail": SETTLEMENT_DATA["settlementRail"],
 
-        # "paymentType": "SWIFT_MT103",
+# "paymentType": "SWIFT_MT103",
 
-        # "complianceReference": "REAL-SETTLEMENT-8500K-USD-BANK-OF-AMERICA",
+# "complianceReference": "REAL-SETTLEMENT-8500K-USD-BANK-OF-AMERICA",
 
 #         "debtorBIC": SETTLEMENT_DATA["debtorBIC"],
 
@@ -232,39 +217,38 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         "chargeBearer": SETTLEMENT_DATA["chargeBearer"],
 
-        # "purpose": "BUSINESS",
+# "purpose": "BUSINESS",
 
-        # "remittanceInfo": "Settlement from KoreNet Vault INF-01-SOV",
+# "remittanceInfo": "Settlement from KoreNet Vault INF-01-SOV",
 
 #         "debtorInfo": DEBTOR_INFO,
 
 #         "creditorInfo": CREDITOR_INFO
 
-    # }
+# }
 
-    
 
 #     try:
 
 #         print(f"Executing settlement via PACS webhook at: {PACS_WEBHOOK_ENDPOINT}")
 
-#         
+#
 
 #         pacs_headers = {
 
-            # "Content-Type": "application/json",
+# "Content-Type": "application/json",
 
-            # "X-PACS-Message-Type": "pacs.008.001.08",
+# "X-PACS-Message-Type": "pacs.008.001.08",
 
 #             "X-Settlement-Amount": str(settlement_request["amount"]),
 
 #             "X-Settlement-Currency": settlement_request["currency"],
 
-            # "X-KoreNet-Client": "settlement-executor/v1.0",
+# "X-KoreNet-Client": "settlement-executor/v1.0",
 
-            # "X-Settlement-Type": "REAL",
+# "X-Settlement-Type": "REAL",
 
-            # "X-Transaction-Priority": "HIGH",
+# "X-Transaction-Priority": "HIGH",
 
 #             "X-Message-ID": SETTLEMENT_DATA["messageId"],
 
@@ -282,9 +266,9 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "X-Charge-Bearer": SETTLEMENT_DATA["chargeBearer"]
 
-        # }
+# }
 
-#         
+#
 
 #         response = requests.post(
 
@@ -298,7 +282,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         )
 
-#         
+#
 
 #         print(f"PACS Webhook Response Status: {response.status_code}")
 
@@ -306,7 +290,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         print(f"PACS Webhook Response: {response.text}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -320,14 +304,13 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             return {"status": "failed", "response": response.text}
 
-#             
+#
 
 #     except Exception as e:
 
 #         print(f"Settlement execution failed: {e}")
 
 #         return None
-
 
 
 # if __name__ == "__main__":
@@ -371,7 +354,6 @@ if os.getenv("ENVIRONMENT") == "development":
 # """
 
 
-
 # import requests
 
 # import json
@@ -381,105 +363,98 @@ if os.getenv("ENVIRONMENT") == "development":
 # from decimal import Decimal
 
 
-
 # import os
 
 # KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # if os.getenv("ENVIRONMENT") == "development":
 
-#     KORENET_API_BASE = "http://localhost:8081/api"
+#     KORENET_API_BASE = "https://api.korenet.cloud/api"
 
 # PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 
-
 # SETTLEMENT_DATA = {
 
-    # "messageId": "KORENET-INF01-USD8500K-20250813",
+# "messageId": "KORENET-INF01-USD8500K-20250813",
 
-    # "instructionId": "INF01-8500K-001",
+# "instructionId": "INF01-8500K-001",
 
-    # "endToEndId": "KORENET-PAYMENT-008",
+# "endToEndId": "KORENET-PAYMENT-008",
 
-    # "transactionId": "KORENET-TX-8500K-20250813",
+# "transactionId": "KORENET-TX-8500K-20250813",
 
 #     "amount": 8500000.00,  # $8.5M USD
 
-    # "currency": "USD",
+# "currency": "USD",
 
-    # "debtorBIC": "KORENETVXXX",
+# "debtorBIC": "KORENETVXXX",
 
-    # "creditorBIC": "BOFAUS3N",
+# "creditorBIC": "BOFAUS3N",
 
-    # "creationDateTime": "2025-08-13T12:00:00Z",
+# "creationDateTime": "2025-08-13T12:00:00Z",
 
-    # "priority": "HIGH",
+# "priority": "HIGH",
 
-    # "settlementRail": "SWIFT",
+# "settlementRail": "SWIFT",
 
-    # "settlementMethod": "CLRG",
+# "settlementMethod": "CLRG",
 
-    # "chargeBearer": "OUR"
+# "chargeBearer": "OUR"
 
 # }
-
 
 
 # DEBTOR_INFO = {
 
-    # "name": "KoreNet INF-01-SOV Vault Custody",
+# "name": "KoreNet INF-01-SOV Vault Custody",
 
-    # "address": "KoreNet Primary Settlement Node",
+# "address": "KoreNet Primary Settlement Node",
 
-    # "country": "US"
+# "country": "US"
 
 # }
-
 
 
 # CREDITOR_INFO = {
 
-    # "name": "Bank of America Beneficiary",
+# "name": "Bank of America Beneficiary",
 
-    # "address": "Bank of America Branch",
+# "address": "Bank of America Branch",
 
-    # "city": "United States",
+# "city": "United States",
 
-    # "state": "US",
+# "state": "US",
 
-    # "postalCode": "00000",
+# "postalCode": "00000",
 
-    # "country": "US",
+# "country": "US",
 
-    # "accountId": "138135116634"
+# "accountId": "138135116634"
 
 # }
-
 
 
 # REQUIRED_SIGNERS = [
 
 #     "General Benjii",
 
-#     "BW Maiden", 
+#     "BW Maiden",
 
 #     "settlement.executor@korenet.vip"
 
 # ]
 
 
-
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
-
 # def test_api_connectivity():
-    # pass
+# pass
 
-    # """Test API connectivity"""
+# """Test API connectivity"""
 
-    # try:
+# try:
 
 #         print("Testing API connectivity...")
 
@@ -504,13 +479,12 @@ if os.getenv("ENVIRONMENT") == "development":
 #         return False
 
 
-
 # def execute_8500k_usd_settlement():
-    # pass
+# pass
 
-    # """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
+# """Execute $8.5M USD settlement to Bank of America via PACS webhook"""
 
-    # print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
+# print("🚨 EXECUTING REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA 🚨")
 
 #     print(f"From: {SETTLEMENT_DATA['debtorBIC']} ({DEBTOR_INFO['name']})")
 
@@ -536,7 +510,6 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     print("-" * 80)
 
-    
 
 #     if not test_api_connectivity():
 
@@ -544,7 +517,6 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         return None
 
-    
 
 #     settlement_request = {
 
@@ -572,9 +544,9 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         "settlementRail": SETTLEMENT_DATA["settlementRail"],
 
-        # "paymentType": "SWIFT_MT103",
+# "paymentType": "SWIFT_MT103",
 
-        # "complianceReference": "REAL-SETTLEMENT-8500K-USD-BANK-OF-AMERICA",
+# "complianceReference": "REAL-SETTLEMENT-8500K-USD-BANK-OF-AMERICA",
 
 #         "debtorBIC": SETTLEMENT_DATA["debtorBIC"],
 
@@ -590,39 +562,38 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         "chargeBearer": SETTLEMENT_DATA["chargeBearer"],
 
-        # "purpose": "BUSINESS",
+# "purpose": "BUSINESS",
 
-        # "remittanceInfo": "Settlement from KoreNet Vault INF-01-SOV",
+# "remittanceInfo": "Settlement from KoreNet Vault INF-01-SOV",
 
 #         "debtorInfo": DEBTOR_INFO,
 
 #         "creditorInfo": CREDITOR_INFO
 
-    # }
+# }
 
-    
 
 #     try:
 
 #         print(f"Executing settlement via PACS webhook at: {PACS_WEBHOOK_ENDPOINT}")
 
-#         
+#
 
 #         pacs_headers = {
 
-            # "Content-Type": "application/json",
+# "Content-Type": "application/json",
 
-            # "X-PACS-Message-Type": "pacs.008.001.08",
+# "X-PACS-Message-Type": "pacs.008.001.08",
 
 #             "X-Settlement-Amount": str(settlement_request["amount"]),
 
 #             "X-Settlement-Currency": settlement_request["currency"],
 
-            # "X-KoreNet-Client": "settlement-executor/v1.0",
+# "X-KoreNet-Client": "settlement-executor/v1.0",
 
-            # "X-Settlement-Type": "REAL",
+# "X-Settlement-Type": "REAL",
 
-            # "X-Transaction-Priority": "HIGH",
+# "X-Transaction-Priority": "HIGH",
 
 #             "X-Message-ID": SETTLEMENT_DATA["messageId"],
 
@@ -640,9 +611,9 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "X-Charge-Bearer": SETTLEMENT_DATA["chargeBearer"]
 
-        # }
+# }
 
-#         
+#
 
 #         response = requests.post(
 
@@ -656,7 +627,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         )
 
-#         
+#
 
 #         print(f"PACS Webhook Response Status: {response.status_code}")
 
@@ -664,7 +635,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #         print(f"PACS Webhook Response: {response.text}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -678,14 +649,13 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             return {"status": "failed", "response": response.text}
 
-#             
+#
 
 #     except Exception as e:
 
 #         print(f"Settlement execution failed: {e}")
 
 #         return None
-
 
 
 # if __name__ == "__main__":

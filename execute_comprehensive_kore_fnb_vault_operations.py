@@ -5,17 +5,18 @@ Implements: 20K ZAR transfer â†’ 15B ZAR vault creation â†’ Bank pairi
 Production mode only - real financial operations
 """
 
-import os
-import sys
-import requests
 import json
 import logging
+import os
+import sys
 import uuid
 from datetime import datetime, timezone
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
+from requests.adapters import HTTPAdapter
+from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -123,8 +124,9 @@ def get_auth_headers():
         sys.exit(1)
 
     try:
-        import jwt
         import time
+
+        import jwt
 
         payload = {
             "iss": "korenet.cloud",
@@ -259,8 +261,8 @@ def execute_initial_capitec_transfer():
             json=nostro_payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -326,8 +328,8 @@ def create_kore_fnb_sovereign_vault():
             json=payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -387,8 +389,8 @@ def pair_fnb_accounts(vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
             response.raise_for_status()
             result = response.json()
@@ -464,8 +466,8 @@ def pair_cards_with_vault(vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
             response.raise_for_status()
             result = response.json()
@@ -538,8 +540,8 @@ def load_cards_with_1m_zar(vault_id, card_results):
                 json=payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
             response.raise_for_status()
             result = response.json()
@@ -629,8 +631,8 @@ def execute_account_drawdowns(vault_id, pairing_results):
                 json=payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
             response.raise_for_status()
             result = response.json()
@@ -714,8 +716,8 @@ def execute_card_test_transactions(vault_id, card_results):
                 json=payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
             response.raise_for_status()
             result = response.json()

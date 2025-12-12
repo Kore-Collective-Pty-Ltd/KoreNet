@@ -4,27 +4,28 @@ Generate consolidated PDFs for ABSA payments with MT103, OTT, and PACS.008
 Handles both 30M and 133M ZAR transfers to Marjorie Bingham Attorneys
 """
 
-import json
-import requests
 import datetime
-import os
-import uuid
 import hashlib
 import hmac
-from typing import Dict, Any, List
-from reportlab.lib.pagesizes import letter, A4
+import json
+import os
+import uuid
+from typing import Any, Dict, List
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 
 class ABSAConsolidatedPaymentProcessor:
@@ -496,8 +497,8 @@ ABSA BANK TRUST FACILITIES
                 json=transfer_request,
                 headers=self.headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:

@@ -3,13 +3,14 @@
 KIP Withdrawal: 150,000 EUR to Stefano Ravera at Revolut Bank UAB
 Complete workflow with invisibility blanket lifting and comprehensive documentation
 """
-import requests
 import json
-import time
 import os
+import time
 import uuid
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 
 
 def generate_blackscreen_capture_data(transfer_payload):
@@ -130,7 +131,7 @@ def execute_stefano_revolut_150k_withdrawal():
                 endpoint,
                 json=transfer_payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=10,
             )
 

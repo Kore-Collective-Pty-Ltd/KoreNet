@@ -5,20 +5,21 @@ Extends escrow with Marjorie Investec nostro to CIS Homestead Harbor Investments
 Executes comprehensive settlement with dual posting audit, LICK signing, and ISO20022 compliance
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
 import uuid
-import base64
-import logging
-import requests
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO,
@@ -222,7 +223,7 @@ def extend_escrow_to_beneficiary():
             json=escrow_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")
@@ -321,7 +322,7 @@ def move_funds_to_escrow(escrow_data):
             json=fund_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")
@@ -444,7 +445,7 @@ def execute_t0_release_with_dual_posting(escrow_data):
             json=release_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")
@@ -611,7 +612,7 @@ def apply_iso20022_patch(escrow_data):
             json=pacs008_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")
@@ -731,7 +732,7 @@ def broadcast_to_ull_and_sync(escrow_data):
             json=broadcast_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")

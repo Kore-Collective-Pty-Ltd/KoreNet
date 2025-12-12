@@ -4,10 +4,11 @@ Fix SSL certificate issues and execute production card loads with proper authent
 Uses direct IP access and SSL verification bypass for infrastructure issues
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -46,8 +47,8 @@ class ProductionCardLoader:
                 response = requests.get(
                     endpoint,
                     headers=self.headers,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,  # Bypass SSL verification
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,  # Bypass SSL verification
                     timeout=10,
                 )
                 print(f"âœ… {endpoint}: {response.status_code}")
@@ -87,8 +88,8 @@ class ProductionCardLoader:
                     endpoint,
                     json=transfer_payload,
                     headers=self.headers,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,  # Bypass SSL verification
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,  # Bypass SSL verification
                     timeout=30,
                 )
 

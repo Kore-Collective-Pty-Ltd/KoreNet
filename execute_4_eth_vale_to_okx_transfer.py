@@ -5,12 +5,13 @@ Based on existing BTC to OKX transfer patterns adapted for Ethereum
 Direct vault-to-exchange transfer bypassing address verification
 """
 
-import requests
-import json
-import jwt
 import datetime
-import uuid
+import json
 import os
+import uuid
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
@@ -117,7 +118,7 @@ def execute_vale_to_okx_eth_transfer():
         print(f"\n🚀 EXECUTING REAL 4 ETH TRANSFER...")
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
         if os.getenv("ENVIRONMENT") == "development":
-            base = "http://localhost:8081/api/v1"
+            base = "https://api.korenet.cloud/api/v1"
 
         # Use ethereum-transfer endpoint for ETH transfers
         response = requests.post(

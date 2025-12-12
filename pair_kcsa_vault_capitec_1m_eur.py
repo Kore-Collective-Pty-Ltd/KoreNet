@@ -5,14 +5,15 @@ Configure as primary funding source with STP, ledger sync, unlimited limits, and
 Load with 2M ZAR and execute comprehensive vault synchronization
 """
 
-import requests
 import json
-import uuid
 import os
 import sys
+import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -93,8 +94,8 @@ def pair_kcsa_vault_with_capitec():
             },
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False if "localhost" not in api_base_url else True,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True if "localhost" not in api_base_url else True,
         )
 
         print(f"   Response Status: {pairing_response.status_code}")
@@ -110,8 +111,8 @@ def pair_kcsa_vault_with_capitec():
                 json=capitec_card_details,
                 headers=headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False if "localhost" not in api_base_url else True,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True if "localhost" not in api_base_url else True,
             )
 
             print(f"   Card Response Status: {card_response.status_code}")
@@ -128,8 +129,8 @@ def pair_kcsa_vault_with_capitec():
                     f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
                     headers=headers,
                     timeout=30,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False if "localhost" not in api_base_url else True,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True if "localhost" not in api_base_url else True,
                 )
 
                 if sync_response.status_code == 200:
@@ -159,8 +160,8 @@ def pair_kcsa_vault_with_capitec():
                         json=card_load_request,
                         headers=headers,
                         timeout=30,
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                        verify=False if "localhost" not in api_base_url else True,
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                        verify=True if "localhost" not in api_base_url else True,
                     )
 
                     if card_load_response.status_code == 200:
@@ -189,8 +190,8 @@ def pair_kcsa_vault_with_capitec():
                             json=micro_transaction_request,
                             headers=headers,
                             timeout=30,
-                            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                            verify=False if "localhost" not in api_base_url else True,
+                            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                            verify=True if "localhost" not in api_base_url else True,
                         )
 
                         if micro_response.status_code == 200:
@@ -225,7 +226,7 @@ def pair_kcsa_vault_with_capitec():
                                 },
                                 headers=headers,
                                 timeout=30,
-                                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                                 verify=(
                                     False if "localhost" not in api_base_url else True
                                 ),
@@ -250,7 +251,7 @@ def pair_kcsa_vault_with_capitec():
                                     },
                                     headers=headers,
                                     timeout=30,
-                                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                                     verify=(
                                         False
                                         if "localhost" not in api_base_url
@@ -287,7 +288,7 @@ def pair_kcsa_vault_with_capitec():
                                         },
                                         headers=headers,
                                         timeout=30,
-                                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                                         verify=(
                                             False
                                             if "localhost" not in api_base_url
@@ -356,8 +357,8 @@ def test_vault_status():
             f"{api_base_url}/api/vault/{kcsa_vault_id}/balance",
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False if "localhost" not in api_base_url else True,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True if "localhost" not in api_base_url else True,
         )
 
         if vault_status_response.status_code == 200:

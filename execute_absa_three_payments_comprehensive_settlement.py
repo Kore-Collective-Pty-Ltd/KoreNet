@@ -7,22 +7,24 @@ Execute auto final settlement, validations clear, and KIP resync for three ABSA 
 3. 2.5M ZAR to Dr Li Strydom (account 4051895797)
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import subprocess
+import sys
 import time
 import uuid
-import requests
-import subprocess
-import urllib3
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
 import jwt
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
+import requests
+import urllib3
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -214,7 +216,7 @@ class ABSAThreePaymentsSettlement:
 
         try:
             response = requests.post(
-                endpoint, json=payload, headers=headers, timeout=120, verify=False
+                endpoint, json=payload, headers=headers, timeout=120, verify=True
             )
 
             if response.status_code == 200:
@@ -252,7 +254,7 @@ class ABSAThreePaymentsSettlement:
 
         try:
             response = requests.post(
-                endpoint, json=payload, headers=headers, timeout=120, verify=False
+                endpoint, json=payload, headers=headers, timeout=120, verify=True
             )
 
             if response.status_code == 200:

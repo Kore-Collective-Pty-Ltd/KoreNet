@@ -19,26 +19,20 @@ are not fully operational. Real blockchain transactions require production KoreN
 """
 
 
-import requests
-
 import json
-
 import os
-
 import sys
-
 import time
-
+import uuid
 from datetime import datetime
 
-import uuid
-
+import requests
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
     pass
-#     API_BASE = "http://localhost:8081/api"
+#     API_BASE = "https://api.korenet.cloud/api"
 
 SOURCE_VAULT_ID = "12345678-1234-5678-9abc-123456789012"  # KCSA vault as source
 

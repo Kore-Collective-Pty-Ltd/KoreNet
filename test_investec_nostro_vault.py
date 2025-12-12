@@ -1,9 +1,10 @@
 ﻿#!/usr/bin/env python3
-import requests
 import json
-import time
 import os
+import time
 from datetime import datetime
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud"
 
@@ -15,9 +16,9 @@ def get_auth_token():
         "password": os.getenv("KORENET_PASSWORD", ""),
     }
 
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(
-        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False
+        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=True
     )
     if response.status_code == 200:
         result = response.json()
@@ -68,8 +69,8 @@ def create_investec_nostro_vault(auth_token):
         f"{BASE_URL}/api/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:

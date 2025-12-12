@@ -4,17 +4,18 @@ Execute 7.7M USD Flash Settlement with Force Credit to Escrow Account
 Includes T+0 settlement, MT199 nudge, vault release workflow, and comprehensive documentation
 """
 
+import json
+import logging
 import os
 import sys
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-import logging
-import json
-from datetime import datetime, timezone
-import uuid
-import time
-from concurrent.futures import ThreadPoolExecutor
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -26,9 +27,14 @@ retry_strategy = Retry(total=3, backoff_factor=1, status_forcelist=[408, 502, 50
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_URL = os.getenv("VAULT_URL", "https://vault.korenet.cloud")
 # PRODUCTION: Mock mode must be explicitly disabled in production
-_IS_PRODUCTION = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false" if _IS_PRODUCTION else "true").lower() == "true"
+_IS_PRODUCTION = (
+    os.getenv("ENVIRONMENT", "").lower() == "production"
+    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+)
+MOCK_MODE = (
+    os.getenv("KORENET_MOCK_MODE", "false" if _IS_PRODUCTION else "true").lower()
+    == "true"
+)
 
 if _IS_PRODUCTION and MOCK_MODE:
     raise RuntimeError(
@@ -132,7 +138,7 @@ def execute_force_credit_7_7m_usd():
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
@@ -222,7 +228,7 @@ def execute_mt199_nudge_escrow(force_credit_data):
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
@@ -274,7 +280,7 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
@@ -351,7 +357,7 @@ def release_vault_funds():
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     result = execute_vault_operation(
@@ -608,7 +614,7 @@ def generate_comprehensive_documentation(
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     try:

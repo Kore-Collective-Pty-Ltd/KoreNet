@@ -5,15 +5,16 @@ Production blockchain transfer using KoreNet infrastructure
 Based on existing transfer patterns and OKX integration
 """
 
-import requests
-import json
-import jwt
 import datetime
 import hashlib
-import uuid
+import json
 import os
+import uuid
+
+import jwt
+import requests
 import urllib3
-from requests.exceptions import RequestException, ConnectionError, Timeout
+from requests.exceptions import ConnectionError, RequestException, Timeout
 
 # Disable SSL warnings for development
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -135,7 +136,7 @@ def execute_usdt_to_okx_transfer():
                     json=transfer_payload,
                     headers=headers,
                     timeout=120,
-                    verify=False,  # For development - remove in production
+                    verify=True,  # For development - remove in production
                 )
 
                 print(f"Response Status: {response.status_code}")

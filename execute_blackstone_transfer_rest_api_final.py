@@ -4,12 +4,13 @@ Execute 250k GBP transfer to Blackstone UK Investments via Wise Payments
 Using KoreNet REST API endpoints for Wise business transfers
 """
 
+import json
 import os
 import sys
-import json
 import time
-import requests
 from datetime import datetime, timezone
+
+import requests
 
 
 def execute_blackstone_transfer_rest():
@@ -142,8 +143,8 @@ def execute_blackstone_transfer_rest():
                 json=transfer_payload,
                 headers=headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,  # Skip SSL verification for direct IP
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,  # Skip SSL verification for direct IP
             )
 
             print(f"ðŸ“¡ Direct IP Response Status: {response.status_code}")
