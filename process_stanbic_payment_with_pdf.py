@@ -44,7 +44,7 @@ class StanbicPaymentProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.api_base_url = "http://localhost:8081/api/v1"
+            self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         self.session = requests.Session()
 
@@ -428,7 +428,7 @@ class StanbicPaymentProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.api_base_url = "http://localhost:8081/api/v1"
+            self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         self.session = requests.Session()
 

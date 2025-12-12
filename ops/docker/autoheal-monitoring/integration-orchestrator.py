@@ -269,7 +269,7 @@ class HealthChecker:
         """
         start_time = time.time()
         try:
-            response = requests.get(url, timeout=timeout, verify=False)
+            response = requests.get(url, timeout=timeout, verify=True)
             response_time = time.time() - start_time
 
             if response.status_code == 200:

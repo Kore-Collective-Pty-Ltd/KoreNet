@@ -141,7 +141,7 @@ def create_wise_recipient(payment):
             headers=headers,
             json=recipient_payload,
             timeout=30,
-            verify=False
+            verify=True
         )
         
         if response.status_code in [200, 201]:
@@ -184,7 +184,7 @@ def execute_wise_transfer(payment):
             headers=headers,
             json=quote_payload,
             timeout=30,
-            verify=False
+            verify=True
         )
         
         if response.status_code == 200:
@@ -204,7 +204,7 @@ def execute_wise_transfer(payment):
                     headers=headers,
                     json=transfer_payload,
                     timeout=30,
-                    verify=False
+                    verify=True
                 )
                 
                 if transfer_response.status_code in [200, 201]:
@@ -274,7 +274,7 @@ def execute_swift_transfer(payment):
             headers=headers,
             json=transfer_request,
             timeout=120,
-            verify=False  # Temporary - will fix cert
+            verify=True  # Temporary - will fix cert
         )
         
         if response.status_code in [200, 201, 202]:

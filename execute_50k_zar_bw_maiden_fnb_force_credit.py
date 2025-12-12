@@ -103,8 +103,8 @@ class BWMaidenFNBPaymentExecutor:
                 headers=self.headers,
                 json=force_credit_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,  # Disable SSL verification for direct IP access
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,  # Disable SSL verification for direct IP access
             )
 
             logger.info(f"Force credit API response: {response.status_code}")

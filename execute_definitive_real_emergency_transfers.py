@@ -253,8 +253,8 @@ def method_2_lick_superadmin_auth(hmac_key, jwt_token):
                 f"{API_BASE_URL}/transfer/vault-to-vault",
                 json=transfer["payload"],
                 headers=headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=60,
             )
 
@@ -366,8 +366,8 @@ def method_3_direct_api_calls(jwt_token):
                     f"{API_BASE_URL}/transfer/vault-to-vault",
                     json=transfer["payload"],
                     headers=headers,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,
                     timeout=60,
                 )
 

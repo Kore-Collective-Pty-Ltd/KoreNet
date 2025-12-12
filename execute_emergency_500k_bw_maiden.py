@@ -128,7 +128,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
                 headers=headers,
                 json=force_credit_payload,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             print(f"📡 Response Status: {response.status_code}")

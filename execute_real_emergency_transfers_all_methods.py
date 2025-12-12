@@ -200,10 +200,10 @@ def method_2_lick_superadmin_auth():
 
         response = requests.post(
             f"{API_BASE_URL}/transfer/vault-to-vault",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=luke_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -274,9 +274,9 @@ def method_3_direct_api_calls():
 
         for endpoint in endpoints:
             print(f"ðŸ”„ Trying endpoint: {endpoint}")
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(
-                endpoint, json=luke_payload, headers=headers, verify=False, timeout=60
+                endpoint, json=luke_payload, headers=headers, verify=True, timeout=60
             )
 
             print(f"Status Code: {response.status_code}")

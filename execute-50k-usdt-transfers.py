@@ -10,9 +10,9 @@ def get_auth_token():
     """Get authentication token"""
     login_data = {"email": "eddy@korenet.vip", "password": "B0zzwell"}
 
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(
-        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False
+        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=True
     )
     if response.status_code == 200:
         result = response.json()
@@ -40,8 +40,8 @@ def execute_tron_transfer(auth_token):
         f"{BASE_URL}/api/validator/tron/transfer",
         json=transfer_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -74,8 +74,8 @@ def execute_ovex_transfer(auth_token):
         f"{BASE_URL}/api/validator/ethereum/transfer",
         json=transfer_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:

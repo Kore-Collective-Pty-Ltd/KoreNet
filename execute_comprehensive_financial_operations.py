@@ -54,8 +54,8 @@ class ComprehensiveFinancialOperations:
                         url,
                         json=data,
                         headers=self.headers,
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                        verify=False,  # SSL bypass for certificate issues
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                        verify=True,  # SSL bypass for certificate issues
                         timeout=timeout,
                     )
                 elif method.upper() == "GET":
@@ -63,8 +63,8 @@ class ComprehensiveFinancialOperations:
                         url,
                         params=data,
                         headers=self.headers,
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                        verify=False,
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                        verify=True,
                         timeout=timeout,
                     )
 

@@ -24,7 +24,7 @@ JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Mi
 API_ENDPOINTS = [
     "https://api.korenet.cloud",
     "https://api.korenet.vip",
-    "http://localhost:8081",
+    "https://api.korenet.cloud",
     "https://api.kore.vet",
     "https://korenet-api.azurewebsites.net",
 ]

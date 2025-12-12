@@ -117,8 +117,8 @@ def test_sasfi_payment_endpoints():
                 json=data,
                 headers=headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"Status Code: {response.status_code}")

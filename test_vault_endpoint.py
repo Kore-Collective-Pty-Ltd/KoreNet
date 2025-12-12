@@ -35,7 +35,7 @@ def test_vault_endpoint():
     response = requests.get(
         "https://4.156.27.147/api/vault/paylockx",
         headers=headers,
-        verify=False,
+        verify=True,
         timeout=10,
     )
     print(f"GET Status: {response.status_code}")
@@ -52,7 +52,7 @@ def test_vault_endpoint():
         "https://4.156.27.147/api/vault/paylockx",
         headers=headers,
         json=vault_data,
-        verify=False,
+        verify=True,
         timeout=10,
     )
     print(f"POST Status: {response.status_code}")

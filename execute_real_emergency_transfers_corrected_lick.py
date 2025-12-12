@@ -211,8 +211,8 @@ def execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key):
                 f"{API_BASE_URL}/transfer/wise-gbp",
                 json=payload,
                 headers=headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=60,
             )
 
@@ -324,8 +324,8 @@ def execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key):
                 f"{API_BASE_URL}/transfer/nostro-transfer",
                 json=payload,
                 headers=headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=60,
             )
 

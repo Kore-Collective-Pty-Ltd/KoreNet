@@ -429,7 +429,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 #         if os.getenv("ENVIRONMENT") == "development":
 
-#             base = "http://localhost:8081/api/v1"
+#             base = "https://api.korenet.cloud/api/v1"
 
 #         response = requests.post(
 

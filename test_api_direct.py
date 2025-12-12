@@ -11,7 +11,7 @@ def test_api_direct():
     print("Testing API via direct IP to bypass DNS propagation issues...")
 
     session = requests.Session()
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
 
     token = os.getenv("JWT_BEARER")

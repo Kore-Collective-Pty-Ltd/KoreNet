@@ -55,8 +55,8 @@ class MediaLawGroupProcessor:
             response = requests.post(
                 f"{self.api_base_url}/transfer/create-sovereign-surety-bond-media-law-group",
                 json=payment_request,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=60,
             )
 

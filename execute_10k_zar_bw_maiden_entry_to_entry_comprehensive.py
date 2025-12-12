@@ -176,7 +176,7 @@ class BWMaiden10KTransferWorkflow:
                     headers=headers,
                     json=payment_data,
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
                 logger.info(f"📊 Response Status: {response.status_code}")
@@ -255,7 +255,7 @@ class BWMaiden10KTransferWorkflow:
                 json=release_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

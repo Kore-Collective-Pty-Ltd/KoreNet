@@ -34,7 +34,7 @@ def test_get_vaults():
         "X-KoreNet-Client": "vault-test/v1.0",
     }
 
-    url = "http://localhost:8081/api/Vault/get-vaults"
+    url = "https://api.korenet.cloud/api/Vault/get-vaults"
 
     try:
         response = requests.get(url, headers=headers, timeout=10)

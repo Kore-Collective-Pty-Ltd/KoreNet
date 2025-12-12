@@ -465,7 +465,7 @@ def issue_virtual_card(cardholder: Dict[str, Any], hmac_key_bytes: bytes) -> Car
             headers=headers,
             json=card_payload,
             timeout=30,
-            verify=False
+            verify=True
         )
         
         if response.status_code == 200:

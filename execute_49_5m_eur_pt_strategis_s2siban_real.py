@@ -199,7 +199,7 @@ def execute_s2siban_transfer_via_orchestrator(jwt_token):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False
+            verify=True
         )
         
         if response.status_code in [200, 201]:
@@ -255,7 +255,7 @@ def execute_s2siban_transfer_via_orchestrator(jwt_token):
             json=nostro_payload,
             headers=headers,
             timeout=180,
-            verify=False
+            verify=True
         )
         
         if response.status_code in [200, 201]:

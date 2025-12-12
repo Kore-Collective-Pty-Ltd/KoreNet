@@ -222,7 +222,7 @@ def extend_escrow_to_beneficiary():
             json=escrow_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")
@@ -321,7 +321,7 @@ def move_funds_to_escrow(escrow_data):
             json=fund_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")
@@ -444,7 +444,7 @@ def execute_t0_release_with_dual_posting(escrow_data):
             json=release_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")
@@ -611,7 +611,7 @@ def apply_iso20022_patch(escrow_data):
             json=pacs008_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")
@@ -731,7 +731,7 @@ def broadcast_to_ull_and_sync(escrow_data):
             json=broadcast_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Response Status: {response.status_code}")

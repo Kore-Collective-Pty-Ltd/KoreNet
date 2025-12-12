@@ -566,7 +566,7 @@ def test_all_configuration_sources():
 
 # if os.getenv("ENVIRONMENT") == "development":
 
-    # API_BASE = "http://localhost:8081/api"
+    # API_BASE = "https://api.korenet.cloud/api"
 
 
 

@@ -125,7 +125,7 @@ class FinalProductionTransferWithCorrectLICK:
                 json=payload,
                 headers=headers,
                 timeout=60,
-                verify=False  # Match reference script
+                verify=True  # Match reference script
             )
             
             print(f"   Status: {response.status_code}")

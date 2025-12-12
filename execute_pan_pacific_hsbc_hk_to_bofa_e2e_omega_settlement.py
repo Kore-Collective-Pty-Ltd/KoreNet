@@ -528,7 +528,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=credit_line_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -690,7 +690,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=payment_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -782,7 +782,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=release_payload,
                 headers=headers,
                 timeout=180,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201, 202]:
@@ -856,7 +856,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=kip_resync_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -917,7 +917,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=settlement_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -1016,7 +1016,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -1028,7 +1028,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response_uv.status_code in [200, 201]:

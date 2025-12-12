@@ -127,7 +127,7 @@ def test_api_endpoint_availability():
 
     base_url = "https://api.korenet.cloud/api"
 
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud"
 
     endpoint = f"{base_url}/api/transfer/hamilton-reserve"
 
@@ -376,7 +376,7 @@ def test_api_endpoint_availability():
 
     if os.getenv("ENVIRONMENT") == "development":
 
-        base_url = "http://localhost:8081/api"
+        base_url = "https://api.korenet.cloud/api"
 
     endpoint = f"{base_url}/transfer/hamilton-reserve"
 

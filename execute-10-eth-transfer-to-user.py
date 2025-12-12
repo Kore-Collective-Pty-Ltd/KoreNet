@@ -32,10 +32,10 @@ def execute_eth_transfer():
     print()
 
     endpoints = [
-        "http://localhost:8081/api/validator/ethereum/transfer",
+        "https://api.korenet.cloud/api/validator/ethereum/transfer",
         "http://localhost:8082/api/validator/ethereum/transfer",
-        "http://localhost:8081/api/transfer/ethereum",
-        "http://localhost:8081/api/blockchain/ethereum/transfer",
+        "https://api.korenet.cloud/api/transfer/ethereum",
+        "https://api.korenet.cloud/api/blockchain/ethereum/transfer",
     ]
 
     for endpoint in endpoints:

@@ -194,7 +194,7 @@ def verify_source_vault(jwt_token):
 
     try:
         response = session.get(
-            f"{VAULT_URL}/{SOURCE_VAULT_ID}", headers=headers, timeout=30, verify=False
+            f"{VAULT_URL}/{SOURCE_VAULT_ID}", headers=headers, timeout=30, verify=True
         )
 
         if response.status_code == 200:
@@ -230,7 +230,7 @@ def verify_destination_vault(jwt_token):
 
     try:
         response = session.get(
-            f"{VAULT_URL}/{MAHKOTA_VAULT_ID}", headers=headers, timeout=30, verify=False
+            f"{VAULT_URL}/{MAHKOTA_VAULT_ID}", headers=headers, timeout=30, verify=True
         )
 
         if response.status_code == 200:
@@ -342,7 +342,7 @@ def execute_s2s_transfer(jwt_token, release_codes):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -478,7 +478,7 @@ def broadcast_to_ull(jwt_token, transfer_data, release_workflow_data):
             json=ull_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

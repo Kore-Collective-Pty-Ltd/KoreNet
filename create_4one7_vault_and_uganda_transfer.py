@@ -35,7 +35,7 @@ API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    API_BASE = "http://localhost:8081/api"
+    API_BASE = "https://api.korenet.cloud/api"
 
 
 def create_4one7_movement_vault():

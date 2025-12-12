@@ -124,7 +124,7 @@ class Card5456KCSAVaultComprehensive:
                 json=dissolve_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code == 200:
@@ -217,7 +217,7 @@ class Card5456KCSAVaultComprehensive:
                 json=pairing_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code == 200:
@@ -285,7 +285,7 @@ class Card5456KCSAVaultComprehensive:
                 json=sync_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code == 200:
@@ -355,7 +355,7 @@ class Card5456KCSAVaultComprehensive:
                 json=topup_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code == 200:
@@ -427,7 +427,7 @@ class Card5456KCSAVaultComprehensive:
                 json=pan_registration_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code == 200:
@@ -489,7 +489,7 @@ class Card5456KCSAVaultComprehensive:
                 f"{self.api_base_url}/api/vault/{self.kcsa_vault_id}/card/{self.card_last_four}/status",
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code == 200:

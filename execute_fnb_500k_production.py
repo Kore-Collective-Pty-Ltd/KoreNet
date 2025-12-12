@@ -78,7 +78,7 @@ def execute_real_fnb_transfer():
     try:
         print("📡 Sending transfer request...")
         response = requests.post(
-            url, headers=headers, json=payload, timeout=90, verify=False
+            url, headers=headers, json=payload, timeout=90, verify=True
         )
 
         print(f"Response Status: {response.status_code}")

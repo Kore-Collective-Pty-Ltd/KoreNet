@@ -31,7 +31,7 @@ def create_kcsa_vault():
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15,
-            verify=False,  # Bypass SSL verification due to hostname mismatch
+            verify=True,  # Bypass SSL verification due to hostname mismatch
         )
 
         print(f"Vault Creation - Status: {response.status_code}")
@@ -75,7 +75,7 @@ def execute_crypto_transfer(vault_id, currency, blockchain, amount=1000):
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=120,  # Longer timeout for blockchain operations
-            verify=False,  # Bypass SSL verification due to hostname mismatch
+            verify=True,  # Bypass SSL verification due to hostname mismatch
         )
 
         print(f"Transfer Status: {response.status_code}")

@@ -92,7 +92,7 @@ def execute_nostro_transfer():
         print(f"\n💰 Executing nostro transfer via: {endpoint}")
 
         response = requests.post(
-            endpoint, headers=headers, json=nostro_data, timeout=30, verify=False
+            endpoint, headers=headers, json=nostro_data, timeout=30, verify=True
         )
 
         print(f"📊 Response Status: {response.status_code}")
@@ -164,7 +164,7 @@ def try_alternative_endpoints(headers, nostro_data):
             print(f"\n💰 Trying alternative endpoint: {endpoint}")
 
             response = requests.post(
-                endpoint, headers=headers, json=transfer_data, timeout=30, verify=False
+                endpoint, headers=headers, json=transfer_data, timeout=30, verify=True
             )
 
             print(f"📊 Status: {response.status_code}")
