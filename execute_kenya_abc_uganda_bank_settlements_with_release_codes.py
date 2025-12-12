@@ -7,16 +7,17 @@ Kenya ABC Bank: African Banking Corporation Ltd (ABCLKENA) - Otheli Limited $50M
 Uganda Banks: Stanbic Uganda (SBICUGKX), Equity Uganda (EQBLUGA), ABSA Uganda (BARCUGKX)
 """
 
+import datetime
+import json
+import logging
 import os
 import sys
 import time
-import json
-import requests
-import datetime
-from datetime import timezone
-from typing import Dict, List, Any, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import logging
+from datetime import timezone
+from typing import Any, Dict, List, Tuple
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"

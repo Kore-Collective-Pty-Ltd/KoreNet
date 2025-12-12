@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
 Create 30B EUR International Vaults across 5 banks (6B EUR each)
-Banks: Kasikornbank (Thailand), Bangkok Bank (Thailand), Westpac (Australia), 
+Banks: Kasikornbank (Thailand), Bangkok Bank (Thailand), Westpac (Australia),
        China Minsheng Banking (China), Bank of China (China)
 Production mode only - no simulation
 """
 
-import os
-import sys
-import requests
 import json
 import logging
+import os
+import sys
 import uuid
 from datetime import datetime, timezone
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"

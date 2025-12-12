@@ -13,19 +13,12 @@ Process €7.777M EUR transfer to Luke Ly in Brussels via TRWIBEB1XXX
 """
 
 
+import datetime
 import json
-
+import os
+from typing import Any, Dict
 
 import requests
-
-
-import datetime
-
-
-import os
-
-
-from typing import Dict, Any
 
 
 class WiseEURTransferProcessor:
@@ -460,19 +453,12 @@ Process €7.777M EUR transfer to Luke Ly in Brussels via TRWIBEB1XXX
 """
 
 
+import datetime
 import json
-
+import os
+from typing import Any, Dict
 
 import requests
-
-
-import datetime
-
-
-import os
-
-
-from typing import Dict, Any
 
 
 class WiseEURTransferProcessor:

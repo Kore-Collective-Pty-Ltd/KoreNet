@@ -4,14 +4,16 @@ Execute 10 BTC Transfer using direct ingress IP
 Bypasses SSL certificate issues
 """
 
+import json
 import os
 import sys
-import json
-import requests
-from datetime import datetime, timezone
 import uuid
 import warnings
-warnings.filterwarnings('ignore', message='Unverified HTTPS request')
+from datetime import datetime, timezone
+
+import requests
+
+warnings.filterwarnings("ignore", message="Unverified HTTPS request")
 
 # Configuration - use ingress IP directly
 API_BASE_URL = "https://4.157.37.241"  # Direct ingress IP
@@ -45,7 +47,7 @@ headers = {
     "Content-Type": "application/json",
     "Host": "api.korenet.cloud",
     "X-Request-ID": KORE_ID,
-    "X-Idempotency-Key": KORE_ID
+    "X-Idempotency-Key": KORE_ID,
 }
 
 # Prepare transfer payload
@@ -60,7 +62,7 @@ transfer_payload = {
     "signers": ["bryan-maiden"],
     "settlement": "T0",
     "includeReleaseWorkflow": True,
-    "generateComprehensivePdf": True
+    "generateComprehensivePdf": True,
 }
 
 print("\n📤 Sending transfer request...")
@@ -73,50 +75,50 @@ try:
         headers=headers,
         json=transfer_payload,
         timeout=120,
-        verify=True  # Disable SSL verification for self-signed cert
+        verify=True,  # Disable SSL verification for self-signed cert
     )
-    
+
     print(f"\n📥 Response Status: {response.status_code}")
-    
+
     if response.status_code == 200:
         result = response.json()
         print("\n" + "=" * 80)
         print("✅ SUCCESS: 10 BTC TRANSFER EXECUTED!")
         print("=" * 80)
         print(json.dumps(result, indent=2))
-        
+
         # Save result
         with open("master_wallet_10btc_transfer_success.json", "w") as f:
             json.dump(result, f, indent=2)
-        
+
         print("\n💾 Result saved to: master_wallet_10btc_transfer_success.json")
-        
+
         if "txHash" in result:
             print(f"\n🔗 Transaction Hash: {result['txHash']}")
             print(f"🔗 View on blockchain: https://mempool.space/tx/{result['txHash']}")
-        
+
         sys.exit(0)
     else:
         print("\n" + "=" * 80)
         print(f"❌ TRANSFER FAILED - Status {response.status_code}")
         print("=" * 80)
         print(f"Response: {response.text}")
-        
+
         # Save error
         error_record = {
             "status_code": response.status_code,
             "response": response.text,
             "headers": dict(response.headers),
             "request": transfer_payload,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         with open("master_wallet_10btc_transfer_error.json", "w") as f:
             json.dump(error_record, f, indent=2)
-        
+
         print("\n💾 Error saved to: master_wallet_10btc_transfer_error.json")
         sys.exit(1)
-        
+
 except requests.exceptions.RequestException as e:
     print(f"\n❌ Request error: {e}")
     sys.exit(1)

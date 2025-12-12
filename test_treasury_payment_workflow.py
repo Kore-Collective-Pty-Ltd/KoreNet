@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-import sys
-import os
 import json
-import requests
+import os
 import sys
 from datetime import datetime
+
+import requests
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")

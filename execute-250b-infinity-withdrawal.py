@@ -4,10 +4,11 @@ Execute 250B USD Infinity Account Withdrawal with Bank of America IOLTA Integrat
 Distribution: Vault transfer, 30B joint escrow, 10B ZAR nostro account
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

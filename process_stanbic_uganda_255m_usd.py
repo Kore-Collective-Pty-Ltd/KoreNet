@@ -13,21 +13,12 @@ Process $255M USD payment to Real Sunnex Limited at Stanbic Bank Uganda
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
 import os
+from typing import Any, Dict
 
-
-from typing import Dict, Any
-
-
+import requests
 from requests.exceptions import RequestException
 
 
@@ -513,21 +504,12 @@ Process $255M USD payment to Real Sunnex Limited at Stanbic Bank Uganda
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
 import os
+from typing import Any, Dict
 
-
-from typing import Dict, Any
-
-
+import requests
 from requests.exceptions import RequestException
 
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-import requests
-import jwt
 import hashlib
 import time
+
+import jwt
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

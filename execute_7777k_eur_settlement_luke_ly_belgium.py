@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 
-import requests
 import json
-import sys
 import os
+import sys
 from datetime import datetime
+
+import requests
 
 
 def test_api_connectivity():

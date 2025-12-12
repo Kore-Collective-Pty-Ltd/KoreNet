@@ -5,14 +5,15 @@ Pairs two cards with Vale vault in production mode with 3D Secure, loads 1M USD 
 and executes complete release workflow including ULL broadcast and card association registration.
 """
 
-import os
-import json
-import uuid
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 
 requests.packages.urllib3.disable_warnings()
 

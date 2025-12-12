@@ -4,15 +4,16 @@ Execute Comprehensive Release Workflow for KCSA Vault Payment
 Follows sequence: release → dissolve → sync → broadcast → reinstate → document
 """
 
-import requests
 import json
-import time
-import os
 import logging
+import os
+import time
 import uuid
 from datetime import datetime, timezone
+from typing import Any, Dict, List
+
+import requests
 from requests.exceptions import RequestException
-from typing import Dict, Any, List
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -31,8 +32,9 @@ def get_production_auth_token():
         prod_token = None
 
     try:
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
 

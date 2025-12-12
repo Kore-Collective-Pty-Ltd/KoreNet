@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-import jwt
 import hashlib
-import requests
 from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 
 def generate_jwt_token():

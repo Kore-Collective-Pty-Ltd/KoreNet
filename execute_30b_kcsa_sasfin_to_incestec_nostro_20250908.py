@@ -5,21 +5,22 @@ Scheduled for: September 8, 2025
 Production Mode with Full Compliance and Documentation
 """
 
+import hashlib
+import json
 import os
 import sys
-import json
 import uuid
-import hashlib
-import requests
-import jwt
 from datetime import datetime, timedelta
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+
+import jwt
+import requests
+import urllib3
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import urllib3
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

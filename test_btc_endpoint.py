@@ -2,10 +2,11 @@
 """
 Simple test script to validate the /btc/node/status endpoint implementation
 """
-import requests
 import json
-import sys
 import os
+import sys
+
+import requests
 
 
 def test_btc_node_status():

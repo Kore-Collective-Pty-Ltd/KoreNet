@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
 
 
-import requests
-
-
 import json
-
-
 import time
-
-
 from datetime import datetime
+
+import requests
 
 
 def execute_eth_transfer():
@@ -202,20 +197,12 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 
 
-import requests
-
-
 import json
-
-
+import os
 import time
-
-
 from datetime import datetime
 
-
-import os
-
+import requests
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 

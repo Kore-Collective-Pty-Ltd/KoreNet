@@ -4,10 +4,11 @@ Execute R1000 Capitec payment to account 1560706447 for BW Maiden
 Approved payment using existing Capitec transfer infrastructure
 """
 
-import requests
 import json
 import time
 from datetime import datetime
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud/api/transfer"
 TEST_URL = "https://api.korenet.cloud/api/test-auth"

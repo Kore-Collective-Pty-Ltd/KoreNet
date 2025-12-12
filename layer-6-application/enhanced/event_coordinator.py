@@ -24,61 +24,62 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
+import gzip
+import hashlib
 import json
+import logging
+import pickle
 import time
 import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Callable, Union
-from dataclasses import dataclass, field, asdict
 from enum import Enum
-import hashlib
-import pickle
-import gzip
+from typing import Any, Callable, Dict, List, Optional, Union
 
-# Apache Kafka and event streaming
-from kafka import KafkaProducer, KafkaConsumer
-from kafka.admin import KafkaAdminClient, NewTopic
-from kafka.errors import KafkaError
+import aioredis
+import asyncio_mqtt
+
+# Database and caching
+import asyncpg
 import confluent_kafka
-from confluent_kafka import Producer, Consumer, KafkaException
-from confluent_kafka.schema_registry import SchemaRegistryClient
-from confluent_kafka.schema_registry.avro import AvroSerializer, AvroDeserializer
 
 # Event sourcing and CQRS
 import eventstore
+import nats
+import opentelemetry
+
+# Additional dependencies
+import pydantic
+from cloudevents.http import CloudEvent
+from cloudevents.kafka import from_binary, to_binary
+from confluent_kafka import Consumer, KafkaException, Producer
+from confluent_kafka.schema_registry import SchemaRegistryClient
+from confluent_kafka.schema_registry.avro import AvroDeserializer, AvroSerializer
 from eventsourcing.application import Application
 from eventsourcing.domain import Aggregate, event
 from eventsourcing.persistence import IntegrityError
 
-# Database and caching
-import asyncpg
-import aioredis
-from sqlalchemy import (
-    create_engine,
-    MetaData,
-    Table,
-    Column,
-    String,
-    DateTime,
-    JSON,
-    Text,
-)
-from sqlalchemy.orm import sessionmaker
-
-# Monitoring and observability
-from prometheus_client import Counter, Histogram, Gauge, Summary
-import opentelemetry
-from opentelemetry import trace, metrics
+# Apache Kafka and event streaming
+from kafka import KafkaConsumer, KafkaProducer
+from kafka.admin import KafkaAdminClient, NewTopic
+from kafka.errors import KafkaError
+from opentelemetry import metrics, trace
 from opentelemetry.exporter.jaeger.thrift import JaegerExporter
 
-# Additional dependencies
-import pydantic
+# Monitoring and observability
+from prometheus_client import Counter, Gauge, Histogram, Summary
 from pydantic import BaseModel, Field
-import asyncio_mqtt
-import nats
-from cloudevents.kafka import from_binary, to_binary
-from cloudevents.http import CloudEvent
+from sqlalchemy import (
+    JSON,
+    Column,
+    DateTime,
+    MetaData,
+    String,
+    Table,
+    Text,
+    create_engine,
+)
+from sqlalchemy.orm import sessionmaker
 
 # Configure enterprise logging
 logging.basicConfig(

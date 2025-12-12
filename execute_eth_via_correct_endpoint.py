@@ -4,14 +4,15 @@ Execute 10 ETH transfer using ValidatorController.ExecuteEthereumTransfer
 Direct API call to the correct endpoint for real blockchain operations
 """
 
-import requests
+import base64
+import hashlib
 import json
 import os
 import sys
-import jwt
-import hashlib
-import base64
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 API_BASE_URL = "https://api.korenet.cloud"

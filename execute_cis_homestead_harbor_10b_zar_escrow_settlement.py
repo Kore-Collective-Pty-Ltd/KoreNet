@@ -5,20 +5,21 @@ Extends escrow with Marjorie Investec nostro to CIS Homestead Harbor Investments
 Executes comprehensive settlement with dual posting audit, LICK signing, and ISO20022 compliance
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
 import uuid
-import base64
-import logging
-import requests
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO,

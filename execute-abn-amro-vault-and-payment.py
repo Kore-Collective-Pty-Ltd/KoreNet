@@ -1,8 +1,9 @@
 ﻿#!/usr/bin/env python3
-import requests
 import json
-import time
 import os
+import time
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud"
 LOCAL_URL = "https://api.korenet.cloud"

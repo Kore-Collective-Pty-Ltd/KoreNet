@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 
-import requests
 import json
 import sys
 from datetime import datetime
+
+import requests
 
 LOCAL_URL = "http://korenet-fabric-data:5001"
 

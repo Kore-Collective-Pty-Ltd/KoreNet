@@ -2,10 +2,11 @@
 """
 Test crypto-transfer endpoints to investigate 401 authorization errors
 """
-import requests
 import json
-import sys
 import os
+import sys
+
+import requests
 
 
 def test_crypto_transfer_endpoint(endpoint_path, use_auth=False):

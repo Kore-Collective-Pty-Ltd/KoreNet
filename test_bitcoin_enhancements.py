@@ -6,13 +6,11 @@ Comprehensive test script for Bitcoin enhancements in KoreNet
 
 """
 
-import requests
-
 import json
-
+import os
 import sys
 
-import os
+import requests
 
 
 def test_bitcoin_enhancements():

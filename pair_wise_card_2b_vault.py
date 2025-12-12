@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env python3
 
-import requests
 import json
-import uuid
 import os
+import uuid
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

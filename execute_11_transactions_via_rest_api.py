@@ -4,13 +4,14 @@ Execute all 11 bank transactions via korenet-api REST endpoints with KIP resync 
 Production execution only - no simulation mode.
 """
 
+import json
 import os
 import sys
-import json
-import requests
 import time
 from datetime import datetime
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")

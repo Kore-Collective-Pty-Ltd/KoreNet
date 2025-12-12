@@ -3,8 +3,9 @@
 Direct test of vault creation endpoint to debug 400 error
 """
 
-import requests
 import json
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

@@ -4,13 +4,14 @@ Execute 1B ZAR Transfer to Dixon Attorneys via PACS Webhook
 Using webhook endpoint that bypasses authentication issues
 """
 
-import requests
-import json
 import datetime
-import uuid
-import os
+import json
 import logging
+import os
+import uuid
 from decimal import Decimal
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -238,8 +239,8 @@ DIXON ATTORNEYS 1B ZAR TRANSFER - COMPREHENSIVE DOCUMENTATION
 ============================================================
 
 EXECUTIVE SUMMARY:
-KoreNet has successfully initiated a ZAR 1,000,000,000.00 (One Billion South African Rand) 
-transfer from vault account 63172234460 to Dixon Attorneys at First National Bank – Hatfield 
+KoreNet has successfully initiated a ZAR 1,000,000,000.00 (One Billion South African Rand)
+transfer from vault account 63172234460 to Dixon Attorneys at First National Bank – Hatfield
 via PACS.008.001.08 webhook processing with T+0 force credit settlement.
 
 TRANSFER DETAILS:
