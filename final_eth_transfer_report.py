@@ -70,8 +70,8 @@ def attempt_basic_auth_transfer():
                 headers=headers,
                 auth=auth,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"   Status: {response.status_code}")

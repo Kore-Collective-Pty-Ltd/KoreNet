@@ -181,7 +181,7 @@ def lock_in_settlement(jwt_token):
             json=lock_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -265,7 +265,7 @@ def finalize_m1_classification(jwt_token, lock_data):
             json=classification_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -345,7 +345,7 @@ def broadcast_to_ull(jwt_token, lock_data, classification_data):
             json=ull_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -453,7 +453,7 @@ def broadcast_to_korenet_systems(jwt_token, lock_data, classification_data, ull_
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:

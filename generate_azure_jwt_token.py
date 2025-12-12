@@ -106,16 +106,16 @@ def test_token_authentication(
             print(f"  Testing {name}: {method} {url}")
 
             if method == "GET":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.get(url, headers=headers, timeout=10, verify=False)
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.get(url, headers=headers, timeout=10, verify=True)
             else:
                 payload = {
                     "email": "bryan@korenet.cloud",
                     "permissions": ["read", "write"],
                 }
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(
-                    url, json=payload, headers=headers, timeout=10, verify=False
+                    url, json=payload, headers=headers, timeout=10, verify=True
                 )
 
             print(f"    Status: {response.status_code}")

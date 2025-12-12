@@ -269,7 +269,7 @@ class ComprehensiveKIPPResync:
                 f"{self.api_base_url}/api/AutoApproval/process-bryan-benjii-approvals",
                 headers={"Content-Type": "application/json"},
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

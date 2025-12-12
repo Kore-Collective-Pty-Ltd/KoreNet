@@ -152,7 +152,7 @@ class CapitecCardTopUp5MZAR:
                 json=card_load_request,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -243,7 +243,7 @@ class CapitecCardTopUp5MZAR:
                 json=balance_request,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -297,7 +297,7 @@ class CapitecCardTopUp5MZAR:
                 json=release_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -356,7 +356,7 @@ class CapitecCardTopUp5MZAR:
                 json=kip_payload,
                 headers=headers,
                 timeout=90,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -411,7 +411,7 @@ class CapitecCardTopUp5MZAR:
                 json=ull_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -464,7 +464,7 @@ class CapitecCardTopUp5MZAR:
                 json=sync_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

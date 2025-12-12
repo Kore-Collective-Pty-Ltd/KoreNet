@@ -39,7 +39,7 @@ def create_nedbank_institutional_vault():
             f"{LOCAL_URL}/api/institutionalvault/nedbank/create-institutional-vault",
             json=vault_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=30,
         )
 

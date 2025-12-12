@@ -135,7 +135,7 @@ def execute_usdt_to_okx_transfer():
                     json=transfer_payload,
                     headers=headers,
                     timeout=120,
-                    verify=False,  # For development - remove in production
+                    verify=True,  # For development - remove in production
                 )
 
                 print(f"Response Status: {response.status_code}")

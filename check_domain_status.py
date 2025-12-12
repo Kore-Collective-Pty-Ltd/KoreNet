@@ -27,8 +27,8 @@ def check_domain_connectivity(domain: str, use_https: bool = True) -> Dict[str, 
     url = f"{protocol}://{domain}"
 
     try:
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        response = requests.get(url, timeout=10, verify=False)
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        response = requests.get(url, timeout=10, verify=True)
         return {
             "domain": domain,
             "url": url,

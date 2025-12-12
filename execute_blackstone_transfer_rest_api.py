@@ -117,8 +117,8 @@ def execute_blackstone_wise_transfer():
                 json=transfer_payload,
                 headers=headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,  # Skip SSL verification for direct IP
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,  # Skip SSL verification for direct IP
             )
 
             print(f"ðŸ“¤ Response Status: {response.status_code}")

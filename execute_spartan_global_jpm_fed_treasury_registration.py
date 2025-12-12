@@ -380,7 +380,7 @@ class FedTreasuryAccountRegistrar:
                     json=payload,
                     headers=headers,
                     timeout=30,
-                    verify=False
+                    verify=True
                 )
                 
                 if response.status_code in [200, 201]:
@@ -462,7 +462,7 @@ class FedTreasuryAccountRegistrar:
                     json=payload,
                     headers=headers,
                     timeout=60,
-                    verify=False
+                    verify=True
                 )
                 
                 if response.status_code in [200, 201]:
@@ -519,7 +519,7 @@ class FedTreasuryAccountRegistrar:
                     f"{API_BASE_URL}/openbanking/accounts/{account.account_number}",
                     headers=headers,
                     timeout=30,
-                    verify=False
+                    verify=True
                 )
                 
                 openbanking_result["lick_versions_tried"].append({
@@ -611,7 +611,7 @@ class FedTreasuryAccountRegistrar:
                     json=payload,
                     headers=headers,
                     timeout=60,
-                    verify=False
+                    verify=True
                 )
                 
                 if response.status_code in [200, 201]:
@@ -682,7 +682,7 @@ class FedTreasuryAccountRegistrar:
                     },
                     headers=headers,
                     timeout=30,
-                    verify=False
+                    verify=True
                 )
                 
                 if response.status_code in [200, 201]:
@@ -773,7 +773,7 @@ class FedTreasuryAccountRegistrar:
                     json=broadcast_payload,
                     headers=headers,
                     timeout=30,
-                    verify=False
+                    verify=True
                 )
                 
                 if response.status_code in [200, 201]:

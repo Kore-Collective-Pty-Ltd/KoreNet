@@ -35,8 +35,8 @@ def test_nostro_with_jwt():
             headers=headers,
             json=payload,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
         print(f"Status: {response.status_code}")
         if response.text:
@@ -51,8 +51,8 @@ def test_nostro_with_jwt():
             headers={**headers, "Host": "api.korenet.cloud"},
             json=payload,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
         print(f"Status: {response.status_code}")
         if response.text:
@@ -88,8 +88,8 @@ def test_available_endpoints():
                 f"https://api.korenet.cloud{endpoint}",
                 headers=headers,
                 timeout=10,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
             print(f"{endpoint}: {response.status_code}")
             if response.status_code == 200 and response.text:

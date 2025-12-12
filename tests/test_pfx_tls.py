@@ -80,7 +80,7 @@ def test_send_mt199_uses_client_cert(monkeypatch):
 
     with patch("requests.post") as mock_post:
         mock_post.return_value = FakeResp()
-        success, body = send_mt199(mt, txid, client_cert=fake_cert, verify=False)
+        success, body = send_mt199(mt, txid, client_cert=fake_cert, verify=True)
         assert success is True
         mock_post.assert_called()
         # last call kwargs

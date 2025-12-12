@@ -22,7 +22,7 @@ def test_bitcoin_enhancements():
 
     if os.getenv("ENVIRONMENT") == "development":
 
-        base = "http://localhost:8081/api"
+        base = "https://api.korenet.cloud/api"
 
     api_urls = ["http://localhost:5000", base]
 

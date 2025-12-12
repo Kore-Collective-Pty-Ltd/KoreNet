@@ -73,7 +73,7 @@ try:
         headers=headers,
         json=transfer_payload,
         timeout=120,
-        verify=False  # Disable SSL verification for self-signed cert
+        verify=True  # Disable SSL verification for self-signed cert
     )
     
     print(f"\n📥 Response Status: {response.status_code}")

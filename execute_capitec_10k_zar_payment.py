@@ -28,7 +28,7 @@ class Capitec10KZARPaymentProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            base = "http://localhost:8081/api"
+            base = "https://api.korenet.cloud/api"
 
         self.api_endpoints = [
             base,

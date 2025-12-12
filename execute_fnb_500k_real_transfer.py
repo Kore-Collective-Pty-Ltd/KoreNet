@@ -76,7 +76,7 @@ def execute_fnb_transfer():
             headers=headers,
             json=payload,
             timeout=60,
-            verify=False,  # Note: In production, use proper cert verification
+            verify=True,  # Note: In production, use proper cert verification
         )
 
         print(f"📡 Response Status: {response.status_code}")

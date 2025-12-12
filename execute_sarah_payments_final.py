@@ -136,7 +136,7 @@ def execute_wise_transfer(payment):
             headers=headers,
             json=quote_payload,
             timeout=30,
-            verify=False
+            verify=True
         )
         
         if response.status_code == 200:
@@ -197,7 +197,7 @@ def execute_swift_transfer(payment):
             headers=headers,
             json=transfer_request,
             timeout=120,
-            verify=False
+            verify=True
         )
         
         if response.status_code in [200, 201, 202]:

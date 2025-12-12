@@ -52,8 +52,8 @@ def setup_standard_bank_escrow():
             json=escrow_data,
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

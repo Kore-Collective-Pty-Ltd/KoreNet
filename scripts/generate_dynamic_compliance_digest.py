@@ -45,8 +45,8 @@ class KoreNetComplianceClient:
             response = requests.get(
                 f"{self.api_base_url}/health",
                 headers=self.headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=10,
             )
 
@@ -70,8 +70,8 @@ class KoreNetComplianceClient:
                 f"{self.api_base_url}/ComplianceDigest/generate",
                 params={"format": format_type},
                 headers=self.headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=30,
             )
 
@@ -95,8 +95,8 @@ class KoreNetComplianceClient:
             response = requests.get(
                 f"{self.api_base_url}/ComplianceDigest/vault/{vault_name}/status",
                 headers=self.headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=15,
             )
 
@@ -121,8 +121,8 @@ class KoreNetComplianceClient:
                 f"{self.api_base_url}/ComplianceDigest/export",
                 json={"format": format_type, "includeDetails": include_details},
                 headers=self.headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=30,
             )
 
@@ -145,8 +145,8 @@ class KoreNetComplianceClient:
             response = requests.get(
                 f"{self.api_base_url}/ComplianceDigest/summary",
                 headers=self.headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=15,
             )
 

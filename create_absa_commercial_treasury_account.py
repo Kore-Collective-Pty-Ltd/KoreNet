@@ -252,7 +252,7 @@ def create_bank_account_pairing(vault_id, account_number):
         try:
             print(f"\n Attempting pairing via: {endpoint}")
             response = requests.post(
-                endpoint, json=pairing_payload, headers=headers, timeout=60, verify=False
+                endpoint, json=pairing_payload, headers=headers, timeout=60, verify=True
             )
             
             if response.status_code in [200, 201, 202]:
@@ -324,7 +324,7 @@ def create_credit_line(account_id, account_number):
             json=credit_line_payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         
         if response.status_code in [200, 201]:
@@ -386,7 +386,7 @@ def transfer_initial_deposit(from_vault_id, to_account_number, amount):
         try:
             print(f"\n Attempting transfer via: {endpoint}")
             response = requests.post(
-                endpoint, json=transfer_payload, headers=headers, timeout=120, verify=False
+                endpoint, json=transfer_payload, headers=headers, timeout=120, verify=True
             )
             
             if response.status_code in [200, 201, 202]:
@@ -452,7 +452,7 @@ def sync_with_omnivision_uv(account_id, account_number):
             json=sync_payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         
         if response.status_code in [200, 201]:
@@ -521,7 +521,7 @@ def register_with_bank(account_number):
             json=registration_payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         
         if response.status_code in [200, 201]:
@@ -721,7 +721,7 @@ def sync_relationship_manager_with_bank(account_id, account_number):
         try:
             print(f"\n Attempting RM sync via: {endpoint}")
             response = requests.post(
-                endpoint, json=rm_sync_payload, headers=headers, timeout=60, verify=False
+                endpoint, json=rm_sync_payload, headers=headers, timeout=60, verify=True
             )
             
             if response.status_code in [200, 201, 202]:

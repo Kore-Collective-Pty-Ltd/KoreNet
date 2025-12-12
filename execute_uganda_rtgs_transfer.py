@@ -189,9 +189,9 @@ def generate_jwt_token():
 
             # },
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # verify=False,
+            # verify=True,
 
             # timeout=30
 
@@ -274,9 +274,9 @@ def generate_jwt_token():
 
             # headers={"Authorization": f"Bearer {jwt_token}"},
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # verify=False,
+            # verify=True,
 
             # timeout=15
 
@@ -666,9 +666,9 @@ def generate_jwt_token():
 
             # },
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # verify=False,
+            # verify=True,
 
             # timeout=30
 
@@ -751,9 +751,9 @@ def generate_jwt_token():
 
             # headers={"Authorization": f"Bearer {jwt_token}"},
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # verify=False,
+            # verify=True,
 
             # timeout=15
 

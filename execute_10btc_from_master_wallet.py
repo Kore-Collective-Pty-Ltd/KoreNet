@@ -61,7 +61,7 @@ try:
         headers=headers,
         json=transfer_payload,
         timeout=60,
-        verify=False
+        verify=True
     )
     
     print(f"Response Status: {response.status_code}")

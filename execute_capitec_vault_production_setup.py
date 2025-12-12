@@ -135,7 +135,7 @@ class CapitecVaultProductionSetup:
                 json=dissolution_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -165,7 +165,7 @@ class CapitecVaultProductionSetup:
                 json=payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -202,7 +202,7 @@ class CapitecVaultProductionSetup:
                 json=pairing_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -248,7 +248,7 @@ class CapitecVaultProductionSetup:
                 json=pairing_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -288,7 +288,7 @@ class CapitecVaultProductionSetup:
                 json=pairing_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -328,7 +328,7 @@ class CapitecVaultProductionSetup:
                 json=pairing_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

@@ -62,7 +62,7 @@ def get_auth_token():
 def get_session():
     """Get configured requests session"""
     session = requests.Session()
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
     return session
 

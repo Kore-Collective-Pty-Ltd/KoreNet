@@ -237,7 +237,7 @@ def execute_treasury_transfer_with_universal_lick(kore_id: str) -> Dict[str, Any
                 data=canonical_json,  # Send as canonical JSON string
                 headers=headers,
                 timeout=120,
-                verify=False,  # Self-signed cert
+                verify=True,  # Self-signed cert
             )
             
             logger.info(f"   Response Status: {response.status_code}")

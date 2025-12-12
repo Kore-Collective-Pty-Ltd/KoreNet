@@ -52,7 +52,7 @@ if BASE_URL.endswith("/api") or BASE_URL.endswith("/api/"):
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    BASE_URL = "http://localhost:8081"
+    BASE_URL = "https://api.korenet.cloud"
 
 
 def execute_tron_validator_transfer(transfer):
@@ -469,7 +469,7 @@ if BASE_URL.endswith("/api") or BASE_URL.endswith("/api/"):
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    BASE_URL = "http://localhost:8081"
+    BASE_URL = "https://api.korenet.cloud"
 
 
 def execute_tron_validator_transfer(transfer):

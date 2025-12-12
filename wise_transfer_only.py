@@ -89,7 +89,7 @@ def execute_wise_transfer():
 
         try:
             response = requests.post(
-                url, json=variant["payload"], headers=headers, verify=False, timeout=30
+                url, json=variant["payload"], headers=headers, verify=True, timeout=30
             )
             print(f"Status Code: {response.status_code}")
 

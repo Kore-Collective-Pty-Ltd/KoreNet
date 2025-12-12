@@ -174,7 +174,7 @@ class CapitecValeBridgeComprehensive:
                 json=vale_bridge_config,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -281,7 +281,7 @@ class CapitecValeBridgeComprehensive:
                 json=pairing_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -380,7 +380,7 @@ class CapitecValeBridgeComprehensive:
                 json=card_load_request,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -475,7 +475,7 @@ class CapitecValeBridgeComprehensive:
                 json=authorization_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -539,7 +539,7 @@ class CapitecValeBridgeComprehensive:
                 f"{self.api_base_url}/api/vault/{self.master_vault_id}/card/{card_info['card_id']}/balance",
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -611,7 +611,7 @@ class CapitecValeBridgeComprehensive:
                 json=release_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -668,7 +668,7 @@ class CapitecValeBridgeComprehensive:
                 json=dissolution_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -739,7 +739,7 @@ class CapitecValeBridgeComprehensive:
                 json=sync_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -802,7 +802,7 @@ class CapitecValeBridgeComprehensive:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -862,7 +862,7 @@ class CapitecValeBridgeComprehensive:
                 json=reinstate_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -931,7 +931,7 @@ class CapitecValeBridgeComprehensive:
                 json=anchor_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -1037,7 +1037,7 @@ class CapitecValeBridgeComprehensive:
                 json=pdf_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

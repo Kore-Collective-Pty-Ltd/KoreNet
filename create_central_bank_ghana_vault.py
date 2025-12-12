@@ -179,7 +179,7 @@ def create_central_bank_ghana_vault():
             f"{VAULT_URL}/central-bank/create-sovereign-vault",
             json=vault_request,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -245,7 +245,7 @@ def pair_with_absa_ghana_nostro(vault_id):
             f"{VAULT_URL}/nostro/pair-correspondent-account",
             json=pairing_request,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -323,7 +323,7 @@ def initialize_vault_facilities(vault_id):
             f"{VAULT_URL}/facilities/initialize",
             json=facilities_config,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -387,7 +387,7 @@ def register_vault_with_bank(vault_id, local_bank_id):
             f"{VAULT_URL}/registration/central-bank",
             json=registration_request,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -475,7 +475,7 @@ def generate_vault_certificate(vault_id, local_bank_id, registration_id):
             f"{CERTIFICATE_URL}/vault/generate",
             json=certificate_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 

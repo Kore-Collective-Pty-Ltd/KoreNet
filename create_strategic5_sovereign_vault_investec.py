@@ -192,7 +192,7 @@ def create_strategic5_vault():
         try:
             print(f"\n📡 Attempting vault creation via: {endpoint}")
             response = requests.post(
-                endpoint, json=vault_payload, headers=headers, timeout=120, verify=False
+                endpoint, json=vault_payload, headers=headers, timeout=120, verify=True
             )
 
             if response.status_code in [200, 201, 202]:
@@ -256,7 +256,7 @@ def generate_new_investec_account():
             json=account_data,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -306,7 +306,7 @@ def pair_vault_with_marjorie_nostro(vault_id):
             json=pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -386,7 +386,7 @@ def sync_with_all_systems(vault_id):
             json=sync_request,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -448,7 +448,7 @@ def create_joint_escrow(vault_id):
             json=escrow_payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

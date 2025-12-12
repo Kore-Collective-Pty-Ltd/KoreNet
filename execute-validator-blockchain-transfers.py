@@ -14,7 +14,7 @@ from datetime import datetime
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 if os.getenv("ENVIRONMENT") == "development":
-    BASE_URL = "http://localhost:8081"
+    BASE_URL = "https://api.korenet.cloud"
 KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 
@@ -46,8 +46,8 @@ def execute_validator_tron_usdt_transfer():
             f"{BASE_URL}/api/validator/tron/transfer",
             json=transfer_data,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -112,8 +112,8 @@ def execute_validator_btc_transfer():
             f"{BASE_URL}/api/validator/ethereum/transfer",
             json=transfer_data,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -159,8 +159,8 @@ def check_validator_health():
     try:
         health_response = requests.get(
             f"{BASE_URL}/api/validator/health/simple",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=10,
         )
 

@@ -46,8 +46,8 @@ class ProductionCardLoader:
                 response = requests.get(
                     endpoint,
                     headers=self.headers,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,  # Bypass SSL verification
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,  # Bypass SSL verification
                     timeout=10,
                 )
                 print(f"âœ… {endpoint}: {response.status_code}")
@@ -87,8 +87,8 @@ class ProductionCardLoader:
                     endpoint,
                     json=transfer_payload,
                     headers=self.headers,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,  # Bypass SSL verification
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,  # Bypass SSL verification
                     timeout=30,
                 )
 

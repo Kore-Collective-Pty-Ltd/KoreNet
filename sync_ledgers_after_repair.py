@@ -75,7 +75,7 @@ def sync_ledgers_after_repair():
                 "TargetBlockHeight": 1000000,
             },
             timeout=60,
-            verify=False,
+            verify=True,
         )
         logger.info(f"Master vault ledger sync: {response.status_code}")
         if response.status_code == 200:
@@ -110,7 +110,7 @@ def sync_ledgers_after_repair():
                 "TargetBlockHeight": 1000000,
             },
             timeout=60,
-            verify=False,
+            verify=True,
         )
         logger.info(f"HSBC HK vault ledger sync: {response.status_code}")
         if response.status_code == 200:
@@ -153,7 +153,7 @@ def sync_ledgers_after_repair():
                 "InternalOperation": True,
             },
             timeout=60,
-            verify=False,
+            verify=True,
         )
         logger.info(f"Investec nostro ledger sync: {response.status_code}")
         if response.status_code == 200:

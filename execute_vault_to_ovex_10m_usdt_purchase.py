@@ -568,7 +568,7 @@ class VaultToOvexUSDTPurchase:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.korenet_api_url = "http://localhost:8081/api"
+            self.korenet_api_url = "https://api.korenet.cloud/api"
 
         self.ovex_api_url = "https://api.ovex.io/api/v2"
 

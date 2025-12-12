@@ -116,7 +116,7 @@ class Card5456PairingFix:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -177,7 +177,7 @@ class Card5456PairingFix:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -230,7 +230,7 @@ class Card5456PairingFix:
                 f"{self.api_base_url}/api/Vault/{self.vault_id}/balance",
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

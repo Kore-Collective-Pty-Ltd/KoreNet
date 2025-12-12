@@ -162,9 +162,9 @@ class VaultToOvex1000USDTPurchase:
 
         # try:
 
-# # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=True)
 
             
 
@@ -248,9 +248,9 @@ class VaultToOvex1000USDTPurchase:
 
             # ticker_url = f"{self.ovex_api_url}/tickers/usdtusd"
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # response = requests.get(ticker_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(ticker_url, headers=headers, timeout=30, verify=True)
 
             
 
@@ -390,9 +390,9 @@ class VaultToOvex1000USDTPurchase:
 
             # transfer_url = f"{self.korenet_api_url}/transfer/ovex-erc20"
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # response = requests.post(transfer_url, json=transfer_request, headers=headers, timeout=120, verify=False)
+            # response = requests.post(transfer_url, json=transfer_request, headers=headers, timeout=120, verify=True)
 
             
 
@@ -474,9 +474,9 @@ class VaultToOvex1000USDTPurchase:
 
             # balance_url = f"{self.ovex_api_url}/account/balances"
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=True)
 
             
 
@@ -788,7 +788,7 @@ class VaultToOvex1000USDTPurchase:
 
         # if os.getenv("ENVIRONMENT") == "development":
 
-            # self.korenet_api_url = "http://localhost:8081/api"
+            # self.korenet_api_url = "https://api.korenet.cloud/api"
 
         # self.ovex_api_url = "https://api.ovex.io/api/v2"
 
@@ -908,9 +908,9 @@ class VaultToOvex1000USDTPurchase:
 
         # try:
 
-# # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=True)
 
             
 
@@ -994,9 +994,9 @@ class VaultToOvex1000USDTPurchase:
 
             # ticker_url = f"{self.ovex_api_url}/tickers/usdtusd"
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # response = requests.get(ticker_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(ticker_url, headers=headers, timeout=30, verify=True)
 
             
 
@@ -1136,9 +1136,9 @@ class VaultToOvex1000USDTPurchase:
 
             # transfer_url = f"{self.korenet_api_url}/transfer/ovex-erc20"
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # response = requests.post(transfer_url, json=transfer_request, headers=headers, timeout=120, verify=False)
+            # response = requests.post(transfer_url, json=transfer_request, headers=headers, timeout=120, verify=True)
 
             
 
@@ -1220,9 +1220,9 @@ class VaultToOvex1000USDTPurchase:
 
             # balance_url = f"{self.ovex_api_url}/account/balances"
 
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+# WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-            # response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
+            # response = requests.get(balance_url, headers=headers, timeout=30, verify=True)
 
             
 

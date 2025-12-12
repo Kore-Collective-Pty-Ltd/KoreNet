@@ -130,12 +130,12 @@ def execute_luke_emergency_transfer():
         for approach in approaches:
             try:
                 print(f"\nðŸ” Trying {approach['name']} authentication...")
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(
                     endpoint,
                     json=transfer_payload,
                     headers=approach["headers"],
-                    verify=False,
+                    verify=True,
                     timeout=60,
                 )
 

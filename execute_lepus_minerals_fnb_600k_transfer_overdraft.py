@@ -317,7 +317,7 @@ class LepusMineralsFNBTransferWorkflow:
                 json=pairing_payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=True
             )
             
             if response.status_code in [200, 201]:
@@ -385,7 +385,7 @@ class LepusMineralsFNBTransferWorkflow:
                 json=init_payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=True
             )
             
             if response.status_code in [200, 201]:
@@ -461,7 +461,7 @@ class LepusMineralsFNBTransferWorkflow:
                     json=transfer_payload,
                     headers=headers,
                     timeout=60,
-                    verify=False
+                    verify=True
                 )
                 
                 if response.status_code in [200, 201]:
@@ -555,7 +555,7 @@ class LepusMineralsFNBTransferWorkflow:
                 json=overdraft_payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=True
             )
             
             if response.status_code in [200, 201]:

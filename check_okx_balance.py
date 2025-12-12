@@ -57,7 +57,7 @@ def check_okx_account_balance():
 
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
         if os.getenv("ENVIRONMENT") == "development":
-            base = "http://localhost:8081/api/v1"
+            base = "https://api.korenet.cloud/api/v1"
         response = requests.get(
             f"{base}/Blockchain/balance", headers=headers, timeout=30
         )

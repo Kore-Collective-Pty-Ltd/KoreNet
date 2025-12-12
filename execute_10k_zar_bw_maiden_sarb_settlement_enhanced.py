@@ -180,7 +180,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                     headers=headers,
                     json=payment_data,
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
                 logger.info(f"📊 Response Status: {response.status_code}")
@@ -266,7 +266,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                 json=clearing_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -329,7 +329,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                 json=common_account_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -393,7 +393,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                 json=withdrawal_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -455,7 +455,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                 json=release_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

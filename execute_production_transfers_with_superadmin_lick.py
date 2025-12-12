@@ -121,9 +121,9 @@ def execute_force_credit_with_dual_auth(operation_data, jwt_token, lick_key):
         print(
             f"ðŸš€ Executing {operation_data['reference']} with dual authentication..."
         )
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(
-            endpoint, json=operation_data, headers=headers, timeout=30, verify=False
+            endpoint, json=operation_data, headers=headers, timeout=30, verify=True
         )
 
         if response.status_code == 200:

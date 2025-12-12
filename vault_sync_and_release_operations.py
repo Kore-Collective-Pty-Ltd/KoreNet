@@ -69,7 +69,7 @@ def merge_ledger_deposited_with_common_ledger():
             json=merge_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -126,8 +126,8 @@ def release_vault_funds():
                 json=release_request,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -199,8 +199,8 @@ def sync_with_master_vault():
             json=sync_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -245,8 +245,8 @@ def release_vault_pairings():
             f"{API_BASE_URL}/api/vault/pairings",
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -279,8 +279,8 @@ def release_vault_pairings():
                     json=release_request,
                     headers=headers,
                     timeout=60,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,
                 )
 
                 if pairing_response.status_code in [200, 201]:
@@ -351,8 +351,8 @@ def force_fund_release():
             json=force_release_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -415,8 +415,8 @@ def reinstate_vault_pairings(released_pairings):
                 json=reinstate_request,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code in [200, 201]:

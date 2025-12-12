@@ -163,7 +163,7 @@ class FinalWorkingTransfer:
                 json=payload,
                 headers=headers,
                 timeout=60,
-                verify=False
+                verify=True
             )
             
             print(f"\n📊 RESPONSE:")

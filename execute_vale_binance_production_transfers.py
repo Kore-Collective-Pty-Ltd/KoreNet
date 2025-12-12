@@ -118,7 +118,7 @@ def execute_production_transfer(currency, amount, network, trace_id):
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             logger.info(f"Response Status: {response.status_code}")

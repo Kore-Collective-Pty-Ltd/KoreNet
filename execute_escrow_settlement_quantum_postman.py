@@ -150,7 +150,7 @@ def execute_quantum_postman_escrow():
             data=body_json,
             headers=headers,
             timeout=60,
-            verify=False,  # Disable SSL verification due to certificate issues
+            verify=True,  # Disable SSL verification due to certificate issues
         )
 
         print(f"\nAPI Response Status: {response.status_code}")

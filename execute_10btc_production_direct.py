@@ -109,7 +109,7 @@ for endpoint in endpoints:
             headers=headers,
             json=transfer_payload,
             timeout=120,
-            verify=False
+            verify=True
         )
         
         print(f"📥 Response Status: {response.status_code}")

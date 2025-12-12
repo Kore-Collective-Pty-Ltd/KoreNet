@@ -199,16 +199,16 @@ class GlobalReleaseComprehensivePDFGenerator:
 
             if method == "GET":
 
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-                response = requests.get(url, headers=headers, timeout=30, verify=False)
+                response = requests.get(url, headers=headers, timeout=30, verify=True)
 
             elif method == "POST":
 
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
                 response = requests.post(
-                    url, headers=headers, json=payload, timeout=30, verify=False
+                    url, headers=headers, json=payload, timeout=30, verify=True
                 )
 
             logger.info(f"ðŸ“¡ {method} {endpoint}{path} -> {response.status_code}")
