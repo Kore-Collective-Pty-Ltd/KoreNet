@@ -2,13 +2,14 @@
 """
 Fix crypto-transfer endpoint authentication issues for SpectroCoin transfers
 """
-import requests
-import json
-import sys
-import os
-import jwt
 import base64
+import json
+import os
+import sys
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 
 def generate_production_jwt_token():

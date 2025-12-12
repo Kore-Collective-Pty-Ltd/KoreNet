@@ -11,27 +11,18 @@ with multi-signature validation and automated PDF generation.
 """
 
 
-import os
-
 import json
-
-import requests
-
+import os
 from datetime import datetime
 
-from requests.exceptions import RequestException
-
-from reportlab.lib.pagesizes import A4
-
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-
-from reportlab.lib.units import inch
-
+import requests
 from reportlab.lib import colors
-
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from requests.exceptions import RequestException
 
 
 class StanbicPaymentProcessor:
@@ -395,27 +386,18 @@ with multi-signature validation and automated PDF generation.
 """
 
 
-import os
-
 import json
-
-import requests
-
+import os
 from datetime import datetime
 
-from requests.exceptions import RequestException
-
-from reportlab.lib.pagesizes import A4
-
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-
-from reportlab.lib.units import inch
-
+import requests
 from reportlab.lib import colors
-
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from requests.exceptions import RequestException
 
 
 class StanbicPaymentProcessor:

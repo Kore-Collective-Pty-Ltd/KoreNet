@@ -16,20 +16,12 @@ Using PACS webhook endpoint that bypassed authentication successfully in previou
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
+import os
 from decimal import Decimal
 
-
-import os
-
+import requests
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
@@ -285,20 +277,12 @@ Using PACS webhook endpoint that bypassed authentication successfully in previou
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
+import os
 from decimal import Decimal
 
-
-import os
-
+import requests
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 

@@ -1,18 +1,19 @@
 ﻿#!/usr/bin/env python3
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import time
-import hmac
-import hashlib
-import base64
 import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
-from azure.keyvault.secrets import SecretClient
+
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO,

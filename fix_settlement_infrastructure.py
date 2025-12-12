@@ -4,14 +4,15 @@ Settlement Infrastructure Recovery Script
 Fixes DNS resolution, starts local services, and validates connectivity
 """
 
-import os
-import sys
-import subprocess
-import time
 import json
-import requests
-from datetime import datetime
+import os
 import socket
+import subprocess
+import sys
+import time
+from datetime import datetime
+
+import requests
 
 
 class SettlementInfrastructureFix:

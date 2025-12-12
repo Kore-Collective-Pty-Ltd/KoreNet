@@ -4,9 +4,10 @@ Retrieve MT103 SWIFT message trace and slip details for Hamilton Reserve payment
 Transfer ID: e5620e50-598c-47f1-949d-fef243a182b7
 """
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud"
 SENTINEL_URL = "https://sentinel.korenet.cloud"

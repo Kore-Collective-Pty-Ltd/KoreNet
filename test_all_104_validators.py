@@ -9,14 +9,11 @@ Verifies that all validator services are properly registered and functional
 """
 
 
-import requests
-
 import json
-
+import os
 import time
 
-import os
-
+import requests
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
@@ -472,14 +469,11 @@ Verifies that all validator services are properly registered and functional
 """
 
 
-import requests
-
 import json
-
+import os
 import time
 
-
-import os
+import requests
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 

@@ -7,19 +7,20 @@ Execute 20B USD Escrow Transfers for Marjorie Bingham
 - Produce certified and notarized documentation with Investec letterhead
 """
 
-import os
-import sys
-import requests
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
+import requests
 from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"

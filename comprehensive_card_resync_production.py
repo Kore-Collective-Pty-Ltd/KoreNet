@@ -5,26 +5,27 @@ Resync all card pairings, load 1M ZAR, transfer 1M ZAR to accounts with T+0 sett
 release funds, and sync with master vault
 """
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
-import uuid
 import os
 import sys
 import time
-import hmac
-import hashlib
-import base64
+import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

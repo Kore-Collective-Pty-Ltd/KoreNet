@@ -4,10 +4,11 @@ Join Vault Mesh for Infinity Sovereign Collateral Accounts
 Establishes shared vault ownership and infinity account features
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 
 
 def join_vault_mesh():

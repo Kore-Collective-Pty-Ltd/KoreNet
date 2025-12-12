@@ -13,16 +13,17 @@ This script makes REAL API calls to KoreNet production infrastructure to:
 - Execute real multisig release workflow
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
 import time
-import base64
-import requests
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
@@ -133,17 +134,21 @@ def generate_lick_signature(
 
 def to_camel_case(snake_str):
     """Convert snake_case to camelCase"""
-    components = snake_str.split('_')
-    return components[0] + ''.join(x.title() for x in components[1:])
+    components = snake_str.split("_")
+    return components[0] + "".join(x.title() for x in components[1:])
+
 
 def convert_keys_to_camel_case(data):
     """Recursively convert all dictionary keys to camelCase"""
     if isinstance(data, dict):
-        return {to_camel_case(k): convert_keys_to_camel_case(v) for k, v in data.items()}
+        return {
+            to_camel_case(k): convert_keys_to_camel_case(v) for k, v in data.items()
+        }
     elif isinstance(data, list):
         return [convert_keys_to_camel_case(item) for item in data]
     else:
         return data
+
 
 def execute_real_escrow_settlement() -> Dict[str, Any]:
     """Execute REAL escrow settlement via KoreNet API"""

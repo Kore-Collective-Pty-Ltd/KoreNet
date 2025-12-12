@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-import requests
-import os
 import json
+import os
+
+import requests
 
 API_URL = "https://api.korenet.cloud"
 TOKEN = os.getenv("KORENET_PROD_TOKEN")

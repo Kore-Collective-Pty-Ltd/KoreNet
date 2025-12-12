@@ -4,22 +4,23 @@ Comprehensive Capitec Card Pairing with Vale Liquidity Bridge
 Load 3M ZAR and Execute Complete Release Workflow with ULL Broadcast
 """
 
-import requests
+import base64
+import concurrent.futures
+import hashlib
+import hmac
 import json
-import uuid
 import os
 import sys
-import hmac
-import hashlib
-import base64
 import time
+import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+from typing import Any, Dict, List
+
+import requests
 import urllib3
-from azure.keyvault.secrets import SecretClient
 from azure.identity import DefaultAzureCredential
-import concurrent.futures
-from typing import Dict, Any, List
+from azure.keyvault.secrets import SecretClient
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

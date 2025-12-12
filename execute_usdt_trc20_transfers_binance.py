@@ -1,11 +1,12 @@
 ﻿#!/usr/bin/env python3
 
-import os
-import sys
 import json
 import logging
-import requests
+import os
+import sys
 from datetime import datetime, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(

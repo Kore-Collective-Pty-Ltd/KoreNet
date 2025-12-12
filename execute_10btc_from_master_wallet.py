@@ -5,12 +5,13 @@ Transfers 10 BTC from MASTER-WALLET-PROD-20250923 to bc1q6d32l7349hmznmz9kvw7nfr
 Includes T+0 settlement, complete release workflow, and comprehensive documentation
 """
 
+import json
 import os
 import sys
-import json
-import requests
-from datetime import datetime
 import time
+from datetime import datetime
+
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 FROM_VAULT_ID = "MASTER-WALLET-PROD-20250923"
@@ -36,7 +37,7 @@ headers = {
     "Authorization": f"Bearer {jwt_token}",
     "Content-Type": "application/json",
     "X-Request-ID": KORE_ID,
-    "X-Idempotency-Key": KORE_ID
+    "X-Idempotency-Key": KORE_ID,
 }
 
 # Execute transfer with T+0 settlement
@@ -51,7 +52,7 @@ transfer_payload = {
     "signers": ["bryan-maiden"],
     "settlement": "T0",
     "includeReleaseWorkflow": True,
-    "generateComprehensivePdf": True
+    "generateComprehensivePdf": True,
 }
 
 print("Executing 10 BTC transfer with T+0 settlement...")
@@ -61,17 +62,21 @@ try:
         headers=headers,
         json=transfer_payload,
         timeout=60,
-        verify=True
+        verify=True,
     )
-    
+
     print(f"Response Status: {response.status_code}")
     print(f"Response Body: {response.text}")
-    
-    result = response.json() if response.headers.get('content-type', '').startswith('application/json') else {"raw": response.text}
-    
+
+    result = (
+        response.json()
+        if response.headers.get("content-type", "").startswith("application/json")
+        else {"raw": response.text}
+    )
+
     with open("master_wallet_10btc_transfer_result.json", "w") as f:
         json.dump(result, f, indent=2)
-    
+
     if response.status_code == 200 and "txHash" in result:
         print(f"\n✅ SUCCESS: 10 BTC Transfer Completed")
         print(f"Transaction Hash: {result.get('txHash')}")
@@ -80,7 +85,7 @@ try:
         print(f"Documentation: {result.get('pdfUrl', 'Generated')}")
     else:
         print(f"\n⚠️ Transfer Response: {result}")
-        
+
 except Exception as e:
     print(f"ERROR: {e}")
     sys.exit(1)

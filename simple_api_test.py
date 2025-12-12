@@ -3,9 +3,10 @@
 Simple KoreNet API Test
 """
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 # Disable SSL warnings for testing
 requests.packages.urllib3.disable_warnings()

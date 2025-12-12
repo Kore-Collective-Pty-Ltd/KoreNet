@@ -3,11 +3,12 @@
 FINAL R500,000 FNB TRANSFER - Using actual production JWT secret from Azure Key Vault
 """
 
-import requests
-import json
-import jwt
-import time
 import datetime
+import json
+import time
+
+import jwt
+import requests
 
 
 def execute_transfer():

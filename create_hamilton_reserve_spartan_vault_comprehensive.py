@@ -6,30 +6,31 @@ Comprehensive blockchain integration with ULL, escrow smart contracts, STP, and 
 Includes 50B USD transfer from Spartan JP Morgan vault
 """
 
+import hashlib
+import json
+import logging
 import os
 import sys
-import json
-import hashlib
+import uuid
+from datetime import datetime, timedelta
+
 import requests
 import urllib3
-from datetime import datetime, timedelta
+from PIL import Image, ImageDraw, ImageFont
+from PyPDF2 import PdfMerger
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from PIL import Image, ImageDraw, ImageFont
-from PyPDF2 import PdfMerger
-import logging
-import uuid
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -295,7 +296,9 @@ class HamiltonReserveSpartanVaultCreator:
                 result = response.json()
                 logger.info(f"✅ Transfer executed successfully")
                 logger.info(f"   UETR: {self.transfer_data['uetr']}")
-                logger.info(f"   Transaction Hash: {self.transfer_data['transaction_hash']}")
+                logger.info(
+                    f"   Transaction Hash: {self.transfer_data['transaction_hash']}"
+                )
                 self.vault_data["usd_amount"] = self.transfer_data["amount"]
                 return True
             else:
@@ -418,8 +421,16 @@ class HamiltonReserveSpartanVaultCreator:
             (f"Vault ID: {self.vault_data['vault_id']}", font_small, green_color),
             (f"Owner: {self.vault_data['owner']}", font_small, green_color),
             (f"Custodian: {self.vault_data['custodian']}", font_small, green_color),
-            (f"Account Number: {self.vault_data['account_number']}", font_small, green_color),
-            (f"Local Bank ID: {self.vault_data['local_bank_id']}", font_small, green_color),
+            (
+                f"Account Number: {self.vault_data['account_number']}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"Local Bank ID: {self.vault_data['local_bank_id']}",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
             ("BANK DETAILS:", font_medium, green_color),
             (f"Bank: Hamilton Reserve", font_small, green_color),
@@ -431,25 +442,61 @@ class HamiltonReserveSpartanVaultCreator:
             ("=" * 80, font_small, green_color),
             (f"From: {self.transfer_data['source_vault']}", font_small, green_color),
             (f"To: {self.vault_data['vault_id']}", font_small, green_color),
-            (f"Amount: ${self.transfer_data['amount']:,.2f} USD", font_small, green_color),
+            (
+                f"Amount: ${self.transfer_data['amount']:,.2f} USD",
+                font_small,
+                green_color,
+            ),
             (f"UETR: {self.transfer_data['uetr']}", font_small, green_color),
-            (f"Transaction Hash: {self.transfer_data['transaction_hash'][:64]}", font_small, green_color),
+            (
+                f"Transaction Hash: {self.transfer_data['transaction_hash'][:64]}",
+                font_small,
+                green_color,
+            ),
             (f"Settlement: T+0 Real-Time", font_small, green_color),
             ("", font_small, green_color),
             ("BLOCKCHAIN INTEGRATION:", font_medium, green_color),
-            (f"Networks: Bitcoin, Ethereum, Tron, Polygon, BSC", font_small, green_color),
-            (f"Bridges: ethereum-bitcoin, tron-ethereum, bsc-polygon", font_small, green_color),
+            (
+                f"Networks: Bitcoin, Ethereum, Tron, Polygon, BSC",
+                font_small,
+                green_color,
+            ),
+            (
+                f"Bridges: ethereum-bitcoin, tron-ethereum, bsc-polygon",
+                font_small,
+                green_color,
+            ),
             (f"Mode: PRODUCTION", font_small, green_color),
             ("", font_small, green_color),
             ("ULL BROADCAST:", font_medium, green_color),
-            (f"Targets: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC", font_small, green_color),
+            (
+                f"Targets: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
             ("ESCROW SMART CONTRACT:", font_medium, green_color),
-            (f"Address: {self.vault_data['escrow_smart_contract']['contract_address']}", font_small, green_color),
-            (f"Type: {self.vault_data['escrow_smart_contract']['contract_type']}", font_small, green_color),
+            (
+                f"Address: {self.vault_data['escrow_smart_contract']['contract_address']}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"Type: {self.vault_data['escrow_smart_contract']['contract_type']}",
+                font_small,
+                green_color,
+            ),
             ("", font_small, green_color),
-            (f"Status: ACTIVE | Created: {self.vault_data['creation_date'].strftime('%Y-%m-%d %H:%M:%S UTC')}", font_small, green_color),
-            (f"Synchronized: ALL SYSTEMS | Compliance: VERIFIED", font_small, green_color),
+            (
+                f"Status: ACTIVE | Created: {self.vault_data['creation_date'].strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                font_small,
+                green_color,
+            ),
+            (
+                f"Synchronized: ALL SYSTEMS | Compliance: VERIFIED",
+                font_small,
+                green_color,
+            ),
             (f"STP: ENABLED | Blockchain: LIVE PRODUCTION", font_small, green_color),
         ]
 
@@ -494,13 +541,13 @@ class HamiltonReserveSpartanVaultCreator:
             Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", self.styles["KoreHeader"])
         )
 
-        cert_text = f"""This is to certify that Spartan Global has successfully established and registered 
-        a Sovereign Perpetual Vault with Hamilton Reserve, with comprehensive holdings of 
+        cert_text = f"""This is to certify that Spartan Global has successfully established and registered
+        a Sovereign Perpetual Vault with Hamilton Reserve, with comprehensive holdings of
         Fifty Billion United States Dollars (USD 50,000,000,000.00) transferred from the Spartan JP Morgan vault.
-        
+
         This vault is fully integrated with blockchain networks, Universal Ledger Layer (ULL), escrow smart contracts,
         and Straight-Through Processing (STP) for enhanced world expert omniversal military orchestrated operations.
-        
+
         Certificate issued on: {datetime.now().strftime('%B %d, %Y at %H:%M UTC')}
         Certificate Reference: SPG-HAM-VAULT-CERT-{datetime.now().strftime('%Y%m%d%H%M%S')}"""
 
@@ -524,7 +571,10 @@ class HamiltonReserveSpartanVaultCreator:
             ["Routing Number", "026009593"],
             ["USD Holdings", f"${self.vault_data['usd_amount']:,.2f}"],
             ["Status", "ACTIVE"],
-            ["Creation Date", self.vault_data["creation_date"].strftime("%Y-%m-%d %H:%M:%S UTC")],
+            [
+                "Creation Date",
+                self.vault_data["creation_date"].strftime("%Y-%m-%d %H:%M:%S UTC"),
+            ],
         ]
 
         vault_table = Table(vault_details, colWidths=[60 * mm, 110 * mm])
@@ -543,7 +593,9 @@ class HamiltonReserveSpartanVaultCreator:
         story.append(vault_table)
         story.append(Spacer(1, 20))
 
-        story.append(Paragraph("50 BILLION USD TRANSFER DETAILS", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("50 BILLION USD TRANSFER DETAILS", self.styles["KoreHeader"])
+        )
 
         transfer_details = [
             ["Field", "Value"],
@@ -586,12 +638,27 @@ class HamiltonReserveSpartanVaultCreator:
 
         escrow_details = [
             ["Field", "Value"],
-            ["Contract Address", self.vault_data["escrow_smart_contract"]["contract_address"]],
-            ["Contract Type", self.vault_data["escrow_smart_contract"]["contract_type"]],
+            [
+                "Contract Address",
+                self.vault_data["escrow_smart_contract"]["contract_address"],
+            ],
+            [
+                "Contract Type",
+                self.vault_data["escrow_smart_contract"]["contract_type"],
+            ],
             ["Platform", self.vault_data["escrow_smart_contract"]["platform"]],
-            ["Settlement Policy", self.vault_data["escrow_smart_contract"]["settlement_policy"]],
-            ["Required Signers", ", ".join(self.vault_data["escrow_smart_contract"]["required_signers"])],
-            ["Dispute Window", self.vault_data["escrow_smart_contract"]["dispute_window"]],
+            [
+                "Settlement Policy",
+                self.vault_data["escrow_smart_contract"]["settlement_policy"],
+            ],
+            [
+                "Required Signers",
+                ", ".join(self.vault_data["escrow_smart_contract"]["required_signers"]),
+            ],
+            [
+                "Dispute Window",
+                self.vault_data["escrow_smart_contract"]["dispute_window"],
+            ],
             ["Audit Trail", self.vault_data["escrow_smart_contract"]["audit_trail"]],
         ]
 
@@ -614,8 +681,8 @@ class HamiltonReserveSpartanVaultCreator:
         story.append(Paragraph("SYNCHRONIZED SYSTEMS", self.styles["KoreHeader"]))
 
         sync_text = """This vault has been synchronized and initialized with all production systems including:
-        STP Ledger, Sovereign Account, Corporate Account, Escrow Facility, Nostro Account, 
-        Securities Based Lending, Exodus Sync, Vault 100, Ledger Nano X, Master Vault, 
+        STP Ledger, Sovereign Account, Corporate Account, Escrow Facility, Nostro Account,
+        Securities Based Lending, Exodus Sync, Vault 100, Ledger Nano X, Master Vault,
         Universal Ledger Layer (ULL), KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC,
         Bitcoin Network, Ethereum Network, Tron Network, Polygon Network, BSC Network, and all cross-chain bridges."""
 
@@ -703,13 +770,17 @@ class HamiltonReserveSpartanVaultCreator:
         logger.info("\n📦 STEP 1: Creating Hamilton Reserve Vault...")
         self.create_vault_via_api()
 
-        logger.info("\n💸 STEP 2: Executing 50B USD Transfer from Spartan JP Morgan Vault...")
+        logger.info(
+            "\n💸 STEP 2: Executing 50B USD Transfer from Spartan JP Morgan Vault..."
+        )
         self.execute_50b_transfer()
 
         logger.info("\n🏦 STEP 3: Registering Hamilton Reserve Account...")
         account_data = self.register_hamilton_reserve_account()
 
-        logger.info("\n🔄 STEP 4: Synchronizing with All Systems (Blockchain, ULL, Escrow, STP)...")
+        logger.info(
+            "\n🔄 STEP 4: Synchronizing with All Systems (Blockchain, ULL, Escrow, STP)..."
+        )
         sync_results = self.sync_with_ledgers()
 
         logger.info("\n🖥️ STEP 5: Generating Blackscreen PNG for Transfer...")
@@ -765,7 +836,9 @@ class HamiltonReserveSpartanVaultCreator:
         logger.info(f"🖼️ Blackscreen PNG: {blackscreen_file}")
         logger.info(f"🔗 Blockchain: PRODUCTION MODE - LIVE")
         logger.info(f"📡 ULL: ENABLED - Broadcasting to all systems")
-        logger.info(f"🔒 Escrow Smart Contract: {summary['escrow_smart_contract']['contract_address']}")
+        logger.info(
+            f"🔒 Escrow Smart Contract: {summary['escrow_smart_contract']['contract_address']}"
+        )
         logger.info(f"⚡ STP: ENABLED")
 
         summary_file = f"Hamilton_Reserve_Spartan_Vault_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"

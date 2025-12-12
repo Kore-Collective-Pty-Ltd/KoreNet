@@ -5,18 +5,19 @@ Rollback all payments to Capitec account 1560706447 and redirect to FNB BW Maide
 Includes: Release workflow → KIP resync → Comprehensive PDF documentation
 """
 
-import os
-import json
-import uuid
-import hmac
-import hashlib
 import datetime
+import hashlib
+import hmac
+import json
 import logging
-import requests
+import os
 import subprocess
-from typing import Dict, Any, List
-from requests.exceptions import RequestException
+import uuid
 from pathlib import Path
+from typing import Any, Dict, List
+
+import requests
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -425,17 +426,17 @@ class CapitecRollbackToFNBWorkflow:
 
     def generate_individual_rollback_pdf(self, rollback_details: Dict[str, Any]) -> str:
         """Generate individual PDF for each rollback"""
-        from reportlab.lib.pagesizes import letter, A4
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4, letter
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+        from reportlab.lib.units import inch
         from reportlab.platypus import (
-            SimpleDocTemplate,
             Paragraph,
+            SimpleDocTemplate,
             Spacer,
             Table,
             TableStyle,
         )
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-        from reportlab.lib.units import inch
-        from reportlab.lib import colors
 
         output_dir = Path("payment_confirmations/capitec_rollbacks")
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -506,7 +507,7 @@ class CapitecRollbackToFNBWorkflow:
         Bank: Capitec Bank Limited<br/>
         SWIFT: CABLZAJJ<br/>
         Account: {rollback_details['original_account']}<br/><br/>
-        
+
         <b>DESTINATION BANK DETAILS:</b><br/>
         Bank: {self.fnb_bw_maiden_details['bankName']}<br/>
         SWIFT: {self.fnb_bw_maiden_details['swiftCode']}<br/>
@@ -535,17 +536,17 @@ class CapitecRollbackToFNBWorkflow:
         self, workflow_results: Dict[str, Any]
     ) -> str:
         """Generate consolidated summary PDF"""
-        from reportlab.lib.pagesizes import letter, A4
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4, letter
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+        from reportlab.lib.units import inch
         from reportlab.platypus import (
-            SimpleDocTemplate,
             Paragraph,
+            SimpleDocTemplate,
             Spacer,
             Table,
             TableStyle,
         )
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-        from reportlab.lib.units import inch
-        from reportlab.lib import colors
 
         output_dir = Path("payment_confirmations/capitec_rollbacks")
         output_dir.mkdir(parents=True, exist_ok=True)

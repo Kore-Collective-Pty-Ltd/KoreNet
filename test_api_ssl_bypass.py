@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
+import json
+import os
+
 import requests
 import urllib3
-import os
-import json
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

@@ -23,33 +23,34 @@ Comprehensive E2E Settlement with:
 - ULL broadcast to all systems
 """
 
-import os
-import sys
-import json
 import hashlib
 import hmac
+import json
+import logging
+import os
+import sys
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta
+
 import requests
 import urllib3
-from datetime import datetime, timedelta
+from PIL import Image, ImageDraw, ImageFont
+from PyPDF2 import PdfMerger
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.platypus import Image as RLImage
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image as RLImage,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from PIL import Image, ImageDraw, ImageFont
-from PyPDF2 import PdfMerger
-import logging
-import uuid
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -210,9 +211,7 @@ class HSBCHKToBofAE2ESettlement:
         body = json.dumps(payload_dict, separators=(",", ":"))
         message = body + timestamp
 
-        signature = hmac.new(
-            key.encode(), message.encode(), hashlib.sha256
-        ).hexdigest()
+        signature = hmac.new(key.encode(), message.encode(), hashlib.sha256).hexdigest()
 
         return {
             "x-lick-ts": timestamp,
@@ -286,12 +285,16 @@ class HSBCHKToBofAE2ESettlement:
             if response.status_code in [200, 201]:
                 result = response.json()
                 logger.info("✅ Credit line broadcast successful")
-                logger.info(f"   Credit Line ID: {credit_line_payload['credit_line_id']}")
+                logger.info(
+                    f"   Credit Line ID: {credit_line_payload['credit_line_id']}"
+                )
                 logger.info(f"   Amount: USD {CREDIT_LINE_AMOUNT:,.2f}")
                 logger.info(f"   Beneficiary: {DESTINATION_ACCOUNT['account_name']}")
                 return True
             else:
-                logger.warning(f"⚠️ Credit line broadcast returned {response.status_code}")
+                logger.warning(
+                    f"⚠️ Credit line broadcast returned {response.status_code}"
+                )
 
         except Exception as e:
             logger.warning(f"⚠️ Credit line broadcast error: {str(e)}")
@@ -431,7 +434,9 @@ class HSBCHKToBofAE2ESettlement:
         kip_resync_payload = {
             "resync_id": f"KIP-RESYNC-{self.timestamp}",
             "mode": "detect-and-complete",
-            "transaction_references": [r["transaction_ref"] for r in self.execution_results],
+            "transaction_references": [
+                r["transaction_ref"] for r in self.execution_results
+            ],
             "phases": [
                 "vault_operations",
                 "messaging_dispatch",
@@ -484,7 +489,9 @@ class HSBCHKToBofAE2ESettlement:
 
         settlement_payload = {
             "settlement_id": f"SETT-E2E-{self.timestamp}",
-            "transaction_references": [r["transaction_ref"] for r in self.execution_results],
+            "transaction_references": [
+                r["transaction_ref"] for r in self.execution_results
+            ],
             "total_amount": TOTAL_AMOUNT,
             "currency": "USD",
             "settlement_type": "T+0",
@@ -530,7 +537,9 @@ class HSBCHKToBofAE2ESettlement:
         ull_payload = {
             "broadcast_id": f"ULL-BROADCAST-{self.timestamp}",
             "operation_type": "E2E_ESCROW_SETTLEMENT_COMPLETION",
-            "transaction_references": [r["transaction_ref"] for r in self.execution_results],
+            "transaction_references": [
+                r["transaction_ref"] for r in self.execution_results
+            ],
             "total_amount": TOTAL_AMOUNT,
             "currency": "USD",
             "source_account": SOURCE_ACCOUNT["account_number"],
@@ -646,9 +655,7 @@ class HSBCHKToBofAE2ESettlement:
         story.append(PageBreak())
 
         for idx, result in enumerate(self.execution_results, 1):
-            story.append(
-                Paragraph(f"Payment {idx} Details", self.styles["KoreHeader"])
-            )
+            story.append(Paragraph(f"Payment {idx} Details", self.styles["KoreHeader"]))
             story.append(Spacer(1, 12))
 
             payment_data = [
@@ -682,36 +689,34 @@ class HSBCHKToBofAE2ESettlement:
 
         story.append(PageBreak())
 
-        story.append(
-            Paragraph("E2E Settlement Components", self.styles["KoreHeader"])
-        )
+        story.append(Paragraph("E2E Settlement Components", self.styles["KoreHeader"]))
         story.append(Spacer(1, 12))
 
         components_text = """
         This E2E escrow settlement includes the following comprehensive components:
-        
+
         <b>1. KoreOrchestrator:</b> Workflow coordination and orchestration across all systems
-        
+
         <b>2. KoreRouter:</b> Optimal payment routing with intelligent path selection
-        
+
         <b>3. Escrow Smart Contracts:</b> Multi-layer escrow protection with atomic settlement
-        
+
         <b>4. UFG (Universal Financial Gateway):</b> Cross-border payment gateway integration
-        
+
         <b>5. Passport:</b> Identity verification and authentication services
-        
+
         <b>6. Symbolic:</b> Symbolic processing and transaction encoding
-        
+
         <b>7. KIP Resync Workflow:</b> Comprehensive payment resync with detect-and-complete strategy
-        
+
         <b>8. Settlement Workflow:</b> Common ledger merge across all financial systems
-        
+
         <b>9. LICK Authentication:</b> Universal and sovereign LICK for invisibility blanket lifting
-        
+
         <b>10. Documentation Broadcasting:</b> Deed of assignment, verifications, certifications, KYC, proof of reserves, AML
-        
+
         <b>11. Credit Line Broadcasting:</b> 40B USD T+0 credit line for receiving account
-        
+
         <b>12. ULL Broadcasting:</b> Universal Ledger Layer synchronization across all systems
         """
 
@@ -721,20 +726,21 @@ class HSBCHKToBofAE2ESettlement:
         story.append(Paragraph("Digital Notarization", self.styles["KoreHeader"]))
         story.append(Spacer(1, 12))
 
-        notarization_text = """
+        notarization_text = (
+            """
         This document is digitally notarized and certified by:
-        
+
         <b>BW Maiden</b> - Governor, Kore Collective Pty Ltd
-        
+
         <b>General Benjii</b> - Chief Security Officer
-        
+
         <b>Kore Society Sovereign DAO Cooperative</b>
-        
+
         <b>Notary Public</b>
-        
-        Document Hash: """ + hashlib.sha256(
-            f"HSBC-HK-BOFA-{self.timestamp}".encode()
-        ).hexdigest()
+
+        Document Hash: """
+            + hashlib.sha256(f"HSBC-HK-BOFA-{self.timestamp}".encode()).hexdigest()
+        )
 
         story.append(Paragraph(notarization_text, self.styles["KoreBody"]))
 

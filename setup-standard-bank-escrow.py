@@ -4,10 +4,11 @@ Standard Bank Bugan Jones Escrow Pairing
 Sets up escrow services with ledger sync, STP, and joint escrow
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 
 
 def setup_standard_bank_escrow():

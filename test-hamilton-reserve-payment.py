@@ -13,16 +13,11 @@ Validates the approved payment execution using existing transfer infrastructure
 """
 
 
-import requests
-
-
 import json
-
-
 import time
-
-
 from datetime import datetime
+
+import requests
 
 
 def test_hamilton_reserve_payment_validation():
@@ -257,19 +252,12 @@ Validates the approved payment execution using existing transfer infrastructure
 """
 
 
-import requests
-
-
 import json
-
-
-import time
-
-
 import os
-
-
+import time
 from datetime import datetime
+
+import requests
 
 
 def test_hamilton_reserve_payment_validation():

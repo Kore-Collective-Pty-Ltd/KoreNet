@@ -1,17 +1,18 @@
 ﻿#!/usr/bin/env python3
 
-import requests
 import json
-import uuid
 import os
+import uuid
 from datetime import datetime
+
+import requests
 import urllib3
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

@@ -7,20 +7,21 @@ Amount: 99Q USD (99 Quadrillion USD)
 Settlement: M1 funds with joint custodianship (Thabiso Mokoena & Bryan Maiden)
 """
 
-import os
-import sys
-import requests
+import hashlib
+import hmac
 import json
 import logging
-import uuid
-import hmac
-import hashlib
+import os
+import sys
 import time
+import uuid
 from datetime import datetime, timezone
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
+from requests.adapters import HTTPAdapter
+from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

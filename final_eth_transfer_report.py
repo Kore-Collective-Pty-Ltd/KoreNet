@@ -4,13 +4,14 @@ Final comprehensive ETH transfer report and attempt using direct credentials
 Summarizes all KoreNet ETH transfer service investigation results
 """
 
-import requests
 import json
 import os
 import sys
 from datetime import datetime
-from requests.exceptions import RequestException
+
+import requests
 from requests.auth import HTTPBasicAuth
+from requests.exceptions import RequestException
 
 API_BASE_URL = "https://api.korenet.cloud"
 TARGET_ADDRESS = "0x9F13e242F4E5Fd5369fbefe29a3B08320CfcCC9B"

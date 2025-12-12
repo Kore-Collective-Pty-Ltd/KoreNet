@@ -4,28 +4,29 @@ Execute 10M USD Equity Bank Uganda Transfer with MT199 Nudge and Force Credit
 Comprehensive implementation with full documentation pack generation
 """
 
+import datetime
+import json
+import logging
 import os
 import sys
-import json
-import jwt
-import datetime
-import requests
-import logging
 import uuid
-from typing import Dict, List, Any, Optional
-from reportlab.lib.pagesizes import letter, A4
+from typing import Any, Dict, List, Optional
+
+import jwt
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO,
@@ -734,35 +735,35 @@ ACCOUNT WITHOUT DELAY"""
         release_note = f"""
         KORE COLLECTIVE PTY LTD
         OFFICIAL RELEASE CONFIRMATION
-        
+
         Operation: Equity Bank Uganda 10M USD Transfer with MT199 Nudge and Force Credit
         Reference: {kore_id}
         UETR: {uetr}
-        
-        This document certifies the successful completion of a 10 Million USD escrow release 
-        and transfer from KoreNet Equity Uganda Vault to Equity Bank Uganda with MT199 nudge 
+
+        This document certifies the successful completion of a 10 Million USD escrow release
+        and transfer from KoreNet Equity Uganda Vault to Equity Bank Uganda with MT199 nudge
         and force credit mechanisms applied.
-        
+
         Transfer Details:
         - Amount: ${self.amount:,.2f} {self.currency}
         - Beneficiary: {self.beneficiary_name}
         - Account: {self.beneficiary_account}
         - Bank: {self.beneficiary_bank}
         - Settlement: T+0 with Force Credit
-        
+
         Compliance Verification:
         - AML screening completed and passed
         - Sanctions checks cleared
         - Uganda BOU compliance verified
         - Enhanced due diligence completed
-        
-        This transfer was executed with full regulatory compliance and includes comprehensive 
+
+        This transfer was executed with full regulatory compliance and includes comprehensive
         audit trails, trace analysis, and documentation as required by financial regulations.
-        
+
         Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
         System: KoreNet Production Environment
         Authorization: Multi-signature approved
-        
+
         KORE COLLECTIVE PTY LTD
         Shaping the Character of Africa and now the story is Ours
         """

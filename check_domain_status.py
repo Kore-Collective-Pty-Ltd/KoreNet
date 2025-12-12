@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env python3
 
-import requests
-import socket
-import json
 import datetime
-from typing import Dict, List, Any
+import json
+import socket
+from typing import Any, Dict, List
+
+import requests
 
 
 def check_domain_resolution(domain: str) -> Dict[str, Any]:

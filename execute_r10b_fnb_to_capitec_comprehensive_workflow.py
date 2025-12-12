@@ -4,16 +4,17 @@ Execute R10B FNB to Capitec transfer with T+0 KIP settlement and account reactiv
 Comprehensive workflow including LICK authentication, ULL broadcast, and regulatory compliance
 """
 
-import os
-import json
-import uuid
-import hmac
-import hashlib
 import datetime
+import hashlib
+import hmac
+import json
 import logging
-import requests
+import os
 import subprocess
-from typing import Dict, Any, List
+import uuid
+from typing import Any, Dict, List
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(

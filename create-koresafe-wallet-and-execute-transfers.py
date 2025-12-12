@@ -19,20 +19,14 @@ are not fully operational. Real blockchain transactions require production KoreN
 """
 
 
-import requests
-
 import json
-
 import os
-
 import sys
-
 import time
-
+import uuid
 from datetime import datetime
 
-import uuid
-
+import requests
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
