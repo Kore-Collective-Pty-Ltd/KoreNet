@@ -65,7 +65,7 @@ def test_escrow_settlement_endpoint():
             json=request_payload,
             headers={"Content-Type": "application/json"},
             timeout=30,
-            verify=False
+            verify=True
         )
         
         print(f"\nResponse Status: {response.status_code}")
@@ -120,7 +120,7 @@ def test_quantum_postman_endpoint():
             json=request_payload,
             headers={"Content-Type": "application/json"},
             timeout=30,
-            verify=False
+            verify=True
         )
         
         print(f"\nResponse Status: {response.status_code}")

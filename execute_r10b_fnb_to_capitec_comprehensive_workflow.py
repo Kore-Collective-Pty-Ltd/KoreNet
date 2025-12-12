@@ -270,7 +270,7 @@ class R10BFNBToCapitecWorkflow:
                 json=reactivation_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -339,7 +339,7 @@ class R10BFNBToCapitecWorkflow:
                 json=transfer_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

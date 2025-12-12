@@ -12,7 +12,7 @@ def test_api_connectivity():
     try:
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         if os.getenv("ENVIRONMENT") == "development":
-            base = "http://localhost:8081/api"
+            base = "https://api.korenet.cloud/api"
         response = requests.get(f"{base}/health", timeout=10)
         print(f"API Health Check: {response.status_code}")
         return response.status_code == 200
@@ -99,7 +99,7 @@ def execute_7777k_eur_settlement():
 
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         if os.getenv("ENVIRONMENT") == "development":
-            base = "http://localhost:8081/api"
+            base = "https://api.korenet.cloud/api"
         response = requests.post(
             f"{base}/pacs/webhook", json=settlement_request, headers=headers, timeout=30
         )

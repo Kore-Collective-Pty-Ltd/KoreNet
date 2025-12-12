@@ -32,7 +32,7 @@ def get_auth_token() -> Optional[str]:
         response = requests.post(
             f"{BASE_URL}/api/onboarding/login",
             json=login_data,
-            verify=False,
+            verify=True,
             timeout=30
         )
         if response.status_code == 200:
@@ -70,7 +70,7 @@ def deregister_from_bank(auth_token: str, bank_name: str, swift_code: str) -> bo
             f"{BASE_URL}/api/vault/deregister-bank",
             json=payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60
         )
         
@@ -159,7 +159,7 @@ def register_with_african_bank(auth_token: str) -> Dict[str, Any]:
             f"{BASE_URL}/api/vault/register-bank",
             json=payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60
         )
         
@@ -200,7 +200,7 @@ def sync_vault_with_master(auth_token: str) -> bool:
             f"{BASE_URL}/api/vault/sync-master",
             json=payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60
         )
         
@@ -241,7 +241,7 @@ def generate_vault_certificate(auth_token: str, registration_result: Dict[str, A
             f"{BASE_URL}/api/vault/generate-certificate",
             json=payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60
         )
         

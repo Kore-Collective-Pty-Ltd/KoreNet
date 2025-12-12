@@ -424,7 +424,7 @@ if __name__ == "__main__":
 
 # if os.getenv("ENVIRONMENT") == "development":
 
-#     API_BASE = "http://localhost:8081/api"
+#     API_BASE = "https://api.korenet.cloud/api"
 
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 

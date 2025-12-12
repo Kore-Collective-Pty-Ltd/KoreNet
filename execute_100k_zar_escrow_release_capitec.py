@@ -258,7 +258,7 @@ class EscrowReleaseWorkflow:
                 json=release_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -329,7 +329,7 @@ class EscrowReleaseWorkflow:
                 json=transfer_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

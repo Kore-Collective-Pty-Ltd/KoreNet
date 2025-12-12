@@ -188,7 +188,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
                 headers=headers,
                 json=payload,
                 timeout=120,
-                verify=False
+                verify=True
             )
             
             print(f"📡 Response: {response.status_code}")
@@ -277,7 +277,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
                 headers=headers,
                 json=payload,
                 timeout=120,
-                verify=False
+                verify=True
             )
             
             print(f"📡 Response: {response.status_code}")
@@ -369,7 +369,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
                 headers=headers,
                 json=payload,
                 timeout=120,
-                verify=False
+                verify=True
             )
             
             print(f"📡 Response: {response.status_code}")

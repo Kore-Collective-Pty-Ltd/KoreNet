@@ -202,13 +202,13 @@ class BSUKIWiseVaultCreator:
             response = None
             for endpoint in endpoints:
                 try:
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                     response = requests.post(
                         endpoint,
                         json=payload,
                         headers=headers,
                         timeout=30,
-                        verify=False,
+                        verify=True,
                     )
                     if response and response.status_code == 200:
                         break

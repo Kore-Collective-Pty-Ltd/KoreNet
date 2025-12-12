@@ -78,8 +78,8 @@ def check_bunker_vault_status():
         endpoint = f"{API_BASE_URL}/api/bunkervault/status"
         headers = get_auth_headers()
 
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        response = requests.get(endpoint, headers=headers, timeout=30, verify=False)
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        response = requests.get(endpoint, headers=headers, timeout=30, verify=True)
 
         if response.status_code == 200:
             status_data = response.json()
@@ -155,8 +155,8 @@ def execute_eth_transfer_via_bunker():
             json=bunker_payload,
             headers=headers,
             timeout=120,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"ðŸ“¡ Response Status: {response.status_code}")
@@ -250,9 +250,9 @@ def verify_transaction_on_blockchain(tx_hash):
 
         for endpoint in verify_endpoints:
             try:
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(
-                    endpoint, headers=headers, timeout=30, verify=False
+                    endpoint, headers=headers, timeout=30, verify=True
                 )
 
                 if response.status_code == 200:

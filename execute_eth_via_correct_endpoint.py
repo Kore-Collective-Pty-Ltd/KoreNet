@@ -77,8 +77,8 @@ def check_validator_health():
         endpoint = f"{API_BASE_URL}/api/validator/health"
         headers = get_auth_headers()
 
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        response = requests.get(endpoint, headers=headers, timeout=30, verify=False)
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        response = requests.get(endpoint, headers=headers, timeout=30, verify=True)
 
         if response.status_code == 200:
             print("âœ… ValidatorController accessible")
@@ -136,8 +136,8 @@ def execute_eth_transfer_via_validator_controller():
             json=transfer_payload,
             headers=headers,
             timeout=120,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"ðŸ“¡ Response Status: {response.status_code}")
@@ -230,9 +230,9 @@ def verify_transaction_on_blockchain(tx_hash):
 
         for endpoint in verify_endpoints:
             try:
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(
-                    endpoint, headers=headers, timeout=30, verify=False
+                    endpoint, headers=headers, timeout=30, verify=True
                 )
 
                 if response.status_code == 200:

@@ -169,7 +169,7 @@ def execute_rest_api_transfer_with_lick(
         ]
 
         session = requests.Session()
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         session.verify = False
         for url in endpoints_to_try:
             logging.info(f"\nðŸŒ Trying LICK authenticated endpoint: {url}")

@@ -159,7 +159,7 @@ def create_vault_if_not_exists(vault_config):
             json=vault_data,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201, 202]:
@@ -203,7 +203,7 @@ def pair_vault_with_account(vault_id, vault_config):
             json=pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -255,7 +255,7 @@ def sync_vault_with_master(vault_id):
             json=sync_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -318,7 +318,7 @@ def execute_vault_to_vault_transfer():
             json=transfer_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201, 202]:
@@ -364,7 +364,7 @@ def execute_vault_to_vault_transfer():
             json=nostro_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201, 202]:

@@ -590,7 +590,7 @@ def generate_transfer_confirmation(result, request):
 
 # if os.getenv("ENVIRONMENT") == "development":
 
-    # API_BASE = "http://localhost:8081/api"
+    # API_BASE = "https://api.korenet.cloud/api"
 
 # KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 

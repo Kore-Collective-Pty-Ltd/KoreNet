@@ -62,7 +62,7 @@ def check_vault_balance():
         try:
             url = f"{API_BASE_URL}{endpoint}"
             print(f"\nTrying: {url}")
-            response = requests.get(url, headers=headers, timeout=30, verify=False)
+            response = requests.get(url, headers=headers, timeout=30, verify=True)
             print(f"Status: {response.status_code}")
 
             if response.status_code == 200:
@@ -102,7 +102,7 @@ def check_vault_transactions():
         try:
             url = f"{API_BASE_URL}{endpoint}"
             print(f"\nTrying: {url}")
-            response = requests.get(url, headers=headers, timeout=30, verify=False)
+            response = requests.get(url, headers=headers, timeout=30, verify=True)
             print(f"Status: {response.status_code}")
 
             if response.status_code == 200:
@@ -142,7 +142,7 @@ def check_transaction_by_id():
         try:
             url = f"{API_BASE_URL}{endpoint}"
             print(f"\nTrying: {url}")
-            response = requests.get(url, headers=headers, timeout=30, verify=False)
+            response = requests.get(url, headers=headers, timeout=30, verify=True)
             print(f"Status: {response.status_code}")
 
             if response.status_code == 200:
@@ -181,7 +181,7 @@ def check_swift_mt103():
         try:
             url = f"{API_BASE_URL}{endpoint}"
             print(f"\nTrying: {url}")
-            response = requests.get(url, headers=headers, timeout=30, verify=False)
+            response = requests.get(url, headers=headers, timeout=30, verify=True)
             print(f"Status: {response.status_code}")
 
             if response.status_code == 200:

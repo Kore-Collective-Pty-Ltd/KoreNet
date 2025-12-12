@@ -234,7 +234,7 @@ class HamiltonReserveSpartanVaultCreator:
                 json=payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -288,7 +288,7 @@ class HamiltonReserveSpartanVaultCreator:
                 json=payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:

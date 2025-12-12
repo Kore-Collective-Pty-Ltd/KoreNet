@@ -21,7 +21,7 @@ class FNBDixonWebhookExecutor:
     def __init__(self):
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         if os.getenv("ENVIRONMENT") == "development":
-            self.api_base = "http://localhost:8081/api"
+            self.api_base = "https://api.korenet.cloud/api"
 
         self.webhook_settlement_endpoint = (
             f"{self.api_base}/open-banking/webhooks/settlement"

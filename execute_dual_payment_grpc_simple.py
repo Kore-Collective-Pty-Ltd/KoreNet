@@ -84,7 +84,7 @@ def execute_fnb_payment():
     for endpoint in endpoints:
         try:
             print(f"\n💰 Trying: {endpoint}")
-            response = requests.post(endpoint, headers=headers, json=payment_request, timeout=60, verify=False)
+            response = requests.post(endpoint, headers=headers, json=payment_request, timeout=60, verify=True)
             print(f"   Status: {response.status_code}")
             
             if response.status_code == 200:
@@ -151,7 +151,7 @@ def execute_chase_payment():
     for endpoint in endpoints:
         try:
             print(f"\n💰 Trying: {endpoint}")
-            response = requests.post(endpoint, headers=headers, json=payment_request, timeout=60, verify=False)
+            response = requests.post(endpoint, headers=headers, json=payment_request, timeout=60, verify=True)
             print(f"   Status: {response.status_code}")
             
             if response.status_code == 200:

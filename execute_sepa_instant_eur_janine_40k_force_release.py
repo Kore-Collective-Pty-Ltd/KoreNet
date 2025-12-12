@@ -398,7 +398,7 @@ def fetch_server_time() -> Optional[int]:
     
     for endpoint in endpoints:
         try:
-            response = requests.get(endpoint, timeout=10, verify=False)
+            response = requests.get(endpoint, timeout=10, verify=True)
             if response.status_code == 200:
                 data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
                 if 'timestamp' in data:
@@ -573,7 +573,7 @@ def execute_force_operation(operation: str, transfer_id: str, kore_id: str, hmac
                 headers=headers,
                 json=force_payload,
                 timeout=30,
-                verify=False
+                verify=True
             )
             if response.status_code in [200, 201, 202]:
                 data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
@@ -655,7 +655,7 @@ def sync_ledger(source: str, target: str, transfer_id: str, kore_id: str, hmac_k
                 headers=headers,
                 json=sync_payload,
                 timeout=30,
-                verify=False
+                verify=True
             )
             if response.status_code in [200, 201, 202]:
                 data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
@@ -761,7 +761,7 @@ def create_escrow_contract(
                 headers=headers,
                 json=escrow_payload,
                 timeout=30,
-                verify=False
+                verify=True
             )
             if response.status_code in [200, 201, 202]:
                 data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
@@ -826,7 +826,7 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> No
                 headers=headers,
                 json=release_payload,
                 timeout=30,
-                verify=False
+                verify=True
             )
             if response.status_code in [200, 201, 202]:
                 escrow.status = "RELEASED"
@@ -872,7 +872,7 @@ def optimize_routing(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Dict
                 headers=headers,
                 json=route_payload,
                 timeout=30,
-                verify=False
+                verify=True
             )
             if response.status_code == 200:
                 return response.json()
@@ -1029,7 +1029,7 @@ def broadcast_to_ull(transfer_id: str, kore_id: str, status: str, hmac_key_bytes
                 headers=headers,
                 json=broadcast_payload,
                 timeout=30,
-                verify=False
+                verify=True
             )
             if response.status_code in [200, 201, 202]:
                 data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
@@ -1081,7 +1081,7 @@ def validate_compliance(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> D
                 headers=headers,
                 json=compliance_payload,
                 timeout=30,
-                verify=False
+                verify=True
             )
             if response.status_code == 200:
                 data = response.json()
@@ -1205,7 +1205,7 @@ def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Tran
                 headers=headers,
                 json=transfer_payload,
                 timeout=60,
-                verify=False
+                verify=True
             )
             
             logger.info(f"Response Status: {response.status_code}")

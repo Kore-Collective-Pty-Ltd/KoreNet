@@ -189,7 +189,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                     headers=headers,
                     json=transfer_data,
                     timeout=60,
-                    verify=False,
+                    verify=True,
                 )
 
                 logger.info(f"📊 Response Status: {response.status_code}")
@@ -285,7 +285,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=reconciliation_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -340,7 +340,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -397,7 +397,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=compliance_payload,
                 headers=headers,
                 timeout=45,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -455,7 +455,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=final_status_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -585,7 +585,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=update_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

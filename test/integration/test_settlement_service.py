@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 # Configuration
 BASE_URL = os.getenv("SETTLEMENT_SERVICE_URL", "http://localhost:8083")
-AUTH_URL = os.getenv("AUTH_SERVICE_URL", "http://localhost:8081")
+AUTH_URL = os.getenv("AUTH_SERVICE_URL", "https://api.korenet.cloud")
 TEST_USERNAME = "settlement-test-user"
 TEST_PASSWORD = "settlement-test-password"
 

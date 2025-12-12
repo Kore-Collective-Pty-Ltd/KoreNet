@@ -189,10 +189,10 @@ def create_kore_sasfin_vault():
             json=sasfin_payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+            verify=True,
         )
 
         response.raise_for_status()
@@ -273,9 +273,9 @@ def create_kore_capitec_vault():
             json=capitec_payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -332,9 +332,9 @@ def pair_capitec_account(vault_id):
             json=payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -388,9 +388,9 @@ def pair_mastercard(vault_id):
             json=payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -459,9 +459,9 @@ def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
             json=payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -517,8 +517,8 @@ def execute_t0_drawdown(vault_id):
             json=payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -585,9 +585,9 @@ def create_bridge_connections(sasfin_vault_id, capitec_vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -646,9 +646,9 @@ def register_with_banks(sasfin_vault_id, capitec_vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -688,9 +688,9 @@ def verify_vault_operations(sasfin_vault_id, capitec_vault_id):
                 f"{VAULT_URL}/{vault_id}/balance",
                 headers=headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if response.status_code == 200:

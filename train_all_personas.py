@@ -53,7 +53,7 @@ def train_persona(persona_name):
             json=payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
         
         if response.status_code in [200, 201]:

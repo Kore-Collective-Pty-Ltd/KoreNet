@@ -144,7 +144,7 @@ def create_international_vault(bank_config, vault_number):
             f"{API_BASE_URL}/vault/create-international-institutional-vault",
             json=vault_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 

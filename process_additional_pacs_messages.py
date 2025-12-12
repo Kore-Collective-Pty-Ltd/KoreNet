@@ -42,7 +42,7 @@ class AdditionalPacsMessageProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            # self.api_base_url = "http://localhost:8081/api/v1"
+            # self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         # self.headers = {
 
@@ -845,7 +845,7 @@ class AdditionalPacsMessageProcessor:
 
         # if os.getenv("ENVIRONMENT") == "development":
 
-            # base = "http://localhost:8081/api/v1"
+            # base = "https://api.korenet.cloud/api/v1"
 
         # self.api_base_url = base
 

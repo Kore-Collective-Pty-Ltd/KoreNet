@@ -64,8 +64,8 @@ def test_eth_service(service_name, endpoint, payload, description):
             json=payload,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"   Status: {response.status_code}")
@@ -305,9 +305,9 @@ def verify_transaction_on_blockchain(tx_hash):
 
         for endpoint in verify_endpoints:
             try:
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(
-                    endpoint, headers=headers, timeout=30, verify=False
+                    endpoint, headers=headers, timeout=30, verify=True
                 )
 
                 if response.status_code == 200:

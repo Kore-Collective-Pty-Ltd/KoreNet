@@ -512,7 +512,7 @@ if __name__ == "__main__":
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.korenet_api_url = "http://localhost:8081/api"
+            self.korenet_api_url = "https://api.korenet.cloud/api"
 
         self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
 

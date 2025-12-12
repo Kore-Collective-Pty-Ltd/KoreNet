@@ -289,7 +289,7 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"📥 Response Status: {response.status_code}")
@@ -389,7 +389,7 @@ def generate_real_comprehensive_pdf(jwt_token, transfer_data):
             json=pdf_payload,
             headers=headers,
             timeout=300,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -402,7 +402,7 @@ def generate_real_comprehensive_pdf(jwt_token, transfer_data):
 
             if pdf_url:
                 pdf_response = session.get(
-                    pdf_url, headers=headers, timeout=120, verify=False
+                    pdf_url, headers=headers, timeout=120, verify=True
                 )
                 if pdf_response.status_code == 200:
                     pdf_path = f"/home/ubuntu/repos/KoreNet/{pdf_filename}"
@@ -473,7 +473,7 @@ def run_real_kip_resync(jwt_token, transfer_data):
             json=kip_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -550,7 +550,7 @@ def broadcast_to_ull(jwt_token, all_transfers):
             json=ull_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

@@ -38,9 +38,9 @@ def check_api_health():
     """Check KoreNet API health and production status"""
     try:
         print("ðŸ¥ Checking KoreNet production API health...")
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.get(
-            f"{API_BASE_URL.replace('/api/v1', '')}/health", timeout=10, verify=False
+            f"{API_BASE_URL.replace('/api/v1', '')}/health", timeout=10, verify=True
         )
 
         if response.status_code == 200:
@@ -104,8 +104,8 @@ def execute_eth_transfer():
                 json=transfer_payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"ðŸ“¡ Response Status: {response.status_code}")
@@ -187,8 +187,8 @@ def verify_transaction(tx_hash):
         print(f"\nðŸ” Verifying transaction {tx_hash} on Ethereum blockchain...")
 
         verify_url = f"{API_BASE_URL}/blockchain/verify/{tx_hash}"
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        response = requests.get(verify_url, timeout=30, verify=False)
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        response = requests.get(verify_url, timeout=30, verify=True)
 
         if response.status_code == 200:
             verification = response.json()

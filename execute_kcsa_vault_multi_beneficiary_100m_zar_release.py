@@ -109,7 +109,7 @@ def execute_kcsa_vault_fund_release():
             f"{API_BASE_URL}/vault/release-funds",
             json=vault_release_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 
@@ -179,7 +179,7 @@ def execute_multi_beneficiary_transfers():
                     endpoint,
                     json=transfer_payload,
                     headers=headers,
-                    verify=False,
+                    verify=True,
                     timeout=10,
                 )
 
@@ -234,7 +234,7 @@ def dissolve_vault_pairings():
             f"{API_BASE_URL}/vault/dissolve-pairings",
             json=pairing_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 
@@ -269,7 +269,7 @@ def sync_with_master_vault():
             f"{API_BASE_URL}/vault/sync-master",
             json=sync_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 
@@ -306,7 +306,7 @@ def broadcast_to_ull():
             f"{API_BASE_URL}/ull/broadcast",
             json=ull_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 
@@ -351,7 +351,7 @@ def generate_comprehensive_pdf_documentation(workflow_results):
             f"{API_BASE_URL}/documentation/generate-comprehensive",
             json=pdf_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 

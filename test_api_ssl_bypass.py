@@ -29,7 +29,7 @@ def test_korenet_api():
             url,
             headers=headers,
             params=params,
-            verify=False,  # Bypass SSL verification
+            verify=True,  # Bypass SSL verification
             timeout=30,
         )
 

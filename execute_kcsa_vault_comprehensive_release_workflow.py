@@ -136,7 +136,7 @@ def release_kcsa_vault_funds(auth_token, transfer_id="KCSA-VAULT-RELEASE"):
             f"{API_BASE_URL}/vault/{vault_id}/release-funds",
             json=release_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -179,7 +179,7 @@ def dissolve_kcsa_vault_pairings(auth_token):
             f"{API_BASE_URL}/vault/{vault_id}/dissolve-pairings",
             json=dissolution_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -230,7 +230,7 @@ def sync_kcsa_with_master_vault(auth_token):
             f"{API_BASE_URL}/vault/{vault_id}/sync-master-vault",
             json=sync_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -285,7 +285,7 @@ def broadcast_kcsa_to_ull(auth_token, transfer_id="KCSA-VAULT-RELEASE"):
             f"{API_BASE_URL}/ull/broadcast-completion",
             json=broadcast_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -328,7 +328,7 @@ def reinstate_kcsa_vault_pairings(auth_token):
             f"{API_BASE_URL}/vault/{vault_id}/reinstate-pairings",
             json=reinstate_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -424,7 +424,7 @@ def generate_kcsa_comprehensive_pdf(auth_token, transfer_id="KCSA-VAULT-RELEASE"
             f"{API_BASE_URL}/documents/generate-comprehensive-release-pdf",
             json=pdf_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=120,
         )
 

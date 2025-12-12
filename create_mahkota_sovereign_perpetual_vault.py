@@ -178,7 +178,7 @@ def create_mahkota_sovereign_vault(currency=DEFAULT_CURRENCY, amount=VAULT_AMOUN
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         response.raise_for_status()
@@ -246,7 +246,7 @@ def pair_bank_account(vault_id, bank_config):
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -304,7 +304,7 @@ def pair_card(vault_id, card_config):
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -383,7 +383,7 @@ def create_escrow(vault_id, escrow_amount=ESCROW_AMOUNT, currency=DEFAULT_CURREN
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()

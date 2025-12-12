@@ -35,7 +35,7 @@ def pair_tyme_card():
     }
     
     try:
-        pair_response = requests.post(pair_url, json=pair_payload, verify=False, timeout=30)
+        pair_response = requests.post(pair_url, json=pair_payload, verify=True, timeout=30)
         print(f"   Status: {pair_response.status_code}")
         
         if pair_response.status_code == 200:
@@ -61,7 +61,7 @@ def pair_tyme_card():
     }
     
     try:
-        phone_response = requests.post(phone_url, json=phone_payload, verify=False, timeout=30)
+        phone_response = requests.post(phone_url, json=phone_payload, verify=True, timeout=30)
         print(f"   Status: {phone_response.status_code}")
         
         if phone_response.status_code == 200:
@@ -77,7 +77,7 @@ def pair_tyme_card():
     sync_payload = {"vaultId": VAULT_ID}
     
     try:
-        sync_response = requests.post(sync_url, json=sync_payload, verify=False, timeout=30)
+        sync_response = requests.post(sync_url, json=sync_payload, verify=True, timeout=30)
         print(f"   Status: {sync_response.status_code}")
         
         if sync_response.status_code == 200:
@@ -93,7 +93,7 @@ def pair_tyme_card():
     init_payload = {"vaultId": VAULT_ID}
     
     try:
-        init_response = requests.post(init_url, json=init_payload, verify=False, timeout=30)
+        init_response = requests.post(init_url, json=init_payload, verify=True, timeout=30)
         print(f"   Status: {init_response.status_code}")
         
         if init_response.status_code == 200:
@@ -108,7 +108,7 @@ def pair_tyme_card():
     details_url = f"{API_BASE}/Morrison/cards/{card_id}"
     
     try:
-        details_response = requests.get(details_url, verify=False, timeout=30)
+        details_response = requests.get(details_url, verify=True, timeout=30)
         print(f"   Status: {details_response.status_code}")
         
         if details_response.status_code == 200:

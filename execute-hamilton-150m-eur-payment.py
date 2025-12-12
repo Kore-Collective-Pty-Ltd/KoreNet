@@ -18,7 +18,7 @@ TEST_URL = "https://api.korenet.cloud/api/test-auth"
 def get_auth_token():
     """Authentication bypassed - AllowAnonymous enabled for hamilton-reserve endpoint"""
     try:
-        test_response = requests.get(TEST_URL, verify=False)
+        test_response = requests.get(TEST_URL, verify=True)
         if test_response.status_code == 200:
             print(f"✅ Test endpoint accessible: {test_response.text[:200]}")
     except Exception as e:
@@ -65,7 +65,7 @@ def execute_hamilton_150m_eur_payment():
             f"{BASE_URL}/test-vault-transfer",
             json=transfer_payload,
             headers=headers,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code == 200:

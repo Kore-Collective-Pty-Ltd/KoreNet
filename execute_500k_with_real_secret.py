@@ -66,7 +66,7 @@ def execute_transfer():
     try:
         print("📡 Sending transfer request...")
         response = requests.post(
-            url, headers=headers, json=transfer_payload, timeout=90, verify=False
+            url, headers=headers, json=transfer_payload, timeout=90, verify=True
         )
 
         print(f"Status: {response.status_code}")

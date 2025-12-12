@@ -57,8 +57,8 @@ def test_nostro_transfer():
             headers=headers,
             json=payload,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"ðŸ“Š Status: {response.status_code}")
@@ -107,8 +107,8 @@ def test_vault_to_vault():
             headers=headers,
             json=payload,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"ðŸ“Š Status: {response.status_code}")
@@ -158,8 +158,8 @@ def test_pair_bank_account():
             headers=headers,
             json=payload,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"ðŸ“Š Status: {response.status_code}")

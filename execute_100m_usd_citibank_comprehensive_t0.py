@@ -255,7 +255,7 @@ class CitibankT0Settlement:
                 data=body_json,
                 headers=headers,
                 timeout=120,
-                verify=False  # Production should use proper TLS verification
+                verify=True  # Production should use proper TLS verification
             )
             
             logger.info(f"📊 Transfer Response Status: {response.status_code}")
@@ -318,7 +318,7 @@ class CitibankT0Settlement:
                         "x-internal-call": "true"
                     },
                     timeout=60,
-                    verify=False
+                    verify=True
                 )
                 
                 if response.status_code in [200, 201, 202]:
@@ -362,7 +362,7 @@ class CitibankT0Settlement:
                     "x-internal-call": "true"
                 },
                 timeout=180,
-                verify=False
+                verify=True
             )
             
             if response.status_code in [200, 201, 202]:

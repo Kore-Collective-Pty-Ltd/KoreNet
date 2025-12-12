@@ -95,7 +95,7 @@ def execute_fnb_payment_with_production_jwt():
             print(f"\n💰 Attempting payment via: {endpoint}")
 
             response = requests.post(
-                endpoint, headers=headers, json=payment_data, timeout=30, verify=False
+                endpoint, headers=headers, json=payment_data, timeout=30, verify=True
             )
 
             print(f"📊 Response Status: {response.status_code}")

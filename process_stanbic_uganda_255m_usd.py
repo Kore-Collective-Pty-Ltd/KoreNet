@@ -41,7 +41,7 @@ class StanbicUganda255MProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.api_base_url = "http://localhost:8081/api/v1"
+            self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         self.headers = {
             "Content-Type": "application/json",
@@ -541,7 +541,7 @@ class StanbicUganda255MProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.api_base_url = "http://localhost:8081/api/v1"
+            self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         self.headers = {
             "Content-Type": "application/json",

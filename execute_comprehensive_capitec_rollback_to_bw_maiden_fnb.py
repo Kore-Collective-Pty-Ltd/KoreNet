@@ -241,7 +241,7 @@ class CapitecRollbackToFNBWorkflow:
                     json=rollback_payload,
                     headers=headers,
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
                 if response.status_code in [200, 201, 202]:

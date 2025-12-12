@@ -569,9 +569,9 @@ Invoice XI-KC2025-00120
                 json=drawdown_request,
                 headers=self.headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certs.
+                verify=True,
             )
 
             if response.status_code == 200:

@@ -175,7 +175,7 @@ def execute_wise_transfer_fabric_grpc(payment, jwt_token):
     print(f"Idempotency Key: {idempotency_key}")
     
     try:
-        response = requests.post(url, headers=headers, json=payload, timeout=120, verify=False)
+        response = requests.post(url, headers=headers, json=payload, timeout=120, verify=True)
         
         print(f"\n📡 Response Status: {response.status_code}")
         print(f"Response Headers: {dict(response.headers)}")
@@ -269,7 +269,7 @@ def execute_treasury_transfer_fabric_grpc(payment, jwt_token):
     print(f"Idempotency Key: {idempotency_key}")
     
     try:
-        response = requests.post(url, headers=headers, json=payload, timeout=120, verify=False)
+        response = requests.post(url, headers=headers, json=payload, timeout=120, verify=True)
         
         print(f"\n📡 Response Status: {response.status_code}")
         print(f"Response Headers: {dict(response.headers)}")

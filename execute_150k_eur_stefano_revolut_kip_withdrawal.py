@@ -130,7 +130,7 @@ def execute_stefano_revolut_150k_withdrawal():
                 endpoint,
                 json=transfer_payload,
                 headers=headers,
-                verify=False,
+                verify=True,
                 timeout=10,
             )
 

@@ -30,8 +30,8 @@ def test_vault_creation():
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"Status Code: {response.status_code}")

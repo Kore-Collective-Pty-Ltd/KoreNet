@@ -230,8 +230,8 @@ def execute_direct_api_force_credit(operation_config):
                 json=force_credit_payload,
                 headers=headers,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code in [200, 201]:

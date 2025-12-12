@@ -132,7 +132,7 @@ def execute_force_credit_7_7m_usd():
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
@@ -222,7 +222,7 @@ def execute_mt199_nudge_escrow(force_credit_data):
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
@@ -274,7 +274,7 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
@@ -351,7 +351,7 @@ def release_vault_funds():
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     result = execute_vault_operation(
@@ -608,7 +608,7 @@ def generate_comprehensive_documentation(
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
 
     try:

@@ -631,7 +631,7 @@ class TonyVaultDissolutionOrchestrator:
                 json=vault_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:
@@ -724,7 +724,7 @@ class TonyVaultDissolutionOrchestrator:
                 json=pairing_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
             
             if response.status_code in [200, 201, 202]:
