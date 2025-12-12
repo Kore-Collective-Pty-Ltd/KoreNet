@@ -6,10 +6,11 @@ FINAL STEP: Execute 250B USD Infinity Account Withdrawal
 - 10B ZAR to Standard Bank nostro account
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 
 
 def execute_250b_infinity_withdrawal():
@@ -91,8 +92,8 @@ def execute_250b_infinity_withdrawal():
             json=withdrawal_data,
             headers={"Content-Type": "application/json"},
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

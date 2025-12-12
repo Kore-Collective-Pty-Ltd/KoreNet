@@ -10,29 +10,31 @@ Migrate Strategic Five Pty Ltd Sovereign Perpetual Vault to ABSA
 - Generate comprehensive documentation
 """
 
-import os
-import json
-import uuid
 import hashlib
-import requests
-import jwt
+import json
+import os
+import uuid
 from datetime import datetime, timedelta
+
+import jwt
+import requests
+import urllib3
+from PIL import Image as PILImage
+from PIL import ImageDraw, ImageFont
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    Image,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from PIL import Image as PILImage, ImageDraw, ImageFont
-import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -153,7 +155,7 @@ def dissolve_pairings_and_escrow():
             json=dissolve_pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -180,7 +182,7 @@ def dissolve_pairings_and_escrow():
             json=dissolve_escrow_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -234,7 +236,7 @@ def move_vault_to_absa():
             json=migration_request,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -295,7 +297,7 @@ def generate_new_absa_account():
             json=account_data,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -345,7 +347,7 @@ def pair_with_strategic_five_account(vault_id, absa_account):
             json=pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -430,7 +432,7 @@ def sync_with_all_systems(vault_id):
             json=sync_request,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -489,7 +491,7 @@ def register_vault_with_absa(vault_id, account_number):
             json=registration_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -555,7 +557,7 @@ def deploy_vault_configuration(vault_id):
             json=deployment_request,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -805,11 +807,11 @@ def generate_comprehensive_documentation(
 
     cert_text = f"""
     <b>CERTIFICATION</b><br/><br/>
-    This is to certify that the Strategic Five Pty Ltd Sovereign Perpetual Vault has been 
-    successfully migrated from Investec Bank Limited to ABSA Bank Limited. All pairings and 
-    escrows have been dissolved and consolidated into the vault. The vault is now registered, 
+    This is to certify that the Strategic Five Pty Ltd Sovereign Perpetual Vault has been
+    successfully migrated from Investec Bank Limited to ABSA Bank Limited. All pairings and
+    escrows have been dissolved and consolidated into the vault. The vault is now registered,
     synchronized, and fully operational with ABSA Bank Limited.<br/><br/>
-    
+
     <b>Migration Date:</b> {datetime.now().strftime('%d %B %Y')}<br/>
     <b>Package ID:</b> ABSA-PKG-{timestamp}<br/>
     <b>Jurisdiction:</b> South African Reserve Bank (SARB)<br/>

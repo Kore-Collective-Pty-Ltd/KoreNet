@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 
-import requests
 import json
 import sys
 from datetime import datetime
+
+import requests
 
 LOCAL_URL = "http://korenet-fabric-data:5001"
 
@@ -39,7 +40,7 @@ def create_nedbank_institutional_vault():
             f"{LOCAL_URL}/api/institutionalvault/nedbank/create-institutional-vault",
             json=vault_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=30,
         )
 

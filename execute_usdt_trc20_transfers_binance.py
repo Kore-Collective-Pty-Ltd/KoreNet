@@ -1,11 +1,12 @@
 ﻿#!/usr/bin/env python3
 
-import os
-import sys
 import json
 import logging
-import requests
+import os
+import sys
 from datetime import datetime, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -44,7 +45,7 @@ def get_auth_token():
 def get_session():
     """Create requests session with production configuration"""
     session = requests.Session()
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Disable SSL verification for development
     return session
 

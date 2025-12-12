@@ -4,10 +4,11 @@ Execute 250B USD Infinity Account Withdrawal with Bank of America IOLTA Integrat
 Distribution: Vault transfer, 30B joint escrow, 10B ZAR nostro account
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -23,11 +24,11 @@ def get_auth_token():
     }
 
     try:
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(
             f"{BASE_URL}/api/onboarding/login",
             json=login_data,
-            verify=False,
+            verify=True,
             timeout=30,
         )
         if response.status_code == 200:
@@ -87,10 +88,10 @@ def create_standard_bank_bugan_jones_escrow(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/institutional-vault/create-investec-nostro-vault",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=escrow_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -157,10 +158,10 @@ def create_bank_of_america_iolta_pairing(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/institutional-vault/create-investec-nostro-vault",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=pairing_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -200,10 +201,10 @@ def execute_infinity_withdrawal(auth_token):
     try:
         vault_response = requests.post(
             f"{BASE_URL}/api/vault/create-callable-vault",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=vault_creation_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -252,10 +253,10 @@ def execute_infinity_withdrawal(auth_token):
 
         response = requests.post(
             f"{BASE_URL}/api/transfer/execute-vault-transfer",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=withdrawal_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=120,
         )
 
@@ -278,8 +279,8 @@ def verify_treasury_module():
     try:
         response = requests.get(
             "https://koreTreasury.korenet.cloud/api/treasury/status",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 

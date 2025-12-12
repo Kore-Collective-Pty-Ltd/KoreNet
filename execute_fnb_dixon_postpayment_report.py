@@ -4,16 +4,17 @@ Execute FNB Dixon Post-Payment Report with LICK and JWT Authentication
 Calls the automated payment PDF service for comprehensive payment reporting
 """
 
-import os
-import json
 import datetime
-import requests
 import hashlib
 import hmac
-import uuid
-import time
-from typing import Dict, Any, Optional
+import json
 import logging
+import os
+import time
+import uuid
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -52,8 +53,8 @@ class FNBDixonPostPaymentReporter:
     def get_lick_hmac_key(self) -> bytes:
         """Get LICK HMAC key from environment or Azure Key Vault"""
         try:
-            from azure.keyvault.secrets import SecretClient
             from azure.identity import DefaultAzureCredential
+            from azure.keyvault.secrets import SecretClient
 
             credential = DefaultAzureCredential()
             client = SecretClient(
@@ -122,7 +123,7 @@ class FNBDixonPostPaymentReporter:
         try:
             logger.info("Testing API connectivity...")
             response = requests.get(
-                f"{self.api_base_url}/health", timeout=10, verify=False
+                f"{self.api_base_url}/health", timeout=10, verify=True
             )
             if response.status_code == 200:
                 logger.info(f"API health check passed: {response.json()}")
@@ -152,7 +153,7 @@ class FNBDixonPostPaymentReporter:
                 f"{self.api_base_url}/api/test-auth",
                 headers=jwt_headers,
                 timeout=10,
-                verify=False,
+                verify=True,
             )
             if jwt_response.status_code == 200:
                 auth_status["jwt"] = True
@@ -172,7 +173,7 @@ class FNBDixonPostPaymentReporter:
                 json={"test": "lick_verification"},
                 headers=lick_headers,
                 timeout=10,
-                verify=False,
+                verify=True,
             )
             if lick_response.status_code in [200, 404]:
                 auth_status["lick"] = True
@@ -208,7 +209,7 @@ class FNBDixonPostPaymentReporter:
                 json=self.fnb_dixon_payment_data,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             logger.info(f"Response Status: {response.status_code}")

@@ -4,11 +4,12 @@ Server-side Execution Fallback for 500k GBP Vale-Wise Bridge Transfer
 Alternative execution method using server-side processing
 """
 
-import requests
-import json
-import jwt
 import datetime
+import json
 import os
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
@@ -93,8 +94,8 @@ def execute_server_side_transfer():
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"ðŸ“¡ Response: {response.status_code}")

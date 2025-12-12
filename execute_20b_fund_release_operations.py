@@ -6,25 +6,26 @@ Execute 20B Fund Release Operations
 - Execute complete workflow: release funds â†’ dissolve pairings â†’ sync master vault â†’ re-add pairings â†’ parallel releases â†’ confirm settlement
 """
 
-import os
-import sys
-import requests
+import concurrent.futures
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import concurrent.futures
-from datetime import datetime, timezone, timedelta
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-from requests.exceptions import RequestException
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+from datetime import datetime, timedelta, timezone
+
+import requests
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from requests.adapters import HTTPAdapter
+from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -87,7 +88,7 @@ def get_session():
         total=3, backoff_factor=2, status_forcelist=[408, 502, 503, 504]
     )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
     return session
 

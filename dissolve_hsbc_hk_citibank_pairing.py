@@ -4,11 +4,12 @@ Dissolve HSBC Hong Kong Vault Pairing with Citibank
 Removes Citibank from the Vale bridge configuration while preserving other bank connections
 """
 
-import requests
 import json
-import uuid
 import os
+import uuid
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -96,8 +97,8 @@ def dissolve_hsbc_hk_citibank_pairing():
             json=dissolution_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -149,8 +150,8 @@ def update_vault_configuration(updated_config):
             json=config_update_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -199,8 +200,8 @@ def verify_dissolution():
             f"{API_BASE_URL}/api/vault/HSBC_HK_INSTITUTIONAL_50B/configuration",
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
