@@ -11,364 +11,336 @@ Includes required signatures for high-value transfers
 """
 
 
-
-import requests
-
-import json
-
 import datetime
-
-import jwt
-
-import time
-
 import hashlib
-
+import json
+import time
 from decimal import Decimal
 
-
+import jwt
+import requests
 
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 
 
-
 JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
-
 
 
 # SETTLEMENT_DATA = {
 
-    # "messageId": "KORENET-SETTLEMENT-20250812",
+# "messageId": "KORENET-SETTLEMENT-20250812",
 
-    # "instructionId": "KORE-INF01-150MUSD",
+# "instructionId": "KORE-INF01-150MUSD",
 
 # Orphaned dictionary commented out:
 # PAYMENT_DATA = {
 #    "amount": 150000000.00,  # $150M USD
 
-    # "currency": "USD",
+# "currency": "USD",
 
-    # "debtorBIC": "KORENETVXXX",
+# "debtorBIC": "KORENETVXXX",
 
-    # "creditorBIC": "CHASUS33XXX",
+# "creditorBIC": "CHASUS33XXX",
 
-    # "creationDateTime": "2025-08-12T14:05:00Z",
+# "creationDateTime": "2025-08-12T14:05:00Z",
 
-    # "priority": "HIGH",
+# "priority": "HIGH",
 
-    # "settlementRail": "SWIFT"
+# "settlementRail": "SWIFT"
 
 # }
 
 
-
 # REQUIRED_SIGNERS = [
 
-    # "General Benjii",
+# "General Benjii",
 
-    # "BW Maiden", 
+# "BW Maiden",
 
-    # "settlement.executor@korenet.vip"
+# "settlement.executor@korenet.vip"
 # ]
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
-
 # def generate_proper_jwt_token():
-    # pass
+# pass
 
-    # """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
+# """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
-    # try:
-    # key_bytes = JWT_SECRET_KEY.encode('utf-8')
+# try:
+# key_bytes = JWT_SECRET_KEY.encode('utf-8')
 
-    # sha256_hash = hashlib.sha256(key_bytes).digest()
+# sha256_hash = hashlib.sha256(key_bytes).digest()
 
-    
 
-    # issuer = "korenet.cloud"
+# issuer = "korenet.cloud"
 
-    # audience = "api.korenet.cloud"
+# audience = "api.korenet.cloud"
 
-    
 
-    # payload = {
+# payload = {
 
-        # "sub": "settlement.executor@korenet.vip",
+# "sub": "settlement.executor@korenet.vip",
 
-        # "iss": issuer,
+# "iss": issuer,
 
-        # "aud": audience,
+# "aud": audience,
 
-        # "exp": int(time.time()) + 3600,  # 1 hour expiration
+# "exp": int(time.time()) + 3600,  # 1 hour expiration
 
-        # "iat": int(time.time()),
+# "iat": int(time.time()),
 
-        # "name": "settlement.executor@korenet.vip",
+# "name": "settlement.executor@korenet.vip",
 
-        # "role": "settlement_admin",
+# "role": "settlement_admin",
 
-        # "vault_access": ["kcsa", "settlement", "swift"],
+# "vault_access": ["kcsa", "settlement", "swift"],
 
-        # "permissions": ["transfer:execute", "settlement:process", "swift:send", "multisig:validate"]
+# "permissions": ["transfer:execute", "settlement:process", "swift:send", "multisig:validate"]
 
-    # }
+# }
 
-    
 
-    # token = jwt.encode(payload, sha256_hash, algorithm="HS256")
+# token = jwt.encode(payload, sha256_hash, algorithm="HS256")
 
-    # print(f"Generated JWT token using SHA256 hashed secret key")
+# print(f"Generated JWT token using SHA256 hashed secret key")
 
-    # return token
+# return token
 
-    
 
-    # except Exception as e:
+# except Exception as e:
 
-        # print(f"Failed to generate JWT token: {e}")
+# print(f"Failed to generate JWT token: {e}")
 
-        # return None
-
+# return None
 
 
 # def test_api_connectivity():
-    # pass
+# pass
 
-    # """Test API connectivity and authentication"""
+# """Test API connectivity and authentication"""
 
-    # try:
-    # print("Testing API connectivity...")
+# try:
+# print("Testing API connectivity...")
 
-    # response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
+# response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
 
-    # print(f"Test endpoint response: {response.status_code}")
+# print(f"Test endpoint response: {response.status_code}")
 
-    # if response.status_code == 200:
+# if response.status_code == 200:
 
-        # result = response.json()
+# result = response.json()
 
-        # print(f"API Response: {result}")
+# print(f"API Response: {result}")
 
-        # print(f"JWT Config - Issuer: {result.get('jwtConfig', {}).get('issuer')}")
+# print(f"JWT Config - Issuer: {result.get('jwtConfig', {}).get('issuer')}")
 
-        # print(f"JWT Config - Audience: {result.get('jwtConfig', {}).get('audience')}")
+# print(f"JWT Config - Audience: {result.get('jwtConfig', {}).get('audience')}")
 
-        # return True
+# return True
 
-    # return False
+# return False
 
-    # except Exception as e:
+# except Exception as e:
 
-        # print(f"API connectivity test failed: {e}")
+# print(f"API connectivity test failed: {e}")
 
-        # return False
-
+# return False
 
 
 # def execute_settlement():
-    # pass
+# pass
 
-    # """Execute the real $150M USD settlement with multi-signature validation"""
+# """Execute the real $150M USD settlement with multi-signature validation"""
 
-    # print("🚨 EXECUTING REAL $150M USD SETTLEMENT WITH MULTI-SIGNATURE VALIDATION 🚨")
+# print("🚨 EXECUTING REAL $150M USD SETTLEMENT WITH MULTI-SIGNATURE VALIDATION 🚨")
 
-    # print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
+# print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
 
-    # print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
+# print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
 
-    # print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
+# print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
 
-    # print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
+# print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
 
-    # print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
+# print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
 
-    # print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
+# print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
 
-    # print(f"Vault ID: {KCSA_VAULT_ID}")
+# print(f"Vault ID: {KCSA_VAULT_ID}")
 
-    # print("-" * 80)
+# print("-" * 80)
 
-    
 
-    # if not test_api_connectivity():
+# if not test_api_connectivity():
 
-        # print("❌ API connectivity test failed")
+# print("❌ API connectivity test failed")
 
-        # return None
+# return None
 
-    
 
-    # jwt_token = generate_proper_jwt_token()
+# jwt_token = generate_proper_jwt_token()
 
-    # if not jwt_token:
+# if not jwt_token:
 
-        # print("❌ Failed to generate JWT token")
+# print("❌ Failed to generate JWT token")
 
-        # return None
+# return None
 
-    
 
-    # settlement_request = {
+# settlement_request = {
 
-        # "vaultId": KCSA_VAULT_ID,
+# "vaultId": KCSA_VAULT_ID,
 
-        # "bankAccountId": "INSTITUTIONAL-SETTLEMENT-USD",
+# "bankAccountId": "INSTITUTIONAL-SETTLEMENT-USD",
 
-        # "amount": SETTLEMENT_DATA["amount"],
+# "amount": SETTLEMENT_DATA["amount"],
 
-        # "currency": SETTLEMENT_DATA["currency"],
+# "currency": SETTLEMENT_DATA["currency"],
 
-        # "reference": SETTLEMENT_DATA["instructionId"],
+# "reference": SETTLEMENT_DATA["instructionId"],
 
-        # "signers": REQUIRED_SIGNERS,
+# "signers": REQUIRED_SIGNERS,
 
-        # "swiftCode": SETTLEMENT_DATA["creditorBIC"],
+# "swiftCode": SETTLEMENT_DATA["creditorBIC"],
 
-        # "beneficiaryName": "Chase Bank USA - Institutional Settlement"
+# "beneficiaryName": "Chase Bank USA - Institutional Settlement"
 
-    # }
+# }
 
-    
 
-    # headers = {
+# headers = {
 
-        # "Content-Type": "application/json",
+# "Content-Type": "application/json",
 
-        # "Authorization": f"Bearer {jwt_token}",
+# "Authorization": f"Bearer {jwt_token}",
 
-        # "X-KoreNet-Client": "settlement-executor/v1.0",
+# "X-KoreNet-Client": "settlement-executor/v1.0",
 
-        # "X-Settlement-Type": "REAL",
+# "X-Settlement-Type": "REAL",
 
-        # "X-Transaction-Priority": "HIGH",
+# "X-Transaction-Priority": "HIGH",
 
-        # "X-Multi-Signature-Required": "true"
+# "X-Multi-Signature-Required": "true"
 
-    # }
+# }
 
-    
 
-    # try:
-    # print("Sending settlement request with multi-signature validation...")
+# try:
+# print("Sending settlement request with multi-signature validation...")
 
-    # print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
+# print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
 
-    # print(f"Vault ID: {settlement_request['vaultId']}")
+# print(f"Vault ID: {settlement_request['vaultId']}")
 
-    # print(f"Signers: {settlement_request['signers']}")
+# print(f"Signers: {settlement_request['signers']}")
 
-    
 
-    # response = requests.post(
+# response = requests.post(
 
-        # SETTLEMENT_ENDPOINT,
+# SETTLEMENT_ENDPOINT,
 
-        # json=settlement_request,
+# json=settlement_request,
 
-        # headers=headers,
+# headers=headers,
 
-        # timeout=120  # Extended timeout for high-value settlement
+# timeout=120  # Extended timeout for high-value settlement
 
-    # )
+# )
 
-    
 
-    # print(f"Response Status: {response.status_code}")
+# print(f"Response Status: {response.status_code}")
 
-    # print(f"Response Headers: {dict(response.headers)}")
+# print(f"Response Headers: {dict(response.headers)}")
 
-    
 
-    # if response.status_code == 200:
+# if response.status_code == 200:
 
-        # result = response.json()
+# result = response.json()
 
-        # print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
+# print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
 
-        # print(f"Transfer ID: {result.get('transferId', 'N/A')}")
+# print(f"Transfer ID: {result.get('transferId', 'N/A')}")
 
-        # print(f"Settlement Status: {result.get('success', 'N/A')}")
+# print(f"Settlement Status: {result.get('success', 'N/A')}")
 
-        # print(f"Blockchain TX ID: {result.get('blockchainTxId', 'N/A')}")
+# print(f"Blockchain TX ID: {result.get('blockchainTxId', 'N/A')}")
 
-        # print(f"External Address: {result.get('externalAddress', 'N/A')}")
+# print(f"External Address: {result.get('externalAddress', 'N/A')}")
 
-        # print(f"Message: {result.get('message', 'N/A')}")
+# print(f"Message: {result.get('message', 'N/A')}")
 
-        # return result
+# return result
 
-    # elif response.status_code == 400:
+# elif response.status_code == 400:
 
-        # print("❌ BAD REQUEST")
+# print("❌ BAD REQUEST")
 
-        # print(f"Response: {response.text}")
+# print(f"Response: {response.text}")
 
-        # error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
+# error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
 
-        # if "signatures" in response.text.lower():
+# if "signatures" in response.text.lower():
 
-            # print("Multi-signature validation failed - checking signature requirements...")
+# print("Multi-signature validation failed - checking signature requirements...")
 
-        # return None
+# return None
 
-    # elif response.status_code == 401:
+# elif response.status_code == 401:
 
-        # print("❌ AUTHENTICATION FAILED")
+# print("❌ AUTHENTICATION FAILED")
 
-        # print(f"Response: {response.text}")
+# print(f"Response: {response.text}")
 
-        # return None
+# return None
 
-    # else:
+# else:
 
-        # print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
+# print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
 
-        # print(f"Response: {response.text}")
+# print(f"Response: {response.text}")
 
-        # return None
+# return None
 
-        
 
-    # except requests.exceptions.RequestException as e:
+# except requests.exceptions.RequestException as e:
 
-        # print(f"❌ CONNECTION ERROR: {e}")
+# print(f"❌ CONNECTION ERROR: {e}")
 
-        # return None
+# return None
 
-    # except Exception as e:
+# except Exception as e:
 
-        # print(f"❌ UNEXPECTED ERROR: {e}")
+# print(f"❌ UNEXPECTED ERROR: {e}")
 
-        # return None
-
+# return None
 
 
 # if __name__ == "__main__":
 
-    # result = execute_settlement()
+# result = execute_settlement()
 
-    # if result:
+# if result:
 
-        # print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
+# print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
 
-        # print("Settlement processing through SWIFT network...")
+# print("Settlement processing through SWIFT network...")
 
-        # print("Monitor settlement status through KoreNet dashboard")
+# print("Monitor settlement status through KoreNet dashboard")
 
-        # print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
+# print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
 
-        # print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
+# print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
 
-    # else:
+# else:
 
-        # print("\n💥 SETTLEMENT EXECUTION FAILED")
+# print("\n💥 SETTLEMENT EXECUTION FAILED")
 
-        # print("Multi-signature validation or API configuration issue")
+# print("Multi-signature validation or API configuration issue")
 
-        # print("Check KoreNet API logs for detailed error information")
+# print("Check KoreNet API logs for detailed error information")
 
 # Execute $150M USD FIToFI Customer Credit Transfer with Multi-Signature Validation
 
@@ -377,7 +349,6 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 # Includes required signatures for high-value transfers
 
 # """
-
 
 
 # import requests
@@ -395,352 +366,330 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 # from decimal import Decimal
 
 
-
 # import os
 
 # KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # if os.getenv("ENVIRONMENT") == "development":
 
-    # KORENET_API_BASE = "https://api.korenet.cloud/api"
+# KORENET_API_BASE = "https://api.korenet.cloud/api"
 
 # SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
-
 
 
 # JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
 
 
-
 # SETTLEMENT_DATA = {
 
-    # "messageId": "KORENET-SETTLEMENT-20250812",
+# "messageId": "KORENET-SETTLEMENT-20250812",
 
-    # "instructionId": "KORE-INF01-150MUSD",
+# "instructionId": "KORE-INF01-150MUSD",
 
 # Orphaned dictionary commented out:
 # PAYMENT_DATA = {
 #    "amount": 150000000.00,  # $150M USD
 
-    # "currency": "USD",
+# "currency": "USD",
 
-    # "debtorBIC": "KORENETVXXX",
+# "debtorBIC": "KORENETVXXX",
 
-    # "creditorBIC": "CHASUS33XXX",
+# "creditorBIC": "CHASUS33XXX",
 
-    # "creationDateTime": "2025-08-12T14:05:00Z",
+# "creationDateTime": "2025-08-12T14:05:00Z",
 
-    # "priority": "HIGH",
+# "priority": "HIGH",
 
-    # "settlementRail": "SWIFT"
+# "settlementRail": "SWIFT"
 
 # }
 
 
-
 # REQUIRED_SIGNERS = [
 
-    # "General Benjii",
+# "General Benjii",
 
-    # "BW Maiden", 
+# "BW Maiden",
 
-    # "settlement.executor@korenet.vip"
+# "settlement.executor@korenet.vip"
 # ]
 # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
-
 # def generate_proper_jwt_token():
-    # pass
+# pass
 
-    # """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
+# """Generate a proper JWT token using the correct secret key and SHA256 hashing"""
 
-    # try:
-    # key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
+# try:
+# key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
 
-    # sha256_hash = hashlib.sha256(key_bytes).digest() if key_bytes else hashlib.sha256(b"").digest()
+# sha256_hash = hashlib.sha256(key_bytes).digest() if key_bytes else hashlib.sha256(b"").digest()
 
-    
 
-    # issuer = "korenet.cloud"
+# issuer = "korenet.cloud"
 
-    # audience = "api.korenet.cloud"
+# audience = "api.korenet.cloud"
 
-    
 
-    # payload = {
+# payload = {
 
-        # "sub": "settlement.executor@korenet.vip",
+# "sub": "settlement.executor@korenet.vip",
 
-        # "iss": issuer,
+# "iss": issuer,
 
-        # "aud": audience,
+# "aud": audience,
 
-        # "exp": int(time.time()) + 3600,  # 1 hour expiration
+# "exp": int(time.time()) + 3600,  # 1 hour expiration
 
-        # "iat": int(time.time()),
+# "iat": int(time.time()),
 
-        # "name": "settlement.executor@korenet.vip",
+# "name": "settlement.executor@korenet.vip",
 
-        # "role": "settlement_admin",
+# "role": "settlement_admin",
 
-        # "vault_access": ["kcsa", "settlement", "swift"],
+# "vault_access": ["kcsa", "settlement", "swift"],
 
-        # "permissions": ["transfer:execute", "settlement:process", "swift:send", "multisig:validate"]
+# "permissions": ["transfer:execute", "settlement:process", "swift:send", "multisig:validate"]
 
-    # }
+# }
 
-    
 
-    # token = jwt.encode(payload, sha256_hash, algorithm="HS256")
+# token = jwt.encode(payload, sha256_hash, algorithm="HS256")
 
-    # print(f"Generated JWT token using SHA256 hashed secret key")
+# print(f"Generated JWT token using SHA256 hashed secret key")
 
-    # return token
+# return token
 
-    
 
-    # except Exception as e:
+# except Exception as e:
 
-        # print(f"Failed to generate JWT token: {e}")
+# print(f"Failed to generate JWT token: {e}")
 
-        # return None
-
+# return None
 
 
 # def test_api_connectivity():
-    # pass
+# pass
 
-    # """Test API connectivity and authentication"""
+# """Test API connectivity and authentication"""
 
-    # try:
-    # print("Testing API connectivity...")
+# try:
+# print("Testing API connectivity...")
 
-    # response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
+# response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
 
-    # print(f"Test endpoint response: {response.status_code}")
+# print(f"Test endpoint response: {response.status_code}")
 
-    # if response.status_code == 200:
+# if response.status_code == 200:
 
-        # result = response.json()
+# result = response.json()
 
-        # print(f"API Response: {result}")
+# print(f"API Response: {result}")
 
-        # print(f"JWT Config - Issuer: {result.get('jwtConfig', {}).get('issuer')}")
+# print(f"JWT Config - Issuer: {result.get('jwtConfig', {}).get('issuer')}")
 
-        # print(f"JWT Config - Audience: {result.get('jwtConfig', {}).get('audience')}")
+# print(f"JWT Config - Audience: {result.get('jwtConfig', {}).get('audience')}")
 
-        # return True
+# return True
 
-    # return False
+# return False
 
-    # except Exception as e:
+# except Exception as e:
 
-        # print(f"API connectivity test failed: {e}")
+# print(f"API connectivity test failed: {e}")
 
-        # return False
-
+# return False
 
 
 # def execute_settlement():
-    # pass
+# pass
 
-    # """Execute the real $150M USD settlement with multi-signature validation"""
+# """Execute the real $150M USD settlement with multi-signature validation"""
 
-    # print("🚨 EXECUTING REAL $150M USD SETTLEMENT WITH MULTI-SIGNATURE VALIDATION 🚨")
+# print("🚨 EXECUTING REAL $150M USD SETTLEMENT WITH MULTI-SIGNATURE VALIDATION 🚨")
 
-    # print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
+# print(f"From: {SETTLEMENT_DATA['debtorBIC']}")
 
-    # print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
+# print(f"To: {SETTLEMENT_DATA['creditorBIC']}")
 
-    # print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
+# print(f"Amount: ${SETTLEMENT_DATA['amount']:,.2f} {SETTLEMENT_DATA['currency']}")
 
-    # print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
+# print(f"Message ID: {SETTLEMENT_DATA['messageId']}")
 
-    # print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
+# print(f"Instruction ID: {SETTLEMENT_DATA['instructionId']}")
 
-    # print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
+# print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
 
-    # print(f"Vault ID: {KCSA_VAULT_ID}")
+# print(f"Vault ID: {KCSA_VAULT_ID}")
 
-    # print("-" * 80)
+# print("-" * 80)
 
-    
 
-    # if not test_api_connectivity():
+# if not test_api_connectivity():
 
-        # print("❌ API connectivity test failed")
+# print("❌ API connectivity test failed")
 
-        # return None
+# return None
 
-    
 
-    # jwt_token = generate_proper_jwt_token()
+# jwt_token = generate_proper_jwt_token()
 
-    # if not jwt_token:
+# if not jwt_token:
 
-        # print("❌ Failed to generate JWT token")
+# print("❌ Failed to generate JWT token")
 
-        # return None
+# return None
 
-    
 
-    # settlement_request = {
+# settlement_request = {
 
-        # "vaultId": KCSA_VAULT_ID,
+# "vaultId": KCSA_VAULT_ID,
 
-        # "bankAccountId": "INSTITUTIONAL-SETTLEMENT-USD",
+# "bankAccountId": "INSTITUTIONAL-SETTLEMENT-USD",
 
-        # "amount": SETTLEMENT_DATA["amount"],
+# "amount": SETTLEMENT_DATA["amount"],
 
-        # "currency": SETTLEMENT_DATA["currency"],
+# "currency": SETTLEMENT_DATA["currency"],
 
-        # "reference": SETTLEMENT_DATA["instructionId"],
+# "reference": SETTLEMENT_DATA["instructionId"],
 
-        # "signers": REQUIRED_SIGNERS,
+# "signers": REQUIRED_SIGNERS,
 
-        # "swiftCode": SETTLEMENT_DATA["creditorBIC"],
+# "swiftCode": SETTLEMENT_DATA["creditorBIC"],
 
-        # "beneficiaryName": "Chase Bank USA - Institutional Settlement"
+# "beneficiaryName": "Chase Bank USA - Institutional Settlement"
 
-    # }
+# }
 
-    
 
-    # headers = {
+# headers = {
 
-        # "Content-Type": "application/json",
+# "Content-Type": "application/json",
 
-        # "Authorization": f"Bearer {jwt_token}",
+# "Authorization": f"Bearer {jwt_token}",
 
-        # "X-KoreNet-Client": "settlement-executor/v1.0",
+# "X-KoreNet-Client": "settlement-executor/v1.0",
 
-        # "X-Settlement-Type": "REAL",
+# "X-Settlement-Type": "REAL",
 
-        # "X-Transaction-Priority": "HIGH",
+# "X-Transaction-Priority": "HIGH",
 
-        # "X-Multi-Signature-Required": "true"
+# "X-Multi-Signature-Required": "true"
 
-    # }
+# }
 
-    
 
-    # try:
-    # print("Sending settlement request with multi-signature validation...")
+# try:
+# print("Sending settlement request with multi-signature validation...")
 
-    # print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
+# print(f"Endpoint: {SETTLEMENT_ENDPOINT}")
 
-    # print(f"Vault ID: {settlement_request['vaultId']}")
+# print(f"Vault ID: {settlement_request['vaultId']}")
 
-    # print(f"Signers: {settlement_request['signers']}")
+# print(f"Signers: {settlement_request['signers']}")
 
-    
 
-    # response = requests.post(
+# response = requests.post(
 
-        # SETTLEMENT_ENDPOINT,
+# SETTLEMENT_ENDPOINT,
 
-        # json=settlement_request,
+# json=settlement_request,
 
-        # headers=headers,
+# headers=headers,
 
-        # timeout=120  # Extended timeout for high-value settlement
+# timeout=120  # Extended timeout for high-value settlement
 
-    # )
+# )
 
-    
 
-    # print(f"Response Status: {response.status_code}")
+# print(f"Response Status: {response.status_code}")
 
-    # print(f"Response Headers: {dict(response.headers)}")
+# print(f"Response Headers: {dict(response.headers)}")
 
-    
 
-    # if response.status_code == 200:
+# if response.status_code == 200:
 
-        # result = response.json()
+# result = response.json()
 
-        # print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
+# print("✅ SETTLEMENT INITIATED SUCCESSFULLY")
 
-        # print(f"Transfer ID: {result.get('transferId', 'N/A')}")
+# print(f"Transfer ID: {result.get('transferId', 'N/A')}")
 
-        # print(f"Settlement Status: {result.get('success', 'N/A')}")
+# print(f"Settlement Status: {result.get('success', 'N/A')}")
 
-        # print(f"Blockchain TX ID: {result.get('blockchainTxId', 'N/A')}")
+# print(f"Blockchain TX ID: {result.get('blockchainTxId', 'N/A')}")
 
-        # print(f"External Address: {result.get('externalAddress', 'N/A')}")
+# print(f"External Address: {result.get('externalAddress', 'N/A')}")
 
-        # print(f"Message: {result.get('message', 'N/A')}")
+# print(f"Message: {result.get('message', 'N/A')}")
 
-        # return result
+# return result
 
-    # elif response.status_code == 400:
+# elif response.status_code == 400:
 
-        # print("❌ BAD REQUEST")
+# print("❌ BAD REQUEST")
 
-        # print(f"Response: {response.text}")
+# print(f"Response: {response.text}")
 
-        # error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
+# error_data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
 
-        # if "signatures" in response.text.lower():
+# if "signatures" in response.text.lower():
 
-            # print("Multi-signature validation failed - checking signature requirements...")
+# print("Multi-signature validation failed - checking signature requirements...")
 
-        # return None
+# return None
 
-    # elif response.status_code == 401:
+# elif response.status_code == 401:
 
-        # print("❌ AUTHENTICATION FAILED")
+# print("❌ AUTHENTICATION FAILED")
 
-        # print(f"Response: {response.text}")
+# print(f"Response: {response.text}")
 
-        # return None
+# return None
 
-    # else:
+# else:
 
-        # print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
+# print(f"❌ SETTLEMENT FAILED - HTTP {response.status_code}")
 
-        # print(f"Response: {response.text}")
+# print(f"Response: {response.text}")
 
-        # return None
+# return None
 
-        
 
-    # except requests.exceptions.RequestException as e:
+# except requests.exceptions.RequestException as e:
 
-        # print(f"❌ CONNECTION ERROR: {e}")
+# print(f"❌ CONNECTION ERROR: {e}")
 
-        # return None
+# return None
 
-    # except Exception as e:
+# except Exception as e:
 
-        # print(f"❌ UNEXPECTED ERROR: {e}")
+# print(f"❌ UNEXPECTED ERROR: {e}")
 
-        # return None
-
+# return None
 
 
 # if __name__ == "__main__":
 
-    # result = execute_settlement()
+# result = execute_settlement()
 
-    # if result:
+# if result:
 
-        # print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
+# print("\n🎯 REAL $150M USD SETTLEMENT EXECUTION COMPLETE")
 
-        # print("Settlement processing through SWIFT network...")
+# print("Settlement processing through SWIFT network...")
 
-        # print("Monitor settlement status through KoreNet dashboard")
+# print("Monitor settlement status through KoreNet dashboard")
 
-        # print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
+# print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
 
-        # print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
+# print(f"MT103 Reference: {SETTLEMENT_DATA['instructionId']}")
 
-    # else:
+# else:
 
-        # print("\n💥 SETTLEMENT EXECUTION FAILED")
+# print("\n💥 SETTLEMENT EXECUTION FAILED")
 
-        # print("Multi-signature validation or API configuration issue")
+# print("Multi-signature validation or API configuration issue")
 
-        # print("Check KoreNet API logs for detailed error information")
-
+# print("Check KoreNet API logs for detailed error information")

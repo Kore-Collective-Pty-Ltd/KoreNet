@@ -16,16 +16,17 @@ Operations:
 8. Anchor to blockchain
 """
 
+import hashlib
+import json
 import os
 import sys
-import json
 import time
+from datetime import datetime, timedelta, timezone
+
 import jwt
 import requests
-import hashlib
-from datetime import datetime, timezone, timedelta
-from requests.exceptions import RequestException
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

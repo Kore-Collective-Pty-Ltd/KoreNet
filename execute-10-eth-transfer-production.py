@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 
-import requests
 import json
+import os
 import sys
 from datetime import datetime
-import os
+
+import requests
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":

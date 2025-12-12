@@ -1,10 +1,10 @@
 ﻿#!/usr/bin/env python3
-import requests
 import json
+import os
 import time
 from datetime import datetime, timezone
 
-import os
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LOCAL_URL = f"{API_BASE_URL}/api"
@@ -12,7 +12,9 @@ LOCAL_URL = f"{API_BASE_URL}/api"
 # Production mode by default - set KORENET_MOCK_MODE=true only for testing
 MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 if MOCK_MODE:
-    raise RuntimeError("MOCK_MODE is not allowed in production. Set KORENET_MOCK_MODE=false or remove the environment variable.")
+    raise RuntimeError(
+        "MOCK_MODE is not allowed in production. Set KORENET_MOCK_MODE=false or remove the environment variable."
+    )
 
 
 def get_auth_token():

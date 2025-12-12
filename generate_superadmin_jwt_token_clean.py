@@ -4,14 +4,15 @@ Generate JWT superadmin token for KoreNet API production use
 Replacement for broken benjii dashboard API key creation
 """
 
-import os
-import requests
-import json
-import jwt
 import datetime
 import hashlib
+import json
+import os
 import sys
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import jwt
+import requests
 
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 JWT_ISSUER = "korenet.cloud"

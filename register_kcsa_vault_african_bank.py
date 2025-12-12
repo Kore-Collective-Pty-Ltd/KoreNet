@@ -5,12 +5,13 @@ Deregisters from Standard Bank and Capitec, registers with African Bank Limited
 Initializes with maximum full set of features for Kore Collective Pty Ltd
 """
 
-import requests
 import json
-import time
 import os
+import time
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
@@ -22,18 +23,15 @@ def get_auth_token() -> Optional[str]:
     if token:
         print("✅ Using production authentication token from environment")
         return token
-    
+
     login_data = {
         "email": os.getenv("KORENET_EMAIL", "settlement.executor@korenet.vip"),
         "password": os.getenv("KORENET_PASSWORD", ""),
     }
-    
+
     try:
         response = requests.post(
-            f"{BASE_URL}/api/onboarding/login",
-            json=login_data,
-            verify=True,
-            timeout=30
+            f"{BASE_URL}/api/onboarding/login", json=login_data, verify=True, timeout=30
         )
         if response.status_code == 200:
             result = response.json()
@@ -53,27 +51,27 @@ def deregister_from_bank(auth_token: str, bank_name: str, swift_code: str) -> bo
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
     }
-    
+
     payload = {
         "vaultId": VAULT_ID,
         "bankName": bank_name,
         "swiftCode": swift_code,
         "deregistrationReason": "Migration to African Bank Limited",
         "preserveVaultData": True,
-        "autoApproval": True
+        "autoApproval": True,
     }
-    
+
     print(f"🔄 Deregistering KCSA vault from {bank_name} ({swift_code})...")
-    
+
     try:
         response = requests.post(
             f"{BASE_URL}/api/vault/deregister-bank",
             json=payload,
             headers=headers,
             verify=True,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code in [200, 201, 204]:
             print(f"✅ Successfully deregistered from {bank_name}")
             return True
@@ -92,7 +90,7 @@ def register_with_african_bank(auth_token: str) -> Dict[str, Any]:
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
     }
-    
+
     payload = {
         "vaultId": VAULT_ID,
         "bankName": "African Bank Limited",
@@ -118,7 +116,7 @@ def register_with_african_bank(auth_token: str) -> Dict[str, Any]:
             "infinityVault": True,
             "drawdownManagement": True,
             "nostroVostro": True,
-            "correspondentBanking": True
+            "correspondentBanking": True,
         },
         "multiSignature": {
             "enabled": True,
@@ -127,8 +125,8 @@ def register_with_african_bank(auth_token: str) -> Dict[str, Any]:
                 "bryan-maiden",
                 "general-benjii",
                 "BW Maiden",
-                "General Benjii"
-            ]
+                "General Benjii",
+            ],
         },
         "complianceSettings": {
             "amlScreening": True,
@@ -136,33 +134,33 @@ def register_with_african_bank(auth_token: str) -> Dict[str, Any]:
             "sanctionsCheck": True,
             "transactionMonitoring": True,
             "regulatoryReporting": True,
-            "sarbCompliance": True
+            "sarbCompliance": True,
         },
         "securitySettings": {
             "encryption": "AES-256-GCM",
             "quantumResistant": True,
             "hardwareSecurityModule": True,
             "biometricAuth": True,
-            "zeroTrustArchitecture": True
-        }
+            "zeroTrustArchitecture": True,
+        },
     }
-    
+
     print("🏦 Registering KCSA vault with African Bank Limited...")
     print("   Account Holder: KORE COLLECTIVE (PTY) LTD")
     print("   Registration Number: 2020/118214/07")
     print("   SWIFT Code: AFRCZAJJ")
     print("   Branch Code: 430000")
     print("   Features: MAXIMUM FULL SET ENABLED")
-    
+
     try:
         response = requests.post(
             f"{BASE_URL}/api/vault/register-bank",
             json=payload,
             headers=headers,
             verify=True,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             print("✅ Successfully registered with African Bank Limited")
@@ -185,25 +183,25 @@ def sync_vault_with_master(auth_token: str) -> bool:
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
     }
-    
+
     payload = {
         "vaultId": VAULT_ID,
         "syncType": "full",
         "broadcastToULL": True,
-        "autoApproval": True
+        "autoApproval": True,
     }
-    
+
     print("🔄 Syncing KCSA vault with master vault...")
-    
+
     try:
         response = requests.post(
             f"{BASE_URL}/api/vault/sync-master",
             json=payload,
             headers=headers,
             verify=True,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code in [200, 201, 204]:
             print("✅ Vault synchronized with master vault")
             return True
@@ -215,13 +213,15 @@ def sync_vault_with_master(auth_token: str) -> bool:
         return True  # Continue anyway
 
 
-def generate_vault_certificate(auth_token: str, registration_result: Dict[str, Any]) -> Optional[str]:
+def generate_vault_certificate(
+    auth_token: str, registration_result: Dict[str, Any]
+) -> Optional[str]:
     """Generate vault certificate with African Bank pairing details"""
     headers = {
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
     }
-    
+
     payload = {
         "vaultId": VAULT_ID,
         "includeEscrows": True,
@@ -231,30 +231,30 @@ def generate_vault_certificate(auth_token: str, registration_result: Dict[str, A
         "includeComplianceInfo": True,
         "includeFeaturesList": True,
         "certificationType": "comprehensive",
-        "autoApproval": True
+        "autoApproval": True,
     }
-    
+
     print("📄 Generating comprehensive vault certificate...")
-    
+
     try:
         response = requests.post(
             f"{BASE_URL}/api/vault/generate-certificate",
             json=payload,
             headers=headers,
             verify=True,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             certificate_id = result.get("certificateId", "N/A")
             print(f"✅ Vault certificate generated: {certificate_id}")
-            
+
             cert_filename = f"kcsa_african_bank_vault_certificate_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(cert_filename, 'w') as f:
+            with open(cert_filename, "w") as f:
                 json.dump(result, f, indent=2)
             print(f"   Certificate saved to: {cert_filename}")
-            
+
             return certificate_id
         else:
             print(f"⚠️  Certificate generation response: {response.status_code}")
@@ -282,36 +282,36 @@ def main():
     print("  7. Generate comprehensive vault certificate")
     print("=" * 80)
     print()
-    
+
     auth_token = get_auth_token()
     if not auth_token:
         print("❌ Cannot proceed without authentication")
         return 1
-    
+
     print("\n📋 STEP 1: Deregistering from Standard Bank")
     print("-" * 80)
     deregister_from_bank(auth_token, "Standard Bank of South Africa", "SBZAZAJJ")
     time.sleep(2)
-    
+
     print("\n📋 STEP 2: Deregistering from Capitec Business")
     print("-" * 80)
     deregister_from_bank(auth_token, "Capitec Business", "CABLZAJJ")
     time.sleep(2)
-    
+
     print("\n📋 STEP 3: Registering with African Bank Limited")
     print("-" * 80)
     registration_result = register_with_african_bank(auth_token)
     time.sleep(2)
-    
+
     print("\n📋 STEP 4: Syncing with Master Vault")
     print("-" * 80)
     sync_vault_with_master(auth_token)
     time.sleep(2)
-    
+
     print("\n📋 STEP 5: Generating Vault Certificate")
     print("-" * 80)
     certificate_id = generate_vault_certificate(auth_token, registration_result)
-    
+
     print("\n" + "=" * 80)
     print("📊 MIGRATION SUMMARY")
     print("=" * 80)
@@ -329,7 +329,7 @@ def main():
     print("🎉 KCSA vault successfully migrated to African Bank Limited!")
     print("   Ready for deployment to production")
     print()
-    
+
     return 0
 
 

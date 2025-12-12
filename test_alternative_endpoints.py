@@ -1,11 +1,12 @@
 ﻿#!/usr/bin/env python3
 """Test alternative KoreNet endpoints for card resync operations"""
 
-import requests
 import json
 import uuid
+from datetime import datetime, timedelta, timezone
+
 import jwt
-from datetime import datetime, timezone, timedelta
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 

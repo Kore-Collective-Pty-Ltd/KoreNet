@@ -4,17 +4,18 @@ Release All Holds on 133M ZAR Payment to ABSA for Marjorie Bingham
 Uses LICK authentication and executes comprehensive release workflow via REST API
 """
 
-import os
+import datetime
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
-import datetime
-import requests
+import os
 import time
 import uuid
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(

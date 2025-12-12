@@ -1,12 +1,13 @@
 # Settlement Engine Integration Tests
 # Tests for the KoreNet Settlement Engine
 
-import pytest
-import requests
 import json
 import os
 import time
 from datetime import datetime, timedelta
+
+import pytest
+import requests
 
 # Configuration
 BASE_URL = os.getenv("SETTLEMENT_SERVICE_URL", "http://localhost:8083")

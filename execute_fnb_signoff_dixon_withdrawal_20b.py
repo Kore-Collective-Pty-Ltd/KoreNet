@@ -1,13 +1,14 @@
 ﻿#!/usr/bin/env python3
 
-import os
-import json
-import requests
 import datetime
-import uuid
-from typing import Dict, Any, List
+import json
 import logging
+import os
 import time
+import uuid
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"

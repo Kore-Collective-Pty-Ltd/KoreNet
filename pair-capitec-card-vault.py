@@ -5,10 +5,11 @@ Card: MRS M HAMMAN, 5284 9735 0366 3678, EXP 12/29
 Savings Account: 1700079873
 """
 
-import requests
 import json
-from datetime import datetime
 import os
+from datetime import datetime
+
+import requests
 
 
 def pair_capitec_card_to_vault():

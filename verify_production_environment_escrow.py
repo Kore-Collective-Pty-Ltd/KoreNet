@@ -4,12 +4,13 @@ Verify Production Environment for 20B USD Escrow Transfers
 Test authentication, API connectivity, and vault access before executing transfers
 """
 
-import os
-import sys
-import requests
 import json
 import logging
+import os
+import sys
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(

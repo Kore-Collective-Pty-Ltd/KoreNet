@@ -1,11 +1,12 @@
 ﻿#!/usr/bin/env python3
 """Test KoreNet API with production JWT secret key"""
 
-import requests
 import json
 import uuid
+from datetime import datetime, timedelta, timezone
+
 import jwt
-from datetime import datetime, timezone, timedelta
+import requests
 
 
 def generate_production_jwt():

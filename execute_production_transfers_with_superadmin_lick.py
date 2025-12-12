@@ -3,17 +3,18 @@
 Execute production force credit operations using superadmin JWT + LICK authentication
 """
 
-import requests
-import json
-import hmac
-import hashlib
-import time
 import base64
-from datetime import datetime, timezone
+import hashlib
+import hmac
+import json
 import os
 import subprocess
-from azure.keyvault.secrets import SecretClient
+import time
+from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 
 def authenticate_azure():

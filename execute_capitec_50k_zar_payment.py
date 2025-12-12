@@ -3,9 +3,10 @@
 Execute R50000 Capitec payment to account 1896319635 with reference 'DIVINE' using KoreNet API (KIP)
 """
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud/api/transfer"
 TEST_URL = "https://api.korenet.cloud/api/test-auth"

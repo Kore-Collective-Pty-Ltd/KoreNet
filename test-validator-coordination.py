@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 
 
-import requests
-
-
 import json
+
+import requests
 
 
 def test_validator_health():
@@ -55,14 +54,10 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 
 
-import requests
-
-
 import json
-
-
 import os
 
+import requests
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 

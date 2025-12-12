@@ -4,29 +4,30 @@ Spartan Global Sovereign Perpetual Vault Creation with JP Morgan
 Creates 250B USD + 2000 BTC vault with comprehensive synchronization and documentation
 """
 
+import hashlib
+import json
+import logging
 import os
 import sys
-import json
-import hashlib
+from datetime import datetime, timedelta
+
 import requests
 import urllib3
-from datetime import datetime, timedelta
+from PIL import Image, ImageDraw, ImageFont
+from PyPDF2 import PdfMerger
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from PIL import Image, ImageDraw, ImageFont
-from PyPDF2 import PdfMerger
-import logging
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -396,10 +397,10 @@ class SpartanGlobalVaultCreator:
             Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", self.styles["KoreHeader"])
         )
 
-        cert_text = f"""This is to certify that Spartan Global has successfully established and registered 
-        a Sovereign Perpetual Vault with JP Morgan Chase Bank N.A., with comprehensive holdings of 
+        cert_text = f"""This is to certify that Spartan Global has successfully established and registered
+        a Sovereign Perpetual Vault with JP Morgan Chase Bank N.A., with comprehensive holdings of
         Two Hundred Fifty Billion United States Dollars (USD 250,000,000,000.00) and Two Thousand Bitcoin (2,000 BTC).
-        
+
         Certificate issued on: {datetime.now().strftime('%B %d, %Y at %H:%M UTC')}
         Certificate Reference: SPG-JPM-VAULT-CERT-{datetime.now().strftime('%Y%m%d%H%M%S')}"""
 
@@ -484,8 +485,8 @@ class SpartanGlobalVaultCreator:
         story.append(Paragraph("SYNCHRONIZED SYSTEMS", self.styles["KoreHeader"]))
 
         sync_text = """This vault has been synchronized and initialized with the following systems:
-        STP Ledger Sync, Sovereign Account, Corporate Account, Escrow Facility, Nostro Account, 
-        Securities Based Lending, Exodus Sync, Vault 100, Ledger Nano X, Master Vault, 
+        STP Ledger Sync, Sovereign Account, Corporate Account, Escrow Facility, Nostro Account,
+        Securities Based Lending, Exodus Sync, Vault 100, Ledger Nano X, Master Vault,
         Universal Ledger Layer (ULL), KoreNetwork, KorePulse, KoreGuard, KoreRouter, and KoreSettlement."""
 
         story.append(Paragraph(sync_text, self.styles["KoreBody"]))
@@ -583,10 +584,10 @@ class SpartanGlobalVaultCreator:
         )
         story.append(Spacer(1, 30))
 
-        cert_text = f"""JP Morgan Chase Bank N.A. hereby certifies that a Sovereign Perpetual Vault Account 
+        cert_text = f"""JP Morgan Chase Bank N.A. hereby certifies that a Sovereign Perpetual Vault Account
         has been established for Spartan Global with the following details:
-        
-        This account is subject to all applicable banking regulations and is secured with multi-signature 
+
+        This account is subject to all applicable banking regulations and is secured with multi-signature
         authorization requirements. The account is fully operational and available for immediate use."""
 
         story.append(Paragraph(cert_text, self.styles["KoreBody"]))

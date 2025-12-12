@@ -4,22 +4,23 @@ Comprehensive Capitec Card Top-Up - 5M ZAR
 Load 5M ZAR onto Capitec card 4916000013075456 with Complete Release Workflow
 """
 
-import requests
+import base64
+import concurrent.futures
+import hashlib
+import hmac
 import json
-import uuid
 import os
 import sys
-import hmac
-import hashlib
-import base64
 import time
+import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+from typing import Any, Dict, List
+
+import requests
 import urllib3
-from azure.keyvault.secrets import SecretClient
 from azure.identity import DefaultAzureCredential
-import concurrent.futures
-from typing import Dict, Any, List
+from azure.keyvault.secrets import SecretClient
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

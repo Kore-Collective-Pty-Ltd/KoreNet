@@ -4,12 +4,13 @@ Check vault status for 4one7 Movement vault and other configured vaults
 Provides comprehensive vault balance, configuration, and operational status
 """
 
-import requests
 import json
-import urllib3
-from datetime import datetime
-import sys
 import os
+import sys
+from datetime import datetime
+
+import requests
+import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

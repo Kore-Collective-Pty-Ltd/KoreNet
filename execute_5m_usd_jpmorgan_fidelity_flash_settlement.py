@@ -8,22 +8,23 @@ Execute 5M USD Flash Settlement from JP Morgan Institutional Vault to Fidelity A
 - Generate comprehensive KIP documentation package
 """
 
-import os
-import sys
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import base64
-from datetime import datetime, timezone, timedelta
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-from requests.exceptions import RequestException
-from azure.keyvault.secrets import SecretClient
+from datetime import datetime, timedelta, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+from requests.adapters import HTTPAdapter
+from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"

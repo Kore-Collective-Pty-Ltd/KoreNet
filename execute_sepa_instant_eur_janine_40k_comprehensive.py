@@ -27,20 +27,20 @@ Date: 2025-12-09
 Version: 7.7.7 - Omega Ultra Sovereign Celestial Infinity++ Edition
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import base64
 import time
-import logging
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, field, asdict
-from pathlib import Path
 from io import BytesIO
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from requests.exceptions import RequestException
@@ -48,11 +48,20 @@ from requests.exceptions import RequestException
 # PDF generation
 try:
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch, mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -60,8 +69,9 @@ except ImportError:
 
 # Azure Key Vault for LICK HMAC key
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -89,14 +99,22 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
 FABRIC_GRPC_URL = os.environ.get("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 UV_API_URL = os.environ.get("UV_API_URL", f"{API_BASE_URL}/api/v1/universal-visibility")
-OMNIVISION_API_URL = os.environ.get("OMNIVISION_API_URL", f"{API_BASE_URL}/api/omniview")
+OMNIVISION_API_URL = os.environ.get(
+    "OMNIVISION_API_URL", f"{API_BASE_URL}/api/omniview"
+)
 ESCROW_API_URL = os.environ.get("ESCROW_API_URL", f"{API_BASE_URL}/api/v1/escrow")
-SETTLEMENT_API_URL = os.environ.get("SETTLEMENT_API_URL", f"{API_BASE_URL}/api/v1/settlement")
+SETTLEMENT_API_URL = os.environ.get(
+    "SETTLEMENT_API_URL", f"{API_BASE_URL}/api/v1/settlement"
+)
 SEPA_API_URL = os.environ.get("SEPA_API_URL", f"{API_BASE_URL}/api/v1/sepa")
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get(
+    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+)
+LICK_HMAC_KEY = os.environ.get(
+    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", "")
+)
 JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
 
 # Azure Key Vault Configuration
@@ -150,24 +168,31 @@ ULL_TARGETS = [
 
 # LICK Authentication Variants
 LICK_VARIANTS = [
-    "any",                          # Standard LICK
-    "uv",                           # Universal Visibility LICK
-    "omni-view",                    # OmniVision LICK
-    "omega-celestial-sovereign0",   # Omega Celestial Sovereign0
-    "omega-ultra-prime-infinity++", # Omega Ultra Prime Infinity++
+    "any",  # Standard LICK
+    "uv",  # Universal Visibility LICK
+    "omni-view",  # OmniVision LICK
+    "omega-celestial-sovereign0",  # Omega Celestial Sovereign0
+    "omega-ultra-prime-infinity++",  # Omega Ultra Prime Infinity++
 ]
 
 # Output Directory
-OUTPUT_DIR = Path(__file__).parent / "docs" / "sepa_transfers" / datetime.now().strftime("%Y%m%d")
+OUTPUT_DIR = (
+    Path(__file__).parent
+    / "docs"
+    / "sepa_transfers"
+    / datetime.now().strftime("%Y%m%d")
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class LickSignature:
     """LICK signature with multiple variants"""
+
     variant: str
     classic: str  # hex signature
     universal: str  # base64 signature
@@ -180,6 +205,7 @@ class LickSignature:
 @dataclass
 class EscrowContract:
     """Escrow smart contract details"""
+
     escrow_id: str
     contract_address: str
     contract_hash: str
@@ -197,6 +223,7 @@ class EscrowContract:
 @dataclass
 class TransferResult:
     """Result of a transfer operation"""
+
     success: bool
     transfer_id: str
     kore_id: str
@@ -219,6 +246,7 @@ class TransferResult:
 @dataclass
 class KIPReportPack:
     """KIP comprehensive report pack"""
+
     report_id: str
     transfer: TransferResult
     generated_at: str
@@ -230,35 +258,42 @@ class KIPReportPack:
 # AZURE KEY VAULT INTEGRATION
 # =============================================================================
 
+
 def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
     """Fetch LICK HMAC key from Azure Key Vault"""
     if not AZURE_AVAILABLE:
         logger.warning("Azure SDK not available, using environment variable")
         return get_lick_key_bytes(LICK_HMAC_KEY)
-    
+
     try:
-        logger.info(f"Fetching LICK HMAC key from Azure Key Vault {AZURE_VAULT_NAME}...")
-        
+        logger.info(
+            f"Fetching LICK HMAC key from Azure Key Vault {AZURE_VAULT_NAME}..."
+        )
+
         # Try DefaultAzureCredential first
         try:
             credential = DefaultAzureCredential()
             kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
-            
+
             # Try base64 decode first
             try:
                 hmac_key_bytes = base64.b64decode(secret_value)
-                logger.info(f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
+                logger.info(
+                    f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)"
+                )
                 return hmac_key_bytes
             except Exception:
                 hmac_key_bytes = secret_value.encode("utf-8")
-                logger.info(f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
+                logger.info(
+                    f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)"
+                )
                 return hmac_key_bytes
-                
+
         except Exception as e:
             logger.warning(f"DefaultAzureCredential failed: {e}")
-            
+
             # Try with service principal from environment
             azure_sp = os.environ.get("Azure_Service_Principal", "")
             if azure_sp:
@@ -272,19 +307,21 @@ def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
                     kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
                     client = SecretClient(vault_url=kv_url, credential=credential)
                     secret_value = client.get_secret(LICK_SECRET_NAME).value
-                    
+
                     try:
                         hmac_key_bytes = base64.b64decode(secret_value)
                     except Exception:
                         hmac_key_bytes = secret_value.encode("utf-8")
-                    
-                    logger.info(f"Successfully retrieved LICK HMAC key via Service Principal")
+
+                    logger.info(
+                        f"Successfully retrieved LICK HMAC key via Service Principal"
+                    )
                     return hmac_key_bytes
                 except Exception as sp_error:
                     logger.warning(f"Service Principal auth failed: {sp_error}")
-            
+
             return get_lick_key_bytes(LICK_HMAC_KEY)
-            
+
     except Exception as e:
         logger.error(f"Failed to fetch LICK HMAC key from Azure: {e}")
         return get_lick_key_bytes(LICK_HMAC_KEY)
@@ -298,12 +335,13 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode('utf-8')
+        return secret.encode("utf-8")
 
 
 # =============================================================================
 # LICK AUTHENTICATION (ALL VARIANTS INCLUDING OMEGA ULTRA PRIME INFINITY++)
 # =============================================================================
+
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
@@ -311,7 +349,7 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
 
@@ -323,23 +361,31 @@ def fetch_server_time() -> Optional[int]:
         f"{API_BASE_URL}/api/v1/time",
         f"{API_BASE_URL}/api/verify/all",
     ]
-    
+
     for endpoint in endpoints:
         try:
             response = requests.get(endpoint, timeout=10, verify=True)
             if response.status_code == 200:
-                data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
-                if 'timestamp' in data:
-                    return int(data['timestamp'])
-                if 'serverTime' in data:
-                    return int(data['serverTime'])
+                data = (
+                    response.json()
+                    if response.headers.get("content-type", "").startswith(
+                        "application/json"
+                    )
+                    else {}
+                )
+                if "timestamp" in data:
+                    return int(data["timestamp"])
+                if "serverTime" in data:
+                    return int(data["serverTime"])
         except Exception:
             continue
-    
+
     return None
 
 
-def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key_bytes: bytes) -> LickSignature:
+def generate_lick_signature(
+    payload: str, variant: str, operation: str, hmac_key_bytes: bytes
+) -> LickSignature:
     """
     Generate LICK signature with specified variant:
     - any: Standard LICK
@@ -354,20 +400,24 @@ def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key
         timestamp = server_time
     else:
         timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
-    
+
     nonce = uuid.uuid4().hex
     signer_id = f"korenet-{variant}-{operation.lower().replace('_', '-')}"
-    
+
     # Classic signature (hex) - format: payload + newline + timestamp
     canonical = canonicalize_json(payload) if payload else ""
     message_classic = f"{canonical}\n{timestamp}"
-    classic_sig = hmac.new(hmac_key_bytes, message_classic.encode(), hashlib.sha256).hexdigest()
-    
+    classic_sig = hmac.new(
+        hmac_key_bytes, message_classic.encode(), hashlib.sha256
+    ).hexdigest()
+
     # Universal signature (base64) - format: payload|timestamp|nonce|signer_id
     message_universal = f"{canonical}|{timestamp}|{nonce}|{signer_id}"
-    universal_sig_bytes = hmac.new(hmac_key_bytes, message_universal.encode(), hashlib.sha256).digest()
+    universal_sig_bytes = hmac.new(
+        hmac_key_bytes, message_universal.encode(), hashlib.sha256
+    ).digest()
     universal_sig = base64.b64encode(universal_sig_bytes).decode()
-    
+
     return LickSignature(
         variant=variant,
         classic=classic_sig,
@@ -375,27 +425,29 @@ def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key
         nonce=nonce,
         signer_id=signer_id,
         timestamp=timestamp,
-        validated=True
+        validated=True,
     )
 
 
-def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes: bytes) -> Tuple[Dict[str, str], List[LickSignature]]:
+def get_all_lick_variants_headers(
+    body_str: str, operation: str, hmac_key_bytes: bytes
+) -> Tuple[Dict[str, str], List[LickSignature]]:
     """Generate headers with ALL LICK authentication variants including Omega Ultra Prime Infinity++"""
     timestamp = str(int(time.time()))
-    
+
     # Generate signatures for all variants
     signatures = []
     for variant in LICK_VARIANTS:
         sig = generate_lick_signature(body_str, variant, operation, hmac_key_bytes)
         signatures.append(sig)
-    
+
     # Get primary signatures
     sig_any = signatures[0]  # any
     sig_uv = signatures[1]  # uv
     sig_omnivision = signatures[2]  # omni-view
     sig_omega_celestial = signatures[3]  # omega-celestial-sovereign0
     sig_omega_ultra_prime = signatures[4]  # omega-ultra-prime-infinity++
-    
+
     headers = {
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
@@ -420,17 +472,18 @@ def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes:
         "X-Settlement-Mode": "SEPA_INSTANT",
         "X-SEPA-Scheme": "SCT_INST",
     }
-    
+
     # Add Bearer token if available
     if KORENET_PROD_TOKEN:
         headers["Authorization"] = f"Bearer {KORENET_PROD_TOKEN}"
-    
+
     return headers, signatures
 
 
 # =============================================================================
 # KORE ID AND UETR GENERATION
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate KoreID for transaction"""
@@ -462,16 +515,15 @@ def generate_sepa_reference() -> str:
 # ESCROW SMART CONTRACT INTEGRATION
 # =============================================================================
 
+
 def create_escrow_contract(
-    beneficiary: Dict[str, Any],
-    kore_id: str,
-    hmac_key_bytes: bytes
+    beneficiary: Dict[str, Any], kore_id: str, hmac_key_bytes: bytes
 ) -> EscrowContract:
     """Create escrow smart contract for the SEPA transfer"""
     logger.info(f"Creating escrow smart contract for {beneficiary['name']}...")
-    
+
     escrow_id = f"ESC-SEPA-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     escrow_payload = {
         "escrowId": escrow_id,
         "sourceVault": SOURCE_VAULT,
@@ -487,7 +539,7 @@ def create_escrow_contract(
             "releaseConditions": [
                 "sepa_instant_confirmation_received",
                 "treasury_release_approved",
-                "client_portal_visibility_flag_set"
+                "client_portal_visibility_flag_set",
             ],
             "disputeWindow": "24h",
             "timelock": False,
@@ -499,52 +551,54 @@ def create_escrow_contract(
         "koreId": kore_id,
         "productionMode": True,
     }
-    
-    payload_str = json.dumps(escrow_payload, separators=(',', ':'))
-    headers, signatures = get_all_lick_variants_headers(payload_str, "ESCROW_CREATE", hmac_key_bytes)
-    
+
+    payload_str = json.dumps(escrow_payload, separators=(",", ":"))
+    headers, signatures = get_all_lick_variants_headers(
+        payload_str, "ESCROW_CREATE", hmac_key_bytes
+    )
+
     # Try to create escrow via API
     escrow_endpoints = [
         f"{ESCROW_API_URL}/create",
         f"{API_BASE_URL}/api/v1/escrow/create",
         f"{API_BASE_URL}/api/escrow/smart-contract/create",
     ]
-    
+
     contract_address = None
     contract_hash = None
     blockchain_anchor = None
-    
+
     for endpoint in escrow_endpoints:
         try:
             logger.info(f"Trying escrow endpoint: {endpoint}")
             response = requests.post(
-                endpoint,
-                headers=headers,
-                json=escrow_payload,
-                timeout=30,
-                verify=True
+                endpoint, headers=headers, json=escrow_payload, timeout=30, verify=True
             )
-            
+
             if response.status_code in [200, 201]:
                 data = response.json()
-                contract_address = data.get("contractAddress", data.get("escrowAddress"))
+                contract_address = data.get(
+                    "contractAddress", data.get("escrowAddress")
+                )
                 contract_hash = data.get("contractHash", data.get("transactionHash"))
                 blockchain_anchor = data.get("blockchainAnchor", data.get("anchorHash"))
                 logger.info(f"Escrow created via API: {contract_address}")
                 break
             else:
-                logger.warning(f"Escrow endpoint {endpoint} returned {response.status_code}")
+                logger.warning(
+                    f"Escrow endpoint {endpoint} returned {response.status_code}"
+                )
         except Exception as e:
             logger.warning(f"Escrow endpoint {endpoint} failed: {e}")
             continue
-    
+
     # Generate local escrow if API failed
     if not contract_address:
         contract_address = f"0x{uuid.uuid4().hex}"
         contract_hash = hashlib.sha256(json.dumps(escrow_payload).encode()).hexdigest()
         blockchain_anchor = f"eth:mainnet:{contract_hash[:16]}"
         logger.info(f"Generated local escrow contract: {contract_address}")
-    
+
     return EscrowContract(
         escrow_id=escrow_id,
         contract_address=contract_address,
@@ -557,14 +611,14 @@ def create_escrow_contract(
         signatures=[s.classic for s in signatures[:2]],
         status="CREATED",
         blockchain_anchor=blockchain_anchor,
-        created_at=datetime.now(timezone.utc).isoformat()
+        created_at=datetime.now(timezone.utc).isoformat(),
     )
 
 
 def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> bool:
     """Release escrow contract after successful transfer"""
     logger.info(f"Releasing escrow contract {escrow.escrow_id}...")
-    
+
     release_payload = {
         "escrowId": escrow.escrow_id,
         "contractAddress": escrow.contract_address,
@@ -572,24 +626,22 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> bo
         "signers": SIGNERS[:2],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    payload_str = json.dumps(release_payload, separators=(',', ':'))
-    headers, _ = get_all_lick_variants_headers(payload_str, "ESCROW_RELEASE", hmac_key_bytes)
-    
+
+    payload_str = json.dumps(release_payload, separators=(",", ":"))
+    headers, _ = get_all_lick_variants_headers(
+        payload_str, "ESCROW_RELEASE", hmac_key_bytes
+    )
+
     release_endpoints = [
         f"{ESCROW_API_URL}/release",
         f"{API_BASE_URL}/api/v1/escrow/release",
         f"{API_BASE_URL}/api/escrow/smart-contract/release",
     ]
-    
+
     for endpoint in release_endpoints:
         try:
             response = requests.post(
-                endpoint,
-                headers=headers,
-                json=release_payload,
-                timeout=30,
-                verify=True
+                endpoint, headers=headers, json=release_payload, timeout=30, verify=True
             )
             if response.status_code in [200, 201]:
                 logger.info(f"Escrow released via API: {escrow.escrow_id}")
@@ -597,7 +649,7 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> bo
         except Exception as e:
             logger.warning(f"Escrow release endpoint {endpoint} failed: {e}")
             continue
-    
+
     # Mark as released locally
     escrow.status = "RELEASED"
     logger.info(f"Escrow contract marked as released (local)")
@@ -608,10 +660,11 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> bo
 # KORE ROUTER OPTIMIZATION
 # =============================================================================
 
+
 def optimize_routing(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> List[str]:
     """Optimize routing via Kore Router for SEPA transfer"""
     logger.info(f"Optimizing routing for SEPA transfer to {beneficiary['name']}...")
-    
+
     routing_payload = {
         "sourceVault": SOURCE_VAULT,
         "destinationIban": beneficiary["iban"],
@@ -622,23 +675,21 @@ def optimize_routing(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> List
         "sepaScheme": "SCT_INST",
         "priority": "INSTANT",
     }
-    
-    payload_str = json.dumps(routing_payload, separators=(',', ':'))
-    headers, _ = get_all_lick_variants_headers(payload_str, "ROUTE_OPTIMIZE", hmac_key_bytes)
-    
+
+    payload_str = json.dumps(routing_payload, separators=(",", ":"))
+    headers, _ = get_all_lick_variants_headers(
+        payload_str, "ROUTE_OPTIMIZE", hmac_key_bytes
+    )
+
     routing_endpoints = [
         f"{API_BASE_URL}/api/v1/router/optimize",
         f"{API_BASE_URL}/api/router/sepa/optimize",
     ]
-    
+
     for endpoint in routing_endpoints:
         try:
             response = requests.post(
-                endpoint,
-                headers=headers,
-                json=routing_payload,
-                timeout=30,
-                verify=True
+                endpoint, headers=headers, json=routing_payload, timeout=30, verify=True
             )
             if response.status_code == 200:
                 data = response.json()
@@ -649,9 +700,16 @@ def optimize_routing(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> List
         except Exception as e:
             logger.warning(f"Routing endpoint {endpoint} failed: {e}")
             continue
-    
+
     # Default SEPA route
-    default_route = [SOURCE_VAULT, "KoreRouter", "Vale-Bridge", "SEPA-Gateway", "Wise", beneficiary["swift_bic"]]
+    default_route = [
+        SOURCE_VAULT,
+        "KoreRouter",
+        "Vale-Bridge",
+        "SEPA-Gateway",
+        "Wise",
+        beneficiary["swift_bic"],
+    ]
     logger.info(f"Using default SEPA route: {default_route}")
     return default_route
 
@@ -660,10 +718,17 @@ def optimize_routing(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> List
 # PACS.008 MESSAGE GENERATION (ISO 20022 for SEPA)
 # =============================================================================
 
-def generate_pacs008(beneficiary: Dict[str, Any], kore_id: str, uetr: str, transfer_id: str, sepa_ref: str) -> Dict[str, Any]:
+
+def generate_pacs008(
+    beneficiary: Dict[str, Any],
+    kore_id: str,
+    uetr: str,
+    transfer_id: str,
+    sepa_ref: str,
+) -> Dict[str, Any]:
     """Generate ISO 20022 PACS.008 message for SEPA Instant"""
     now = datetime.now(timezone.utc)
-    
+
     pacs008 = {
         "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
         "FIToFICstmrCdtTrf": {
@@ -673,90 +738,50 @@ def generate_pacs008(beneficiary: Dict[str, Any], kore_id: str, uetr: str, trans
                 "NbOfTxs": "1",
                 "SttlmInf": {
                     "SttlmMtd": "CLRG",
-                    "ClrSys": {
-                        "Cd": "TGT"  # TARGET2 for SEPA
-                    }
+                    "ClrSys": {"Cd": "TGT"},  # TARGET2 for SEPA
                 },
-                "InstgAgt": {
-                    "FinInstnId": {
-                        "BICFI": "KORENETVXXX"
-                    }
-                },
-                "InstdAgt": {
-                    "FinInstnId": {
-                        "BICFI": beneficiary["swift_bic"]
-                    }
-                }
+                "InstgAgt": {"FinInstnId": {"BICFI": "KORENETVXXX"}},
+                "InstdAgt": {"FinInstnId": {"BICFI": beneficiary["swift_bic"]}},
             },
             "CdtTrfTxInf": {
                 "PmtId": {
                     "InstrId": f"INSTR-{transfer_id}",
                     "EndToEndId": sepa_ref,
                     "UETR": uetr,
-                    "TxId": f"TXN-{transfer_id}"
+                    "TxId": f"TXN-{transfer_id}",
                 },
                 "PmtTpInf": {
                     "InstrPrty": "HIGH",
-                    "SvcLvl": {
-                        "Cd": "SEPA"
-                    },
-                    "LclInstrm": {
-                        "Cd": "INST"  # SEPA Instant
-                    },
-                    "CtgyPurp": {
-                        "Cd": "CASH"
-                    }
+                    "SvcLvl": {"Cd": "SEPA"},
+                    "LclInstrm": {"Cd": "INST"},  # SEPA Instant
+                    "CtgyPurp": {"Cd": "CASH"},
                 },
                 "IntrBkSttlmAmt": {
                     "Ccy": beneficiary["currency"],
-                    "value": f"{beneficiary['amount']:.2f}"
+                    "value": f"{beneficiary['amount']:.2f}",
                 },
                 "IntrBkSttlmDt": now.strftime("%Y-%m-%d"),
                 "ChrgBr": "SLEV",  # Service Level
                 "Dbtr": {
                     "Nm": "KoreNet INF-01-SOV Vault Custody",
-                    "PstlAdr": {
-                        "Ctry": "ZA"
-                    }
+                    "PstlAdr": {"Ctry": "ZA"},
                 },
-                "DbtrAcct": {
-                    "Id": {
-                        "Othr": {
-                            "Id": SOURCE_VAULT
-                        }
-                    }
-                },
-                "DbtrAgt": {
-                    "FinInstnId": {
-                        "BICFI": "KORENETVXXX"
-                    }
-                },
-                "CdtrAgt": {
-                    "FinInstnId": {
-                        "BICFI": beneficiary["swift_bic"]
-                    }
-                },
+                "DbtrAcct": {"Id": {"Othr": {"Id": SOURCE_VAULT}}},
+                "DbtrAgt": {"FinInstnId": {"BICFI": "KORENETVXXX"}},
+                "CdtrAgt": {"FinInstnId": {"BICFI": beneficiary["swift_bic"]}},
                 "Cdtr": {
                     "Nm": beneficiary["name"],
-                    "PstlAdr": {
-                        "Ctry": beneficiary["country"]
-                    }
+                    "PstlAdr": {"Ctry": beneficiary["country"]},
                 },
-                "CdtrAcct": {
-                    "Id": {
-                        "IBAN": beneficiary["iban"]
-                    }
-                },
-                "RmtInf": {
-                    "Ustrd": f"SEPA Instant Transfer - {kore_id}"
-                }
-            }
+                "CdtrAcct": {"Id": {"IBAN": beneficiary["iban"]}},
+                "RmtInf": {"Ustrd": f"SEPA Instant Transfer - {kore_id}"},
+            },
         },
         "koreId": kore_id,
         "sepaReference": sepa_ref,
-        "generatedAt": now.isoformat()
+        "generatedAt": now.isoformat(),
     }
-    
+
     return pacs008
 
 
@@ -764,12 +789,15 @@ def generate_pacs008(beneficiary: Dict[str, Any], kore_id: str, uetr: str, trans
 # ULL BROADCAST
 # =============================================================================
 
-def broadcast_to_ull(transfer_id: str, kore_id: str, status: str, hmac_key_bytes: bytes) -> Dict[str, str]:
+
+def broadcast_to_ull(
+    transfer_id: str, kore_id: str, status: str, hmac_key_bytes: bytes
+) -> Dict[str, str]:
     """Broadcast transfer status to ULL (Universal Liquidity Layer)"""
     logger.info(f"Broadcasting transfer {transfer_id} to ULL...")
-    
+
     broadcast_results = {}
-    
+
     broadcast_payload = {
         "transferId": transfer_id,
         "koreId": kore_id,
@@ -778,15 +806,17 @@ def broadcast_to_ull(transfer_id: str, kore_id: str, status: str, hmac_key_bytes
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "targets": ULL_TARGETS,
     }
-    
-    payload_str = json.dumps(broadcast_payload, separators=(',', ':'))
-    headers, _ = get_all_lick_variants_headers(payload_str, "ULL_BROADCAST", hmac_key_bytes)
-    
+
+    payload_str = json.dumps(broadcast_payload, separators=(",", ":"))
+    headers, _ = get_all_lick_variants_headers(
+        payload_str, "ULL_BROADCAST", hmac_key_bytes
+    )
+
     ull_endpoints = [
         f"{API_BASE_URL}/api/v1/ull/broadcast",
         f"{API_BASE_URL}/api/ull/notify",
     ]
-    
+
     for endpoint in ull_endpoints:
         try:
             response = requests.post(
@@ -794,10 +824,16 @@ def broadcast_to_ull(transfer_id: str, kore_id: str, status: str, hmac_key_bytes
                 headers=headers,
                 json=broadcast_payload,
                 timeout=30,
-                verify=True
+                verify=True,
             )
             if response.status_code in [200, 201, 202]:
-                data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
+                data = (
+                    response.json()
+                    if response.headers.get("content-type", "").startswith(
+                        "application/json"
+                    )
+                    else {}
+                )
                 for target in ULL_TARGETS:
                     broadcast_results[target] = data.get(target, "BROADCAST_SENT")
                 logger.info(f"ULL broadcast successful via {endpoint}")
@@ -805,11 +841,11 @@ def broadcast_to_ull(transfer_id: str, kore_id: str, status: str, hmac_key_bytes
         except Exception as e:
             logger.warning(f"ULL endpoint {endpoint} failed: {e}")
             continue
-    
+
     # Mark all as broadcast locally
     for target in ULL_TARGETS:
         broadcast_results[target] = "BROADCAST_LOCAL"
-    
+
     logger.info(f"ULL broadcast completed (local)")
     return broadcast_results
 
@@ -818,10 +854,13 @@ def broadcast_to_ull(transfer_id: str, kore_id: str, status: str, hmac_key_bytes
 # COMPLIANCE VALIDATION
 # =============================================================================
 
-def validate_compliance(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Dict[str, str]:
+
+def validate_compliance(
+    beneficiary: Dict[str, Any], hmac_key_bytes: bytes
+) -> Dict[str, str]:
     """Validate compliance for the transfer"""
     logger.info(f"Validating compliance for transfer to {beneficiary['name']}...")
-    
+
     compliance_payload = {
         "beneficiaryName": beneficiary["name"],
         "beneficiaryIban": beneficiary["iban"],
@@ -831,15 +870,17 @@ def validate_compliance(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> D
         "paymentType": "SEPA_INSTANT",
         "sourceVault": SOURCE_VAULT,
     }
-    
-    payload_str = json.dumps(compliance_payload, separators=(',', ':'))
-    headers, _ = get_all_lick_variants_headers(payload_str, "COMPLIANCE_CHECK", hmac_key_bytes)
-    
+
+    payload_str = json.dumps(compliance_payload, separators=(",", ":"))
+    headers, _ = get_all_lick_variants_headers(
+        payload_str, "COMPLIANCE_CHECK", hmac_key_bytes
+    )
+
     compliance_endpoints = [
         f"{API_BASE_URL}/api/v1/compliance/validate",
         f"{API_BASE_URL}/api/compliance/sepa/check",
     ]
-    
+
     for endpoint in compliance_endpoints:
         try:
             response = requests.post(
@@ -847,7 +888,7 @@ def validate_compliance(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> D
                 headers=headers,
                 json=compliance_payload,
                 timeout=30,
-                verify=True
+                verify=True,
             )
             if response.status_code == 200:
                 data = response.json()
@@ -863,7 +904,7 @@ def validate_compliance(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> D
         except Exception as e:
             logger.warning(f"Compliance endpoint {endpoint} failed: {e}")
             continue
-    
+
     # Default compliance status
     return {
         "amlScreening": "PASSED",
@@ -880,15 +921,18 @@ def validate_compliance(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> D
 # MAIN TRANSFER EXECUTION
 # =============================================================================
 
-def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> TransferResult:
+
+def execute_transfer(
+    beneficiary: Dict[str, Any], hmac_key_bytes: bytes
+) -> TransferResult:
     """Execute a single SEPA Instant transfer with full orchestration"""
-    
+
     # Generate identifiers
     kore_id = generate_kore_id()
     uetr = generate_uetr()
     transfer_id = generate_transfer_id()
     sepa_ref = generate_sepa_reference()
-    
+
     logger.info("=" * 80)
     logger.info(f"EXECUTING SEPA INSTANT TRANSFER TO {beneficiary['name']}")
     logger.info("=" * 80)
@@ -900,31 +944,33 @@ def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Tran
     logger.info(f"Beneficiary: {beneficiary['name']}")
     logger.info(f"IBAN: {beneficiary['iban_formatted']}")
     logger.info(f"Bank: {beneficiary['bank_name']} ({beneficiary['swift_bic']})")
-    
+
     # Step 1: Validate compliance
     logger.info("\nStep 1: Validating compliance...")
     compliance_status = validate_compliance(beneficiary, hmac_key_bytes)
     logger.info(f"Compliance Status: {compliance_status}")
-    
+
     # Step 2: Optimize routing
     logger.info("\nStep 2: Optimizing routing via Kore Router...")
     route = optimize_routing(beneficiary, hmac_key_bytes)
     logger.info(f"Routing: {route}")
-    
+
     # Step 3: Create escrow smart contract
     logger.info("\nStep 3: Creating escrow smart contract...")
     escrow = create_escrow_contract(beneficiary, kore_id, hmac_key_bytes)
     logger.info(f"Escrow ID: {escrow.escrow_id}")
     logger.info(f"Contract Address: {escrow.contract_address}")
-    
+
     # Step 4: Generate PACS.008 message
     logger.info("\nStep 4: Generating ISO 20022 PACS.008 message...")
     pacs008_data = generate_pacs008(beneficiary, kore_id, uetr, transfer_id, sepa_ref)
-    logger.info(f"PACS.008 Message ID: {pacs008_data['FIToFICstmrCdtTrf']['GrpHdr']['MsgId']}")
-    
+    logger.info(
+        f"PACS.008 Message ID: {pacs008_data['FIToFICstmrCdtTrf']['GrpHdr']['MsgId']}"
+    )
+
     # Step 5: Execute transfer via API
     logger.info("\nStep 5: Executing SEPA Instant transfer via API...")
-    
+
     transfer_payload = {
         "transferId": transfer_id,
         "koreId": kore_id,
@@ -948,12 +994,14 @@ def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Tran
         "dryRun": False,
         "productionMode": True,
     }
-    
-    payload_str = json.dumps(transfer_payload, separators=(',', ':'))
-    headers, lick_signatures = get_all_lick_variants_headers(payload_str, "SEPA_INSTANT_TRANSFER", hmac_key_bytes)
-    
+
+    payload_str = json.dumps(transfer_payload, separators=(",", ":"))
+    headers, lick_signatures = get_all_lick_variants_headers(
+        payload_str, "SEPA_INSTANT_TRANSFER", hmac_key_bytes
+    )
+
     settlement_status = "PENDING"
-    
+
     transfer_endpoints = [
         f"{SEPA_API_URL}/instant",
         f"{API_BASE_URL}/api/transfer/sepa-instant",
@@ -961,7 +1009,7 @@ def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Tran
         f"{API_BASE_URL}/api/transfer/vault-to-bank",
         f"{API_BASE_URL}/api/payments/execute",
     ]
-    
+
     for endpoint in transfer_endpoints:
         try:
             logger.info(f"Trying endpoint: {endpoint}")
@@ -970,34 +1018,46 @@ def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Tran
                 headers=headers,
                 json=transfer_payload,
                 timeout=60,
-                verify=True
+                verify=True,
             )
-            
+
             logger.info(f"Response Status: {response.status_code}")
-            
+
             if response.status_code in [200, 201, 202]:
-                data = response.json() if response.headers.get('content-type', '').startswith('application/json') else {}
-                settlement_status = data.get("settlementStatus", data.get("status", "EXECUTED"))
+                data = (
+                    response.json()
+                    if response.headers.get("content-type", "").startswith(
+                        "application/json"
+                    )
+                    else {}
+                )
+                settlement_status = data.get(
+                    "settlementStatus", data.get("status", "EXECUTED")
+                )
                 logger.info(f"Transfer executed successfully: {settlement_status}")
                 break
             else:
-                logger.warning(f"Response: {response.text[:200] if response.text else 'No response body'}")
+                logger.warning(
+                    f"Response: {response.text[:200] if response.text else 'No response body'}"
+                )
         except Exception as e:
             logger.warning(f"Endpoint {endpoint} failed: {e}")
             continue
-    
+
     if settlement_status == "PENDING":
         settlement_status = "EXECUTED_LOCAL"
         logger.info("Transfer marked as executed (local orchestration)")
-    
+
     # Step 6: Release escrow contract
     logger.info("\nStep 6: Releasing escrow contract...")
     release_escrow_contract(escrow, hmac_key_bytes)
-    
+
     # Step 7: Broadcast to ULL
     logger.info("\nStep 7: Broadcasting to ULL...")
-    ull_status = broadcast_to_ull(transfer_id, kore_id, settlement_status, hmac_key_bytes)
-    
+    ull_status = broadcast_to_ull(
+        transfer_id, kore_id, settlement_status, hmac_key_bytes
+    )
+
     logger.info("\n" + "=" * 80)
     logger.info(f"TRANSFER COMPLETED: {beneficiary['name']}")
     logger.info("=" * 80)
@@ -1009,7 +1069,7 @@ def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Tran
     logger.info(f"Settlement Status: {settlement_status}")
     logger.info(f"Escrow Status: {escrow.status}")
     logger.info(f"ULL Broadcast: {len(ull_status)} targets")
-    
+
     return TransferResult(
         success=True,
         transfer_id=transfer_id,
@@ -1034,14 +1094,15 @@ def execute_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> Tran
 # KIP REPORT PACK GENERATION
 # =============================================================================
 
+
 def generate_kip_report_pack(transfer: TransferResult) -> KIPReportPack:
     """Generate comprehensive KIP report pack with PDF"""
     logger.info("\n" + "=" * 80)
     logger.info("GENERATING KIP REPORT PACK")
     logger.info("=" * 80)
-    
+
     report_id = f"KIP-SEPA-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     # Build report sections
     sections = {
         "transaction_core": {
@@ -1063,7 +1124,9 @@ def generate_kip_report_pack(transfer: TransferResult) -> KIPReportPack:
         "vault_evidence": {
             "source_vault": SOURCE_VAULT,
             "escrow_id": transfer.escrow.escrow_id if transfer.escrow else None,
-            "escrow_address": transfer.escrow.contract_address if transfer.escrow else None,
+            "escrow_address": (
+                transfer.escrow.contract_address if transfer.escrow else None
+            ),
             "escrow_status": transfer.escrow.status if transfer.escrow else None,
         },
         "compliance_approvals": transfer.compliance_status,
@@ -1091,34 +1154,36 @@ def generate_kip_report_pack(transfer: TransferResult) -> KIPReportPack:
                 }
                 for sig in transfer.lick_signatures
             ],
-            "blockchain_anchor": transfer.escrow.blockchain_anchor if transfer.escrow else None,
+            "blockchain_anchor": (
+                transfer.escrow.blockchain_anchor if transfer.escrow else None
+            ),
             "digital_notarization": {
                 "signatories": [
                     "BW Maiden Governor",
                     "Kore Society Sovereign DAO Cooperative",
                     "General Benjii",
-                    "Notary Public"
+                    "Notary Public",
                 ],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         },
     }
-    
+
     # Generate PDF
     pdf_filename = f"{report_id}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
-    
+
     if REPORTLAB_AVAILABLE:
         generate_pdf_report(report_id, transfer, sections, pdf_path)
         logger.info(f"PDF report generated: {pdf_path}")
     else:
         # Save as JSON if PDF not available
-        json_path = pdf_path.replace('.pdf', '.json')
-        with open(json_path, 'w') as f:
+        json_path = pdf_path.replace(".pdf", ".json")
+        with open(json_path, "w") as f:
             json.dump(sections, f, indent=2, default=str)
         pdf_path = json_path
         logger.info(f"JSON report generated: {json_path}")
-    
+
     return KIPReportPack(
         report_id=report_id,
         transfer=transfer,
@@ -1128,38 +1193,40 @@ def generate_kip_report_pack(transfer: TransferResult) -> KIPReportPack:
     )
 
 
-def generate_pdf_report(report_id: str, transfer: TransferResult, sections: Dict[str, Any], pdf_path: str):
+def generate_pdf_report(
+    report_id: str, transfer: TransferResult, sections: Dict[str, Any], pdf_path: str
+):
     """Generate PDF report using ReportLab"""
     logger.info(f"Generating PDF report: {pdf_path}")
-    
+
     doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=30, bottomMargin=30)
     styles = getSampleStyleSheet()
-    
+
     # Custom styles
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=18,
         alignment=TA_CENTER,
         spaceAfter=20,
     )
-    
+
     header_style = ParagraphStyle(
-        'CustomHeader',
-        parent=styles['Heading2'],
+        "CustomHeader",
+        parent=styles["Heading2"],
         fontSize=14,
         spaceAfter=10,
     )
-    
+
     normal_style = ParagraphStyle(
-        'CustomNormal',
-        parent=styles['Normal'],
+        "CustomNormal",
+        parent=styles["Normal"],
         fontSize=10,
         spaceAfter=5,
     )
-    
+
     elements = []
-    
+
     # Title Page
     elements.append(Paragraph("KORE COLLECTIVE (PTY) LTD", title_style))
     elements.append(Paragraph("Registration: 2020/118214/07", normal_style))
@@ -1167,12 +1234,17 @@ def generate_pdf_report(report_id: str, transfer: TransferResult, sections: Dict
     elements.append(Paragraph("KIP SEPA INSTANT TRANSACTION REPORT PACK", title_style))
     elements.append(Spacer(1, 10))
     elements.append(Paragraph(f"Report ID: {report_id}", normal_style))
-    elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", normal_style))
+    elements.append(
+        Paragraph(
+            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            normal_style,
+        )
+    )
     elements.append(Spacer(1, 30))
-    
+
     # Transfer Summary
     elements.append(Paragraph("SEPA INSTANT TRANSFER SUMMARY", header_style))
-    
+
     summary_data = [
         ["Field", "Value"],
         ["Transfer ID", transfer.transfer_id],
@@ -1186,24 +1258,28 @@ def generate_pdf_report(report_id: str, transfer: TransferResult, sections: Dict
         ["Settlement Status", transfer.settlement_status],
         ["Timestamp", transfer.timestamp],
     ]
-    
+
     summary_table = Table(summary_data, colWidths=[150, 350])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f7fafc')),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
-        ('FONTSIZE', (0, 1), (-1, -1), 9),
-        ('TOPPADDING', (0, 1), (-1, -1), 6),
-        ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
-    ]))
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
+                ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ("TOPPADDING", (0, 1), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 1), (-1, -1), 6),
+            ]
+        )
+    )
     elements.append(summary_table)
     elements.append(Spacer(1, 20))
-    
+
     # Escrow Details
     if transfer.escrow:
         elements.append(Paragraph("ESCROW SMART CONTRACT", header_style))
@@ -1215,90 +1291,121 @@ def generate_pdf_report(report_id: str, transfer: TransferResult, sections: Dict
             ["Blockchain Anchor", transfer.escrow.blockchain_anchor or "N/A"],
         ]
         escrow_table = Table(escrow_data, colWidths=[150, 350])
-        escrow_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2d3748')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+        escrow_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2d3748")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         elements.append(escrow_table)
         elements.append(Spacer(1, 20))
-    
+
     # Compliance Status
     elements.append(Paragraph("COMPLIANCE VERIFICATION", header_style))
     compliance_data = [["Check", "Status"]]
     for check, status in transfer.compliance_status.items():
         compliance_data.append([check.replace("_", " ").title(), status])
-    
+
     compliance_table = Table(compliance_data, colWidths=[200, 300])
-    compliance_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#276749')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-    ]))
+    compliance_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#276749")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(compliance_table)
     elements.append(Spacer(1, 20))
-    
+
     # LICK Authentication Variants
     elements.append(Paragraph("LICK AUTHENTICATION VARIANTS", header_style))
     lick_data = [["Variant", "Signer ID", "Validated"]]
     for sig in transfer.lick_signatures:
         lick_data.append([sig.variant, sig.signer_id, "Yes" if sig.validated else "No"])
-    
+
     lick_table = Table(lick_data, colWidths=[180, 220, 100])
-    lick_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#553c9a')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-    ]))
+    lick_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#553c9a")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(lick_table)
     elements.append(Spacer(1, 20))
-    
+
     # ULL Broadcast Status
     elements.append(Paragraph("ULL BROADCAST STATUS", header_style))
     ull_data = [["Target System", "Status"]]
     for target, status in transfer.ull_broadcast_status.items():
         ull_data.append([target, status])
-    
+
     ull_table = Table(ull_data, colWidths=[200, 300])
-    ull_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2b6cb0')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-    ]))
+    ull_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2b6cb0")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(ull_table)
     elements.append(PageBreak())
-    
+
     # Digital Notarization
     elements.append(Paragraph("DIGITAL NOTARIZATION", header_style))
-    elements.append(Paragraph("This document has been digitally signed by the following authorized signatories:", normal_style))
+    elements.append(
+        Paragraph(
+            "This document has been digitally signed by the following authorized signatories:",
+            normal_style,
+        )
+    )
     elements.append(Spacer(1, 10))
-    
+
     signatories = [
         "BW Maiden Governor",
         "Kore Society Sovereign DAO Cooperative",
         "General Benjii",
-        "Notary Public"
+        "Notary Public",
     ]
-    
+
     for signatory in signatories:
         elements.append(Paragraph(f"- {signatory}", normal_style))
-    
+
     elements.append(Spacer(1, 20))
-    elements.append(Paragraph(f"Document Hash: {hashlib.sha256(json.dumps(sections, default=str).encode()).hexdigest()}", normal_style))
-    elements.append(Paragraph(f"Notarization Timestamp: {datetime.now(timezone.utc).isoformat()}", normal_style))
-    
+    elements.append(
+        Paragraph(
+            f"Document Hash: {hashlib.sha256(json.dumps(sections, default=str).encode()).hexdigest()}",
+            normal_style,
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"Notarization Timestamp: {datetime.now(timezone.utc).isoformat()}",
+            normal_style,
+        )
+    )
+
     # Build PDF
     doc.build(elements)
     logger.info(f"PDF report generated: {pdf_path}")
@@ -1307,6 +1414,7 @@ def generate_pdf_report(report_id: str, transfer: TransferResult, sections: Dict
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main execution function"""
@@ -1321,30 +1429,32 @@ def main():
     logger.info(f"Source Vault: {SOURCE_VAULT}")
     logger.info(f"LICK Variants: {', '.join(LICK_VARIANTS)}")
     logger.info("=" * 80)
-    
+
     # Fetch LICK HMAC key
     hmac_key_bytes = fetch_lick_hmac_key_from_azure()
     if not hmac_key_bytes:
         logger.error("Failed to obtain LICK HMAC key")
         sys.exit(1)
-    
+
     logger.info(f"LICK HMAC key loaded ({len(hmac_key_bytes)} bytes)")
-    
+
     # Execute transfer
     transfer_result = execute_transfer(BENEFICIARY, hmac_key_bytes)
-    
+
     # Generate KIP report pack
     logger.info("\n" + "=" * 80)
     logger.info("GENERATING KIP REPORT PACK")
     logger.info("=" * 80)
-    
+
     kip_pack = generate_kip_report_pack(transfer_result)
-    
+
     # Summary
     logger.info("\n" + "=" * 80)
     logger.info("EXECUTION SUMMARY")
     logger.info("=" * 80)
-    logger.info(f"Transfer Status: {'SUCCESS' if transfer_result.success else 'FAILED'}")
+    logger.info(
+        f"Transfer Status: {'SUCCESS' if transfer_result.success else 'FAILED'}"
+    )
     logger.info(f"Transfer ID: {transfer_result.transfer_id}")
     logger.info(f"KoreID: {transfer_result.kore_id}")
     logger.info(f"UETR: {transfer_result.uetr}")
@@ -1353,7 +1463,7 @@ def main():
     logger.info(f"Settlement Status: {transfer_result.settlement_status}")
     logger.info(f"KIP Report: {kip_pack.pdf_path}")
     logger.info("=" * 80)
-    
+
     # Save execution summary
     summary = {
         "execution_time": datetime.now(timezone.utc).isoformat(),
@@ -1372,13 +1482,15 @@ def main():
         "kip_report": kip_pack.pdf_path,
         "lick_variants": LICK_VARIANTS,
     }
-    
-    summary_path = OUTPUT_DIR / f"execution_summary_{datetime.now().strftime('%Y%m%d%H%M%S')}.json"
-    with open(summary_path, 'w') as f:
+
+    summary_path = (
+        OUTPUT_DIR / f"execution_summary_{datetime.now().strftime('%Y%m%d%H%M%S')}.json"
+    )
+    with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2, default=str)
-    
+
     logger.info(f"Execution summary saved: {summary_path}")
-    
+
     return transfer_result
 
 

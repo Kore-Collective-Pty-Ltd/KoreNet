@@ -4,12 +4,13 @@ Execute FNB Dixon 20B ZAR Transfer via Webhook Endpoints
 Bypasses authentication issues by using webhook endpoints
 """
 
-import requests
-import json
 import datetime
-import uuid
-import os
+import json
 import logging
+import os
+import uuid
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"

@@ -6,12 +6,13 @@ Source: Investec Infinity account 77762534AM-519 (White Spiritual Boy)
 Destination: Investec Treasury Vault (Certificate of Capital 103.357.777)
 """
 
-import requests
 import json
 import os
-import uuid
 import time
+import uuid
 from datetime import datetime, timezone
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

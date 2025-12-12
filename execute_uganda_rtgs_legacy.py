@@ -17,7 +17,6 @@ Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 # """
 
 
-
 # import requests
 
 # import json
@@ -29,9 +28,7 @@ Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 # import sys
 
 
-
 # urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 
 
 LOCAL_API_URL = "https://api.korenet.cloud/api"
@@ -39,15 +36,13 @@ LOCAL_API_URL = "https://api.korenet.cloud/api"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
-
 def execute_uganda_rtgs_legacy():
     pass
 
     # """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
 
-    
-
     # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LEGACY ENDPOINT)")
+
 
 #     print("=" * 75)
 
@@ -73,17 +68,16 @@ def execute_uganda_rtgs_legacy():
 
 #     print("=" * 75)
 
-    
 
 #     legacy_transfer_request = {
 
 #         "fromVaultId": KCSA_VAULT_ID,
 
-        # "toAddress": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",
+# "toAddress": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",
 
 #         "amount": 500000.00,
 
-        # "currency": "USD",
+# "currency": "USD",
 
 #         "signers": ["bryan-maiden", "general-benjii"],
 
@@ -93,27 +87,26 @@ def execute_uganda_rtgs_legacy():
 
 #         "bankDetails": {
 
-            # "swiftCode": "CBAFUGKA",
+# "swiftCode": "CBAFUGKA",
 
-            # "bankName": "NCBA Bank Uganda Limited",
+# "bankName": "NCBA Bank Uganda Limited",
 
-            # "accountNumber": "206408200023",
+# "accountNumber": "206408200023",
 
-            # "beneficiaryName": "Moses Ediomu",
+# "beneficiaryName": "Moses Ediomu",
 
-            # "branch": "Village Mall Bugolobi",
+# "branch": "Village Mall Bugolobi",
 
-            # "country": "Uganda"
+# "country": "Uganda"
 
 #         },
 
-        # "transferType": "BANK_RTGS",
+# "transferType": "BANK_RTGS",
 
-        # "reference": "RTGS Transfer to Uganda - Moses Ediomu"
+# "reference": "RTGS Transfer to Uganda - Moses Ediomu"
 
-    # }
+# }
 
-    
 
 #     print("\n1️⃣ Executing legacy crypto transfer with bank conversion...")
 
@@ -133,9 +126,8 @@ def execute_uganda_rtgs_legacy():
 
 #     print(f"   Approved Execution: {legacy_transfer_request['approvedExecution']}")
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{LOCAL_API_URL}/api/transfer/crypto-transfer-legacy",
@@ -144,7 +136,7 @@ def execute_uganda_rtgs_legacy():
 
 #             headers={
 
-                # "Content-Type": "application/json"
+# "Content-Type": "application/json"
 
 #             },
 
@@ -152,11 +144,11 @@ def execute_uganda_rtgs_legacy():
 
 #         )
 
-#         
+#
 
 #         print(f"\n📡 API Response Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -174,7 +166,7 @@ def execute_uganda_rtgs_legacy():
 
 #             print(f"🔗 Blockchain TX: {result.get('blockchainTxId', 'N/A')}")
 
-#             
+#
 
 #             transfer_id = result.get('transferId', '')
 
@@ -190,21 +182,21 @@ def execute_uganda_rtgs_legacy():
 
 #                 print("✅ Actual funds will be transferred via SWIFT MT103")
 
-#             
+#
 
 #             generate_transfer_confirmation(result, legacy_transfer_request)
 
-#             
+#
 
 #             return True
 
-#             
+#
 
 #         else:
 
 #             print(f"❌ Transfer failed with status {response.status_code}")
 
-            # try:
+# try:
 #                 error_data = response.json()
 
 #                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -215,7 +207,7 @@ def execute_uganda_rtgs_legacy():
 
 #             return False
 
-#             
+#
 
 #     except requests.exceptions.RequestException as e:
 
@@ -230,15 +222,13 @@ def execute_uganda_rtgs_legacy():
 #         return False
 
 
-
 def generate_transfer_confirmation(result, request):
     pass
 
     # """Generate transfer confirmation document"""
 
-    
-
     # confirmation = {
+
 
 #         "transfer_confirmation": {
 
@@ -248,9 +238,9 @@ def generate_transfer_confirmation(result, request):
 
 #             "status": result.get('status'),
 
-            # "transfer_type": "LEGACY_CRYPTO_TO_BANK_RTGS",
+# "transfer_type": "LEGACY_CRYPTO_TO_BANK_RTGS",
 
-            # "api_endpoint": "LOCAL_KORENET_LEGACY_API",
+# "api_endpoint": "LOCAL_KORENET_LEGACY_API",
 
 #             "amount": {
 
@@ -266,9 +256,9 @@ def generate_transfer_confirmation(result, request):
 
 #                 "vault_id": request['fromVaultId'],
 
-                # "vault_name": "KCSA Multi-Currency Vault",
+# "vault_name": "KCSA Multi-Currency Vault",
 
-                # "institution": "KoreNet Financial Platform"
+# "institution": "KoreNet Financial Platform"
 
 #             },
 
@@ -290,15 +280,15 @@ def generate_transfer_confirmation(result, request):
 
 #             "payment_details": {
 
-                # "method": "LEGACY_CRYPTO_TRANSFER_TO_BANK",
+# "method": "LEGACY_CRYPTO_TRANSFER_TO_BANK",
 
-                # "swift_message_type": "MT103",
+# "swift_message_type": "MT103",
 
 #                 "reference": request['reference'],
 
 #                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
 
-                # "processing_mode": "REAL_TIME_GROSS_SETTLEMENT",
+# "processing_mode": "REAL_TIME_GROSS_SETTLEMENT",
 
 #                 "blockchain_tx_id": result.get('blockchainTxId', 'N/A')
 
@@ -312,17 +302,16 @@ def generate_transfer_confirmation(result, request):
 
 #                 "signers": request['signers'],
 
-                # "regulatory_jurisdiction": "International",
+# "regulatory_jurisdiction": "International",
 
-                # "aml_status": "COMPLIANT"
+# "aml_status": "COMPLIANT"
 
-            # }
+# }
 
-        # }
+# }
 
-    # }
+# }
 
-    
 
 #     filename = f"uganda_rtgs_legacy_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
 
@@ -330,7 +319,6 @@ def generate_transfer_confirmation(result, request):
 
 #         json.dump(confirmation, f, indent=2)
 
-    
 
 #     print(f"\n📄 Transfer confirmation saved: {filename}")
 
@@ -353,89 +341,74 @@ def generate_transfer_confirmation(result, request):
 #     print(f"   Blockchain TX: {result.get('blockchainTxId', 'N/A')}")
 
 
-
 if __name__ == "__main__":
 
-#     print("🚀 Starting Uganda RTGS Transfer Process (LEGACY ENDPOINT)...")
+    #     print("🚀 Starting Uganda RTGS Transfer Process (LEGACY ENDPOINT)...")
 
-    
+    #     success = execute_uganda_rtgs_legacy()
 
-#     success = execute_uganda_rtgs_legacy()
+    #     if success:
 
-    
+    #         print("\n✅ UGANDA RTGS TRANSFER PROCESS COMPLETED")
 
-#     if success:
+    #         print("📋 Next Steps:")
 
-#         print("\n✅ UGANDA RTGS TRANSFER PROCESS COMPLETED")
+    #         print("   1. Monitor transfer status via KoreNet dashboard")
 
-#         print("📋 Next Steps:")
+    #         print("   2. SWIFT MT103 message will be sent to CBAFUGKA")
 
-#         print("   1. Monitor transfer status via KoreNet dashboard")
+    #         print("   3. Settlement expected within 24 hours")
 
-#         print("   2. SWIFT MT103 message will be sent to CBAFUGKA")
+    #         print("   4. Confirmation will be sent to beneficiary bank")
 
-#         print("   3. Settlement expected within 24 hours")
+    #         sys.exit(0)
 
-#         print("   4. Confirmation will be sent to beneficiary bank")
+    #     else:
 
-#         sys.exit(0)
+    #         print("\n❌ UGANDA RTGS TRANSFER FAILED")
 
-#     else:
+    #         print("Please check vault balance and bank details")
 
-#         print("\n❌ UGANDA RTGS TRANSFER FAILED")
+    #         sys.exit(1)
 
-#         print("Please check vault balance and bank details")
+    # Using LEGACY crypto-transfer endpoint with anonymous access
 
-#         sys.exit(1)
+    # Beneficiary: Moses Ediomu
 
-# Using LEGACY crypto-transfer endpoint with anonymous access
+    # Account: 206408200023
 
-# Beneficiary: Moses Ediomu
+    # SWIFT: CBAFUGKA
 
-# Account: 206408200023
+    # Branch: Village Mall Bugolobi
 
-# SWIFT: CBAFUGKA
+    # """
 
-# Branch: Village Mall Bugolobi
+    # import requests
 
-# """
+    # import json
 
+    # import urllib3
 
+    # from datetime import datetime
 
-# import requests
+    # import sys
 
-# import json
+    # urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-# import urllib3
+    # import os
 
-# from datetime import datetime
+    # API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-# import sys
+    # if os.getenv("ENVIRONMENT") == "development":
 
+    #     API_BASE = "https://api.korenet.cloud/api"
 
+    # KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
-# urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
-
-
-# import os
-
-# API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-
-# if os.getenv("ENVIRONMENT") == "development":
-
-#     API_BASE = "https://api.korenet.cloud/api"
-
-# KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
-
-
-
-# def execute_uganda_rtgs_legacy():
+    # def execute_uganda_rtgs_legacy():
     pass
 
     # """Execute 500K USD RTGS transfer using legacy crypto-transfer endpoint"""
-
-    
 
     # print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LEGACY ENDPOINT)")
 
@@ -463,17 +436,16 @@ if __name__ == "__main__":
 
 #     print("=" * 75)
 
-    
 
 #     legacy_transfer_request = {
 
 #         "fromVaultId": KCSA_VAULT_ID,
 
-        # "toAddress": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",
+# "toAddress": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",
 
 #         "amount": 500000.00,
 
-        # "currency": "USD",
+# "currency": "USD",
 
 #         "signers": ["bryan-maiden", "general-benjii"],
 
@@ -483,27 +455,26 @@ if __name__ == "__main__":
 
 #         "bankDetails": {
 
-            # "swiftCode": "CBAFUGKA",
+# "swiftCode": "CBAFUGKA",
 
-            # "bankName": "NCBA Bank Uganda Limited",
+# "bankName": "NCBA Bank Uganda Limited",
 
-            # "accountNumber": "206408200023",
+# "accountNumber": "206408200023",
 
-            # "beneficiaryName": "Moses Ediomu",
+# "beneficiaryName": "Moses Ediomu",
 
-            # "branch": "Village Mall Bugolobi",
+# "branch": "Village Mall Bugolobi",
 
-            # "country": "Uganda"
+# "country": "Uganda"
 
 #         },
 
-        # "transferType": "BANK_RTGS",
+# "transferType": "BANK_RTGS",
 
-        # "reference": "RTGS Transfer to Uganda - Moses Ediomu"
+# "reference": "RTGS Transfer to Uganda - Moses Ediomu"
 
-    # }
+# }
 
-    
 
 #     print("\n1️⃣ Executing legacy crypto transfer with bank conversion...")
 
@@ -523,9 +494,8 @@ if __name__ == "__main__":
 
 #     print(f"   Approved Execution: {legacy_transfer_request['approvedExecution']}")
 
-    
 
-    # try:
+# try:
 #         response = requests.post(
 
 #             f"{API_BASE}/transfer/crypto-transfer-legacy",
@@ -534,7 +504,7 @@ if __name__ == "__main__":
 
 #             headers={
 
-                # "Content-Type": "application/json"
+# "Content-Type": "application/json"
 
 #             },
 
@@ -542,11 +512,11 @@ if __name__ == "__main__":
 
 #         )
 
-#         
+#
 
 #         print(f"\n📡 API Response Status: {response.status_code}")
 
-#         
+#
 
 #         if response.status_code == 200:
 
@@ -564,7 +534,7 @@ if __name__ == "__main__":
 
 #             print(f"🔗 Blockchain TX: {result.get('blockchainTxId', 'N/A')}")
 
-#             
+#
 
 #             transfer_id = result.get('transferId', '')
 
@@ -580,21 +550,21 @@ if __name__ == "__main__":
 
 #                 print("✅ Actual funds will be transferred via SWIFT MT103")
 
-#             
+#
 
 #             generate_transfer_confirmation(result, legacy_transfer_request)
 
-#             
+#
 
 #             return True
 
-#             
+#
 
 #         else:
 
 #             print(f"❌ Transfer failed with status {response.status_code}")
 
-            # try:
+# try:
 #                 error_data = response.json()
 
 #                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -605,7 +575,7 @@ if __name__ == "__main__":
 
 #             return False
 
-#             
+#
 
 #     except requests.exceptions.RequestException as e:
 
@@ -620,15 +590,13 @@ if __name__ == "__main__":
 #         return False
 
 
-
 def generate_transfer_confirmation(result, request):
     pass
 
     # """Generate transfer confirmation document"""
 
-    
-
     # confirmation = {
+
 
 #         "transfer_confirmation": {
 
@@ -638,9 +606,9 @@ def generate_transfer_confirmation(result, request):
 
 #             "status": result.get('status'),
 
-            # "transfer_type": "LEGACY_CRYPTO_TO_BANK_RTGS",
+# "transfer_type": "LEGACY_CRYPTO_TO_BANK_RTGS",
 
-            # "api_endpoint": "LOCAL_KORENET_LEGACY_API",
+# "api_endpoint": "LOCAL_KORENET_LEGACY_API",
 
 #             "amount": {
 
@@ -656,9 +624,9 @@ def generate_transfer_confirmation(result, request):
 
 #                 "vault_id": request['fromVaultId'],
 
-                # "vault_name": "KCSA Multi-Currency Vault",
+# "vault_name": "KCSA Multi-Currency Vault",
 
-                # "institution": "KoreNet Financial Platform"
+# "institution": "KoreNet Financial Platform"
 
 #             },
 
@@ -680,15 +648,15 @@ def generate_transfer_confirmation(result, request):
 
 #             "payment_details": {
 
-                # "method": "LEGACY_CRYPTO_TRANSFER_TO_BANK",
+# "method": "LEGACY_CRYPTO_TRANSFER_TO_BANK",
 
-                # "swift_message_type": "MT103",
+# "swift_message_type": "MT103",
 
 #                 "reference": request['reference'],
 
 #                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
 
-                # "processing_mode": "REAL_TIME_GROSS_SETTLEMENT",
+# "processing_mode": "REAL_TIME_GROSS_SETTLEMENT",
 
 #                 "blockchain_tx_id": result.get('blockchainTxId', 'N/A')
 
@@ -702,17 +670,16 @@ def generate_transfer_confirmation(result, request):
 
 #                 "signers": request['signers'],
 
-                # "regulatory_jurisdiction": "International",
+# "regulatory_jurisdiction": "International",
 
-                # "aml_status": "COMPLIANT"
+# "aml_status": "COMPLIANT"
 
-            # }
+# }
 
-        # }
+# }
 
-    # }
+# }
 
-    
 
 #     filename = f"uganda_rtgs_legacy_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
 
@@ -720,7 +687,6 @@ def generate_transfer_confirmation(result, request):
 
 #         json.dump(confirmation, f, indent=2)
 
-    
 
 #     print(f"\n📄 Transfer confirmation saved: {filename}")
 
@@ -743,17 +709,14 @@ def generate_transfer_confirmation(result, request):
 #     print(f"   Blockchain TX: {result.get('blockchainTxId', 'N/A')}")
 
 
-
 if __name__ == "__main__":
     pass
 
 #     print("🚀 Starting Uganda RTGS Transfer Process (LEGACY ENDPOINT)...")
 
-    
 
 #     success = execute_uganda_rtgs_legacy()
 
-    
 
 #     if success:
 

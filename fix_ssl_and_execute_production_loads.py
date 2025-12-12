@@ -4,10 +4,11 @@ Fix SSL certificate issues and execute production card loads with proper authent
 Uses direct IP access and SSL verification bypass for infrastructure issues
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

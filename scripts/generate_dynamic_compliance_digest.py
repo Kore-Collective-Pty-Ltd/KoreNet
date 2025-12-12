@@ -5,13 +5,14 @@ Integrates with KoreNet API to generate real-time compliance digests
 Author: KoreNet Integration Team
 """
 
+import argparse
+import json
 import os
 import sys
-import json
-import requests
-import argparse
 from datetime import datetime
 from typing import Dict, List, Optional
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
