@@ -4,12 +4,13 @@ Execute FNB Dixon 20B ZAR Transfer via Webhook Endpoints
 Bypasses authentication issues by using webhook endpoints
 """
 
-import requests
-import json
 import datetime
-import uuid
-import os
+import json
 import logging
+import os
+import uuid
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -21,7 +22,7 @@ class FNBDixonWebhookExecutor:
     def __init__(self):
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         if os.getenv("ENVIRONMENT") == "development":
-            self.api_base = "http://localhost:8081/api"
+            self.api_base = "https://api.korenet.cloud/api"
 
         self.webhook_settlement_endpoint = (
             f"{self.api_base}/open-banking/webhooks/settlement"

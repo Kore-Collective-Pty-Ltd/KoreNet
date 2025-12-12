@@ -4,12 +4,13 @@ Execute 50,000 ZAR payment to BW Maiden using production JWT secret from korenet
 Account: 63143136273 at FNB with KIP integration
 """
 
-import requests
 import json
-import jwt
-import sys
 import os
+import sys
 from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 
 def generate_production_jwt():
@@ -95,7 +96,7 @@ def execute_fnb_payment_with_production_jwt():
             print(f"\n💰 Attempting payment via: {endpoint}")
 
             response = requests.post(
-                endpoint, headers=headers, json=payment_data, timeout=30, verify=False
+                endpoint, headers=headers, json=payment_data, timeout=30, verify=True
             )
 
             print(f"📊 Response Status: {response.status_code}")

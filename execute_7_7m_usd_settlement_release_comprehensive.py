@@ -1,18 +1,19 @@
 ﻿#!/usr/bin/env python3
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import time
-import hmac
-import hashlib
-import base64
 import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
-from azure.keyvault.secrets import SecretClient
+
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO,
@@ -122,7 +123,7 @@ def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
     ]
 
     session = requests.Session()
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
 
     for url in urls:

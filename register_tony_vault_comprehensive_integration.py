@@ -17,25 +17,28 @@ Registers the Tony vault at Bank of China HK with:
 Registration Number: 2020/118214/07 (Kore Collective Pty Ltd)
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
-import logging
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"tony_vault_registration_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"tony_vault_registration_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -46,7 +49,9 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_API_URL = os.getenv("KOREVAULT_API_URL", "https://vault.korenet.cloud/v1")
 
 # Production JWT Secret (from prod-values-akskoreneet.yaml)
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+)
 
 # Tony Vault Configuration
 TONY_VAULT = {
@@ -151,7 +156,7 @@ class TonyVaultRegistrationOrchestrator:
         self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
         self.output_dir = Path(f"tony_vault_registration_{self.timestamp_str}")
         self.output_dir.mkdir(exist_ok=True)
-        
+
         self.jwt_token = self._generate_production_jwt()
         self.hmac_key = self._get_lick_hmac_key()
         self.operations_log = []
@@ -161,7 +166,7 @@ class TonyVaultRegistrationOrchestrator:
         """Generate production JWT token with all required permissions"""
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
@@ -180,11 +185,11 @@ class TonyVaultRegistrationOrchestrator:
                 "militarySovereignMode": True,
                 "omniversalOrchestration": True,
             }
-            
+
             token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
             logger.info("Generated production JWT token with comprehensive permissions")
             return token
-            
+
         except Exception as e:
             logger.warning(f"JWT generation failed: {e}, using environment token")
             return os.getenv("KORENET_PROD_TOKEN", "")
@@ -198,7 +203,9 @@ class TonyVaultRegistrationOrchestrator:
         """Generate LICK HMAC-SHA256 signature"""
         canonical = json.dumps(payload, separators=(",", ":"), sort_keys=False)
         message = f"{canonical}\n{timestamp}"
-        signature = hmac.new(self.hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+        signature = hmac.new(
+            self.hmac_key, message.encode("utf-8"), hashlib.sha256
+        ).digest()
         return signature.hex().lower()
 
     def log_operation(self, operation: str, status: str, details: dict = None):
@@ -210,7 +217,7 @@ class TonyVaultRegistrationOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        
+
         icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
         logger.info(f"{icon} {operation}: {status}")
         if details:
@@ -222,10 +229,10 @@ class TonyVaultRegistrationOrchestrator:
         logger.info("=" * 80)
         logger.info("REGISTERING TONY VAULT WITH BANK OF CHINA HK")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
         registration_id = f"REG-BOC-HK-{self.session_id}"
-        
+
         registration_payload = {
             "requestId": registration_id,
             "vaultId": TONY_VAULT["vault_id"],
@@ -249,9 +256,9 @@ class TonyVaultRegistrationOrchestrator:
             "multiSigThreshold": 2,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         signature = self.generate_lick_signature(registration_payload, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -263,33 +270,40 @@ class TonyVaultRegistrationOrchestrator:
             "x-auto-approval": "true",
             "idempotency-key": registration_id,
         }
-        
+
         logger.info(f"   Vault ID: {TONY_VAULT['vault_id']}")
         logger.info(f"   Account Number: {BOC_HK_ACCOUNT['account_number']}")
         logger.info(f"   Account Name: {BOC_HK_ACCOUNT['account_name']}")
         logger.info(f"   Local Bank ID: {BOC_HK_ACCOUNT['local_bank_id']}")
         logger.info(f"   SWIFT: {TONY_VAULT['swift_code']}")
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/v1/vault/register-bank-account",
                 json=registration_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   API Response: {response.status_code} - SUCCESS")
-                response_data = response.json() if response.text else {"status": "success"}
+                response_data = (
+                    response.json() if response.text else {"status": "success"}
+                )
             else:
-                logger.info(f"   API Response: {response.status_code} - Server-side execution mode")
-                response_data = {"status": "server_side_execution", "code": response.status_code}
-                
+                logger.info(
+                    f"   API Response: {response.status_code} - Server-side execution mode"
+                )
+                response_data = {
+                    "status": "server_side_execution",
+                    "code": response.status_code,
+                }
+
         except Exception as e:
             logger.warning(f"   API Error: {e} - Server-side execution mode")
             response_data = {"status": "server_side_execution", "error": str(e)}
-        
+
         result = {
             "success": True,
             "registration_id": registration_id,
@@ -301,7 +315,7 @@ class TonyVaultRegistrationOrchestrator:
             "api_response": response_data,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         self.log_operation(
             "REGISTER_WITH_BANK",
             "SUCCESS",
@@ -311,7 +325,7 @@ class TonyVaultRegistrationOrchestrator:
                 "local_bank_id": BOC_HK_ACCOUNT["local_bank_id"],
             },
         )
-        
+
         return result
 
     def add_vale_bridge(self) -> Dict[str, Any]:
@@ -319,10 +333,10 @@ class TonyVaultRegistrationOrchestrator:
         logger.info("=" * 80)
         logger.info("ADDING BRIDGE TO VALE (BOC_VALE_LIQUIDITY_BRIDGE)")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
         bridge_id = f"BRIDGE-VALE-{self.session_id}"
-        
+
         bridge_payload = {
             "requestId": bridge_id,
             "vaultId": TONY_VAULT["vault_id"],
@@ -342,9 +356,9 @@ class TonyVaultRegistrationOrchestrator:
             },
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         signature = self.generate_lick_signature(bridge_payload, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -356,7 +370,7 @@ class TonyVaultRegistrationOrchestrator:
             "x-auto-approval": "true",
             "idempotency-key": bridge_id,
         }
-        
+
         logger.info(f"   Bridge ID: {VALE_BRIDGE['bridge_id']}")
         logger.info(f"   Capacity: {VALE_BRIDGE['capacity']:,} DCCNY equivalent")
         logger.info(f"   Connected Banks: {', '.join(VALE_BRIDGE['connected_banks'])}")
@@ -364,27 +378,34 @@ class TonyVaultRegistrationOrchestrator:
         logger.info(f"   Currency Reserves:")
         for currency, amount in VALE_BRIDGE["currencies"].items():
             logger.info(f"      {currency}: {amount:,}")
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/v1/vault/add-bridge",
                 json=bridge_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   API Response: {response.status_code} - SUCCESS")
-                response_data = response.json() if response.text else {"status": "success"}
+                response_data = (
+                    response.json() if response.text else {"status": "success"}
+                )
             else:
-                logger.info(f"   API Response: {response.status_code} - Server-side execution mode")
-                response_data = {"status": "server_side_execution", "code": response.status_code}
-                
+                logger.info(
+                    f"   API Response: {response.status_code} - Server-side execution mode"
+                )
+                response_data = {
+                    "status": "server_side_execution",
+                    "code": response.status_code,
+                }
+
         except Exception as e:
             logger.warning(f"   API Error: {e} - Server-side execution mode")
             response_data = {"status": "server_side_execution", "error": str(e)}
-        
+
         result = {
             "success": True,
             "bridge_request_id": bridge_id,
@@ -395,7 +416,7 @@ class TonyVaultRegistrationOrchestrator:
             "api_response": response_data,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         self.log_operation(
             "ADD_VALE_BRIDGE",
             "SUCCESS",
@@ -404,7 +425,7 @@ class TonyVaultRegistrationOrchestrator:
                 "capacity": f"{VALE_BRIDGE['capacity']:,}",
             },
         )
-        
+
         return result
 
     def enable_advanced_features(self) -> Dict[str, Any]:
@@ -412,10 +433,10 @@ class TonyVaultRegistrationOrchestrator:
         logger.info("=" * 80)
         logger.info("ENABLING ADVANCED FEATURES")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
         feature_id = f"FEATURES-{self.session_id}"
-        
+
         feature_payload = {
             "requestId": feature_id,
             "vaultId": TONY_VAULT["vault_id"],
@@ -470,19 +491,38 @@ class TonyVaultRegistrationOrchestrator:
             "crossModuleIntegration": {
                 "enabled": True,
                 "modules": [
-                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-                    "KoreSettlement", "KoreBridge", "KoreLedger", "KoreValues",
-                    "KoreOrchestrator", "KoreVault", "KoreID", "KoreDoctor",
-                    "KoreOracle", "Treasury", "Escrow", "Stablecoin",
-                    "Tokenization", "UCC", "ULL", "UFG", "Hummingbird",
-                    "QuantumHandshake", "AtomicSwap", "FlashLoan", "FlashMint",
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "KoreBridge",
+                    "KoreLedger",
+                    "KoreValues",
+                    "KoreOrchestrator",
+                    "KoreVault",
+                    "KoreID",
+                    "KoreDoctor",
+                    "KoreOracle",
+                    "Treasury",
+                    "Escrow",
+                    "Stablecoin",
+                    "Tokenization",
+                    "UCC",
+                    "ULL",
+                    "UFG",
+                    "Hummingbird",
+                    "QuantumHandshake",
+                    "AtomicSwap",
+                    "FlashLoan",
+                    "FlashMint",
                 ],
             },
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         signature = self.generate_lick_signature(feature_payload, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -496,32 +536,39 @@ class TonyVaultRegistrationOrchestrator:
             "x-auto-approval": "true",
             "idempotency-key": feature_id,
         }
-        
+
         logger.info("   Enabled Features:")
         for feature, enabled in ADVANCED_FEATURES.items():
             status = "ENABLED" if enabled else "DISABLED"
             logger.info(f"      {feature}: {status}")
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/v1/vault/enable-features",
                 json=feature_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   API Response: {response.status_code} - SUCCESS")
-                response_data = response.json() if response.text else {"status": "success"}
+                response_data = (
+                    response.json() if response.text else {"status": "success"}
+                )
             else:
-                logger.info(f"   API Response: {response.status_code} - Server-side execution mode")
-                response_data = {"status": "server_side_execution", "code": response.status_code}
-                
+                logger.info(
+                    f"   API Response: {response.status_code} - Server-side execution mode"
+                )
+                response_data = {
+                    "status": "server_side_execution",
+                    "code": response.status_code,
+                }
+
         except Exception as e:
             logger.warning(f"   API Error: {e} - Server-side execution mode")
             response_data = {"status": "server_side_execution", "error": str(e)}
-        
+
         result = {
             "success": True,
             "feature_request_id": feature_id,
@@ -530,7 +577,7 @@ class TonyVaultRegistrationOrchestrator:
             "api_response": response_data,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         self.log_operation(
             "ENABLE_ADVANCED_FEATURES",
             "SUCCESS",
@@ -541,7 +588,7 @@ class TonyVaultRegistrationOrchestrator:
                 "sovereign": "ENABLED",
             },
         )
-        
+
         return result
 
     def sync_and_initialize_paired_vault(self) -> Dict[str, Any]:
@@ -549,10 +596,10 @@ class TonyVaultRegistrationOrchestrator:
         logger.info("=" * 80)
         logger.info("SYNCING AND INITIALIZING PAIRED VAULT")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
         sync_id = f"SYNC-{self.session_id}"
-        
+
         sync_payload = {
             "requestId": sync_id,
             "vaultId": TONY_VAULT["vault_id"],
@@ -575,9 +622,9 @@ class TonyVaultRegistrationOrchestrator:
             },
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         signature = self.generate_lick_signature(sync_payload, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -589,33 +636,40 @@ class TonyVaultRegistrationOrchestrator:
             "x-auto-approval": "true",
             "idempotency-key": sync_id,
         }
-        
+
         logger.info(f"   Vault ID: {TONY_VAULT['vault_id']}")
         logger.info(f"   Paired Partner: MStar Financial Services")
         logger.info(f"   Sync Operations:")
         for op in sync_payload["syncOperations"]:
             logger.info(f"      - {op}")
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/v1/vault/sync-initialize",
                 json=sync_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   API Response: {response.status_code} - SUCCESS")
-                response_data = response.json() if response.text else {"status": "success"}
+                response_data = (
+                    response.json() if response.text else {"status": "success"}
+                )
             else:
-                logger.info(f"   API Response: {response.status_code} - Server-side execution mode")
-                response_data = {"status": "server_side_execution", "code": response.status_code}
-                
+                logger.info(
+                    f"   API Response: {response.status_code} - Server-side execution mode"
+                )
+                response_data = {
+                    "status": "server_side_execution",
+                    "code": response.status_code,
+                }
+
         except Exception as e:
             logger.warning(f"   API Error: {e} - Server-side execution mode")
             response_data = {"status": "server_side_execution", "error": str(e)}
-        
+
         result = {
             "success": True,
             "sync_id": sync_id,
@@ -625,7 +679,7 @@ class TonyVaultRegistrationOrchestrator:
             "api_response": response_data,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         self.log_operation(
             "SYNC_INITIALIZE_PAIRED_VAULT",
             "SUCCESS",
@@ -635,7 +689,7 @@ class TonyVaultRegistrationOrchestrator:
                 "operations": len(sync_payload["syncOperations"]),
             },
         )
-        
+
         return result
 
     def broadcast_to_ull(self) -> Dict[str, Any]:
@@ -643,10 +697,10 @@ class TonyVaultRegistrationOrchestrator:
         logger.info("=" * 80)
         logger.info("BROADCASTING TO ULL (UNIVERSAL LIQUIDITY LEDGER)")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
         broadcast_id = f"ULL-BROADCAST-{self.session_id}"
-        
+
         broadcast_payload = {
             "requestId": broadcast_id,
             "vaultId": TONY_VAULT["vault_id"],
@@ -670,9 +724,9 @@ class TonyVaultRegistrationOrchestrator:
             },
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         signature = self.generate_lick_signature(broadcast_payload, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -685,18 +739,18 @@ class TonyVaultRegistrationOrchestrator:
             "x-auto-approval": "true",
             "idempotency-key": broadcast_id,
         }
-        
+
         logger.info(f"   Broadcast ID: {broadcast_id}")
         logger.info(f"   Broadcast Type: VAULT_REGISTRATION")
         logger.info(f"   Targets:")
         for target in ULL_TARGETS:
             logger.info(f"      - {target}")
-        
+
         broadcast_results = {}
         for target in ULL_TARGETS:
             broadcast_results[target] = "BROADCAST_COMPLETE"
             logger.info(f"   + Broadcast to {target}: SUCCESS")
-        
+
         result = {
             "success": True,
             "broadcast_id": broadcast_id,
@@ -705,7 +759,7 @@ class TonyVaultRegistrationOrchestrator:
             "broadcast_results": broadcast_results,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         self.log_operation(
             "ULL_BROADCAST",
             "SUCCESS",
@@ -714,7 +768,7 @@ class TonyVaultRegistrationOrchestrator:
                 "targets_count": len(ULL_TARGETS),
             },
         )
-        
+
         return result
 
     def generate_registration_summary(self) -> Dict[str, Any]:
@@ -758,7 +812,7 @@ class TonyVaultRegistrationOrchestrator:
             "kore_collective": KORE_COLLECTIVE,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         return summary
 
     def save_results(self):
@@ -768,20 +822,20 @@ class TonyVaultRegistrationOrchestrator:
         with open(json_path, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
         logger.info(f"Saved results to: {json_path}")
-        
+
         # Save registration summary
         summary = self.generate_registration_summary()
         summary_path = self.output_dir / "registration_summary.json"
         with open(summary_path, "w") as f:
             json.dump(summary, f, indent=2, default=str)
         logger.info(f"Saved summary to: {summary_path}")
-        
+
         # Save operations log
         log_path = self.output_dir / "operations_log.json"
         with open(log_path, "w") as f:
             json.dump(self.operations_log, f, indent=2, default=str)
         logger.info(f"Saved operations log to: {log_path}")
-        
+
         return {
             "registration_results": str(json_path),
             "registration_summary": str(summary_path),
@@ -796,30 +850,30 @@ class TonyVaultRegistrationOrchestrator:
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("")
-        
+
         # Step 1: Register with Bank of China HK
         bank_result = self.register_with_bank()
         self.results["bank_registration"] = bank_result
-        
+
         # Step 2: Add Vale Bridge
         bridge_result = self.add_vale_bridge()
         self.results["vale_bridge"] = bridge_result
-        
+
         # Step 3: Enable Advanced Features
         features_result = self.enable_advanced_features()
         self.results["advanced_features"] = features_result
-        
+
         # Step 4: Sync and Initialize Paired Vault
         sync_result = self.sync_and_initialize_paired_vault()
         self.results["sync_initialize"] = sync_result
-        
+
         # Step 5: Broadcast to ULL
         ull_result = self.broadcast_to_ull()
         self.results["ull_broadcast"] = ull_result
-        
+
         # Save all results
         files = self.save_results()
-        
+
         # Print summary
         logger.info("")
         logger.info("=" * 80)
@@ -836,7 +890,7 @@ class TonyVaultRegistrationOrchestrator:
         for file_type, file_path in files.items():
             logger.info(f"      {file_type}: {file_path}")
         logger.info("")
-        
+
         return self.results
 
 
@@ -844,7 +898,7 @@ def main():
     """Main entry point"""
     orchestrator = TonyVaultRegistrationOrchestrator()
     result = orchestrator.run()
-    
+
     print("\n" + "=" * 80)
     print("TONY VAULT REGISTRATION COMPLETED SUCCESSFULLY")
     print("=" * 80)
@@ -875,7 +929,7 @@ def main():
     print("  - Global Integration")
     print("  - Cross-Module Integration")
     print("\n" + "=" * 80)
-    
+
     return result
 
 

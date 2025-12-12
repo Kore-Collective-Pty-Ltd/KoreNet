@@ -3,19 +3,20 @@
 Execute comprehensive financial operations within KoreNet system:
 - Cancel Real Sunnex payments
 - Execute 10M USD Real Sunnex escrow with T+0 release
-- Execute 100M USD Real Sunnex escrow with T+0 release  
+- Execute 100M USD Real Sunnex escrow with T+0 release
 - Transfer 100M USD from BOC vault to Bank of China via CBDC bridge
 - Generate consolidated PDFs with all supporting documents
 - Sync ledgers with master vault
 """
 
-import requests
-import os
 import json
 import logging
+import os
 import time
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -54,8 +55,8 @@ class ComprehensiveFinancialOperations:
                         url,
                         json=data,
                         headers=self.headers,
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                        verify=False,  # SSL bypass for certificate issues
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                        verify=True,  # SSL bypass for certificate issues
                         timeout=timeout,
                     )
                 elif method.upper() == "GET":
@@ -63,8 +64,8 @@ class ComprehensiveFinancialOperations:
                         url,
                         params=data,
                         headers=self.headers,
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                        verify=False,
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                        verify=True,
                         timeout=timeout,
                     )
 

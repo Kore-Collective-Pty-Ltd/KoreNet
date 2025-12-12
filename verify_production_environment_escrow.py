@@ -4,12 +4,13 @@ Verify Production Environment for 20B USD Escrow Transfers
 Test authentication, API connectivity, and vault access before executing transfers
 """
 
-import os
-import sys
-import requests
 import json
 import logging
+import os
+import sys
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -34,8 +35,8 @@ def test_api_connectivity():
     logger.info("ðŸ” Testing API Connectivity...")
 
     try:
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        response = requests.get(f"{API_BASE_URL}/health", timeout=10, verify=False)
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        response = requests.get(f"{API_BASE_URL}/health", timeout=10, verify=True)
         if response.status_code == 200:
             logger.info("âœ… API Health Check: PASSED")
             return True
@@ -59,9 +60,9 @@ def test_authentication():
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
     try:
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.get(
-            f"{API_BASE_URL}/api/auth/verify", headers=headers, timeout=10, verify=False
+            f"{API_BASE_URL}/api/auth/verify", headers=headers, timeout=10, verify=True
         )
         if response.status_code == 200:
             result = response.json()
@@ -89,9 +90,9 @@ def test_vault_access():
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
     try:
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.get(
-            f"{API_BASE_URL}/api/vault/list", headers=headers, timeout=10, verify=False
+            f"{API_BASE_URL}/api/vault/list", headers=headers, timeout=10, verify=True
         )
         if response.status_code == 200:
             result = response.json()
@@ -132,8 +133,8 @@ def test_transfer_permissions():
             json=test_payload,
             headers=headers,
             timeout=10,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
         if response.status_code in [200, 400]:  # 400 is OK for dry run with test vaults
             logger.info("âœ… Transfer Permissions: VERIFIED")
@@ -161,8 +162,8 @@ def check_master_vault_balance():
             f"{API_BASE_URL}/api/vault/korenet-master-usd-vault/balance",
             headers=headers,
             timeout=10,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
         if response.status_code == 200:
             result = response.json()
