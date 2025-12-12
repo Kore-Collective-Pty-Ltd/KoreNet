@@ -49,6 +49,84 @@ ORDERING_NAME = "Kore Collective Pty Ltd - Commercial Treasury"
 ORDERING_ACCOUNT = SOURCE_ACCOUNT
 ORDERING_SWIFT = SOURCE_SWIFT
 
+# Proof of Funds - Investec Nostro Account (from black screen capture 2025-12-09)
+PROOF_OF_FUNDS = {
+    "sourceAccount": {
+        "operationId": "INV-NOSTRO-FCE423B1",
+        "accountId": "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+        "accountNumber": "50032258406",
+        "swiftCode": "IVESZAJJ",
+        "bankName": "Investec Bank Limited",
+        "branch": "Sandton, South Africa",
+        "accountName": "Investec Nostro Account",
+        "entity": "Kore Collective Pty Ltd",
+        "accountType": "NOSTRO ESCROW ACCOUNT",
+        "securityLevel": "ULTRA_CRITICAL",
+    },
+    "financialDetails": {
+        "totalBalance": "39500000000000.00",
+        "balanceCurrency": "USD",
+        "balanceDescription": "THIRTY-NINE TRILLION FIVE HUNDRED BILLION US DOLLARS",
+        "backing": "100.0%",
+        "utilization": "100.0% (FULLY DEPLOYED)",
+        "liquidity": "UNLIMITED (SOVEREIGN BACKING)",
+        "reserveStatus": "ACTIVE",
+    },
+    "escrowDetails": {
+        "escrowId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "escrowAmount": "20000000000.00",
+        "escrowCurrency": "USD",
+        "escrowStatus": "ACTIVE",
+        "pairedAccounts": [
+            "BOC-ESCROW-MARJORIE-20B-USD (Bank of China) - SWIFT: BKCHCNBJ",
+            "INVESTEC-NOSTRO-MARJORIE-20B (Investec) - SWIFT: IVESZAJJ",
+            "Vault_BOC_CBDC_Reserve (700M DCNY Capacity)"
+        ],
+        "preservation": "40B USD COMBINED ESCROW PRESERVATION ACTIVE",
+    },
+    "authorization": {
+        "authority": "Kore Collective Sovereign Authority",
+        "primaryAuth": "Bryan Wayne Maiden",
+        "role": "Governor",
+        "registration": "2020/118214/07",
+        "custodians": [
+            "Bryan Wayne Maiden - Primary Vault Authorizer (Governor)",
+            "General Benjii - Security Officer"
+        ],
+        "koreId": "KORE-INV-DF5568C1",
+        "uetr": "ff342e54-967d-4e1b-8467-86563fcf3408",
+    },
+    "compliance": {
+        "insurance": "LLOYD'S OF LONDON COVERAGE",
+        "amlStatus": "CLEARED",
+        "kycStatus": "VERIFIED",
+        "ofacStatus": "CLEARED",
+        "fatfStatus": "COMPLIANT",
+        "baselIII": "COMPLIANT",
+        "regulatory": "COMPLIANT",
+    },
+    "verification": {
+        "transactionHash": "deb19f429efb4cf2ec65c6b38d8e8d16...",
+        "merkleRoot": "d1440eacd052f40c915ecf99e99aec6c...",
+        "blockchain": "ETH-cdb8b84c0735b22b1594c07a4e51...",
+        "verificationUrl": "https://verify.korenet.cloud/ledger/KORE-INV-DF5568C1",
+        "ledgerType": "INVESTEC_NOSTRO_BANK_VERIFIABLE_LEDGER",
+        "authorizedBy": "Bryan Wayne Maiden",
+        "system": "KoreNet Enterprise Vault v7.7.7",
+    },
+    "systemStatus": {
+        "korenetApi": "OPERATIONAL",
+        "vaultSystem": "ACTIVE",
+        "pulseMonitor": "REAL-TIME",
+        "blockchain": "ANCHORED",
+        "ullBroadcast": "SYNCHRONIZED",
+        "balkcLedger": "SYNCED",
+        "treasurySync": "SYNCHRONIZED",
+        "ledgerSystem": "OPERATIONAL",
+    },
+    "captureTimestamp": "2025-12-09T11:00:30Z",
+}
+
 _lick_secret_cache = None
 
 def fetch_lick_secret_from_keyvault():
@@ -217,6 +295,30 @@ def build_escrow_settlement_payload():
             "treasuryBalanceReserved": True,
             "boardSignOff": True,
             "correspondentBankConfirmed": True
+        },
+        "treasuryBalanceProof": {
+            "proofType": "INVESTEC_NOSTRO_BLACKSCREEN",
+            "sourceAccountId": PROOF_OF_FUNDS["sourceAccount"]["accountId"],
+            "sourceAccountNumber": PROOF_OF_FUNDS["sourceAccount"]["accountNumber"],
+            "sourceSwiftCode": PROOF_OF_FUNDS["sourceAccount"]["swiftCode"],
+            "sourceBankName": PROOF_OF_FUNDS["sourceAccount"]["bankName"],
+            "availableBalance": PROOF_OF_FUNDS["financialDetails"]["totalBalance"],
+            "balanceCurrency": PROOF_OF_FUNDS["financialDetails"]["balanceCurrency"],
+            "balanceDescription": PROOF_OF_FUNDS["financialDetails"]["balanceDescription"],
+            "escrowId": PROOF_OF_FUNDS["escrowDetails"]["escrowId"],
+            "escrowAmount": PROOF_OF_FUNDS["escrowDetails"]["escrowAmount"],
+            "escrowStatus": PROOF_OF_FUNDS["escrowDetails"]["escrowStatus"],
+            "preservation": PROOF_OF_FUNDS["escrowDetails"]["preservation"],
+            "verificationKoreId": PROOF_OF_FUNDS["authorization"]["koreId"],
+            "verificationUetr": PROOF_OF_FUNDS["authorization"]["uetr"],
+            "verificationUrl": PROOF_OF_FUNDS["verification"]["verificationUrl"],
+            "transactionHash": PROOF_OF_FUNDS["verification"]["transactionHash"],
+            "merkleRoot": PROOF_OF_FUNDS["verification"]["merkleRoot"],
+            "captureTimestamp": PROOF_OF_FUNDS["captureTimestamp"],
+            "compliance": PROOF_OF_FUNDS["compliance"],
+            "authorizedBy": PROOF_OF_FUNDS["authorization"]["primaryAuth"],
+            "authorityRole": PROOF_OF_FUNDS["authorization"]["role"],
+            "registration": PROOF_OF_FUNDS["authorization"]["registration"],
         },
         "forcedOperations": {
             "forcedRelease": True,
