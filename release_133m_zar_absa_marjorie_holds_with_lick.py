@@ -4,17 +4,18 @@ Release All Holds on 133M ZAR Payment to ABSA for Marjorie Bingham
 Uses LICK authentication and executes comprehensive release workflow via REST API
 """
 
-import os
+import datetime
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
-import datetime
-import requests
+import os
 import time
 import uuid
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -22,7 +23,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "http://localhost:8081/api")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 
 PAYMENT_DETAILS = {
@@ -117,10 +118,10 @@ def make_api_request(
     try:
         if method == "POST":
             response = requests.post(
-                url, json=payload, headers=headers, verify=False, timeout=120
+                url, json=payload, headers=headers, verify=True, timeout=120
             )
         elif method == "GET":
-            response = requests.get(url, headers=headers, verify=False, timeout=120)
+            response = requests.get(url, headers=headers, verify=True, timeout=120)
         else:
             raise ValueError(f"Unsupported method: {method}")
 
@@ -336,7 +337,7 @@ def execute_settlement():
             f"{API_BASE_URL}/settlement/execute",
             json=settlement_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=120,
         )
 
@@ -428,7 +429,7 @@ def generate_documentation():
             f"{API_BASE_URL}/documentation/generate-release-pack",
             json=doc_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=120,
         )
 

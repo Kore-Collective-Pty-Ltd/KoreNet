@@ -5,16 +5,17 @@ Execute real blockchain transfers: 1M USDT (TRC20) and 1K BTC
 IMPORTANT: This script executes REAL financial transfers, not simulations
 """
 
-import os
-import sys
-import json
-import logging
-import requests
 import hashlib
 import hmac
+import json
+import logging
+import os
+import sys
 import time
 from datetime import datetime, timezone
 from uuid import uuid4
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -118,7 +119,7 @@ def execute_production_transfer(currency, amount, network, trace_id):
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             logger.info(f"Response Status: {response.status_code}")

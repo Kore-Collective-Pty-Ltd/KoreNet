@@ -17,51 +17,33 @@ Global Release with Comprehensive PDF Documentation Generation
 """
 
 
-import os
-
-import sys
-
-import json
-
-import uuid
-
-import time
-
-import datetime
-
-import logging
-
-import hashlib
-
 import concurrent.futures
+import datetime
+import hashlib
+import json
+import logging
+import os
+import sys
+import time
+import uuid
+from typing import Any, Dict, List, Optional
 
-from typing import Dict, Any, List, Optional
-
-from reportlab.pdfgen import canvas
-
-from reportlab.lib.pagesizes import letter, A4
-
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-
-from reportlab.lib import colors
-
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-
-import requests
-
 from requests.exceptions import RequestException
-
 
 logging.basicConfig(
     level=logging.INFO,
@@ -199,16 +181,16 @@ class GlobalReleaseComprehensivePDFGenerator:
 
             if method == "GET":
 
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
-                response = requests.get(url, headers=headers, timeout=30, verify=False)
+                response = requests.get(url, headers=headers, timeout=30, verify=True)
 
             elif method == "POST":
 
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
 
                 response = requests.post(
-                    url, headers=headers, json=payload, timeout=30, verify=False
+                    url, headers=headers, json=payload, timeout=30, verify=True
                 )
 
             logger.info(f"ðŸ“¡ {method} {endpoint}{path} -> {response.status_code}")
@@ -559,25 +541,25 @@ class GlobalReleaseComprehensivePDFGenerator:
 
         summary_text = f"""
 
-        This document provides comprehensive documentation for the global vault release operation 
+        This document provides comprehensive documentation for the global vault release operation
 
-        executed on {release_data['release_timestamp']}. The operation released a total value of 
+        executed on {release_data['release_timestamp']}. The operation released a total value of
 
-        ${release_data['total_usd_value']:,.2f} USD from vault {release_data['vault_id']} 
+        ${release_data['total_usd_value']:,.2f} USD from vault {release_data['vault_id']}
 
         ({release_data['vault_type']} type).
 
-        
 
-        The release includes both cryptocurrency and fiat currency assets, with full regulatory 
 
-        compliance, multi-level trace analysis, and digital notarization by authorized signatories 
+        The release includes both cryptocurrency and fiat currency assets, with full regulatory
+
+        compliance, multi-level trace analysis, and digital notarization by authorized signatories
 
         Bryan Maiden and General Benjii.
 
-        
 
-        All assets have been transferred to the designated beneficiary account with complete 
+
+        All assets have been transferred to the designated beneficiary account with complete
 
         audit trail documentation and AML compliance verification.
 
@@ -1091,7 +1073,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Downstream Trace ID: DDT-{release_data['operation_id'][-8:]}
 
-        
+
 
         Settlement Path Analysis:
 
@@ -1109,7 +1091,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â””â”€â”€ Final Credit ({release_data['beneficiary_account']})
 
-        
+
 
         Downstream Monitoring Points:
 
@@ -1125,7 +1107,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Final Settlement: PENDING_CONFIRMATION
 
-        
+
 
         Downstream Risk Assessment:
 
@@ -1137,7 +1119,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Regulatory Risk: COMPLIANT
 
-        
+
 
         Downstream Compliance:
 
@@ -1266,7 +1248,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         AML Compliance Report
 
-        
+
 
         Transaction Reference: {release_data['operation_id']}
 
@@ -1274,7 +1256,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Compliance Officer: Bryan Wayne Maiden
 
-        
+
 
         Customer Due Diligence (CDD):
 
@@ -1288,7 +1270,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Risk Rating: LOW
 
-        
+
 
         Enhanced Due Diligence (EDD):
 
@@ -1300,7 +1282,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Ongoing Monitoring: ACTIVE
 
-        
+
 
         Sanctions Screening:
 
@@ -1314,7 +1296,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ PEP Screening: NEGATIVE
 
-        
+
 
         Transaction Monitoring:
 
@@ -1326,7 +1308,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Velocity Checking: NORMAL
 
-        
+
 
         Regulatory Reporting:
 
@@ -1338,7 +1320,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Local Reporting: SUBMITTED
 
-        
+
 
         AML Compliance Status: APPROVED âœ“
 
@@ -1365,7 +1347,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         REGULATORY CERTIFICATIONS
 
-        
+
 
         Financial Services Certification:
 
@@ -1377,7 +1359,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Basel III Requirements: MET
 
-        
+
 
         Operational Certifications:
 
@@ -1389,7 +1371,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ SWIFT CSP: CERTIFIED
 
-        
+
 
         Regulatory Approvals:
 
@@ -1401,7 +1383,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Technical Approval: System Administrator
 
-        
+
 
         Audit Certifications:
 
@@ -1413,7 +1395,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Blockchain Audit: VERIFIED
 
-        
+
 
         Digital Signatures:
 
@@ -1425,7 +1407,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Timestamp Authority: RFC 3161 Compliant
 
-        
+
 
         Certification Status: FULLY APPROVED âœ“
 
@@ -1454,7 +1436,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         PAYMENT IDENTIFICATION (PID) CODES
 
-        
+
 
         Primary PID: {release_data['operation_id']}
 
@@ -1464,23 +1446,23 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Blockchain PID: 0x{hashlib.sha256(release_data['operation_id'].encode()).hexdigest()[:16]}
 
-        
+
 
         Compliance Certificate Number: CC-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}
 
-        
+
 
         COMPLIANCE CERTIFICATE
 
-        
 
-        This is to certify that the financial transaction referenced above has been 
 
-        processed in full compliance with all applicable laws, regulations, and 
+        This is to certify that the financial transaction referenced above has been
+
+        processed in full compliance with all applicable laws, regulations, and
 
         industry standards, including but not limited to:
 
-        
+
 
         â€¢ Anti-Money Laundering (AML) Regulations
 
@@ -1496,13 +1478,13 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ ISO 20022 Messaging Standards
 
-        
 
-        The transaction has been reviewed and approved by authorized personnel and 
+
+        The transaction has been reviewed and approved by authorized personnel and
 
         meets all regulatory requirements for cross-border financial transfers.
 
-        
+
 
         Issued by: Kore Collective Pty Ltd
 
@@ -1510,7 +1492,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Authority: Bryan Wayne Maiden, Chief Executive Officer
 
-        
+
 
         Certificate Status: VALID âœ“
 
@@ -1539,7 +1521,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         ONE TIME TOKEN (OTT) AUTHENTICATION
 
-        
+
 
         OTT Token: {ott_token}
 
@@ -1547,7 +1529,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Expiry Time: {(datetime.datetime.now() + datetime.timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S UTC')}
 
-        
+
 
         Transaction Binding:
 
@@ -1559,7 +1541,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Beneficiary: {release_data['beneficiary_name']}
 
-        
+
 
         Security Features:
 
@@ -1571,7 +1553,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Collision Resistance: Cryptographically Secure
 
-        
+
 
         Usage Instructions:
 
@@ -1585,11 +1567,11 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         5. Store securely and do not share with unauthorized parties
 
-        
+
 
         Verification Hash: {hashlib.sha256(f"{ott_token}-{release_data['operation_id']}".encode()).hexdigest()[:32]}
 
-        
+
 
         OTT Status: ACTIVE âœ“
 
@@ -1618,13 +1600,13 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         REMITTANCE ADVICE NOTICE
 
-        
+
 
         Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
 
         Reference: {release_data['operation_id']}
 
-        
+
 
         TO: {release_data['beneficiary_name']}
 
@@ -1634,11 +1616,11 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         SWIFT CODE: {release_data['swift_code']}
 
-        
+
 
         PAYMENT DETAILS:
 
-        
+
 
         Description: Global Vault Release Operation
 
@@ -1646,7 +1628,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Vault Type: {release_data['vault_type']}
 
-        
+
 
         Amount Breakdown:
 
@@ -1656,17 +1638,17 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ Total Amount: USD {release_data['total_usd_value']:,.2f}
 
-        
+
 
         Payment Method: SWIFT Wire Transfer
 
         Settlement: T+0 (Same Day)
 
-        
+
 
         AUTHORIZATION:
 
-        
+
 
         Authorized by: Bryan Wayne Maiden, CEO
 
@@ -1674,7 +1656,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Processed by: KoreNet Settlement System
 
-        
+
 
         For any inquiries regarding this payment, please contact:
 
@@ -1682,13 +1664,13 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Phone: +27 11 123 4567
 
-        
+
 
         This remittance advice serves as confirmation of payment instruction.
 
         Please retain for your records.
 
-        
+
 
         Kore Collective Pty Ltd
 
@@ -1717,7 +1699,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         DIGITAL NOTARIZATION CERTIFICATE
 
-        
+
 
         Document: Global Vault Release Comprehensive Documentation
 
@@ -1725,7 +1707,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Notarization Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 
-        
+
 
         PRIMARY NOTARY:
 
@@ -1739,13 +1721,13 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Timestamp: {datetime.datetime.now().isoformat()}
 
-        
 
-        I, Bryan Wayne Maiden, in my capacity as Chief Executive Officer of 
+
+        I, Bryan Wayne Maiden, in my capacity as Chief Executive Officer of
 
         Kore Collective Pty Ltd, hereby certify that:
 
-        
+
 
         1. The information contained in this document is true and accurate
 
@@ -1757,11 +1739,11 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         5. This document represents a complete and accurate record
 
-        
+
 
         Digital Signature: BRYAN_MAIDEN_CERTIFIED âœ“
 
-        
+
 
         SECONDARY NOTARY:
 
@@ -1775,13 +1757,13 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Timestamp: {datetime.datetime.now().isoformat()}
 
-        
 
-        I, General Benjii, in my capacity as Chief Risk Officer of 
+
+        I, General Benjii, in my capacity as Chief Risk Officer of
 
         Kore Collective Pty Ltd, hereby certify that:
 
-        
+
 
         1. The risk assessment for this transaction has been completed
 
@@ -1793,25 +1775,25 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         5. This notarization is valid and binding
 
-        
+
 
         Digital Signature: GENERAL_BENJII_CERTIFIED âœ“
 
-        
+
 
         NOTARIZATION VALIDITY:
 
-        
 
-        This digital notarization is legally binding and valid under the 
+
+        This digital notarization is legally binding and valid under the
 
         Electronic Communications and Transactions Act, 2002 (South Africa).
 
-        
+
 
         Verification Hash: {hashlib.sha256(f"NOTARIZED-{release_data['operation_id']}-BRYAN-BENJII".encode()).hexdigest()}
 
-        
+
 
         Notarization Status: COMPLETED âœ“
 
@@ -1836,7 +1818,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         KORENET GLOBAL VAULT RELEASE SYSTEM - TRANSACTION SUMMARY
 
-        
+
 
         OPERATION: {release_data['operation_id']}
 
@@ -1844,11 +1826,11 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         VAULT: {release_data['vault_id']} ({release_data['vault_type']})
 
-        
+
 
         RELEASE SUMMARY:
 
-        
+
 
         CRYPTO ASSETS RELEASED:
 
@@ -1860,7 +1842,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ USDC: {release_data['crypto_assets']['USDC']['amount']} (${release_data['crypto_assets']['USDC']['usd_value']:,.2f})
 
-        
+
 
         FIAT CURRENCIES RELEASED:
 
@@ -1872,11 +1854,11 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         â€¢ ZAR: R{release_data['fiat_currencies']['ZAR']:,.2f}
 
-        
+
 
         TOTAL USD VALUE: ${release_data['total_usd_value']:,.2f}
 
-        
+
 
         BENEFICIARY DETAILS:
 
@@ -1888,7 +1870,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         SWIFT: {release_data['swift_code']}
 
-        
+
 
         AUTHORIZATION:
 
@@ -1898,7 +1880,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         SYSTEM: KORENET SETTLEMENT - EXECUTED
 
-        
+
 
         STATUS: COMPLETED âœ“
 

@@ -4,16 +4,17 @@ BSUKI_wise Perpetual Sovereign Vault Creation Script
 Creates and configures the complete vault ecosystem with Wise integration
 """
 
-import os
+import base64
+import hashlib
+import hmac
 import json
-import requests
+import os
+import time
 import uuid
 from datetime import datetime
-import base64
-import hmac
-import hashlib
+
 import jwt
-import time
+import requests
 
 
 class BSUKIWiseVaultCreator:
@@ -202,13 +203,13 @@ class BSUKIWiseVaultCreator:
             response = None
             for endpoint in endpoints:
                 try:
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                     response = requests.post(
                         endpoint,
                         json=payload,
                         headers=headers,
                         timeout=30,
-                        verify=False,
+                        verify=True,
                     )
                     if response and response.status_code == 200:
                         break

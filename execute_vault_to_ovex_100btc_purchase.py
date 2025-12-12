@@ -9,20 +9,14 @@ Executes Bitcoin purchase from OVEX using KoreNet vault funds
 """
 
 
+import asyncio
+import json
+import logging
 import os
+from datetime import datetime
+from typing import Any, Dict
 
 import requests
-
-import json
-
-import logging
-
-import asyncio
-
-from datetime import datetime
-
-from typing import Dict, Any
-
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -502,20 +496,14 @@ if __name__ == "__main__":
     asyncio.run(main())
 
 
+import asyncio
+import json
+import logging
 import os
+from datetime import datetime
+from typing import Any, Dict
 
 import requests
-
-import json
-
-import logging
-
-import asyncio
-
-from datetime import datetime
-
-from typing import Dict, Any
-
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -536,7 +524,7 @@ class VaultToOvexBitcoinPurchase:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.korenet_api_url = "http://localhost:8081/api"
+            self.korenet_api_url = "https://api.korenet.cloud/api"
 
         self.ovex_api_url = "https://api.ovex.io/api/v2"
 

@@ -4,15 +4,16 @@ Execute 50,000 ZAR Payment to BW Maiden at FNB Account 63143136273
 Includes T+0 force credit, MT199 nudge, and complete release workflow
 """
 
-import requests
-import json
 import datetime
-import uuid
-import os
+import json
 import logging
-from typing import Dict, Any, List
-from concurrent.futures import ThreadPoolExecutor
+import os
 import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -103,8 +104,8 @@ class BWMaidenFNBPaymentExecutor:
                 headers=self.headers,
                 json=force_credit_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,  # Disable SSL verification for direct IP access
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,  # Disable SSL verification for direct IP access
             )
 
             logger.info(f"Force credit API response: {response.status_code}")

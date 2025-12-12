@@ -4,12 +4,13 @@ TymeBank Card Pairing Script using KoreCard Endpoints
 Pairs TymeBank card with KoreNet vault using provider-agnostic KoreCard API
 """
 
+import json
 import os
 import sys
-import json
-import requests
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -122,7 +123,7 @@ def pair_external_card() -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -166,7 +167,7 @@ def configure_3d_secure(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -213,7 +214,7 @@ def register_funding_source(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -261,7 +262,7 @@ def set_unlimited_limits(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -306,7 +307,7 @@ def load_card_account(card_id: str) -> Dict[str, Any]:
             headers=get_headers(),
             json=payload,
             timeout=30,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -337,7 +338,7 @@ def get_card_balance(card_id: str) -> Dict[str, Any]:
             f"{KORECARD_BASE_URL}/accounts/{card_id}/balance",
             headers=get_headers(),
             timeout=30,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()

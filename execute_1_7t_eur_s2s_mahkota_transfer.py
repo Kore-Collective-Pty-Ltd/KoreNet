@@ -6,21 +6,22 @@ Destination: MAHKOTA-VAULT-20251018225553 (Mahkota Ledger Sovereign Perpetual Va
 With comprehensive KIP documentation, release codes, and full compliance
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
 import time
 import uuid
-import json
-import hmac
-import hashlib
-import logging
-import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+
 import jwt as pyjwt
-from datetime import datetime, timezone, timedelta
+import requests
+import urllib3
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -194,7 +195,7 @@ def verify_source_vault(jwt_token):
 
     try:
         response = session.get(
-            f"{VAULT_URL}/{SOURCE_VAULT_ID}", headers=headers, timeout=30, verify=False
+            f"{VAULT_URL}/{SOURCE_VAULT_ID}", headers=headers, timeout=30, verify=True
         )
 
         if response.status_code == 200:
@@ -230,7 +231,7 @@ def verify_destination_vault(jwt_token):
 
     try:
         response = session.get(
-            f"{VAULT_URL}/{MAHKOTA_VAULT_ID}", headers=headers, timeout=30, verify=False
+            f"{VAULT_URL}/{MAHKOTA_VAULT_ID}", headers=headers, timeout=30, verify=True
         )
 
         if response.status_code == 200:
@@ -342,7 +343,7 @@ def execute_s2s_transfer(jwt_token, release_codes):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -478,7 +479,7 @@ def broadcast_to_ull(jwt_token, transfer_data, release_workflow_data):
             json=ull_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

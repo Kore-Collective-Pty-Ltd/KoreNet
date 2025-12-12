@@ -3,14 +3,15 @@
 Pair Capitec Business card and account with KoreNet Master Vault
 """
 
-import requests
 import json
-import uuid
 import os
 import sys
+import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -94,8 +95,8 @@ def pair_capitec_with_master_vault():
             json=vault_payload,
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False if "localhost" not in api_base_url else True,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True if "localhost" not in api_base_url else True,
         )
 
         if vault_response.status_code == 200:
@@ -136,8 +137,8 @@ def pair_capitec_with_master_vault():
             },
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False if "localhost" not in api_base_url else True,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True if "localhost" not in api_base_url else True,
         )
 
         print(f"   Response Status: {pairing_response.status_code}")
@@ -154,8 +155,8 @@ def pair_capitec_with_master_vault():
                 json=capitec_card_details,
                 headers=headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False if "localhost" not in api_base_url else True,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True if "localhost" not in api_base_url else True,
             )
 
             print(f"   Card Response Status: {card_response.status_code}")
@@ -172,8 +173,8 @@ def pair_capitec_with_master_vault():
                     f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
                     headers=headers,
                     timeout=30,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False if "localhost" not in api_base_url else True,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True if "localhost" not in api_base_url else True,
                 )
 
                 if sync_response.status_code == 200:
@@ -201,8 +202,8 @@ def pair_capitec_with_master_vault():
                         json=card_transaction_request,
                         headers=headers,
                         timeout=30,
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                        verify=False if "localhost" not in api_base_url else True,
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                        verify=True if "localhost" not in api_base_url else True,
                     )
 
                     if card_load_response.status_code == 200:
@@ -259,8 +260,8 @@ def pair_capitec_with_master_vault():
             json=card_pairing_request,
             headers=headers_card,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False if "localhost" not in api_base_url else True,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True if "localhost" not in api_base_url else True,
         )
 
         if card_response.status_code == 200:
@@ -288,8 +289,8 @@ def pair_capitec_with_master_vault():
             f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
             headers=headers_sync,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False if "localhost" not in api_base_url else True,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True if "localhost" not in api_base_url else True,
         )
 
         if sync_response.status_code == 200:
@@ -327,8 +328,8 @@ def pair_capitec_with_master_vault():
             json=card_transaction_request,
             headers=headers_load,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False if "localhost" not in api_base_url else True,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True if "localhost" not in api_base_url else True,
         )
 
         if card_load_response.status_code == 200:
@@ -381,8 +382,8 @@ def test_pairing_connection():
             f"{api_base_url}/api/vault/{master_vault_id}/status",
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False if "localhost" not in api_base_url else True,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True if "localhost" not in api_base_url else True,
         )
 
         if vault_status_response.status_code == 200:

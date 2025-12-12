@@ -1,13 +1,14 @@
 ﻿#!/usr/bin/env python3
 
-import os
-import json
-import requests
 import datetime
-import uuid
-from typing import Dict, Any, List
+import json
 import logging
+import os
 import time
+import uuid
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -75,8 +76,8 @@ class FNBSignoffDixonWithdrawal:
                 headers=self.headers,
                 json=signoff_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -139,8 +140,8 @@ class FNBSignoffDixonWithdrawal:
                 headers=self.headers,
                 json=force_credit_payload,
                 timeout=60,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -183,8 +184,8 @@ class FNBSignoffDixonWithdrawal:
                 headers=self.headers,
                 json=release_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -218,8 +219,8 @@ class FNBSignoffDixonWithdrawal:
                 headers=self.headers,
                 json=dissolve_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -253,8 +254,8 @@ class FNBSignoffDixonWithdrawal:
                 headers=self.headers,
                 json=sync_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -303,8 +304,8 @@ class FNBSignoffDixonWithdrawal:
                 headers=self.headers,
                 json=broadcast_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -342,8 +343,8 @@ class FNBSignoffDixonWithdrawal:
                 headers=self.headers,
                 json=reinstate_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -377,8 +378,8 @@ class FNBSignoffDixonWithdrawal:
                 headers=self.headers,
                 json=ledger_sync_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:

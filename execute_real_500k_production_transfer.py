@@ -4,17 +4,18 @@ REAL PRODUCTION TRANSFER: R500,000 to BW Maiden FNB Account
 Executes actual transfer via KoreNet production API with proper authentication
 """
 
-import requests
-import json
-import jwt
-import time
-import uuid
-import datetime
 import base64
-import os
+import datetime
 import hashlib
 import hmac
-from typing import Dict, Any
+import json
+import os
+import time
+import uuid
+from typing import Any, Dict
+
+import jwt
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
@@ -114,7 +115,7 @@ def execute_production_vault_transfer(token: str) -> Dict[str, Any]:
                 headers=headers,
                 json=transfer_payload,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             print(f"📡 Response Status: {response.status_code}")
@@ -173,7 +174,7 @@ def execute_fnb_direct_transfer(token: str) -> Dict[str, Any]:
         print(f"\n🏦 Attempting FNB direct transfer via {endpoint}...")
         try:
             response = requests.post(
-                endpoint, headers=headers, json=fnb_payload, timeout=30, verify=False
+                endpoint, headers=headers, json=fnb_payload, timeout=30, verify=True
             )
 
             print(f"📡 Response Status: {response.status_code}")

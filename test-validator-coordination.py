@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 
 
-import requests
-
-
 import json
+
+import requests
 
 
 def test_validator_health():
@@ -16,7 +15,7 @@ def test_validator_health():
         )
 
         response = requests.get(
-            "http://localhost:8081/api/validator/health", timeout=10
+            "https://api.korenet.cloud/api/validator/health", timeout=10
         )
 
         if response.status_code == 200:
@@ -55,21 +54,17 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 
 
-import requests
-
-
 import json
-
-
 import os
 
+import requests
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    API_BASE = "http://localhost:8081/api"
+    API_BASE = "https://api.korenet.cloud/api"
 
 
 def test_validator_health():

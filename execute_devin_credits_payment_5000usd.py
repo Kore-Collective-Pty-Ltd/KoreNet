@@ -4,14 +4,15 @@ Execute $5000 USD payment from KoreTreasury to bryan@korechain.cloud for Devin D
 Uses the treasury payment API with LICK HMAC-SHA256 authentication and webhook-based settlement flow.
 """
 
-import requests
-import json
-import datetime
-import hmac
-import hashlib
 import base64
+import datetime
+import hashlib
+import hmac
+import json
 import time
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 
 API_BASE = "http://localhost:18080"
 LICK_HMAC_SECRET = "GENERAL_BENJII_LICK_AUTH_2025"  # From appsettings.json (server uses config first, then env var fallback)
@@ -95,7 +96,7 @@ def step1_check_or_create_recipient() -> Dict[str, Any]:
         f"{API_BASE}/api/v1/treasury/recipients",
         headers=headers,
         data=body,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code in [200, 201]:
@@ -133,7 +134,7 @@ def step2_create_reservation(recipient_code: str) -> Dict[str, Any]:
         f"{API_BASE}/api/v1/treasury/reservations",
         headers=headers,
         data=body,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code in [200, 201]:
@@ -176,7 +177,7 @@ def step3_create_transfer(reservation_id: str, recipient_code: str) -> Dict[str,
         f"{API_BASE}/api/v1/treasury/transfers",
         headers=headers,
         data=body,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code in [200, 201]:
@@ -200,7 +201,7 @@ def step4_commit_reservation(reservation_id: str) -> Dict[str, Any]:
         f"{API_BASE}/api/v1/treasury/reservations/{reservation_id}/commit",
         headers=headers,
         data=body,
-        verify=False,
+        verify=True,
     )
 
     if response.status_code in [200, 201]:

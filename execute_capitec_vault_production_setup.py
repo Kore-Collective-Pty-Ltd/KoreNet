@@ -6,12 +6,13 @@ All sensitive data must be provided via environment variables.
 See execute_capitec_vault_production_setup_README.md for configuration details.
 """
 
-import requests
 import json
 import os
 import time
-import urllib3
 from datetime import datetime, timezone
+
+import requests
+import urllib3
 from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -135,7 +136,7 @@ class CapitecVaultProductionSetup:
                 json=dissolution_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -165,7 +166,7 @@ class CapitecVaultProductionSetup:
                 json=payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -202,7 +203,7 @@ class CapitecVaultProductionSetup:
                 json=pairing_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -248,7 +249,7 @@ class CapitecVaultProductionSetup:
                 json=pairing_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -288,7 +289,7 @@ class CapitecVaultProductionSetup:
                 json=pairing_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -328,7 +329,7 @@ class CapitecVaultProductionSetup:
                 json=pairing_payload,
                 headers=self.get_auth_headers(),
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

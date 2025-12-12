@@ -1,34 +1,35 @@
 #!/usr/bin/env python3
 """
-Execute 10,000 ZAR entry-to-entry transaction to FNB BW Maiden 
+Execute 10,000 ZAR entry-to-entry transaction to FNB BW Maiden
 with comprehensive release workflow, KIP resync, and PDF report generation
 Account: 63143136273 at FNB with complete audit trail
 """
 
-import requests
-import json
-import jwt
-import sys
-import os
-import uuid
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
+import logging
+import os
+import sys
+import uuid
 from datetime import datetime, timedelta, timezone
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import A4
+
+import jwt
+import requests
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-import logging
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -176,7 +177,7 @@ class BWMaiden10KTransferWorkflow:
                     headers=headers,
                     json=payment_data,
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
                 logger.info(f"📊 Response Status: {response.status_code}")
@@ -255,7 +256,7 @@ class BWMaiden10KTransferWorkflow:
                 json=release_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
