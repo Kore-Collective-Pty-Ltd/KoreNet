@@ -61,8 +61,8 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 # OpenBanking v3.1 endpoints (from OpenBankingController.cs - Route: api/openbanking/v3.1)
 OPENBANKING_API_URL = os.getenv("OPENBANKING_API_URL", f"{API_BASE_URL}/api/openbanking/v3.1")
-# Orchestrator endpoints (from OrchestratorController.cs - Route: api/orchestrator)
-ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", f"{API_BASE_URL}/api/orchestrator")
+# Orchestrator endpoints - deployed at orchestrator.korenet.cloud subdomain
+ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud")
 # Other endpoints
 CORELEDGER_API_URL = os.getenv("CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger")
 UV_API_URL = os.getenv("UV_API_URL", f"{API_BASE_URL}/api/v1/universal-visibility")
