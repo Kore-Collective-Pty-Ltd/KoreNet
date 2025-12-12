@@ -56,8 +56,7 @@ try:
 except ImportError:
     PIL_AVAILABLE = False
 
-import urllib3
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# SSL verification is enabled by default for production security
 
 # Configure logging
 logging.basicConfig(
@@ -77,7 +76,17 @@ logger = logging.getLogger(__name__)
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_BASE_URL = "https://vault.korenet.cloud/api"
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+
+
+def get_required_secret(name: str) -> str:
+    """Get a required secret from environment variables. Raises error if not set."""
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(
+            f"Required secret {name} is not set. "
+            f"Configure it via Azure Key Vault (koreconfigsa) or environment variable."
+        )
+    return value
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -171,7 +180,7 @@ ACCOUNT_LIMITS = {
 
 def get_lick_headers_any(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers - ANY type"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
+    lick_secret = get_required_secret("KORE_LICK_HMAC_KEY")
     
     timestamp = str(int(datetime.utcnow().timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
@@ -194,7 +203,7 @@ def get_lick_headers_any(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, 
 
 def get_lick_headers_uv(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, str]:
     """Generate Universal LICK (UV) authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
+    lick_secret = get_required_secret("KORE_LICK_HMAC_KEY")
     
     timestamp = str(int(datetime.utcnow().timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
@@ -219,7 +228,7 @@ def get_lick_headers_uv(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, s
 
 def get_lick_headers_omnivision(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, str]:
     """Generate OmniVision LICK authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
+    lick_secret = get_required_secret("KORE_LICK_HMAC_KEY")
     
     timestamp = str(int(datetime.utcnow().timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
@@ -248,7 +257,7 @@ def get_production_jwt_token() -> str:
     if jwt is None:
         return ""
     
-    jwt_secret = os.environ.get("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+    jwt_secret = get_required_secret("JWT_SECRET")
     
     key_bytes = jwt_secret.encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
@@ -378,7 +387,7 @@ def create_vault(bank_key: str) -> Dict[str, Any]:
     for endpoint in endpoints:
         try:
             response = requests.post(
-                endpoint, json=vault_payload, headers=headers, timeout=60, verify=False
+                endpoint, json=vault_payload, headers=headers, timeout=60
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -443,7 +452,7 @@ def create_bank_account(bank_key: str, vault_id: str) -> Dict[str, Any]:
     for endpoint in endpoints:
         try:
             response = requests.post(
-                endpoint, json=account_payload, headers=headers, timeout=60, verify=False
+                endpoint, json=account_payload, headers=headers, timeout=60
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -508,7 +517,6 @@ def create_credit_line(bank_key: str, account_id: str, account_number: str) -> D
             json=credit_line_payload,
             headers=headers,
             timeout=60,
-            verify=False,
         )
         if response.status_code in [200, 201]:
             logger.info(f"Credit line created successfully: {credit_line_id}")
@@ -567,7 +575,6 @@ def create_liquidity_pool(bank_key: str, account_id: str, account_number: str) -
             json=pool_payload,
             headers=headers,
             timeout=60,
-            verify=False,
         )
         if response.status_code in [200, 201]:
             logger.info(f"Liquidity pool created successfully: {pool_id}")
@@ -626,7 +633,7 @@ def transfer_initial_deposit(bank_key: str, vault_id: str, account_number: str) 
     for endpoint in endpoints:
         try:
             response = requests.post(
-                endpoint, json=transfer_payload, headers=headers, timeout=120, verify=False
+                endpoint, json=transfer_payload, headers=headers, timeout=120
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -699,7 +706,6 @@ def sync_with_omnivision_uv(bank_key: str, account_id: str, account_number: str)
             json=sync_payload,
             headers=headers,
             timeout=60,
-            verify=False,
         )
         if response.status_code in [200, 201]:
             logger.info(f"Sync completed successfully: {sync_id}")
