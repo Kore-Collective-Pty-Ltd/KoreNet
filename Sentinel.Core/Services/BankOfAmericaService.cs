@@ -27,7 +27,13 @@ public class BankOfAmericaService : IBankOfAmericaService
         _logger = logger;
         _httpClient = httpClient;
         _apiBaseUrl = configuration["BankOfAmerica:ApiBaseUrl"] ?? "https://api.bankofamerica.com/v1";
-        _apiKey = configuration["BankOfAmerica:ApiKey"] ?? "boa_test_key";
+        _apiKey = configuration["BankOfAmerica:ApiKey"] 
+            ?? throw new InvalidOperationException("BankOfAmerica:ApiKey must be configured. No test keys allowed in production.");
+        
+        if (_apiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Test API keys are not allowed. Configure a valid Bank of America API key.");
+        }
         
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
         _httpClient.DefaultRequestHeaders.Add("X-BOA-Client-ID", configuration["BankOfAmerica:ClientId"]);
@@ -39,20 +45,6 @@ public class BankOfAmericaService : IBankOfAmericaService
         {
             _logger.LogInformation("Processing Bank of America payment: {Amount} to {Account}", 
                 request.Amount, request.DestinationAccount);
-
-            if (_apiKey == "boa_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test") || Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
-            {
-                _logger.LogInformation("Test mode: Simulating Bank of America payment");
-                return new PaymentResult
-                {
-                    PaymentId = $"BOA_{Guid.NewGuid():N}",
-                    Status = "COMPLETED",
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    ProcessedAt = DateTime.UtcNow,
-                    TransactionHash = $"ACH_{DateTime.UtcNow:yyyyMMddHHmmss}"
-                };
-            }
 
             var paymentRequest = new
             {
@@ -87,18 +79,6 @@ public class BankOfAmericaService : IBankOfAmericaService
 
     public async Task<PaymentStatus> GetPaymentStatus(string paymentId)
     {
-        if (_apiKey == "boa_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test"))
-        {
-            return new PaymentStatus
-            {
-                PaymentId = paymentId,
-                Status = "COMPLETED",
-                Amount = 0,
-                Currency = "USD",
-                CreatedAt = DateTime.UtcNow
-            };
-        }
-
         var response = await _httpClient.GetAsync($"{_apiBaseUrl}/payments/{paymentId}/status");
         response.EnsureSuccessStatusCode();
         

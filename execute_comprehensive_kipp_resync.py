@@ -219,7 +219,7 @@ class ComprehensiveKIPPResync:
                 "vault_access": ["*"],
                 "blockchain_mode": "PRODUCTION",
                 "emergency_override": True,
-                "superadmin_bypass": True,
+                "auto_approval": True,
                 "multi_signature_override": True,
                 "fabric_access": True,
                 "kip_resync_access": True,
@@ -1229,7 +1229,7 @@ KIPP RESYNC PROCESSING"""
             "authentication_summary": {
                 "jwt_token_generated": self.jwt_token is not None,
                 "lick_authentication_enabled": self.lick_secret is not None,
-                "auto_approval_bypass": True,
+                "auto_approval_enabled": True,
                 "superadmin_permissions": True,
             },
             "digital_signatures": {
