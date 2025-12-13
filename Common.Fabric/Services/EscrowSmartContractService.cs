@@ -57,8 +57,28 @@ namespace Common.Fabric.Services
             _lickService = lickService;
             _settlementService = settlementService;
             _koreChainClient = koreChainClient;
-            _skipBlockchainAnchoring = configuration.GetValue<bool>("Blockchain:SkipEscrowContract", false) 
-                || !configuration.GetValue<bool>("Blockchain:AnchoringEnabled", true);
+            
+            // Check both configuration formats (: and __) for compatibility
+            var skipEscrow = configuration.GetValue<bool>("Blockchain:SkipEscrowContract", false);
+            var anchoringEnabled = configuration.GetValue<bool>("Blockchain:AnchoringEnabled", true);
+            
+            // Also check environment variable directly as fallback
+            var envSkip = Environment.GetEnvironmentVariable("Blockchain__SkipEscrowContract");
+            var envAnchor = Environment.GetEnvironmentVariable("Blockchain__AnchoringEnabled");
+            
+            if (!string.IsNullOrEmpty(envSkip) && envSkip.Equals("true", StringComparison.OrdinalIgnoreCase))
+            {
+                skipEscrow = true;
+            }
+            if (!string.IsNullOrEmpty(envAnchor) && envAnchor.Equals("false", StringComparison.OrdinalIgnoreCase))
+            {
+                anchoringEnabled = false;
+            }
+            
+            _skipBlockchainAnchoring = skipEscrow || !anchoringEnabled;
+            
+            _logger.LogInformation("EscrowSmartContractService initialized: SkipBlockchainAnchoring={Skip}, SkipEscrow={SkipEscrow}, AnchoringEnabled={AnchoringEnabled}, EnvSkip={EnvSkip}, EnvAnchor={EnvAnchor}",
+                _skipBlockchainAnchoring, skipEscrow, anchoringEnabled, envSkip ?? "null", envAnchor ?? "null");
         }
 
         public async Task<SmartContractEscrowCreationResult> CreateEscrowAsync(
