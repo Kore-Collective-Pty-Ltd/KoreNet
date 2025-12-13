@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.KoreChain;
@@ -33,6 +34,7 @@ namespace Common.Fabric.Services
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalSettlementService _settlementService;
         private readonly IKoreChainClient _koreChainClient;
+        private readonly bool _skipBlockchainAnchoring;
 
         private readonly Dictionary<string, string> _contractAddresses = new()
         {
@@ -47,13 +49,16 @@ namespace Common.Fabric.Services
             IAuditTrail auditTrail,
             IUniversalLickService lickService,
             IUniversalSettlementService settlementService,
-            IKoreChainClient koreChainClient)
+            IKoreChainClient koreChainClient,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickService = lickService;
             _settlementService = settlementService;
             _koreChainClient = koreChainClient;
+            _skipBlockchainAnchoring = configuration.GetValue<bool>("Blockchain:SkipEscrowContract", false) 
+                || !configuration.GetValue<bool>("Blockchain:AnchoringEnabled", true);
         }
 
         public async Task<SmartContractEscrowCreationResult> CreateEscrowAsync(
