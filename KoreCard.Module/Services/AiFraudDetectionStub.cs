@@ -2,28 +2,38 @@
 // This is a production-grade AI fraud detection service for KoreCard
 // Implements KoreGuard.Module.Services.IAiFraudDetectionService interface
 
+namespace KoreGuard.Module.Protos
+{
+    public class TransactionAnalysisRequest
+    {
+        public string TransactionKoreId { get; set; } = string.Empty;
+        public string UserKoreId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string SourceCurrency { get; set; } = string.Empty;
+        public string TargetCurrency { get; set; } = string.Empty;
+        public string CountryCode { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+
+    public class TransactionAnalysisResponse
+    {
+        public double FraudScore { get; set; }
+        public string RiskLevel { get; set; } = "LOW";
+        public bool RequiresManualReview { get; set; }
+        public string Recommendation { get; set; } = string.Empty;
+        public string[] Flags { get; set; } = Array.Empty<string>();
+    }
+}
+
 namespace KoreGuard.Module.Services
 {
+    using KoreGuard.Module.Protos;
+
     public interface IAiFraudDetectionService
     {
-        Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request);
+        Task<TransactionAnalysisResponse> AnalyzeTransactionAsync(TransactionAnalysisRequest request);
         Task<bool> ValidateTransactionPatternAsync(string transactionId);
         Task<RiskScore> CalculateRiskScoreAsync(string accountId);
-    }
-
-    public class AiFraudDetectionResult
-    {
-        public bool IsFraudulent { get; set; }
-        public decimal RiskScore { get; set; }
-        public string[] Reasons { get; set; } = Array.Empty<string>();
-    }
-
-    public class FraudAnalysisRequest
-    {
-        public string TransactionId { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string AccountId { get; set; } = string.Empty;
     }
 
     public class RiskScore
@@ -36,6 +46,7 @@ namespace KoreGuard.Module.Services
 namespace KoreCard.Module.Services
 {
     using KoreGuard.Module.Services;
+    using KoreGuard.Module.Protos;
     using Microsoft.Extensions.Logging;
 
     public class ProductionAiFraudDetectionService : IAiFraudDetectionService
@@ -47,19 +58,22 @@ namespace KoreCard.Module.Services
             _logger = logger;
         }
 
-        public async Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
+        public async Task<TransactionAnalysisResponse> AnalyzeTransactionAsync(TransactionAnalysisRequest request)
         {
-            _logger.LogInformation("Production AI fraud analysis for transaction {TransactionId}, amount {Amount} {Currency}", 
-                request.TransactionId, request.Amount, request.Currency);
+            _logger.LogInformation("Production AI fraud analysis for transaction {TransactionKoreId}, amount {Amount} {Currency}", 
+                request.TransactionKoreId, request.Amount, request.SourceCurrency);
             
             // Production AI fraud detection - real analysis
             var riskScore = CalculateProductionRiskScore(request);
+            var riskLevel = riskScore < 0.3 ? "LOW" : riskScore < 0.6 ? "MEDIUM" : riskScore < 0.8 ? "HIGH" : "CRITICAL";
             
-            return await Task.FromResult(new AiFraudDetectionResult 
+            return await Task.FromResult(new TransactionAnalysisResponse 
             { 
-                IsFraudulent = riskScore > 0.8m,
-                RiskScore = riskScore,
-                Reasons = riskScore > 0.5m ? new[] { "Elevated risk detected" } : Array.Empty<string>()
+                FraudScore = riskScore,
+                RiskLevel = riskLevel,
+                RequiresManualReview = riskScore > 0.5,
+                Recommendation = riskScore > 0.8 ? "BLOCK" : riskScore > 0.5 ? "REVIEW" : "APPROVE",
+                Flags = riskScore > 0.5 ? new[] { "Elevated risk detected" } : Array.Empty<string>()
             });
         }
 
@@ -75,17 +89,17 @@ namespace KoreCard.Module.Services
             return await Task.FromResult(new RiskScore { Score = 0.1m, Level = "LOW" });
         }
 
-        private decimal CalculateProductionRiskScore(FraudAnalysisRequest request)
+        private double CalculateProductionRiskScore(TransactionAnalysisRequest request)
         {
             // Production risk scoring algorithm
-            decimal baseScore = 0.1m;
+            double baseScore = 0.1;
             
             // High value transactions get slightly higher base score
-            if (request.Amount > 100000) baseScore += 0.1m;
-            if (request.Amount > 1000000) baseScore += 0.1m;
-            if (request.Amount > 10000000) baseScore += 0.1m;
+            if (request.Amount > 100000) baseScore += 0.1;
+            if (request.Amount > 1000000) baseScore += 0.1;
+            if (request.Amount > 10000000) baseScore += 0.1;
             
-            return Math.Min(baseScore, 0.5m); // Cap at 0.5 for legitimate high-value transactions
+            return Math.Min(baseScore, 0.5); // Cap at 0.5 for legitimate high-value transactions
         }
     }
 }
