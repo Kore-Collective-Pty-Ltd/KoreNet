@@ -27,6 +27,26 @@ public class OrchestrationBFFController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Creates an HttpClient with the user's Authorization header forwarded for service-to-service authentication
+    /// </summary>
+    private HttpClient CreateAuthenticatedClient(string clientName)
+    {
+        var client = _httpClientFactory.CreateClient(clientName);
+        
+        // Forward the Authorization header from the incoming request to the downstream service
+        var authHeader = HttpContext.Request.Headers["Authorization"].ToString();
+        if (!string.IsNullOrWhiteSpace(authHeader))
+        {
+            if (System.Net.Http.Headers.AuthenticationHeaderValue.TryParse(authHeader, out var headerValue))
+            {
+                client.DefaultRequestHeaders.Authorization = headerValue;
+            }
+        }
+        
+        return client;
+    }
+
     #region Orchestration Core
 
     /// <summary>
@@ -41,7 +61,7 @@ public class OrchestrationBFFController : ControllerBase
 
             _logger.LogInformation("Executing orchestration for user {Email}, type {Type}", userEmail, request.OrchestrationType);
 
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var orchestrationPayload = new
             {
@@ -100,7 +120,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             var response = await orchestratorClient.GetAsync($"/api/orchestrator/capabilities?level={level}");
 
             if (!response.IsSuccessStatusCode)
@@ -129,7 +149,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var payload = new
             {
@@ -173,7 +193,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var oracleClient = _httpClientFactory.CreateClient("KoreOracleAPI");
+            var oracleClient = CreateAuthenticatedClient("KoreOracleAPI");
             
             var payload = new
             {
@@ -212,7 +232,7 @@ public class OrchestrationBFFController : ControllerBase
 
             _logger.LogInformation("Issuing sovereign passport for {Email}", userEmail);
 
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var payload = new
             {
@@ -263,7 +283,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var koreNationClient = _httpClientFactory.CreateClient("KoreNationAPI");
+            var koreNationClient = CreateAuthenticatedClient("KoreNationAPI");
             
             var payload = new
             {
@@ -298,7 +318,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var payload = new
             {
@@ -335,7 +355,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var escrowClient = _httpClientFactory.CreateClient("EscrowAPI");
+            var escrowClient = CreateAuthenticatedClient("EscrowAPI");
             
             var payload = new
             {
@@ -371,7 +391,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var payload = new
             {
@@ -409,7 +429,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var blockchainClient = _httpClientFactory.CreateClient("BlockchainAPI");
+            var blockchainClient = CreateAuthenticatedClient("BlockchainAPI");
             var response = await blockchainClient.GetAsync("/api/blockchain/status");
 
             var result = await response.Content.ReadAsStringAsync();
@@ -433,7 +453,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var payload = new
             {
@@ -478,7 +498,7 @@ public class OrchestrationBFFController : ControllerBase
             {
                 try
                 {
-                    var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+                    var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
                     var response = await orchestratorClient.GetAsync($"/api/orchestrator/metrics/{service}");
                     
                     if (response.IsSuccessStatusCode)
@@ -522,7 +542,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var payload = new
             {
@@ -573,7 +593,7 @@ public class OrchestrationBFFController : ControllerBase
             {
                 try
                 {
-                    var client = _httpClientFactory.CreateClient(s.Item2);
+                    var client = CreateAuthenticatedClient(s.Item2);
                     var response = await client.GetAsync(s.Item3);
                     return (s.Item1, response.IsSuccessStatusCode);
                 }
@@ -621,7 +641,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var payload = new
             {
