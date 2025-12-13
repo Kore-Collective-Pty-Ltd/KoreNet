@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.KoreChain;
@@ -33,6 +34,7 @@ namespace Common.Fabric.Services
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalSettlementService _settlementService;
         private readonly IKoreChainClient _koreChainClient;
+        private readonly bool _skipBlockchainAnchoring;
 
         private readonly Dictionary<string, string> _contractAddresses = new()
         {
@@ -47,13 +49,36 @@ namespace Common.Fabric.Services
             IAuditTrail auditTrail,
             IUniversalLickService lickService,
             IUniversalSettlementService settlementService,
-            IKoreChainClient koreChainClient)
+            IKoreChainClient koreChainClient,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickService = lickService;
             _settlementService = settlementService;
             _koreChainClient = koreChainClient;
+            
+            // Check both configuration formats (: and __) for compatibility
+            var skipEscrow = configuration.GetValue<bool>("Blockchain:SkipEscrowContract", false);
+            var anchoringEnabled = configuration.GetValue<bool>("Blockchain:AnchoringEnabled", true);
+            
+            // Also check environment variable directly as fallback
+            var envSkip = Environment.GetEnvironmentVariable("Blockchain__SkipEscrowContract");
+            var envAnchor = Environment.GetEnvironmentVariable("Blockchain__AnchoringEnabled");
+            
+            if (!string.IsNullOrEmpty(envSkip) && envSkip.Equals("true", StringComparison.OrdinalIgnoreCase))
+            {
+                skipEscrow = true;
+            }
+            if (!string.IsNullOrEmpty(envAnchor) && envAnchor.Equals("false", StringComparison.OrdinalIgnoreCase))
+            {
+                anchoringEnabled = false;
+            }
+            
+            _skipBlockchainAnchoring = skipEscrow || !anchoringEnabled;
+            
+            _logger.LogInformation("EscrowSmartContractService initialized: SkipBlockchainAnchoring={Skip}, SkipEscrow={SkipEscrow}, AnchoringEnabled={AnchoringEnabled}, EnvSkip={EnvSkip}, EnvAnchor={EnvAnchor}",
+                _skipBlockchainAnchoring, skipEscrow, anchoringEnabled, envSkip ?? "null", envAnchor ?? "null");
         }
 
         public async Task<SmartContractEscrowCreationResult> CreateEscrowAsync(
@@ -78,8 +103,26 @@ namespace Common.Fabric.Services
                     ("conditions", $"conditions://{escrowId}", GenerateArtifactHash(string.Join(",", conditionHashes)))
                 };
 
-                var anchorRequest = new AnchorRequest(uetr, pid, escrowId, artifacts);
-                var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+                string txId;
+                string anchorHash;
+                string network;
+                
+                if (_skipBlockchainAnchoring)
+                {
+                    // Skip blockchain anchoring - generate local transaction hash
+                    _logger.LogInformation("Skipping blockchain anchoring for escrow {EscrowId} (configured to skip)", escrowId);
+                    txId = $"LOCAL-{Guid.NewGuid():N}";
+                    anchorHash = GenerateArtifactHash($"local-anchor-{escrowId}");
+                    network = "local";
+                }
+                else
+                {
+                    var anchorRequest = new AnchorRequest(uetr, pid, escrowId, artifacts);
+                    var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+                    txId = anchorResult.TxId;
+                    anchorHash = anchorResult.AnchorHash;
+                    network = anchorResult.Network;
+                }
 
                 await _auditTrail.LogAsync("EscrowSmartContractCreated", new
                 {
@@ -88,9 +131,9 @@ namespace Common.Fabric.Services
                     beneficiary = request.Beneficiary,
                     amount = request.Amount,
                     purpose = request.Purpose,
-                    anchorHash = anchorResult.AnchorHash,
-                    txId = anchorResult.TxId,
-                    network = anchorResult.Network
+                    anchorHash,
+                    txId,
+                    network
                 });
 
                 return new SmartContractEscrowCreationResult
@@ -99,7 +142,7 @@ namespace Common.Fabric.Services
                     EscrowId = escrowId,
                     Chain = request.Chain,
                     ContractAddress = _contractAddresses.GetValueOrDefault(request.Chain, "0x0"),
-                    TransactionHash = anchorResult.TxId,
+                    TransactionHash = txId,
                     ConditionHashes = conditionHashes,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -385,7 +428,12 @@ namespace Common.Fabric.Services
 
         private static string GenerateEscrowId(string chain)
         {
-            return $"ESC-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..16]}";
+            // Generate a valid Ethereum address format (40 hex chars = 20 bytes)
+            // This is required for blockchain operations like eth_estimateGas
+            var uniqueId = $"ESC-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")}";
+            using var sha256 = SHA256.Create();
+            var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(uniqueId));
+            return "0x" + Convert.ToHexString(hashBytes).Substring(0, 40).ToLower();
         }
 
         private static string GenerateArtifactHash(string input)
