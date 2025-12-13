@@ -25,6 +25,26 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
+    /// Creates an HttpClient with the user's Authorization header forwarded for service-to-service authentication
+    /// </summary>
+    private HttpClient CreateAuthenticatedClient(string clientName)
+    {
+        var client = _httpClientFactory.CreateClient(clientName);
+        
+        // Forward the Authorization header from the incoming request to the downstream service
+        var authHeader = HttpContext.Request.Headers["Authorization"].ToString();
+        if (!string.IsNullOrWhiteSpace(authHeader))
+        {
+            if (System.Net.Http.Headers.AuthenticationHeaderValue.TryParse(authHeader, out var headerValue))
+            {
+                client.DefaultRequestHeaders.Authorization = headerValue;
+            }
+        }
+        
+        return client;
+    }
+
+    /// <summary>
     /// </summary>
     [HttpPost("auth/activation/validate")]
     [AllowAnonymous]
@@ -205,7 +225,7 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "Anonymous access not permitted for this email" });
             }
 
-            var client = _httpClientFactory.CreateClient("KoreCardAPI");
+            var client = CreateAuthenticatedClient("KoreCardAPI");
             
             // Fetch all cards and filter by owner metadata
             var response = await client.GetAsync("/v1/cards");
@@ -294,7 +314,7 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "Anonymous access not permitted for this email" });
             }
 
-            var client = _httpClientFactory.CreateClient("KoreCardAPI");
+            var client = CreateAuthenticatedClient("KoreCardAPI");
             
             // Get card details
             var cardResponse = await client.GetAsync($"/v1/cards/{cardId}");
@@ -383,7 +403,7 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var client = _httpClientFactory.CreateClient("KoreCardAPI");
+            var client = CreateAuthenticatedClient("KoreCardAPI");
             var response = await client.GetAsync($"/v1/cards?email={userEmail}");
 
             if (!response.IsSuccessStatusCode)
@@ -967,7 +987,7 @@ public class CardPortalBFFController : ControllerBase
                 });
             }
 
-            var koreCardClient = _httpClientFactory.CreateClient("KoreCardAPI");
+            var koreCardClient = CreateAuthenticatedClient("KoreCardAPI");
             
             var isPhysical = request.CardType?.ToLower().Contains("physical") ?? false;
             var endpoint = isPhysical ? "/v1/cards/issue/physical" : "/v1/cards/issue/virtual";
