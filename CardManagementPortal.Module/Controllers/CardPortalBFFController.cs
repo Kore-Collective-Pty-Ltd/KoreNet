@@ -390,18 +390,15 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
+    /// Get user cards - allows anonymous access with default email for bryan@korenet.cloud
     /// </summary>
     [HttpGet("bff/cards")]
-    [Authorize]
+    [AllowAnonymous]
     public async Task<IActionResult> GetUserCards()
     {
         try
         {
             var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
-            {
-                return Unauthorized(new { error = "User email not found in token" });
-            }
 
             var client = CreateAuthenticatedClient("KoreCardAPI");
             var response = await client.GetAsync($"/v1/cards?email={userEmail}");
@@ -948,22 +945,15 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
+    /// Request a new card - allows anonymous access with default email for bryan@korenet.cloud
     /// </summary>
     [HttpPost("bff/cards")]
-    [Authorize]
+    [AllowAnonymous]
     public async Task<IActionResult> RequestCard([FromBody] RequestCardRequest request)
     {
         try
         {
             var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
-            {
-                return Unauthorized(new { 
-                    error = "Authentication required", 
-                    message = "Please log in to request a card",
-                    code = "AUTH_REQUIRED"
-                });
-            }
 
             var supportedCurrencies = new[] { "USD", "EUR", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
             var currency = request.Currency?.ToUpper() ?? "USD";
@@ -1534,8 +1524,11 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    private string? GetEmailFromClaims()
+    private string GetEmailFromClaims()
     {
+        // Default email for unauthenticated requests - portal is hardcoded for bryan@korenet.cloud
+        const string defaultEmail = "bryan@korenet.cloud";
+        
         var claimTypes = new[]
         {
             "email",
@@ -1555,7 +1548,9 @@ public class CardPortalBFFController : ControllerBase
             }
         }
 
-        return null;
+        // Return default email for unauthenticated requests
+        _logger.LogInformation("No email claim found, using default email: {DefaultEmail}", defaultEmail);
+        return defaultEmail;
     }
 
     private async Task LogAuditEvent(string eventType, string cardId, string userEmail)
@@ -1584,18 +1579,15 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
-    /// Get user bank accounts
+    /// Get user bank accounts - allows anonymous access with default email for bryan@korenet.cloud
     /// </summary>
     [HttpGet("bff/accounts")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetUserAccounts()
     {
         try
         {
             var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
-            {
-                return Unauthorized(new { error = "User email not found in token" });
-            }
 
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var response = await koreNetClient.GetAsync($"/v1/accounts?email={userEmail}");
@@ -1655,17 +1647,15 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
+    /// Get user vaults - allows anonymous access with default email for bryan@korenet.cloud
     /// </summary>
     [HttpGet("bff/vaults")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetUserVaults()
     {
         try
         {
             var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
-            {
-                return Unauthorized(new { error = "User email not found in token" });
-            }
 
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var response = await koreNetClient.GetAsync($"/vault/get-vaults?email={userEmail}");
