@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
 using Sentinel.Core.Models;
 using Sentinel.Core.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace Sentinel.Core.Extensions;
 
@@ -108,6 +109,22 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IHSBCDissolvedFundsService, HSBCDissolvedFundsService>();
         services.AddScoped<IPACSProcessingService, PACSProcessingService>();
         services.AddScoped<IKoreIDValidationService, KoreIDValidationService>();
+
+        // Sentinel Live Monitor Services (per 06_Sentinel_Live_Monitor.txt blueprint)
+        services.Configure<SentinelLiveMonitorConfig>(configuration.GetSection("SentinelLiveMonitor"));
+        services.AddSingleton(provider =>
+            configuration.GetSection("SentinelLiveMonitor").Get<SentinelLiveMonitorConfig>() ?? new SentinelLiveMonitorConfig());
+
+        services.AddHttpClient<ISentinelLiveMonitorService, SentinelLiveMonitorService>(client =>
+        {
+            var config = configuration.GetSection("Sentinel").Get<SentinelConfig>() ?? new SentinelConfig();
+            client.BaseAddress = new Uri(config.LICKVerifyUrl ?? "https://watchdog.korenet.cloud/verify");
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
+        services.AddScoped<ISentinelLiveMonitorService, SentinelLiveMonitorService>();
+        services.AddScoped<ISentinelLiveMonitorPersistenceService, SentinelLiveMonitorPersistenceService>();
+        services.AddHostedService<SentinelLiveMonitorBackgroundService>();
 
         return services;
     }

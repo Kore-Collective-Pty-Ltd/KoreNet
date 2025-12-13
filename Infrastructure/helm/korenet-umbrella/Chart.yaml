@@ -236,3 +236,7 @@ dependencies:
     version: 10.7.7
     repository: "file://./charts/ual"
     condition: ual.enabled
+  - name: sentinel-live-monitor
+    version: 7.7.7
+    repository: "file://./charts/sentinel-live-monitor"
+    condition: sentinel-live-monitor.enabled

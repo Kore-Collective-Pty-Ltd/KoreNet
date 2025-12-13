@@ -168,7 +168,7 @@ builder.Services.AddHttpClient("FraudDetectionAPI", client =>
 builder.Services.AddHttpClient("KoreOrchestratorAPI", client =>
 {
     // Use internal cluster DNS for better connectivity, fallback to external URL
-    client.BaseAddress = new Uri(builder.Configuration["KOREORCHESTRATOR_API_URL"] ?? "http://kore-orchestrator.korenet-prod.svc.cluster.local:8085");
+    client.BaseAddress = new Uri(builder.Configuration["KOREORCHESTRATOR_API_URL"] ?? "http://korenet-koreorchestrator.korenet.svc.cluster.local");
 });
 
 builder.Services.AddHttpClient("KoreNationAPI", client =>
