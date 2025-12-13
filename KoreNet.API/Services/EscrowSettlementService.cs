@@ -128,6 +128,13 @@ namespace KoreNet.API.Services
                 };
 
                 var orchestratorEndpoint = _configuration["KoreOrchestrator:BaseUrl"] ?? "http://koreorchestrator.default.svc.cluster.local:8080";
+                
+                // Generate a valid Ethereum address (40 hex chars = 20 bytes) from escrowId hash
+                using var sha256 = System.Security.Cryptography.SHA256.Create();
+                var escrowIdBytes = System.Text.Encoding.UTF8.GetBytes(escrowId);
+                var hashBytes = sha256.ComputeHash(escrowIdBytes);
+                var escrowContractAddress = "0x" + BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
+                
                 try
                 {
                     var orchestrationRequest = new
@@ -137,7 +144,7 @@ namespace KoreNet.API.Services
                         level = "Military",
                         enableBlockchainIntegration = true,
                         vaultId = "KoreNet-Treasury-Primary",
-                        escrowContractAddress = escrowId,
+                        escrowContractAddress = escrowContractAddress,
                         requiredPersonas = new[] { "KoreDoctor", "KoreOracle", "KoreGuard" },
                         enableCrossLevelIntegration = true,
                         enableAIEnhancements = false,
