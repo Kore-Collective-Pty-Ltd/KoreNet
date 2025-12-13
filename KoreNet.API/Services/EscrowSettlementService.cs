@@ -135,6 +135,9 @@ namespace KoreNet.API.Services
                 var hashBytes = sha256.ComputeHash(escrowIdBytes);
                 var escrowContractAddress = "0x" + BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
                 
+                // Update result.EscrowAddress to use the valid Ethereum address for blockchain operations
+                result.EscrowAddress = escrowContractAddress;
+                
                 try
                 {
                     var orchestrationRequest = new
