@@ -385,7 +385,12 @@ namespace Common.Fabric.Services
 
         private static string GenerateEscrowId(string chain)
         {
-            return $"ESC-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..16]}";
+            // Generate a valid Ethereum address format (40 hex chars = 20 bytes)
+            // This is required for blockchain operations like eth_estimateGas
+            var uniqueId = $"ESC-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")}";
+            using var sha256 = SHA256.Create();
+            var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(uniqueId));
+            return "0x" + Convert.ToHexString(hashBytes).Substring(0, 40).ToLower();
         }
 
         private static string GenerateArtifactHash(string input)
