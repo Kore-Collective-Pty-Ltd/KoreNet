@@ -83,8 +83,26 @@ namespace Common.Fabric.Services
                     ("conditions", $"conditions://{escrowId}", GenerateArtifactHash(string.Join(",", conditionHashes)))
                 };
 
-                var anchorRequest = new AnchorRequest(uetr, pid, escrowId, artifacts);
-                var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+                string txId;
+                string anchorHash;
+                string network;
+                
+                if (_skipBlockchainAnchoring)
+                {
+                    // Skip blockchain anchoring - generate local transaction hash
+                    _logger.LogInformation("Skipping blockchain anchoring for escrow {EscrowId} (configured to skip)", escrowId);
+                    txId = $"LOCAL-{Guid.NewGuid():N}";
+                    anchorHash = GenerateArtifactHash($"local-anchor-{escrowId}");
+                    network = "local";
+                }
+                else
+                {
+                    var anchorRequest = new AnchorRequest(uetr, pid, escrowId, artifacts);
+                    var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+                    txId = anchorResult.TxId;
+                    anchorHash = anchorResult.AnchorHash;
+                    network = anchorResult.Network;
+                }
 
                 await _auditTrail.LogAsync("EscrowSmartContractCreated", new
                 {
@@ -93,9 +111,9 @@ namespace Common.Fabric.Services
                     beneficiary = request.Beneficiary,
                     amount = request.Amount,
                     purpose = request.Purpose,
-                    anchorHash = anchorResult.AnchorHash,
-                    txId = anchorResult.TxId,
-                    network = anchorResult.Network
+                    anchorHash,
+                    txId,
+                    network
                 });
 
                 return new SmartContractEscrowCreationResult
@@ -104,7 +122,7 @@ namespace Common.Fabric.Services
                     EscrowId = escrowId,
                     Chain = request.Chain,
                     ContractAddress = _contractAddresses.GetValueOrDefault(request.Chain, "0x0"),
-                    TransactionHash = anchorResult.TxId,
+                    TransactionHash = txId,
                     ConditionHashes = conditionHashes,
                     CreatedAt = DateTime.UtcNow
                 };
