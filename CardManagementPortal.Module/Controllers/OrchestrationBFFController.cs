@@ -10,7 +10,7 @@ namespace CardManagementPortal.Module.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/bff/orchestration")]
-[Authorize]
+[AllowAnonymous]
 public class OrchestrationBFFController : ControllerBase
 {
     private readonly IHttpClientFactory _httpClientFactory;
