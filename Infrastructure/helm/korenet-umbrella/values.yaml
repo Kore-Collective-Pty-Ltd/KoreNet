@@ -758,3 +758,81 @@ kore-orch:
       value: "true"
     - name: SUPPORTED_CURRENCIES
       value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+# Sentinel Live Monitor - Observe/Alert/Recover Lifecycle Service
+sentinel-live-monitor:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/sentinel-live-monitor
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 80
+    httpTargetPort: 8080
+    grpcPort: 50051
+    grpcTargetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel-live-monitor.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - sentinel-live-monitor.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel-live-monitor-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - sentinel-live-monitor-grpc.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: SENTINEL_MONITOR_ENABLED
+      value: "true"
+    - name: SENTINEL_AUTO_RECOVER
+      value: "true"
+    - name: SENTINEL_LICK_VERIFY
+      value: "true"
+    - name: SENTINEL_KRPT_VERIFY
+      value: "true"
+    - name: SENTINEL_MONITOR_INTERVAL_MS
+      value: "5000"
+    - name: SENTINEL_MAX_RECOVERY_ATTEMPTS
+      value: "3"
+    - name: SENTINEL_RECOVERY_COOLDOWN_SECONDS
+      value: "30"
+    - name: LICK_VERIFY_URL
+      value: "https://sentinel.korenet.cloud/api/lick/verify"
+    - name: KRPT_VERIFY_URL
+      value: "https://sentinel.korenet.cloud/api/krpt/verify"
+    - name: SENTINEL_API_URL
+      value: "https://sentinelapi.korenet.cloud"
+    - name: FABRIC_DATA_GRPC_URL
+      value: "http://fabric-data.default.svc.cluster.local:50051"
+    - name: RABBITMQ_HOST
+      value: "rabbitmq.default.svc.cluster.local"
+    - name: REDIS_HOST
+      value: "redis-master.default.svc.cluster.local"
