@@ -428,13 +428,20 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             var escrowAddress = _configuration[$"Blockchain:{request.Blockchain}:EscrowContractAddress"];
             if (string.IsNullOrEmpty(escrowAddress))
             {
+                // Generate valid Ethereum address format (40 hex chars = 20 bytes)
+                // Using SHA256 hash of GUID to ensure proper length
+                using var sha256 = System.Security.Cryptography.SHA256.Create();
+                var guidBytes = Guid.NewGuid().ToByteArray();
+                var hashBytes = sha256.ComputeHash(guidBytes);
+                var hash40Chars = BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
+                
                 escrowAddress = request.Blockchain.ToUpper() switch
                 {
-                    "ETHEREUM" => "0x" + Guid.NewGuid().ToString("N"),
-                    "TRON" => "T" + Guid.NewGuid().ToString("N").Substring(0, 33),
-                    "POLYGON" => "0x" + Guid.NewGuid().ToString("N"),
-                    "BSC" => "0x" + Guid.NewGuid().ToString("N"),
-                    _ => "0x" + Guid.NewGuid().ToString("N")
+                    "ETHEREUM" => "0x" + hash40Chars,
+                    "TRON" => "T" + hash40Chars.Substring(0, 33),
+                    "POLYGON" => "0x" + hash40Chars,
+                    "BSC" => "0x" + hash40Chars,
+                    _ => "0x" + hash40Chars
                 };
             }
             
