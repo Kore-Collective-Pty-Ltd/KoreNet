@@ -2891,7 +2891,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpGet("bff/orchestration/cross-integrate")]
+    [HttpGet("bff/cardportal-orchestration/cross-integrate")]
     [Authorize]
     public async Task<IActionResult> GetCrossIntegrationStatus()
     {
@@ -2966,7 +2966,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpPost("bff/orchestration/sync-all")]
+    [HttpPost("bff/cardportal-orchestration/sync-all")]
     [Authorize]
     public async Task<IActionResult> SyncAllModules()
     {
@@ -3014,7 +3014,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpPost("bff/orchestration/execute")]
+    [HttpPost("bff/cardportal-orchestration/execute")]
     [Authorize]
     public async Task<IActionResult> ExecuteOrchestration([FromBody] JsonElement request)
     {
@@ -3073,7 +3073,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpPost("bff/orchestration/router/intelligent")]
+    [HttpPost("bff/cardportal-orchestration/router/intelligent")]
     [Authorize]
     public async Task<IActionResult> ExecuteIntelligentRouting([FromBody] JsonElement request)
     {
@@ -3130,7 +3130,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpPost("bff/orchestration/oracle/enrich")]
+    [HttpPost("bff/cardportal-orchestration/oracle/enrich")]
     [Authorize]
     public async Task<IActionResult> ExecuteOracleEnrichment([FromBody] JsonElement request)
     {
@@ -3184,7 +3184,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpPost("bff/orchestration/passport/issue")]
+    [HttpPost("bff/cardportal-orchestration/passport/issue")]
     [Authorize]
     public async Task<IActionResult> IssueSovereignPassportOrchestration([FromBody] JsonElement request)
     {
@@ -3242,7 +3242,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpPost("bff/orchestration/escrow/create")]
+    [HttpPost("bff/cardportal-orchestration/escrow/create")]
     [Authorize]
     public async Task<IActionResult> CreateEscrowOrchestration([FromBody] JsonElement request)
     {
@@ -3308,7 +3308,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpGet("bff/orchestration/blockchain/status")]
+    [HttpGet("bff/cardportal-orchestration/blockchain/status")]
     [Authorize]
     public async Task<IActionResult> GetBlockchainOrchestrationStatus()
     {
@@ -3357,7 +3357,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpPost("bff/orchestration/korenow/instant")]
+    [HttpPost("bff/cardportal-orchestration/korenow/instant")]
     [Authorize]
     public async Task<IActionResult> ProcessKoreNowInstant([FromBody] JsonElement request)
     {
@@ -3414,7 +3414,7 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
-    [HttpGet("bff/orchestration/ecosystem/comprehensive")]
+    [HttpGet("bff/cardportal-orchestration/ecosystem/comprehensive")]
     [Authorize]
     public async Task<IActionResult> GetComprehensiveEcosystemStatus()
     {
