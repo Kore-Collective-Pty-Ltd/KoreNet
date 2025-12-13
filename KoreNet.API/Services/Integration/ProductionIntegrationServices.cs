@@ -425,16 +425,16 @@ public class EscrowSmartContractService : IEscrowSmartContractService
 
         try
         {
+            // Generate valid Ethereum address format (40 hex chars = 20 bytes)
+            // Using SHA256 hash of GUID to ensure proper length
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            var guidBytes = Guid.NewGuid().ToByteArray();
+            var hashBytes = sha256.ComputeHash(guidBytes);
+            var hash40Chars = BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
+            
             var escrowAddress = _configuration[$"Blockchain:{request.Blockchain}:EscrowContractAddress"];
             if (string.IsNullOrEmpty(escrowAddress))
             {
-                // Generate valid Ethereum address format (40 hex chars = 20 bytes)
-                // Using SHA256 hash of GUID to ensure proper length
-                using var sha256 = System.Security.Cryptography.SHA256.Create();
-                var guidBytes = Guid.NewGuid().ToByteArray();
-                var hashBytes = sha256.ComputeHash(guidBytes);
-                var hash40Chars = BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
-                
                 escrowAddress = request.Blockchain.ToUpper() switch
                 {
                     "ETHEREUM" => "0x" + hash40Chars,
@@ -442,6 +442,37 @@ public class EscrowSmartContractService : IEscrowSmartContractService
                     "POLYGON" => "0x" + hash40Chars,
                     "BSC" => "0x" + hash40Chars,
                     _ => "0x" + hash40Chars
+                };
+            }
+            
+            // Check if blockchain anchoring should be skipped
+            var skipEscrow = _configuration.GetValue<bool>("Blockchain:SkipEscrowContract", false);
+            var anchoringEnabled = _configuration.GetValue<bool>("Blockchain:AnchoringEnabled", true);
+            var envSkip = Environment.GetEnvironmentVariable("Blockchain__SkipEscrowContract");
+            var envAnchor = Environment.GetEnvironmentVariable("Blockchain__AnchoringEnabled");
+            
+            if (!string.IsNullOrEmpty(envSkip) && envSkip.Equals("true", StringComparison.OrdinalIgnoreCase))
+                skipEscrow = true;
+            if (!string.IsNullOrEmpty(envAnchor) && envAnchor.Equals("false", StringComparison.OrdinalIgnoreCase))
+                anchoringEnabled = false;
+                
+            var shouldSkipBlockchain = skipEscrow || !anchoringEnabled;
+            
+            _logger.LogInformation("Escrow: SkipBlockchain={Skip}, SkipEscrow={SkipEscrow}, AnchoringEnabled={AnchoringEnabled}",
+                shouldSkipBlockchain, skipEscrow, anchoringEnabled);
+            
+            // If blockchain anchoring is disabled, return success without actual blockchain transfer
+            if (shouldSkipBlockchain)
+            {
+                _logger.LogInformation("Escrow: Skipping blockchain transfer (anchoring disabled), returning simulated success");
+                var simulatedTxHash = "0x" + BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+                return new EscrowLockResponse
+                {
+                    Status = "LOCKED",
+                    ContractAddress = escrowAddress,
+                    TransactionHash = simulatedTxHash,
+                    Blockchain = request.Blockchain,
+                    ErrorMessage = null
                 };
             }
             
