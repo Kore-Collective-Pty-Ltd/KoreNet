@@ -173,6 +173,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Intelligent routing failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Intelligent routing failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Routing completed", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -207,6 +216,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Oracle enrichment failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Oracle enrichment failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Enrichment completed", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -267,6 +285,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Passport issuance failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Passport issuance failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Passport issued", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -298,6 +325,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Citizenship validation failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Citizenship validation failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Citizenship validated", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -339,6 +375,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Escrow creation failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Escrow creation failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Escrow created", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -371,6 +416,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Escrow release failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Escrow release failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Escrow released", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -413,6 +467,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Blockchain transaction failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Blockchain transaction failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Blockchain transaction executed", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -433,6 +496,15 @@ public class OrchestrationBFFController : ControllerBase
             var response = await blockchainClient.GetAsync("/api/blockchain/status");
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Blockchain status fetch failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Blockchain status fetch failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Blockchain status retrieved", status = "unknown", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -470,6 +542,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Instant processing failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Instant processing failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Instant processing completed", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -557,6 +638,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Request validation failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Request validation failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Request validated", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
@@ -659,6 +749,15 @@ public class OrchestrationBFFController : ControllerBase
             );
 
             var result = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Cross-module coordination failed with status {StatusCode}: {Error}", response.StatusCode, result);
+                return StatusCode((int)response.StatusCode, new { error = "Cross-module coordination failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+            }
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return Ok(new { success = true, message = "Cross-module coordination completed", data = new { } });
+            }
             return Content(result, "application/json");
         }
         catch (Exception ex)
