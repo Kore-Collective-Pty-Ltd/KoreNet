@@ -15,7 +15,6 @@ Accounts to Activate:
 6. ABSA Z Botha - 4121267084
 7. TymeBank Bryan Maiden - 53000838161
 8. Nedbank Institutional - 1987429796
-9. JPMorgan Spartan Global - JPM20251023110848
 
 Features:
 - CoreLedger OmniVision UV integration
@@ -226,20 +225,6 @@ OVERDRAFT_ACCOUNTS = [
         "country": "South Africa",
         "overdraftLimit": 10_000_000.00,  # R10M ZAR
         "vaultId": "NEDBANK-ZAR-VAULT-SOVEREIGN",
-    },
-    {
-        "id": "JPM_SPARTAN_GLOBAL",
-        "accountName": "Spartan Global Fed Treasury",
-        "accountNumber": "JPM20251023110848",
-        "bankName": "JP Morgan Chase",
-        "swiftCode": "CHASUS33",
-        "branchCode": "021000021",
-        "branchName": "JPM Corporate Treasury",
-        "accountType": "Fed Treasury Corporate Institutional Prime",
-        "currency": "USD",
-        "country": "United States",
-        "overdraftLimit": 50_000_000_000.00,  # $50B USD
-        "vaultId": "jpmorgan-spartan-sovereign-perpetual",
     },
 ]
 
