@@ -2994,7 +2994,7 @@ public class CardPortalBFFController : ControllerBase
                 holderKoreId = userEmail,
                 
                 // Identity Information
-                identity = identity ?? new
+                identity = identity.HasValue ? (object)identity.Value : new
                 {
                     koreId = userEmail,
                     verified = true,
@@ -3004,7 +3004,7 @@ public class CardPortalBFFController : ControllerBase
                 },
                 
                 // Sovereign Status
-                sovereign = sovereign ?? new
+                sovereign = sovereign.HasValue ? (object)sovereign.Value : new
                 {
                     status = "ACTIVE",
                     sovereignType = "world_expert_omniversal_military_global_sovereign",
