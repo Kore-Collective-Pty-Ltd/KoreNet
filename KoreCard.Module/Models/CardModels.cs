@@ -74,6 +74,21 @@ namespace KoreCard.Module.Models
         public decimal? SpendingLimit { get; set; }
 
         public string Currency { get; set; } = "USD";
+        
+        /// <summary>
+        /// Optional: Specify the card network (Visa, Mastercard, etc.). Defaults to Visa if not specified.
+        /// </summary>
+        public CardNetwork? Network { get; set; }
+        
+        /// <summary>
+        /// Optional: Cardholder name for the card
+        /// </summary>
+        public string? CardholderName { get; set; }
+        
+        /// <summary>
+        /// Optional: Initial balance to load on the card
+        /// </summary>
+        public decimal? InitialBalance { get; set; }
 
         public Dictionary<string, string> Metadata { get; set; } = new();
     }
@@ -90,6 +105,21 @@ namespace KoreCard.Module.Models
         public ShippingAddress ShippingAddress { get; set; } = new();
 
         public string Currency { get; set; } = "USD";
+        
+        /// <summary>
+        /// Optional: Specify the card network (Visa, Mastercard, etc.). Defaults to Mastercard if not specified.
+        /// </summary>
+        public CardNetwork? Network { get; set; }
+        
+        /// <summary>
+        /// Optional: Cardholder name to emboss on the card
+        /// </summary>
+        public string? CardholderName { get; set; }
+        
+        /// <summary>
+        /// Optional: Initial balance to load on the card
+        /// </summary>
+        public decimal? InitialBalance { get; set; }
 
         public Dictionary<string, string> Metadata { get; set; } = new();
     }
