@@ -1920,27 +1920,42 @@ public class CardPortalBFFController : ControllerBase
                     dynamicCvvEnabled = true
                 },
                 
-                // LICK/UV Authentication
+                // LICK/UV Authentication - Enhanced with all variants
                 lickAuthentication = new
                 {
                     enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
+                    variants = new[] { 
+                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust"
+                    },
+                    uvVariants = new[] { "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
+                    sentinelTrace = sentinelTrace,
+                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
+                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}"
                 },
                 
-                // Cross-Module Integration Status
+                // Cross-Module Integration Status - Enhanced
                 integration = new
                 {
-                    koreRouter = true,
-                    koreOracle = true,
-                    korePulse = true,
-                    koreNation = true,
-                    escrowSmartContract = true,
-                    ullBroadcast = true,
-                    balkLedger = true
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7" },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7" },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7" },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7" },
+                    visaDirect = new { enabled = true, status = "active" },
+                    mastercardSend = new { enabled = true, status = "active" }
                 },
                 
                 // Notifications
@@ -2343,30 +2358,43 @@ public class CardPortalBFFController : ControllerBase
                     twoFactorEnabled = true
                 },
                 
-                // LICK/UV Authentication
+                // LICK/UV Authentication - Enhanced with all variants
                 lickAuthentication = new
                 {
                     enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
+                    variants = new[] { 
+                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust"
+                    },
+                    uvVariants = new[] { "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
+                    sentinelTrace = sentinelTrace,
+                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
+                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}"
                 },
                 
-                // Cross-Module Integration Status
+                // Cross-Module Integration Status - Enhanced
                 integration = new
                 {
-                    koreRouter = new { enabled = true, status = "active" },
-                    koreOracle = new { enabled = true, status = "active" },
-                    korePulse = new { enabled = true, status = "active" },
-                    koreNation = new { enabled = true, status = "active" },
-                    escrowSmartContract = new { enabled = true, status = "active" },
-                    ullBroadcast = new { enabled = true, status = "active" },
-                    balkLedger = new { enabled = true, status = "active" },
-                    swiftBridge = new { enabled = true, status = "active" },
-                    sepaBridge = new { enabled = true, status = "active" },
-                    openBanking = new { enabled = true, status = "active" }
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7" },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7" },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7" },
+                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7" },
+                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7" },
+                    openBanking = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7" },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7" }
                 },
                 
                 // Banking Features
@@ -2507,30 +2535,43 @@ public class CardPortalBFFController : ControllerBase
                     mfaRequired = true
                 },
                 
-                // LICK/UV Authentication
+                // LICK/UV Authentication - Enhanced with all variants
                 lickAuthentication = new
                 {
                     enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
+                    variants = new[] { 
+                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust"
+                    },
+                    uvVariants = new[] { "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
+                    sentinelTrace = sentinelTrace,
+                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
+                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}"
                 },
                 
-                // Cross-Module Integration Status
+                // Cross-Module Integration Status - Enhanced
                 integration = new
                 {
-                    koreRouter = new { enabled = true, status = "active" },
-                    koreOracle = new { enabled = true, status = "active", priceFeeds = true },
-                    korePulse = new { enabled = true, status = "active" },
-                    koreNation = new { enabled = true, status = "active" },
-                    escrowSmartContract = new { enabled = true, status = "active" },
-                    ullBroadcast = new { enabled = true, status = "active" },
-                    balkLedger = new { enabled = true, status = "active" },
-                    atomicSwap = new { enabled = true, status = "active" },
-                    crossChainBridge = new { enabled = true, status = "active" },
-                    defiIntegration = new { enabled = true, status = "active" }
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7" },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7" },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7" },
+                    atomicSwap = new { enabled = true, status = "active", version = "7.7.7" },
+                    crossChainBridge = new { enabled = true, status = "active", version = "7.7.7" },
+                    defiIntegration = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7" },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7" }
                 },
                 
                 // DeFi Features
@@ -2885,33 +2926,46 @@ public class CardPortalBFFController : ControllerBase
                     mfaRequired = true
                 },
                 
-                // LICK/UV Authentication
+                // LICK/UV Authentication - Enhanced with all variants
                 lickAuthentication = new
                 {
                     enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
+                    variants = new[] { 
+                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust"
+                    },
+                    uvVariants = new[] { "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
+                    sentinelTrace = sentinelTrace,
+                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
+                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}"
                 },
                 
-                // Cross-Module Integration Status
+                // Cross-Module Integration Status - Enhanced
                 integration = new
                 {
-                    koreRouter = new { enabled = true, status = "active" },
-                    koreOracle = new { enabled = true, status = "active", fxRates = true },
-                    korePulse = new { enabled = true, status = "active" },
-                    koreNation = new { enabled = true, status = "active" },
-                    escrowSmartContract = new { enabled = true, status = "active" },
-                    ullBroadcast = new { enabled = true, status = "active" },
-                    balkLedger = new { enabled = true, status = "active" },
-                    swiftBridge = new { enabled = true, status = "active" },
-                    sepaBridge = new { enabled = true, status = "active" },
-                    visaDirect = new { enabled = true, status = "active" },
-                    mastercardSend = new { enabled = true, status = "active" },
-                    stripeIntegration = new { enabled = true, status = "active" },
-                    wiseIntegration = new { enabled = true, status = "active" }
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", fxRates = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7" },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7" },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7" },
+                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7" },
+                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7" },
+                    visaDirect = new { enabled = true, status = "active", version = "7.7.7" },
+                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7" },
+                    stripeIntegration = new { enabled = true, status = "active", version = "7.7.7" },
+                    wiseIntegration = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7" },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7" }
                 },
                 
                 // Payment Features
@@ -3466,29 +3520,44 @@ public class CardPortalBFFController : ControllerBase
                     mfaRequired = true
                 },
                 
-                // LICK/UV Authentication
+                // LICK/UV Authentication - Enhanced with all variants
                 lickAuthentication = new
                 {
                     enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
+                    variants = new[] { 
+                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust"
+                    },
+                    uvVariants = new[] { "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
+                    sentinelTrace = sentinelTrace,
+                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
+                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}"
                 },
                 
-                // Cross-Module Integration
+                // Cross-Module Integration - Enhanced
                 integration = new
                 {
-                    koreRouter = new { enabled = true, status = "active" },
-                    koreOracle = new { enabled = true, status = "active" },
-                    korePulse = new { enabled = true, status = "active" },
-                    koreNation = new { enabled = true, status = "active" },
-                    escrowSmartContract = new { enabled = true, status = "active" },
-                    ullBroadcast = new { enabled = true, status = "active" },
-                    balkLedger = new { enabled = true, status = "active" },
-                    sentinelMonitor = new { enabled = true, status = "active" },
-                    koreGuard = new { enabled = true, status = "active" }
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7" },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7" },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7" },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7" },
+                    visaDirect = new { enabled = true, status = "active", version = "7.7.7" },
+                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7" },
+                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7" },
+                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7" }
                 },
                 
                 // Passport Validity
@@ -3781,28 +3850,41 @@ public class CardPortalBFFController : ControllerBase
                     threatIntelligence = true
                 },
                 
-                // LICK/UV Authentication
+                // LICK/UV Authentication - Enhanced with all variants
                 lickAuthentication = new
                 {
                     enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
+                    variants = new[] { 
+                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust"
+                    },
+                    uvVariants = new[] { "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
+                    sentinelTrace = sentinelTrace,
+                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
+                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}"
                 },
                 
-                // Cross-Module Integration Status
+                // Cross-Module Integration Status - Enhanced
                 integration = new
                 {
-                    ullBroadcast = new { enabled = true, status = "active" },
-                    balkLedger = new { enabled = true, status = "active" },
-                    coreLedger = new { enabled = true, status = "active" },
-                    fabricData = new { enabled = true, status = "active" },
-                    visaDirect = new { enabled = true, status = "active" },
-                    mastercardSend = new { enabled = true, status = "active" },
-                    stripeIntegration = new { enabled = true, status = "active" },
-                    wiseIntegration = new { enabled = true, status = "active" }
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7" },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7" },
+                    coreLedger = new { enabled = true, status = "active", version = "7.7.7" },
+                    fabricData = new { enabled = true, status = "active", version = "7.7.7" },
+                    visaDirect = new { enabled = true, status = "active", version = "7.7.7" },
+                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7" },
+                    stripeIntegration = new { enabled = true, status = "active", version = "7.7.7" },
+                    wiseIntegration = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7" },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7" }
                 },
                 
                 // Orchestration Features
@@ -4824,30 +4906,43 @@ public class CardPortalBFFController : ControllerBase
                     amlScreening = true
                 },
                 
-                // LICK/UV Authentication
+                // LICK/UV Authentication - Enhanced with all variants
                 lickAuthentication = new
                 {
                     enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
+                    variants = new[] { 
+                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
+                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime", 
+                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust"
+                    },
+                    uvVariants = new[] { "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
+                    sentinelTrace = sentinelTrace,
+                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
+                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}"
                 },
                 
-                // Cross-Module Integration Status
+                // Cross-Module Integration Status - Enhanced
                 integration = new
                 {
-                    koreRouter = new { enabled = true, status = "active" },
-                    koreOracle = new { enabled = true, status = "active", priceFeeds = true },
-                    korePulse = new { enabled = true, status = "active" },
-                    koreNation = new { enabled = true, status = "active" },
-                    escrowSmartContract = new { enabled = true, status = "active" },
-                    ullBroadcast = new { enabled = true, status = "active" },
-                    balkLedger = new { enabled = true, status = "active" },
-                    governanceModule = new { enabled = true, status = "active" },
-                    treasuryModule = new { enabled = true, status = "active" },
-                    complianceModule = new { enabled = true, status = "active" }
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7" },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7" },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7" },
+                    governanceModule = new { enabled = true, status = "active", version = "7.7.7" },
+                    treasuryModule = new { enabled = true, status = "active", version = "7.7.7" },
+                    complianceModule = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7" },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7" },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7" }
                 },
                 
                 // Bond Features
