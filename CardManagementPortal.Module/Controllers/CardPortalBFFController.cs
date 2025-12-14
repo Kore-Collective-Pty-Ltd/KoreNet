@@ -2444,9 +2444,9 @@ public class CardPortalBFFController : ControllerBase
                 // Supported Networks
                 networks = new[]
                 {
-                    new { network = "bitcoin", symbol = "BTC", enabled = true, address = $"bc1q{Guid.NewGuid():N}".Substring(0, 42) },
+                    new { network = "bitcoin", symbol = "BTC", enabled = true, address = $"bc1q{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 42) },
                     new { network = "ethereum", symbol = "ETH", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "tron", symbol = "TRX", enabled = true, address = $"T{Guid.NewGuid():N}".Substring(0, 34) },
+                    new { network = "tron", symbol = "TRX", enabled = true, address = $"T{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 34) },
                     new { network = "bsc", symbol = "BNB", enabled = true, address = $"0x{Guid.NewGuid():N}" },
                     new { network = "polygon", symbol = "MATIC", enabled = true, address = $"0x{Guid.NewGuid():N}" },
                     new { network = "solana", symbol = "SOL", enabled = true, address = $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44) },
