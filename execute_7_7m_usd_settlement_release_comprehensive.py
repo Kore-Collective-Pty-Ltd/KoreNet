@@ -748,7 +748,7 @@ def generate_comprehensive_summary(
 
 
 if __name__ == "__main__":
-    mock_mode = os.getenv("KORENET_MOCK_MODE", "true").lower() == "true"
+    mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 
     if mock_mode:
         logging.warning(
