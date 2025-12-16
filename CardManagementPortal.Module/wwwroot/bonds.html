@@ -127,6 +127,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -146,6 +147,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET BONDS',
                     gradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
@@ -153,10 +159,14 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadBonds();
-                await loadCustody();
-                await loadRedemption();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadBonds(),
+                    loadCustody(),
+                    loadRedemption(),
+                    loadStatistics(),
+                    loadBondsIntegration()
+                ]);
                 
                 document.getElementById('issuanceForm').addEventListener('submit', async (e) => {
                     e.preventDefault();
@@ -264,6 +274,19 @@
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function loadBondsIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const treasuryStatus = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    if (treasuryStatus) {
+                        console.log('Bonds treasury integration status:', treasuryStatus.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load bonds integration status:', error);
             }
         }
         
