@@ -1,22 +1,49 @@
 /**
- * KoreNet Omega Portal SDK
+ * KoreNet Omega Portal SDK v2
  * Unified client for Omega Celestial Sovereign Portal endpoints
- * Version: 7.7.7-omega-celestial-sovereign
+ * Version: 7.7.77.7.7-omega-celestial-sovereign-grandmaster
  * 
  * Provides: Unified access to all KoreNet modules with quantum-grade security,
- * comprehensive audit logging, and cross-module orchestration.
+ * comprehensive audit logging, cross-module orchestration, QUEST integration,
+ * Grandmaster capabilities, Universal/Omniversal command center, and totality mode.
  * 
- * Security Level: OMEGA_CELESTIAL_SOVEREIGN_QUANTUM
- * Encryption: CRYSTALS-Kyber-1024
- * Signatures: CRYSTALS-Dilithium-5
+ * Security Level: OMEGA_CELESTIAL_SOVEREIGN_QUANTUM_GRANDMASTER
+ * Encryption: CRYSTALS-Kyber-1024 + Post-Quantum Hybrid
+ * Signatures: CRYSTALS-Dilithium-5 + Falcon-1024
+ * 
+ * Portal Spine v2 Features:
+ * - QUEST (Quantum Universal Enterprise Security & Transactions)
+ * - Grandmaster orchestration with AI-powered optimization
+ * - Universal/Omniversal cross-integration
+ * - Totality mode for comprehensive system control
+ * - Primeval audit trail with immutable logging
+ * - IMAX visualization for real-time monitoring
  */
 
 const OmegaPortalSDK = (() => {
     const OMEGA_API_BASE = '/api/orchestrator/omega-portal';
     const BFF_BASE = '/api/bff';
-    const SDK_VERSION = '7.7.7-omega-celestial-sovereign';
+    const SDK_VERSION = '7.7.77.7.7-omega-celestial-sovereign-grandmaster';
     
-    const SUPPORTED_CURRENCIES = ['EUR', 'USD', 'ZAR', 'USDT', 'USDC', 'BTC', 'ETH', 'BNB', 'SOL'];
+    const SUPPORTED_CURRENCIES = ['EUR', 'USD', 'ZAR', 'USDT', 'USDC', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'ADA', 'DOT', 'AVAX', 'MATIC'];
+    
+    // Security levels for QUEST integration
+    const SECURITY_LEVELS = {
+        STANDARD: 'standard',
+        ENTERPRISE: 'enterprise',
+        MILITARY: 'military',
+        QUANTUM: 'quantum',
+        GRANDMASTER: 'grandmaster',
+        OMNIVERSAL: 'omniversal'
+    };
+    
+    // Totality modes for comprehensive control
+    const TOTALITY_MODES = {
+        MONITORING: 'monitoring',
+        ORCHESTRATION: 'orchestration',
+        COMMAND: 'command',
+        GODMODE: 'godmode'
+    };
     
     const MODULE_ENDPOINTS = {
         KORENET_API: 'https://api.korenet.cloud',
@@ -34,7 +61,13 @@ const OmegaPortalSDK = (() => {
         KORE_HQ: 'https://korehq.korenet.cloud',
         ONE_KORE: 'https://one.korenet.cloud',
         KORE_GUARD: 'https://guard.korenet.cloud',
-        KORE_DOCTOR: 'https://doctor.korenet.cloud'
+        KORE_DOCTOR: 'https://doctor.korenet.cloud',
+        QUEST: 'https://quest.korenet.cloud',
+        GRANDMASTER: 'https://grandmaster.korenet.cloud',
+        OMNIVERSAL: 'https://omniversal.korenet.cloud',
+        SYMBOLIC_PASSPORT: 'https://passport.korenet.cloud',
+        PRIMEVAL_AUDIT: 'https://primeval.korenet.cloud',
+        IMAX_MONITOR: 'https://imax.korenet.cloud'
     };
 
     let currentUser = null;
@@ -799,6 +832,375 @@ const OmegaPortalSDK = (() => {
         }
     }
 
+    // ==================== QUEST Operations ====================
+
+    /**
+     * Get QUEST (Quantum Universal Enterprise Security & Transactions) status
+     */
+    async function getQuestStatus() {
+        return omegaFetch('/quest/status');
+    }
+
+    /**
+     * Execute QUEST operation with enterprise-grade security
+     */
+    async function executeQuestOperation(request) {
+        return omegaFetch('/quest/execute', {
+            method: 'POST',
+            body: JSON.stringify({
+                ...request,
+                securityLevel: request.securityLevel || SECURITY_LEVELS.ENTERPRISE,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    /**
+     * Validate QUEST transaction with quantum signatures
+     */
+    async function validateQuestTransaction(transactionId) {
+        return omegaFetch(`/quest/validate/${transactionId}`);
+    }
+
+    // ==================== Grandmaster Operations ====================
+
+    /**
+     * Get Grandmaster orchestration status
+     */
+    async function getGrandmasterStatus() {
+        return omegaFetch('/grandmaster/status');
+    }
+
+    /**
+     * Execute Grandmaster orchestration with AI-powered optimization
+     */
+    async function executeGrandmasterOrchestration(request) {
+        return omegaFetch('/grandmaster/orchestrate', {
+            method: 'POST',
+            body: JSON.stringify({
+                ...request,
+                mode: request.mode || 'comprehensive',
+                aiOptimization: true,
+                crossModuleIntegration: true,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    /**
+     * Get Grandmaster AI recommendations
+     */
+    async function getGrandmasterRecommendations(context) {
+        return omegaFetch('/grandmaster/recommendations', {
+            method: 'POST',
+            body: JSON.stringify(context)
+        });
+    }
+
+    // ==================== Universal/Omniversal Operations ====================
+
+    /**
+     * Get Omniversal command center status
+     */
+    async function getOmniversalStatus() {
+        return omegaFetch('/omniversal/status');
+    }
+
+    /**
+     * Execute Omniversal command with totality mode
+     */
+    async function executeOmniversalCommand(request) {
+        return omegaFetch('/omniversal/command', {
+            method: 'POST',
+            body: JSON.stringify({
+                ...request,
+                totalityMode: request.totalityMode || TOTALITY_MODES.ORCHESTRATION,
+                universalScope: true,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    /**
+     * Get Universal integration matrix
+     */
+    async function getUniversalIntegrationMatrix() {
+        return omegaFetch('/omniversal/integration-matrix');
+    }
+
+    /**
+     * Activate Totality mode for comprehensive system control
+     */
+    async function activateTotalityMode(mode, options = {}) {
+        if (!Object.values(TOTALITY_MODES).includes(mode)) {
+            throw new Error(`Invalid totality mode: ${mode}`);
+        }
+        return omegaFetch('/omniversal/totality/activate', {
+            method: 'POST',
+            body: JSON.stringify({
+                mode,
+                ...options,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    // ==================== Symbolic Passport Operations ====================
+
+    /**
+     * Get Symbolic Passport status
+     */
+    async function getSymbolicPassportStatus(passportId) {
+        const url = passportId ? `/passport/status/${passportId}` : '/passport/status';
+        return omegaFetch(url);
+    }
+
+    /**
+     * Issue Symbolic Passport with world-expert credentials
+     */
+    async function issueSymbolicPassport(request) {
+        return omegaFetch('/passport/issue', {
+            method: 'POST',
+            body: JSON.stringify({
+                ...request,
+                credentialLevel: request.credentialLevel || 'world-expert',
+                militaryGrade: true,
+                universalRights: true,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    /**
+     * Validate Symbolic Passport credentials
+     */
+    async function validateSymbolicPassport(passportId) {
+        return omegaFetch(`/passport/validate/${passportId}`);
+    }
+
+    // ==================== Primeval Audit Operations ====================
+
+    /**
+     * Get Primeval audit trail with immutable logging
+     */
+    async function getPrimevalAuditTrail(options = {}) {
+        const params = new URLSearchParams();
+        if (options.startDate) params.append('startDate', options.startDate);
+        if (options.endDate) params.append('endDate', options.endDate);
+        if (options.module) params.append('module', options.module);
+        if (options.severity) params.append('severity', options.severity);
+        if (options.limit) params.append('limit', options.limit);
+        
+        return omegaFetch(`/primeval/audit?${params.toString()}`);
+    }
+
+    /**
+     * Record Primeval audit event
+     */
+    async function recordPrimevalAuditEvent(event) {
+        return omegaFetch('/primeval/audit/record', {
+            method: 'POST',
+            body: JSON.stringify({
+                ...event,
+                immutable: true,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    // ==================== IMAX Visualization Operations ====================
+
+    /**
+     * Get IMAX real-time monitoring data
+     */
+    async function getImaxMonitoringData() {
+        return omegaFetch('/imax/monitoring');
+    }
+
+    /**
+     * Get IMAX visualization configuration
+     */
+    async function getImaxVisualizationConfig() {
+        return omegaFetch('/imax/config');
+    }
+
+    /**
+     * Subscribe to IMAX real-time updates
+     */
+    function subscribeToImaxUpdates(callback, intervalMs = 5000) {
+        const imaxInterval = setInterval(async () => {
+            try {
+                const data = await getImaxMonitoringData();
+                callback(null, data);
+            } catch (error) {
+                callback(error, null);
+            }
+        }, intervalMs);
+        
+        return () => clearInterval(imaxInterval);
+    }
+
+    // ==================== Comprehensive Dashboard Aggregation ====================
+
+    /**
+     * Get Grandmaster dashboard with all integrations
+     */
+    async function getGrandmasterDashboard() {
+        const [
+            overview,
+            health,
+            modules,
+            integration,
+            quantum,
+            blockchain,
+            compliance,
+            treasury,
+            quest,
+            grandmaster,
+            omniversal,
+            passport,
+            primeval,
+            imax
+        ] = await Promise.all([
+            getPortalOverview().catch(() => null),
+            getSystemHealth().catch(() => null),
+            getAllModuleStatuses().catch(() => null),
+            getCrossModuleIntegrationStatus().catch(() => null),
+            getQuantumSecurityStatus().catch(() => null),
+            getBlockchainStatus().catch(() => null),
+            getComplianceOverview().catch(() => null),
+            getTreasuryStatus().catch(() => null),
+            getQuestStatus().catch(() => null),
+            getGrandmasterStatus().catch(() => null),
+            getOmniversalStatus().catch(() => null),
+            getSymbolicPassportStatus().catch(() => null),
+            getPrimevalAuditTrail({ limit: 100 }).catch(() => null),
+            getImaxMonitoringData().catch(() => null)
+        ]);
+        
+        return {
+            overview,
+            health,
+            modules,
+            integration,
+            quantum,
+            blockchain,
+            compliance,
+            treasury,
+            quest,
+            grandmaster,
+            omniversal,
+            passport,
+            primeval,
+            imax,
+            timestamp: new Date().toISOString(),
+            sdkVersion: SDK_VERSION,
+            securityLevel: SECURITY_LEVELS.GRANDMASTER,
+            totalityMode: TOTALITY_MODES.MONITORING
+        };
+    }
+
+    // ==================== UI Widget Renderers ====================
+
+    /**
+     * Render QUEST status widget
+     */
+    function renderQuestStatusWidget(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        getQuestStatus().then(quest => {
+            if (!quest) {
+                container.innerHTML = '<div class="status-error">Failed to load QUEST status</div>';
+                return;
+            }
+            
+            const statusClass = quest.status === 'ACTIVE' ? 'quest-active' : 'quest-inactive';
+            container.innerHTML = `
+                <div class="quest-status-widget ${statusClass}">
+                    <div class="quest-header">QUEST Status</div>
+                    <div class="quest-security">
+                        <span class="security-label">Security Level:</span>
+                        <span class="security-value">${quest.securityLevel || 'ENTERPRISE'}</span>
+                    </div>
+                    <div class="quest-transactions">
+                        <span>Active Transactions: ${quest.activeTransactions || 0}</span>
+                    </div>
+                    <div class="quest-validation">
+                        <span>Quantum Validated: ${quest.quantumValidated ? 'Yes' : 'Pending'}</span>
+                    </div>
+                </div>
+            `;
+        }).catch(error => {
+            container.innerHTML = `<div class="status-error">Error: ${error.message}</div>`;
+        });
+    }
+
+    /**
+     * Render Grandmaster orchestration widget
+     */
+    function renderGrandmasterWidget(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        getGrandmasterStatus().then(gm => {
+            if (!gm) {
+                container.innerHTML = '<div class="status-error">Failed to load Grandmaster status</div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="grandmaster-widget">
+                    <div class="gm-header">Grandmaster Orchestration</div>
+                    <div class="gm-status">
+                        <span class="gm-icon">${gm.status === 'ACTIVE' ? '&#9733;' : '&#9734;'}</span>
+                        <span class="gm-text">${gm.status || 'INITIALIZING'}</span>
+                    </div>
+                    <div class="gm-details">
+                        <div>AI Optimization: ${gm.aiOptimization ? 'Enabled' : 'Disabled'}</div>
+                        <div>Cross-Module: ${gm.crossModuleActive ? 'Active' : 'Standby'}</div>
+                        <div>Modules Orchestrated: ${gm.modulesCount || 0}</div>
+                    </div>
+                </div>
+            `;
+        }).catch(error => {
+            container.innerHTML = `<div class="status-error">Error: ${error.message}</div>`;
+        });
+    }
+
+    /**
+     * Render Omniversal command center widget
+     */
+    function renderOmniversalWidget(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        getOmniversalStatus().then(omni => {
+            if (!omni) {
+                container.innerHTML = '<div class="status-error">Failed to load Omniversal status</div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="omniversal-widget">
+                    <div class="omni-header">Omniversal Command Center</div>
+                    <div class="omni-totality">
+                        <span class="totality-label">Totality Mode:</span>
+                        <span class="totality-value">${omni.totalityMode || 'MONITORING'}</span>
+                    </div>
+                    <div class="omni-scope">
+                        <span>Universal Scope: ${omni.universalScope ? 'Active' : 'Limited'}</span>
+                    </div>
+                    <div class="omni-integrations">
+                        <span>Integrations: ${omni.integrationsCount || 0}</span>
+                    </div>
+                </div>
+            `;
+        }).catch(error => {
+            container.innerHTML = `<div class="status-error">Error: ${error.message}</div>`;
+        });
+    }
+
     // ==================== Public API ====================
 
     return {
@@ -806,6 +1208,8 @@ const OmegaPortalSDK = (() => {
         VERSION: SDK_VERSION,
         SUPPORTED_CURRENCIES,
         MODULE_ENDPOINTS,
+        SECURITY_LEVELS,
+        TOTALITY_MODES,
         
         // Core fetch
         omegaFetch,
@@ -882,9 +1286,40 @@ const OmegaPortalSDK = (() => {
         getAutoApproveQuantum,
         getAutoApproveBlockchain,
         
+        // QUEST operations
+        getQuestStatus,
+        executeQuestOperation,
+        validateQuestTransaction,
+        
+        // Grandmaster operations
+        getGrandmasterStatus,
+        executeGrandmasterOrchestration,
+        getGrandmasterRecommendations,
+        
+        // Omniversal/Universal operations
+        getOmniversalStatus,
+        executeOmniversalCommand,
+        getUniversalIntegrationMatrix,
+        activateTotalityMode,
+        
+        // Symbolic Passport operations
+        getSymbolicPassportStatus,
+        issueSymbolicPassport,
+        validateSymbolicPassport,
+        
+        // Primeval Audit operations
+        getPrimevalAuditTrail,
+        recordPrimevalAuditEvent,
+        
+        // IMAX Visualization operations
+        getImaxMonitoringData,
+        getImaxVisualizationConfig,
+        subscribeToImaxUpdates,
+        
         // Dashboard aggregation
         getUserDashboard,
         getAdminDashboard,
+        getGrandmasterDashboard,
         
         // RBAC helpers
         isSuperAdmin,
@@ -898,6 +1333,9 @@ const OmegaPortalSDK = (() => {
         renderIntegrationStatusWidget,
         renderHealthStatusWidget,
         renderTreasuryStatusWidget,
+        renderQuestStatusWidget,
+        renderGrandmasterWidget,
+        renderOmniversalWidget,
         formatCurrency,
         
         // Events
