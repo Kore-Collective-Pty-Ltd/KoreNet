@@ -481,16 +481,16 @@ class GlobalVaultSyncOrchestrator:
                                     # Only use decoded if it's printable ASCII
                                     if decoded.isprintable():
                                         self.lick_secret = decoded
-                                        logger.info(f"LICK secret retrieved from Azure Key Vault (base64 decoded)")
+                                        logger.info("LICK secret retrieved from Azure Key Vault (base64 decoded)")
                                     else:
                                         self.lick_secret = raw_secret
-                                        logger.info(f"LICK secret retrieved from Azure Key Vault (raw)")
+                                        logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
                                 else:
                                     self.lick_secret = raw_secret
-                                    logger.info(f"LICK secret retrieved from Azure Key Vault (raw)")
+                                    logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
                             except Exception:
                                 self.lick_secret = raw_secret
-                                logger.info(f"LICK secret retrieved from Azure Key Vault (raw)")
+                                logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
                             break
                         except Exception as e:
                             logger.debug(f"LICK secret '{secret_name}' not found: {type(e).__name__}")
