@@ -46,6 +46,8 @@ public static class DependencyInjection
 
         services.AddSingleton<ITreasuryHubOrchestrationService, TreasuryHubOrchestrationService>();
 
+        services.AddSingleton<IOmegaCelestialPortalService, OmegaCelestialPortalService>();
+
         return services;
     }
 }
