@@ -96,6 +96,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         let searchTimeout = null;
         let currentFilter = 'all';
@@ -110,6 +111,11 @@
                 if (!user) {
                     window.location.href = '/index.html';
                     return;
+                }
+                
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
                 }
                 
                 KoreUI.injectHeader('headerContainer', {
