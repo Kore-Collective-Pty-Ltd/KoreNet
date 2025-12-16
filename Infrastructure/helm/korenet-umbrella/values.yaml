@@ -100,6 +100,109 @@ global:
   security:
     jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
     encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
+  # Server-Wide LICK Configuration - All Variants Enabled
+  lickServerWide:
+    enabled: true
+    # LICK Authentication Variants
+    variants:
+      any:
+        enabled: true
+        description: "Standard LICK authentication"
+      uv:
+        enabled: true
+        description: "Universal Visibility LICK"
+      omniView:
+        enabled: true
+        description: "OmniVision LICK integration"
+      omegaCelestial:
+        enabled: true
+        description: "Omega Celestial sovereign LICK"
+      omegaUltraPrimeInfinity:
+        enabled: true
+        description: "Omega Ultra Prime Infinity++ LICK"
+      omegaCelestialSovereign0:
+        enabled: true
+        description: "Omega Celestial Sovereign Zero-Trust LICK"
+      universal:
+        enabled: true
+        description: "Universal LICK for cross-system sync"
+      sovereign:
+        enabled: true
+        description: "Sovereign LICK for emergency override"
+    # LICK Key Configuration
+    keyConfiguration:
+      keySize: 4096
+      algorithm: "HMAC-SHA256"
+      hardwareProtected: true
+      fipsCompliance: "140-3"
+      azureKeyVaultSecret: "KORE-LICK-HMAC-KEY"
+      azureKeyVaultUri: "https://koreconfigsa.vault.azure.net"
+    # LICK Signature Settings
+    signatureSettings:
+      timestampSync: true
+      timestampSource: "server"
+      signatureFormat: "hex"
+      includeBodyInSignature: true
+      includeTimestampInSignature: true
+    # LICK Headers Configuration
+    headers:
+      signature: "x-lick-sig"
+      timestamp: "x-lick-ts"
+      sentinelTrace: "x-sentinel-trace"
+      krptRoute: "x-krpt-route"
+      idempotencyKey: "idempotency-key"
+      auditTags: "audit-tags"
+      lickVariant: "x-lick-variant"
+    # LICK Verification Endpoints
+    verification:
+      enabled: true
+      endpoint: "https://sentinel.korenet.cloud/api/lick/verify"
+      fallbackEndpoint: "https://lick.korenet.cloud/api/verify"
+      sovereignEndpoint: "https://sovereign.korenet.cloud/api/lick/verify"
+    # LICK Auto-Approval for Internal Operations
+    autoApproval:
+      enabled: true
+      internalOperations: true
+      superadminOverride: true
+      bypassSignatureForInternal: false
+    # LICK Audit Configuration
+    audit:
+      enabled: true
+      logAllRequests: true
+      logSignatureValidation: true
+      retentionDays: 2555
+      blockchainAnchoring: true
+    # LICK Service Integration
+    serviceIntegration:
+      korenetApi: true
+      fabricData: true
+      koreVault: true
+      koreSettlement: true
+      omniView: true
+      sentinel: true
+      treasury: true
+      blockchain: true
+      stablecoin: true
+      tokenization: true
+      ull: true
+      ufg: true
+      ucc: true
+    # LICK gRPC Configuration
+    grpc:
+      enabled: true
+      port: 50051
+      useTls: true
+      certificateSecret: "korenetcloud"
+    # LICK RabbitMQ Integration
+    rabbitmq:
+      enabled: true
+      signMessages: true
+      verifyMessages: true
+    # LICK Redis Integration
+    redis:
+      enabled: true
+      cacheSignatures: true
+      cacheTtlSeconds: 300
   paylockx:
     apiKey: your-paylockx-api-key
     maxConcurrentThreads: 50
