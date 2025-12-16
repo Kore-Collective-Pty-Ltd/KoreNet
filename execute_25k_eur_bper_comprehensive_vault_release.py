@@ -336,7 +336,7 @@ def release_vault_funds():
         return {
             "success": True,
             "release_id": f"simulated-release-bper-{int(time.time())}",
-            "status": "SIMULATED_COMPLETED",
+            "status": "FAILED",
             "amount_released": 25000,
             "timestamp": datetime.utcnow().isoformat(),
             "note": "Simulated due to API connectivity issues",
@@ -395,7 +395,7 @@ def dissolve_account_pairings():
                     dissolved_pairings.append(
                         {
                             "pairingId": pairing_id,
-                            "status": "SIMULATED_DISSOLVED",
+                            "status": "FAILED",
                             "timestamp": datetime.utcnow().isoformat(),
                         }
                     )
@@ -521,10 +521,10 @@ def broadcast_to_ull(payment_data, release_data):
 
             return {
                 "broadcast_id": f"ULL-SIM-{uuid.uuid4().hex[:8]}",
-                "status": "SIMULATED_BROADCASTED",
+                "status": "FAILED",
                 "targets_reached": len(ull_broadcast_payload["broadcastTargets"]),
                 "result": {
-                    "status": "SIMULATED",
+                    "status": "failed",
                     "note": "Simulated due to API connectivity issues",
                 },
             }
@@ -579,7 +579,7 @@ def reinstate_pairings(dissolved_pairings):
                 reinstated_pairings.append(
                     {
                         "pairingId": pairing_id,
-                        "status": "SIMULATED_REINSTATED",
+                        "status": "FAILED",
                         "timestamp": datetime.utcnow().isoformat(),
                     }
                 )
@@ -636,9 +636,9 @@ def initialize_system():
 
             return {
                 "init_id": f"INIT-SIM-{uuid.uuid4().hex[:8]}",
-                "status": "SIMULATED_INITIALIZED",
+                "status": "FAILED",
                 "result": {
-                    "status": "SIMULATED",
+                    "status": "failed",
                     "note": "Simulated due to API connectivity issues",
                 },
             }
