@@ -184,6 +184,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         let refreshInterval = null;
         
@@ -209,6 +210,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 // Inject header
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET OPERATIONS',
@@ -218,13 +224,16 @@
                 // Initialize tabs
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                // Load data
-                await loadOperations();
-                await loadKorePulse();
-                await loadJobs();
-                await loadWorkflows();
-                await loadSystemHealth();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadOperations(),
+                    loadKorePulse(),
+                    loadJobs(),
+                    loadWorkflows(),
+                    loadSystemHealth(),
+                    loadStatistics(),
+                    loadOpsIntegration()
+                ]);
                 
                 // Start auto-refresh (every 15 seconds)
                 startAutoRefresh();
@@ -502,6 +511,19 @@
             } catch (error) {
                 console.error('Statistics loading error:', error);
                 // Silently fail - statistics are not critical
+            }
+        }
+        
+        async function loadOpsIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const grandmasterStatus = await OmegaPortalSDK.getGrandmasterStatus().catch(() => null);
+                    if (grandmasterStatus) {
+                        console.log('Operations grandmaster integration status:', grandmasterStatus.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load operations integration status:', error);
             }
         }
         
