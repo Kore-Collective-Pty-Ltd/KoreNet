@@ -118,6 +118,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -131,6 +132,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET SUPPORT',
                     gradient: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)'
@@ -138,9 +144,13 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadTickets();
-                await loadKnowledgeBase();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadTickets(),
+                    loadKnowledgeBase(),
+                    loadStatistics(),
+                    loadSupportIntegration()
+                ]);
                 
                 document.getElementById('createTicketForm').addEventListener('submit', async (e) => {
                     e.preventDefault();
@@ -256,6 +266,19 @@
         
         function startChat() {
             KoreUI.Toast.info('Live chat would open here');
+        }
+        
+        async function loadSupportIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getGrandmasterStatus().catch(() => null);
+                    if (status) {
+                        console.log('Support grandmaster integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load support grandmaster integration status:', error);
+            }
         }
         
         document.querySelectorAll('.tab').forEach(tab => {
