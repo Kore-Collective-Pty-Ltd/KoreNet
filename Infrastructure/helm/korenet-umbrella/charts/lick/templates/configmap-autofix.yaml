@@ -1,3 +1,4 @@
+{{- if .Values.autoRecovery.enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -209,3 +210,4 @@ data:
     ROLLBACK_STACK=()
     
     exit 0
+{{- end }}
