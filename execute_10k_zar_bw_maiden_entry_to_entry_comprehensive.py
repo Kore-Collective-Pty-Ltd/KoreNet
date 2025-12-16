@@ -227,7 +227,7 @@ class BWMaiden10KTransferWorkflow:
 
         logger.warning("⚠️ All payment endpoints failed, using simulation")
         return {
-            "status": "SIMULATED_TRANSFER",
+            "status": "FAILED",
             "transfer_id": self.workflow_id,
             "payment_data": payment_data,
             "response": {"simulation": True},
@@ -277,7 +277,7 @@ class BWMaiden10KTransferWorkflow:
                     f"⚠️ Release API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_RELEASE",
+                    "status": "FAILED",
                     "release_id": f"SIM-REL-{uuid.uuid4().hex[:8]}",
                     "release_codes": [
                         f"SIM-RC-{uuid.uuid4().hex[:6]}" for _ in range(3)
@@ -344,7 +344,7 @@ class BWMaiden10KTransferWorkflow:
             "service": service,
             "method": method,
             "payload": payload,
-            "status": "SIMULATED_GRPC_SUCCESS",
+            "status": "FAILED",
             "timestamp": self.timestamp.isoformat(),
         }
 

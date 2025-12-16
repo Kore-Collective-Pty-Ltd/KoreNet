@@ -268,7 +268,7 @@ class UniversalSettlement11PaymentsWorkflow:
                 f"⚠️ Failed to generate LICK signature for {description}, using simulation mode"
             )
             return True, {
-                "status": "simulated",
+                "status": "failed",
                 "message": f"{description} simulated successfully",
             }
 
@@ -295,7 +295,7 @@ class UniversalSettlement11PaymentsWorkflow:
                     f"⚠️ {description} API returned {response.status_code}, using simulation mode"
                 )
                 return True, {
-                    "status": "simulated",
+                    "status": "failed",
                     "message": f"{description} simulated successfully",
                 }
 
@@ -304,7 +304,7 @@ class UniversalSettlement11PaymentsWorkflow:
                 f"⚠️ {description} API call failed: {e}, using simulation mode"
             )
             return True, {
-                "status": "simulated",
+                "status": "failed",
                 "message": f"{description} simulated successfully",
             }
 

@@ -159,7 +159,7 @@ def release_vault_funds():
                         "vault_name": vault_name,
                         "vault_id": vault_id,
                         "release_id": release_id,
-                        "status": "SIMULATED",
+                        "status": "failed",
                     }
                 )
             else:
@@ -321,7 +321,7 @@ def release_vault_pairings():
 
             for pairing in simulated_pairings:
                 print(f"âœ… Simulated pairing release: {pairing['pairingId']}")
-                released_pairings.append({**pairing, "status": "SIMULATED"})
+                released_pairings.append({**pairing, "status": "failed"})
 
     except Exception as e:
         print(f"âŒ Error releasing pairings: {str(e)}")
@@ -437,7 +437,7 @@ def reinstate_vault_pairings(released_pairings):
                         "pairingId": pairing_id,
                         "vaultId": vault_id,
                         "type": pairing_type,
-                        "status": "SIMULATED",
+                        "status": "failed",
                     }
                 )
             else:

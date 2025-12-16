@@ -508,7 +508,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             logger.warning(f"⚠️ KoreNow API call failed: {e}, using simulation mode")
             success = True
             result = {
-                "status": "simulated",
+                "status": "failed",
                 "message": "KoreNow instant settlement simulated",
             }
 
@@ -578,7 +578,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
         except Exception as e:
             logger.warning(f"⚠️ FNB Direct API call failed: {e}, using simulation mode")
             success = True
-            result = {"status": "simulated", "message": "FNB direct API simulated"}
+            result = {"status": "failed", "message": "FNB direct API simulated"}
 
         phase_result = {
             "phase": 9,
