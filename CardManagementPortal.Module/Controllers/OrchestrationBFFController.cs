@@ -27,6 +27,21 @@ public class OrchestrationBFFController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Sanitizes user input for safe logging by removing newlines and control characters
+    /// to prevent log injection attacks
+    /// </summary>
+    private static string? SanitizeLogInput(string? input)
+    {
+        if (string.IsNullOrEmpty(input))
+            return input;
+        
+        return input
+            .Replace("\r", "")
+            .Replace("\n", "")
+            .Replace("\t", " ");
+    }
+
     #region Orchestration Core
 
     /// <summary>
@@ -649,6 +664,462 @@ public class OrchestrationBFFController : ControllerBase
     }
 
     #endregion
+
+    #region Omega Celestial Portal Integration
+
+    /// <summary>
+    /// Get comprehensive omega portal overview with all module statuses
+    /// </summary>
+    [HttpGet("omega/overview")]
+    public async Task<IActionResult> GetOmegaPortalOverview()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/auto-approve/overview");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Omega portal overview request failed with status {Status}", response.StatusCode);
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch omega portal overview" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega portal overview");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get omega system health status
+    /// </summary>
+    [HttpGet("omega/health")]
+    public async Task<IActionResult> GetOmegaSystemHealth()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/auto-approve/health");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch omega system health" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega system health");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get all omega module statuses
+    /// </summary>
+    [HttpGet("omega/modules")]
+    public async Task<IActionResult> GetOmegaModuleStatuses()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/auto-approve/modules");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch omega module statuses" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega module statuses");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get cross-module integration status
+    /// </summary>
+    [HttpGet("omega/integration")]
+    public async Task<IActionResult> GetOmegaIntegrationStatus()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/auto-approve/integration");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch omega integration status" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega integration status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get quantum security status
+    /// </summary>
+    [HttpGet("omega/quantum")]
+    public async Task<IActionResult> GetOmegaQuantumStatus()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/auto-approve/quantum");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch quantum security status" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching quantum security status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get omega blockchain network status
+    /// </summary>
+    [HttpGet("omega/blockchain")]
+    public async Task<IActionResult> GetOmegaBlockchainStatus()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/auto-approve/blockchain");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch blockchain status" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega blockchain status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get treasury hub status via omega portal
+    /// </summary>
+    [HttpGet("omega/treasury")]
+    public async Task<IActionResult> GetOmegaTreasuryStatus()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/treasury/status");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch treasury status" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega treasury status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Execute treasury operation via omega portal
+    /// </summary>
+    [HttpPost("omega/treasury/execute")]
+    public async Task<IActionResult> ExecuteOmegaTreasuryOperation([FromBody] OmegaTreasuryRequest request)
+    {
+        try
+        {
+            var userEmail = SanitizeLogInput(User.Claims.FirstOrDefault(c => c.Type == "email")?.Value);
+            var operationType = SanitizeLogInput(request.OperationType);
+            _logger.LogInformation("Executing omega treasury operation for user {Email}, type {Type}", userEmail, operationType);
+
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.PostAsync(
+                "/api/orchestrator/omega-portal/treasury/execute",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                return StatusCode((int)response.StatusCode, new { error = "Treasury operation failed", details = error });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing omega treasury operation");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get global audit overview via omega portal
+    /// </summary>
+    [HttpGet("omega/audit/overview")]
+    public async Task<IActionResult> GetOmegaAuditOverview()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/audit/overview");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch audit overview" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega audit overview");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Execute global audit via omega portal
+    /// </summary>
+    [HttpPost("omega/audit/execute")]
+    public async Task<IActionResult> ExecuteOmegaGlobalAudit([FromBody] OmegaAuditRequest request)
+    {
+        try
+        {
+            var userEmail = SanitizeLogInput(User.Claims.FirstOrDefault(c => c.Type == "email")?.Value);
+            _logger.LogInformation("Executing omega global audit for user {Email}", userEmail);
+
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.PostAsync(
+                "/api/orchestrator/omega-portal/audit/execute",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                return StatusCode((int)response.StatusCode, new { error = "Audit execution failed", details = error });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing omega global audit");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get comprehensive audit trail via omega portal
+    /// </summary>
+    [HttpGet("omega/audit/trail")]
+    public async Task<IActionResult> GetOmegaAuditTrail(
+        [FromQuery] DateTime startDate,
+        [FromQuery] DateTime endDate,
+        [FromQuery] string? moduleFilter = null)
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var url = $"/api/orchestrator/omega-portal/audit/trail?startDate={startDate:O}&endDate={endDate:O}";
+            if (!string.IsNullOrEmpty(moduleFilter))
+            {
+                url += $"&moduleFilter={moduleFilter}";
+            }
+
+            var response = await orchestratorClient.GetAsync(url);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch audit trail" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega audit trail");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get OneKore status via omega portal
+    /// </summary>
+    [HttpGet("omega/onekore/status")]
+    public async Task<IActionResult> GetOmegaOneKoreStatus()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/onekore/status");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch OneKore status" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega OneKore status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get KoreHQ dashboard via omega portal
+    /// </summary>
+    [HttpGet("omega/korehq/dashboard")]
+    public async Task<IActionResult> GetOmegaKoreHQDashboard()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/korehq/dashboard");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch KoreHQ dashboard" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega KoreHQ dashboard");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Get KoreNation status via omega portal
+    /// </summary>
+    [HttpGet("omega/korenation/status")]
+    public async Task<IActionResult> GetOmegaKoreNationStatus()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.GetAsync("/api/orchestrator/omega-portal/korenation/status");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch KoreNation status" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching omega KoreNation status");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Perform comprehensive omega health check
+    /// </summary>
+    [HttpPost("omega/health/check")]
+    public async Task<IActionResult> PerformOmegaHealthCheck()
+    {
+        try
+        {
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.PostAsync(
+                "/api/orchestrator/omega-portal/health/check",
+                new StringContent("{}", Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new { error = "Health check failed" });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error performing omega health check");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Generate omega report
+    /// </summary>
+    [HttpPost("omega/reports/generate")]
+    public async Task<IActionResult> GenerateOmegaReport([FromBody] OmegaReportRequest request)
+    {
+        try
+        {
+            var userEmail = SanitizeLogInput(User.Claims.FirstOrDefault(c => c.Type == "email")?.Value);
+            var reportType = SanitizeLogInput(request.ReportType);
+            _logger.LogInformation("Generating omega report for user {Email}, type {Type}", userEmail, reportType);
+
+            var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
+            var response = await orchestratorClient.PostAsync(
+                "/api/orchestrator/omega-portal/reports/generate",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                return StatusCode((int)response.StatusCode, new { error = "Report generation failed", details = error });
+            }
+
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating omega report");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    #endregion
 }
 
 #region Request Models
@@ -703,6 +1174,30 @@ public record InstantRequest(
 
 public record CrossModuleRequest(
     List<string> Modules
+);
+
+public record OmegaTreasuryRequest(
+    string OperationType,
+    string? VaultId,
+    decimal? Amount,
+    string? Currency,
+    Dictionary<string, object>? Parameters
+);
+
+public record OmegaAuditRequest(
+    string AuditType,
+    string? Scope,
+    List<string>? Modules,
+    Dictionary<string, object>? Parameters
+);
+
+public record OmegaReportRequest(
+    string ReportType,
+    DateTime? StartDate,
+    DateTime? EndDate,
+    List<string>? Modules,
+    string? Format,
+    Dictionary<string, object>? Parameters
 );
 
 #endregion

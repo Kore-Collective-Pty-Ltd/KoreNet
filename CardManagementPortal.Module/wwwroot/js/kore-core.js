@@ -378,6 +378,108 @@ const KoreCore = (() => {
         return swiftRegex.test(swift.replace(/\s/g, ''));
     }
     
+    /**
+     * Check if user can access orchestration features (Operations or SuperAdmin)
+     */
+    function canAccessOrchestration() {
+        return hasAnyRole('SuperAdmin', 'Operations', 'Admin');
+    }
+    
+    /**
+     * Check if user is a SuperAdmin
+     */
+    function isSuperAdmin() {
+        return hasRole('SuperAdmin');
+    }
+    
+    /**
+     * Get omega portal BFF endpoints
+     */
+    function getOmegaBFFEndpoints() {
+        return {
+            overview: '/orchestration/omega/overview',
+            health: '/orchestration/omega/health',
+            modules: '/orchestration/omega/modules',
+            integration: '/orchestration/omega/integration',
+            quantum: '/orchestration/omega/quantum',
+            blockchain: '/orchestration/omega/blockchain',
+            treasury: '/orchestration/omega/treasury',
+            treasuryExecute: '/orchestration/omega/treasury/execute',
+            auditOverview: '/orchestration/omega/audit/overview',
+            auditExecute: '/orchestration/omega/audit/execute',
+            auditTrail: '/orchestration/omega/audit/trail',
+            oneKore: '/orchestration/omega/onekore/status',
+            koreHQ: '/orchestration/omega/korehq/dashboard',
+            koreNation: '/orchestration/omega/korenation/status',
+            healthCheck: '/orchestration/omega/health/check',
+            reports: '/orchestration/omega/reports/generate'
+        };
+    }
+    
+    /**
+     * Fetch omega portal overview via BFF
+     */
+    async function getOmegaOverview() {
+        return bffFetch(getOmegaBFFEndpoints().overview);
+    }
+    
+    /**
+     * Fetch omega system health via BFF
+     */
+    async function getOmegaHealth() {
+        return bffFetch(getOmegaBFFEndpoints().health);
+    }
+    
+    /**
+     * Fetch omega module statuses via BFF
+     */
+    async function getOmegaModules() {
+        return bffFetch(getOmegaBFFEndpoints().modules);
+    }
+    
+    /**
+     * Fetch omega integration status via BFF
+     */
+    async function getOmegaIntegration() {
+        return bffFetch(getOmegaBFFEndpoints().integration);
+    }
+    
+    /**
+     * Fetch omega treasury status via BFF
+     */
+    async function getOmegaTreasury() {
+        return bffFetch(getOmegaBFFEndpoints().treasury);
+    }
+    
+    /**
+     * Execute omega treasury operation via BFF
+     */
+    async function executeOmegaTreasury(request) {
+        return bffFetch(getOmegaBFFEndpoints().treasuryExecute, {
+            method: 'POST',
+            body: JSON.stringify(request)
+        });
+    }
+    
+    /**
+     * Perform omega health check via BFF
+     */
+    async function performOmegaHealthCheck() {
+        return bffFetch(getOmegaBFFEndpoints().healthCheck, {
+            method: 'POST'
+        });
+    }
+    
+    /**
+     * Generate omega report via BFF
+     */
+    async function generateOmegaReport(request) {
+        return bffFetch(getOmegaBFFEndpoints().reports, {
+            method: 'POST',
+            body: JSON.stringify(request)
+        });
+    }
+
     return {
         bffFetch,
         whoAmI,
@@ -399,6 +501,19 @@ const KoreCore = (() => {
         validateIBAN,
         validateSWIFT,
         generateUETR,
+        
+        canAccessOrchestration,
+        isSuperAdmin,
+        
+        getOmegaBFFEndpoints,
+        getOmegaOverview,
+        getOmegaHealth,
+        getOmegaModules,
+        getOmegaIntegration,
+        getOmegaTreasury,
+        executeOmegaTreasury,
+        performOmegaHealthCheck,
+        generateOmegaReport,
         
         CURRENCIES,
         BFF_BASE,
