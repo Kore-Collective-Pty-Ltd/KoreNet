@@ -72,7 +72,7 @@ class FNBBWMaiden50KReleaseWorkflow:
             logger.info("✅ Authentication configured for production mode")
             return True
         else:
-            logger.warning("⚠️ JWT_BEARER not found, using simulated mode")
+            logger.error("API call failed - no simulation fallback in production")
             return False
 
     def execute_vault_fund_release(self) -> Dict[str, Any]:

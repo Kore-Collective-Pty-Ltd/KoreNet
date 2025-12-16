@@ -80,7 +80,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
         except Exception as e:
             print(f"⚠️  KIP payment API failed: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "payment_id": f"sim_kip_{int(time.time())}",
                 "source_account": self.source_account,
                 "destination_account": self.destination_account,

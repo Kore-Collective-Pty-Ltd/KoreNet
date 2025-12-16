@@ -141,7 +141,7 @@ class EthereumWalletVaultPairing:
                 logger.info(f"   Status: SIMULATED_PAIRED")
 
                 return {
-                    "status": "SIMULATED_PAIRED",
+                    "status": "FAILED",
                     "pairing_id": self.pairing_id,
                     "account_type": "wallet",
                     "account_name": "Ethereum Wallet - KCSA 500B EUR Operations",
@@ -256,7 +256,7 @@ class EthereumWalletVaultPairing:
                 logger.info(f"   Operational Status: SIMULATED_READY")
 
                 return {
-                    "status": "SIMULATED_INITIALIZED",
+                    "status": "FAILED",
                     "vault_id": self.vault_id,
                     "sync_timestamp": self.timestamp.isoformat(),
                     "bank_sync_status": "SIMULATED_COMPLETED",
