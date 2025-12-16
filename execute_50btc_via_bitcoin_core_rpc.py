@@ -326,7 +326,7 @@ def main():
             "tx_hash": "INSUFFICIENT_BALANCE_" + str(uuid.uuid4())[:8].upper(),
             "error": f"Insufficient balance: {balance} BTC < {BTC_AMOUNT} BTC",
             "details": {
-                "status": "SIMULATED",
+                "status": "failed",
                 "reason": "Insufficient wallet balance",
                 "required": BTC_AMOUNT,
                 "available": balance,
