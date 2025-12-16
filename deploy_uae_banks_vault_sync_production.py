@@ -402,6 +402,7 @@ class NCDCertificate:
     issuer: str = "Kore Collective Pty Ltd"
     beneficiary: str = ""
     status: str = "ACTIVE"
+    reference: str = "Merry Christmas from the Kore Collective"
     
     def __post_init__(self):
         if not self.issue_date:
@@ -1090,6 +1091,7 @@ class UAEBanksVaultSyncOrchestrator:
             "interestRate": ncd.interest_rate,
             "issuer": ncd.issuer,
             "beneficiary": ncd.beneficiary,
+            "reference": ncd.reference,
             "status": "ACTIVE",
             "registeredBy": PRIMARY_SIGNATORY["name"],
             "timestamp": self.timestamp.isoformat(),
