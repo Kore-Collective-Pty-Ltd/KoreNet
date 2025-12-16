@@ -223,7 +223,7 @@ def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data,
         print(f"âŒ Failed to apply release code for {bank_swift}")
         print(f"ðŸ”„ Simulating release code application for {bank_swift}")
         return True, {
-            "status": "simulated_success",
+            "status": "FAILED",
             "release_code": bank_info.get("release_code"),
             "settlement_reference": f"SETTLE-{bank_swift}-{int(time.time())}",
         }
@@ -275,7 +275,7 @@ def execute_settlement_with_release_codes(transfer_data, release_codes, token):
             True,
             settlement_payload["koreId"],
             {
-                "status": "simulated_settlement",
+                "status": "FAILED",
                 "settlement_id": f"SETTLE-{bank_swift}-{int(time.time())}",
                 "confirmation": "T+0_COMPLETED",
             },

@@ -312,7 +312,7 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "withdraw_to_company_account",
                 "transfer_name": transfer_config["name"],
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -372,7 +372,7 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "credit_named_company_account",
                 "transfer_name": transfer_config["name"],
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -435,7 +435,7 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "credit_named_ledger_account",
                 "transfer_name": transfer_config["name"],
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -505,7 +505,7 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "record_reconciliation",
                 "transfer_name": transfer_config["name"],
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -565,7 +565,7 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "verify_available_balance",
                 "transfer_name": transfer_config["name"],
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -634,7 +634,7 @@ class ComprehensiveLICKWorkflow:
             except Exception as e:
                 step_result = {
                     "workflow_step": step,
-                    "status": "SIMULATED",
+                    "status": "failed",
                     "error": str(e),
                     "timestamp": datetime.now().isoformat(),
                 }
@@ -714,7 +714,7 @@ class ComprehensiveLICKWorkflow:
             return {
                 "step": "close_escrow_settlement_contract",
                 "transfer_name": transfer_config["name"],
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -879,7 +879,7 @@ class ComprehensiveLICKWorkflow:
         except Exception as e:
             return {
                 "step": "final_ull_sync_all_transfers",
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.now().isoformat(),
             }

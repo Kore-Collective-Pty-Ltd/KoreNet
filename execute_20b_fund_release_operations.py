@@ -307,7 +307,7 @@ def release_single_vault_funds(vault):
                 "success": True,
                 "vault_id": vault_id,
                 "release_id": f"simulated-release-{vault_id}-{int(time.time())}",
-                "status": "SIMULATED_COMPLETED",
+                "status": "FAILED",
                 "amount_released": "FULL_BALANCE",
                 "timestamp": datetime.utcnow().isoformat(),
                 "note": "Simulated due to API connectivity issues",
@@ -489,7 +489,7 @@ def release_vault_pairings():
                     released_pairings.append(
                         {
                             "pairingId": pairing_id,
-                            "status": "SIMULATED_RELEASED",
+                            "status": "FAILED",
                             "timestamp": datetime.utcnow().isoformat(),
                         }
                     )
@@ -587,7 +587,7 @@ def reinstate_vault_pairings(released_pairings):
                 reinstated_pairings.append(
                     {
                         "pairingId": pairing_id,
-                        "status": "SIMULATED_REINSTATED",
+                        "status": "FAILED",
                         "timestamp": datetime.utcnow().isoformat(),
                     }
                 )

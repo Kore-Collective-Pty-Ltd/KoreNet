@@ -35,7 +35,7 @@ class CapitecBlanketLiftWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "simulated_lick_signature_for_capitec_blanket_lift"
+            raise RuntimeError("LICK signature generation failed - no simulation in production")
 
     def execute_blanket_lift_operation(self) -> Dict[str, Any]:
         """Execute invisibility blanket lifting operation for Capitec account"""
@@ -88,7 +88,7 @@ class CapitecBlanketLiftWorkflow:
         except Exception as e:
             print(f"⚠️  Capitec blanket lift API failed: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "operation": "capitec_blanket_lift",
                 "balance": f"{self.current_balance:,.2f} {self.currency}",
                 "account": self.account_number,

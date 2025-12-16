@@ -71,7 +71,7 @@ class DixonAttorneysReleaseWorkflow:
             # return signature
         # except Exception as e:
             # print(f"⚠️  LICK signature generation failed: {e}")
-            # return "simulated_lick_signature_for_dixon_release"
+            # raise RuntimeError("LICK signature generation failed - no simulation in production")
 
     # def execute_fund_release(self, transfer: Dict[str, Any]) -> Dict[str, Any]:
         # """Execute fund release operation for Dixon transfer"""
@@ -128,7 +128,7 @@ class DixonAttorneysReleaseWorkflow:
         # except Exception as e:
             # print(f"⚠️  Fund release API failed for {transfer['transfer_id']}: {e}")
             # return {
-                # 'status': 'completed_simulation',
+                # "status": "failed",
                 # 'operation': 'fund_release',
                 # 'transfer_id': transfer['transfer_id'],
                 # 'vault_id': vault_id,
