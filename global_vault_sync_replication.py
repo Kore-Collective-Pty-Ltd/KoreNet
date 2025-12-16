@@ -446,7 +446,7 @@ class GlobalVaultSyncOrchestrator:
                     try:
                         jwt_secret_obj = secret_client.get_secret(secret_name)
                         jwt_secret = jwt_secret_obj.value
-                        logger.info(f"JWT secret retrieved from {secret_name}")
+                        logger.info("JWT secret retrieved from Azure Key Vault")
                         break
                     except Exception:
                         continue
