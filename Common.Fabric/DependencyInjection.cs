@@ -14,6 +14,8 @@ using Common.Fabric.Validators;
 using Common.Fabric.CBDC;
 using Common.Fabric.IoT;
 using Common.Fabric.ZkProof;
+using Common.Fabric.DLT;
+using Common.Fabric.KoreChain;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -134,11 +136,44 @@ namespace Common.Fabric
 
             // services.AddScoped<LickAuthenticationService>();
             
-            // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
-            // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
-            services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
+                        // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
+                        // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
+                        services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
 
-            return services;
+                        // South African Bank DLT Services - Distributed Ledger Technology for all SA banks
+                        // Supports: ABSA, FNB, Capitec, Standard Bank, Nedbank, Investec, African Bank, Sasfin,
+                        // Ithala, Bidvest, Access Bank, RMB, Discovery, TymeBank, Bank Zero, Grindrod, Postbank, Ubank
+                        services.AddSingleton<ISABankRegistry, SABankRegistry>();
+                        services.AddScoped<ISABankDLTService, SABankDLTService>();
+                        services.AddScoped<ISASWITCHClient>(sp =>
+                        {
+                            var logger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SASWITCHClient>>();
+                            var bankRegistry = sp.GetRequiredService<ISABankRegistry>();
+                            var auditTrail = sp.GetRequiredService<IAuditTrail>();
+                            var options = new SASWITCHClientOptions
+                            {
+                                Endpoint = config["SASWITCH:Endpoint"] ?? "https://saswitch.korenet.cloud",
+                                ParticipantId = config["SASWITCH:ParticipantId"] ?? "KORENET001",
+                                ApiKey = config["SASWITCH:ApiKey"] ?? "",
+                                TimeoutSeconds = int.TryParse(config["SASWITCH:TimeoutSeconds"], out var timeout) ? timeout : 30,
+                                EnableRealTimeSettlement = bool.TryParse(config["SASWITCH:EnableRealTimeSettlement"], out var rtgs) ? rtgs : true,
+                                SettlementMode = config["SASWITCH:SettlementMode"] ?? "T0"
+                            };
+                            return new SASWITCHClient(logger, bankRegistry, auditTrail, options);
+                        });
+                        services.AddScoped<SABankRailAdapterFactory>();
+
+                                                // KoreChain Client - HTTP transport for blockchain anchoring
+                                                services.AddSingleton(new KoreChainOptions
+                                                {
+                                                    Endpoint = config["KoreChain:Endpoint"] ?? "https://korechain.korenet.cloud",
+                                                    ApiKey = config["KoreChain:ApiKey"] ?? "",
+                                                    Network = config["KoreChain:Network"] ?? "ethereum-mainnet",
+                                                    TimeoutSeconds = int.TryParse(config["KoreChain:TimeoutSeconds"], out var t) ? t : 30
+                                                });
+                                                services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>();
+
+                        return services;
         }
     }
 }
