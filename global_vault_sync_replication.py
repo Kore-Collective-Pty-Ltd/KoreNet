@@ -457,6 +457,8 @@ class GlobalVaultSyncOrchestrator:
                             continue
                 
                 # Fetch LICK secret - try multiple possible names
+                # IMPORTANT: The server's LickSigner.cs uses Encoding.UTF8.GetBytes(secret) directly
+                # on the raw secret string. Do NOT decode base64 - use the raw string as-is.
                 if not self.lick_secret:
                     lick_secret_names = [
                         "KORE-LICK-HMAC-KEY",
@@ -470,27 +472,9 @@ class GlobalVaultSyncOrchestrator:
                     for secret_name in lick_secret_names:
                         try:
                             lick_secret_obj = secret_client.get_secret(secret_name)
-                            raw_secret = lick_secret_obj.value
-                            
-                            # Check if secret is base64-encoded and decode if needed
-                            # The server expects UTF-8 string, so we need to match that
-                            try:
-                                # Try to decode as base64 - if it looks like base64
-                                if raw_secret and len(raw_secret) % 4 == 0 and all(c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=' for c in raw_secret):
-                                    decoded = base64.b64decode(raw_secret).decode('utf-8')
-                                    # Only use decoded if it's printable ASCII
-                                    if decoded.isprintable():
-                                        self.lick_secret = decoded
-                                        logger.info("LICK secret retrieved from Azure Key Vault (base64 decoded)")
-                                    else:
-                                        self.lick_secret = raw_secret
-                                        logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
-                                else:
-                                    self.lick_secret = raw_secret
-                                    logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
-                            except Exception:
-                                self.lick_secret = raw_secret
-                                logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
+                            # Use raw secret directly - server uses UTF8.GetBytes on raw string
+                            self.lick_secret = lick_secret_obj.value
+                            logger.info("LICK secret retrieved from Azure Key Vault")
                             break
                         except Exception as e:
                             logger.debug(f"LICK secret '{secret_name}' not found: {type(e).__name__}")
@@ -569,13 +553,40 @@ class GlobalVaultSyncOrchestrator:
             logger.error(f"LICK signature generation failed: {e}")
             return ""
     
+    def get_server_timestamp(self) -> int:
+        """Fetch server timestamp for LICK signature synchronization
+        
+        The LICK verification runs on KoreNet servers, so we need to use
+        the server's time source for signature generation to ensure validation.
+        """
+        try:
+            # Try health endpoint first
+            response = requests.get(f"{KORENET_API_URL}/health", timeout=5)
+            if response.status_code == 200:
+                data = response.json() if response.text else {}
+                # Parse server timestamp from response
+                if "timestamp" in data:
+                    from datetime import datetime
+                    ts_str = data["timestamp"]
+                    # Handle ISO format: 2025-12-16T12:14:50.8535284Z
+                    if "T" in ts_str:
+                        ts_str = ts_str.split(".")[0] + "Z"  # Remove fractional seconds
+                        dt = datetime.strptime(ts_str, "%Y-%m-%dT%H:%M:%SZ")
+                        return int(dt.timestamp())
+        except Exception as e:
+            logger.debug(f"Could not fetch server timestamp: {e}")
+        
+        # Fallback to local time
+        return int(time.time())
+    
     def generate_lick_headers(self, body_str: str) -> Dict[str, str]:
         """Generate headers with LICK authentication
         
         Args:
             body_str: The exact JSON string that will be sent in the request body
         """
-        timestamp = str(int(time.time()))
+        # Use server timestamp for LICK signature - verification runs on server
+        timestamp = str(self.get_server_timestamp())
         signature = self.generate_lick_signature(body_str, int(timestamp))
         
         return {
