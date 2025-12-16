@@ -323,7 +323,7 @@ class CanadaPaymentsWiseWorkflow:
             })
             result["quote_id"] = quote_id
         else:
-            result["steps"].append({"step": "create_quote", "status": "SIMULATED"})
+            result["steps"].append({"step": "create_quote", "status": "failed"})
             quote_id = f"QUOTE-{uuid.uuid4().hex[:12].upper()}"
             result["quote_id"] = quote_id
 
@@ -334,7 +334,7 @@ class CanadaPaymentsWiseWorkflow:
             result["steps"].append({"step": "create_recipient", "status": "SUCCESS", "recipient_id": recipient_id})
             result["recipient_id"] = recipient_id
         else:
-            result["steps"].append({"step": "create_recipient", "status": "SIMULATED"})
+            result["steps"].append({"step": "create_recipient", "status": "failed"})
             recipient_id = f"RECIP-{uuid.uuid4().hex[:12].upper()}"
             result["recipient_id"] = recipient_id
 
@@ -345,7 +345,7 @@ class CanadaPaymentsWiseWorkflow:
             result["steps"].append({"step": "create_transfer", "status": "SUCCESS", "transfer_id": transfer_id})
             result["wise_transfer_id"] = transfer_id
         else:
-            result["steps"].append({"step": "create_transfer", "status": "SIMULATED"})
+            result["steps"].append({"step": "create_transfer", "status": "failed"})
             transfer_id = f"WISE-TXN-{uuid.uuid4().hex[:12].upper()}"
             result["wise_transfer_id"] = transfer_id
 
@@ -355,7 +355,7 @@ class CanadaPaymentsWiseWorkflow:
             result["steps"].append({"step": "fund_transfer", "status": "SUCCESS"})
             result["status"] = "FUNDED"
         else:
-            result["steps"].append({"step": "fund_transfer", "status": "SIMULATED"})
+            result["steps"].append({"step": "fund_transfer", "status": "failed"})
             result["status"] = "PROCESSING"
 
         lick_data = f"{kore_id}|{uetr}|{payment['amount']}|{payment['currency']}|{timestamp}"

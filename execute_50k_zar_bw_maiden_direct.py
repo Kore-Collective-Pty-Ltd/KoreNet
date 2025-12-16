@@ -228,7 +228,7 @@ def execute_mt199_nudge(
         "simulation": True,
         "response": {
             "messageId": mt199_payload["messageId"],
-            "status": "SIMULATED_SENT",
+            "status": "FAILED",
             "message": "MT199 nudge simulated due to API unavailability",
         },
     }
