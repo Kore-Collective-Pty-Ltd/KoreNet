@@ -231,7 +231,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
 
         logger.warning("⚠️ All payment endpoints failed, using simulation")
         return {
-            "status": "SIMULATED_TRANSFER",
+            "status": "FAILED",
             "transfer_id": self.workflow_id,
             "payment_data": payment_data,
             "response": {"simulation": True},
@@ -288,7 +288,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                     f"⚠️ SARB clearing API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_SARB_CLEARING",
+                    "status": "FAILED",
                     "clearingId": f"SIM-CLR-{uuid.uuid4().hex[:8]}",
                     "settlementTime": "T+0_IMMEDIATE",
                     "clearingHouse": "SARB_SAMOS",
@@ -351,7 +351,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                     f"⚠️ Common account API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_COMMON_ACCOUNT",
+                    "status": "FAILED",
                     "commonAccountId": f"FNB-COMMON-{self.beneficiary_account}",
                     "transferId": f"SIM-CA-{uuid.uuid4().hex[:8]}",
                     "vaultId": f"KORELEDGER/ZAR/FNB-{self.beneficiary_name.upper().replace(' ', '-')}",
@@ -416,7 +416,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                     f"⚠️ Withdrawal API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_WITHDRAWAL",
+                    "status": "FAILED",
                     "withdrawalId": f"SIM-WD-{uuid.uuid4().hex[:8]}",
                     "finalAccount": self.beneficiary_account,
                     "finalAccountName": self.beneficiary_name,
@@ -477,7 +477,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
                     f"⚠️ Release API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_RELEASE",
+                    "status": "FAILED",
                     "release_id": f"SIM-REL-{uuid.uuid4().hex[:8]}",
                     "release_codes": [
                         f"SIM-RC-{uuid.uuid4().hex[:6]}" for _ in range(3)
@@ -544,7 +544,7 @@ class BWMaiden10KEnhancedSettlementWorkflow:
             "service": service,
             "method": method,
             "payload": payload,
-            "status": "SIMULATED_GRPC_SUCCESS",
+            "status": "FAILED",
             "timestamp": self.timestamp.isoformat(),
         }
 

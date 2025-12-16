@@ -859,7 +859,7 @@ class ComprehensiveCardResyncProduction:
                         "card_type": card_info["card_type"],
                         "operation": "LOAD_1M_ZAR",
                         "transaction_id": transaction_id,
-                        "status": "SIMULATED",
+                        "status": "failed",
                         "amount": 1000000.0,
                     }
                 )
@@ -973,7 +973,7 @@ class ComprehensiveCardResyncProduction:
                         "account_number": account_info["account_number"],
                         "operation": "TRANSFER_1M_ZAR_T0",
                         "transfer_id": transfer_id,
-                        "status": "SIMULATED",
+                        "status": "failed",
                         "amount": 1000000.0,
                         "settlement_mode": "T+0",
                     }
@@ -1074,7 +1074,7 @@ class ComprehensiveCardResyncProduction:
                             "vault_name": vault_name,
                             "vault_id": vault_id,
                             "release_id": release_id,
-                            "status": "SIMULATED",
+                            "status": "failed",
                         }
                     )
 
@@ -1174,7 +1174,7 @@ class ComprehensiveCardResyncProduction:
                     {
                         "operation": "MASTER_VAULT_SYNC",
                         "sync_id": sync_id,
-                        "status": "SIMULATED",
+                        "status": "failed",
                         "master_vault_id": self.master_vault_id,
                     }
                 )
@@ -1228,7 +1228,7 @@ class ComprehensiveCardResyncProduction:
                     {
                         "card_id": card_info["card_id"],
                         "card_type": card_info["card_type"],
-                        "status": "SIMULATED",
+                        "status": "failed",
                         "features_enabled": list(initialization_features.keys()),
                     }
                 )
@@ -1264,7 +1264,7 @@ class ComprehensiveCardResyncProduction:
                         {
                             "card_id": card_info["card_id"],
                             "card_type": card_info["card_type"],
-                            "status": "SIMULATED",
+                            "status": "failed",
                             "features_enabled": list(initialization_features.keys()),
                         }
                     )
