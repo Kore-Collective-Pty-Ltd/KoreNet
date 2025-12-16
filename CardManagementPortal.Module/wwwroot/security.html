@@ -306,6 +306,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         // Initialize portal
         window.addEventListener('DOMContentLoaded', async () => {
@@ -329,6 +330,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 // Inject header
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET SECURITY',
@@ -338,13 +344,16 @@
                 // Initialize tabs
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                // Load data
-                await loadUsers();
-                await loadPermissions();
-                await loadActiveSessions();
-                await loadAuditLogs();
-                await loadStatistics();
-                await loadSecurityRecommendations();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadUsers(),
+                    loadPermissions(),
+                    loadActiveSessions(),
+                    loadAuditLogs(),
+                    loadStatistics(),
+                    loadSecurityRecommendations(),
+                    loadSecurityIntegration()
+                ]);
                 
                 // Setup audit filter
                 document.getElementById('auditFilter').addEventListener('change', loadAuditLogs);
@@ -588,6 +597,19 @@
             } catch (error) {
                 console.error('Recommendations loading error:', error);
                 // Silently fail
+            }
+        }
+        
+        async function loadSecurityIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const questStatus = await OmegaPortalSDK.getQuestStatus().catch(() => null);
+                    if (questStatus) {
+                        console.log('Security QUEST integration status:', questStatus.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load security integration status:', error);
             }
         }
         
