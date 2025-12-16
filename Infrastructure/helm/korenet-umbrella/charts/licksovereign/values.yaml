@@ -113,6 +113,47 @@ env:
     value: "8000"
   - name: OpenTelemetry__OtlpEndpoint
     value: "http://jaeger-collector:4317"
+  # Server-Wide LICK Sovereign Configuration
+  - name: LICK_SERVER_WIDE_ENABLED
+    value: "true"
+  - name: LICK_SOVEREIGN_MODE
+    value: "true"
+  - name: LICK_VARIANT_SOVEREIGN_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_UNIVERSAL_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_OMEGA_CELESTIAL_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_OMEGA_CELESTIAL_SOVEREIGN0_ENABLED
+    value: "true"
+  - name: LICK_KEY_SIZE
+    value: "4096"
+  - name: LICK_ALGORITHM
+    value: "HMAC-SHA256"
+  - name: LICK_HARDWARE_PROTECTED
+    value: "true"
+  - name: LICK_FIPS_COMPLIANCE
+    value: "140-3"
+  - name: LICK_AZURE_KEY_VAULT_SECRET
+    value: "KORE-LICK-HMAC-KEY"
+  - name: LICK_AZURE_KEY_VAULT_URI
+    value: "https://koreconfigsa.vault.azure.net"
+  - name: LICK_TIMESTAMP_SYNC
+    value: "true"
+  - name: LICK_TIMESTAMP_SOURCE
+    value: "server"
+  - name: LICK_AUTO_APPROVAL_ENABLED
+    value: "true"
+  - name: LICK_SUPERADMIN_OVERRIDE
+    value: "true"
+  - name: LICK_EMERGENCY_OVERRIDE
+    value: "true"
+  - name: LICK_AUDIT_ENABLED
+    value: "true"
+  - name: LICK_BLOCKCHAIN_ANCHORING
+    value: "true"
 
 livenessProbe:
   httpGet:
