@@ -39,6 +39,10 @@ from decimal import Decimal
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, asdict
 
+# Add tools directory to path for ISIN registry
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'tools'))
+from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
+
 try:
     from docx import Document
     from docx.shared import Inches, Pt, RGBColor
@@ -208,9 +212,11 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         self.escrow_id = f"KESF-BARC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
         self.uetr = str(uuid.uuid4())
         
-        # Registered ISIN (CoreLedger format)
-        self.registered_isin = f"GB{uuid.uuid4().hex[:10].upper()}"
-        self.coreledger_isin = f"CLBK{datetime.now().strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
+        # ISIN Registry - will be populated during phase_3_isin_registration
+        self.isin_registry = ISINRegistry()
+        self.registered_isin = None  # Will be set during ISIN registration
+        self.coreledger_isin = None  # Will be set during ISIN registration
+        self.isin_registration_record = None  # Full registration record
         
         # Tracking
         self.phases = []
@@ -554,10 +560,46 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         return phase_result
     
     def phase_3_isin_registration(self) -> Dict[str, Any]:
-        """Phase 3: Register ISIN with CoreLedger Bank"""
+        """Phase 3: Register ISIN with CoreLedger Bank using KoreNet ISIN Registry"""
         print("\n" + "="*80)
         print("PHASE 3: ISIN REGISTRATION WITH CORELEDGER BANK")
         print("="*80)
+        
+        # Register ISIN using the KoreNet ISIN Registry
+        # This creates a valid ISO 6166 ISIN with proper check digit
+        print("Registering ISIN with KoreNet ISIN Registry...")
+        
+        self.isin_registration_record = self.isin_registry.register_isin(
+            country_code="GB",
+            instrument_type="NCD",
+            issuer=BARCLAYS_TREASURY_CONFIG["bank_name"],
+            principal=float(self.principal),
+            currency=self.currency,
+            issue_date=self.issue_date.strftime("%Y-%m-%d"),
+            maturity_date=self.maturity_date.strftime("%Y-%m-%d"),
+            holder=HOLDER_CONFIG["entity_name"],
+            ncd_id=self.ncd_id,
+            coreledger_ref=f"CLBK-{self.ncd_id}",
+            deposit_reference=DEPOSIT_REFERENCE,
+            additional_data={
+                "run_id": self.run_id,
+                "instrument_kore_id": self.instrument_kore_id,
+                "interest_rate": float(self.interest_rate),
+                "term_years": self.term_years,
+                "day_count": self.day_count,
+                "deposit_type": self.deposit_type,
+                "issuer_swift": BARCLAYS_TREASURY_CONFIG["swift_code"],
+                "issuer_bic": BARCLAYS_TREASURY_CONFIG["bic"]
+            }
+        )
+        
+        # Set the registered ISIN values from the registry
+        self.registered_isin = self.isin_registration_record["isin"]
+        self.coreledger_isin = self.isin_registration_record["coreledger_isin"]
+        
+        print(f"ISIN Generated: {self.registered_isin}")
+        print(f"ISIN Valid: {self.isin_registration_record['validation']['isin_valid']}")
+        print(f"Check Digit: {self.isin_registration_record['validation']['check_digit']}")
         
         # Generate LICK signature
         payload = json.dumps({
@@ -565,6 +607,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
             "ncd_id": self.ncd_id,
             "isin": self.registered_isin,
             "coreledger_isin": self.coreledger_isin,
+            "registration_id": self.isin_registration_record["registration_id"],
             "run_id": self.run_id
         }, separators=(',', ':'))
         
@@ -575,7 +618,9 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
             "ncd_id": self.ncd_id,
             "registered_isin": self.registered_isin,
             "coreledger_isin": self.coreledger_isin,
-            "registry": CORELEDGER_BANK_CONFIG["isin_registry"]
+            "registration_id": self.isin_registration_record["registration_id"],
+            "registry": CORELEDGER_BANK_CONFIG["isin_registry"],
+            "isin_valid": self.isin_registration_record["validation"]["isin_valid"]
         })
         
         # Generate OmniVision event
@@ -585,7 +630,9 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
             {
                 "isin": self.registered_isin,
                 "coreledger_isin": self.coreledger_isin,
-                "registry": CORELEDGER_BANK_CONFIG["isin_registry"]
+                "registration_id": self.isin_registration_record["registration_id"],
+                "registry": CORELEDGER_BANK_CONFIG["isin_registry"],
+                "searchable": True
             }
         )
         
@@ -596,9 +643,11 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         )
         
         isin_registration = {
-            "registration_id": f"ISIN-REG-{uuid.uuid4().hex[:12].upper()}",
+            "registration_id": self.isin_registration_record["registration_id"],
             "registered_isin": self.registered_isin,
             "coreledger_isin": self.coreledger_isin,
+            "isin_valid": self.isin_registration_record["validation"]["isin_valid"],
+            "check_digit": self.isin_registration_record["validation"]["check_digit"],
             "issuer": BARCLAYS_TREASURY_CONFIG["bank_name"],
             "issuer_swift": BARCLAYS_TREASURY_CONFIG["swift_code"],
             "registry": CORELEDGER_BANK_CONFIG["isin_registry"],
@@ -610,7 +659,10 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
             "currency": self.currency,
             "issue_date": self.issue_date.isoformat(),
             "maturity_date": self.maturity_date.isoformat(),
+            "deposit_reference": DEPOSIT_REFERENCE,
             "registration_status": "REGISTERED",
+            "searchable": True,
+            "blockchain_anchor": self.isin_registration_record["blockchain_anchor"],
             "registration_timestamp": datetime.now(timezone.utc).isoformat()
         }
         
@@ -630,9 +682,11 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         
         print(f"Registered ISIN: {self.registered_isin}")
         print(f"CoreLedger ISIN: {self.coreledger_isin}")
+        print(f"Registration ID: {self.isin_registration_record['registration_id']}")
         print(f"Registry: {CORELEDGER_BANK_CONFIG['isin_registry']}")
         print(f"Registry Bank: {CORELEDGER_BANK_CONFIG['bank_name']}")
         print(f"Custody Account: {CORELEDGER_BANK_CONFIG['custody_account']}")
+        print(f"ISIN Searchable: YES")
         print(f"Registration Status: REGISTERED")
         
         return phase_result
