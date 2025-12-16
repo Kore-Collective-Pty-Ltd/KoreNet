@@ -51,7 +51,11 @@ except ImportError:
 
 # Configuration
 LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
-TEMPLATE_PATH = "/home/ubuntu/attachments/2f1ef3b9-7332-40ff-896b-725c02b02a6e/Kore_Collective_Template_Final.docx"
+# Note: Not using KC template - generating Barclays letterhead from scratch
+TEMPLATE_PATH = None  # Barclays letterhead generated programmatically
+
+# Deposit Reference
+DEPOSIT_REFERENCE = "Merry Christmas from the Kore Collective"
 
 # NCD Interest Rate
 NCD_INTEREST_RATE = float(os.getenv('BARCLAYS_NCD_5Y_RATE', '4.50'))  # 4.50% per annum default
@@ -969,30 +973,97 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         
         return phase_result
     
+    def _add_barclays_letterhead(self, doc: Document) -> None:
+        """Add Barclays Bank letterhead to document"""
+        # Bank Name Header
+        header = doc.add_paragraph()
+        header_run = header.add_run("BARCLAYS BANK PLC")
+        header_run.bold = True
+        header_run.font.size = Pt(24)
+        header_run.font.color.rgb = RGBColor(0, 51, 102)  # Barclays blue
+        header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Address line
+        addr = doc.add_paragraph()
+        addr_run = addr.add_run("1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom")
+        addr_run.font.size = Pt(10)
+        addr_run.font.color.rgb = RGBColor(0, 0, 0)
+        addr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # SWIFT/BIC line
+        swift = doc.add_paragraph()
+        swift_run = swift.add_run(f"SWIFT: {BARCLAYS_TREASURY_CONFIG['swift_code']} | BIC: {BARCLAYS_TREASURY_CONFIG['bic']} | Sort Code: {BARCLAYS_TREASURY_CONFIG['sort_code']}")
+        swift_run.font.size = Pt(9)
+        swift_run.font.color.rgb = RGBColor(0, 0, 0)
+        swift.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Regulator line
+        reg = doc.add_paragraph()
+        reg_run = reg.add_run("Authorised by the Prudential Regulation Authority and regulated by the Financial Conduct Authority and the Prudential Regulation Authority")
+        reg_run.font.size = Pt(8)
+        reg_run.font.italic = True
+        reg_run.font.color.rgb = RGBColor(100, 100, 100)
+        reg.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Separator line
+        sep = doc.add_paragraph()
+        sep_run = sep.add_run("_" * 100)
+        sep_run.font.color.rgb = RGBColor(0, 51, 102)
+        sep.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        doc.add_paragraph()
+    
+    def _add_barclays_footer(self, doc: Document) -> None:
+        """Add Barclays Bank footer to document"""
+        doc.add_paragraph()
+        
+        sep = doc.add_paragraph()
+        sep_run = sep.add_run("_" * 100)
+        sep_run.font.color.rgb = RGBColor(0, 51, 102)
+        sep.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        footer = doc.add_paragraph()
+        footer_run = footer.add_run(
+            "Barclays Bank PLC is registered in England (Company No. 1026167) with its registered office at 1 Churchill Place, London E14 5HP. "
+            "Barclays Bank PLC is authorised by the Prudential Regulation Authority and regulated by the Financial Conduct Authority and the Prudential Regulation Authority (Financial Services Register No. 122702)."
+        )
+        footer_run.font.size = Pt(7)
+        footer_run.font.color.rgb = RGBColor(100, 100, 100)
+        footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    
     def _generate_ncd_certificate(self, timestamp_str: str) -> Dict[str, Any]:
-        """Generate NCD Certificate document"""
+        """Generate NCD Certificate document on Barclays letterhead"""
         filename = "NCD_Certificate.docx"
         filepath = os.path.join(self.output_dir, filename)
         
-        # Load template
-        doc = Document(TEMPLATE_PATH)
+        # Create new document from scratch (Barclays letterhead)
+        doc = Document()
         
-        # Clear existing content but preserve header/footer
-        for paragraph in doc.paragraphs:
-            paragraph.clear()
+        # Add Barclays letterhead
+        self._add_barclays_letterhead(doc)
         
         # Add title
         title = doc.add_paragraph()
         title_run = title.add_run("NEGOTIABLE CERTIFICATE OF DEPOSIT")
         title_run.bold = True
         title_run.font.size = Pt(18)
+        title_run.font.color.rgb = RGBColor(0, 0, 0)
         title.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         subtitle = doc.add_paragraph()
         subtitle_run = subtitle.add_run("COURTESY DEPOSIT - REGISTERED ISIN")
         subtitle_run.bold = True
         subtitle_run.font.size = Pt(14)
+        subtitle_run.font.color.rgb = RGBColor(0, 0, 0)
         subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Deposit Reference
+        ref = doc.add_paragraph()
+        ref_run = ref.add_run(f"Deposit Reference: {DEPOSIT_REFERENCE}")
+        ref_run.bold = True
+        ref_run.font.size = Pt(12)
+        ref_run.font.color.rgb = RGBColor(0, 51, 102)
+        ref.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         doc.add_paragraph()
         
@@ -1001,12 +1072,13 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section_run = section_title.add_run("CERTIFICATE DETAILS")
         section_run.bold = True
         section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         semi_annual_interest = float(self.principal) * float(self.interest_rate) / 2
         total_interest = float(self.principal) * float(self.interest_rate) * self.term_years
         maturity_value = float(self.principal) + total_interest
         
-        cert_table = doc.add_table(rows=14, cols=2)
+        cert_table = doc.add_table(rows=15, cols=2)
         cert_table.style = 'Table Grid'
         
         cert_data = [
@@ -1014,6 +1086,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
             ("Instrument KoreID:", self.instrument_kore_id),
             ("Registered ISIN:", self.registered_isin),
             ("CoreLedger ISIN:", self.coreledger_isin),
+            ("Deposit Reference:", DEPOSIT_REFERENCE),
             ("Principal:", f"GBP {float(self.principal):,.2f}"),
             ("Interest Rate:", f"{float(self.interest_rate) * 100:.2f}% per annum"),
             ("Day Count:", self.day_count),
@@ -1027,8 +1100,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(cert_data):
-            cert_table.rows[i].cells[0].text = label
-            cert_table.rows[i].cells[1].text = value
+            cell0 = cert_table.rows[i].cells[0]
+            cell1 = cert_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1037,6 +1117,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section_run = section_title.add_run("ISSUER")
         section_run.bold = True
         section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         issuer_table = doc.add_table(rows=7, cols=2)
         issuer_table.style = 'Table Grid'
@@ -1052,8 +1133,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(issuer_data):
-            issuer_table.rows[i].cells[0].text = label
-            issuer_table.rows[i].cells[1].text = value
+            cell0 = issuer_table.rows[i].cells[0]
+            cell1 = issuer_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1062,6 +1150,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section_run = section_title.add_run("HOLDER")
         section_run.bold = True
         section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         holder_table = doc.add_table(rows=5, cols=2)
         holder_table.style = 'Table Grid'
@@ -1075,8 +1164,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(holder_data):
-            holder_table.rows[i].cells[0].text = label
-            holder_table.rows[i].cells[1].text = value
+            cell0 = holder_table.rows[i].cells[0]
+            cell1 = holder_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1085,6 +1181,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section_run = section_title.add_run("ISIN REGISTRY")
         section_run.bold = True
         section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         registry_table = doc.add_table(rows=4, cols=2)
         registry_table.style = 'Table Grid'
@@ -1097,8 +1194,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(registry_data):
-            registry_table.rows[i].cells[0].text = label
-            registry_table.rows[i].cells[1].text = value
+            cell0 = registry_table.rows[i].cells[0]
+            cell1 = registry_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1107,12 +1211,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section_run = section_title.add_run("NEGOTIABILITY")
         section_run.bold = True
         section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         neg_para = doc.add_paragraph()
-        neg_para.add_run(
+        neg_run = neg_para.add_run(
             "This Negotiable Certificate of Deposit is a FREELY NEGOTIABLE BEARER INSTRUMENT "
             "with UNRESTRICTED transferability and is ELIGIBLE for secondary market trading."
         )
+        neg_run.font.size = Pt(10)
+        neg_run.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1121,18 +1228,23 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section_run = section_title.add_run("AUTHORIZED SIGNATORIES")
         section_run.bold = True
         section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         sig_table = doc.add_table(rows=len(SIGNATORIES) + 1, cols=3)
         sig_table.style = 'Table Grid'
         
-        sig_table.rows[0].cells[0].text = "Name"
-        sig_table.rows[0].cells[1].text = "Role"
-        sig_table.rows[0].cells[2].text = "Status"
+        headers = ["Name", "Role", "Status"]
+        for j, h in enumerate(headers):
+            run = sig_table.rows[0].cells[j].paragraphs[0].add_run(h)
+            run.bold = True
+            run.font.size = Pt(10)
+            run.font.color.rgb = RGBColor(0, 0, 0)
         
         for i, sig in enumerate(SIGNATORIES):
-            sig_table.rows[i + 1].cells[0].text = sig["name"]
-            sig_table.rows[i + 1].cells[1].text = sig["role"]
-            sig_table.rows[i + 1].cells[2].text = "SIGNED"
+            for j, val in enumerate([sig["name"], sig["role"], "SIGNED"]):
+                run = sig_table.rows[i + 1].cells[j].paragraphs[0].add_run(val)
+                run.font.size = Pt(10)
+                run.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1141,12 +1253,25 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section_run = section_title.add_run("DIGITAL NOTARIZATION")
         section_run.bold = True
         section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         blockchain_anchor = hashlib.sha256(f"NCD-CERT-{self.ncd_id}-{timestamp_str}".encode()).hexdigest()
         
-        doc.add_paragraph(f"Blockchain Anchor: {blockchain_anchor}")
-        doc.add_paragraph(f"Document Generated: {datetime.now(timezone.utc).isoformat()}")
-        doc.add_paragraph(f"Run ID: {self.run_id}")
+        notary_data = [
+            f"Blockchain Anchor: {blockchain_anchor}",
+            f"Document Generated: {datetime.now(timezone.utc).isoformat()}",
+            f"Run ID: {self.run_id}",
+            f"Deposit Reference: {DEPOSIT_REFERENCE}"
+        ]
+        
+        for line in notary_data:
+            p = doc.add_paragraph()
+            r = p.add_run(line)
+            r.font.size = Pt(9)
+            r.font.color.rgb = RGBColor(0, 0, 0)
+        
+        # Add Barclays footer
+        self._add_barclays_footer(doc)
         
         doc.save(filepath)
         
@@ -1159,56 +1284,45 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         }
     
     def _generate_bank_letterhead_certificate(self, timestamp_str: str) -> Dict[str, Any]:
-        """Generate NCD Certificate on Bank Letterhead"""
+        """Generate NCD Certificate on Barclays Bank Letterhead"""
         filename = "NCD_Bank_Letterhead_Certificate.docx"
         filepath = os.path.join(self.output_dir, filename)
         
-        # Load template
-        doc = Document(TEMPLATE_PATH)
+        # Create new document from scratch (Barclays letterhead)
+        doc = Document()
         
-        # Clear existing content but preserve header/footer
-        for paragraph in doc.paragraphs:
-            paragraph.clear()
-        
-        # Bank Header
-        bank_header = doc.add_paragraph()
-        bank_run = bank_header.add_run("BARCLAYS BANK PLC")
-        bank_run.bold = True
-        bank_run.font.size = Pt(20)
-        bank_header.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        
-        address = doc.add_paragraph()
-        address_run = address.add_run("1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom")
-        address_run.font.size = Pt(10)
-        address.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        
-        swift_line = doc.add_paragraph()
-        swift_run = swift_line.add_run(f"SWIFT: {BARCLAYS_TREASURY_CONFIG['swift_code']} | BIC: {BARCLAYS_TREASURY_CONFIG['bic']}")
-        swift_run.font.size = Pt(10)
-        swift_line.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        
-        doc.add_paragraph()
-        doc.add_paragraph("_" * 80)
-        doc.add_paragraph()
+        # Add Barclays letterhead
+        self._add_barclays_letterhead(doc)
         
         # Title
         title = doc.add_paragraph()
         title_run = title.add_run("NEGOTIABLE CERTIFICATE OF DEPOSIT")
         title_run.bold = True
-        title_run.font.size = Pt(16)
+        title_run.font.size = Pt(18)
+        title_run.font.color.rgb = RGBColor(0, 0, 0)
         title.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         subtitle = doc.add_paragraph()
         subtitle_run = subtitle.add_run("COURTESY DEPOSIT CERTIFICATE")
         subtitle_run.bold = True
         subtitle_run.font.size = Pt(14)
+        subtitle_run.font.color.rgb = RGBColor(0, 0, 0)
         subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         isin_line = doc.add_paragraph()
         isin_run = isin_line.add_run(f"ISIN: {self.registered_isin}")
         isin_run.bold = True
         isin_run.font.size = Pt(12)
+        isin_run.font.color.rgb = RGBColor(0, 51, 102)
         isin_line.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Deposit Reference
+        ref = doc.add_paragraph()
+        ref_run = ref.add_run(f"Deposit Reference: {DEPOSIT_REFERENCE}")
+        ref_run.bold = True
+        ref_run.font.size = Pt(12)
+        ref_run.font.color.rgb = RGBColor(0, 51, 102)
+        ref.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         doc.add_paragraph()
         
@@ -1216,6 +1330,8 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         cert_num = doc.add_paragraph()
         cert_run = cert_num.add_run(f"Certificate Number: {self.ncd_id}")
         cert_run.bold = True
+        cert_run.font.size = Pt(11)
+        cert_run.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1225,21 +1341,24 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         maturity_value = float(self.principal) + total_interest
         
         cert_text = doc.add_paragraph()
-        cert_text.add_run(
+        cert_run = cert_text.add_run(
             f"Barclays Bank PLC hereby certifies that it has received a courtesy deposit of "
             f"GBP {float(self.principal):,.2f} (Ten Billion British Pounds Sterling) from "
             f"{HOLDER_CONFIG['entity_name']} (Registration: {HOLDER_CONFIG['registration_number']}) "
             f"and undertakes to repay the said sum together with interest at the rate of "
             f"{float(self.interest_rate) * 100:.2f}% per annum on the maturity date specified below."
         )
+        cert_run.font.size = Pt(11)
+        cert_run.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
         # Terms Table
-        terms_table = doc.add_table(rows=10, cols=2)
+        terms_table = doc.add_table(rows=11, cols=2)
         terms_table.style = 'Table Grid'
         
         terms_data = [
+            ("Deposit Reference:", DEPOSIT_REFERENCE),
             ("Principal Amount:", f"GBP {float(self.principal):,.2f}"),
             ("Interest Rate:", f"{float(self.interest_rate) * 100:.2f}% per annum"),
             ("Day Count Convention:", self.day_count),
@@ -1253,8 +1372,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(terms_data):
-            terms_table.rows[i].cells[0].text = label
-            terms_table.rows[i].cells[1].text = value
+            cell0 = terms_table.rows[i].cells[0]
+            cell1 = terms_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1262,6 +1388,8 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         isin_section = doc.add_paragraph()
         isin_section_run = isin_section.add_run("ISIN REGISTRATION")
         isin_section_run.bold = True
+        isin_section_run.font.size = Pt(12)
+        isin_section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         isin_table = doc.add_table(rows=4, cols=2)
         isin_table.style = 'Table Grid'
@@ -1274,18 +1402,27 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(isin_data):
-            isin_table.rows[i].cells[0].text = label
-            isin_table.rows[i].cells[1].text = value
+            cell0 = isin_table.rows[i].cells[0]
+            cell1 = isin_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
         # Negotiability Statement
         neg_para = doc.add_paragraph()
-        neg_para.add_run(
+        neg_run = neg_para.add_run(
             "This Certificate is freely negotiable and transferable by delivery. "
             "The holder of this Certificate is entitled to receive payment of the principal "
             "and interest in accordance with the terms stated herein."
         )
+        neg_run.font.size = Pt(10)
+        neg_run.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1293,33 +1430,48 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         sig_section = doc.add_paragraph()
         sig_run = sig_section.add_run("AUTHORIZED BANK OFFICERS")
         sig_run.bold = True
+        sig_run.font.size = Pt(12)
+        sig_run.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
         sig_table = doc.add_table(rows=2, cols=2)
-        sig_table.rows[0].cells[0].text = "_________________________"
-        sig_table.rows[0].cells[1].text = "_________________________"
-        sig_table.rows[1].cells[0].text = "Treasury Director"
-        sig_table.rows[1].cells[1].text = "Compliance Officer"
+        sig_data = [
+            ("_________________________", "_________________________"),
+            ("Treasury Director", "Compliance Officer")
+        ]
+        for i, (val0, val1) in enumerate(sig_data):
+            run0 = sig_table.rows[i].cells[0].paragraphs[0].add_run(val0)
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = sig_table.rows[i].cells[1].paragraphs[0].add_run(val1)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
         # Stamp area
         stamp = doc.add_paragraph()
-        stamp_run = stamp.add_run("[BANK STAMP]")
+        stamp_run = stamp.add_run("[BARCLAYS BANK OFFICIAL STAMP]")
         stamp_run.bold = True
+        stamp_run.font.size = Pt(12)
+        stamp_run.font.color.rgb = RGBColor(0, 51, 102)
         stamp.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         doc.add_paragraph()
         
-        # Footer
-        footer = doc.add_paragraph()
-        footer_run = footer.add_run(
+        # Footer with issue info
+        footer_info = doc.add_paragraph()
+        footer_run = footer_info.add_run(
             f"Issued at London on {self.issue_date.strftime('%d %B %Y')} | "
             f"Document Reference: {self.run_id}"
         )
-        footer_run.font.size = Pt(8)
-        footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        footer_run.font.size = Pt(9)
+        footer_run.font.color.rgb = RGBColor(0, 0, 0)
+        footer_info.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Add Barclays footer
+        self._add_barclays_footer(doc)
         
         doc.save(filepath)
         
@@ -1332,39 +1484,62 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         }
     
     def _generate_issuance_confirmation(self, timestamp_str: str) -> Dict[str, Any]:
-        """Generate Issuance Confirmation document"""
+        """Generate Issuance Confirmation document on Barclays letterhead"""
         filename = "Issuance_Confirmation.docx"
         filepath = os.path.join(self.output_dir, filename)
         
-        doc = Document(TEMPLATE_PATH)
+        # Create new document from scratch (Barclays letterhead)
+        doc = Document()
         
-        for paragraph in doc.paragraphs:
-            paragraph.clear()
+        # Add Barclays letterhead
+        self._add_barclays_letterhead(doc)
         
         title = doc.add_paragraph()
         title_run = title.add_run("NCD ISSUANCE CONFIRMATION")
         title_run.bold = True
         title_run.font.size = Pt(16)
+        title_run.font.color.rgb = RGBColor(0, 0, 0)
         title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Deposit Reference
+        ref = doc.add_paragraph()
+        ref_run = ref.add_run(f"Deposit Reference: {DEPOSIT_REFERENCE}")
+        ref_run.bold = True
+        ref_run.font.size = Pt(12)
+        ref_run.font.color.rgb = RGBColor(0, 51, 102)
+        ref.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         doc.add_paragraph()
         
-        doc.add_paragraph(f"Confirmation Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-        doc.add_paragraph(f"Run ID: {self.run_id}")
-        doc.add_paragraph(f"NCD ID: {self.ncd_id}")
-        doc.add_paragraph(f"Registered ISIN: {self.registered_isin}")
-        doc.add_paragraph(f"CoreLedger ISIN: {self.coreledger_isin}")
+        # Confirmation details
+        conf_data = [
+            f"Confirmation Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Run ID: {self.run_id}",
+            f"NCD ID: {self.ncd_id}",
+            f"Registered ISIN: {self.registered_isin}",
+            f"CoreLedger ISIN: {self.coreledger_isin}",
+            f"Deposit Reference: {DEPOSIT_REFERENCE}"
+        ]
+        
+        for line in conf_data:
+            p = doc.add_paragraph()
+            r = p.add_run(line)
+            r.font.size = Pt(10)
+            r.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
         section = doc.add_paragraph()
         section_run = section.add_run("ISSUANCE DETAILS")
         section_run.bold = True
+        section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
-        details_table = doc.add_table(rows=8, cols=2)
+        details_table = doc.add_table(rows=9, cols=2)
         details_table.style = 'Table Grid'
         
         details_data = [
+            ("Deposit Reference:", DEPOSIT_REFERENCE),
             ("Issuer:", BARCLAYS_TREASURY_CONFIG['bank_name']),
             ("Holder:", HOLDER_CONFIG['entity_name']),
             ("Principal:", f"GBP {float(self.principal):,.2f}"),
@@ -1376,8 +1551,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(details_data):
-            details_table.rows[i].cells[0].text = label
-            details_table.rows[i].cells[1].text = value
+            cell0 = details_table.rows[i].cells[0]
+            cell1 = details_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1385,6 +1567,8 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         auth_section = doc.add_paragraph()
         auth_run = auth_section.add_run("AUTHENTICATION STACK")
         auth_run.bold = True
+        auth_run.font.size = Pt(12)
+        auth_run.font.color.rgb = RGBColor(0, 0, 0)
         
         auth_table = doc.add_table(rows=5, cols=2)
         auth_table.style = 'Table Grid'
@@ -1398,8 +1582,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(auth_data):
-            auth_table.rows[i].cells[0].text = label
-            auth_table.rows[i].cells[1].text = value
+            cell0 = auth_table.rows[i].cells[0]
+            cell1 = auth_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1407,18 +1598,27 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         sig_section = doc.add_paragraph()
         sig_run = sig_section.add_run("AUTHORIZED SIGNATORIES")
         sig_run.bold = True
+        sig_run.font.size = Pt(12)
+        sig_run.font.color.rgb = RGBColor(0, 0, 0)
         
         sig_table = doc.add_table(rows=len(SIGNATORIES) + 1, cols=3)
         sig_table.style = 'Table Grid'
         
-        sig_table.rows[0].cells[0].text = "Name"
-        sig_table.rows[0].cells[1].text = "Role"
-        sig_table.rows[0].cells[2].text = "Status"
+        headers = ["Name", "Role", "Status"]
+        for j, h in enumerate(headers):
+            run = sig_table.rows[0].cells[j].paragraphs[0].add_run(h)
+            run.bold = True
+            run.font.size = Pt(10)
+            run.font.color.rgb = RGBColor(0, 0, 0)
         
         for i, sig in enumerate(SIGNATORIES):
-            sig_table.rows[i + 1].cells[0].text = sig["name"]
-            sig_table.rows[i + 1].cells[1].text = sig["role"]
-            sig_table.rows[i + 1].cells[2].text = "SIGNED"
+            for j, val in enumerate([sig["name"], sig["role"], "SIGNED"]):
+                run = sig_table.rows[i + 1].cells[j].paragraphs[0].add_run(val)
+                run.font.size = Pt(10)
+                run.font.color.rgb = RGBColor(0, 0, 0)
+        
+        # Add Barclays footer
+        self._add_barclays_footer(doc)
         
         doc.save(filepath)
         
@@ -1431,25 +1631,36 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         }
     
     def _generate_isin_registration_certificate(self, timestamp_str: str) -> Dict[str, Any]:
-        """Generate ISIN Registration Certificate"""
+        """Generate ISIN Registration Certificate on Barclays letterhead"""
         filename = "ISIN_Registration_Certificate.docx"
         filepath = os.path.join(self.output_dir, filename)
         
-        doc = Document(TEMPLATE_PATH)
+        # Create new document from scratch (Barclays letterhead)
+        doc = Document()
         
-        for paragraph in doc.paragraphs:
-            paragraph.clear()
+        # Add Barclays letterhead
+        self._add_barclays_letterhead(doc)
         
         title = doc.add_paragraph()
         title_run = title.add_run("ISIN REGISTRATION CERTIFICATE")
         title_run.bold = True
         title_run.font.size = Pt(16)
+        title_run.font.color.rgb = RGBColor(0, 0, 0)
         title.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         subtitle = doc.add_paragraph()
         subtitle_run = subtitle.add_run("CoreLedger Bank AG - ISIN Registry")
         subtitle_run.font.size = Pt(12)
+        subtitle_run.font.color.rgb = RGBColor(0, 0, 0)
         subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Deposit Reference
+        ref = doc.add_paragraph()
+        ref_run = ref.add_run(f"Deposit Reference: {DEPOSIT_REFERENCE}")
+        ref_run.bold = True
+        ref_run.font.size = Pt(12)
+        ref_run.font.color.rgb = RGBColor(0, 51, 102)
+        ref.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         doc.add_paragraph()
         
@@ -1457,11 +1668,14 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section = doc.add_paragraph()
         section_run = section.add_run("REGISTRATION DETAILS")
         section_run.bold = True
+        section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
-        reg_table = doc.add_table(rows=8, cols=2)
+        reg_table = doc.add_table(rows=9, cols=2)
         reg_table.style = 'Table Grid'
         
         reg_data = [
+            ("Deposit Reference:", DEPOSIT_REFERENCE),
             ("Registered ISIN:", self.registered_isin),
             ("CoreLedger ISIN:", self.coreledger_isin),
             ("Instrument Type:", "Negotiable Certificate of Deposit"),
@@ -1473,8 +1687,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(reg_data):
-            reg_table.rows[i].cells[0].text = label
-            reg_table.rows[i].cells[1].text = value
+            cell0 = reg_table.rows[i].cells[0]
+            cell1 = reg_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1482,6 +1703,8 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         registry_section = doc.add_paragraph()
         registry_run = registry_section.add_run("REGISTRY INFORMATION")
         registry_run.bold = True
+        registry_run.font.size = Pt(12)
+        registry_run.font.color.rgb = RGBColor(0, 0, 0)
         
         registry_table = doc.add_table(rows=4, cols=2)
         registry_table.style = 'Table Grid'
@@ -1494,17 +1717,26 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(registry_data):
-            registry_table.rows[i].cells[0].text = label
-            registry_table.rows[i].cells[1].text = value
+            cell0 = registry_table.rows[i].cells[0]
+            cell1 = registry_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
         # Certification
         cert_para = doc.add_paragraph()
-        cert_para.add_run(
+        cert_run = cert_para.add_run(
             f"This is to certify that the above ISIN has been duly registered with the "
             f"{CORELEDGER_BANK_CONFIG['isin_registry']} and is valid for trading and settlement purposes."
         )
+        cert_run.font.size = Pt(10)
+        cert_run.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1512,18 +1744,27 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         sig_section = doc.add_paragraph()
         sig_run = sig_section.add_run("AUTHORIZED SIGNATORIES")
         sig_run.bold = True
+        sig_run.font.size = Pt(12)
+        sig_run.font.color.rgb = RGBColor(0, 0, 0)
         
         sig_table = doc.add_table(rows=len(SIGNATORIES) + 1, cols=3)
         sig_table.style = 'Table Grid'
         
-        sig_table.rows[0].cells[0].text = "Name"
-        sig_table.rows[0].cells[1].text = "Role"
-        sig_table.rows[0].cells[2].text = "Status"
+        headers = ["Name", "Role", "Status"]
+        for j, h in enumerate(headers):
+            run = sig_table.rows[0].cells[j].paragraphs[0].add_run(h)
+            run.bold = True
+            run.font.size = Pt(10)
+            run.font.color.rgb = RGBColor(0, 0, 0)
         
         for i, sig in enumerate(SIGNATORIES):
-            sig_table.rows[i + 1].cells[0].text = sig["name"]
-            sig_table.rows[i + 1].cells[1].text = sig["role"]
-            sig_table.rows[i + 1].cells[2].text = "SIGNED"
+            for j, val in enumerate([sig["name"], sig["role"], "SIGNED"]):
+                run = sig_table.rows[i + 1].cells[j].paragraphs[0].add_run(val)
+                run.font.size = Pt(10)
+                run.font.color.rgb = RGBColor(0, 0, 0)
+        
+        # Add Barclays footer
+        self._add_barclays_footer(doc)
         
         doc.save(filepath)
         
@@ -1536,26 +1777,46 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         }
     
     def _generate_custody_confirmation(self, timestamp_str: str) -> Dict[str, Any]:
-        """Generate Custody Confirmation document"""
+        """Generate Custody Confirmation document on Barclays letterhead"""
         filename = "Custody_Confirmation.docx"
         filepath = os.path.join(self.output_dir, filename)
         
-        doc = Document(TEMPLATE_PATH)
+        # Create new document from scratch (Barclays letterhead)
+        doc = Document()
         
-        for paragraph in doc.paragraphs:
-            paragraph.clear()
+        # Add Barclays letterhead
+        self._add_barclays_letterhead(doc)
         
         title = doc.add_paragraph()
         title_run = title.add_run("CUSTODY CONFIRMATION")
         title_run.bold = True
         title_run.font.size = Pt(16)
+        title_run.font.color.rgb = RGBColor(0, 0, 0)
         title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        
+        # Deposit Reference
+        ref = doc.add_paragraph()
+        ref_run = ref.add_run(f"Deposit Reference: {DEPOSIT_REFERENCE}")
+        ref_run.bold = True
+        ref_run.font.size = Pt(12)
+        ref_run.font.color.rgb = RGBColor(0, 51, 102)
+        ref.alignment = WD_ALIGN_PARAGRAPH.CENTER
         
         doc.add_paragraph()
         
-        doc.add_paragraph(f"Confirmation Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-        doc.add_paragraph(f"NCD ID: {self.ncd_id}")
-        doc.add_paragraph(f"Registered ISIN: {self.registered_isin}")
+        # Confirmation details
+        conf_data = [
+            f"Confirmation Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"NCD ID: {self.ncd_id}",
+            f"Registered ISIN: {self.registered_isin}",
+            f"Deposit Reference: {DEPOSIT_REFERENCE}"
+        ]
+        
+        for line in conf_data:
+            p = doc.add_paragraph()
+            r = p.add_run(line)
+            r.font.size = Pt(10)
+            r.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1563,6 +1824,8 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         section = doc.add_paragraph()
         section_run = section.add_run("CUSTODY DETAILS")
         section_run.bold = True
+        section_run.font.size = Pt(12)
+        section_run.font.color.rgb = RGBColor(0, 0, 0)
         
         custody_table = doc.add_table(rows=6, cols=2)
         custody_table.style = 'Table Grid'
@@ -1577,8 +1840,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(custody_data):
-            custody_table.rows[i].cells[0].text = label
-            custody_table.rows[i].cells[1].text = value
+            cell0 = custody_table.rows[i].cells[0]
+            cell1 = custody_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1586,11 +1856,14 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         inst_section = doc.add_paragraph()
         inst_run = inst_section.add_run("INSTRUMENT IN CUSTODY")
         inst_run.bold = True
+        inst_run.font.size = Pt(12)
+        inst_run.font.color.rgb = RGBColor(0, 0, 0)
         
-        inst_table = doc.add_table(rows=5, cols=2)
+        inst_table = doc.add_table(rows=6, cols=2)
         inst_table.style = 'Table Grid'
         
         inst_data = [
+            ("Deposit Reference:", DEPOSIT_REFERENCE),
             ("Instrument:", "Negotiable Certificate of Deposit"),
             ("ISIN:", self.registered_isin),
             ("Principal:", f"GBP {float(self.principal):,.2f}"),
@@ -1599,8 +1872,15 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         ]
         
         for i, (label, value) in enumerate(inst_data):
-            inst_table.rows[i].cells[0].text = label
-            inst_table.rows[i].cells[1].text = value
+            cell0 = inst_table.rows[i].cells[0]
+            cell1 = inst_table.rows[i].cells[1]
+            run0 = cell0.paragraphs[0].add_run(label)
+            run0.bold = True
+            run0.font.size = Pt(10)
+            run0.font.color.rgb = RGBColor(0, 0, 0)
+            run1 = cell1.paragraphs[0].add_run(value)
+            run1.font.size = Pt(10)
+            run1.font.color.rgb = RGBColor(0, 0, 0)
         
         doc.add_paragraph()
         
@@ -1608,18 +1888,27 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         sig_section = doc.add_paragraph()
         sig_run = sig_section.add_run("AUTHORIZED SIGNATORIES")
         sig_run.bold = True
+        sig_run.font.size = Pt(12)
+        sig_run.font.color.rgb = RGBColor(0, 0, 0)
         
         sig_table = doc.add_table(rows=len(SIGNATORIES) + 1, cols=3)
         sig_table.style = 'Table Grid'
         
-        sig_table.rows[0].cells[0].text = "Name"
-        sig_table.rows[0].cells[1].text = "Role"
-        sig_table.rows[0].cells[2].text = "Status"
+        headers = ["Name", "Role", "Status"]
+        for j, h in enumerate(headers):
+            run = sig_table.rows[0].cells[j].paragraphs[0].add_run(h)
+            run.bold = True
+            run.font.size = Pt(10)
+            run.font.color.rgb = RGBColor(0, 0, 0)
         
         for i, sig in enumerate(SIGNATORIES):
-            sig_table.rows[i + 1].cells[0].text = sig["name"]
-            sig_table.rows[i + 1].cells[1].text = sig["role"]
-            sig_table.rows[i + 1].cells[2].text = "SIGNED"
+            for j, val in enumerate([sig["name"], sig["role"], "SIGNED"]):
+                run = sig_table.rows[i + 1].cells[j].paragraphs[0].add_run(val)
+                run.font.size = Pt(10)
+                run.font.color.rgb = RGBColor(0, 0, 0)
+        
+        # Add Barclays footer
+        self._add_barclays_footer(doc)
         
         doc.save(filepath)
         
