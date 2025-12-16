@@ -47,7 +47,7 @@ class PaymentTransactionCreator:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "simulated_lick_signature"
+            raise RuntimeError("LICK signature generation failed - no simulation in production")
 
     def discover_all_payment_scripts(self):
         """Discover all payment execution scripts"""

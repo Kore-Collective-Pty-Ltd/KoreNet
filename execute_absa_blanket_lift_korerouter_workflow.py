@@ -59,7 +59,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 )
             
             print(f"⚠️  LICK signature generation failed: {e} (using simulation in dev mode)")
-            return "simulated_lick_signature_for_absa_blanket_lift"
+            raise RuntimeError("LICK signature generation failed - no simulation in production")
 
     def execute_blanket_lift_operation(self, account: Dict[str, Any]) -> Dict[str, Any]:
         """Execute invisibility blanket lifting operation for ABSA account"""
@@ -115,7 +115,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
         except Exception as e:
             print(f"⚠️  Blanket lift API failed for {account['account_number']}: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "operation": "blanket_lift",
                 "account": account["account_number"],
                 "bank": account["bank_name"],
