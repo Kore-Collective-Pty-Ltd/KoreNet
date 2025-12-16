@@ -116,6 +116,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -135,6 +136,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'BENJII COMMAND CENTER',
                     gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
@@ -142,10 +148,14 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadOperations();
-                await loadAutomation();
-                await loadLogs();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadOperations(),
+                    loadAutomation(),
+                    loadLogs(),
+                    loadStatistics(),
+                    loadBenjiiIntegration()
+                ]);
                 
                 document.getElementById('commandForm').addEventListener('submit', async (e) => {
                     e.preventDefault();
@@ -260,12 +270,29 @@
                 
                 KoreUI.Toast.success('Command executed successfully');
                 document.getElementById('commandForm').reset();
-                await loadOperations();
-                await loadLogs();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadOperations(),
+                    loadLogs(),
+                    loadBenjiiIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Command execution error:', error);
                 KoreUI.Toast.error('Failed to execute command');
+            }
+        }
+        
+        async function loadBenjiiIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getGrandmasterStatus().catch(() => null);
+                    if (status) {
+                        console.log('Benjii grandmaster integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load benjii grandmaster integration status:', error);
             }
         }
         
