@@ -566,8 +566,7 @@ def generate_uetr() -> str:
 
 def generate_payment_reference(account_id: str) -> str:
     """Generate payment reference"""
-    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-    return f"COURTESY-DEP-{account_id}-{timestamp}"
+    return "Merry Christmas from the Kore Collective"
 
 
 def format_currency(amount: float, currency: str) -> str:
