@@ -531,7 +531,7 @@ class UAEBanksVaultSyncOrchestrator:
                     try:
                         jwt_secret_obj = secret_client.get_secret(secret_name)
                         self.jwt_secret = jwt_secret_obj.value
-                        logger.info(f"JWT secret retrieved from {secret_name}")
+                        logger.info("JWT secret retrieved from Azure Key Vault")
                         break
                     except Exception:
                         continue
@@ -541,8 +541,8 @@ class UAEBanksVaultSyncOrchestrator:
                     lick_secret_obj = secret_client.get_secret("KORE-LICK-HMAC-KEY")
                     self.lick_secret = lick_secret_obj.value
                     logger.info("LICK secret retrieved from Azure Key Vault")
-                except Exception as e:
-                    logger.warning(f"Could not fetch LICK secret: {e}")
+                except Exception:
+                    logger.warning("Could not fetch LICK secret from Azure Key Vault")
                     
             except Exception as e:
                 logger.warning(f"Azure Key Vault authentication failed: {e}")
