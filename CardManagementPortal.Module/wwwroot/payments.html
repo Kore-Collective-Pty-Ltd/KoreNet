@@ -324,6 +324,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         let currentPaymentData = null;
         let pdfJobId = null;
@@ -348,6 +349,11 @@
                     KoreUI.Toast.error('Access denied - insufficient permissions');
                     setTimeout(() => window.location.href = '/dashboard.html', 2000);
                     return;
+                }
+                
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
                 }
                 
                 // Inject header
@@ -475,8 +481,12 @@
                 updateAmountDisplay();
                 
                 // Reload statistics and history
-                await loadStatistics();
-                await loadPaymentHistory();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadStatistics(),
+                    loadPaymentHistory(),
+                    loadPaymentsIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Payment initiation error:', error);
@@ -684,6 +694,19 @@
         }
         
         // Setup tab switching
+        async function loadPaymentsIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    if (status) {
+                        console.log('Payments treasury integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load payments treasury integration status:', error);
+            }
+        }
+        
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 const tabName = tab.getAttribute('data-tab');

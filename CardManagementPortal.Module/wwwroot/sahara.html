@@ -97,6 +97,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -116,6 +117,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'SAHARA SANDS/RRR',
                     gradient: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)'
@@ -123,11 +129,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadResources();
-                await loadProjects();
-                await loadRRR();
-                await loadAnalytics();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadResources(),
+                    loadProjects(),
+                    loadRRR(),
+                    loadAnalytics(),
+                    loadStatistics(),
+                    loadSaharaIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -253,6 +263,19 @@
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function loadSaharaIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getOmniversalStatus().catch(() => null);
+                    if (status) {
+                        console.log('Sahara omniversal integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load sahara omniversal integration status:', error);
             }
         }
         
