@@ -278,6 +278,7 @@
             margin-top: 10px;
         }
     </style>
+    <script src="/js/omega-portal-sdk.js"></script>
 </head>
 <body>
     <div class="container">
@@ -537,6 +538,26 @@
             localStorage.removeItem('korenet_token');
             window.location.href = '/index.html';
         }
+    
+        // OmegaPortalSDK Integration
+        async function loadBankingIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    if (status) {
+                        console.log('Banking treasury integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load banking treasury integration status:', error);
+            }
+        }
+        
+        // Initialize SDK integration on load
+        window.addEventListener('load', () => {
+            loadBankingIntegration();
+        });
+
     </script>
 </body>
 </html>
