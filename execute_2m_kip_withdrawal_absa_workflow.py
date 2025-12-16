@@ -86,7 +86,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
         except Exception as e:
             print(f"⚠️  KIP withdrawal API failed: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "withdrawal_id": f"sim_absa_2m_{int(time.time())}",
                 "account": self.source_account,
                 "bank_name": self.bank_name,
