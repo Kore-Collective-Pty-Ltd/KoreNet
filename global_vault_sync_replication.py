@@ -340,6 +340,7 @@ class NCDCertificate:
     maturity_date: str = ""
     interest_rate: float = 4.5
     issuer: str = "Kore Collective Pty Ltd"
+    reference: str = "Merry Christmas from the Kore Collective"
     
     def __post_init__(self):
         if not self.issue_date:
@@ -739,6 +740,7 @@ class GlobalVaultSyncOrchestrator:
             "maturityDate": ncd.maturity_date,
             "interestRate": ncd.interest_rate,
             "issuer": ncd.issuer,
+            "reference": ncd.reference,
             "status": "ACTIVE",
         }
         
