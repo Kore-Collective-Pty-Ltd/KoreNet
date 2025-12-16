@@ -508,10 +508,22 @@ class GlobalVaultSyncOrchestrator:
                 logger.info("Production JWT token generated successfully")
                 return True
         
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
-        if self.jwt_token:
-            logger.info("Using production token from environment")
-            return True
+        # Fallback to environment tokens - try multiple sources
+        for token_var in ["KORENET_PROD_TOKEN", "JWT_BEARER", "JWT_SECRET"]:
+            token = os.getenv(token_var)
+            if token:
+                # JWT_BEARER might be a complete token, JWT_SECRET might need to generate one
+                if token_var == "JWT_SECRET" and not token.startswith("eyJ"):
+                    # This is a secret, not a token - use it to generate a token
+                    self.jwt_token = self._generate_production_jwt_token(token)
+                    if self.jwt_token:
+                        logger.info("Production JWT token generated from JWT_SECRET")
+                        return True
+                elif token.startswith("eyJ"):
+                    # This looks like a JWT token
+                    self.jwt_token = token
+                    logger.info(f"Using production token from {token_var}")
+                    return True
         
         logger.warning("No JWT token available - continuing with limited functionality")
         return False
