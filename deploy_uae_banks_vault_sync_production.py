@@ -555,8 +555,27 @@ class UAEBanksVaultSyncOrchestrator:
                     for secret_name in lick_secret_names:
                         try:
                             lick_secret_obj = secret_client.get_secret(secret_name)
-                            self.lick_secret = lick_secret_obj.value
-                            logger.info("LICK secret retrieved from Azure Key Vault")
+                            raw_secret = lick_secret_obj.value
+                            
+                            # Check if secret is base64-encoded and decode if needed
+                            # The server expects UTF-8 string, so we need to match that
+                            try:
+                                # Try to decode as base64 - if it looks like base64
+                                if raw_secret and len(raw_secret) % 4 == 0 and all(c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=' for c in raw_secret):
+                                    decoded = base64.b64decode(raw_secret).decode('utf-8')
+                                    # Only use decoded if it's printable ASCII
+                                    if decoded.isprintable():
+                                        self.lick_secret = decoded
+                                        logger.info(f"LICK secret retrieved from Azure Key Vault (base64 decoded)")
+                                    else:
+                                        self.lick_secret = raw_secret
+                                        logger.info(f"LICK secret retrieved from Azure Key Vault (raw)")
+                                else:
+                                    self.lick_secret = raw_secret
+                                    logger.info(f"LICK secret retrieved from Azure Key Vault (raw)")
+                            except Exception:
+                                self.lick_secret = raw_secret
+                                logger.info(f"LICK secret retrieved from Azure Key Vault (raw)")
                             break
                         except Exception as e:
                             logger.debug(f"LICK secret '{secret_name}' not found: {type(e).__name__}")
