@@ -110,6 +110,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -129,6 +130,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET ADMIN',
                     gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
@@ -136,12 +142,16 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadTenants();
-                await loadUsers();
-                await loadRoles();
-                await loadConfig();
-                await loadLogs();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadTenants(),
+                    loadUsers(),
+                    loadRoles(),
+                    loadConfig(),
+                    loadLogs(),
+                    loadStatistics(),
+                    loadAdminIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -313,6 +323,19 @@ ${JSON.stringify(config, null, 2)}
             } catch (error) {
                 console.error('Delete tenant error:', error);
                 KoreUI.Toast.error('Failed to delete tenant');
+            }
+        }
+        
+        async function loadAdminIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getGrandmasterStatus().catch(() => null);
+                    if (status) {
+                        console.log('Admin grandmaster integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load admin grandmaster integration status:', error);
             }
         }
         

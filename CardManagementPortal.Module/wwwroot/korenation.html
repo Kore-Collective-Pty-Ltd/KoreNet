@@ -100,6 +100,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -113,6 +114,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENATION',
                     gradient: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
@@ -120,11 +126,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadNetwork();
-                await loadMembers();
-                await loadRegions();
-                await loadAnalytics();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadNetwork(),
+                    loadMembers(),
+                    loadRegions(),
+                    loadAnalytics(),
+                    loadStatistics(),
+                    loadKorenationIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -257,6 +267,19 @@
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function loadKorenationIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getOmniversalStatus().catch(() => null);
+                    if (status) {
+                        console.log('KoreNation omniversal integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load korenation omniversal integration status:', error);
             }
         }
         

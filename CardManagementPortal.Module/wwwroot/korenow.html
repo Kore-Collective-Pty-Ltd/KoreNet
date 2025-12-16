@@ -100,6 +100,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         let refreshInterval;
         
@@ -121,6 +122,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENOW',
                     gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
@@ -128,15 +134,23 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadLive();
-                await loadEvents();
-                await loadStreams();
-                await loadAnalytics();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadLive(),
+                    loadEvents(),
+                    loadStreams(),
+                    loadAnalytics(),
+                    loadStatistics(),
+                    loadKorenowIntegration()
+                ]);
                 
                 refreshInterval = setInterval(async () => {
-                    await loadEvents();
-                    await loadStatistics();
+                    // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadEvents(),
+                    loadStatistics(),
+                    loadKorenowIntegration()
+                ]);
                 }, 5000);
                 
             } catch (error) {
@@ -276,6 +290,19 @@
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function loadKorenowIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getGrandmasterStatus().catch(() => null);
+                    if (status) {
+                        console.log('KoreNow grandmaster integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load korenow grandmaster integration status:', error);
             }
         }
         
