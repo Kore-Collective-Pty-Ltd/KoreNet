@@ -97,6 +97,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -116,6 +117,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORECHAIN',
                     gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
@@ -123,11 +129,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadBlocks();
-                await loadTransactions();
-                await loadNodes();
-                await loadContracts();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadBlocks(),
+                    loadTransactions(),
+                    loadNodes(),
+                    loadContracts(),
+                    loadStatistics(),
+                    loadKorechainIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -274,6 +284,19 @@
         
         function viewContract(address) {
             window.location.href = `/korechain/contracts/${address}`;
+        }
+        
+        async function loadKorechainIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getBlockchainStatus().catch(() => null);
+                    if (status) {
+                        console.log('KoreChain blockchain integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load korechain blockchain integration status:', error);
+            }
         }
         
         document.querySelectorAll('.tab').forEach(tab => {

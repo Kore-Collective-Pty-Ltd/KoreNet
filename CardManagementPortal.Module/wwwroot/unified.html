@@ -97,6 +97,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -116,6 +117,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET UNIFIED',
                     gradient: 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)'
@@ -123,11 +129,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadOverview();
-                await loadServices();
-                await loadData();
-                await loadAnalytics();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadOverview(),
+                    loadServices(),
+                    loadData(),
+                    loadAnalytics(),
+                    loadStatistics(),
+                    loadUnifiedIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -259,6 +269,19 @@
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function loadUnifiedIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getOmniversalStatus().catch(() => null);
+                    if (status) {
+                        console.log('Unified omniversal integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load unified omniversal integration status:', error);
             }
         }
         
