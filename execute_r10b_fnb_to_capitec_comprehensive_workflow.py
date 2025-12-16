@@ -295,7 +295,7 @@ class R10BFNBToCapitecWorkflow:
                     f"⚠️ Reactivation API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_REACTIVATION",
+                    "status": "FAILED",
                     "accountNumber": self.reactivation_account,
                     "reactivationId": f"SIM-REACT-{uuid.uuid4().hex[:8]}",
                     "timestamp": datetime.datetime.now(
@@ -362,7 +362,7 @@ class R10BFNBToCapitecWorkflow:
                     f"⚠️ Transfer API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_TRANSFER",
+                    "status": "FAILED",
                     "transferId": data["transferId"],
                     "amount": self.transfer_amount,
                     "currency": self.currency,
