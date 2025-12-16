@@ -1645,7 +1645,7 @@ def generate_comprehensive_pdf(
         ["Field", "Value"],
         ["Document Hash", notarization_hash],
         ["Notarization Timestamp", datetime.now(timezone.utc).isoformat()],
-        ["Notarized By", "BW Maiden, General Benjii"],
+        ["Notarized By", "BW Maiden, Governor, Kore Society Sovereign DAO Cooperative, General Benjii"],
         ["Blockchain Anchor", "Ethereum Mainnet"],
         ["Verification URL", "https://verify.korenet.cloud/documents"],
     ]
@@ -1659,14 +1659,16 @@ def generate_comprehensive_pdf(
     story.append(notarization_table)
     story.append(Spacer(1, 20))
     
-    # Authorized Signatories
+    # Authorized Signatories (Four Required Signatories per KoreNet Policy)
     story.append(Paragraph("AUTHORIZED SIGNATORIES", styles["KoreHeader"]))
     sig_data = [
         ["Name", "Title", "Date", "Signature"],
         ["Bryan Wayne Maiden", "Governor & Sovereign Architect", datetime.now().strftime("%Y-%m-%d"), "DIGITALLY SIGNED"],
+        ["Governor", "Executive Authority", datetime.now().strftime("%Y-%m-%d"), "DIGITALLY SIGNED"],
+        ["Kore Society Sovereign DAO Cooperative", "DAO Governance Authority", datetime.now().strftime("%Y-%m-%d"), "DIGITALLY SIGNED"],
         ["General Benjii", "General & Security Officer", datetime.now().strftime("%Y-%m-%d"), "DIGITALLY SIGNED"],
     ]
-    sig_table = Table(sig_data, colWidths=[45 * mm, 50 * mm, 35 * mm, 40 * mm])
+    sig_table = Table(sig_data, colWidths=[55 * mm, 45 * mm, 30 * mm, 40 * mm])
     sig_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
