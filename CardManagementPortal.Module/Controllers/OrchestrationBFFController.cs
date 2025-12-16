@@ -27,6 +27,21 @@ public class OrchestrationBFFController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Sanitizes user input for safe logging by removing newlines and control characters
+    /// to prevent log injection attacks
+    /// </summary>
+    private static string? SanitizeLogInput(string? input)
+    {
+        if (string.IsNullOrEmpty(input))
+            return input;
+        
+        return input
+            .Replace("\r", "")
+            .Replace("\n", "")
+            .Replace("\t", " ");
+    }
+
     #region Orchestration Core
 
     /// <summary>
@@ -843,8 +858,9 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
-            _logger.LogInformation("Executing omega treasury operation for user {Email}, type {Type}", userEmail, request.OperationType);
+            var userEmail = SanitizeLogInput(User.Claims.FirstOrDefault(c => c.Type == "email")?.Value);
+            var operationType = SanitizeLogInput(request.OperationType);
+            _logger.LogInformation("Executing omega treasury operation for user {Email}, type {Type}", userEmail, operationType);
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
             var response = await orchestratorClient.PostAsync(
@@ -902,7 +918,7 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            var userEmail = SanitizeLogInput(User.Claims.FirstOrDefault(c => c.Type == "email")?.Value);
             _logger.LogInformation("Executing omega global audit for user {Email}", userEmail);
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
@@ -1077,8 +1093,9 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
-            var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
-            _logger.LogInformation("Generating omega report for user {Email}, type {Type}", userEmail, request.ReportType);
+            var userEmail = SanitizeLogInput(User.Claims.FirstOrDefault(c => c.Type == "email")?.Value);
+            var reportType = SanitizeLogInput(request.ReportType);
+            _logger.LogInformation("Generating omega report for user {Email}, type {Type}", userEmail, reportType);
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
             var response = await orchestratorClient.PostAsync(
