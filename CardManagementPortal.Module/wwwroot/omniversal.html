@@ -184,6 +184,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -203,6 +204,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'OMNIVERSAL',
                     gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
@@ -218,12 +224,33 @@
                     loadOrchestration(),
                     loadMonitoring(),
                     loadAccessLayers(),
-                    loadStatistics()
+                    loadStatistics(),
+                    loadOmniversalIntegration()
                 ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
                 KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadOmniversalIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const omniversalStatus = await OmegaPortalSDK.getOmniversalStatus().catch(() => null);
+                    if (omniversalStatus) {
+                        console.log('Omniversal integration status loaded:', omniversalStatus.status || 'connected');
+                        // Update statistics with omniversal data
+                        if (omniversalStatus.connections) {
+                            document.getElementById('connections').textContent = omniversalStatus.connections;
+                        }
+                        if (omniversalStatus.integrations) {
+                            document.getElementById('integrations').textContent = omniversalStatus.integrations;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load omniversal integration status:', error);
             }
         }
         
