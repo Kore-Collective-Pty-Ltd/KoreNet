@@ -317,6 +317,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         // Initialize portal
         window.addEventListener('DOMContentLoaded', async () => {
@@ -340,6 +341,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 // Inject header
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET VERIFICATIONS',
@@ -355,9 +361,13 @@
                 setupDocumentForm();
                 
                 // Load data
-                await loadKYCVerifications();
-                await loadKYBVerifications();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadKYCVerifications(),
+                    loadKYBVerifications(),
+                    loadStatistics(),
+                    loadVerificationsIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -798,6 +808,19 @@
         }
         
         // Setup tab switching
+        async function loadVerificationsIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getQuestStatus().catch(() => null);
+                    if (status) {
+                        console.log('Verifications QUEST integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load verifications quest integration status:', error);
+            }
+        }
+        
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 const tabName = tab.getAttribute('data-tab');
