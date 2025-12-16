@@ -457,6 +457,8 @@ class GlobalVaultSyncOrchestrator:
                             continue
                 
                 # Fetch LICK secret - try multiple possible names
+                # IMPORTANT: The server's LickSigner.cs uses Encoding.UTF8.GetBytes(secret) directly
+                # on the raw secret string. Do NOT decode base64 - use the raw string as-is.
                 if not self.lick_secret:
                     lick_secret_names = [
                         "KORE-LICK-HMAC-KEY",
@@ -470,27 +472,9 @@ class GlobalVaultSyncOrchestrator:
                     for secret_name in lick_secret_names:
                         try:
                             lick_secret_obj = secret_client.get_secret(secret_name)
-                            raw_secret = lick_secret_obj.value
-                            
-                            # Check if secret is base64-encoded and decode if needed
-                            # The server expects UTF-8 string, so we need to match that
-                            try:
-                                # Try to decode as base64 - if it looks like base64
-                                if raw_secret and len(raw_secret) % 4 == 0 and all(c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=' for c in raw_secret):
-                                    decoded = base64.b64decode(raw_secret).decode('utf-8')
-                                    # Only use decoded if it's printable ASCII
-                                    if decoded.isprintable():
-                                        self.lick_secret = decoded
-                                        logger.info("LICK secret retrieved from Azure Key Vault (base64 decoded)")
-                                    else:
-                                        self.lick_secret = raw_secret
-                                        logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
-                                else:
-                                    self.lick_secret = raw_secret
-                                    logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
-                            except Exception:
-                                self.lick_secret = raw_secret
-                                logger.info("LICK secret retrieved from Azure Key Vault (raw format)")
+                            # Use raw secret directly - server uses UTF8.GetBytes on raw string
+                            self.lick_secret = lick_secret_obj.value
+                            logger.info("LICK secret retrieved from Azure Key Vault")
                             break
                         except Exception as e:
                             logger.debug(f"LICK secret '{secret_name}' not found: {type(e).__name__}")
