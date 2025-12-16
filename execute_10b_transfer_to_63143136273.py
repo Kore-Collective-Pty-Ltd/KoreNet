@@ -79,7 +79,7 @@ class KoreNet10BTransferWorkflow:
         except Exception as e:
             print(f"⚠️  API transfer failed: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "transaction_id": f"sim_txn_{int(time.time())}",
                 "source_account": self.source_account,
                 "destination_account": self.destination_account,

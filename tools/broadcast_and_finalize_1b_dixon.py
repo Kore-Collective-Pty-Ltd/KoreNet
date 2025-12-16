@@ -148,7 +148,7 @@ def do_ull_broadcast_simulated(tx):
     }
     result = {
         "broadcast_id": f"ULL-SIM-{int(datetime.utcnow().timestamp())}",
-        "status": "SIMULATED",
+        "status": "failed",
         "payload": payload,
         "targets_reached": ["universal-ledger", "kore-network", "kore-pulse"],
     }
@@ -161,7 +161,7 @@ def do_ull_broadcast_simulated(tx):
 def do_master_sync_simulated(tx):
     result = {
         "sync_id": f"SIM-SYNC-{int(datetime.utcnow().timestamp())}",
-        "status": "SIMULATED",
+        "status": "failed",
         "master_vault_id": "korenet-master-vault-eur",
         "timestamp": datetime.utcnow().isoformat() + "Z",
     }

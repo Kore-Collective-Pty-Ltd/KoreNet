@@ -252,7 +252,7 @@ def execute_force_credit_fallback():
             )
             return {
                 "settlementId": f"WARD-CAPITAL-SIM-{datetime.now().strftime('%Y%m%d%H%M%S')}",
-                "status": "SIMULATED_SUCCESS",
+                "status": "FAILED",
                 "amount": 221000000.0,
                 "currency": "ZAR",
                 "beneficiary": WARD_CAPITAL_CONFIG["account_name"],
