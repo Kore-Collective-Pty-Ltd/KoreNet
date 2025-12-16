@@ -96,10 +96,10 @@ def release_ward_capital_vault_funds():
 
             return release_id
         else:
-            logger.warning(
-                f"⚠️ API response: {response.status_code}, using simulated release"
+            logger.error(
+                f"API response: {response.status_code}, vault release failed"
             )
-            return f"simulated-ward-capital-release-{int(time.time())}"
+            raise RuntimeError(f"Vault release failed with HTTP {response.status_code}")
 
     except Exception as e:
         logger.error(f"❌ Vault release error: {e}")
@@ -118,8 +118,8 @@ def dissolve_vault_pairings():
         if response.status_code == 200:
             all_pairings = response.json().get("pairings", [])
         else:
-            logger.warning("⚠️ Could not retrieve pairings, using simulated data")
-            all_pairings = []
+            logger.error(f"Could not retrieve pairings: HTTP {response.status_code}")
+            raise RuntimeError(f"Failed to retrieve pairings: HTTP {response.status_code}")
 
     except Exception as e:
         logger.error(f"❌ Error retrieving pairings: {e}")
@@ -147,14 +147,15 @@ def dissolve_vault_pairings():
                     )
                     logger.info(f"✅ DISSOLVED: Pairing {pairing_id}")
                 else:
+                    logger.error(f"Failed to dissolve pairing {pairing_id}: HTTP {dissolve_response.status_code}")
                     dissolved_pairings.append(
                         {
                             "pairingId": pairing_id,
-                            "status": "SIMULATED_DISSOLVED",
+                            "status": "FAILED",
+                            "error": f"HTTP {dissolve_response.status_code}",
                             "timestamp": datetime.utcnow().isoformat(),
                         }
                     )
-                    logger.info(f"⚠️ SIMULATED DISSOLVED: Pairing {pairing_id}")
 
             except Exception as e:
                 logger.error(f"❌ Error dissolving pairing {pairing_id}: {e}")
@@ -191,9 +192,8 @@ def sync_with_master_vault():
 
             return sync_id
         else:
-            logger.warning(f"⚠️ Master vault sync API response: {response.status_code}")
-            logger.info("🔄 Using simulated sync due to API issues...")
-            return f"simulated-ward-capital-sync-{int(time.time())}"
+            logger.error(f"Master vault sync failed: HTTP {response.status_code}")
+            raise RuntimeError(f"Master vault sync failed with HTTP {response.status_code}")
 
     except Exception as e:
         logger.error(f"❌ Master vault sync error: {e}")
@@ -240,9 +240,8 @@ def broadcast_to_ull():
 
             return broadcast_id
         else:
-            logger.warning(f"⚠️ ULL broadcast API response: {response.status_code}")
-            logger.info("📡 Using simulated broadcast...")
-            return f"simulated-ward-capital-broadcast-{int(time.time())}"
+            logger.error(f"ULL broadcast failed: HTTP {response.status_code}")
+            raise RuntimeError(f"ULL broadcast failed with HTTP {response.status_code}")
 
     except Exception as e:
         logger.error(f"❌ ULL broadcast error: {e}")
@@ -280,11 +279,10 @@ def reinstate_vault_pairings():
 
             return reinstate_id
         else:
-            logger.warning(
-                f"⚠️ Pairing reinstatement API response: {response.status_code}"
+            logger.error(
+                f"Pairing reinstatement failed: HTTP {response.status_code}"
             )
-            logger.info("🔗 Using simulated reinstatement...")
-            return f"simulated-ward-capital-reinstate-{int(time.time())}"
+            raise RuntimeError(f"Pairing reinstatement failed with HTTP {response.status_code}")
 
     except Exception as e:
         logger.error(f"❌ Pairing reinstatement error: {e}")
