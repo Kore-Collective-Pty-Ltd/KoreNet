@@ -553,13 +553,40 @@ class GlobalVaultSyncOrchestrator:
             logger.error(f"LICK signature generation failed: {e}")
             return ""
     
+    def get_server_timestamp(self) -> int:
+        """Fetch server timestamp for LICK signature synchronization
+        
+        The LICK verification runs on KoreNet servers, so we need to use
+        the server's time source for signature generation to ensure validation.
+        """
+        try:
+            # Try health endpoint first
+            response = requests.get(f"{KORENET_API_URL}/health", timeout=5)
+            if response.status_code == 200:
+                data = response.json() if response.text else {}
+                # Parse server timestamp from response
+                if "timestamp" in data:
+                    from datetime import datetime
+                    ts_str = data["timestamp"]
+                    # Handle ISO format: 2025-12-16T12:14:50.8535284Z
+                    if "T" in ts_str:
+                        ts_str = ts_str.split(".")[0] + "Z"  # Remove fractional seconds
+                        dt = datetime.strptime(ts_str, "%Y-%m-%dT%H:%M:%SZ")
+                        return int(dt.timestamp())
+        except Exception as e:
+            logger.debug(f"Could not fetch server timestamp: {e}")
+        
+        # Fallback to local time
+        return int(time.time())
+    
     def generate_lick_headers(self, body_str: str) -> Dict[str, str]:
         """Generate headers with LICK authentication
         
         Args:
             body_str: The exact JSON string that will be sent in the request body
         """
-        timestamp = str(int(time.time()))
+        # Use server timestamp for LICK signature - verification runs on server
+        timestamp = str(self.get_server_timestamp())
         signature = self.generate_lick_signature(body_str, int(timestamp))
         
         return {
