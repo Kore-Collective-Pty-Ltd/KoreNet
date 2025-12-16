@@ -332,6 +332,9 @@
         </div>
     </div>
     
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         const API_BASE = 'https://api.korenet.cloud/api';
         const BFF_BASE = '/api/bff';
@@ -346,22 +349,32 @@
         
         async function loadDashboard() {
             try {
-                // Hardcode bryan@korenet.cloud as always logged in and activated
-                // No authentication required - bypass whoami check
-                userData = {
-                    authenticated: true,
-                    email: 'bryan@korenet.cloud',
-                    name: 'Bryan Maiden',
-                    roles: ['admin', 'superadmin', 'vip'],
-                    activated: true
-                };
+                // Use KoreCore for proper authentication via BFF
+                userData = await KoreCore.whoAmI();
+                
+                if (!userData || !userData.authenticated) {
+                    // Redirect to login if not authenticated
+                    window.location.href = '/login.html';
+                    return;
+                }
                 
                 // Update user email in header
-                document.getElementById('userEmail').textContent = userData.email;
-                document.getElementById('accountEmail').textContent = userData.email;
+                document.getElementById('userEmail').textContent = userData.email || 'User';
+                document.getElementById('accountEmail').textContent = userData.email || 'User';
+                
+                // Show/hide orchestration link based on RBAC
+                const orchestrationLink = document.querySelector('a[href="/orchestration.html"]');
+                if (orchestrationLink && !KoreCore.canAccessOrchestration()) {
+                    orchestrationLink.style.display = 'none';
+                }
                 
                 // Load cards
                 await loadCards();
+                
+                // Load omega dashboard data if user has access
+                if (KoreCore.canAccessOrchestration()) {
+                    await loadOmegaDashboardWidgets();
+                }
                 
                 // Show content
                 document.getElementById('loading').style.display = 'none';
@@ -370,6 +383,18 @@
             } catch (error) {
                 console.error('Error loading dashboard:', error);
                 showError('Failed to load dashboard. Please try refreshing the page.');
+            }
+        }
+        
+        async function loadOmegaDashboardWidgets() {
+            try {
+                // Load omega health status in background
+                const health = await KoreCore.getOmegaHealth().catch(() => null);
+                if (health) {
+                    console.log('Omega health status:', health.overallStatus);
+                }
+            } catch (error) {
+                console.warn('Could not load omega dashboard widgets:', error);
             }
         }
         
