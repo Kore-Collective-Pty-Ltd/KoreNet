@@ -126,7 +126,7 @@ class CapitecReleaseWorkflow:
             if not headers:
                 logger.warning("⚠️ LICK headers generation failed, using simulation")
                 return {
-                    "status": "SIMULATED_RELEASE",
+                    "status": "FAILED",
                     "transferId": self.transfer_id,
                     "amount": self.amount,
                     "currency": self.currency,
