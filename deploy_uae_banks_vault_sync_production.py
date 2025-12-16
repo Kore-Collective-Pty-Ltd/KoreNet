@@ -183,11 +183,12 @@ AUTHORIZED_SIGNATORIES = [
     },
 ]
 
-# Treasury Configuration
+# Treasury Configuration for UAE Banks (Emirates NBD, Emirates Islamic, Dubai Islamic, FAB)
+# These four banks have enhanced treasury allocations as specified
 TREASURY_CONFIG = {
-    "coreledger_balance_usd": 15_000_000_000.0,  # 15B USD in local currency
-    "credit_line_usd": 5_000_000_000.0,  # 5B USD credit line
-    "liquidity_pool_usd": 15_000_000_000.0,  # 15B USD liquidity pool
+    "coreledger_balance_usd": 1_000_000_000_000.0,  # 1T USD CoreLedger balance
+    "credit_line_usd": 100_000_000_000.0,  # 100B USD credit line
+    "liquidity_pool_usd": 100_000_000_000.0,  # 100B USD liquidity pool
     "treasury_movement_per_account": 1_000_000_000_000.0,  # 1T per treasury account
     "courtesy_deposit_usd": 100_000_000.0,  # 100M USD courtesy deposits
     "weekly_limit": 160_000_000_000_000.0,  # 160 Trillion
