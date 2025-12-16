@@ -100,6 +100,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -119,6 +120,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KESF',
                     gradient: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)'
@@ -126,11 +132,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadFramework();
-                await loadModules();
-                await loadIntegration();
-                await loadMonitoring();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadFramework(),
+                    loadModules(),
+                    loadIntegration(),
+                    loadMonitoring(),
+                    loadStatistics(),
+                    loadKesfIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -274,6 +284,19 @@
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function loadKesfIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    if (status) {
+                        console.log('KESF treasury integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load kesf treasury integration status:', error);
             }
         }
         
