@@ -44,6 +44,8 @@ public static class DependencyInjection
 
         services.AddSingleton<ICommonwealthReserveTreasuryService, CommonwealthReserveTreasuryService>();
 
+        services.AddSingleton<ITreasuryHubOrchestrationService, TreasuryHubOrchestrationService>();
+
         return services;
     }
 }
