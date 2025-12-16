@@ -303,6 +303,7 @@
             border-color: #667eea;
         }
     </style>
+    <script src="/js/omega-portal-sdk.js"></script>
 </head>
 <body>
     <div class="container">
@@ -534,6 +535,26 @@ DCVV Expires: ${data.dcvvExpiresAt ? new Date(data.dcvvExpiresAt).toLocaleString
         
         // Initialize on page load
         init();
+    
+        // OmegaPortalSDK Integration
+        async function loadMycardsIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getSecurityStatus().catch(() => null);
+                    if (status) {
+                        console.log('MyCards security integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load mycards security integration status:', error);
+            }
+        }
+        
+        // Initialize SDK integration on load
+        window.addEventListener('load', () => {
+            loadMycardsIntegration();
+        });
+
     </script>
 </body>
 </html>
