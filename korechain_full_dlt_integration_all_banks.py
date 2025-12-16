@@ -353,7 +353,7 @@ class KoreChainDLTIntegrationService:
                     try:
                         secret = client.get_secret(secret_name)
                         self.lick_secret = secret.value
-                        logger.info(f"LICK secret retrieved from Azure Key Vault: {secret_name}")
+                        logger.info("LICK secret retrieved from Azure Key Vault")
                         break
                     except Exception:
                         continue
@@ -363,7 +363,7 @@ class KoreChainDLTIntegrationService:
                     try:
                         jwt_secret = client.get_secret(jwt_name)
                         self.jwt_token = self._generate_jwt(jwt_secret.value)
-                        logger.info(f"JWT token generated from Azure Key Vault: {jwt_name}")
+                        logger.info("JWT token generated from Azure Key Vault")
                         break
                     except Exception:
                         continue
