@@ -444,6 +444,7 @@ class KoreCollectiveTradeKYCGenerator:
             ["Signatory", "Role", "Digital Signature", "Date"],
             ["Bryan Wayne Maiden", "Executive Director", "Digitally Signed", self.timestamp.strftime("%Y-%m-%d")],
             ["Francis Hendrika van Heerden", "Non-Executive Director", "Digitally Signed", self.timestamp.strftime("%Y-%m-%d")],
+            ["Laura Ann Lavi", "Authorized Signatory", "Digitally Signed", self.timestamp.strftime("%Y-%m-%d")],
             ["General Benjii", "Compliance Officer", "Digitally Signed", self.timestamp.strftime("%Y-%m-%d")],
             ["Kore Society Sovereign DAO", "Governance Authority", "Digitally Signed", self.timestamp.strftime("%Y-%m-%d")],
         ]
