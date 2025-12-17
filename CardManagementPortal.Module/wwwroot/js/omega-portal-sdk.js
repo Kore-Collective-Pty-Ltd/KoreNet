@@ -1,7 +1,7 @@
 /**
  * KoreNet Omega Portal SDK v2
  * Unified client for Omega Celestial Sovereign Portal endpoints
- * Version: 7.7.77.7.7-omega-celestial-sovereign-grandmaster
+ * Version: 7.7.7
  * 
  * Provides: Unified access to all KoreNet modules with quantum-grade security,
  * comprehensive audit logging, cross-module orchestration, QUEST integration,
@@ -23,7 +23,7 @@
 const OmegaPortalSDK = (() => {
     const OMEGA_API_BASE = '/api/orchestrator/omega-portal';
     const BFF_BASE = '/api/bff';
-    const SDK_VERSION = '7.7.77.7.7-omega-celestial-sovereign-grandmaster';
+    const SDK_VERSION = '7.7.7';
     
     const SUPPORTED_CURRENCIES = ['EUR', 'USD', 'ZAR', 'USDT', 'USDC', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'ADA', 'DOT', 'AVAX', 'MATIC'];
     

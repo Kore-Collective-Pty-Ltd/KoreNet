@@ -27,7 +27,7 @@ ENV DOTNET_RUNNING_IN_CONTAINER=true
 
 LABEL org.opencontainers.image.title="KoreNet JPM Liquidity Turbine"
 LABEL org.opencontainers.image.description="Liquidity Management and ULL Broadcasting System"
-LABEL org.opencontainers.image.version="7.7.77.7.7"
+LABEL org.opencontainers.image.version="7.7.7"
 LABEL org.opencontainers.image.vendor="Kore Collective Pty Ltd"
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

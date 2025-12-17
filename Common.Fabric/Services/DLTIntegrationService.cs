@@ -9,7 +9,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// DLT (Distributed Ledger Technology) Integration Service
     /// Provides unified DLT integration across ULL, UBL, UAL
-    /// Version: 7.7.77.7.7-omega-celestial-sovereign-grandmaster
+    /// Version: 7.7.7
     /// </summary>
     public interface IDLTIntegrationService
     {
@@ -82,7 +82,7 @@ namespace Common.Fabric.Services
                 Metadata = new Dictionary<string, object>
                 {
                     { "traceId", traceId },
-                    { "version", "7.7.77.7.7-omega-celestial-sovereign-grandmaster" }
+                    { "version", "7.7.7" }
                 }
             };
 
