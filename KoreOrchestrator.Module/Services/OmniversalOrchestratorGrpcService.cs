@@ -6,7 +6,7 @@ namespace KoreOrchestrator.Module.Services;
 
 
     // gRPC service enhanced with omega-celestial-sovereign integration
-    // Version: 7.7.77.7.7-omega-celestial-sovereign-grandmaster
+    // Version: 7.7.7
     // Features: Cross-module visibility, DLT sync, LICK authentication
 
     public class OmniversalOrchestratorGrpcService : OmniversalOrchestrator.OmniversalOrchestratorBase
