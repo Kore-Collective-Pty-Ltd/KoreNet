@@ -103,7 +103,7 @@ def release_ward_capital_vault_funds():
 
     except Exception as e:
         logger.error(f"❌ Vault release error: {e}")
-        return f"error-ward-capital-release-{int(time.time())}"
+        raise RuntimeError("Operation failed - see logs for details")
 
 
 def dissolve_vault_pairings():
@@ -197,7 +197,7 @@ def sync_with_master_vault():
 
     except Exception as e:
         logger.error(f"❌ Master vault sync error: {e}")
-        return f"error-ward-capital-sync-{int(time.time())}"
+        raise RuntimeError("Operation failed - see logs for details")
 
 
 def broadcast_to_ull():
@@ -245,7 +245,7 @@ def broadcast_to_ull():
 
     except Exception as e:
         logger.error(f"❌ ULL broadcast error: {e}")
-        return f"error-ward-capital-broadcast-{int(time.time())}"
+        raise RuntimeError("Operation failed - see logs for details")
 
 
 def reinstate_vault_pairings():
@@ -286,7 +286,7 @@ def reinstate_vault_pairings():
 
     except Exception as e:
         logger.error(f"❌ Pairing reinstatement error: {e}")
-        return f"error-ward-capital-reinstate-{int(time.time())}"
+        raise RuntimeError("Operation failed - see logs for details")
 
 
 def generate_release_documentation():
