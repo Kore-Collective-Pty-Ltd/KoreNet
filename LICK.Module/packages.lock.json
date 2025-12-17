@@ -51,6 +51,17 @@
           "Grpc.Tools": "2.67.0"
         }
       },
+      "Grpc.AspNetCore.Server.Reflection": {
+        "type": "Direct",
+        "requested": "[2.67.0, )",
+        "resolved": "2.67.0",
+        "contentHash": "QJEaJo/cYIYlKZ4DOqkbmKQP1OSVCw2ZwErLEbgbwZeUc0tCc+Z+e9/5/KJEGxMFcH3Kc+kcyoezR5AMH5GyGA==",
+        "dependencies": {
+          "Google.Protobuf": "3.27.0",
+          "Grpc.AspNetCore.Server": "2.67.0",
+          "Grpc.Reflection": "2.67.0"
+        }
+      },
       "Grpc.Tools": {
         "type": "Direct",
         "requested": "[2.67.0, )",
@@ -203,16 +214,6 @@
           "Grpc.Net.ClientFactory": "2.67.0"
         }
       },
-      "Grpc.AspNetCore.Server.Reflection": {
-        "type": "Transitive",
-        "resolved": "2.66.0",
-        "contentHash": "B34FAG9XQ3TiQJT4Tg1KgmtxzWDaHZszu79M2K7mvfC3iRIVgqknxuc9Wp2xTpeWih8iQ1aj2vDD3CqRgWbl4g==",
-        "dependencies": {
-          "Google.Protobuf": "3.27.0",
-          "Grpc.AspNetCore.Server": "2.66.0",
-          "Grpc.Reflection": "2.66.0"
-        }
-      },
       "Grpc.Core": {
         "type": "Transitive",
         "resolved": "2.46.6",
@@ -255,11 +256,11 @@
       },
       "Grpc.Reflection": {
         "type": "Transitive",
-        "resolved": "2.66.0",
-        "contentHash": "7nehpWepeZMD5nOA+DIq020UikgfTgmGqKwBHxoDYbQELmhuM9zkWO8xYlfd0C8UqdKB+enZYInGpVM1vIveEw==",
+        "resolved": "2.67.0",
+        "contentHash": "/3a3FIZzcpT6uC08j+JfA41UMSXKpPnxAZh7yv+6r6MLDXlDj08DWrLkFv8FEVFSxT/1QYpD8r81JJYWhCUIRg==",
         "dependencies": {
           "Google.Protobuf": "3.27.0",
-          "Grpc.Core.Api": "2.66.0"
+          "Grpc.Core.Api": "2.67.0"
         }
       },
       "HashiCorp.Vault": {
@@ -1587,7 +1588,7 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
-          "KoreCardGateway.Module": "[7.7.7, )",
+          "KoreCardGateway.Module": "[10.7.7, )",
           "Microsoft.EntityFrameworkCore": "[9.0.0, )",
           "Microsoft.EntityFrameworkCore.Relational": "[9.0.0, )",
           "Microsoft.Extensions.Configuration": "[9.0.9, )",
