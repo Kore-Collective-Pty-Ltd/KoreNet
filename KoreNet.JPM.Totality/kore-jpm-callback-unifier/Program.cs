@@ -14,7 +14,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "KoreNet JPM Callback Unifier",
-        Version = "7.7.77.7.7",
+        Version = "7.7.7",
         Description = "JPMorgan Chase Callback Unifier - Unified webhook and callback management for payment notifications",
         Contact = new OpenApiContact
         {
@@ -72,7 +72,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Callback Unifier",
-    version = "7.7.77.7.7",
+    version = "7.7.7",
     features = new[]
     {
         "Unified Webhook Management",

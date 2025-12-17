@@ -9,7 +9,7 @@ namespace KoreNetMobileApp.Services;
 
 /// <summary>
 /// KoreNet API Service with APO Visibility Pipeline, DLT Integration, and LICK Authentication
-/// Version: 7.7.77.7.7-omega-celestial-sovereign-grandmaster
+/// Version: 7.7.7
 /// </summary>
 public class KoreNetApiService : IKoreNetApiService
 {
@@ -494,7 +494,7 @@ public class LICKAuthResult
 {
     public bool Authenticated { get; set; }
     public string Module { get; set; } = string.Empty;
-    public string Version { get; set; } = "7.7.77.7.7-omega-celestial-sovereign-grandmaster";
+    public string Version { get; set; } = "7.7.7";
     public List<string> Capabilities { get; set; } = new();
 }
 
