@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add gRPC services
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 // Add controllers
 builder.Services.AddControllers();
@@ -33,6 +34,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 // Map gRPC services
+app.MapGrpcReflectionService();
 app.MapGrpcService<SmartContractsGrpcService>();
 
 app.MapGet("/", () => new
