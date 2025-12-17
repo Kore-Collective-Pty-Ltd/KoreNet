@@ -1129,7 +1129,7 @@ public class OrchestrationBFFController : ControllerBase
                     activeTransactions = 42,
                     quantumValidated = true,
                     lastValidation = DateTime.UtcNow,
-                    sdkVersion = "7.7.77.7.7-omega-celestial-sovereign-grandmaster"
+                    sdkVersion = "7.7.7"
                 });
             }
 
@@ -1211,7 +1211,7 @@ public class OrchestrationBFFController : ControllerBase
                     modulesCount = 17,
                     orchestrationLevel = "GRANDMASTER",
                     lastOrchestration = DateTime.UtcNow,
-                    sdkVersion = "7.7.77.7.7-omega-celestial-sovereign-grandmaster"
+                    sdkVersion = "7.7.7"
                 });
             }
 
@@ -1300,7 +1300,7 @@ public class OrchestrationBFFController : ControllerBase
                     integrationsCount = 24,
                     commandCenterActive = true,
                     lastCommand = DateTime.UtcNow,
-                    sdkVersion = "7.7.77.7.7-omega-celestial-sovereign-grandmaster"
+                    sdkVersion = "7.7.7"
                 });
             }
 
@@ -1394,7 +1394,7 @@ public class OrchestrationBFFController : ControllerBase
                     totalCount = 5,
                     immutable = true,
                     hashAlgorithm = "SHA3-512",
-                    sdkVersion = "7.7.77.7.7-omega-celestial-sovereign-grandmaster"
+                    sdkVersion = "7.7.7"
                 });
             }
 
@@ -1446,7 +1446,7 @@ public class OrchestrationBFFController : ControllerBase
                     },
                     timestamp = DateTime.UtcNow,
                     refreshInterval = 5000,
-                    sdkVersion = "7.7.77.7.7-omega-celestial-sovereign-grandmaster"
+                    sdkVersion = "7.7.7"
                 });
             }
 
