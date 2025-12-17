@@ -59,6 +59,10 @@ namespace Common.Fabric
             services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
             services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
             
+            // Ledger Sync Orchestrator - Comprehensive ledger synchronization, merging, and broadcasting
+            // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
+            services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
+            
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
             services.AddScoped<ISwiftMessageGenerationService, SwiftMessageGenerationService>();
             services.AddScoped<IFourSignatoryNotarizationService, FourSignatoryNotarizationService>();
