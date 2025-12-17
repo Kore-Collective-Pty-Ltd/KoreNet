@@ -319,106 +319,164 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Execute full orchestration workflow: sync, merge, broadcast, OmniVision, gBCC launch, sovereignty
+        /// Execute full orchestration workflow with Quantum Global Audit triple-flow
+        /// Includes: Ledger Sync, Triple-Flow (Quantum + Global + Audit), OmniVision GodMode,
+        /// Sovereignty Assertion, GBCC Launch, GFO Tail Operations, and Finalization
         /// </summary>
         [HttpPost("full-orchestration")]
-        [ProducesResponseType(200)]
+        [ProducesResponseType(typeof(LedgerSyncModels.FullOrchestrationResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(401)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> ExecuteFullOrchestration(
-            [FromBody] FullOrchestrationRequest request,
+            [FromBody] LedgerSyncModels.FullOrchestrationRequest request,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Executing full orchestration workflow requested by {RequestedBy}", request.RequestedBy);
+                _logger.LogInformation("Executing full orchestration workflow with Quantum Global Audit requested by {RequestedBy}", request.RequestedBy);
 
-                // Phase 1: Comprehensive Sync
-                var syncResult = await _orchestrator.ExecuteComprehensiveSyncAsync(new LedgerSyncModels.LedgerSyncRequest
-                {
-                    IncludeKoreLedger = true,
-                    IncludeCoreLedger = true,
-                    IncludeULL = true,
-                    IncludeUAL = true,
-                    IncludeUBL = true,
-                    IncludeKoreChain = true,
-                    SyncVaults = true,
-                    BroadcastAfterSync = true,
-                    RequestedBy = request.RequestedBy
-                }, ct);
-
-                // Phase 2: OmniVision GodMode 48 Hours
-                var godMode48h = await _orchestrator.ActivateOmniVisionGodModeAsync(new LedgerSyncModels.OmniVisionGodModeRequest
-                {
-                    Mode = "OMNIVISION_GODMODE_48H",
-                    Duration = TimeSpan.FromHours(48),
-                    EnableUniversalVisibility = true,
-                    EnableOmniversalSync = true,
-                    EnableQuantumAudit = true,
-                    RequestedBy = request.RequestedBy
-                }, ct);
-
-                // Phase 3: OmniVision GodMode 12 Months
-                var godMode12m = await _orchestrator.ActivateOmniVisionGodModeAsync(new LedgerSyncModels.OmniVisionGodModeRequest
-                {
-                    Mode = "OMNIVISION_GODMODE_12M",
-                    Duration = TimeSpan.FromDays(365),
-                    EnableUniversalVisibility = true,
-                    EnableOmniversalSync = true,
-                    EnableQuantumAudit = true,
-                    RequestedBy = request.RequestedBy
-                }, ct);
-
-                // Phase 4: Global Sovereignty Assertion
-                var sovereigntyResult = await _orchestrator.AssertGlobalSovereigntyAsync(new LedgerSyncModels.SovereigntyAssertionRequest
-                {
-                    AssertionType = "GLOBAL_SOVEREIGNTY",
-                    EnableMindfulTruth = true,
-                    EnablePowerAssertion = true,
-                    RequestedBy = request.RequestedBy
-                }, ct);
-
-                // Phase 5: gBCC Launch and Go-Live
-                var gbccResult = await _orchestrator.LaunchGBCCAsync(new LedgerSyncModels.GBCCLaunchRequest
-                {
-                    LaunchMode = "FULL_LAUNCH",
-                    HandOverReigns = request.HandOverReigns,
-                    HandoverTarget = request.HandoverTarget ?? "KoreSocietySovereignDAOCooperative",
-                    RequestedBy = request.RequestedBy
-                }, ct);
-
-                var overallSuccess = syncResult.Success && godMode48h.Success && godMode12m.Success &&
-                                    sovereigntyResult.Success && gbccResult.Success;
+                var result = await _orchestrator.ExecuteFullOrchestrationAsync(request, ct);
 
                 _logger.LogInformation(
-                    "Full orchestration completed. Success: {Success}, SyncId: {SyncId}, LaunchId: {LaunchId}",
-                    overallSuccess, syncResult.SyncId, gbccResult.LaunchId);
+                    "Full orchestration completed. OrchestrationId: {OrchestrationId}, Status: {Status}, Phases: {SuccessfulPhases}/{TotalPhases}",
+                    result.OrchestrationId, result.Status, result.Summary.SuccessfulPhases, result.Summary.TotalPhases);
 
                 return Ok(new
                 {
-                    success = overallSuccess,
+                    success = result.Success,
+                    orchestrationId = result.OrchestrationId,
+                    status = result.Status,
+                    startedAt = result.StartedAt,
+                    completedAt = result.CompletedAt,
+                    duration = result.Duration.TotalSeconds,
                     phases = new
                     {
-                        comprehensiveSync = new { success = syncResult.Success, syncId = syncResult.SyncId },
-                        omniVisionGodMode48h = new { success = godMode48h.Success, activationId = godMode48h.ActivationId },
-                        omniVisionGodMode12m = new { success = godMode12m.Success, activationId = godMode12m.ActivationId },
-                        sovereigntyAssertion = new { success = sovereigntyResult.Success, assertionId = sovereigntyResult.AssertionId },
-                        gbccLaunch = new { success = gbccResult.Success, launchId = gbccResult.LaunchId, status = gbccResult.Status }
+                        ledgerSync = result.LedgerSyncPhase != null ? new
+                        {
+                            success = result.LedgerSyncPhase.Success,
+                            syncId = result.LedgerSyncPhase.SyncId,
+                            totalLedgersSynced = result.LedgerSyncPhase.TotalLedgersSynced,
+                            totalEntriesSynced = result.LedgerSyncPhase.TotalEntriesSynced
+                        } : null,
+                        tripleFlow = result.TripleFlowPhase != null ? new
+                        {
+                            success = result.TripleFlowPhase.Success,
+                            tripleFlowId = result.TripleFlowPhase.TripleFlowId,
+                            allFlowsSuccessful = result.TripleFlowPhase.AllFlowsSuccessful,
+                            aggregatedStatus = result.TripleFlowPhase.AggregatedStatus,
+                            quantumFlow = result.TripleFlowPhase.QuantumFlow != null ? new
+                            {
+                                success = result.TripleFlowPhase.QuantumFlow.Success,
+                                flowId = result.TripleFlowPhase.QuantumFlow.FlowId,
+                                totalValuation = result.TripleFlowPhase.QuantumFlow.TotalValuation,
+                                valuationCurrency = result.TripleFlowPhase.QuantumFlow.ValuationCurrency,
+                                liquidityScore = result.TripleFlowPhase.QuantumFlow.LiquidityScore,
+                                riskScore = result.TripleFlowPhase.QuantumFlow.RiskScore,
+                                quantumSignature = result.TripleFlowPhase.QuantumFlow.QuantumSignature
+                            } : null,
+                            globalFlow = result.TripleFlowPhase.GlobalFlow != null ? new
+                            {
+                                success = result.TripleFlowPhase.GlobalFlow.Success,
+                                flowId = result.TripleFlowPhase.GlobalFlow.FlowId,
+                                selectedRoute = result.TripleFlowPhase.GlobalFlow.SelectedRoute,
+                                selectedBridge = result.TripleFlowPhase.GlobalFlow.SelectedBridge,
+                                successfulBroadcasts = result.TripleFlowPhase.GlobalFlow.SuccessfulBroadcasts,
+                                masterVaultSynced = result.TripleFlowPhase.GlobalFlow.MasterVaultSynced
+                            } : null,
+                            auditFlow = result.TripleFlowPhase.AuditFlow != null ? new
+                            {
+                                success = result.TripleFlowPhase.AuditFlow.Success,
+                                flowId = result.TripleFlowPhase.AuditFlow.FlowId,
+                                complianceVerified = result.TripleFlowPhase.AuditFlow.ComplianceVerified,
+                                amlCleared = result.TripleFlowPhase.AuditFlow.AMLCleared,
+                                ofacCleared = result.TripleFlowPhase.AuditFlow.OFACCleared,
+                                kycVerified = result.TripleFlowPhase.AuditFlow.KYCVerified,
+                                baselIIICompliant = result.TripleFlowPhase.AuditFlow.BaselIIICompliant,
+                                fatfCompliant = result.TripleFlowPhase.AuditFlow.FATFCompliant,
+                                zkProofHash = result.TripleFlowPhase.AuditFlow.ZkProofHash
+                            } : null
+                        } : null,
+                        omniVision = result.OmniVisionPhase != null ? new
+                        {
+                            success = result.OmniVisionPhase.Success,
+                            activationId48H = result.OmniVisionPhase.ActivationId48H,
+                            activationId12M = result.OmniVisionPhase.ActivationId12M,
+                            expiresAt48H = result.OmniVisionPhase.ExpiresAt48H,
+                            expiresAt12M = result.OmniVisionPhase.ExpiresAt12M,
+                            activeFeatures = result.OmniVisionPhase.ActiveFeatures
+                        } : null,
+                        sovereignty = result.SovereigntyPhase != null ? new
+                        {
+                            success = result.SovereigntyPhase.Success,
+                            assertionId = result.SovereigntyPhase.AssertionId,
+                            gbccLaunchId = result.SovereigntyPhase.GBCCLaunchId,
+                            gbccStatus = result.SovereigntyPhase.GBCCStatus,
+                            activeAssertions = result.SovereigntyPhase.ActiveAssertions,
+                            activeSystems = result.SovereigntyPhase.ActiveSystems
+                        } : null,
+                        gfoTail = result.GFOTailPhase != null ? new
+                        {
+                            success = result.GFOTailPhase.Success,
+                            gfoId = result.GFOTailPhase.GFOId,
+                            clslFinalized = result.GFOTailPhase.CLSLFinalized,
+                            lcrCommitted = result.GFOTailPhase.LCRCommitted,
+                            shadeTagsCleared = result.GFOTailPhase.SHADETagsCleared,
+                            finalStatus = result.GFOTailPhase.FinalStatus
+                        } : null,
+                        finalization = result.FinalizationPhase != null ? new
+                        {
+                            success = result.FinalizationPhase.Success,
+                            finalizationId = result.FinalizationPhase.FinalizationId,
+                            pdfGenerated = result.FinalizationPhase.PDFGenerated,
+                            blockchainAnchored = result.FinalizationPhase.BlockchainAnchored,
+                            blockchainTxHash = result.FinalizationPhase.BlockchainTxHash
+                        } : null
                     },
+                    notarization = result.NotarizationResult != null ? new
+                    {
+                        success = result.NotarizationResult.Success,
+                        notarizationId = result.NotarizationResult.NotarizationId,
+                        certificateNumber = result.NotarizationResult.CertificateNumber,
+                        signatories = result.NotarizationResult.Signatories.Select(s => new
+                        {
+                            name = s.SignatoryName,
+                            role = s.SignatoryRole,
+                            signed = s.Signed
+                        })
+                    } : null,
+                    blockchainAnchor = result.BlockchainAnchor != null ? new
+                    {
+                        success = result.BlockchainAnchor.Success,
+                        transactionHash = result.BlockchainAnchor.TransactionHash,
+                        blockNumber = result.BlockchainAnchor.BlockNumber,
+                        chain = result.BlockchainAnchor.Chain
+                    } : null,
                     summary = new
                     {
-                        totalLedgersSynced = syncResult.TotalLedgersSynced,
-                        totalEntriesSynced = syncResult.TotalEntriesSynced,
-                        activeFeatures = godMode48h.ActiveFeatures.Count + godMode12m.ActiveFeatures.Count,
-                        activeAssertions = sovereigntyResult.ActiveAssertions.Count,
-                        activeSystems = gbccResult.ActiveSystems.Count
-                    }
+                        totalPhases = result.Summary.TotalPhases,
+                        successfulPhases = result.Summary.SuccessfulPhases,
+                        failedPhases = result.Summary.FailedPhases,
+                        totalLedgersSynced = result.Summary.TotalLedgersSynced,
+                        totalEntriesSynced = result.Summary.TotalEntriesSynced,
+                        activeFeatures = result.Summary.ActiveFeatures,
+                        activeAssertions = result.Summary.ActiveAssertions,
+                        activeSystems = result.Summary.ActiveSystems,
+                        successfulBroadcasts = result.Summary.SuccessfulBroadcasts,
+                        totalValuation = result.Summary.TotalValuation,
+                        valuationCurrency = result.Summary.ValuationCurrency,
+                        allComplianceFrameworksPassed = result.Summary.AllComplianceFrameworksPassed,
+                        gfoTailOperationsComplete = result.Summary.GFOTailOperationsComplete,
+                        blockchainAnchored = result.Summary.BlockchainAnchored,
+                        notarizationComplete = result.Summary.NotarizationComplete
+                    },
+                    errors = result.Errors,
+                    warnings = result.Warnings
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to execute full orchestration");
+                _logger.LogError(ex, "Failed to execute full orchestration with Quantum Global Audit");
                 return StatusCode(500, new
                 {
                     error = "Failed to execute full orchestration",
@@ -426,12 +484,5 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-    }
-
-    public class FullOrchestrationRequest
-    {
-        public string RequestedBy { get; set; } = string.Empty;
-        public bool HandOverReigns { get; set; } = true;
-        public string? HandoverTarget { get; set; }
     }
 }
