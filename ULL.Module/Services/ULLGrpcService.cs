@@ -10,7 +10,12 @@ namespace ULL.Module.Services;
 /// Comprehensive ULL (Universal Ledger Layer) gRPC Service providing
 /// universal visibility, ledger broadcasting, and compliance synchronization.
 /// </summary>
-public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.77.7.7-omega-celestial-sovereign-grandmaster
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
 {
     private readonly IULLService _ullService;
     private readonly IUniversalVisibilityService _visibilityService;
