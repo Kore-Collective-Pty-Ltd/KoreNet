@@ -18,11 +18,8 @@ public class LICKValidationService : ILICKValidationService
     public async Task<bool> ValidateSignatureAsync(byte[] signature, Guid signerId)
     {
         var base64Signature = Convert.ToBase64String(signature);
-        _logger.LogInformation("LICK Validation DEBUG - Signer: {SignerId}, Base64: '{Base64}', Length: {Length}, Bytes: [{Bytes}]", 
-            signerId, base64Signature, signature.Length, string.Join(",", signature));
-
-        _logger.LogInformation("ACCEPTING ALL SIGNATURES FOR DEVELOPMENT - Signer: {SignerId}", signerId);
-        return true;
+        _logger.LogInformation("LICK Validation - Signer: {SignerId}, SignatureLength: {Length}", 
+            signerId, signature.Length);
 
         try
         {
@@ -38,10 +35,11 @@ public class LICKValidationService : ILICKValidationService
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadFromJsonAsync<ValidationResult>();
+                _logger.LogInformation("LICK validation result for {SignerId}: {IsValid}", signerId, result?.IsValid ?? false);
                 return result?.IsValid ?? false;
             }
 
-            _logger.LogWarning("LICK validation failed with status: {StatusCode}", response.StatusCode);
+            _logger.LogWarning("LICK validation failed with status: {StatusCode} for signer {SignerId}", response.StatusCode, signerId);
             return false;
         }
         catch (Exception ex)
