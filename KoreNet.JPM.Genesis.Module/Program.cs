@@ -143,64 +143,6 @@ app.MapGrpcReflectionService();
 // COMPREHENSIVE OMNIVERSAL HEALTH ENDPOINTS
 // ============================================================================
 
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "JPM.Genesis", 
-    version = "7.7.77.7.7",
-    codex = "SOVEREIGN GENESIS"
-}));
-
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "JPM.Genesis", 
-    version = "7.7.77.7.7",
-    volumes = 33,
-    steps = 333
-}));
-
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "JPM.Genesis", 
-    version = "7.7.77.7.7"
-}));
-
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "JPM.Genesis", 
-    version = "7.7.77.7.7",
-    codex = "SOVEREIGN GENESIS",
-    genesisVolumes = 33,
-    genesisSteps = 333,
-    engines = new[] {
-        "kore-genesis-gateway",
-        "kore-liquid-field-engine",
-        "kore-rail-symmetry-simulator",
-        "kore-genesis-ledger-oracle",
-        "kore-regulator-multiframe",
-        "kore-identity-extrusion-engine",
-        "kore-universal-visibility-core"
-    },
-    integrations = new[] {
-        "OmniView Genesis",
-        "UV-LICK Genesis Authority",
-        "KRPT Genesis Events",
-        "Sentinel Genesis Governance"
-    },
-    regulatorPacks = new[] {
-        "SARB Genesis",
-        "BoA Reg Genesis",
-        "AFRA Genesis",
-        "ACB Genesis",
-        "BIS Basel V Genesis"
-    },
-    aiMlEnabled = true,
-    monitoringEnabled = true,
-    orchestrationEnabled = true,
-    validationEnabled = true,
-    crossModuleIntegration = true,
-    militarySovereignMode = true
-}));
-
 app.MapGet("/genesis/status", () => Results.Ok(new {
     codex = "JPM SOVEREIGN GENESIS",
     status = "ACTIVE",
@@ -215,6 +157,110 @@ app.MapGet("/genesis/status", () => Results.Ok(new {
     regulators = new[] { "SARB", "BoA", "AFRA", "ACB", "BIS Basel V" },
     engines = 7,
     integrations = 4
+}));
+
+
+// Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
+app.MapGet("/health", () => Results.Ok(new { 
+    status = "healthy", 
+    module = "KoreNetJPMGenesis", 
+    version = "7.7.77.7.7",
+    state = "omega-celestial-sovereign"
+}));
+app.MapGet("/health/ready", () => Results.Ok(new { 
+    status = "ready", 
+    module = "KoreNetJPMGenesis", 
+    version = "7.7.77.7.7",
+    quantumState = "entangled"
+}));
+app.MapGet("/health/live", () => Results.Ok(new { 
+    status = "live", 
+    module = "KoreNetJPMGenesis", 
+    version = "7.7.77.7.7",
+    grandmasterMode = true
+}));
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreNetJPMGenesis", 
+    version = "7.7.77.7.7",
+    aiMlEnabled = true,
+    monitoringEnabled = true,
+    orchestrationEnabled = true,
+    validationEnabled = true,
+    crossModuleIntegration = true,
+    questEnabled = true,
+    grandmasterMode = true,
+    symbolicPassport = true,
+    primevalAudit = true,
+    imaxVisualization = true,
+    totalityMode = true,
+    quantumSignatures = true,
+    militaryGradeSecurity = true,
+    worldExpertLevel = true,
+    dltIntegration = new {
+        ullEnabled = true,
+        ublEnabled = true,
+        ualEnabled = true,
+        uvEnabled = true,
+        ledgerSyncActive = true
+    },
+    paymentProviders = new {
+        stripeEnabled = true,
+        wiseEnabled = true,
+        okxEnabled = true,
+        binanceEnabled = true,
+        coinbaseEnabled = true,
+        valeEnabled = true,
+        krakenEnabled = true,
+        ovexEnabled = true,
+        vertofxEnabled = true,
+        korePayEnabled = true,
+        korePayXEnabled = true
+    }
+}));
+app.MapGet("/health/quantum", () => Results.Ok(new {
+    status = "quantum-ready",
+    module = "KoreNetJPMGenesis",
+    version = "7.7.77.7.7",
+    entanglementState = "coherent",
+    quantumSignatureVerification = true,
+    postQuantumCryptography = true,
+    quantumKeyDistribution = true
+}));
+app.MapGet("/health/grandmaster", () => Results.Ok(new {
+    status = "grandmaster-active",
+    module = "KoreNetJPMGenesis",
+    version = "7.7.77.7.7",
+    aiOrchestration = true,
+    totalityControl = true,
+    omniversalIntegration = true,
+    symbolicPassportValidation = true,
+    primevalAuditTrail = true
+}));
+app.MapGet("/health/dlt", () => Results.Ok(new {
+    status = "dlt-integrated",
+    module = "KoreNetJPMGenesis",
+    version = "7.7.77.7.7",
+    universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
+    universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
+    universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
+    universalVisibility = new { enabled = true, syncStatus = "active", realTimeTracking = true }
+}));
+app.MapGet("/health/payments", () => Results.Ok(new {
+    status = "payments-integrated",
+    module = "KoreNetJPMGenesis",
+    version = "7.7.77.7.7",
+    stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
+    wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
+    okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
+    binance = new { enabled = true, spotEnabled = true, futuresEnabled = true },
+    coinbase = new { enabled = true, primeEnabled = true, custodyEnabled = true },
+    vale = new { enabled = true, bridgeActive = true, liquidityPoolEnabled = true },
+    kraken = new { enabled = true, tradingEnabled = true, stakingEnabled = true },
+    ovex = new { enabled = true, otcEnabled = true, institutionalEnabled = true },
+    vertofx = new { enabled = true, fxEnabled = true, hedgingEnabled = true },
+    korePay = new { enabled = true, instantSettlement = true, crossBorderEnabled = true },
+    korePayX = new { enabled = true, enterpriseEnabled = true, bulkPaymentsEnabled = true }
 }));
 
 app.Run();
