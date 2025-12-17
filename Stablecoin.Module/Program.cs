@@ -11,6 +11,7 @@ builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Conf
 builder.Services.AddCommonFabric(builder.Configuration);
 // builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
 {
@@ -47,6 +48,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGrpcReflectionService();
 app.MapGrpcService<StablecoinGrpcService>();
 app.MapGet("/", () => "Stablecoin Module - EURC Basket Peg System");
 

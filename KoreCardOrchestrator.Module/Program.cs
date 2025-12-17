@@ -9,6 +9,7 @@ using Common.Fabric.Audit;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
 
 builder.Services.AddCommonFabric(builder.Configuration);
@@ -26,6 +27,7 @@ builder.Services.AddHealthChecks();
 var app = builder.Build();
 
 app.UseRouting();
+app.MapGrpcReflectionService();
 app.MapGrpcService<UniversalCardOrchestrator>();
 app.MapControllers();
 app.MapHealthChecks("/health");

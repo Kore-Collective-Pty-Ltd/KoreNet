@@ -43,6 +43,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGrpcReflectionService();
 app.MapGrpcService<KoreSettlementGrpcService>();
 // gRPC reflection is automatically available after AddGrpcReflection() - no explicit mapping needed
 
