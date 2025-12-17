@@ -19,6 +19,7 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorSe
 builder.Services.AddScoped<IAuditTrail, AuditTrail>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
 
 builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>

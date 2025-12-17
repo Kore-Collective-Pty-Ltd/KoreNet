@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services
 builder.Services.AddControllers();
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpClient();
@@ -101,6 +102,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGrpcReflectionService();
 app.MapGrpcService<EscrowGrpcService>();
 
 
