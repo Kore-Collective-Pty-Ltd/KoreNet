@@ -25,6 +25,7 @@ builder.Services.AddHttpClient();
 
 // Add gRPC
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 // Add controllers
 builder.Services.AddControllers();
@@ -52,6 +53,7 @@ app.UseCors("AdminPortalPolicy");
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGrpcReflectionService();
 app.MapGrpcService<KoreRouterGrpcService>();
 
 

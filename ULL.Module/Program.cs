@@ -17,6 +17,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 // Add services
 builder.Services.AddControllers();
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -53,6 +54,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGrpcReflectionService();
 app.MapGrpcService<ULLGrpcService>();
 
 
