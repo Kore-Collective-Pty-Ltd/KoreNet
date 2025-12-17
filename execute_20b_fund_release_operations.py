@@ -306,11 +306,11 @@ def release_single_vault_funds(vault):
             return {
                 "success": True,
                 "vault_id": vault_id,
-                "release_id": f"simulated-release-{vault_id}-{int(time.time())}",
+                "release_id": None, "error": "API call failed",
                 "status": "FAILED",
                 "amount_released": "FULL_BALANCE",
                 "timestamp": datetime.utcnow().isoformat(),
-                "note": "Simulated due to API connectivity issues",
+                "error": "API connectivity failed",
             }
 
     except Exception as e:
@@ -399,11 +399,11 @@ def sync_with_master_vault():
         else:
             logger.error(f"âŒ Master vault sync failed: {response.status_code}")
             logger.info("ðŸ”„ Using simulated sync due to API issues...")
-            return f"simulated-sync-{int(time.time())}"
+            raise RuntimeError("Operation failed - no simulation fallback in production")
 
     except Exception as e:
         logger.error(f"âŒ Master vault sync error: {e}")
-        return f"error-sync-{int(time.time())}"
+        raise RuntimeError("Operation failed - see logs for details")
 
 
 def release_vault_pairings():
@@ -544,11 +544,11 @@ def force_fund_release():
         else:
             logger.error(f"âŒ Force fund release failed: {response.status_code}")
             logger.info("ðŸ”„ Using simulated force release...")
-            return f"simulated-force-release-{int(time.time())}"
+            raise RuntimeError("Operation failed - no simulation fallback in production")
 
     except Exception as e:
         logger.error(f"âŒ Force fund release error: {e}")
-        return f"error-force-release-{int(time.time())}"
+        raise RuntimeError("Operation failed - see logs for details")
 
 
 def reinstate_vault_pairings(released_pairings):
