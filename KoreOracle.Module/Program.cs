@@ -9,6 +9,7 @@ using Common.Fabric.Security;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();
 builder.Services.AddLogging();
 builder.Services.AddSingleton<LickSigner>();
@@ -39,6 +40,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGrpcReflectionService();
 app.MapGrpcService<OracleDataService>();
 
 app.RunAsync();
