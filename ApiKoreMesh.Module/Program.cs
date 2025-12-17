@@ -32,6 +32,7 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
