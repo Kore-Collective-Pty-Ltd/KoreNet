@@ -215,16 +215,33 @@ class CoreLedgerDepositor:
 
 
 def load_bic_directory() -> List[Dict[str, Any]]:
-    """Load banks from BIC directory"""
+    """Load banks from BIC directory (supports NDJSON format)"""
     bic_file = os.path.join(os.path.dirname(__file__), "bic_directory_raw.json")
     
     if os.path.exists(bic_file):
+        banks = []
         with open(bic_file, 'r') as f:
-            data = json.load(f)
-            if isinstance(data, list):
-                return data
-            elif isinstance(data, dict) and "banks" in data:
-                return data["banks"]
+            # Try NDJSON format first (one JSON object per line)
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        entry = json.loads(line)
+                        # Extract bank info from OpenSanctions format
+                        props = entry.get("properties", {})
+                        bank = {
+                            "name": entry.get("caption", props.get("name", ["Unknown"])[0] if props.get("name") else "Unknown"),
+                            "swift": props.get("swiftBic", [""])[0] if props.get("swiftBic") else "",
+                            "country": props.get("country", ["XX"])[0].upper() if props.get("country") else "XX",
+                            "address": props.get("address", [""])[0] if props.get("address") else "",
+                            "lei": props.get("lei", [""])[0] if props.get("lei") else ""
+                        }
+                        banks.append(bank)
+                    except json.JSONDecodeError:
+                        continue
+        
+        if banks:
+            return banks
     
     logger.warning("BIC directory not found, using default bank list")
     return []
