@@ -11,6 +11,7 @@ builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Conf
 builder.Services.AddCommonFabric(builder.Configuration);
 // builder.Services.AddFabricData(builder.Configuration); // Commented out - Fabric.Data reference removed due to type ambiguity
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
 {
@@ -48,7 +49,8 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// app.MapGrpcService<ValuesService>(); // Commented out - ValuesService has type ambiguity issues
+app.MapGrpcReflectionService();
+app.MapGrpcService<ValuesService>(); // Commented out - ValuesService has type ambiguity issues
 app.MapGet("/", () => "KoreValues Module - Data & Logic Processing Service");
 
 

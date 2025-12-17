@@ -33,6 +33,7 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<IMonitoringService, MonitoringService>();
 builder.Services.AddHealthChecks();
