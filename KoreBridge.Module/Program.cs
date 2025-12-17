@@ -27,6 +27,7 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddControllers();
 builder.Services.AddSignalR().AddMessagePackProtocol();
 
@@ -124,7 +125,8 @@ var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// app.MapGrpcService<CrossChainBridgeService>();
+app.MapGrpcReflectionService();
+app.MapGrpcService<CrossChainBridgeService>();
 app.MapControllers();
 app.MapHub<CrossChainHub>("/hubs/crosschain");
 
