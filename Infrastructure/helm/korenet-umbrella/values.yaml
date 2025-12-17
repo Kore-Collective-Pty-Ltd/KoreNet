@@ -939,3 +939,5 @@ sentinel-live-monitor:
       value: "rabbitmq.default.svc.cluster.local"
     - name: REDIS_HOST
       value: "redis-master.default.svc.cluster.local"
+
+# Deployment trigger: 2025-12-17T06:29:17Z - Clearstream and CoreLedger API endpoints
