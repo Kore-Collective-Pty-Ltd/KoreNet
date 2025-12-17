@@ -11,6 +11,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 
 // Add gRPC
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 
 // Add controllers
 builder.Services.AddControllers();
