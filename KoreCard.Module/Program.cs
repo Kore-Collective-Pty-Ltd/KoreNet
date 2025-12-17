@@ -144,7 +144,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/", () => new
 {
     service = "KoreCard API",
-    version = "7.7.77.7.7",
+    version = "7.7.7",
     description = "Complete KoreNet Card Issuance and Processing Platform",
     compliance = new[] { "PCI-DSS Level 1", "PSD2/SCA", "GDPR/CCPA", "ISO-8583" },
     endpoints = new
@@ -203,7 +203,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "KoreCard",
-        version = "7.7.77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

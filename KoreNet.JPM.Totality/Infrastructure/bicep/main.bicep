@@ -1,5 +1,5 @@
 // JPM Totality Infrastructure - Main Deployment Template
-// Version: 7.7.77.7.7
+// Version: 7.7.7
 // Kore Collective Pty Ltd (2020/118214/07)
 
 targetScope = 'resourceGroup'
@@ -40,7 +40,7 @@ param storageAccountName string = 'jpmtotalitystorage'
 param tags object = {
   Environment: environment
   Application: 'JPM-Totality'
-  Version: '7.7.77.7.7'
+  Version: '7.7.7'
   ManagedBy: 'Bicep'
   Owner: 'Kore Collective'
 }
