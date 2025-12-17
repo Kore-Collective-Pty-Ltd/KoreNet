@@ -39,7 +39,7 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/part-of: korenet
-genesis.korenet.cloud/version: "7.7.77.7.7"
+genesis.korenet.cloud/version: "7.7.7"
 genesis.korenet.cloud/mode: sovereign
 {{- end }}
 
