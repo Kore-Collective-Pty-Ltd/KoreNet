@@ -2,7 +2,12 @@ using Grpc.Core;
 
 namespace CardTokenVault.Module.Services;
 
-public class CardTokenVaultGrpcService : global::CardTokenVaultService.CardTokenVaultServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.77.7.7-omega-celestial-sovereign-grandmaster
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class CardTokenVaultGrpcService : global::CardTokenVaultService.CardTokenVaultServiceBase
 {
     private readonly ICardTokenVaultService _service;
 

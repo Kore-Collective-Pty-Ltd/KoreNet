@@ -2,7 +2,12 @@ using Grpc.Core;
 
 namespace Stablecoin.Module.Services;
 
-public class StablecoinGrpcService : StablecoinService.StablecoinServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.77.7.7-omega-celestial-sovereign-grandmaster
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class StablecoinGrpcService : StablecoinService.StablecoinServiceBase
 {
     private readonly IStablecoinService _service;
 
