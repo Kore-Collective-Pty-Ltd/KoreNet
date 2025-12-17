@@ -98,4 +98,36 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
     primevalAuditTrail = true
 }));
 
+
+app.MapGet("/health/lick", () => Results.Ok(new {
+    status = "lick-authenticated",
+    module = "KorePay",
+    version = "7.7.77.7.7",
+    lickVariants = new {
+        standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
+        uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
+        omniViewLick = new { enabled = true, omniVisionIntegration = true, crossLayerVisibility = true },
+        omegaCelestialLick = new { enabled = true, sovereignLevel = true, quantumSignatures = true },
+        omegaUltraPrimeInfinityLick = new { enabled = true, enhancedSovereignTier = true, militaryGrade = true },
+        sovereignLick = new { enabled = true, zeroTrust = true, primevalAudit = true },
+        liquidityLick = new { enabled = true, liquidityBridge = true, cryptoMovement = true },
+        settlementLick = new { enabled = true, universalSettlement = true, t0Settlement = true }
+    },
+    authentication = new {
+        hmacSecret = "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY",
+        signatureAlgorithm = "HMAC-SHA256",
+        timestampHeader = "x-lick-ts",
+        signatureHeader = "x-lick-sig",
+        traceHeader = "x-sentinel-trace",
+        routeHeader = "x-krpt-route"
+    },
+    keyDomains = new {
+        standard = "lick.korenet.cloud",
+        uv = "uv.lick.korenet.cloud",
+        omniView = "omniview.lick.korenet.cloud",
+        omegaCelestial = "omega.lick.korenet.cloud",
+        sovereign = "sovereign.lick.korenet.cloud"
+    }
+}));
+
 app.Run();
