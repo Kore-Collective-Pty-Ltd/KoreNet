@@ -505,11 +505,11 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             result = response.json() if success else None
 
         except Exception as e:
-            logger.warning(f"⚠️ KoreNow API call failed: {e}, using simulation mode")
-            success = True
+            logger.error(f"KoreNow API call failed: {e}")
+            success = False
             result = {
                 "status": "failed",
-                "message": "KoreNow instant settlement simulated",
+                "error": str(e),
             }
 
         phase_result = {
@@ -576,9 +576,9 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             result = response.json() if success else None
 
         except Exception as e:
-            logger.warning(f"⚠️ FNB Direct API call failed: {e}, using simulation mode")
-            success = True
-            result = {"status": "failed", "message": "FNB direct API simulated"}
+            logger.error(f"FNB Direct API call failed: {e}")
+            success = False
+            result = {"status": "failed", "error": str(e)}
 
         phase_result = {
             "phase": 9,
@@ -617,16 +617,14 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             )
 
             if response.status_code == 200:
-                return response.json().get("access_token", "simulated-token")
+                return response.json().get("access_token")
             else:
-                logger.warning("⚠️ OAuth token request failed, using simulated token")
-                return "simulated-oauth-token"
+                logger.error(f"OAuth token request failed: HTTP {response.status_code}")
+                raise RuntimeError(f"OAuth token request failed: HTTP {response.status_code}")
 
         except Exception as e:
-            logger.warning(
-                f"⚠️ OAuth token generation failed: {e}, using simulated token"
-            )
-            return "simulated-oauth-token"
+            logger.error(f"OAuth token generation failed: {e}")
+            raise RuntimeError(f"OAuth token generation failed: {e}")
 
     def generate_kip_report_pack(
         self, transaction_data: Dict[str, Any], phases: Dict[str, Any]
