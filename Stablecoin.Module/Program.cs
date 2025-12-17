@@ -1,5 +1,6 @@
 using Stablecoin.Module.Services;
 using Common.Fabric;
+using Common.Fabric.Audit;
 using Fabric.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
