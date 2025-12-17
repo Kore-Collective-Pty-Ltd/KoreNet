@@ -187,7 +187,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
                     ["organization"] = request.OrganizationName,
                     ["treasury_type"] = "COMMONWEALTH_RESERVE",
                     ["created_by"] = "CommonwealthReserveTreasuryService",
-                    ["version"] = "7.7.77.7.7"
+                    ["version"] = "7.7.7"
                 }
             };
         }
