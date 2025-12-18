@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2025-12-17T21:46:11.595557+00:00",
-    "total_isins": 3
+    "last_updated": "2025-12-18T05:12:30.963363+00:00",
+    "total_isins": 4
   },
   "isins": {
     "GB9BAFA78579": {
@@ -105,6 +105,41 @@
         "interest_rate": 5.0,
         "day_count": "365",
         "payment_frequency": "ANNUAL"
+      }
+    },
+    "ZANCDABS3503": {
+      "isin": "ZANCDABS3503",
+      "coreledger_isin": "CLBK20251218E2E780",
+      "registration_id": "ISIN-REG-D747B51B73FD",
+      "instrument_type": "NCD",
+      "issuer": "Absa Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 350000000000.0,
+      "currency": "EUR",
+      "issue_date": "2025-12-17T00:00:00+00:00",
+      "maturity_date": "2030-12-16T00:00:00+00:00",
+      "ncd_id": "ABSA-NCD-20251217-350B",
+      "coreledger_ref": "CLBK20251218E2E780",
+      "deposit_reference": "CLR-350B-EUR-ABSA",
+      "registration_timestamp": "2025-12-18T05:12:30.963363+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "b1bf2db3da0a24da3b4f8c6434f96881f41711c6ce67872d58ae4eb0c1eb4f8d",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "day_count": "365",
+        "payment_frequency": "ZERO_COUPON",
+        "clearstream_reference": "CLR-350B-EUR-ABSA"
       }
     }
   }
