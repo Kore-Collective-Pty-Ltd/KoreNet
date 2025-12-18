@@ -22,14 +22,6 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
 
-builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
-{
-    options.ListenAnyIP(5008, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
-
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -48,11 +40,13 @@ builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, 
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80, listenOptions =>
+    // HTTP port for REST API - supports both HTTP/1.1 and HTTP/2
+    options.ListenAnyIP(8080, listenOptions =>
     {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
     });
     
+    // gRPC port - HTTP/2 only
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
