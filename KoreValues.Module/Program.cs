@@ -1,5 +1,6 @@
 using KoreValues.Module.Services;
 using Common.Fabric;
+using Common.Fabric.Audit;
 using Fabric.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -64,7 +65,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGrpcReflectionService();
-app.MapGrpcService<ValuesService>(); // Commented out - ValuesService has type ambiguity issues
+app.MapGrpcService<KoreValuesGrpcService>();
 app.MapGet("/", () => "KoreValues Module - Data & Logic Processing Service");
 
 
