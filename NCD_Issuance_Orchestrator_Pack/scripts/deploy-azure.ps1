@@ -1,9 +1,9 @@
 param(
-  [string]$SubscriptionId = "<<AZ_SUBSCRIPTION_ID>>",
-  [string]$Location = "southafricanorth",
+  [string]$SubscriptionId = "4a16e4ca-00a5-4b54-b26e-2b8df2adef64",
+  [string]$Location = "eastus",
   [string]$Env = "prod",
-  [string]$ResourceGroup = "rg-korenet-ncd-prod",
-  [string]$AppConfigName = "appcfg-korenet-prod"
+  [string]$ResourceGroup = "korenetprod",
+  [string]$AppConfigName = "appcfg-korenet-ncd-prod"
 )
 
 az account set --subscription $SubscriptionId
