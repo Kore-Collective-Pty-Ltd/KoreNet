@@ -126,7 +126,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGrpcReflectionService();
-app.MapGrpcService<CrossChainBridgeService>();
+app.MapGrpcService<CrossChainBridgeGrpcService>();
 app.MapControllers();
 app.MapHub<CrossChainHub>("/hubs/crosschain");
 
