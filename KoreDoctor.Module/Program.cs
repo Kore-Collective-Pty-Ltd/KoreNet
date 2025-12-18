@@ -4,6 +4,7 @@ using Common.Fabric.Security;
 using KoreChain.Validators.Services;
 using KorePulse.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,14 +22,6 @@ builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddSingleton<LickSigner>();
-
-builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
-{
-    options.ListenAnyIP(5008, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -48,11 +41,13 @@ builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, 
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80, listenOptions =>
+    // HTTP port for REST API - supports both HTTP/1.1 and HTTP/2
+    options.ListenAnyIP(8080, listenOptions =>
     {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
     });
     
+    // gRPC port - HTTP/2 only
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
@@ -180,7 +175,7 @@ app.MapGet("/health/payments", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = context.Request.Headers["x-sentinel-trace"].FirstOrDefault() ?? Guid.NewGuid().ToString();
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
