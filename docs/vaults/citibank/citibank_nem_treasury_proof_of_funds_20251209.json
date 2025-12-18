@@ -11,17 +11,19 @@
     "fdic_certificate": "7213",
     "lei": "E57ODZWZ7FF32TWEFA76"
   },
-  "account_details": {
-    "account_holder": "NATURE ENVIRONMENTAL MANAGMENT AND SOLUTIONS PRIVATE LIMITED",
-    "cin": "U74900PN2009PTC134309",
-    "din": "05181059",
-    "account_number": "85225139380",
-    "iban": "US33CITI85225139380",
-    "account_type": "Treasury Corporate Institutional",
-    "currency": "USD",
-    "routing_number": "021000089",
-    "branch": "New York Corporate Center"
-  },
+    "account_details": {
+      "account_holder": "NATURE ENVIRONMENTAL MANAGMENT AND SOLUTIONS PRIVATE LIMITED",
+      "cin": "U74900PN2009PTC134309",
+      "din": "05181059",
+      "account_number": "85225139380",
+      "iban": "US33CITI85225139380",
+      "account_type": "Treasury Corporate Institutional",
+      "currency": "USD",
+      "routing_number": "021000089",
+      "branch": "New York Corporate Center",
+      "contact_phone": "+91 8468873272",
+      "contact_email": "nisar.credence@gmail.com"
+    },
   "financial_position": {
     "account_balance_usd": "8265665988.00",
     "account_balance_words": "Eight Billion Two Hundred Sixty-Five Million Six Hundred Sixty-Five Thousand Nine Hundred Eighty-Eight United States Dollars",
@@ -63,28 +65,21 @@
     "last_audit_date": "2025-11-30",
     "audit_result": "UNQUALIFIED_OPINION"
   },
-  "signatories": [
-    {
-      "name": "BW Maiden",
-      "role": "Governor",
-      "signature_timestamp": "2025-12-09T18:30:55.000000Z"
+    "signatories": [
+      {
+        "name": "Owner",
+        "role": "Sole Signatory",
+        "authority": "FULL_POWER",
+        "phone": "+91 8468873272",
+        "email": "nisar.credence@gmail.com",
+        "signature_timestamp": "2025-12-09T18:30:55.000000Z"
+      }
+    ],
+    "signatory_requirements": {
+      "total_signatories": 1,
+      "required_for_transactions": 1,
+      "signatory_type": "SOLE_SIGNATORY"
     },
-    {
-      "name": "Kore Society Sovereign DAO Cooperative",
-      "role": "Sovereign Authority",
-      "signature_timestamp": "2025-12-09T18:30:55.000000Z"
-    },
-    {
-      "name": "General Benjii",
-      "role": "Primary Authorizer",
-      "signature_timestamp": "2025-12-09T18:30:55.000000Z"
-    },
-    {
-      "name": "Notary Public",
-      "role": "Legal Notarization",
-      "signature_timestamp": "2025-12-09T18:30:55.000000Z"
-    }
-  ],
   "bank_verification": {
     "verification_code": "ACL-CITIBANK-20251208204427-8AE1C7",
     "verification_method": "UNIVERSAL_LICK_UV_OPENBANKING",
