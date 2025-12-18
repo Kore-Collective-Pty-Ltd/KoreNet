@@ -206,33 +206,126 @@ def generate_pack(ncd_file_path):
     pdf.add_row('11. Form:', 'Negotiable bearer form. Transferable by delivery or endorsement')
     pdf.add_row('12. Governing Law:', ncd_data.get('GOVERNING_LAW_JURISDICTION', 'England and Wales'))
     
-    # Section B: NCD Certificate
+    # Section B: NCD Certificate (Full Legal Verbiage)
     pdf.add_page()
     pdf.section_header('SECTION B: NCD CERTIFICATE')
     pdf.set_font('Helvetica', 'B', 14)
     pdf.cell(0, 10, 'NEGOTIABLE CERTIFICATE OF DEPOSIT (NCD)', 0, 1, 'C')
     pdf.set_font('Helvetica', '', 10)
     pdf.cell(0, 6, 'Immediately Callable - Bearer Form', 0, 1, 'C')
-    pdf.cell(0, 6, f"Certificate No: {ncd_data.get('CERTIFICATE_NUMBER', 'N/A')}", 0, 1, 'C')
+    pdf.cell(0, 6, f"NCD NUMBER: {ncd_data.get('CERTIFICATE_NUMBER', 'N/A')}", 0, 1, 'C')
     pdf.cell(0, 6, f"ISIN: {ncd_data.get('COMMON_ISIN', 'N/A')}", 0, 1, 'C')
     pdf.ln(5)
     pdf.set_font('Helvetica', 'I', 10)
     pdf.multi_cell(0, 5, 'For Value Received, we hereby issue our Negotiable Certificate of Deposit Payable to BEARER or Holder under the following terms and conditions:-')
     pdf.ln(3)
+    
+    # 1. Certificate Details
     pdf.set_font('Helvetica', 'B', 11)
     pdf.cell(0, 6, '1. Certificate Details', 0, 1)
-    pdf.set_font('Helvetica', '', 10)
+    pdf.set_font('Helvetica', '', 9)
     pdf.add_row('Issuer:', ncd_data.get('ISSUING_BANK_LEGAL_NAME', 'N/A'))
+    pdf.add_row('NCD Number:', ncd_data.get('CERTIFICATE_NUMBER', 'N/A'))
     pdf.add_row('Holder:', ncd_data.get('CERTIFICATE_HOLDER_NAME', 'N/A'))
     pdf.add_row('Principal Amount:', ncd_data.get('PRINCIPAL_AMOUNT_FORMATTED', 'N/A'))
     pdf.add_row('Issue Date:', ncd_data.get('ISSUE_DATE', 'N/A'))
     pdf.add_row('Maturity Date:', ncd_data.get('MATURITY_DATE', 'N/A'))
     pdf.add_row('Interest Rate:', '0%')
+    pdf.ln(2)
+    pdf.set_font('Helvetica', 'I', 9)
+    pdf.multi_cell(0, 4, 'This Certificate of Deposit ("Certificate") is issued in negotiable form and may be transferred by endorsement and delivery, subject to applicable law.')
     pdf.ln(3)
+    
+    # 2. Holder's Immediate Call Right
     pdf.set_font('Helvetica', 'B', 11)
     pdf.cell(0, 6, "2. Holder's Immediate Call Right", 0, 1)
-    pdf.set_font('Helvetica', '', 10)
-    pdf.multi_cell(0, 5, 'The Holder or Bearer may, at any time and at its sole discretion, demand immediate repayment ("Call") of this Certificate. Payment shall be made in immediately available funds without delay.')
+    pdf.set_font('Helvetica', '', 9)
+    call_right_text = """The Holder or Bearer may, at any time and at its sole discretion, demand immediate repayment ("Call") of this Certificate. Upon receipt of a valid Call notice, the Issuer shall promptly pay:
+
+(a) The full principal amount, and
+(b) Accrued but unpaid interest up to, but not including, the Call Date.
+
+Payment shall be made in immediately available funds to the Holder or its authorised agent without delay."""
+    pdf.multi_cell(0, 4, call_right_text)
+    pdf.ln(3)
+    
+    # 3. Assignment, Transfer, and Drawing Rights
+    pdf.set_font('Helvetica', 'B', 11)
+    pdf.cell(0, 6, '3. Assignment, Transfer, and Drawing Rights', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    
+    pdf.set_font('Helvetica', 'B', 9)
+    pdf.cell(0, 5, '3.1 Right to Assign and Transfer', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    pdf.multi_cell(0, 4, 'The Holder may assign, transfer, or negotiate this Certificate to any third party without the prior consent of the Issuer. Any such assignment or transfer shall be effective upon endorsement and delivery of this Certificate to the transferee.')
+    pdf.ln(2)
+    
+    pdf.set_font('Helvetica', 'B', 9)
+    pdf.cell(0, 5, '3.2 Effect of Transfer', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    pdf.multi_cell(0, 4, 'Upon a valid transfer, the transferee shall assume all rights, title, and interest of the transferor in and to this Certificate, including the right to Call the Certificate as set forth in Section 2.')
+    pdf.ln(2)
+    
+    pdf.set_font('Helvetica', 'B', 9)
+    pdf.cell(0, 5, '3.3 No Restrictions by Issuer', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    pdf.multi_cell(0, 4, 'The Issuer shall not impose any restrictions on the transfer or negotiation of this Certificate, except as required by applicable law.')
+    pdf.ln(3)
+    
+    # 4. Maturity
+    pdf.set_font('Helvetica', 'B', 11)
+    pdf.cell(0, 6, '4. Maturity', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    pdf.multi_cell(0, 4, f'Unless the Holder exercises its Call right under Section 2, this Certificate shall remain outstanding until the Maturity Date ({ncd_data.get("MATURITY_DATE", "N/A")}), at which time the Issuer shall repay the full principal amount together with any accrued interest.')
+    pdf.ln(3)
+    
+    # 5. Governing Law
+    pdf.set_font('Helvetica', 'B', 11)
+    pdf.cell(0, 6, '5. Governing Law', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    pdf.multi_cell(0, 4, f'This Certificate, and any noncontractual obligations arising out of or in connection with it, shall be governed by and construed in accordance with the laws of {ncd_data.get("GOVERNING_LAW_JURISDICTION", "England and Wales")}.')
+    pdf.ln(3)
+    
+    # 6. Notices
+    pdf.set_font('Helvetica', 'B', 11)
+    pdf.cell(0, 6, '6. Notices', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    pdf.multi_cell(0, 4, 'A Call notice or any other communication from the Holder shall be effective upon delivery to the Issuer at the address or electronic contact information most recently provided by the Issuer as follows:')
+    pdf.ln(2)
+    pdf.add_row('Bank Name:', ncd_data.get('ISSUING_BANK_LEGAL_NAME', 'N/A'))
+    pdf.add_row('Address:', ncd_data.get('ISSUING_BANK_ADDRESS', 'As registered with the Issuer'))
+    pdf.add_row('Department:', 'Treasury Operations')
+    pdf.ln(3)
+    
+    # 7. No Security Interest
+    pdf.set_font('Helvetica', 'B', 11)
+    pdf.cell(0, 6, '7. No Security Interest', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    pdf.multi_cell(0, 4, 'This Certificate is an unsecured obligation of the Issuer and is not protected by any government deposit insurance scheme unless expressly stated by the Issuer.')
+    pdf.ln(3)
+    
+    # 8. Signature Page
+    pdf.add_page()
+    pdf.set_font('Helvetica', 'B', 11)
+    pdf.cell(0, 6, '8. Signature Page', 0, 1)
+    pdf.set_font('Helvetica', '', 9)
+    pdf.multi_cell(0, 4, 'IN WITNESS WHEREOF, the Issuer has executed this Negotiable Certificate of Deposit as of the Issue Date stated above.')
+    pdf.ln(5)
+    pdf.set_font('Helvetica', 'B', 10)
+    pdf.cell(0, 6, 'For the Issuer', 0, 1)
+    pdf.ln(3)
+    # First signatory
+    pdf.set_font('Helvetica', '', 9)
+    pdf.cell(0, 5, 'Name: ________________________________________', 0, 1)
+    pdf.cell(0, 5, 'Title: _________________________________________', 0, 1)
+    pdf.cell(0, 5, 'Signature: _____________________________________', 0, 1)
+    pdf.cell(0, 5, f'Date: {ncd_data.get("ISSUE_DATE", "_____________________________________")}', 0, 1)
+    pdf.ln(5)
+    # Second signatory
+    pdf.cell(0, 5, 'Name: ________________________________________', 0, 1)
+    pdf.cell(0, 5, 'Title: _________________________________________', 0, 1)
+    pdf.cell(0, 5, 'Signature: _____________________________________', 0, 1)
+    pdf.cell(0, 5, f'Date: {ncd_data.get("ISSUE_DATE", "_____________________________________")}', 0, 1)
     
     # Section C: SWIFT MT540
     pdf.add_page()
