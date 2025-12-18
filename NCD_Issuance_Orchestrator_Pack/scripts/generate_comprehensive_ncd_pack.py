@@ -13,12 +13,20 @@ from fpdf import FPDF
 OUTPUT_DIR = Path("/home/ubuntu/ncd_documentation_packs")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-# LICK Tiers
+# LICK Tiers - All production tiers from KoreNet LickAuthenticationMiddleware
 LICK_TIERS = [
-    {"name": "UV", "level": 1, "description": "Universal Verification"},
-    {"name": "OmniView", "level": 2, "description": "Omniversal Visibility Layer"},
-    {"name": "Omega Ultra Prime Infinity+++", "level": 3, "description": "Omega Celestial Authorization"},
-    {"name": "Ultra Celestial Sovereign Quantum", "level": 4, "description": "Sovereign Quantum Authentication"}
+    {"name": "standard", "level": 1, "description": "Standard LICK with HMAC-SHA256"},
+    {"name": "uv", "level": 2, "description": "Universal Visibility LICK with real-time tracking"},
+    {"name": "omniView", "level": 3, "description": "OmniView LICK with cross-layer visibility"},
+    {"name": "omegaCelestial", "level": 4, "description": "Omega-Celestial sovereign-level LICK"},
+    {"name": "omegaUltraPrimeInfinity", "level": 5, "description": "Enhanced sovereign tier with military-grade security"},
+    {"name": "sovereign", "level": 6, "description": "Zero-trust LICK with primeval audit"},
+    {"name": "liquidity", "level": 7, "description": "Liquidity bridge LICK for crypto movement"},
+    {"name": "settlement", "level": 8, "description": "Universal settlement LICK with T+0 support"},
+    {"name": "celestialSovereignQuantum", "level": 9, "description": "Celestial Sovereign Quantum Authentication"},
+    {"name": "totality", "level": 10, "description": "Totality LICK - Complete system coverage"},
+    {"name": "imax", "level": 11, "description": "IMAX LICK - Maximum visibility integration"},
+    {"name": "omniVision", "level": 12, "description": "OmniVision GodMode LICK - Full omniversal visibility"}
 ]
 
 # Ledger Systems
