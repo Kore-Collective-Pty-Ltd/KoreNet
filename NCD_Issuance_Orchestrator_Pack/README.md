@@ -28,15 +28,19 @@ NCD_Issuance_Orchestrator_Pack/
 │   └── sentinel-deployment-patch.yaml  # Deployment patch for Sentinel
 ├── logicapp/
 │   └── definition.json      # Azure Logic App workflow definition
+├── templates/
+│   ├── ncd-immediately-callable.json  # Template for immediately callable NCDs (0% interest, holder call right)
+│   ├── ncd-coupon-bearing.json        # Template for coupon-bearing NCDs (with interest rate and term sheet)
+│   └── ncd-zero-coupon.json           # Template for zero-coupon NCDs (0% interest, bullet payment)
 ├── scripts/
 │   ├── deploy-azure.ps1     # Azure deployment (App Config + policy)
 │   ├── deploy-aks.ps1       # AKS deployment (ConfigMap)
 │   └── call-ncd-orchestrator.ps1  # Caller script for Logic App
 ├── examples/
 │   ├── payloads/
-│   │   ├── example1.json    # DEDICATED ISIN, single tranche, MT540, USD
-│   │   ├── example2.json    # COMMON ISIN, 3 tranches, Euroclear, EUR/USD
-│   │   └── example3.json    # Clearstream, 80% immediate callable, GBP
+│   │   ├── example1.json    # IMMEDIATELY_CALLABLE: EUR 500M, holder call right, England & Wales law
+│   │   ├── example2.json    # COUPON_BEARING: Barclays EUR 500M, 5% annual interest, 5-year term
+│   │   └── example3.json    # ZERO_COUPON: Absa EUR 500M, 0% interest, bullet payment, SA law
 │   └── krpt/
 │       ├── trigger-template.json   # KRPT trigger template
 │       ├── trigger-example1.json   # Trigger with example1 payload
@@ -164,13 +168,53 @@ The NCD policy enforces the following constraints:
 
 **Sentinel Controls**: TWO_PERSON approval mode required, LICK signing required, immutable audit trail.
 
+## Certificate Types
+
+The orchestrator supports three types of NCD certificates, each with specific legal verbiage and terms:
+
+### IMMEDIATELY_CALLABLE
+
+For NCDs where the holder has an immediate call right at any time. Key characteristics:
+- Interest rate: 0% (no interest accrues)
+- Holder may demand immediate repayment at any time without notice
+- Upon call, issuer pays full principal plus any accrued interest
+- Transferable by endorsement and delivery
+- No restrictions on assignment or transfer by issuer
+- Governed by England and Wales law (default)
+
+Use this type when the holder needs maximum flexibility to call the certificate at any time.
+
+### COUPON_BEARING
+
+For NCDs with a fixed interest rate paid periodically. Key characteristics:
+- Interest rate: Specified percentage per annum (e.g., 5%)
+- Interest paid annually, semi-annually, or quarterly in arrears
+- No early redemption unless required by law
+- Principal repaid at maturity (bullet payment)
+- Senior, unsecured, unsubordinated obligation
+- Includes full Term Sheet with all commercial terms
+
+Use this type for standard fixed-income NCDs with regular coupon payments.
+
+### ZERO_COUPON
+
+For NCDs with no interest payments (Absa-style). Key characteristics:
+- Interest rate: 0% per annum (zero-coupon)
+- No interest payments during the term
+- Principal repaid in single bullet payment at maturity
+- No early redemption unless required by law
+- Senior, unsecured, unsubordinated obligation
+- Governed by Republic of South Africa law (default for Absa)
+
+Use this type for zero-coupon instruments where the return is implicit in the discount to face value.
+
 ## Example Scenarios
 
-**Example 1** (example1.json): Standard Bank ZA issuing $50M USD NCD with DEDICATED ISIN, single tranche, 100% immediate callable, SWIFT MT540 delivery, 2 supplementary certificates.
+**Example 1** (example1.json): IMMEDIATELY_CALLABLE - Standard Bank ZA issuing EUR 500M NCD with holder call right, DEDICATED ISIN, SWIFT MT540 delivery to MERLE THOMAS, governed by England and Wales law, 2 supplementary certificates.
 
-**Example 2** (example2.json): BNP Paribas FR issuing EUR 150M NCD with COMMON ISIN (XS1234567890), 3 tranches of EUR 50M each, Euroclear delivery, EUR issuing / USD callable, 1 supplementary certificate.
+**Example 2** (example2.json): COUPON_BEARING - Barclays Bank Plc issuing EUR 500M NCD with 5% annual interest, 5-year term, DEDICATED ISIN, Euroclear delivery, governed by England and Wales law, 1 supplementary certificate.
 
-**Example 3** (example3.json): Deutsche Bank DE issuing GBP 75M NCD with DEDICATED ISIN, single tranche, 80% immediate callable (20% after 60 days), Clearstream delivery, 3 supplementary certificates.
+**Example 3** (example3.json): ZERO_COUPON - Absa Bank Limited issuing EUR 500M NCD with 0% interest, 5-year term, bullet payment at maturity, DEDICATED ISIN, Clearstream delivery, governed by Republic of South Africa law, 3 supplementary certificates.
 
 ## Troubleshooting
 
