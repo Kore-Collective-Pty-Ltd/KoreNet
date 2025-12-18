@@ -111,13 +111,27 @@ After running the script, deploy the Logic App using the definition in `logicapp
 
 **Recommended**: Expose App Config via Azure API Management (APIM) with AAD authentication, or use a managed identity with the App Configuration connector pattern.
 
+## Production Deployment Status
+
+The NCD Issuance Orchestrator is deployed to production with the following endpoints:
+
+**Azure App Configuration**: `https://appcfg-korenet-ncd-prod.azconfig.io`
+- Policy Key: `korenet:policy:ncd`
+- Label: `prod`
+
+**Logic App Endpoint**: `https://prod-90.eastus.logic.azure.com:443/workflows/4307cf29ad58464d8edf5f72b6760995/triggers/manual/paths/invoke`
+
+**Resource Group**: `korenetprod`
+**Region**: `eastus`
+
 ## Run (Manual)
 
 Invoke the Logic App directly using the caller script:
 
 ```powershell
+# Production endpoint
 pwsh scripts/call-ncd-orchestrator.ps1 `
-  -Endpoint "https://la-ncd-issuance-orchestrator-prod.azurewebsites.net/api/ncd-orchestrator/triggers/manual/invoke" `
+  -Endpoint "https://prod-90.eastus.logic.azure.com:443/workflows/4307cf29ad58464d8edf5f72b6760995/triggers/manual/paths/invoke?api-version=2019-05-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=mrFVJ_9QQoPri9N0N-_m9YoIMTsE_q_PdVepiLuq56g" `
   -PayloadFile "examples/payloads/example1.json" `
   -OutFile "response-example1.json"
 ```
