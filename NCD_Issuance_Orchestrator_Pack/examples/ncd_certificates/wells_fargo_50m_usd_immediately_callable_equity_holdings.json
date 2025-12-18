@@ -25,7 +25,7 @@
     "DELIVERY_CONFIRMED",
     "ISIN_ACTIVATED"
   ],
-  "DELIVERY_METHOD": "CLEARSTREAM",
+  "DELIVERY_METHOD": "CLEARSTREAM_MT542",
   "PRIMARY_BENEFICIARY_NAME": "Wells Fargo Equity Holdings International LLC",
   "PRIMARY_BENEFICIARY_ACCOUNT_OR_CUSTODY": "CUSTODY-WELLS-FARG",
   "PRIMARY_BENEFICIARY_BANK_OR_CUSTODIAN": "Clearstream Banking S.A.",
@@ -69,5 +69,6 @@
       "NAME": "Authorized Signatory 2",
       "TITLE": "Bank Officer"
     }
-  ]
+  ],
+  "DELIVERY_METHOD_FALLBACK": "CLEARSTREAM"
 }
