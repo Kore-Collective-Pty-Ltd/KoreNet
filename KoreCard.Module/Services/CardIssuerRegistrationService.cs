@@ -17,7 +17,7 @@ namespace KoreCard.Module.Services
     {
         Task<IssuerRegistrationResult> RegisterCardWithIssuerAsync(RegisterCardWithIssuerRequest request);
         Task<UllBroadcastResult> BroadcastToUllMasterVaultAsync(UllBroadcastRequest request);
-        Task<LedgerSyncResult> SyncWithLedgerAndBanksAsync(LedgerSyncRequest request);
+        Task<KoreCard.Module.Models.LedgerSyncResult> SyncWithLedgerAndBanksAsync(KoreCard.Module.Models.LedgerSyncRequest request);
     }
 
     public class CardIssuerRegistrationService : ICardIssuerRegistrationService
@@ -167,7 +167,7 @@ namespace KoreCard.Module.Services
             }
         }
 
-        public async Task<LedgerSyncResult> SyncWithLedgerAndBanksAsync(LedgerSyncRequest request)
+        public async Task<KoreCard.Module.Models.LedgerSyncResult> SyncWithLedgerAndBanksAsync(KoreCard.Module.Models.LedgerSyncRequest request)
         {
             try
             {
@@ -202,7 +202,7 @@ namespace KoreCard.Module.Services
                     currency = cardRecord.Currency
                 });
 
-                return new LedgerSyncResult
+                return new KoreCard.Module.Models.LedgerSyncResult
                 {
                     Success = true,
                     CardId = request.CardId,
