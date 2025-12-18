@@ -176,6 +176,73 @@
                   "NAME"
                 ]
               }
+            },
+            "CERTIFICATE_TYPE": {
+              "type": "string",
+              "description": "Type of NCD certificate: IMMEDIATELY_CALLABLE, COUPON_BEARING, or ZERO_COUPON"
+            },
+            "CERTIFICATE_HOLDER_NAME": {
+              "type": "string",
+              "description": "Name of the certificate holder/beneficiary"
+            },
+            "CERTIFICATE_NUMBER": {
+              "type": "string",
+              "description": "Unique NCD certificate number"
+            },
+            "ISSUE_DATE": {
+              "type": "string",
+              "description": "Date of issuance (ISO 8601 format)"
+            },
+            "MATURITY_DATE": {
+              "type": "string",
+              "description": "Maturity date of the certificate (ISO 8601 format)"
+            },
+            "INTEREST_RATE": {
+              "type": "number",
+              "description": "Annual interest rate as percentage (0 for zero-coupon, 0 for immediately callable)"
+            },
+            "INTEREST_PAYMENT_FREQUENCY": {
+              "type": "string",
+              "description": "Payment frequency: NONE, ANNUALLY, SEMI_ANNUALLY, QUARTERLY"
+            },
+            "DAY_COUNT_CONVENTION": {
+              "type": "integer",
+              "description": "Day count basis: 365 or 360"
+            },
+            "GOVERNING_LAW_JURISDICTION": {
+              "type": "string",
+              "description": "Jurisdiction for governing law (e.g., 'England and Wales', 'the Republic of South Africa')"
+            },
+            "ISSUING_BANK_ADDRESS": {
+              "type": "string",
+              "description": "Registered address of the issuing bank"
+            },
+            "DENOMINATION_MINIMUM": {
+              "type": "string",
+              "description": "Minimum denomination (e.g., 'EUR 100,000')"
+            },
+            "PRINCIPAL_AMOUNT_FORMATTED": {
+              "type": "string",
+              "description": "Principal amount with currency symbol and words (e.g., 'EUR 500,000,000 (Five Hundred Million Euro)')"
+            },
+            "ISSUER_SIGNATORIES": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "NAME": {
+                    "type": "string"
+                  },
+                  "TITLE": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "NAME",
+                  "TITLE"
+                ]
+              },
+              "description": "Authorized signatories for the certificate"
             }
           },
           "required": [
@@ -390,6 +457,62 @@
         ]
       }
     },
+    "build_certificate_document": {
+      "type": "Compose",
+      "inputs": {
+        "type": "NCDCertificateDocument",
+        "certificateType": "@coalesce(triggerBody()?['CERTIFICATE_TYPE'], 'ZERO_COUPON')",
+        "templateReference": "@if(equals(triggerBody()?['CERTIFICATE_TYPE'], 'IMMEDIATELY_CALLABLE'), 'ncd-immediately-callable.json', if(equals(triggerBody()?['CERTIFICATE_TYPE'], 'COUPON_BEARING'), 'ncd-coupon-bearing.json', 'ncd-zero-coupon.json'))",
+        "certificateDetails": {
+          "certificateNumber": "@triggerBody()?['CERTIFICATE_NUMBER']",
+          "holderName": "@triggerBody()?['CERTIFICATE_HOLDER_NAME']",
+          "issuer": {
+            "legalName": "@triggerBody()?['ISSUING_BANK_LEGAL_NAME']",
+            "jurisdiction": "@triggerBody()?['ISSUING_BANK_JURISDICTION']",
+            "address": "@triggerBody()?['ISSUING_BANK_ADDRESS']"
+          },
+          "principal": {
+            "amount": "@triggerBody()?['FIRST_TRANCHE_AMOUNT']",
+            "currency": "@triggerBody()?['ISSUING_CURRENCY']",
+            "formatted": "@triggerBody()?['PRINCIPAL_AMOUNT_FORMATTED']"
+          },
+          "dates": {
+            "issueDate": "@triggerBody()?['ISSUE_DATE']",
+            "maturityDate": "@triggerBody()?['MATURITY_DATE']",
+            "tenorDays": "@triggerBody()?['TENOR_DAYS']"
+          },
+          "interest": {
+            "rate": "@coalesce(triggerBody()?['INTEREST_RATE'], 0)",
+            "paymentFrequency": "@coalesce(triggerBody()?['INTEREST_PAYMENT_FREQUENCY'], 'NONE')",
+            "dayCountConvention": "@coalesce(triggerBody()?['DAY_COUNT_CONVENTION'], 365)"
+          },
+          "callability": {
+            "immediatelyCallablePercent": "@triggerBody()?['IMMEDIATE_CALLABLE_PERCENTAGE']",
+            "remainingRule": "@triggerBody()?['REMAINING_CALLABLE_RULE']",
+            "holderCallRight": "@equals(triggerBody()?['CERTIFICATE_TYPE'], 'IMMEDIATELY_CALLABLE')"
+          },
+          "isin": {
+            "mode": "@triggerBody()?['ISIN_MODE']",
+            "number": "@triggerBody()?['COMMON_ISIN']"
+          },
+          "governingLaw": "@coalesce(triggerBody()?['GOVERNING_LAW_JURISDICTION'], 'England and Wales')",
+          "denomination": "@triggerBody()?['DENOMINATION_MINIMUM']",
+          "signatories": "@triggerBody()?['ISSUER_SIGNATORIES']"
+        },
+        "legalClauses": {
+          "statusOfObligations": "The NCD constitutes a senior, unsecured, unsubordinated obligation of the Issuer, ranking pari passu with all other unsecured and unsubordinated obligations of the Issuer, except those preferred by mandatory provisions of law.",
+          "transferability": "This Certificate is issued in negotiable form and may be transferred by delivery, or by such other method of transfer as may be recognised under applicable law or market practice.",
+          "taxation": "Payments made free and clear of withholding taxes, except as required by applicable law. No gross-up unless expressly stated.",
+          "noSecurityInterest": "This Certificate is an unsecured obligation of the Issuer and is not protected by any government deposit insurance scheme unless expressly stated by the Issuer."
+        },
+        "generatedAt": "@utcNow()"
+      },
+      "runAfter": {
+        "build_supplementary_certificates": [
+          "Succeeded"
+        ]
+      }
+    },
     "response_ok": {
       "type": "Response",
       "inputs": {
@@ -397,11 +520,12 @@
         "body": {
           "fundingInstruction": "@outputs('build_funding_instruction')",
           "issuanceInstruction": "@outputs('build_issuance_instruction')",
-          "supplementaryCertificates": "@outputs('build_supplementary_certificates')"
+          "supplementaryCertificates": "@outputs('build_supplementary_certificates')",
+          "certificateDocument": "@outputs('build_certificate_document')"
         }
       },
       "runAfter": {
-        "build_supplementary_certificates": [
+        "build_certificate_document": [
           "Succeeded"
         ]
       }
