@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2025-12-18T05:12:30.963363+00:00",
-    "total_isins": 4
+    "last_updated": "2025-12-18T12:58:44.716960+00:00",
+    "total_isins": 22
   },
   "isins": {
     "GB9BAFA78579": {
@@ -140,6 +140,564 @@
         "day_count": "365",
         "payment_frequency": "ZERO_COUPON",
         "clearstream_reference": "CLR-350B-EUR-ABSA"
+      }
+    },
+    "PH3CC2620DA1": {
+      "isin": "PH3CC2620DA1",
+      "coreledger_isin": "CLBK20251218458056",
+      "registration_id": "ISIN-REG-3C8827D18B92",
+      "instrument_type": "NCD",
+      "issuer": "HSBC Manila",
+      "holder": "Merle Thomas",
+      "principal": 500000000,
+      "currency": "EUR",
+      "issue_date": "2025-12-18T12:58:44.705010+00:00",
+      "maturity_date": "2026-12-18T12:58:44.705016+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218458056",
+      "deposit_reference": "CLR-500M-EUR-HSBC-MANILA",
+      "registration_timestamp": "2025-12-18T12:58:44.705100+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "PH"
+      },
+      "blockchain_anchor": "46d065b7b204b9bb7654d5b1efb11a09f2353be6becf88a5e062c9aec0cfc05f",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA7246B88306": {
+      "isin": "ZA7246B88306",
+      "coreledger_isin": "CLBK202512186DA5DE",
+      "registration_id": "ISIN-REG-C730CE5CFD29",
+      "instrument_type": "NCD",
+      "issuer": "Absa Bank Limited",
+      "holder": "Marjory Bingham Attorneys Trust",
+      "principal": 500000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.705639+00:00",
+      "maturity_date": "2026-12-18T12:58:44.705645+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202512186DA5DE",
+      "deposit_reference": "CLR-500M-ZAR-ABSA-MBAT",
+      "registration_timestamp": "2025-12-18T12:58:44.705692+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "6bf1174d64014605d37f344c6faab69c10acc81ba62c360a6f04bca765cbcbf4",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZAD8FDE16599": {
+      "isin": "ZAD8FDE16599",
+      "coreledger_isin": "CLBK202512189231C9",
+      "registration_id": "ISIN-REG-4089E76B89CD",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.706145+00:00",
+      "maturity_date": "2026-12-18T12:58:44.706150+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202512189231C9",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-001",
+      "registration_timestamp": "2025-12-18T12:58:44.706195+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "23ac933c69f352e7f6be7a8763dd5331df40d695a53c287b6f74670a6de76f3c",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA89AFBB2598": {
+      "isin": "ZA89AFBB2598",
+      "coreledger_isin": "CLBK20251218DECA53",
+      "registration_id": "ISIN-REG-6285844A53E1",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.706647+00:00",
+      "maturity_date": "2026-12-18T12:58:44.706652+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218DECA53",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-002",
+      "registration_timestamp": "2025-12-18T12:58:44.706695+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "5e8d66f9bb3e6bb6fec4e1d96e90a409ad6270cf3dd7bef4c77694bc0c84fb13",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA933D0F3801": {
+      "isin": "ZA933D0F3801",
+      "coreledger_isin": "CLBK2025121895D3F9",
+      "registration_id": "ISIN-REG-54FD009CA784",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.707159+00:00",
+      "maturity_date": "2026-12-18T12:58:44.707163+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2025121895D3F9",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-003",
+      "registration_timestamp": "2025-12-18T12:58:44.707204+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "9c340718d6d24d5dcde1cc99484ce301fa4b70a4ce1944fa48fb2f29de80d9bf",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA89EE7BEFA9": {
+      "isin": "ZA89EE7BEFA9",
+      "coreledger_isin": "CLBK20251218EF23D7",
+      "registration_id": "ISIN-REG-0D0CD0F10E58",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.707721+00:00",
+      "maturity_date": "2026-12-18T12:58:44.707725+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218EF23D7",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-004",
+      "registration_timestamp": "2025-12-18T12:58:44.707768+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "5c98575ee0cfc5803ce8bcfbffc3cfbe9f14af574e085328cc283453d3faf77a",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZAD1FB8224B0": {
+      "isin": "ZAD1FB8224B0",
+      "coreledger_isin": "CLBK202512186A3632",
+      "registration_id": "ISIN-REG-458CE1575EE3",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.708361+00:00",
+      "maturity_date": "2026-12-18T12:58:44.708366+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202512186A3632",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-005",
+      "registration_timestamp": "2025-12-18T12:58:44.708408+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "428d26937ab67f4e220920eb8905cbaa7b2c3d740a5472e5ffa79c50b86d811f",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA792CDEE2C7": {
+      "isin": "ZA792CDEE2C7",
+      "coreledger_isin": "CLBK2025121857FA71",
+      "registration_id": "ISIN-REG-2411BE6A44D1",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.709245+00:00",
+      "maturity_date": "2026-12-18T12:58:44.709249+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2025121857FA71",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-006",
+      "registration_timestamp": "2025-12-18T12:58:44.709293+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "c039f1b3fc330aa7c9d542ccbe3861df369a56cd70a79305bd07a4faa86dce1d",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA50C3350A67": {
+      "isin": "ZA50C3350A67",
+      "coreledger_isin": "CLBK20251218F7D8C4",
+      "registration_id": "ISIN-REG-388DD77529A2",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.709923+00:00",
+      "maturity_date": "2026-12-18T12:58:44.709928+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218F7D8C4",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-007",
+      "registration_timestamp": "2025-12-18T12:58:44.709971+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "40d575f8a31c6260312f569f20a75d10cbd2b6c28111b011120e870e4e382dbc",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA8AD3760701": {
+      "isin": "ZA8AD3760701",
+      "coreledger_isin": "CLBK20251218EAF8A8",
+      "registration_id": "ISIN-REG-CFC5AB92F455",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.710586+00:00",
+      "maturity_date": "2026-12-18T12:58:44.710591+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218EAF8A8",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-008",
+      "registration_timestamp": "2025-12-18T12:58:44.710635+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "08a7dbaa941ef2b069d315666f51401cdd459ad9138ff921f651c6575f2cb45a",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA38ECD140C7": {
+      "isin": "ZA38ECD140C7",
+      "coreledger_isin": "CLBK20251218CB2DFD",
+      "registration_id": "ISIN-REG-103095998B5D",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.711251+00:00",
+      "maturity_date": "2026-12-18T12:58:44.711255+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218CB2DFD",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-009",
+      "registration_timestamp": "2025-12-18T12:58:44.711296+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "019de16085866e0152f77f629538a3cfe1f99ac3023d49ef1265938826d34b9a",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA348E4E4151": {
+      "isin": "ZA348E4E4151",
+      "coreledger_isin": "CLBK202512187E8E73",
+      "registration_id": "ISIN-REG-45D995219EEA",
+      "instrument_type": "NCD",
+      "issuer": "Investec Bank Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.712058+00:00",
+      "maturity_date": "2026-12-18T12:58:44.712063+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202512187E8E73",
+      "deposit_reference": "CLR-5M-ZAR-INVESTEC-010",
+      "registration_timestamp": "2025-12-18T12:58:44.712105+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "c109bf417b56ae05d726623c29a5266e40e0b91b25d42af6ef16a9867b99c4af",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "US6E44A9AB37": {
+      "isin": "US6E44A9AB37",
+      "coreledger_isin": "CLBK202512186C98CA",
+      "registration_id": "ISIN-REG-A315A09A841C",
+      "instrument_type": "NCD",
+      "issuer": "Bank of America",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 50000000,
+      "currency": "USD",
+      "issue_date": "2025-12-18T12:58:44.712806+00:00",
+      "maturity_date": "2026-12-18T12:58:44.712811+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202512186C98CA",
+      "deposit_reference": "CLR-50M-USD-BOA-001",
+      "registration_timestamp": "2025-12-18T12:58:44.712853+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "f0b0d8c4fde2ac86d03e2e24f325815bbd02bcc35b417188019f8c74c4450c2e",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "USA46A361D49": {
+      "isin": "USA46A361D49",
+      "coreledger_isin": "CLBK20251218C1721A",
+      "registration_id": "ISIN-REG-D23A262E352A",
+      "instrument_type": "NCD",
+      "issuer": "Bank of America",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 50000000,
+      "currency": "USD",
+      "issue_date": "2025-12-18T12:58:44.713548+00:00",
+      "maturity_date": "2026-12-18T12:58:44.713553+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218C1721A",
+      "deposit_reference": "CLR-50M-USD-BOA-002",
+      "registration_timestamp": "2025-12-18T12:58:44.713623+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "29ba9fbd3f423eda2cfd8255737643a824d8106aba2f3e4fdccd48b12ec7857b",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "US60A298D9D1": {
+      "isin": "US60A298D9D1",
+      "coreledger_isin": "CLBK20251218CD909E",
+      "registration_id": "ISIN-REG-66D09278C4AB",
+      "instrument_type": "NCD",
+      "issuer": "Wells Fargo Bank",
+      "holder": "Wells Fargo Equity Holdings International LLC",
+      "principal": 50000000,
+      "currency": "USD",
+      "issue_date": "2025-12-18T12:58:44.714344+00:00",
+      "maturity_date": "2026-12-18T12:58:44.714349+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218CD909E",
+      "deposit_reference": "CLR-50M-USD-WF-EHILLC",
+      "registration_timestamp": "2025-12-18T12:58:44.714389+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "bac7664fe94e6a89451c1d2c3d58f2c29f347df8f7a09b1aa86807917903fdfd",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "US20CC31E853": {
+      "isin": "US20CC31E853",
+      "coreledger_isin": "CLBK20251218BD81FA",
+      "registration_id": "ISIN-REG-F78055BDBA5D",
+      "instrument_type": "NCD",
+      "issuer": "Citibank N.A.",
+      "holder": "Harvey Portes",
+      "principal": 100000000,
+      "currency": "USD",
+      "issue_date": "2025-12-18T12:58:44.715158+00:00",
+      "maturity_date": "2026-12-18T12:58:44.715162+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218BD81FA",
+      "deposit_reference": "CLR-100M-USD-CITI-HP",
+      "registration_timestamp": "2025-12-18T12:58:44.715202+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "8a4a8d0f635d4024f66d3c310d0094eec98063db50df6f1af18a12e32b4febda",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "ZA9EED4EEE76": {
+      "isin": "ZA9EED4EEE76",
+      "coreledger_isin": "CLBK202512185E036B",
+      "registration_id": "ISIN-REG-281241891FBE",
+      "instrument_type": "NCD",
+      "issuer": "Absa Bank Limited",
+      "holder": "Dawn Ford",
+      "principal": 2000000,
+      "currency": "ZAR",
+      "issue_date": "2025-12-18T12:58:44.716020+00:00",
+      "maturity_date": "2026-12-18T12:58:44.716025+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202512185E036B",
+      "deposit_reference": "CLR-2M-ZAR-ABSA-DF",
+      "registration_timestamp": "2025-12-18T12:58:44.716065+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "7bde54add985aa3f1da1d7f80a9ad361c6263d60e2a4e9a527f650b3bbf071ca",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
+      }
+    },
+    "AECEAAC2DA75": {
+      "isin": "AECEAAC2DA75",
+      "coreledger_isin": "CLBK20251218AFDA08",
+      "registration_id": "ISIN-REG-7185CA027DE9",
+      "instrument_type": "NCD",
+      "issuer": "Emirates Islamic Bank",
+      "holder": "Khadija Perfumes",
+      "principal": 400000000,
+      "currency": "USD",
+      "issue_date": "2025-12-18T12:58:44.716896+00:00",
+      "maturity_date": "2026-12-18T12:58:44.716900+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251218AFDA08",
+      "deposit_reference": "CLR-400M-USD-EIB-KP",
+      "registration_timestamp": "2025-12-18T12:58:44.716941+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "AE"
+      },
+      "blockchain_anchor": "a6b639413f603f3cd675117c2c59f8d07418d739c511f47ebddda83a82d05684",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE"
       }
     }
   }
