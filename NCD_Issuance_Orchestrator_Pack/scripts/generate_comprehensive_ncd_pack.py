@@ -636,9 +636,8 @@ def generate_pack(ncd_file_path):
     
     for label, value in term_sheet["items"]:
         pdf.add_row(label, value)
-        pdf.ln(1)
     
-    pdf.ln(5)
+    pdf.ln(3)
     pdf.set_font('Helvetica', 'I', 9)
     pdf.multi_cell(0, 5, term_sheet["footer_text"])
     
