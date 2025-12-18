@@ -9,11 +9,14 @@
     "policyKey": "korenet:policy:ncd",
     "policyLabel": "prod"
   },
-  "logicApp": {
-    "name": "la-ncd-issuance-orchestrator",
-    "endpoint": "https://prod-90.eastus.logic.azure.com:443/workflows/4307cf29ad58464d8edf5f72b6760995/triggers/manual/paths/invoke",
-    "state": "Enabled"
-  },
+    "logicApp": {
+      "name": "la-ncd-issuance-orchestrator",
+      "endpoint": "https://prod-90.eastus.logic.azure.com:443/workflows/4307cf29ad58464d8edf5f72b6760995/triggers/manual/paths/invoke",
+      "callbackUrl": "https://prod-90.eastus.logic.azure.com:443/workflows/4307cf29ad58464d8edf5f72b6760995/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=mrFVJ_9QQoPri9N0N-_m9YoIMTsE_q_PdVepiLuq56g",
+      "sasTokenRefreshedAt": "2025-12-18T15:00:00Z",
+      "sasTokenNote": "Logic App SAS tokens remain valid until access keys are rotated. To refresh: az rest --method post --url 'https://management.azure.com/subscriptions/{subId}/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/la-ncd-issuance-orchestrator/triggers/manual/listCallbackUrl?api-version=2016-06-01'",
+      "state": "Enabled"
+    },
   "aksCluster": {
     "name": "akskoreneet",
     "resourceGroup": "korenetprod",
