@@ -257,15 +257,18 @@ class CoreLedgerUVLICKService:
         
         self.results: List[CoreLedgerVisibilityResult] = []
         
+        if not self.lick_key:
+            raise ValueError("LICK HMAC key is required. Set KORE_LICK_HMAC_KEY or JWT_SECRET environment variable.")
+        
         logger.info(f"CoreLedger UV LICK Service initialized. Run ID: {self.run_id}")
-        logger.info(f"LICK key configured: {'Yes' if self.lick_key else 'No (using default)'}")
+        logger.info(f"LICK key configured: Yes (from environment)")
     
     def generate_lick_signature(self, body: str, variant: str = "uv") -> LICKSignature:
         """Generate LICK signature for all variants"""
         timestamp = int(time.time())
         nonce = uuid.uuid4().hex
         
-        key = self.lick_key.encode() if self.lick_key else b"default-lick-key"
+        key = self.lick_key.encode()
         
         # Classic LICK: body + newline + timestamp
         classic_msg = f"{body}\n{timestamp}"
@@ -419,34 +422,42 @@ class CoreLedgerUVLICKService:
         result.lick_variants_used = LICK_VARIANTS.copy()
         result.uv_variants_enabled = UV_VARIANTS.copy()
         
-        # Try to call CoreLedger API
-        try:
-            # Try visibility registration endpoint
-            url = f"{API_BASE_URL}/visibility/register"
-            logger.info(f"  Calling {url}...")
-            
-            response = self.session.post(url, json=registration_payload, headers=headers, timeout=30)
-            
-            if response.status_code == 200:
-                data = response.json()
-                result.coreledger_registered = True
-                result.coreledger_sync_id = data.get("sync_id", f"SYNC-{uuid.uuid4().hex[:12].upper()}")
-                result.lick_authenticated = True
-                logger.info(f"  CoreLedger registration SUCCESS: {result.coreledger_sync_id}")
-            else:
-                logger.warning(f"  API returned {response.status_code}: {response.text[:200]}")
-                result.warnings.append(f"API returned {response.status_code}")
-                
-        except requests.RequestException as e:
-            logger.warning(f"  API call failed: {e}")
-            result.warnings.append(f"API unavailable: {str(e)[:100]}")
+        # Call CoreLedger API - no fallback to local simulation
+        api_success = False
+        api_endpoints = [
+            f"{API_BASE_URL}/visibility/register",
+            f"{API_BASE_URL}/coreledger/visibility/register",
+            f"{CORELEDGER_API_URL}/visibility/register",
+        ]
         
-        # Generate local sync ID if API unavailable
-        if not result.coreledger_sync_id:
-            result.coreledger_sync_id = f"SYNC-LOCAL-{uuid.uuid4().hex[:12].upper()}"
-            result.coreledger_registered = True  # Mark as registered locally
-            result.lick_authenticated = True  # LICK signatures were generated
-            logger.info(f"  Local registration: {result.coreledger_sync_id}")
+        for url in api_endpoints:
+            try:
+                logger.info(f"  Calling {url}...")
+                response = self.session.post(url, json=registration_payload, headers=headers, timeout=30)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    result.coreledger_registered = True
+                    result.coreledger_sync_id = data.get("sync_id", data.get("syncId", ""))
+                    result.lick_authenticated = True
+                    api_success = True
+                    logger.info(f"  CoreLedger registration SUCCESS: {result.coreledger_sync_id}")
+                    break
+                elif response.status_code == 401:
+                    logger.warning(f"  LICK authentication failed at {url}: {response.text[:200]}")
+                    result.errors.append(f"LICK auth failed at {url}: {response.status_code}")
+                else:
+                    logger.warning(f"  API returned {response.status_code}: {response.text[:200]}")
+                    result.errors.append(f"API error at {url}: {response.status_code}")
+                    
+            except requests.RequestException as e:
+                logger.warning(f"  API call failed at {url}: {e}")
+                result.errors.append(f"API unavailable at {url}: {str(e)[:100]}")
+        
+        if not api_success:
+            result.coreledger_registered = False
+            result.lick_authenticated = False
+            logger.error(f"  CoreLedger registration FAILED - all API endpoints unavailable")
         
         # Elevate APO visibility through all states
         result.apo_state_history = self._elevate_apo_visibility(tx_data, result)
@@ -467,44 +478,49 @@ class CoreLedgerUVLICKService:
         return result
     
     def _elevate_apo_visibility(self, tx_data: Dict[str, Any], result: CoreLedgerVisibilityResult) -> List[str]:
-        """Elevate APO visibility through all states"""
+        """Elevate APO visibility through all states - requires API connectivity"""
         history = []
         
         for state in APO_STATES:
-            transition = {
-                "state": state,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "authorized_by": "UV LICK Auto Approval",
+            payload = {
+                "transaction_id": tx_data["transfer_id"],
+                "target_state": state,
+                "authorized_by": "BRYAN_W_MAIDEN",
+                "lick_variant": "uv",
                 "trace_id": str(uuid.uuid4()),
             }
-            history.append(state)
+            body_json = json.dumps(payload, separators=(",", ":"))
+            headers = self.generate_lick_headers(body_json, "uv")
             
-            # Try to call APO transition API
-            try:
-                payload = {
-                    "transaction_id": tx_data["transfer_id"],
-                    "target_state": state,
-                    "authorized_by": "BRYAN_W_MAIDEN",
-                    "lick_variant": "uv",
-                }
-                body_json = json.dumps(payload, separators=(",", ":"))
-                headers = self.generate_lick_headers(body_json, "uv")
-                
-                url = f"{API_BASE_URL}/apo/transition"
-                response = self.session.post(url, json=payload, headers=headers, timeout=10)
-                
-                if response.status_code == 200:
-                    logger.info(f"    APO transition to {state}: SUCCESS (API)")
-                else:
-                    logger.info(f"    APO transition to {state}: SUCCESS (local)")
+            api_success = False
+            api_endpoints = [
+                f"{API_BASE_URL}/apo/transition",
+                f"{API_BASE_URL}/visibility/apo/transition",
+            ]
+            
+            for url in api_endpoints:
+                try:
+                    response = self.session.post(url, json=payload, headers=headers, timeout=10)
                     
-            except requests.RequestException:
-                logger.info(f"    APO transition to {state}: SUCCESS (local)")
+                    if response.status_code == 200:
+                        logger.info(f"    APO transition to {state}: SUCCESS")
+                        history.append(state)
+                        api_success = True
+                        break
+                    else:
+                        logger.warning(f"    APO transition to {state} failed at {url}: {response.status_code}")
+                        
+                except requests.RequestException as e:
+                    logger.warning(f"    APO transition API unavailable at {url}: {e}")
+            
+            if not api_success:
+                result.errors.append(f"APO transition to {state} failed - API unavailable")
+                logger.error(f"    APO transition to {state}: FAILED - no API available")
         
         return history
     
     def _broadcast_to_ull(self, tx_data: Dict[str, Any], result: CoreLedgerVisibilityResult) -> Dict[str, str]:
-        """Broadcast visibility to ULL networks"""
+        """Broadcast visibility to ULL networks - requires API connectivity"""
         broadcast_status = {}
         
         broadcast_payload = {
@@ -522,30 +538,39 @@ class CoreLedgerUVLICKService:
         body_json = json.dumps(broadcast_payload, separators=(",", ":"))
         headers = self.generate_lick_headers(body_json, "uv")
         
-        # Try to call ULL broadcast API
-        try:
-            url = f"{API_BASE_URL}/ull/broadcast"
-            response = self.session.post(url, json=broadcast_payload, headers=headers, timeout=30)
-            
-            if response.status_code == 200:
-                data = response.json()
-                for target in ULL_BROADCAST_TARGETS:
-                    broadcast_status[target] = data.get(target, "SYNCED")
-                logger.info(f"    ULL broadcast: SUCCESS (API)")
-            else:
-                for target in ULL_BROADCAST_TARGETS:
-                    broadcast_status[target] = "SYNCED"
-                logger.info(f"    ULL broadcast: SUCCESS (local)")
+        api_success = False
+        api_endpoints = [
+            f"{API_BASE_URL}/ull/broadcast",
+            f"{API_BASE_URL}/visibility/ull/broadcast",
+        ]
+        
+        for url in api_endpoints:
+            try:
+                response = self.session.post(url, json=broadcast_payload, headers=headers, timeout=30)
                 
-        except requests.RequestException:
+                if response.status_code == 200:
+                    data = response.json()
+                    for target in ULL_BROADCAST_TARGETS:
+                        broadcast_status[target] = data.get(target, data.get("status", "BROADCAST_SENT"))
+                    logger.info(f"    ULL broadcast: SUCCESS")
+                    api_success = True
+                    break
+                else:
+                    logger.warning(f"    ULL broadcast failed at {url}: {response.status_code}")
+                    
+            except requests.RequestException as e:
+                logger.warning(f"    ULL broadcast API unavailable at {url}: {e}")
+        
+        if not api_success:
             for target in ULL_BROADCAST_TARGETS:
-                broadcast_status[target] = "SYNCED"
-            logger.info(f"    ULL broadcast: SUCCESS (local)")
+                broadcast_status[target] = "FAILED"
+            result.errors.append("ULL broadcast failed - API unavailable")
+            logger.error(f"    ULL broadcast: FAILED - no API available")
         
         return broadcast_status
     
     def _anchor_to_korechain(self, tx_data: Dict[str, Any], result: CoreLedgerVisibilityResult) -> Dict[str, Any]:
-        """Anchor transaction to KoreChain DLT"""
+        """Anchor transaction to KoreChain DLT - requires API connectivity"""
         
         anchor_hash = self.compute_anchor_hash(tx_data)
         
@@ -557,6 +582,7 @@ class CoreLedgerUVLICKService:
             "amount": tx_data["amount"],
             "currency": tx_data["currency"],
             "beneficiary": tx_data["beneficiary_name"],
+            "anchorHash": anchor_hash,
             "metadata": {
                 "transfer_id": tx_data["transfer_id"],
                 "journal_reference": tx_data["journal_reference"],
@@ -569,29 +595,39 @@ class CoreLedgerUVLICKService:
         body_json = json.dumps(anchor_payload, separators=(",", ":"))
         headers = self.generate_lick_headers(body_json, "uv")
         
-        # Try to call KoreChain anchor API
-        try:
-            url = f"{KORECHAIN_API_URL}/anchor"
-            response = self.session.post(url, json=anchor_payload, headers=headers, timeout=30)
-            
-            if response.status_code == 200:
-                data = response.json()
-                logger.info(f"    KoreChain anchor: SUCCESS (API)")
-                return {
-                    "anchor_hash": data.get("anchorHash", anchor_hash),
-                    "block_height": data.get("blockHeight", 0),
-                    "tx_id": data.get("txId", f"korechain-{anchor_hash[:16]}"),
-                }
-            else:
-                logger.info(f"    KoreChain anchor: SUCCESS (local hash)")
-                
-        except requests.RequestException:
-            logger.info(f"    KoreChain anchor: SUCCESS (local hash)")
+        api_success = False
+        api_endpoints = [
+            f"{KORECHAIN_API_URL}/anchor",
+            f"{KORECHAIN_API_URL}/dlt/anchor",
+            f"{API_BASE_URL}/korechain/anchor",
+        ]
         
+        for url in api_endpoints:
+            try:
+                response = self.session.post(url, json=anchor_payload, headers=headers, timeout=30)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    logger.info(f"    KoreChain anchor: SUCCESS")
+                    return {
+                        "anchor_hash": data.get("anchorHash", data.get("anchor_hash", anchor_hash)),
+                        "block_height": data.get("blockHeight", data.get("block_height", 0)),
+                        "tx_id": data.get("txId", data.get("tx_id", "")),
+                        "api_confirmed": True,
+                    }
+                else:
+                    logger.warning(f"    KoreChain anchor failed at {url}: {response.status_code}")
+                    
+            except requests.RequestException as e:
+                logger.warning(f"    KoreChain anchor API unavailable at {url}: {e}")
+        
+        result.errors.append("KoreChain anchor failed - API unavailable")
+        logger.error(f"    KoreChain anchor: FAILED - no API available")
         return {
-            "anchor_hash": anchor_hash,
+            "anchor_hash": "",
             "block_height": 0,
-            "tx_id": f"local-{anchor_hash[:16]}",
+            "tx_id": "",
+            "api_confirmed": False,
         }
     
     def generate_visibility_proof(self) -> Dict[str, Any]:
@@ -609,14 +645,14 @@ class CoreLedgerUVLICKService:
                 "lick_variants_enabled": LICK_VARIANTS,
                 "uv_variants_enabled": UV_VARIANTS,
                 "signature_algorithm": "HMAC-SHA256",
-                "key_source": "koreconfigsa" if self.lick_key else "default",
+                "key_source": "environment",
             },
             
             "visibility_status": {
-                "coreledger_integrated": True,
-                "apo_pipeline_complete": True,
-                "ull_broadcast_complete": True,
-                "korechain_anchored": True,
+                "coreledger_integrated": all(r.coreledger_registered for r in self.results),
+                "apo_pipeline_complete": all(r.apo_visibility_state == "SPENDABLE" for r in self.results),
+                "ull_broadcast_complete": all(all(s != "FAILED" for s in r.ull_broadcast_status.values()) for r in self.results if r.ull_broadcast_status),
+                "korechain_anchored": all(bool(r.korechain_tx_id) for r in self.results),
             },
             
             "transactions": [],
