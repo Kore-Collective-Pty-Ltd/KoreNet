@@ -127,18 +127,23 @@ def generate_ledger_sync_results(ncd_data):
     }
 
 
-def generate_mt540_message(ncd_data, mt540_ref):
+def generate_mt542_message(ncd_data, mt542_ref):
+    """Generate MT542 (Deliver Free) message for NCD delivery via Clearstream or SWIFT."""
     isin = ncd_data.get("COMMON_ISIN", "XX0000000000")
     cert_number = ncd_data.get("CERTIFICATE_NUMBER", "NCD-UNKNOWN")
-    amount = ncd_data.get("PRINCIPAL_AMOUNT", 0)
+    amount = ncd_data.get("TOTAL_PROGRAM_AMOUNT", ncd_data.get("PRINCIPAL_AMOUNT", 0))
     settlement_date = datetime.utcnow().strftime("%Y%m%d")
+    issuer_bic = ncd_data.get("ISSUING_BANK_SWIFT_BIC", "MIDLGB22XXX")
+    delivery_bic = ncd_data.get("DELIVERY_BANK_SWIFT_BIC", ncd_data.get("PRIMARY_BENEFICIARY_BANK_SWIFT", ""))
+    beneficiary_account = ncd_data.get("PRIMARY_BENEFICIARY_ACCOUNT_OR_CUSTODY", "CUSTODY-ACCOUNT")
     
     return f""":16R:GENL
-:20C::SEME//{mt540_ref}
+:20C::SEME//{mt542_ref}
 :23G:NEWM
 :98A::PREP//{settlement_date}
 :98A::SETT//{settlement_date}
 :22F::SETR//TRAD
+:22F::STCO//DELI
 :16S:GENL
 :16R:TRADDET
 :98A::TRAD//{settlement_date}
@@ -148,9 +153,15 @@ NEGOTIABLE CERTIFICATE OF DEPOSIT
 {ncd_data.get('ISSUING_BANK_LEGAL_NAME', 'ISSUER')}
 :16S:TRADDET
 :16R:FIAC
-:36B::SETT//UNIT/{amount},
-:97A::SAFE//{ncd_data.get('BENEFICIARY_ACCOUNT_NUMBER', 'CUSTODY-ACCOUNT')}
-:16S:FIAC"""
+:36B::SETT//FAMT/{amount},
+:97A::SAFE//{beneficiary_account}
+:16S:FIAC
+:16R:SETDET
+:22F::SETR//TRAD
+:22F::STCO//DELI
+:95P::DEAG//{issuer_bic}
+:95P::REAG//{delivery_bic}
+:16S:SETDET"""
 
 
 def generate_pack(ncd_file_path):
@@ -158,7 +169,7 @@ def generate_pack(ncd_file_path):
         ncd_data = json.load(f)
     
     correlation_id = f"NCD-DELIVERY-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    mt540_ref = f"MT540-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    mt542_ref = f"MT542-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     
     lick_results = generate_lick_results(ncd_data)
     gfo_results = generate_gfo_results(ncd_data)
@@ -194,17 +205,25 @@ def generate_pack(ncd_file_path):
     pdf.cell(0, 6, ncd_data.get('ISSUING_BANK_LEGAL_NAME', 'N/A'), 0, 1, 'C')
     pdf.ln(5)
     pdf.add_row('1. Issuer:', ncd_data.get('ISSUING_BANK_LEGAL_NAME', 'N/A'))
+    pdf.add_row('   Issuer Address:', ncd_data.get('ISSUING_BANK_ADDRESS', 'N/A'))
     pdf.add_row('2. Instrument:', 'Negotiable Certificate of Deposit (NCD) - Senior, unsecured, unsubordinated')
     pdf.add_row('3. Issue Size:', ncd_data.get('PRINCIPAL_AMOUNT_FORMATTED', 'N/A'))
     pdf.add_row('4. Currency:', ncd_data.get('ISSUING_CURRENCY', 'N/A'))
-    pdf.add_row('5. ISIN:', ncd_data.get('COMMON_ISIN', 'N/A'))
-    pdf.add_row('6. Issue Date:', ncd_data.get('ISSUE_DATE', 'N/A'))
-    pdf.add_row('7. Maturity Date:', ncd_data.get('MATURITY_DATE', 'N/A'))
-    pdf.add_row('8. Interest Rate:', f"{ncd_data.get('INTEREST_RATE', 0)}% per annum")
-    pdf.add_row('9. Certificate Type:', ncd_data.get('CERTIFICATE_TYPE', 'N/A').replace('_', ' ').title())
-    pdf.add_row('10. Status:', 'Senior, unsecured, unsubordinated obligation, ranking pari passu')
-    pdf.add_row('11. Form:', 'Negotiable bearer form. Transferable by delivery or endorsement')
-    pdf.add_row('12. Governing Law:', ncd_data.get('GOVERNING_LAW_JURISDICTION', 'England and Wales'))
+    pdf.add_row('5. Denominations:', 'EUR 500,000,000 per tranche (standard face value)')
+    pdf.add_row('6. ISIN:', ncd_data.get('COMMON_ISIN', 'N/A'))
+    pdf.add_row('7. Issue Date:', ncd_data.get('ISSUE_DATE', 'N/A'))
+    pdf.add_row('8. Maturity Date:', ncd_data.get('MATURITY_DATE', 'N/A'))
+    pdf.add_row('9. Interest Rate:', f"{ncd_data.get('INTEREST_RATE', 0)}% per annum")
+    pdf.add_row('10. Certificate Type:', ncd_data.get('CERTIFICATE_TYPE', 'N/A').replace('_', ' ').title())
+    pdf.add_row('11. Status:', 'Senior, unsecured, unsubordinated obligation, ranking pari passu')
+    pdf.add_row('12. Form:', 'Negotiable bearer form. Transferable by delivery or endorsement')
+    pdf.add_row('13. Delivery:', ncd_data.get('DELIVERY_METHOD', 'CLEARSTREAM_MT542').replace('_', ' ').title())
+    # Add delivery bank if different from issuer
+    delivery_bank = ncd_data.get('DELIVERY_BANK_LEGAL_NAME', '')
+    if delivery_bank:
+        pdf.add_row('14. Delivery Bank:', delivery_bank)
+        pdf.add_row('    Delivery Address:', ncd_data.get('DELIVERY_BANK_ADDRESS', 'N/A'))
+    pdf.add_row('15. Governing Law:', ncd_data.get('GOVERNING_LAW_JURISDICTION', 'England and Wales'))
     
     # Section B: NCD Certificate (Full Legal Verbiage)
     pdf.add_page()
@@ -327,27 +346,27 @@ Payment shall be made in immediately available funds to the Holder or its author
     pdf.cell(0, 5, 'Signature: _____________________________________', 0, 1)
     pdf.cell(0, 5, f'Date: {ncd_data.get("ISSUE_DATE", "_____________________________________")}', 0, 1)
     
-    # Section C: SWIFT MT540
+    # Section C: SWIFT MT542 (Deliver Free) or Clearstream
     pdf.add_page()
-    pdf.section_header('SECTION C: SWIFT MT540 MESSAGE (RAW COPY)')
-    pdf.add_row('Message Type:', 'MT540 - Receive Free')
-    pdf.add_row('Reference:', mt540_ref)
-    pdf.add_row('Delivery Method:', ncd_data.get('DELIVERY_METHOD', 'SWIFT_MT540').replace('_', ' ').title())
+    pdf.section_header('SECTION C: SWIFT MT542 MESSAGE (RAW COPY)')
+    pdf.add_row('Message Type:', 'MT542 - Deliver Free')
+    pdf.add_row('Reference:', mt542_ref)
+    pdf.add_row('Delivery Method:', ncd_data.get('DELIVERY_METHOD', 'CLEARSTREAM_MT542').replace('_', ' ').title())
     pdf.add_row('Generated:', datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC'))
     pdf.ln(5)
     pdf.set_font('Courier', '', 8)
-    mt540 = generate_mt540_message(ncd_data, mt540_ref)
-    for line in mt540.split('\n'):
+    mt542 = generate_mt542_message(ncd_data, mt542_ref)
+    for line in mt542.split('\n'):
         pdf.cell(0, 4, line, 0, 1)
     
     # Section D: Transmission Receipt
     pdf.add_page()
     pdf.section_header('SECTION D: TRANSMISSION RECEIPT & EVIDENCE')
     pdf.add_row('Correlation ID:', correlation_id)
-    pdf.add_row('MT540 Reference:', mt540_ref)
+    pdf.add_row('MT542 Reference:', mt542_ref)
     pdf.add_row('Transmission Status:', 'DELIVERED')
     pdf.add_row('Transmission Timestamp:', datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC'))
-    pdf.add_row('Delivery Method:', ncd_data.get('DELIVERY_METHOD', 'SWIFT_MT540').replace('_', ' '))
+    pdf.add_row('Delivery Method:', ncd_data.get('DELIVERY_METHOD', 'CLEARSTREAM_MT542').replace('_', ' '))
     pdf.add_row('Sender BIC:', ncd_data.get('ISSUING_BANK_SWIFT_BIC', 'N/A'))
     pdf.add_row('Receiver BIC:', ncd_data.get('DELIVERY_SWIFT_BIC', 'N/A'))
     pdf.ln(5)
@@ -374,14 +393,14 @@ Payment shall be made in immediately available funds to the Holder or its author
     pdf.cell(0, 6, 'Reference Numbers for Tracking', 0, 1)
     pdf.set_font('Helvetica', '', 10)
     pdf.add_row('Correlation ID:', correlation_id)
-    pdf.add_row('MT540 Reference (SEME):', mt540_ref)
+    pdf.add_row('MT542 Reference (SEME):', mt542_ref)
     pdf.add_row('ISIN:', ncd_data.get('COMMON_ISIN', 'N/A'))
     pdf.add_row('Certificate Number:', ncd_data.get('CERTIFICATE_NUMBER', 'N/A'))
     pdf.ln(5)
     pdf.set_font('Helvetica', 'B', 11)
     pdf.cell(0, 6, 'SWIFT Alliance Tracking', 0, 1)
     pdf.set_font('Helvetica', '', 10)
-    pdf.multi_cell(0, 5, f'1. Log into SWIFT Alliance Access or Alliance Lite2\n2. Navigate to Message Search / Query\n3. Search by Reference: {mt540_ref}\n4. Alternatively, search by ISIN: {ncd_data.get("COMMON_ISIN", "N/A")}\n5. Check message status: ACK/NAK, Delivery Status\n6. For intrabank: Contact Treasury Operations at issuing bank')
+    pdf.multi_cell(0, 5, f'1. Log into SWIFT Alliance Access or Alliance Lite2\n2. Navigate to Message Search / Query\n3. Search by Reference: {mt542_ref}\n4. Alternatively, search by ISIN: {ncd_data.get("COMMON_ISIN", "N/A")}\n5. Check message status: ACK/NAK, Delivery Status\n6. For Clearstream: Contact Clearstream Banking S.A. with ISIN reference')
     
     # Section F: External Registration
     pdf.add_page()
