@@ -1,0 +1,111 @@
+{
+  "templateType": "NCD_IMMEDIATELY_CALLABLE",
+  "templateVersion": "1.0.0",
+  "description": "Template for Negotiable Certificate of Deposit with immediate call right (0% interest)",
+  "certificateDocument": {
+    "title": "Negotiable Certificate of Deposit (NCD)",
+    "preamble": "For Value Received, we hereby issue our Negotiable Certificate of Deposit Payable to BEARER or Holder under the following terms and conditions:-",
+    "sections": {
+      "certificateDetails": {
+        "heading": "1. Certificate Details",
+        "fields": {
+          "issuer": "{{ISSUING_BANK_LEGAL_NAME}}",
+          "ncdNumber": "{{NCD_NUMBER}}",
+          "holder": "{{HOLDER_NAME}}",
+          "principalAmount": "{{PRINCIPAL_AMOUNT_FORMATTED}}",
+          "issueDate": "{{ISSUE_DATE}}",
+          "maturityDate": "{{MATURITY_DATE}}",
+          "interestRate": "0%"
+        },
+        "note": "This Certificate of Deposit (\"Certificate\") is issued in negotiable form and may be transferred by endorsement and delivery, subject to applicable law."
+      },
+      "holderImmediateCallRight": {
+        "heading": "2. Holder's Immediate Call Right",
+        "content": "The Holder or Bearer may, at any time and at its sole discretion, demand immediate repayment (\"Call\") of this Certificate. Upon receipt of a valid Call notice, the Issuer shall promptly pay:",
+        "paymentTerms": [
+          "The full principal amount, and",
+          "Accrued but unpaid interest up to, but not including, the Call Date."
+        ],
+        "paymentMethod": "Payment shall be made in immediately available funds to the Holder or its authorised agent without delay."
+      },
+      "assignmentTransferDrawingRights": {
+        "heading": "3. Assignment, Transfer, and Drawing Rights",
+        "subsections": {
+          "rightToAssignAndTransfer": {
+            "heading": "3.1 Right to Assign and Transfer",
+            "content": "The Holder may assign, transfer, endorse, or otherwise dispose of its entire interest in this Certificate, including all rights to payment, all drawing rights, and the Holder's immediate Call right, without the consent of the Issuer."
+          },
+          "effectOfTransfer": {
+            "heading": "3.2 Effect of Transfer",
+            "content": "Upon any valid transfer or assignment, the transferee shall automatically assume all rights of the Holder under this Certificate, including the right to exercise an immediate Call, and the Issuer shall recognise the transferee as the lawful holder upon receipt of reasonable evidence of such transfer."
+          },
+          "noRestrictionsByIssuer": {
+            "heading": "3.3 No Restrictions by Issuer",
+            "content": "The Issuer shall not impose any restriction, condition, or delay on the Holder's ability to assign or transfer its rights, except as required by applicable law."
+          }
+        }
+      },
+      "maturity": {
+        "heading": "4. Maturity",
+        "content": "If the Holder does not exercise its Call right, this Certificate shall remain outstanding until the Maturity Date, at which time the principal and all accrued interest shall become due and payable."
+      },
+      "governingLaw": {
+        "heading": "5. Governing Law",
+        "content": "This Certificate of Deposit, and any noncontractual obligations arising out of or in connection with it, shall be governed by and construed in accordance with the laws of {{GOVERNING_LAW_JURISDICTION}}."
+      },
+      "notices": {
+        "heading": "6. Notices",
+        "content": "A Call notice or any other communication from the Holder shall be effective upon delivery to the Issuer at the address or electronic contact information most recently provided by the Issuer as follows:",
+        "issuerContactFields": {
+          "bankName": "{{ISSUING_BANK_LEGAL_NAME}}",
+          "address": "{{ISSUING_BANK_ADDRESS}}",
+          "department": "{{ISSUING_BANK_DEPARTMENT}}"
+        }
+      },
+      "noSecurityInterest": {
+        "heading": "7. No Security Interest",
+        "content": "This Certificate is an unsecured obligation of the Issuer and is not protected by any government deposit insurance scheme unless expressly stated by the Issuer."
+      }
+    },
+    "signaturePage": {
+      "heading": "Signature Page",
+      "preamble": "IN WITNESS WHEREOF, the Issuer has executed this Negotiable Certificate of Deposit as of the Issue Date stated above.",
+      "issuerSignatures": {
+        "heading": "For the Issuer",
+        "signatories": [
+          {
+            "name": "{{ISSUER_SIGNATORY_1_NAME}}",
+            "title": "{{ISSUER_SIGNATORY_1_TITLE}}",
+            "signature": "{{ISSUER_SIGNATORY_1_SIGNATURE}}",
+            "date": "{{ISSUER_SIGNATORY_1_DATE}}"
+          },
+          {
+            "name": "{{ISSUER_SIGNATORY_2_NAME}}",
+            "title": "{{ISSUER_SIGNATORY_2_TITLE}}",
+            "signature": "{{ISSUER_SIGNATORY_2_SIGNATURE}}",
+            "date": "{{ISSUER_SIGNATORY_2_DATE}}"
+          }
+        ]
+      }
+    }
+  },
+  "placeholders": {
+    "ISSUING_BANK_LEGAL_NAME": "Legal name of the issuing bank",
+    "NCD_NUMBER": "Unique NCD certificate number",
+    "HOLDER_NAME": "Name of the certificate holder/beneficiary",
+    "PRINCIPAL_AMOUNT_FORMATTED": "Principal amount with currency symbol and words (e.g., '€500,000,000 (Five Hundred Million Euros)')",
+    "ISSUE_DATE": "Date of issuance",
+    "MATURITY_DATE": "Maturity date of the certificate",
+    "GOVERNING_LAW_JURISDICTION": "Jurisdiction for governing law (default: England and Wales)",
+    "ISSUING_BANK_ADDRESS": "Registered address of the issuing bank",
+    "ISSUING_BANK_DEPARTMENT": "Department handling NCD communications",
+    "ISSUER_SIGNATORY_1_NAME": "Name of first authorized signatory",
+    "ISSUER_SIGNATORY_1_TITLE": "Title of first authorized signatory",
+    "ISSUER_SIGNATORY_1_SIGNATURE": "Signature placeholder",
+    "ISSUER_SIGNATORY_1_DATE": "Date of first signature",
+    "ISSUER_SIGNATORY_2_NAME": "Name of second authorized signatory",
+    "ISSUER_SIGNATORY_2_TITLE": "Title of second authorized signatory",
+    "ISSUER_SIGNATORY_2_SIGNATURE": "Signature placeholder",
+    "ISSUER_SIGNATORY_2_DATE": "Date of second signature"
+  }
+}
