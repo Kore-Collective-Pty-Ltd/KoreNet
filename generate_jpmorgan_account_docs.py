@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 JP Morgan Account Registration Certificate and Bank Statement Generator
-Creates official JP Morgan account documentation for Spartan Global Vault
+Creates official JP Morgan account documentation for Kore Collective Pty Ltd Vault
 """
 
 import os
@@ -158,7 +158,7 @@ class JPMorganAccountDocumentGenerator:
         story.append(Paragraph("OFFICIAL CERTIFICATION", self.styles["JPMHeader"]))
 
         statement_text = f"""This is to certify that JP Morgan Chase Bank N.A. has established and 
-        registered a <b>Sovereign Perpetual Vault Account</b> for <b>Spartan Global</b> on 
+        registered a <b>Sovereign Perpetual Vault Account</b> for <b>Kore Collective Pty Ltd</b> on 
         {datetime.now().strftime('%B %d, %Y')}. This account has been duly registered in our banking 
         system and is fully operational for all banking services including deposits, withdrawals, 
         wire transfers, and collateral operations."""
@@ -170,7 +170,7 @@ class JPMorganAccountDocumentGenerator:
 
         account_details = [
             ["Field", "Registered Value"],
-            ["Account Holder Name", "Spartan Global"],
+            ["Account Holder Name", "Kore Collective Pty Ltd"],
             ["Account Type", "Sovereign Perpetual Vault Account"],
             ["Account Number", self.vault_data["account_number"]],
             ["Vault Identifier", self.vault_data["vault_id"]],
@@ -362,7 +362,7 @@ class JPMorganAccountDocumentGenerator:
         """Generate Official JP Morgan Bank Statement"""
         logger.info("Generating Official JP Morgan Bank Statement...")
 
-        filename = f"JPMorgan_Bank_Statement_Spartan_Global_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        filename = f"JPMorgan_Bank_Statement_Kore_Collective_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         doc = SimpleDocTemplate(
             filename,
             pagesize=LETTER,
@@ -415,7 +415,7 @@ class JPMorganAccountDocumentGenerator:
         story.append(Paragraph("ACCOUNT INFORMATION", self.styles["JPMHeader"]))
 
         account_info = [
-            ["Account Holder", "Spartan Global"],
+            ["Account Holder", "Kore Collective Pty Ltd"],
             ["Account Number", self.vault_data["account_number"]],
             ["Account Type", "Sovereign Perpetual Vault Account"],
             ["Local Bank ID", self.vault_data["local_bank_id"]],
@@ -603,17 +603,17 @@ class JPMorganAccountDocumentGenerator:
 
 
 def main():
-    """Generate JP Morgan Account Documents for Spartan Global Vault"""
+    """Generate JP Morgan Account Documents for Kore Collective Pty Ltd Vault"""
 
     summary_files = [
         f
         for f in os.listdir(".")
-        if f.startswith("Spartan_Global_Vault_Summary_") and f.endswith(".json")
+        if f.startswith("Kore_Collective_Vault_Summary_") and f.endswith(".json")
     ]
 
     if not summary_files:
         logger.error(
-            "No Spartan Global vault summary found. Please run vault creation script first."
+            "No Kore Collective Pty Ltd vault summary found. Please run vault creation script first."
         )
         return None
 
@@ -624,7 +624,7 @@ def main():
 
     logger.info("=" * 80)
     logger.info("JP MORGAN ACCOUNT DOCUMENTATION GENERATION")
-    logger.info("Spartan Global Sovereign Perpetual Vault")
+    logger.info("Kore Collective Pty Ltd Sovereign Perpetual Vault")
     logger.info("=" * 80)
 
     generator = JPMorganAccountDocumentGenerator(vault_data)
