@@ -44,8 +44,8 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    // PRODUCTION: Real PDF job worker operation via service
-                    await Task.CompletedTask;
+                    // No jobs in queue, wait before checking again to avoid busy loop
+                    await Task.Delay(TimeSpan.FromMilliseconds(100), stoppingToken);
                 }
             }
         }
