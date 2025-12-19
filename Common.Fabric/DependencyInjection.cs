@@ -16,6 +16,7 @@ using Common.Fabric.IoT;
 using Common.Fabric.ZkProof;
 using Common.Fabric.DLT;
 using Common.Fabric.KoreChain;
+using Common.Fabric.GAPA;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -176,6 +177,13 @@ namespace Common.Fabric
                                                     TimeoutSeconds = int.TryParse(config["KoreChain:TimeoutSeconds"], out var t) ? t : 30
                                                 });
                                                 services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>();
+
+            // Global GAPA Suite - Treasury Operations Automation & Ledger Integrity
+            // Version 7.7.77.7.7 - Idempotent execution, full audit trail, region-agnostic
+            services.AddScoped<IGapaPatchCore, GapaPatchCore>();
+            services.AddScoped<ISentinelGlobalGapaRelease, SentinelGlobalGapaRelease>();
+            services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
+            services.AddScoped<IPostReleaseIntegrityMonitor, PostReleaseIntegrityMonitor>();
 
                         return services;
         }
