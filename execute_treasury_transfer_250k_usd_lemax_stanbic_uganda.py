@@ -20,7 +20,7 @@ To (Beneficiary):
     Account Number: 9030020051867
     Currency: USD
 
-Amount: USD 4,000,000.00 (Four Million United States Dollars)
+Amount: USD 250,000.00 (Two Hundred Fifty Thousand United States Dollars)
 Value Date: T+0 (Same Day Value)
 Transfer Method: Treasury transfer / internal settlement
 Payment Reference: Kore Collective - Treasury Transfer
@@ -79,7 +79,7 @@ logger = logging.getLogger(__name__)
 
 
 class TreasuryTransferExecutor:
-    """Execute USD 4M Treasury Transfer to Lemax Investments Ltd at Stanbic Bank Uganda"""
+    """Execute USD 250K Treasury Transfer to Lemax Investments Ltd at Stanbic Bank Uganda"""
 
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
@@ -99,7 +99,7 @@ class TreasuryTransferExecutor:
         self.treasury_hold_id = None
 
         # Transfer details
-        self.amount = 4000000.00  # USD 4M
+        self.amount = 250000.00  # USD 250K
         self.currency = "USD"
         self.value_date = self.timestamp.strftime("%Y-%m-%d")
         self.settlement_type = "T+0"
@@ -890,7 +890,7 @@ AUTHORIZATION: LICK-APPROVED
         logger.info("GENERATING COMPREHENSIVE PDF DOCUMENTATION")
         logger.info("=" * 80)
 
-        pdf_filename = self.output_dir / f"Treasury_Transfer_4M_USD_Lemax_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
+        pdf_filename = self.output_dir / f"Treasury_Transfer_250K_USD_Lemax_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
 
         doc = SimpleDocTemplate(
             str(pdf_filename),
@@ -947,7 +947,7 @@ AUTHORIZATION: LICK-APPROVED
         amount_data = [
             ["TRANSFER AMOUNT"],
             [f"USD {self.amount:,.2f}"],
-            ["(Four Million United States Dollars)"],
+            ["(Two Hundred Fifty Thousand United States Dollars)"],
         ]
         amount_table = Table(amount_data, colWidths=[400])
         amount_table.setStyle(TableStyle([
@@ -1274,7 +1274,7 @@ def main():
     print("Bank: Stanbic Bank - Forest Mall Branch")
     print("SWIFT: SBICUGKK")
     print("Account: 9030020051867")
-    print("Amount: USD 4,000,000.00")
+    print("Amount: USD 250,000.00")
     print("Settlement: T+0 (Same Day Value)")
     print("=" * 80)
 
