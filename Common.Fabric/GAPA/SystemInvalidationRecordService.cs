@@ -66,7 +66,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SIR-EMIT");
             _logger.LogWarning("SIR Emission requested for CertificateId: {CertificateId}, ReasonCode: {ReasonCode}, TraceId: {TraceId}",
-                request.CertificateId, request.ReasonCode, traceId);
+                SanitizeForLog(request.CertificateId), request.ReasonCode, traceId);
 
             var result = new SirEmitResult
             {
@@ -162,13 +162,13 @@ namespace Common.Fabric.GAPA
                 });
 
                 _logger.LogWarning("SIR emitted: {InvalidationId} for certificate {CertificateId}, Reason: {ReasonCode}",
-                    invalidationId, request.CertificateId, request.ReasonCode);
+                    SanitizeForLog(invalidationId), SanitizeForLog(request.CertificateId), request.ReasonCode);
 
                 return result;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SIR emission failed for certificate {CertificateId}", request.CertificateId);
+                _logger.LogError(ex, "SIR emission failed for certificate {CertificateId}", SanitizeForLog(request.CertificateId));
                 result.Success = false;
                 result.ErrorCode = "EMISSION_FAILED";
                 result.ErrorMessage = ex.Message;
@@ -247,7 +247,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SIR verification failed for {InvalidationId}", invalidationId);
+                _logger.LogError(ex, "SIR verification failed for {InvalidationId}", SanitizeForLog(invalidationId));
                 result.Valid = false;
                 result.ErrorMessage = ex.Message;
                 return result;
@@ -290,7 +290,7 @@ namespace Common.Fabric.GAPA
         public async Task<SirEmitResult> EmitFromHoldApplicationAsync(string certificateId, string holdType, string holdReason, CancellationToken ct = default)
         {
             _logger.LogWarning("Hold application detected after SCC issuance: Certificate={CertificateId}, HoldType={HoldType}",
-                certificateId, holdType);
+                SanitizeForLog(certificateId), holdType);
 
             var reasonCode = MapHoldTypeToReasonCode(holdType);
 
@@ -401,6 +401,20 @@ namespace Common.Fabric.GAPA
         private string GenerateTraceId(string prefix)
         {
             return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        }
+
+        private static string SanitizeForLog(string? input, int maxLength = 128)
+        {
+            if (string.IsNullOrEmpty(input))
+                return "[empty]";
+            var sanitized = new StringBuilder(Math.Min(input.Length, maxLength));
+            foreach (var c in input)
+            {
+                if (char.IsControl(c)) continue;
+                if (sanitized.Length >= maxLength) break;
+                sanitized.Append(c);
+            }
+            return input.Length > maxLength ? sanitized.ToString() + "..." : sanitized.ToString();
         }
     }
 }
