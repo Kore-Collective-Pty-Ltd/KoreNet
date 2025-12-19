@@ -883,6 +883,9 @@ builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.F
 builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
+// Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
+builder.Services.AddCommonFabric(builder.Configuration);
+
 // Treasury Transfer Orchestrator Services
 builder.Services.AddTreasuryTransferOrchestrator();
 
