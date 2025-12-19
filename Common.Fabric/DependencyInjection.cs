@@ -179,7 +179,7 @@ namespace Common.Fabric
                                                 services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>();
 
             // Global GAPA Suite - Treasury Operations Automation & Ledger Integrity
-            // Version 7.7.77.7.7 - Idempotent execution, full audit trail, region-agnostic
+            // Version 7.7.7 - Idempotent execution, full audit trail, region-agnostic
             services.AddScoped<IGapaPatchCore, GapaPatchCore>();
             services.AddScoped<ISentinelGlobalGapaRelease, SentinelGlobalGapaRelease>();
             services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
