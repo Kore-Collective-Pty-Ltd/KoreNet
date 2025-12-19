@@ -52,7 +52,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SCC-GET");
             _logger.LogInformation("GET /api/certificates/system/{CertificateId}, TraceId: {TraceId}",
-                certificateId, traceId);
+                SanitizeForLog(certificateId), traceId);
 
             try
             {
@@ -72,7 +72,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting certificate {CertificateId}", certificateId);
+                _logger.LogError(ex, "Error getting certificate {CertificateId}", SanitizeForLog(certificateId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -98,7 +98,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SCC-BYOP");
             _logger.LogInformation("GET /api/certificates/system/by-operation/{GlobalOperationId}, TraceId: {TraceId}",
-                globalOperationId, traceId);
+                SanitizeForLog(globalOperationId), traceId);
 
             try
             {
@@ -118,7 +118,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting certificate for operation {GlobalOperationId}", globalOperationId);
+                _logger.LogError(ex, "Error getting certificate for operation {GlobalOperationId}", SanitizeForLog(globalOperationId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -144,7 +144,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SCC-VFY");
             _logger.LogInformation("GET /api/certificates/system/{CertificateId}/verify, TraceId: {TraceId}",
-                certificateId, traceId);
+                SanitizeForLog(certificateId), traceId);
 
             try
             {
@@ -164,7 +164,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error verifying certificate {CertificateId}", certificateId);
+                _logger.LogError(ex, "Error verifying certificate {CertificateId}", SanitizeForLog(certificateId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -191,7 +191,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SCC-VC");
             _logger.LogInformation("GET /api/certificates/system/{CertificateId}.vc.json, TraceId: {TraceId}",
-                certificateId, traceId);
+                SanitizeForLog(certificateId), traceId);
 
             try
             {
@@ -209,7 +209,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error exporting certificate {CertificateId} as W3C VC", certificateId);
+                _logger.LogError(ex, "Error exporting certificate {CertificateId} as W3C VC", SanitizeForLog(certificateId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -236,7 +236,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SCC-JWS");
             _logger.LogInformation("GET /api/certificates/system/{CertificateId}.jws, TraceId: {TraceId}",
-                certificateId, traceId);
+                SanitizeForLog(certificateId), traceId);
 
             try
             {
@@ -254,7 +254,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error exporting certificate {CertificateId} as JWS", certificateId);
+                _logger.LogError(ex, "Error exporting certificate {CertificateId} as JWS", SanitizeForLog(certificateId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -280,7 +280,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SCC-ANC");
             _logger.LogInformation("GET /api/certificates/system/{CertificateId}/anchor, TraceId: {TraceId}",
-                certificateId, traceId);
+                SanitizeForLog(certificateId), traceId);
 
             try
             {
@@ -300,7 +300,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting chain anchor for certificate {CertificateId}", certificateId);
+                _logger.LogError(ex, "Error getting chain anchor for certificate {CertificateId}", SanitizeForLog(certificateId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -329,7 +329,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SIR-LIST");
             _logger.LogInformation("GET /api/invalidations/by-certificate/{CertificateId}, TraceId: {TraceId}",
-                certificateId, traceId);
+                SanitizeForLog(certificateId), traceId);
 
             try
             {
@@ -352,7 +352,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting invalidations for certificate {CertificateId}", certificateId);
+                _logger.LogError(ex, "Error getting invalidations for certificate {CertificateId}", SanitizeForLog(certificateId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -378,7 +378,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SIR-GET");
             _logger.LogInformation("GET /api/invalidations/{InvalidationId}, TraceId: {TraceId}",
-                invalidationId, traceId);
+                SanitizeForLog(invalidationId), traceId);
 
             try
             {
@@ -398,7 +398,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting invalidation {InvalidationId}", invalidationId);
+                _logger.LogError(ex, "Error getting invalidation {InvalidationId}", SanitizeForLog(invalidationId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -424,7 +424,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SIR-VFY");
             _logger.LogInformation("GET /api/invalidations/{InvalidationId}/verify, TraceId: {TraceId}",
-                invalidationId, traceId);
+                SanitizeForLog(invalidationId), traceId);
 
             try
             {
@@ -444,7 +444,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error verifying invalidation {InvalidationId}", invalidationId);
+                _logger.LogError(ex, "Error verifying invalidation {InvalidationId}", SanitizeForLog(invalidationId));
                 return StatusCode(500, new ErrorResponse
                 {
                     Error = "INTERNAL_ERROR",
@@ -549,6 +549,36 @@ namespace Common.Fabric.GAPA
         private string GenerateTraceId(string prefix)
         {
             return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        }
+
+        /// <summary>
+        /// Sanitizes user input for safe logging by removing control characters and limiting length.
+        /// Prevents log injection attacks by stripping CR/LF and other control characters.
+        /// </summary>
+        /// <param name="input">The user-provided input to sanitize</param>
+        /// <param name="maxLength">Maximum allowed length (default 128)</param>
+        /// <returns>Sanitized string safe for logging</returns>
+        private static string SanitizeForLog(string? input, int maxLength = 128)
+        {
+            if (string.IsNullOrEmpty(input))
+                return "[empty]";
+
+            // Remove control characters (CR, LF, tab, etc.) that could be used for log injection
+            var sanitized = new System.Text.StringBuilder(Math.Min(input.Length, maxLength));
+            foreach (var c in input)
+            {
+                if (char.IsControl(c))
+                    continue; // Skip control characters
+                if (sanitized.Length >= maxLength)
+                    break;
+                sanitized.Append(c);
+            }
+
+            var result = sanitized.ToString();
+            if (input.Length > maxLength)
+                result += "...";
+
+            return result;
         }
 
         #endregion
