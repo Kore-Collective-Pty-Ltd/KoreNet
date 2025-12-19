@@ -104,6 +104,18 @@ namespace Common.Fabric.Services.TreasuryTransfer
         public int RequiredApprovers { get; set; } = 2;
 
         public List<string> ApproverIds { get; set; } = new();
+
+        /// <summary>
+        /// When true, the transfer has been pre-approved and multi-signature validation is bypassed.
+        /// Used for internal operations with UV LICK authentication.
+        /// </summary>
+        public bool PreApproved { get; set; } = false;
+
+        /// <summary>
+        /// When true, the transfer has been signed with UV LICK authentication.
+        /// Enables auto-approval for internal operations.
+        /// </summary>
+        public bool UvLickSigned { get; set; } = false;
     }
 
     /// <summary>
