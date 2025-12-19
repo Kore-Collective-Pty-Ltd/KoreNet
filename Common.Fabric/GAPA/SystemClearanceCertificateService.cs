@@ -91,7 +91,7 @@ namespace Common.Fabric.GAPA
         {
             var traceId = GenerateTraceId("SCC-ISSUE");
             _logger.LogInformation("SCC Issuance requested for GlobalOperationId: {GlobalOperationId}, TraceId: {TraceId}",
-                request.GlobalOperationId, traceId);
+                SanitizeForLog(request.GlobalOperationId), traceId);
 
             var result = new SccIssuanceResult
             {
@@ -106,7 +106,7 @@ namespace Common.Fabric.GAPA
                     result.Success = false;
                     result.ErrorCode = "TERMINAL_STATE_NOT_MET";
                     result.ErrorMessage = "GAPA terminal success conditions not met for SCC issuance";
-                    _logger.LogWarning("SCC issuance rejected - terminal state not met for {GlobalOperationId}", request.GlobalOperationId);
+                    _logger.LogWarning("SCC issuance rejected - terminal state not met for {GlobalOperationId}", SanitizeForLog(request.GlobalOperationId));
                     return result;
                 }
 
@@ -119,7 +119,7 @@ namespace Common.Fabric.GAPA
                     if (_certificates.TryGetValue(existingCertId, out var existingCert))
                     {
                         _logger.LogInformation("SCC already issued for idempotency key {IdempotencyKey}: {CertificateId}",
-                            idempotencyKey, existingCertId);
+                            SanitizeForLog(idempotencyKey), SanitizeForLog(existingCertId));
 
                         result.Success = true;
                         result.AlreadyIssued = true;
@@ -213,7 +213,7 @@ namespace Common.Fabric.GAPA
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "Chain anchor failed for certificate {CertificateId}, continuing without anchor", certificateId);
+                        _logger.LogWarning(ex, "Chain anchor failed for certificate {CertificateId}, continuing without anchor", SanitizeForLog(certificateId));
                     }
                 }
 
@@ -243,13 +243,13 @@ namespace Common.Fabric.GAPA
                 });
 
                 _logger.LogInformation("SCC issued successfully: {CertificateId} for {GlobalOperationId}",
-                    certificateId, request.GlobalOperationId);
+                    SanitizeForLog(certificateId), SanitizeForLog(request.GlobalOperationId));
 
                 return result;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SCC issuance failed for {GlobalOperationId}", request.GlobalOperationId);
+                _logger.LogError(ex, "SCC issuance failed for {GlobalOperationId}", SanitizeForLog(request.GlobalOperationId));
                 result.Success = false;
                 result.ErrorCode = "ISSUANCE_FAILED";
                 result.ErrorMessage = ex.Message;
@@ -331,7 +331,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SCC verification failed for {CertificateId}", certificateId);
+                _logger.LogError(ex, "SCC verification failed for {CertificateId}", SanitizeForLog(certificateId));
                 result.Valid = false;
                 result.ErrorMessage = ex.Message;
                 return result;
@@ -518,7 +518,7 @@ namespace Common.Fabric.GAPA
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to anchor certificate {CertificateId} to chain", certificate.CertificateId);
+                _logger.LogWarning(ex, "Failed to anchor certificate {CertificateId} to chain", SanitizeForLog(certificate.CertificateId));
                 return null;
             }
         }
@@ -649,6 +649,20 @@ namespace Common.Fabric.GAPA
         private string GenerateTraceId(string prefix)
         {
             return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        }
+
+        private static string SanitizeForLog(string? input, int maxLength = 128)
+        {
+            if (string.IsNullOrEmpty(input))
+                return "[empty]";
+            var sanitized = new StringBuilder(Math.Min(input.Length, maxLength));
+            foreach (var c in input)
+            {
+                if (char.IsControl(c)) continue;
+                if (sanitized.Length >= maxLength) break;
+                sanitized.Append(c);
+            }
+            return input.Length > maxLength ? sanitized.ToString() + "..." : sanitized.ToString();
         }
     }
 
