@@ -156,6 +156,7 @@ namespace Common.Fabric.GAPA
 
                     result.Status = SentinelGapaReleaseStatus.RELEASE_CONFIRMED;
                     result.ConfirmationHash = confirmationHash;
+                    result.EvidencePackId = patchResult.EvidencePack?.EvidenceId ?? string.Empty;
                     result.PatchResult = patchResult;
                     result.ReleaseRecord = releaseRecord;
                     result.Message = "GAPA release confirmed - trigger locked";
@@ -290,6 +291,7 @@ namespace Common.Fabric.GAPA
         public string Message { get; set; } = string.Empty;
         public string ErrorCode { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
+        public string EvidencePackId { get; set; } = string.Empty;
         public List<string> BlockingReasons { get; set; } = new();
         public EvidencePointers EvidencePointers { get; set; } = new();
         public GapaFullPatchResult PatchResult { get; set; } = new();
