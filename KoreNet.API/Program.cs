@@ -5,6 +5,7 @@ using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
 using Common.Fabric;
+using Common.Fabric.Services.TreasuryTransfer;
 using Microsoft.EntityFrameworkCore;
 
 using KoreNet.API.Handlers;
@@ -881,6 +882,9 @@ builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.F
 
 builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
+
+// Treasury Transfer Orchestrator Services
+builder.Services.AddTreasuryTransferOrchestrator();
 
 // RealTimeSettlementService already registered above
 
