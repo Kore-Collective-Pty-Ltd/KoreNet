@@ -185,6 +185,13 @@ namespace Common.Fabric
             services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
             services.AddScoped<IPostReleaseIntegrityMonitor, PostReleaseIntegrityMonitor>();
 
+            // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
+            // Version 7.7.77.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
+            // SCC: Issued on GAPA terminal success with deterministic certificateId
+            // SIR: Emitted on post-release regression detection by watchdog
+            services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
+            services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
+
                         return services;
         }
     }
