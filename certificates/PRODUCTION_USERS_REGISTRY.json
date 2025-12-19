@@ -8,7 +8,7 @@
     {
       "id": 1,
       "name": "Bryan Maiden",
-      "email": "bryan@korenet.cloud",
+      "email": "bryan@korecollective.co.za",
       "accessLevel": "SUPER_ADMIN_ELEVATED",
       "roles": [
         "superadmin",
@@ -40,7 +40,11 @@
         "fabric.admin",
         "mesh.admin"
       ],
-      "systems": ["KoreNet", "Vaultas", "PayLockX"],
+      "systems": [
+        "KoreNet",
+        "Vaultas",
+        "PayLockX"
+      ],
       "certificates": {
         "pfx": "bryan-maiden-superadmin.pfx",
         "crt": "bryan-maiden-superadmin.crt",
@@ -60,7 +64,7 @@
     {
       "id": 2,
       "name": "Corne Kotze",
-      "email": "corne@korenet.cloud",
+      "email": "bryan@korecollective.co.za",
       "accessLevel": "DEVELOPER_SUPERADMIN_ELEVATED",
       "roles": [
         "developer",
@@ -94,7 +98,11 @@
         "fabric.admin",
         "mesh.admin"
       ],
-      "systems": ["KoreNet", "Vaultas", "PayLockX"],
+      "systems": [
+        "KoreNet",
+        "Vaultas",
+        "PayLockX"
+      ],
       "certificates": {
         "pfx": "corne-kotze-developer-superadmin.pfx",
         "crt": "corne-kotze-developer-superadmin.crt",
@@ -114,7 +122,7 @@
     {
       "id": 3,
       "name": "Thabiso Mokoena",
-      "email": "thabiso@korenet.cloud",
+      "email": "bryan@korecollective.co.za",
       "accessLevel": "SUPER_ADMIN_ELEVATED",
       "roles": [
         "superadmin",
@@ -146,7 +154,11 @@
         "fabric.admin",
         "mesh.admin"
       ],
-      "systems": ["KoreNet", "Vaultas", "PayLockX"],
+      "systems": [
+        "KoreNet",
+        "Vaultas",
+        "PayLockX"
+      ],
       "certificates": {
         "pfx": "thabiso-mokoena-superadmin.pfx",
         "crt": "thabiso-mokoena-superadmin.crt",
@@ -166,7 +178,7 @@
     {
       "id": 4,
       "name": "Dan",
-      "email": "superman@korenet.cloud",
+      "email": "bryan@korecollective.co.za",
       "accessLevel": "SUPER_ADMIN_ELEVATED",
       "roles": [
         "superadmin",
@@ -198,7 +210,11 @@
         "fabric.admin",
         "mesh.admin"
       ],
-      "systems": ["KoreNet", "Vaultas", "PayLockX"],
+      "systems": [
+        "KoreNet",
+        "Vaultas",
+        "PayLockX"
+      ],
       "certificates": {
         "pfx": "dan-superman-superadmin.pfx",
         "crt": "dan-superman-superadmin.crt",
@@ -218,7 +234,7 @@
     {
       "id": 5,
       "name": "Aiman",
-      "email": "aiman@korenet.cloud",
+      "email": "bryan@korecollective.co.za",
       "accessLevel": "SUPER_ADMIN_ELEVATED",
       "roles": [
         "superadmin",
@@ -250,7 +266,11 @@
         "fabric.admin",
         "mesh.admin"
       ],
-      "systems": ["KoreNet", "Vaultas", "PayLockX"],
+      "systems": [
+        "KoreNet",
+        "Vaultas",
+        "PayLockX"
+      ],
       "certificates": {
         "pfx": "aiman-superadmin.pfx",
         "crt": "aiman-superadmin.crt",
