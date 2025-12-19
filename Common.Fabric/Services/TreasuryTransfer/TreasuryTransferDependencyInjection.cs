@@ -30,7 +30,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             services.AddHttpClient("SentinelCallback", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(30);
-                client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-TreasuryTransfer-Orchestrator/7.7.77.7.7");
+                client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-TreasuryTransfer-Orchestrator/7.7.7");
             });
 
             return services;
