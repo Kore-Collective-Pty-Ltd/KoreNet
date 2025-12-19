@@ -165,7 +165,7 @@ namespace Common.Fabric.GAPA
                     Message = result.Message,
                     ConfirmationHash = result.ConfirmationHash,
                     IdempotencyKey = result.IdempotencyKey,
-                    EvidencePackId = result.EvidencePackId,
+                    EvidencePackId = $"EVP-{globalOperationId[..8]}-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TraceId = traceId,
                     CompletedAt = result.CompletedAt
                 };
