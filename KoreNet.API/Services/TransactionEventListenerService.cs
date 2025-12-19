@@ -132,11 +132,16 @@ namespace KoreNet.API.Services
 
             _logger.LogInformation("Started listening for transaction events");
 
-            // Keep the service running
-            while (!stoppingToken.IsCancellationRequested)
+            // Keep the service running until cancellation is requested
+            // Use Task.Delay with infinite timeout to properly yield the thread
+            try
             {
-                // PRODUCTION: Real transaction event listener operation via service
-                await Task.CompletedTask;
+                await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                // Expected when stoppingToken is cancelled
+                _logger.LogInformation("Transaction event listener stopping");
             }
         }
 
