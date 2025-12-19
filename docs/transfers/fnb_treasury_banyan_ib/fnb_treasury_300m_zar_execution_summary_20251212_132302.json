@@ -174,17 +174,17 @@
     {
       "name": "General Benjii",
       "role": "Primary Authority",
-      "email": "general.benjii@korenet.vip"
+      "email": "bryan@korecollective.co.za"
     },
     {
       "name": "BW Maiden",
       "role": "Secondary Authority",
-      "email": "bryan@korechain.cloud"
+      "email": "bryan@korecollective.co.za"
     },
     {
       "name": "settlement.executor@korenet.vip",
       "role": "System Authority",
-      "email": "settlement.executor@korenet.vip"
+      "email": "bryan@korecollective.co.za"
     }
   ],
   "webhookUrl": "https://api.korenet.cloud/api/open-banking/webhooks/fnb",
