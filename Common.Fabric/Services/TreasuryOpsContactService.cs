@@ -334,7 +334,7 @@ namespace Common.Fabric.Services
                 var lickPayload = BuildLickPayload(outreachEntry);
                 var lickSignature = await _lickService.GenerateLickSignatureAsync(lickPayload, "TreasuryOpsOutreach", ct);
                 outreachEntry.LickSignature = lickSignature.Signature;
-                outreachEntry.LickTimestamp = lickSignature.Timestamp;
+                outreachEntry.LickTimestamp = DateTime.TryParse(lickSignature.Timestamp, out var parsedTimestamp) ? parsedTimestamp : DateTime.UtcNow;
 
                 foreach (var recipientEmail in recipientEmails)
                 {
