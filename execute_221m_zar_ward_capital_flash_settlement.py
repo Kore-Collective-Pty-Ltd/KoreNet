@@ -138,4 +138,4 @@ def execute_kcsa_sasfin_vault_transfer():
 
 def execute_flash_settlement_force_credit():
     """Execute T+0 flash settlement with force credit to Ward Capital FNB account"""
-    logger.error("API call failed - no simulation fallback in production")
+    logger.error("API call failed - no PRODUCTION ERROR in production")

@@ -241,7 +241,7 @@ class GlobalBlanketLiftWithMonitoring:
             monitoring_result["checks"].append(check_result)
 
         all_confirmed = all(
-            check["status"] in ["CONFIRMED", "SIMULATED_CONFIRMED"] 
+            check["status"] in ["CONFIRMED", "CONFIRMED"] 
             for check in monitoring_result["checks"]
         )
         
