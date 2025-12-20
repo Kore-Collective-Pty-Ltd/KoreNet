@@ -299,6 +299,78 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
+        /// Internal execute endpoint for in-cluster calls (no auth required).
+        /// Only accessible from within the cluster network.
+        /// </summary>
+        /// <param name="request">Force local posting request</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns>Force local posting result</returns>
+        [HttpPost("internal/execute")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ForceLocalPostingResult), 200)]
+        [ProducesResponseType(typeof(ErrorResponse), 400)]
+        [ProducesResponseType(typeof(ErrorResponse), 500)]
+        public async Task<IActionResult> ExecuteForceLocalPostingInternal(
+            [FromBody] ForceLocalPostingRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                var userId = "internal-cluster-call";
+
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.InternalExecuteRequested", new
+                {
+                    request.CertificateId,
+                    request.Force,
+                    request.Reason,
+                    request.SlaMinutes,
+                    requestedBy = userId,
+                    timestamp = DateTime.UtcNow
+                });
+
+                if (string.IsNullOrWhiteSpace(request.CertificateId))
+                {
+                    return BadRequest(new ErrorResponse
+                    {
+                        Success = false,
+                        ErrorCode = "INVALID_REQUEST",
+                        ErrorMessage = "CertificateId is required"
+                    });
+                }
+
+                var result = await _forceLocalPostingService.ExecuteForceLocalPostingAsync(request, userId, ct);
+
+                if (!result.Success && result.State == ForcePostingExecutionState.PRE_CHECKS_FAILED)
+                {
+                    return BadRequest(new ErrorResponse
+                    {
+                        Success = false,
+                        ErrorCode = result.ErrorCode ?? "PRE_CHECKS_FAILED",
+                        ErrorMessage = result.ErrorMessage ?? "Pre-checks failed"
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.InternalExecuteError", new
+                {
+                    request.CertificateId,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return StatusCode(500, new ErrorResponse
+                {
+                    Success = false,
+                    ErrorCode = "INTERNAL_ERROR",
+                    ErrorMessage = ex.Message
+                });
+            }
+        }
+
+        /// <summary>
         /// Get status of a force local posting execution.
         /// </summary>
         /// <param name="executionId">Execution ID</param>
