@@ -78,11 +78,11 @@ grpcIngress:
 
 resources:
   limits:
-    cpu: 2000m
-    memory: 4Gi
+    cpu: 4000m
+    memory: 8Gi
   requests:
-    cpu: 500m
-    memory: 1Gi
+    cpu: 1000m
+    memory: 2Gi
 
 autoscaling:
   enabled: true
@@ -136,7 +136,7 @@ env:
   - name: Logging__LogLevel__Microsoft
     value: "Warning"
   - name: PRIMEVAL_MODE
-    value: "PRODUCTION"
+    value: "OMEGA_CELESTIAL_SOVEREIGN"
   - name: PRIMEVAL_TOTAL_VOLUMES
     value: "144"
   - name: PRIMEVAL_TOTAL_STEPS
@@ -153,10 +153,35 @@ env:
     value: "true"
   - name: SENTINEL_ENABLED
     value: "true"
+  - name: GRANDMASTER_MODE
+    value: "true"
+  - name: TOTALITY_MODE
+    value: "true"
+  - name: QUANTUM_SIGNATURES
+    value: "true"
+  - name: MILITARY_GRADE_SECURITY
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: ULL_ENABLED
+    value: "true"
+  - name: UBL_ENABLED
+    value: "true"
+  - name: UAL_ENABLED
+    value: "true"
+  - name: UV_ENABLED
+    value: "true"
+  - name: LEDGER_SYNC_ACTIVE
+    value: "true"
+  - name: PAYMENT_PROVIDERS_ENABLED
+    value: "stripe,wise,okx,binance,coinbase,vale,kraken,ovex,vertofx,korepay,korepayx"
 
 envFrom:
   - secretRef:
       name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: primeval-secrets
       optional: true
 
 volumeMounts:
@@ -164,11 +189,21 @@ volumeMounts:
     mountPath: /app/primeval-data
   - name: pdf-output
     mountPath: /app/pdf-output
+  - name: volume-storage
+    mountPath: /app/volumes
+  - name: regulator-packs
+    mountPath: /app/regulator-packs
 
 volumes:
   - name: primeval-data
     emptyDir: {}
   - name: pdf-output
+    emptyDir:
+      sizeLimit: 50Gi
+  - name: volume-storage
+    emptyDir:
+      sizeLimit: 100Gi
+  - name: regulator-packs
     emptyDir:
       sizeLimit: 10Gi
 
@@ -176,54 +211,524 @@ persistence:
   enabled: true
   storageClass: managed-premium
   accessMode: ReadWriteOnce
-  size: 50Gi
+  size: 100Gi
 
+# ============================================================================
+# JPM PRIMEVAL SOURCE CODEX CONFIGURATION - FINAL STATE
+# ============================================================================
 primevalConfig:
+  # 3,003-Step Primeval Flow Engine
   flowEngine:
     enabled: true
     totalSteps: 3003
     totalPhases: 21
     parallelExecution: true
     maxConcurrency: 10
+    idempotency: true
+    autoRecoil: true
+    phases:
+      - name: "Genesis"
+        steps: 143
+        description: "Initial field creation and quantum state preparation"
+      - name: "Field Dynamics"
+        steps: 143
+        description: "Field dynamics and quantum state evolution"
+      - name: "Distinction"
+        steps: 143
+        description: "Distinction rendering and differentiation"
+      - name: "Impulse"
+        steps: 143
+        description: "Impulse organization and momentum transfer"
+      - name: "Continuity"
+        steps: 143
+        description: "Harmonic continuity and wave propagation"
+      - name: "Direction"
+        steps: 143
+        description: "Direction lattice and path optimization"
+      - name: "Value Precursor"
+        steps: 143
+        description: "Value precursor calculation and projection"
+      - name: "Compliance"
+        steps: 143
+        description: "Regulatory compliance validation"
+      - name: "Settlement"
+        steps: 143
+        description: "Settlement execution and finalization"
+      - name: "Audit"
+        steps: 143
+        description: "Audit trail generation and verification"
+      - name: "Authority"
+        steps: 143
+        description: "Authority validation and authentication"
+      - name: "Completion"
+        steps: 143
+        description: "Completion codex and finalization"
+      - name: "Escrow"
+        steps: 143
+        description: "Escrow smart contract management"
+      - name: "Visibility"
+        steps: 143
+        description: "Universal visibility and tracking"
+      - name: "Liquidity"
+        steps: 143
+        description: "Liquidity management and ULL broadcast"
+      - name: "Gateway"
+        steps: 143
+        description: "Payment gateway integration"
+      - name: "Ledger"
+        steps: 143
+        description: "Ledger synchronization and reconciliation"
+      - name: "Simulation"
+        steps: 143
+        description: "Payment simulation and testing"
+      - name: "Regulation"
+        steps: 143
+        description: "Multi-jurisdiction regulatory processing"
+      - name: "Callback"
+        steps: 143
+        description: "Callback unification and event routing"
+      - name: "Sovereign"
+        steps: 143
+        description: "Sovereign authority and final approval"
+    
+  # 144-Volume Primeval Source Binder
   binderService:
     enabled: true
     totalVolumes: 144
     totalBooks: 12
     pdfGeneration: true
     outputFormat: "PDF"
+    interactivePdf: true
+    cinematicMode: true
+    bookTitles:
+      - "The Genesis of Primeval Source"
+      - "Field Dynamics and Quantum States"
+      - "The Art of Distinction"
+      - "Impulse and Momentum"
+      - "Harmonic Continuity"
+      - "The Direction Lattice"
+      - "Value Precursors and Projections"
+      - "Compliance and Governance"
+      - "Settlement and Execution"
+      - "Audit and Visibility"
+      - "Authority and Authentication"
+      - "The Completion Codex"
+    digitalSignatures:
+      enabled: true
+      signers:
+        - "BW Maiden Governor"
+        - "Kore Society Sovereign DAO Cooperative"
+        - "General Benjii"
+        - "Notary Public"
+    
+  # 6 Primeval Engines - Complete Configuration
+  engines:
+    primevalFieldEngine:
+      enabled: true
+      description: "Core field dynamics and quantum state management"
+      endpoint: "/api/primeval/field"
+      capabilities:
+        - "field-creation"
+        - "quantum-state-preparation"
+        - "field-evolution"
+        - "entanglement-management"
+      quantumFeatures:
+        entanglementState: "coherent"
+        quantumSignatureVerification: true
+        postQuantumCryptography: true
+        quantumKeyDistribution: true
+    distinctionRenderer:
+      enabled: true
+      description: "Distinction rendering and differentiation engine"
+      endpoint: "/api/primeval/distinction"
+      capabilities:
+        - "distinction-rendering"
+        - "differentiation"
+        - "pattern-recognition"
+        - "classification"
+    impulseOrganizer:
+      enabled: true
+      description: "Impulse organization and momentum transfer"
+      endpoint: "/api/primeval/impulse"
+      capabilities:
+        - "impulse-organization"
+        - "momentum-transfer"
+        - "force-calculation"
+        - "trajectory-optimization"
+    continuityHarmonic:
+      enabled: true
+      description: "Harmonic continuity and wave propagation"
+      endpoint: "/api/primeval/continuity"
+      capabilities:
+        - "harmonic-analysis"
+        - "wave-propagation"
+        - "frequency-modulation"
+        - "resonance-detection"
+    directionLattice:
+      enabled: true
+      description: "Direction lattice and path optimization"
+      endpoint: "/api/primeval/direction"
+      capabilities:
+        - "path-optimization"
+        - "lattice-construction"
+        - "routing-calculation"
+        - "navigation"
+    valuePrecursorEngine:
+      enabled: true
+      description: "Value precursor calculation and projection"
+      endpoint: "/api/primeval/value"
+      capabilities:
+        - "value-calculation"
+        - "precursor-analysis"
+        - "projection"
+        - "forecasting"
+    
+  # 5 Regulator Packs - Complete Configuration
   regulatorPacks:
     sarb:
       enabled: true
+      name: "South African Reserve Bank"
       jurisdiction: "South Africa"
+      currency: "ZAR"
+      framework: "Financial Sector Regulation Act (FSRA)"
+      documents:
+        - "Exchange Control Declaration"
+        - "Cross-Border Payment Authorization"
+        - "AML/CFT Compliance Certificate"
+        - "FICA Verification Report"
+        - "Balance of Payments Reporting Form"
+        - "Authorized Dealer Confirmation"
+      complianceChecks:
+        - "exchange-control"
+        - "cross-border-authorization"
+        - "aml-cft"
+        - "fica-verification"
     boa:
       enabled: true
+      name: "Bank of America Regulatory Compliance"
       jurisdiction: "United States"
+      currency: "USD"
+      framework: "Dodd-Frank Act / BSA/AML"
+      documents:
+        - "SAR Filing"
+        - "CTR Filing"
+        - "OFAC Screening Report"
+        - "CIP Verification"
+        - "Beneficial Ownership Declaration"
+        - "Wire Transfer Documentation"
+      complianceChecks:
+        - "sar-filing"
+        - "ctr-filing"
+        - "ofac-screening"
+        - "cip-verification"
     afra:
       enabled: true
+      name: "African Financial Regulatory Authority"
       jurisdiction: "Pan-African"
+      currency: "MULTI"
+      framework: "African Union Financial Integration Framework"
+      documents:
+        - "Pan-African Payment System Authorization"
+        - "AfCFTA Trade Finance Documentation"
+        - "Regional AML Compliance Certificate"
+        - "Cross-Border Settlement Agreement"
+        - "Central Bank Correspondent Authorization"
+      complianceChecks:
+        - "papss-authorization"
+        - "afcfta-compliance"
+        - "regional-aml"
     acb:
       enabled: true
+      name: "African Central Bank"
       jurisdiction: "Continental Africa"
+      currency: "XAF/XOF"
+      framework: "CEMAC/WAEMU Monetary Framework"
+      documents:
+        - "Central Bank Authorization Letter"
+        - "Monetary Zone Compliance Certificate"
+        - "Foreign Exchange Declaration"
+        - "Capital Movement Authorization"
+        - "Regional Integration Compliance Report"
+      complianceChecks:
+        - "central-bank-authorization"
+        - "monetary-zone-compliance"
+        - "forex-declaration"
     bis:
       enabled: true
+      name: "Bank for International Settlements"
       jurisdiction: "International"
+      currency: "SDR"
+      framework: "Basel III / CPMI-IOSCO"
+      documents:
+        - "Basel III Capital Adequacy Report"
+        - "Liquidity Coverage Ratio Documentation"
+        - "Net Stable Funding Ratio Report"
+        - "Systemically Important Institution Declaration"
+        - "Cross-Border Resolution Plan"
+        - "CPMI-IOSCO Principles Compliance"
+      complianceChecks:
+        - "basel-iii-capital"
+        - "lcr-compliance"
+        - "nsfr-compliance"
+        - "sifi-declaration"
+    
+  # Integrations - Complete Service Integration
   integrations:
+    # OmniView Integration
     omniview:
       enabled: true
       mode: "PRIMEVAL"
+      dashboards:
+        - "flow-status"
+        - "step-progress"
+        - "phase-overview"
+        - "volume-generation"
+        - "regulator-packs"
+        - "field-states"
+        - "harmonic-sync"
+        - "governance-decisions"
+      realTimeTracking: true
+      cinematicVisualization: true
+    
+    # UV-LICK Authority Integration
     uvlick:
       enabled: true
       authorityLevel: "SOVEREIGN"
+      variants:
+        standard:
+          enabled: true
+          hmacSha256: true
+          azureKeyVaultIntegration: true
+        uv:
+          enabled: true
+          universalVisibility: true
+          realTimeTracking: true
+        omniView:
+          enabled: true
+          omniVisionIntegration: true
+          crossLayerVisibility: true
+        omegaCelestial:
+          enabled: true
+          sovereignLevel: true
+          quantumSignatures: true
+        omegaUltraPrimeInfinity:
+          enabled: true
+          enhancedSovereignTier: true
+          militaryGrade: true
+        sovereign:
+          enabled: true
+          zeroTrust: true
+          primevalAudit: true
+        liquidity:
+          enabled: true
+          liquidityBridge: true
+          cryptoMovement: true
+        settlement:
+          enabled: true
+          universalSettlement: true
+          t0Settlement: true
+      keyDomains:
+        standard: "lick.korenet.cloud"
+        uv: "uv.lick.korenet.cloud"
+        omniView: "omniview.lick.korenet.cloud"
+        omegaCelestial: "omega.lick.korenet.cloud"
+        sovereign: "sovereign.lick.korenet.cloud"
+    
+    # KRPT Events Integration
     krpt:
       enabled: true
       eventEmission: true
+      triggers:
+        - "flow-started"
+        - "flow-completed"
+        - "step-executed"
+        - "phase-completed"
+        - "volume-generated"
+        - "regulator-pack-created"
+        - "engine-activated"
+        - "compliance-validated"
+      retention: "P7Y"
+      signatories: 4
+    
+    # Sentinel Governance Integration
     sentinel:
       enabled: true
-      governanceMode: "PRODUCTION"
+      governanceMode: "SOVEREIGN_PRODUCTION"
+      monitoring:
+        interval: 5000
+        lifecycle:
+          - "Observe"
+          - "Alert"
+          - "Recover"
+        autoRecovery:
+          enabled: true
+          maxAttempts: 3
+          cooldown: 30
+    
+    # Grandmaster Integration
+    grandmaster:
+      enabled: true
+      endpoint: "http://grandmaster.default.svc.cluster.local:8080"
+      grpcEndpoint: "grandmaster.default.svc.cluster.local:50051"
+      orchestration: true
+      packageGeneration: true
+    
+    # Totality Services Integration
+    totality:
+      enabled: true
+      services:
+        kore-jpm-gateway-v2:
+          enabled: true
+          endpoint: "http://kore-jpm-gateway-v2.default.svc.cluster.local:8080"
+        kore-jpm-ledger-oracle:
+          enabled: true
+          endpoint: "http://kore-jpm-ledger-oracle.default.svc.cluster.local:8080"
+        kore-jpm-visibility-godmode:
+          enabled: true
+          endpoint: "http://kore-jpm-visibility-godmode.default.svc.cluster.local:8080"
+        kore-jpm-liquidity-turbine:
+          enabled: true
+          endpoint: "http://kore-jpm-liquidity-turbine.default.svc.cluster.local:8080"
+        kore-jpm-simulator-multiverse:
+          enabled: true
+          endpoint: "http://kore-jpm-simulator-multiverse.default.svc.cluster.local:8080"
+        kore-jpm-regulator-hologram:
+          enabled: true
+          endpoint: "http://kore-jpm-regulator-hologram.default.svc.cluster.local:8080"
+        kore-jpm-callback-unifier:
+          enabled: true
+          endpoint: "http://kore-jpm-callback-unifier.default.svc.cluster.local:8080"
+    
+    # DLT Integration
+    dlt:
+      enabled: true
+      universalLiquidityLedger:
+        enabled: true
+        syncStatus: "active"
+        broadcastReady: true
+        broadcastTargets:
+          - "KoreNetwork"
+          - "KorePulse"
+          - "KoreGuard"
+          - "KoreRouter"
+          - "KoreSettlement"
+          - "BALKC"
+          - "MasterVault"
+      universalBankingLedger:
+        enabled: true
+        syncStatus: "active"
+        reconciliationActive: true
+      universalAssetLedger:
+        enabled: true
+        syncStatus: "active"
+        assetTrackingEnabled: true
+      universalVisibility:
+        enabled: true
+        syncStatus: "active"
+        realTimeTracking: true
+    
+    # Payment Providers Integration
+    paymentProviders:
+      stripe:
+        enabled: true
+        webhooksActive: true
+        settlementReady: true
+      wise:
+        enabled: true
+        apiConnected: true
+        multiCurrencyEnabled: true
+      okx:
+        enabled: true
+        tradingEnabled: true
+        withdrawalsEnabled: true
+      binance:
+        enabled: true
+        spotEnabled: true
+        futuresEnabled: true
+      coinbase:
+        enabled: true
+        primeEnabled: true
+        custodyEnabled: true
+      vale:
+        enabled: true
+        bridgeActive: true
+        liquidityPoolEnabled: true
+      kraken:
+        enabled: true
+        tradingEnabled: true
+        stakingEnabled: true
+      ovex:
+        enabled: true
+        otcEnabled: true
+        institutionalEnabled: true
+      vertofx:
+        enabled: true
+        fxEnabled: true
+        hedgingEnabled: true
+      korePay:
+        enabled: true
+        instantSettlement: true
+        crossBorderEnabled: true
+      korePayX:
+        enabled: true
+        enterpriseEnabled: true
+        bulkPaymentsEnabled: true
+    
+    # Currencies Supported
+    currencies:
+      fiat:
+        - "EUR"
+        - "USD"
+        - "ZAR"
+        - "GBP"
+        - "CHF"
+        - "JPY"
+        - "AUD"
+        - "CAD"
+      crypto:
+        - "BTC"
+        - "ETH"
+        - "USDT"
+        - "USDC"
+        - "BNB"
+        - "SOL"
+        - "XRP"
+        - "ADA"
 
+# Monitoring - Complete Observability
 monitoring:
   enabled: true
   serviceMonitor:
     enabled: true
     interval: 30s
     scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080
+  openTelemetry:
+    enabled: true
+    tracing: true
+    metrics: true
+    logging: true
+  applicationInsights:
+    enabled: true
+    connectionString: "azure-key-vault://koreconfigsa/APPINSIGHTS-CONNECTION-STRING"
+  alerting:
+    enabled: true
+    rules:
+      - name: "primeval-high-cpu"
+        condition: "cpu > 80%"
+        severity: "warning"
+      - name: "primeval-high-memory"
+        condition: "memory > 85%"
+        severity: "warning"
+      - name: "primeval-unhealthy"
+        condition: "health != healthy"
+        severity: "critical"
+      - name: "flow-execution-failed"
+        condition: "flow_execution_status == failed"
+        severity: "critical"
+      - name: "volume-generation-failed"
+        condition: "volume_generation_status == failed"
+        severity: "warning"
