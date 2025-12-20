@@ -186,19 +186,28 @@ namespace Common.Fabric
             services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
             services.AddScoped<IPostReleaseIntegrityMonitor, PostReleaseIntegrityMonitor>();
 
-                        // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
-                        // Version 7.7.77.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
-                        // SCC: Issued on GAPA terminal success with deterministic certificateId
-                        // SIR: Emitted on post-release regression detection by watchdog
-                        services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
-                        services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
+            // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
+            // Version 7.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
+            // SCC: Issued on GAPA terminal success with deterministic certificateId
+            // SIR: Emitted on post-release regression detection by watchdog
+            services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
+            services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
 
-                        // FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
-                        // Version 7.7.7 - Handles forced local posting when funds are globally released but not locally posted
-                        // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
-                        services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
+            // Post-Certificate Execution Layer (PCEL) Services
+            // Version 7.7.7 - Automated local bank posting after Global Final Release Certificate issuance
+            // Triggers treasury ops notification, suspense release, and posting confirmation tracking
+            // Implements escalation logic with configurable SLA (default 30-60 minutes)
+            // Customer visibility gating: funds not marked as "Released to Customer" until LocalPostingExecution == POSTED
+            services.AddScoped<IPostingInstructionGenerator, PostingInstructionGenerator>();
+            services.AddScoped<ILocalPostingExecutionTracker, LocalPostingExecutionTracker>();
+            services.AddScoped<IPostCertificateExecutionService, PostCertificateExecutionService>();
 
-                                    return services;
+            // FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
+            // Version 7.7.7 - Handles forced local posting when funds are globally released but not locally posted
+            // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
+            services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
+
+            return services;
         }
     }
 }
