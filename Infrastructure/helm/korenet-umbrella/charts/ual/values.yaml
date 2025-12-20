@@ -60,7 +60,7 @@ serviceAccount:
 
 # UAL Configuration
 ual:
-  version: "10.7.7"
+  version: "7.7.7"
   moduleName: "Universal Abstraction Layer"
   description: "Unified facade to all KoreNet Universal services"
   features:
