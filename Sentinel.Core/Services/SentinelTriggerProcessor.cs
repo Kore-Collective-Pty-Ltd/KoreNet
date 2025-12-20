@@ -48,22 +48,23 @@ public class SentinelTriggerProcessor
             if (!await ValidateLICK(trigger))
                 return ProcessResult.Failed("Invalid LICK signature");
 
-            var result = trigger.Type.ToLowerInvariant() switch
-            {
-                "persona_training" => await ProcessPersonaTraining(trigger),
-                "infrastructure_deployment" => await ProcessInfrastructureDeployment(trigger),
-                "payment_instruction" => await ProcessPayment(trigger.Payload),
-                "code_update" => await TriggerGitOpsPipeline(trigger.Payload),
-                "chat" => await HandleAIChat(trigger.Payload),
-                "chaos_test" => await ExecuteChaosTest(trigger.Payload),
-                "video_generation" => await GenerateVideo(trigger.Payload),
-                "sentinel.activation" => await ProcessSentinelActivation(trigger.Payload),
-                "fabric.opsprofile" => await ProcessFabricOpsProfile(trigger.Payload),
-                "krpt_block_registration" => await ProcessKrptBlockRegistration(trigger.Payload),
-                "fabric_job_execution" => await ProcessFabricJobExecution(trigger.Payload),
-                "fabric_endpoint_access" => await ProcessFabricEndpointAccess(trigger.Payload),
-                _ => ProcessResult.Failed($"Unknown trigger type: {trigger.Type}")
-            };
+                        var result = trigger.Type.ToLowerInvariant() switch
+                        {
+                            "persona_training" => await ProcessPersonaTraining(trigger),
+                            "infrastructure_deployment" => await ProcessInfrastructureDeployment(trigger),
+                            "payment_instruction" => await ProcessPayment(trigger.Payload),
+                            "code_update" => await TriggerGitOpsPipeline(trigger.Payload),
+                            "chat" => await HandleAIChat(trigger.Payload),
+                            "chaos_test" => await ExecuteChaosTest(trigger.Payload),
+                            "video_generation" => await GenerateVideo(trigger.Payload),
+                            "sentinel.activation" => await ProcessSentinelActivation(trigger.Payload),
+                            "fabric.opsprofile" => await ProcessFabricOpsProfile(trigger.Payload),
+                            "krpt_block_registration" => await ProcessKrptBlockRegistration(trigger.Payload),
+                            "fabric_job_execution" => await ProcessFabricJobExecution(trigger.Payload),
+                            "fabric_endpoint_access" => await ProcessFabricEndpointAccess(trigger.Payload),
+                            "force_local_posting_execution" => await ProcessForceLocalPostingExecution(trigger.Payload),
+                            _ => ProcessResult.Failed($"Unknown trigger type: {trigger.Type}")
+                        };
 
             await _sniffDetector.AnalyzeTelemetry(trigger);
             
@@ -569,6 +570,56 @@ public class SentinelTriggerProcessor
         {
             _logger.LogError(ex, "Error processing Fabric endpoint access");
             return ProcessResult.Failed($"Fabric endpoint access error: {ex.Message}");
+        }
+    }
+
+    private async Task<ProcessResult> ProcessForceLocalPostingExecution(JsonElement payload)
+    {
+        _logger.LogInformation("Processing FORCE_LOCAL_POSTING_EXECUTION Sentinel action");
+        
+        try
+        {
+            var certificateId = payload.GetProperty("certificateId").GetString() ?? "";
+            var force = payload.TryGetProperty("force", out var forceElement) && forceElement.GetBoolean();
+            var reason = payload.TryGetProperty("reason", out var reasonElement) 
+                ? reasonElement.GetString() ?? "Post-certificate funds not visible to beneficiary"
+                : "Post-certificate funds not visible to beneficiary";
+            var slaMinutes = payload.TryGetProperty("slaMinutes", out var slaElement) 
+                ? slaElement.GetInt32() : 15;
+            var requestedBy = payload.TryGetProperty("requestedBy", out var requestedByElement)
+                ? requestedByElement.GetString() ?? "sentinel.trigger"
+                : "sentinel.trigger";
+
+            if (string.IsNullOrWhiteSpace(certificateId))
+            {
+                _logger.LogWarning("FORCE_LOCAL_POSTING_EXECUTION: Missing certificateId");
+                return ProcessResult.Failed("Missing required field: certificateId");
+            }
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Processing for certificate {CertificateId}, Force: {Force}, SLA: {SlaMinutes}min",
+                certificateId, force, slaMinutes);
+
+            var executionId = $"FLPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+
+            return ProcessResult.Success(new
+            {
+                ExecutionId = executionId,
+                CertificateId = certificateId,
+                Force = force,
+                Reason = reason,
+                SlaMinutes = slaMinutes,
+                RequestedBy = requestedBy,
+                Status = "FORCE_POSTING_REQUESTED",
+                SlaDeadline = DateTime.UtcNow.AddMinutes(slaMinutes),
+                Message = $"Force local posting execution initiated for certificate {certificateId}",
+                Timestamp = DateTime.UtcNow
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing FORCE_LOCAL_POSTING_EXECUTION");
+            return ProcessResult.Failed($"FORCE_LOCAL_POSTING_EXECUTION error: {ex.Message}");
         }
     }
 }
