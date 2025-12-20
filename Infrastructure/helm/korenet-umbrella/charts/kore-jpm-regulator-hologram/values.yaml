@@ -1,0 +1,304 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/kore-jpm-regulator-hologram
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "kore-jpm-regulator-hologram"
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+  targetPort: 8080
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: jpm-regulator.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-regulator.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: jpm-regulator-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-regulator-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 4000m
+    memory: 4Gi
+  requests:
+    cpu: 1000m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - kore-jpm-regulator-hologram
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: REGULATOR_MODE
+    value: "HOLOGRAM"
+  - name: MULTI_JURISDICTION_COMPLIANCE
+    value: "true"
+  - name: REGULATORY_REPORTING
+    value: "true"
+  - name: AUDIT_GENERATION
+    value: "true"
+  - name: LICK_AUTHENTICATION
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: PRIMEVAL_INTEGRATION
+    value: "true"
+  - name: TOTALITY_MODE
+    value: "true"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: jpm-regulator-secrets
+      optional: true
+
+# ============================================================================
+# JPM REGULATOR HOLOGRAM CONFIGURATION - FINAL STATE
+# ============================================================================
+regulatorConfig:
+  mode: "HOLOGRAM"
+  
+  # Supported Regulators - Multi-Jurisdiction
+  regulators:
+    sarb:
+      enabled: true
+      name: "South African Reserve Bank"
+      jurisdiction: "South Africa"
+      currency: "ZAR"
+      framework: "Financial Sector Regulation Act (FSRA)"
+    fed:
+      enabled: true
+      name: "Federal Reserve"
+      jurisdiction: "United States"
+      currency: "USD"
+      framework: "Dodd-Frank Act"
+    ecb:
+      enabled: true
+      name: "European Central Bank"
+      jurisdiction: "European Union"
+      currency: "EUR"
+      framework: "CRD IV / CRR"
+    boe:
+      enabled: true
+      name: "Bank of England"
+      jurisdiction: "United Kingdom"
+      currency: "GBP"
+      framework: "PRA Rulebook"
+    bis:
+      enabled: true
+      name: "Bank for International Settlements"
+      jurisdiction: "International"
+      currency: "SDR"
+      framework: "Basel III / CPMI-IOSCO"
+    hkma:
+      enabled: true
+      name: "Hong Kong Monetary Authority"
+      jurisdiction: "Hong Kong"
+      currency: "HKD"
+      framework: "Banking Ordinance"
+    mas:
+      enabled: true
+      name: "Monetary Authority of Singapore"
+      jurisdiction: "Singapore"
+      currency: "SGD"
+      framework: "MAS Act"
+    fsca:
+      enabled: true
+      name: "Financial Sector Conduct Authority"
+      jurisdiction: "South Africa"
+      currency: "ZAR"
+      framework: "FSCA Act"
+    occ:
+      enabled: true
+      name: "Office of the Comptroller of the Currency"
+      jurisdiction: "United States"
+      currency: "USD"
+      framework: "National Bank Act"
+    fincen:
+      enabled: true
+      name: "Financial Crimes Enforcement Network"
+      jurisdiction: "United States"
+      currency: "USD"
+      framework: "BSA/AML"
+  
+  # Compliance Frameworks
+  complianceFrameworks:
+    baselIII:
+      enabled: true
+      capitalAdequacy: true
+      liquidityCoverage: true
+      netStableFunding: true
+    fatf:
+      enabled: true
+      travelRule: true
+      amlCft: true
+      riskAssessment: true
+    ofac:
+      enabled: true
+      sanctionsScreening: true
+      sdnList: true
+      countryPrograms: true
+    aml:
+      enabled: true
+      transactionMonitoring: true
+      suspiciousActivityReporting: true
+      customerDueDiligence: true
+    kyc:
+      enabled: true
+      identityVerification: true
+      beneficialOwnership: true
+      enhancedDueDiligence: true
+  
+  # Regulatory Reporting
+  reporting:
+    enabled: true
+    formats:
+      - "PDF"
+      - "XML"
+      - "JSON"
+      - "CSV"
+    schedules:
+      daily: true
+      weekly: true
+      monthly: true
+      quarterly: true
+      annual: true
+  
+  # Audit Generation
+  auditGeneration:
+    enabled: true
+    retention: "P7Y"
+    signatories: 4
+    digitalSignatures: true
+  
+  # Primeval Integration
+  primevalIntegration:
+    enabled: true
+    endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+    grpcEndpoint: "jpm-primeval-source.default.svc.cluster.local:50051"
+    regulatorPacks: true
+  
+  # LICK Authentication
+  lickAuth:
+    enabled: true
+    variant: "SOVEREIGN"
+    keyDomain: "lick.korenet.cloud"
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080

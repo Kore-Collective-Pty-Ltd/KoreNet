@@ -128,17 +128,83 @@ namespace KoreNet.API.Services
                         ? hash.GetString()
                         : result.TryGetProperty("txid", out var txid)
                             ? txid.GetString()
-                            : $"{operationId}-pending";
+                            : null;
+                    
+                    var withdrawalId = result.TryGetProperty("id", out var idProp) ? idProp.GetString() :
+                                      result.TryGetProperty("withdrawal_id", out var wdId) ? wdId.GetString() : operationId;
+                    var transferStatus = result.TryGetProperty("status", out var statusProp) ? statusProp.GetString() : "pending";
+
+                    if (string.IsNullOrEmpty(txHash))
+                    {
+                        var terminalStatuses = new[] { "completed", "confirmed", "success", "failed", "cancelled", "rejected" };
+                        var pendingStatuses = new[] { "pending", "processing", "submitted", "awaiting_approval" };
+                        
+                        for (var pollAttempt = 0; pollAttempt < 10; pollAttempt++)
+                        {
+                            await Task.Delay(3000);
+                            
+                            var statusRequest = new HttpRequestMessage(HttpMethod.Get, $"{config.BaseUrl}/v1/withdrawal/{withdrawalId}");
+                            statusRequest.Headers.Add("X-LICK-TS", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString());
+                            statusRequest.Headers.Add("X-LICK-SIG", _lickSigner.Sign(withdrawalId, DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+                            if (!string.IsNullOrEmpty(config.ApiKey))
+                                statusRequest.Headers.Add("X-API-Key", config.ApiKey);
+                            
+                            var statusResponse = await _httpClient.SendAsync(statusRequest);
+                            if (!statusResponse.IsSuccessStatusCode)
+                            {
+                                _logger.LogWarning("Exchange withdrawal status check failed: {StatusCode}", statusResponse.StatusCode);
+                                continue;
+                            }
+                            
+                            var statusContent = await statusResponse.Content.ReadAsStringAsync();
+                            var statusResult = JsonSerializer.Deserialize<JsonElement>(statusContent);
+                            
+                            txHash = statusResult.TryGetProperty("transactionHash", out var pollHash) ? pollHash.GetString() :
+                                    statusResult.TryGetProperty("txid", out var pollTxid) ? pollTxid.GetString() : null;
+                            transferStatus = statusResult.TryGetProperty("status", out var pollStatus) ? pollStatus.GetString() : transferStatus;
+                            
+                            if (!string.IsNullOrEmpty(txHash))
+                                break;
+                            
+                            if (terminalStatuses.Contains(transferStatus?.ToLowerInvariant()))
+                                break;
+                            
+                            if (!pendingStatuses.Contains(transferStatus?.ToLowerInvariant()))
+                                break;
+                        }
+                    }
+
+                    var hasRealTxHash = !string.IsNullOrEmpty(txHash) && !txHash.Contains("-pending");
+                    var isConfirmed = transferStatus?.Equals("completed", StringComparison.OrdinalIgnoreCase) == true ||
+                                     transferStatus?.Equals("confirmed", StringComparison.OrdinalIgnoreCase) == true ||
+                                     transferStatus?.Equals("success", StringComparison.OrdinalIgnoreCase) == true;
+
+                    if (!hasRealTxHash && !isConfirmed)
+                    {
+                        _logger.LogWarning("Exchange transfer stuck - no blockchain confirmation: {OperationId}, Status: {Status}", operationId, transferStatus);
+                        return new ExchangeTransferResult
+                        {
+                            Success = false,
+                            OperationId = operationId,
+                            Exchange = config.Name,
+                            TransactionHash = withdrawalId,
+                            Amount = request.Amount,
+                            Currency = request.Currency,
+                            Message = $"Transfer initiated but not confirmed on blockchain. Status: {transferStatus}",
+                            Error = $"Transfer stuck in status: {transferStatus}. WithdrawalId: {withdrawalId}",
+                            Timestamp = DateTimeOffset.UtcNow
+                        };
+                    }
 
                     return new ExchangeTransferResult
                     {
                         Success = true,
                         OperationId = operationId,
                         Exchange = config.Name,
-                        TransactionHash = txHash,
+                        TransactionHash = txHash ?? withdrawalId,
                         Amount = request.Amount,
                         Currency = request.Currency,
-                        Message = $"Transfer executed successfully on {config.Name}",
+                        Message = $"Transfer executed and confirmed on {config.Name}",
                         Timestamp = DateTimeOffset.UtcNow
                     };
                 }

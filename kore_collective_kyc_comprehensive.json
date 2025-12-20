@@ -28,12 +28,12 @@
       "postal_code": "TBD",
       "country": "South Africa"
     },
-        "contact_information": {
-          "primary_email": "bryan@korecollective.co.za",
-          "secondary_email": "bryan@korechain.cloud",
-          "phone": "+27 73 8555959",
-          "website": "korenet.cloud"
-        }
+    "contact_information": {
+      "primary_email": "bryan@korecollective.co.za",
+      "secondary_email": "bryan@korechain.cloud",
+      "phone": "+27 73 8555959",
+      "website": "korenet.cloud"
+    }
   },
   "beneficial_ownership": {
     "ultimate_beneficial_owner": {
@@ -179,8 +179,8 @@
     ],
     "compliance_officer": {
       "name": "TBD",
-      "email": "TBD",
-      "phone": "TBD"
+      "email": "bryan@korecollective.co.za",
+      "phone": "+27 73 8555959"
     }
   },
   "korenet_integration": {
