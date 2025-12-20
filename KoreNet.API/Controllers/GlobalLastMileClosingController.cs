@@ -1,0 +1,380 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// Global Last Mile Closing Controller - System-wide end-of-day/end-of-period closing operations
+    /// Coordinates closing operations across all jurisdictions with comprehensive documentation
+    /// Version 7.7.7 - Production-ready implementation
+    /// </summary>
+    [ApiController]
+    [Route("api/global-last-mile-closing")]
+    [Authorize]
+    public class GlobalLastMileClosingController : ControllerBase
+    {
+        private readonly IGlobalLastMileClosingOrchestrator _orchestrator;
+        private readonly ILogger<GlobalLastMileClosingController> _logger;
+
+        public GlobalLastMileClosingController(
+            IGlobalLastMileClosingOrchestrator orchestrator,
+            ILogger<GlobalLastMileClosingController> logger)
+        {
+            _orchestrator = orchestrator;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Execute global last mile closing across all jurisdictions
+        /// </summary>
+        [HttpPost("execute")]
+        [ProducesResponseType(typeof(GlobalLastMileClosingResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ExecuteGlobalClosing(
+            [FromBody] GlobalLastMileClosingRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Executing global last mile closing for date {ClosingDate}, requested by {RequestedBy}",
+                    request.ClosingDate, request.RequestedBy);
+
+                var result = await _orchestrator.ExecuteGlobalClosingAsync(request, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to execute global last mile closing");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Execute global last mile closing with auto-configuration (AllowAnonymous for scheduled jobs)
+        /// </summary>
+        [HttpPost("execute-auto")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(GlobalLastMileClosingResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ExecuteGlobalClosingAuto(CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("API: Executing auto-configured global last mile closing");
+
+                var request = new GlobalLastMileClosingRequest
+                {
+                    ClosingDate = DateTime.UtcNow.Date,
+                    ClosingType = "EOD",
+                    RequestedBy = "AutoScheduler",
+                    ExecuteGFOProtocol = true,
+                    GenerateVaultDocumentation = true,
+                    ConcludeEscrowContracts = true
+                };
+
+                var result = await _orchestrator.ExecuteGlobalClosingAsync(request, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to execute auto global last mile closing");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Get global closing visibility report across all jurisdictions
+        /// </summary>
+        [HttpGet("visibility-report")]
+        [ProducesResponseType(typeof(GlobalClosingVisibilityReport), 200)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetGlobalClosingVisibilityReport(CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("API: Generating global closing visibility report");
+
+                var report = await _orchestrator.GetGlobalClosingVisibilityReportAsync(ct);
+                return Ok(report);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to generate global closing visibility report");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Sync all ledgers globally for closing
+        /// </summary>
+        [HttpPost("sync-ledgers/{globalClosingId}")]
+        [ProducesResponseType(typeof(GlobalClosingLedgerSyncResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> SyncAllLedgersGlobally(
+            string globalClosingId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Syncing all ledgers globally for closing {GlobalClosingId}",
+                    globalClosingId);
+
+                var result = await _orchestrator.SyncAllLedgersGloballyAsync(globalClosingId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to sync ledgers globally for closing {GlobalClosingId}", globalClosingId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Execute GFO protocol for global closing finalization
+        /// </summary>
+        [HttpPost("execute-gfo/{globalClosingId}")]
+        [ProducesResponseType(typeof(GlobalGFOClosingResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ExecuteGlobalGFOClosingProtocol(
+            string globalClosingId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Executing GFO protocol for global closing {GlobalClosingId}",
+                    globalClosingId);
+
+                var result = await _orchestrator.ExecuteGlobalGFOClosingProtocolAsync(globalClosingId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to execute GFO protocol for global closing {GlobalClosingId}", globalClosingId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Conclude escrow contracts with smart contract finalization
+        /// </summary>
+        [HttpPost("conclude-escrows/{globalClosingId}")]
+        [ProducesResponseType(typeof(EscrowConclusionResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ConcludeEscrowContracts(
+            string globalClosingId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Concluding escrow contracts for global closing {GlobalClosingId}",
+                    globalClosingId);
+
+                var result = await _orchestrator.ConcludeEscrowContractsAsync(globalClosingId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to conclude escrow contracts for global closing {GlobalClosingId}", globalClosingId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Generate individual vault release documentation (PDF)
+        /// </summary>
+        [HttpPost("vault-documentation/{globalClosingId}/{vaultId}")]
+        [ProducesResponseType(typeof(VaultReleaseDocumentation), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateVaultReleaseDocumentation(
+            string globalClosingId,
+            string vaultId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Generating vault release documentation for {VaultId} in global closing {GlobalClosingId}",
+                    vaultId, globalClosingId);
+
+                var result = await _orchestrator.GenerateVaultReleaseDocumentationAsync(globalClosingId, vaultId, ct);
+
+                if (string.IsNullOrEmpty(result.ErrorMessage))
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to generate vault documentation for {VaultId}", vaultId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Generate comprehensive global closing report pack
+        /// </summary>
+        [HttpPost("report-pack/{globalClosingId}")]
+        [ProducesResponseType(typeof(GlobalClosingReportPack), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateGlobalClosingReportPack(
+            string globalClosingId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Generating global closing report pack for {GlobalClosingId}",
+                    globalClosingId);
+
+                var result = await _orchestrator.GenerateGlobalClosingReportPackAsync(globalClosingId, ct);
+
+                if (string.IsNullOrEmpty(result.ErrorMessage))
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to generate report pack for global closing {GlobalClosingId}", globalClosingId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Broadcast global closing status to all ULL targets
+        /// </summary>
+        [HttpPost("broadcast-ull/{globalClosingId}")]
+        [ProducesResponseType(typeof(GlobalClosingBroadcastResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> BroadcastGlobalClosingToULL(
+            string globalClosingId,
+            [FromBody] GlobalLastMileClosingResult result,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Broadcasting global closing {GlobalClosingId} to all ULL targets",
+                    globalClosingId);
+
+                var broadcastResult = await _orchestrator.BroadcastGlobalClosingToULLAsync(globalClosingId, result, ct);
+
+                if (broadcastResult.Success)
+                {
+                    return Ok(broadcastResult);
+                }
+
+                return BadRequest(new { error = broadcastResult.ErrorMessage, result = broadcastResult });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to broadcast global closing {GlobalClosingId} to ULL", globalClosingId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Get global closing metrics across all jurisdictions
+        /// </summary>
+        [HttpGet("metrics")]
+        [ProducesResponseType(typeof(GlobalClosingMetrics), 200)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetGlobalClosingMetrics(CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("API: Retrieving global closing metrics");
+
+                var metrics = await _orchestrator.GetGlobalClosingMetricsAsync(ct);
+                return Ok(metrics);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to retrieve global closing metrics");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Health check endpoint for global last mile closing service
+        /// </summary>
+        [HttpGet("health")]
+        [AllowAnonymous]
+        [ProducesResponseType(200)]
+        public IActionResult HealthCheck()
+        {
+            return Ok(new
+            {
+                service = "GlobalLastMileClosingOrchestrator",
+                status = "healthy",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow,
+                features = new[]
+                {
+                    "Global closing across 10 jurisdictions",
+                    "GFO protocol with 16 LICK operations",
+                    "Multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
+                    "ULL broadcast to 10 targets",
+                    "Escrow conclusion with smart contract finalization",
+                    "Individual vault release documentation (PDF)",
+                    "Comprehensive global closing report pack",
+                    "Escrow preservation (BOC 20B, Investec 20B)",
+                    "Tamper lock anchoring"
+                },
+                jurisdictions = new[] { "ZA", "US", "GB", "EU", "AE", "UG", "CN", "SG", "HK", "AU" },
+                preservedEscrowValue = "40B USD (BOC 20B + Investec 20B)"
+            });
+        }
+    }
+}
