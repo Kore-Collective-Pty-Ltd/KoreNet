@@ -1076,11 +1076,29 @@ namespace Common.Fabric.Services.Sentinel
             });
         }
 
+        private static string SanitizeForLog(string? input)
+        {
+            if (string.IsNullOrEmpty(input))
+                return "[empty]";
+            
+            var sanitized = input
+                .Replace("\r", "")
+                .Replace("\n", "")
+                .Replace("\t", " ")
+                .Replace("${", "")
+                .Replace("$(", "");
+            
+            if (sanitized.Length > 100)
+                sanitized = sanitized[..100] + "...";
+            
+            return sanitized;
+        }
+
         private async Task<PostingCertificate> GetCertificateAsync(string certificateId, CancellationToken ct)
         {
             _logger.LogInformation(
                 "FORCE_LOCAL_POSTING_EXECUTION: Fetching certificate {CertificateId} from SystemClearanceCertificateService",
-                certificateId);
+                SanitizeForLog(certificateId));
 
             var sccEntity = await _certificateService.GetCertificateAsync(certificateId, ct);
             
@@ -1088,8 +1106,8 @@ namespace Common.Fabric.Services.Sentinel
             {
                 _logger.LogWarning(
                     "FORCE_LOCAL_POSTING_EXECUTION: Certificate {CertificateId} not found in SystemClearanceCertificateService",
-                    certificateId);
-                throw new InvalidOperationException($"Certificate not found: {certificateId}");
+                    SanitizeForLog(certificateId));
+                throw new InvalidOperationException($"Certificate not found: {SanitizeForLog(certificateId)}");
             }
 
             var postingCertificate = new PostingCertificate
@@ -1119,7 +1137,7 @@ namespace Common.Fabric.Services.Sentinel
 
             _logger.LogInformation(
                 "FORCE_LOCAL_POSTING_EXECUTION: Certificate {CertificateId} fetched successfully. Status: {Status}, LICK: {LickStatus}",
-                certificateId, postingCertificate.Status, postingCertificate.LickStatus);
+                SanitizeForLog(certificateId), postingCertificate.Status, postingCertificate.LickStatus);
 
             return postingCertificate;
         }
@@ -1151,7 +1169,7 @@ namespace Common.Fabric.Services.Sentinel
         {
             _logger.LogInformation(
                 "FORCE_LOCAL_POSTING_EXECUTION: Validating user authorization for {UserId}, required role: {RequiredRole}",
-                userId, requiredMinimumRole);
+                SanitizeForLog(userId), requiredMinimumRole);
 
             var userRole = DetermineUserRole(userId);
 
@@ -1172,7 +1190,7 @@ namespace Common.Fabric.Services.Sentinel
 
             _logger.LogInformation(
                 "FORCE_LOCAL_POSTING_EXECUTION: User {UserId} authorization result: {IsAuthorized}, Role: {UserRole}",
-                userId, isAuthorized, userRole);
+                SanitizeForLog(userId), isAuthorized, userRole);
 
             return new UserAuthorizationResult
             {
@@ -1221,7 +1239,7 @@ namespace Common.Fabric.Services.Sentinel
         {
             _logger.LogInformation(
                 "FORCE_LOCAL_POSTING_EXECUTION: Updating certificate {CertificateId} status to {Status}",
-                certificateId, status);
+                SanitizeForLog(certificateId), status);
 
             if (status == CertificateStatus.LOCAL_POSTING_COMPLETE)
             {
@@ -1260,7 +1278,7 @@ namespace Common.Fabric.Services.Sentinel
 
             _logger.LogInformation(
                 "FORCE_LOCAL_POSTING_EXECUTION: Certificate {CertificateId} status updated to {Status} and published to message bus",
-                certificateId, status);
+                SanitizeForLog(certificateId), status);
         }
 
         private string BuildLickPayload(PostingCertificate certificate, string instructionId)
