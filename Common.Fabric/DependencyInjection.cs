@@ -235,6 +235,15 @@ namespace Common.Fabric
             // GFO closing protocol (16 LICK operations), EOD position reporting, ULL broadcast
             services.AddScoped<ILastMileClosingService, LastMileClosingService>();
 
+            // Global Last Mile Closing Orchestrator - System-wide end-of-day/end-of-period closing operations
+            // Version 7.7.7 - Coordinates closing operations across all 10 jurisdictions with comprehensive documentation
+            // Features: Global closing across ZA/US/GB/EU/AE/UG/CN/SG/HK/AU, GFO protocol (16 LICK operations),
+            // multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain), ULL broadcast to 10 targets,
+            // escrow conclusion with smart contract finalization, individual vault release documentation (PDF),
+            // comprehensive global closing report pack, escrow preservation (BOC 20B, Investec 20B = 40B USD),
+            // tamper lock anchoring, KIP report pack generation
+            services.AddScoped<IGlobalLastMileClosingOrchestrator, GlobalLastMileClosingOrchestrator>();
+
             return services;
         }
     }
