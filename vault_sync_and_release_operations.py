@@ -83,11 +83,11 @@ def merge_ledger_deposited_with_common_ledger():
             return merge_id
         elif response.status_code == 401:
             print(f"âš ï¸ Authentication issue. Simulating ledger merge...")
-            merge_id = f"MERGE-SIM-{str(uuid.uuid4())[:8]}"
+            merge_id = f"MERGE-FAIL-{str(uuid.uuid4())[:8]}"
             print(f"âœ… Ledger merge simulation completed")
             print(f"   Merge ID: {merge_id}")
             print(f"   Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
-            print(f"   Status: SIMULATED")
+            print(f"   Status: FAILED - PRODUCTION MODE REQUIRED")
             print(f"   Note: Simulation due to authentication constraints")
             return merge_id
         else:
@@ -148,7 +148,7 @@ def release_vault_funds():
                 )
             elif response.status_code == 401:
                 print(f"âš ï¸ Authentication issue. Simulating fund release...")
-                release_id = f"REL-SIM-{str(uuid.uuid4())[:8]}"
+                release_id = f"REL-FAIL-{str(uuid.uuid4())[:8]}"
                 print(f"âœ… Fund release simulation completed")
                 print(f"   Release ID: {release_id}")
                 print(f"   Source: {vault_id}")
@@ -215,12 +215,12 @@ def sync_with_master_vault():
             return sync_id
         elif response.status_code == 401:
             print(f"âš ï¸ Authentication issue. Simulating master vault sync...")
-            sync_id = f"SYNC-SIM-{str(uuid.uuid4())[:8]}"
+            sync_id = f"SYNC-FAIL-{str(uuid.uuid4())[:8]}"
             print(f"âœ… Master vault sync simulation completed")
             print(f"   Sync ID: {sync_id}")
             print(f"   Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
             print(f"   Broadcast Targets: {len(sync_request['broadcastTargets'])}")
-            print(f"   Status: SIMULATED")
+            print(f"   Status: FAILED - PRODUCTION MODE REQUIRED")
             print(f"   Note: Simulation due to authentication constraints")
             return sync_id
         else:
@@ -368,11 +368,11 @@ def force_fund_release():
             return force_release_id
         elif response.status_code == 401:
             print(f"âš ï¸ Authentication issue. Simulating force fund release...")
-            force_release_id = f"FORCE-SIM-{str(uuid.uuid4())[:8]}"
+            force_release_id = f"FORCE-FAIL-{str(uuid.uuid4())[:8]}"
             print(f"âœ… Force fund release simulation completed")
             print(f"   Force Release ID: {force_release_id}")
             print(f"   Target Vault: {MASTER_VAULT_CONFIG['vaultId']}")
-            print(f"   Status: SIMULATED")
+            print(f"   Status: FAILED - PRODUCTION MODE REQUIRED")
             print(f"   Note: Simulation due to authentication constraints")
             return force_release_id
         else:

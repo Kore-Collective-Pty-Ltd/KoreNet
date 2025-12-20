@@ -302,7 +302,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 }
             else:
                 logger.warning(
-                    f"⚠️ Reconciliation API returned {response.status_code}, using simulation"
+                    f"⚠️ Reconciliation API returned {response.status_code}, PRODUCTION ERROR"
                 )
                 return {
                     "status": "FAILED",
@@ -359,7 +359,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 }
             else:
                 logger.warning(
-                    f"⚠️ Broadcasting API returned {response.status_code}, using simulation"
+                    f"⚠️ Broadcasting API returned {response.status_code}, PRODUCTION ERROR"
                 )
                 return {
                     "status": "FAILED",
@@ -415,7 +415,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 }
             else:
                 logger.warning(
-                    f"⚠️ Compliance API returned {response.status_code}, using simulation"
+                    f"⚠️ Compliance API returned {response.status_code}, PRODUCTION ERROR"
                 )
                 return {
                     "status": "FAILED",
@@ -478,7 +478,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 }
             else:
                 logger.warning(
-                    f"⚠️ Final status API returned {response.status_code}, using simulation"
+                    f"⚠️ Final status API returned {response.status_code}, PRODUCTION ERROR"
                 )
                 return {
                     "status": "FAILED",
@@ -602,7 +602,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 }
             else:
                 logger.warning(
-                    f"⚠️ Client update API returned {response.status_code}, using simulation"
+                    f"⚠️ Client update API returned {response.status_code}, PRODUCTION ERROR"
                 )
                 return {
                     "status": "FAILED",
