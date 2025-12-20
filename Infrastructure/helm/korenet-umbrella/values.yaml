@@ -1,6 +1,6 @@
 global:
   registry: korenetsacr.azurecr.io
-  version: 10.7.7
+  version: 7.7.7
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
@@ -28,7 +28,7 @@ global:
   # Branding Configuration - Omega Ultra Sovereign Edition
   branding:
     tier: "Omega Ultra"
-    version: "10.7.7"
+    version: "7.7.7"
     modes:
       militarySovereign: true
       omniversal: true
@@ -40,7 +40,7 @@ global:
   omegaUltraSovereign:
     enabled: true
     mode: "READ_ONLY"
-    version: "10.7.7"
+    version: "7.7.7"
     krpt:
       enabled: true
       retentionPeriod: "P7Y"
@@ -556,7 +556,7 @@ omniview:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: OmniView__Version
-      value: "10.7.7"
+      value: "7.7.7"
     - name: OmniView__Edition
       value: "Omega Ultra Sovereign Edition"
     - name: OmniView__FabricDataEndpoint
