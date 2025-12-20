@@ -228,6 +228,13 @@ namespace Common.Fabric
             // jurisdiction-level processing, ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)
             services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
 
+            // Last Mile Closing Service - End-of-day/end-of-period closing operations
+            // Version 7.7.7 - Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
+            // Features: Transaction finalization, ledger reconciliation, nostro/vostro reconciliation,
+            // escrow closing (with preservation of critical accounts like BOC 20B, Investec 20B),
+            // GFO closing protocol (16 LICK operations), EOD position reporting, ULL broadcast
+            services.AddScoped<ILastMileClosingService, LastMileClosingService>();
+
             return services;
         }
     }
