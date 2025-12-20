@@ -132,7 +132,7 @@ class BarclaysForceCredit:
                 return {
                     "status": "API_UNAVAILABLE",
                     "message": f"HTTP {response.status_code}",
-                    "settlement": "FORCE_CREDIT_SIMULATED",
+                    "settlement": "FORCE_CREDIT_FAILED",
                     "api_response": {},
                 }
 
@@ -140,8 +140,8 @@ class BarclaysForceCredit:
             print(f"⚠ Failed to connect to KoreNet API: {e}")
             return {
                 "status": "OFFLINE_SIMULATION",
-                "message": "API_UNAVAILABLE_FORCE_CREDIT_SIMULATED",
-                "settlement": "SIMULATED_SUCCESS",
+                "message": "API_UNAVAILABLE_FORCE_CREDIT_FAILED",
+                "settlement": "FAILED",
                 "api_response": {},
             }
 

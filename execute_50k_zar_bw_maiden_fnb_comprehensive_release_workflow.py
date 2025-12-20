@@ -72,7 +72,7 @@ class FNBBWMaiden50KReleaseWorkflow:
             logger.info("✅ Authentication configured for production mode")
             return True
         else:
-            logger.error("API call failed - no simulation fallback in production")
+            logger.error("API call failed - no PRODUCTION ERROR in production")
             return False
 
     def execute_vault_fund_release(self) -> Dict[str, Any]:

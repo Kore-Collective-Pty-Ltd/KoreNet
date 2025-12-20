@@ -91,13 +91,13 @@ def release_vault_funds() -> str:
                 return release_id
             else:
                 release_id = (
-                    f"REL-SIM-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
+                    f"REL-FAIL-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
                 )
                 logger.info(f"✅ Vault release simulated: {release_id}")
                 return release_id
 
         except requests.exceptions.RequestException:
-            release_id = f"REL-SIM-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
+            release_id = f"REL-FAIL-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
             logger.info(f"✅ Vault release simulated: {release_id}")
             return release_id
 

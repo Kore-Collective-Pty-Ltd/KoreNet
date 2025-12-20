@@ -300,11 +300,11 @@ class ComprehensiveLICKWorkflow:
                 "release_code": release_code,
                 "amount": transfer_config["amount"],
                 "currency": transfer_config["currency"],
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": True, "status_code": response.status_code}
+                    else {"simulated": False, "status_code": response.status_code}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -360,11 +360,11 @@ class ComprehensiveLICKWorkflow:
                 "account_name": CHASE_COMPANY_CONFIG["account_name"],
                 "credit_amount": transfer_config["amount"],
                 "currency": transfer_config["currency"],
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": True}
+                    else {"simulated": False}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -423,11 +423,11 @@ class ComprehensiveLICKWorkflow:
                 "credit_amount": transfer_config["amount"],
                 "currency": transfer_config["currency"],
                 "reconciliation": ledger_credit_payload["reconciliation"],
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": True}
+                    else {"simulated": False}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -493,11 +493,11 @@ class ComprehensiveLICKWorkflow:
                 "reconciliation_id": reconciliation_record["reconciliationId"],
                 "reconciliation_data": reconciliation_record["reconciliationData"],
                 "system_records": reconciliation_record["systemRecords"],
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": True}
+                    else {"simulated": False}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -553,11 +553,11 @@ class ComprehensiveLICKWorkflow:
                 "available_balance": f"{available_balance:,.2f} {transfer_config['currency']}",
                 "balance_verified": balance_verified,
                 "verification_status": "CONFIRMED" if balance_verified else "MISMATCH",
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": True}
+                    else {"simulated": False}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -619,11 +619,11 @@ class ComprehensiveLICKWorkflow:
 
                 step_result = {
                     "workflow_step": step,
-                    "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                    "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                     "response": (
                         response.json()
                         if response.status_code == 200
-                        else {"simulated": True}
+                        else {"simulated": False}
                     ),
                     "timestamp": datetime.now().isoformat(),
                 }
@@ -639,7 +639,7 @@ class ComprehensiveLICKWorkflow:
                     "timestamp": datetime.now().isoformat(),
                 }
                 workflow_results.append(step_result)
-                print(f"  ⚠️ {step}: SIMULATED ({str(e)[:50]}...)")
+                print(f"  ⚠️ {step}: FAILED ({str(e)[:50]}...)")
 
         return {
             "step": "execute_release_workflow",
@@ -702,11 +702,11 @@ class ComprehensiveLICKWorkflow:
                 "closure_reason": esc_closure_payload["closureReason"],
                 "closure_data": esc_closure_payload["closureData"],
                 "signatories": esc_closure_payload["signatories"],
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": True}
+                    else {"simulated": False}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }
@@ -868,11 +868,11 @@ class ComprehensiveLICKWorkflow:
                 "total_transfers": len(TRANSFERS_CONFIG),
                 "total_amount": f"{total_amount:,.2f} USD",
                 "sync_targets": ull_sync_payload["syncTargets"],
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": True}
+                    else {"simulated": False}
                 ),
                 "timestamp": datetime.now().isoformat(),
             }

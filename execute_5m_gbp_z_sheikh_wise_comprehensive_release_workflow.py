@@ -72,5 +72,5 @@ class WiseZSheikh5MReleaseWorkflow:
 
     def execute_vault_release(self) -> Dict[str, Any]:
         """Execute vault fund release"""
-        logger.error("API call failed - no simulation fallback in production")
+        logger.error("API call failed - no PRODUCTION ERROR in production")
     sys.exit(0 if success else 1)

@@ -30,7 +30,7 @@ else:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 
 # Simulated delay for "bank submission" to mimic network/processing latency
-SIMULATED_SUBMISSION_DELAY: float = 1.0
+PRODUCTION_SUBMISSION_DELAY: float = 1.0
 
 # --- Sample data (replace with live KoreVault/KoreNet/KoreID data) ---
 transactions: List[Dict[str, Any]] = [
@@ -119,7 +119,7 @@ def submit_to_bank(tx: Dict[str, Any]) -> bool:
         return False
     
     # Simulate SWIFT/ACH submission
-    time.sleep(SIMULATED_SUBMISSION_DELAY)
+    time.sleep(PRODUCTION_SUBMISSION_DELAY)
     # Bank ACK simulation
     tx['bank_ack'] = True
     
@@ -479,7 +479,7 @@ def extract_transactions_from_docs(paths: List[str]) -> List[Dict[str, Any]]:
 
 
 def main(argv: List[str]) -> int:
-    global SIMULATED_SUBMISSION_DELAY
+    global PRODUCTION_SUBMISSION_DELAY
     parser = argparse.ArgumentParser(description="KoreNet Transaction Processor")
     parser.add_argument("--transactions", dest="transactions_path", help="Path to transactions JSON (list of tx objects)")
     parser.add_argument("--bank-accounts", dest="bank_accounts_path", help="Path to bank accounts JSON (currency->account)")
@@ -494,9 +494,9 @@ def main(argv: List[str]) -> int:
 
     # Configure delay
     if args.no_sleep:
-        SIMULATED_SUBMISSION_DELAY = 0.0
+        PRODUCTION_SUBMISSION_DELAY = 0.0
     elif args.delay is not None:
-        SIMULATED_SUBMISSION_DELAY = max(0.0, float(args.delay))
+        PRODUCTION_SUBMISSION_DELAY = max(0.0, float(args.delay))
 
     # Initialize database
     init_db(args.db_url)

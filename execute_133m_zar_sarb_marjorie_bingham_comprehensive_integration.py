@@ -115,7 +115,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "SARB RTGS withdrawal",
         )
 
-        logger.info(f"✓ Phase 1 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 1 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "1_sarb_rtgs_withdrawal",
@@ -155,7 +155,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "Named ledger creation",
         )
 
-        logger.info(f"✓ Phase 2 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 2 completed: {'SUCCESS' if success else 'FAILED'}")
         logger.info(f"   Named Ledger: {self.named_ledger}")
 
         return {
@@ -194,7 +194,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "Universal Payment Gateway",
         )
 
-        logger.info(f"✓ Phase 3 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 3 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "3_universal_payment_gateway",
@@ -228,7 +228,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "Universal Payment Reconciler",
         )
 
-        logger.info(f"✓ Phase 4 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 4 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "4_universal_payment_reconciler",
@@ -303,7 +303,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "ABSA PACS.008 Integration",
         )
 
-        logger.info(f"✓ Phase 5 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 5 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "5_absa_pacs_integration",
@@ -339,7 +339,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "Core Banking Final Settlement",
         )
 
-        logger.info(f"✓ Phase 6 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 6 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "6_core_banking_settlement",
@@ -372,7 +372,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "Ledger Merge Reconciliation",
         )
 
-        logger.info(f"✓ Phase 7 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 7 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "7_ledger_merge_reconciliation",
@@ -406,7 +406,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "KoreNow Instant Settlement",
         )
 
-        logger.info(f"✓ Phase 8 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 8 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "8_korenow_instant_settlement",
@@ -438,7 +438,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "KoreNation Integration",
         )
 
-        logger.info(f"✓ Phase 9 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 9 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "9_korenation_integration",
@@ -471,7 +471,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "KoreRouter Integration",
         )
 
-        logger.info(f"✓ Phase 10 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 10 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "10_korerouter_integration",
@@ -503,7 +503,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "KoreID Integration",
         )
 
-        logger.info(f"✓ Phase 11 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 11 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "11_koreid_integration",
@@ -535,7 +535,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "KoreOracle Integration",
         )
 
-        logger.info(f"✓ Phase 12 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 12 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "12_koreoracle_integration",
@@ -575,7 +575,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "Universal Settlement Gateway",
         )
 
-        logger.info(f"✓ Phase 13 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 13 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "13_universal_settlement_gateway",
@@ -611,7 +611,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "System Sync and Initialize",
         )
 
-        logger.info(f"✓ Phase 14 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 14 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "14_system_sync_initialize",
@@ -651,7 +651,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "Global Resync",
         )
 
-        logger.info(f"✓ Phase 15 completed: {'SUCCESS' if success else 'SIMULATED'}")
+        logger.info(f"✓ Phase 15 completed: {'SUCCESS' if success else 'FAILED'}")
 
         return {
             "phase": "15_global_resync",
@@ -1231,7 +1231,7 @@ if __name__ == "__main__":
             f"  - {result.get('documentation', {}).get('comprehensive_release_pack', 'N/A')}"
         )
     elif result.get("overall_status") == "PARTIAL":
-        logger.info("⚠️  INTEGRATION COMPLETED WITH SOME SIMULATED PHASES")
+        logger.info("⚠️  INTEGRATION COMPLETED WITH SOME FAILED PHASES")
         logger.info("")
         logger.info("This is expected in development/test environments where")
         logger.info("some API endpoints may not be fully operational.")

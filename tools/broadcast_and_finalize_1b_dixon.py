@@ -147,7 +147,7 @@ def do_ull_broadcast_simulated(tx):
         "timestamp": tx.get("timestamp"),
     }
     result = {
-        "broadcast_id": f"ULL-SIM-{int(datetime.utcnow().timestamp())}",
+        "broadcast_id": f"ULL-FAIL-{int(datetime.utcnow().timestamp())}",
         "status": "failed",
         "payload": payload,
         "targets_reached": ["universal-ledger", "kore-network", "kore-pulse"],
