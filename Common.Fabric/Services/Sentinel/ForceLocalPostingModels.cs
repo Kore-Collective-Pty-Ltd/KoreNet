@@ -98,7 +98,8 @@ namespace Common.Fabric.Services.Sentinel
         TreasuryManager = 5,
         ComplianceOfficer = 6,
         SystemAdministrator = 7,
-        SovereignAuthority = 8
+        SovereignAuthority = 8,
+        SuperAdmin = 9
     }
 
     /// <summary>
