@@ -78,11 +78,11 @@ grpcIngress:
 
 resources:
   limits:
-    cpu: 2000m
-    memory: 4Gi
+    cpu: 4000m
+    memory: 8Gi
   requests:
-    cpu: 500m
-    memory: 1Gi
+    cpu: 1000m
+    memory: 2Gi
 
 autoscaling:
   enabled: true
@@ -136,7 +136,7 @@ env:
   - name: Logging__LogLevel__Microsoft
     value: "Warning"
   - name: GRANDMASTER_MODE
-    value: "PRODUCTION"
+    value: "SOVEREIGN_PRODUCTION"
   - name: PRIMEVAL_INTEGRATION
     value: "true"
   - name: TOTALITY_INTEGRATION
@@ -153,10 +153,37 @@ env:
     value: "true"
   - name: KEY_VAULT_HARMONIZATION
     value: "true"
+  - name: LICK_AUTHENTICATION
+    value: "true"
+  - name: LICK_VARIANT
+    value: "SOVEREIGN"
+  - name: QUANTUM_SIGNATURES
+    value: "true"
+  - name: MILITARY_GRADE_SECURITY
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: ULL_BROADCAST
+    value: "true"
+  - name: UBL_SYNC
+    value: "true"
+  - name: UAL_TRACKING
+    value: "true"
+  - name: KRPT_EVENTS
+    value: "true"
+  - name: SENTINEL_GOVERNANCE
+    value: "true"
+  - name: AI_ML_ORCHESTRATION
+    value: "true"
+  - name: CROSS_MODULE_INTEGRATION
+    value: "true"
 
 envFrom:
   - secretRef:
       name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: grandmaster-secrets
       optional: true
 
 volumeMounts:
@@ -164,6 +191,10 @@ volumeMounts:
     mountPath: /app/grandmaster-data
   - name: package-output
     mountPath: /app/package-output
+  - name: volume-storage
+    mountPath: /app/volumes
+  - name: regulator-packs
+    mountPath: /app/regulator-packs
 
 volumes:
   - name: grandmaster-data
@@ -171,87 +202,569 @@ volumes:
   - name: package-output
     emptyDir:
       sizeLimit: 50Gi
+  - name: volume-storage
+    emptyDir:
+      sizeLimit: 100Gi
+  - name: regulator-packs
+    emptyDir:
+      sizeLimit: 10Gi
 
 persistence:
   enabled: true
   storageClass: managed-premium
   accessMode: ReadWriteOnce
-  size: 100Gi
+  size: 200Gi
 
+# ============================================================================
+# GRANDMASTER ORCHESTRATION CONFIGURATION - FINAL STATE
+# ============================================================================
 grandmasterConfig:
+  # Package Creation - Complete ZIP/TAR package generation
   packageCreation:
     enabled: true
     outputFormats:
       - ZIP
       - TAR
+      - GZIP
     includeModules: true
     includeHelmCharts: true
     includeBicepTemplates: true
     includeCicdPipelines: true
+    includeDocumentation: true
+    includeVolumes: true
+    includeRegulatorPacks: true
+    includeOmniviewAssets: true
+    includeKeyVaultMaps: true
+    includeDeploymentScripts: true
+    digitalSignatures:
+      enabled: true
+      signers:
+        - "BW Maiden Governor"
+        - "Kore Society Sovereign DAO Cooperative"
+        - "General Benjii"
+        - "Notary Public"
+    
+  # Volume Generation - 144 Volumes across 12 Books
   volumeGeneration:
     enabled: true
     totalVolumes: 144
     totalBooks: 12
     pdfGeneration: true
+    outputFormat: "PDF"
+    interactivePdf: true
+    cinematicMode: true
+    bookTitles:
+      - "The Genesis of Primeval Source"
+      - "Field Dynamics and Quantum States"
+      - "The Art of Distinction"
+      - "Impulse and Momentum"
+      - "Harmonic Continuity"
+      - "The Direction Lattice"
+      - "Value Precursors and Projections"
+      - "Compliance and Governance"
+      - "Settlement and Execution"
+      - "Audit and Visibility"
+      - "Authority and Authentication"
+      - "The Completion Codex"
+    
+  # Regulator Packs - All 5 Jurisdictions
   regulatorPacks:
     sarb:
       enabled: true
+      name: "South African Reserve Bank"
       jurisdiction: "South Africa"
+      currency: "ZAR"
+      framework: "Financial Sector Regulation Act (FSRA)"
+      documents:
+        - "Exchange Control Declaration"
+        - "Cross-Border Payment Authorization"
+        - "AML/CFT Compliance Certificate"
+        - "FICA Verification Report"
+        - "Balance of Payments Reporting Form"
+        - "Authorized Dealer Confirmation"
     boa:
       enabled: true
+      name: "Bank of America Regulatory Compliance"
       jurisdiction: "United States"
+      currency: "USD"
+      framework: "Dodd-Frank Act / BSA/AML"
+      documents:
+        - "SAR Filing"
+        - "CTR Filing"
+        - "OFAC Screening Report"
+        - "CIP Verification"
+        - "Beneficial Ownership Declaration"
+        - "Wire Transfer Documentation"
     afra:
       enabled: true
+      name: "African Financial Regulatory Authority"
       jurisdiction: "Pan-African"
+      currency: "MULTI"
+      framework: "African Union Financial Integration Framework"
+      documents:
+        - "Pan-African Payment System Authorization"
+        - "AfCFTA Trade Finance Documentation"
+        - "Regional AML Compliance Certificate"
+        - "Cross-Border Settlement Agreement"
+        - "Central Bank Correspondent Authorization"
     acb:
       enabled: true
+      name: "African Central Bank"
       jurisdiction: "Continental Africa"
+      currency: "XAF/XOF"
+      framework: "CEMAC/WAEMU Monetary Framework"
+      documents:
+        - "Central Bank Authorization Letter"
+        - "Monetary Zone Compliance Certificate"
+        - "Foreign Exchange Declaration"
+        - "Capital Movement Authorization"
+        - "Regional Integration Compliance Report"
     bis:
       enabled: true
+      name: "Bank for International Settlements"
       jurisdiction: "International"
+      currency: "SDR"
+      framework: "Basel III / CPMI-IOSCO"
+      documents:
+        - "Basel III Capital Adequacy Report"
+        - "Liquidity Coverage Ratio Documentation"
+        - "Net Stable Funding Ratio Report"
+        - "Systemically Important Institution Declaration"
+        - "Cross-Border Resolution Plan"
+        - "CPMI-IOSCO Principles Compliance"
+    
+  # Key Vault Harmonization - Complete HSM Integration
   keyVaultHarmonization:
     enabled: true
     keyVaultName: "korenet-kv"
     resourceGroup: "korenetprod"
+    subscription: "KoreNet-Production"
     primevalDomains:
-      - primeval-escrow
-      - primeval-settlement
-      - primeval-governance
-      - primeval-compliance
-      - primeval-audit
-      - primeval-visibility
-      - primeval-sovereign
+      primeval-escrow:
+        keyName: "primeval-escrow-key"
+        keyType: "RSA-HSM"
+        keySize: 4096
+        operations: ["sign", "verify", "encrypt", "decrypt"]
+        rotationPolicy: "90days"
+      primeval-settlement:
+        keyName: "primeval-settlement-key"
+        keyType: "RSA-HSM"
+        keySize: 4096
+        operations: ["sign", "verify"]
+        rotationPolicy: "90days"
+      primeval-governance:
+        keyName: "primeval-governance-key"
+        keyType: "RSA-HSM"
+        keySize: 4096
+        operations: ["sign", "verify"]
+        rotationPolicy: "90days"
+      primeval-compliance:
+        keyName: "primeval-compliance-key"
+        keyType: "RSA-HSM"
+        keySize: 4096
+        operations: ["sign", "verify"]
+        rotationPolicy: "90days"
+      primeval-audit:
+        keyName: "primeval-audit-key"
+        keyType: "RSA-HSM"
+        keySize: 4096
+        operations: ["sign", "verify"]
+        rotationPolicy: "90days"
+      primeval-visibility:
+        keyName: "primeval-visibility-key"
+        keyType: "RSA-HSM"
+        keySize: 4096
+        operations: ["sign", "verify", "encrypt", "decrypt"]
+        rotationPolicy: "90days"
+      primeval-sovereign:
+        keyName: "primeval-sovereign-key"
+        keyType: "RSA-HSM"
+        keySize: 4096
+        operations: ["sign", "verify", "encrypt", "decrypt", "wrapKey", "unwrapKey"]
+        rotationPolicy: "180days"
+    secrets:
+      primeval-mode: "SOVEREIGN_PRODUCTION"
+      primeval-version: "7.7.7"
+      primeval-total-volumes: "144"
+      primeval-total-steps: "3003"
+      primeval-total-phases: "21"
+    certificates:
+      primeval-tls:
+        subject: "CN=primeval.korenet.cloud"
+        issuer: "korenet-ca"
+        validityMonths: 12
+      primeval-grpc-tls:
+        subject: "CN=primeval-grpc.korenet.cloud"
+        issuer: "korenet-ca"
+        validityMonths: 12
+      grandmaster-tls:
+        subject: "CN=grandmaster.korenet.cloud"
+        issuer: "korenet-ca"
+        validityMonths: 12
+    
+  # OmniView Assets - Complete Dashboard Configuration
   omniviewAssets:
     enabled: true
+    mode: "GRANDMASTER"
     dashboards:
-      - main
-      - engines
-      - compliance
-      - settlement
+      main:
+        title: "Grandmaster Command Center"
+        panels:
+          - id: "orchestration-status"
+            type: "status"
+            title: "Orchestration Status"
+          - id: "primeval-integration"
+            type: "integration"
+            title: "Primeval Integration"
+          - id: "totality-services"
+            type: "services"
+            title: "Totality Services"
+          - id: "package-generation"
+            type: "progress"
+            title: "Package Generation"
+          - id: "deployment-status"
+            type: "deployment"
+            title: "Deployment Status"
+      engines:
+        title: "Primeval Engines Monitor"
+        panels:
+          - id: "field-engine"
+            type: "engine"
+            title: "Primeval Field Engine"
+          - id: "distinction-renderer"
+            type: "engine"
+            title: "Distinction Renderer"
+          - id: "impulse-organizer"
+            type: "engine"
+            title: "Impulse Organizer"
+          - id: "continuity-harmonic"
+            type: "engine"
+            title: "Continuity Harmonic"
+          - id: "direction-lattice"
+            type: "engine"
+            title: "Direction Lattice"
+          - id: "value-precursor"
+            type: "engine"
+            title: "Value Precursor Engine"
+      compliance:
+        title: "Compliance Dashboard"
+        panels:
+          - id: "regulator-status"
+            type: "regulators"
+            title: "Regulator Pack Status"
+          - id: "compliance-validation"
+            type: "validation"
+            title: "Compliance Validation"
+          - id: "audit-trail"
+            type: "audit"
+            title: "Audit Trail"
+      settlement:
+        title: "Settlement Dashboard"
+        panels:
+          - id: "settlement-status"
+            type: "status"
+            title: "Settlement Status"
+          - id: "escrow-contracts"
+            type: "escrow"
+            title: "Escrow Smart Contracts"
+          - id: "ull-broadcast"
+            type: "broadcast"
+            title: "ULL Broadcast Status"
+      totality:
+        title: "Totality Services Dashboard"
+        panels:
+          - id: "gateway-status"
+            type: "service"
+            title: "JPM Gateway V2"
+          - id: "ledger-oracle"
+            type: "service"
+            title: "Ledger Oracle"
+          - id: "visibility-godmode"
+            type: "service"
+            title: "Visibility GodMode"
+          - id: "liquidity-turbine"
+            type: "service"
+            title: "Liquidity Turbine"
+          - id: "simulator-multiverse"
+            type: "service"
+            title: "Simulator Multiverse"
+          - id: "regulator-hologram"
+            type: "service"
+            title: "Regulator Hologram"
+          - id: "callback-unifier"
+            type: "service"
+            title: "Callback Unifier"
+    themes:
+      grandmaster:
+        primary: "#0a1628"
+        secondary: "#1a3a5c"
+        accent: "#4a90d9"
+        background: "#050d17"
+        text: "#ffffff"
+        success: "#10b981"
+        warning: "#f59e0b"
+        error: "#ef4444"
+    
+  # Deployment Scripts - Complete Automation
   deploymentScripts:
     enabled: true
     targets:
-      - aks
-      - azure
-      - kubernetes
+      aks:
+        enabled: true
+        cluster: "akskoreneet"
+        resourceGroup: "korenetprod"
+        namespace: "default"
+      azure:
+        enabled: true
+        subscription: "KoreNet-Production"
+        bicepTemplates: true
+      kubernetes:
+        enabled: true
+        helmCharts: true
+        kubectl: true
+    automation:
+      preDeployment:
+        - "validate-secrets"
+        - "check-dependencies"
+        - "verify-images"
+      deployment:
+        - "deploy-primeval"
+        - "deploy-totality"
+        - "deploy-grandmaster"
+      postDeployment:
+        - "verify-health"
+        - "run-smoke-tests"
+        - "generate-report"
+    
+  # Primeval Integration - Complete Engine Orchestration
   integrations:
     primeval:
       enabled: true
       endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+      grpcEndpoint: "jpm-primeval-source.default.svc.cluster.local:50051"
+      engines:
+        fieldEngine:
+          enabled: true
+          endpoint: "/api/primeval/field"
+        distinctionRenderer:
+          enabled: true
+          endpoint: "/api/primeval/distinction"
+        impulseOrganizer:
+          enabled: true
+          endpoint: "/api/primeval/impulse"
+        continuityHarmonic:
+          enabled: true
+          endpoint: "/api/primeval/continuity"
+        directionLattice:
+          enabled: true
+          endpoint: "/api/primeval/direction"
+        valuePrecursor:
+          enabled: true
+          endpoint: "/api/primeval/value"
+      flowEngine:
+        enabled: true
+        totalSteps: 3003
+        totalPhases: 21
+        parallelExecution: true
+      binderService:
+        enabled: true
+        totalVolumes: 144
+        totalBooks: 12
+    
+    # Totality Integration - All 7 Services
     totality:
       enabled: true
       services:
-        - kore-jpm-gateway-v2
-        - kore-jpm-ledger-oracle
-        - kore-jpm-visibility-godmode
-        - kore-jpm-liquidity-turbine
-        - kore-jpm-simulator-multiverse
-        - kore-jpm-regulator-hologram
-        - kore-jpm-callback-unifier
+        kore-jpm-gateway-v2:
+          enabled: true
+          endpoint: "http://kore-jpm-gateway-v2.default.svc.cluster.local:8080"
+          grpcEndpoint: "kore-jpm-gateway-v2.default.svc.cluster.local:50051"
+          features:
+            - "multi-rail-payments"
+            - "swift-integration"
+            - "real-time-processing"
+        kore-jpm-ledger-oracle:
+          enabled: true
+          endpoint: "http://kore-jpm-ledger-oracle.default.svc.cluster.local:8080"
+          grpcEndpoint: "kore-jpm-ledger-oracle.default.svc.cluster.local:50051"
+          features:
+            - "transaction-recording"
+            - "ledger-sync"
+            - "reconciliation"
+        kore-jpm-visibility-godmode:
+          enabled: true
+          endpoint: "http://kore-jpm-visibility-godmode.default.svc.cluster.local:8080"
+          grpcEndpoint: "kore-jpm-visibility-godmode.default.svc.cluster.local:50051"
+          features:
+            - "omniview-integration"
+            - "real-time-tracking"
+            - "apo-visibility"
+        kore-jpm-liquidity-turbine:
+          enabled: true
+          endpoint: "http://kore-jpm-liquidity-turbine.default.svc.cluster.local:8080"
+          grpcEndpoint: "kore-jpm-liquidity-turbine.default.svc.cluster.local:50051"
+          features:
+            - "ull-broadcasting"
+            - "liquidity-management"
+            - "t0-settlement"
+        kore-jpm-simulator-multiverse:
+          enabled: true
+          endpoint: "http://kore-jpm-simulator-multiverse.default.svc.cluster.local:8080"
+          grpcEndpoint: "kore-jpm-simulator-multiverse.default.svc.cluster.local:50051"
+          features:
+            - "payment-simulation"
+            - "sandbox-testing"
+            - "scenario-modeling"
+        kore-jpm-regulator-hologram:
+          enabled: true
+          endpoint: "http://kore-jpm-regulator-hologram.default.svc.cluster.local:8080"
+          grpcEndpoint: "kore-jpm-regulator-hologram.default.svc.cluster.local:50051"
+          features:
+            - "multi-jurisdiction-compliance"
+            - "regulatory-reporting"
+            - "audit-generation"
+        kore-jpm-callback-unifier:
+          enabled: true
+          endpoint: "http://kore-jpm-callback-unifier.default.svc.cluster.local:8080"
+          grpcEndpoint: "kore-jpm-callback-unifier.default.svc.cluster.local:50051"
+          features:
+            - "webhook-management"
+            - "callback-routing"
+            - "event-aggregation"
+    
+    # DLT Integration - Complete Ledger Sync
+    dlt:
+      enabled: true
+      universalLiquidityLedger:
+        enabled: true
+        broadcastTargets:
+          - "KoreNetwork"
+          - "KorePulse"
+          - "KoreGuard"
+          - "KoreRouter"
+          - "KoreSettlement"
+          - "BALKC"
+          - "MasterVault"
+      universalBankingLedger:
+        enabled: true
+        reconciliationActive: true
+      universalAssetLedger:
+        enabled: true
+        assetTrackingEnabled: true
+      universalVisibility:
+        enabled: true
+        realTimeTracking: true
+    
+    # LICK Authentication - Complete Security
+    lick:
+      enabled: true
+      variants:
+        standard:
+          enabled: true
+          hmacSha256: true
+          azureKeyVaultIntegration: true
+        uv:
+          enabled: true
+          universalVisibility: true
+          realTimeTracking: true
+        omniView:
+          enabled: true
+          omniVisionIntegration: true
+          crossLayerVisibility: true
+        omegaCelestial:
+          enabled: true
+          sovereignLevel: true
+          quantumSignatures: true
+        omegaUltraPrimeInfinity:
+          enabled: true
+          enhancedSovereignTier: true
+          militaryGrade: true
+        sovereign:
+          enabled: true
+          zeroTrust: true
+          primevalAudit: true
+        liquidity:
+          enabled: true
+          liquidityBridge: true
+          cryptoMovement: true
+        settlement:
+          enabled: true
+          universalSettlement: true
+          t0Settlement: true
+      keyDomains:
+        standard: "lick.korenet.cloud"
+        uv: "uv.lick.korenet.cloud"
+        omniView: "omniview.lick.korenet.cloud"
+        omegaCelestial: "omega.lick.korenet.cloud"
+        sovereign: "sovereign.lick.korenet.cloud"
+    
+    # KRPT Events - Complete Event System
+    krpt:
+      enabled: true
+      eventEmission: true
+      triggers:
+        - "package-created"
+        - "volume-generated"
+        - "regulator-pack-created"
+        - "deployment-completed"
+        - "orchestration-started"
+        - "orchestration-completed"
+      retention: "P7Y"
+      signatories: 4
+    
+    # Sentinel Governance - Complete Monitoring
+    sentinel:
+      enabled: true
+      governanceMode: "SOVEREIGN_PRODUCTION"
+      monitoring:
+        interval: 5000
+        lifecycle:
+          - "Observe"
+          - "Alert"
+          - "Recover"
+        autoRecovery:
+          enabled: true
+          maxAttempts: 3
+          cooldown: 30
+      targets:
+        - "primeval"
+        - "totality"
+        - "grandmaster"
+        - "fabric-data"
+        - "rabbitmq"
+        - "redis"
 
+# Monitoring - Complete Observability
 monitoring:
   enabled: true
   serviceMonitor:
     enabled: true
     interval: 30s
     scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080
+  openTelemetry:
+    enabled: true
+    tracing: true
+    metrics: true
+    logging: true
+  applicationInsights:
+    enabled: true
+    connectionString: "azure-key-vault://koreconfigsa/APPINSIGHTS-CONNECTION-STRING"
+  alerting:
+    enabled: true
+    rules:
+      - name: "grandmaster-high-cpu"
+        condition: "cpu > 80%"
+        severity: "warning"
+      - name: "grandmaster-high-memory"
+        condition: "memory > 85%"
+        severity: "warning"
+      - name: "grandmaster-unhealthy"
+        condition: "health != healthy"
+        severity: "critical"
+      - name: "package-generation-failed"
+        condition: "package_generation_status == failed"
+        severity: "critical"
