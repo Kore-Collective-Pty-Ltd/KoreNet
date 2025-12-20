@@ -1,8 +1,8 @@
 replicaCount: 3
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/kore-jpm-gateway-v2
-  tag: "10.7.710.7.7"
+  repository: korenetsacr.azurecr.io/kore-jpm-gateway-v2
+  tag: "7.7.7"
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
@@ -12,9 +12,8 @@ nameOverride: ""
 fullnameOverride: "kore-jpm-gateway-v2"
 
 serviceAccount:
-  create: true
-  annotations: {}
-  name: ""
+  create: false
+  name: "korenet-deploy"
 
 podAnnotations:
   prometheus.io/scrape: "true"
@@ -22,33 +21,34 @@ podAnnotations:
   prometheus.io/path: "/metrics"
 
 podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
   fsGroup: 1000
 
 securityContext:
-  runAsNonRoot: true
-  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
   capabilities:
     drop:
       - ALL
 
 service:
   type: ClusterIP
-  httpPort: 80
+  port: 8080
   grpcPort: 50051
-  targetHttpPort: 8080
-  targetGrpcPort: 50051
+  targetPort: 8080
+  grpcTargetPort: 50051
 
 ingress:
   enabled: true
   className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
   hosts:
     - host: jpm-gateway.korenet.cloud
       paths:
@@ -59,13 +59,30 @@ ingress:
       hosts:
         - jpm-gateway.korenet.cloud
 
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: jpm-gateway-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-gateway-grpc.korenet.cloud
+
 resources:
   limits:
-    cpu: 2000m
-    memory: 2Gi
+    cpu: 4000m
+    memory: 4Gi
   requests:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 1000m
+    memory: 1Gi
 
 autoscaling:
   enabled: true
@@ -91,19 +108,9 @@ affinity:
                   - kore-jpm-gateway-v2
           topologyKey: kubernetes.io/hostname
 
-env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://+:8080"
-  - name: Redis__ConnectionString
-    value: "redis-master.korenet.svc.cluster.local:6379"
-  - name: RabbitMQ__Host
-    value: "rabbitmq.korenet.svc.cluster.local"
-
 livenessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -112,18 +119,155 @@ livenessProbe:
 
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/ready
     port: 8080
-  initialDelaySeconds: 10
+  initialDelaySeconds: 15
   periodSeconds: 5
   timeoutSeconds: 3
   failureThreshold: 3
 
-jpm:
-  apiEndpoint: "https://api.jpmorgan.com/payments/v1"
-  environment: "production"
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: GATEWAY_MODE
+    value: "SOVEREIGN_PRODUCTION"
+  - name: MULTI_RAIL_ENABLED
+    value: "true"
+  - name: SWIFT_ENABLED
+    value: "true"
+  - name: REAL_TIME_PROCESSING
+    value: "true"
+  - name: LICK_AUTHENTICATION
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: PRIMEVAL_INTEGRATION
+    value: "true"
+  - name: TOTALITY_MODE
+    value: "true"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: jpm-gateway-secrets
+      optional: true
+
+# ============================================================================
+# JPM GATEWAY V2 CONFIGURATION - FINAL STATE
+# ============================================================================
+gatewayConfig:
+  mode: "SOVEREIGN_PRODUCTION"
+  
+  # Payment Rails - Multi-Rail Support
   paymentRails:
-    - SWIFT
-    - Fedwire
-    - ACH
-    - RTP
+    swift:
+      enabled: true
+      messageTypes:
+        - "MT103"
+        - "MT202"
+        - "MT910"
+        - "MT199"
+      bicCodes:
+        - "CHASUS33"
+        - "BOFAUS3N"
+        - "CITIUS33"
+    fedwire:
+      enabled: true
+      realTimeGross: true
+    ach:
+      enabled: true
+      sameDay: true
+      nextDay: true
+    rtp:
+      enabled: true
+      realTimePayments: true
+    sepa:
+      enabled: true
+      instant: true
+      credit: true
+    rtgs:
+      enabled: true
+      jurisdictions:
+        - "ZA"
+        - "US"
+        - "EU"
+        - "UK"
+  
+  # JPM API Integration
+  jpmApi:
+    endpoint: "https://api.jpmorgan.com/payments/v1"
+    environment: "production"
+    authentication: "oauth2"
+    timeout: 30000
+    retryPolicy:
+      maxRetries: 3
+      backoffMultiplier: 2
+  
+  # Primeval Integration
+  primevalIntegration:
+    enabled: true
+    endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+    grpcEndpoint: "jpm-primeval-source.default.svc.cluster.local:50051"
+    flowEngine: true
+    binderService: true
+  
+  # Totality Services Integration
+  totalityIntegration:
+    ledgerOracle:
+      enabled: true
+      endpoint: "http://kore-jpm-ledger-oracle.default.svc.cluster.local:8080"
+    visibilityGodmode:
+      enabled: true
+      endpoint: "http://kore-jpm-visibility-godmode.default.svc.cluster.local:8080"
+    liquidityTurbine:
+      enabled: true
+      endpoint: "http://kore-jpm-liquidity-turbine.default.svc.cluster.local:8080"
+    callbackUnifier:
+      enabled: true
+      endpoint: "http://kore-jpm-callback-unifier.default.svc.cluster.local:8080"
+  
+  # LICK Authentication
+  lickAuth:
+    enabled: true
+    variant: "SOVEREIGN"
+    keyDomain: "lick.korenet.cloud"
+  
+  # DLT Integration
+  dltIntegration:
+    enabled: true
+    ullBroadcast: true
+    ledgerSync: true
+  
+  # Currencies Supported
+  currencies:
+    fiat:
+      - "EUR"
+      - "USD"
+      - "ZAR"
+      - "GBP"
+      - "CHF"
+    crypto:
+      - "BTC"
+      - "ETH"
+      - "USDT"
+      - "USDC"
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080
