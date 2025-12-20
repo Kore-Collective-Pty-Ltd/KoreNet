@@ -17,6 +17,7 @@ using Common.Fabric.ZkProof;
 using Common.Fabric.DLT;
 using Common.Fabric.KoreChain;
 using Common.Fabric.GAPA;
+using Common.Fabric.Services.Sentinel;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -185,14 +186,19 @@ namespace Common.Fabric
             services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
             services.AddScoped<IPostReleaseIntegrityMonitor, PostReleaseIntegrityMonitor>();
 
-            // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
-            // Version 7.7.77.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
-            // SCC: Issued on GAPA terminal success with deterministic certificateId
-            // SIR: Emitted on post-release regression detection by watchdog
-            services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
-            services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
+                        // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
+                        // Version 7.7.77.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
+                        // SCC: Issued on GAPA terminal success with deterministic certificateId
+                        // SIR: Emitted on post-release regression detection by watchdog
+                        services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
+                        services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
 
-                        return services;
+                        // FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
+                        // Version 7.7.7 - Handles forced local posting when funds are globally released but not locally posted
+                        // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
+                        services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
+
+                                    return services;
         }
     }
 }
