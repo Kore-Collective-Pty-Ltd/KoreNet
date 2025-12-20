@@ -43,6 +43,12 @@ namespace OmniView.Module
             // Global Merge/Sync with Permanence, Ledger Orchestration, and Sovereignty/Transparency
             services.AddScoped<IOmniVisionGodMode48Service, OmniVisionGodMode48Service>();
 
+            // OPS-CONTACT-VERIFY Service - Production-ready implementation
+            // Monitors treasury transactions and settlement visibility delays
+            // Checks Ops Contact Register, triggers discovery if missing/stale
+            // Notifies operators with current status, escalation path, and time-to-resolution
+            services.AddScoped<IOpsContactVerifyService, OpsContactVerifyService>();
+
             return services;
         }
     }
