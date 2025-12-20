@@ -131,7 +131,7 @@ healthCheck:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
   automount: true
 
 nodeSelector: {}
