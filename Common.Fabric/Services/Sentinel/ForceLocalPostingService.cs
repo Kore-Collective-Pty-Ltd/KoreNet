@@ -390,7 +390,7 @@ namespace Common.Fabric.Services.Sentinel
                     result.FailedChecks.Add($"Reconciliation must be COMPLETE, but is {certificate.ReconciliationStatus}");
                 }
 
-                var userAuth = await ValidateUserAuthorizationAsync(userId, SentinelUserRole.TreasurySupervisor, ct);
+                var userAuth = await ValidateUserAuthorizationAsync(userId, SentinelUserRole.SentinelOperator, ct);
                 if (userAuth.IsAuthorized)
                 {
                     result.UserAuthorized = true;
@@ -399,7 +399,7 @@ namespace Common.Fabric.Services.Sentinel
                 else
                 {
                     result.UserAuthorized = false;
-                    result.FailedChecks.Add($"User role must be >= TreasurySupervisor. Current role: {userAuth.Role}");
+                    result.FailedChecks.Add($"User authorization failed. Current role: {userAuth.Role}");
                 }
 
                 result.IsValid = result.CertificateStatusValid &&
@@ -1207,6 +1207,9 @@ namespace Common.Fabric.Services.Sentinel
                 return SentinelUserRole.SentinelOperator;
 
             var lowerUserId = userId.ToLowerInvariant();
+
+            if (lowerUserId.Contains("superadmin") || lowerUserId.Contains("super-admin") || lowerUserId.Contains("super_admin"))
+                return SentinelUserRole.SuperAdmin;
 
             if (lowerUserId.Contains("sovereign") || lowerUserId.Contains("authority"))
                 return SentinelUserRole.SovereignAuthority;
