@@ -1,10 +1,10 @@
 # JPM Module Helm Chart Values
-# Version: 10.7.7
+# Version: 7.7.7
 # Production-grade configuration for JPMorgan Chase Bank integration
 
 # Global settings (inherited from umbrella chart)
 global:
-  version: "10.7.7"
+  version: "7.7.7"
   imageRegistry: korenetsacr.azurecr.io
   imagePullSecrets:
     - name: acr-secret
@@ -172,7 +172,7 @@ env:
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
   - name: JPM_MODULE_VERSION
-    value: "10.7.7"
+    value: "7.7.7"
   - name: KORENET_PRODUCTION_MODE
     value: "true"
   - name: ENABLE_SANDBOX
