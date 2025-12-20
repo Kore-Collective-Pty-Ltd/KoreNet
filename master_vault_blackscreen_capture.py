@@ -79,23 +79,12 @@ class MasterVaultBlackscreenCapture:
                     "last_updated": vault_data.get("lastUpdated", "Unknown"),
                 }
             else:
-                return self._get_mock_vault_state(vault_id)
+                raise RuntimeError(f"PRODUCTION ERROR: Failed to get vault state for {vault_id}. API returned status {response.status_code}: {response.text}")
 
+        except requests.exceptions.RequestException as e:
+            raise RuntimeError(f"PRODUCTION ERROR: Failed to connect to KoreNet API for vault {vault_id}: {e}")
         except Exception as e:
-            print(f"⚠️ Failed to get vault state: {e}")
-            return self._get_mock_vault_state(vault_id)
-
-    def _get_mock_vault_state(self, vault_id: str) -> Dict[str, Any]:
-        """Generate mock vault state for development"""
-        return {
-            "vault_id": vault_id,
-            "vault_name": f"Master Vault {vault_id}",
-            "vault_type": "MASTER_VAULT",
-            "status": "ACTIVE",
-            "owner": "KoreNet Master Vault System",
-            "created_at": datetime.utcnow().isoformat() + "Z",
-            "last_updated": datetime.utcnow().isoformat() + "Z",
-        }
+            raise RuntimeError(f"PRODUCTION ERROR: Unexpected error getting vault state for {vault_id}: {e}")
 
     def _capture_financial_state(self, vault_id: str) -> Dict[str, Any]:
         """Capture financial state including balances and transactions"""
@@ -122,22 +111,12 @@ class MasterVaultBlackscreenCapture:
                     "transaction_count": balance_data.get("transactionCount", 0),
                 }
             else:
-                return self._get_mock_financial_state()
+                raise RuntimeError(f"PRODUCTION ERROR: Failed to capture financial state for {vault_id}. API returned status {response.status_code}: {response.text}")
 
+        except requests.exceptions.RequestException as e:
+            raise RuntimeError(f"PRODUCTION ERROR: Failed to connect to KoreNet API for financial state: {e}")
         except Exception as e:
-            print(f"⚠️ Failed to capture financial state: {e}")
-            return self._get_mock_financial_state()
-
-    def _get_mock_financial_state(self) -> Dict[str, Any]:
-        """Generate mock financial state for development"""
-        return {
-            "balance": 1000000000.00,
-            "currency": "USD",
-            "available_balance": 1000000000.00,
-            "reserved_balance": 0.00,
-            "last_transaction": datetime.utcnow().isoformat() + "Z",
-            "transaction_count": 0,
-        }
+            raise RuntimeError(f"PRODUCTION ERROR: Unexpected error capturing financial state for {vault_id}: {e}")
 
     def _generate_proof_of_funds(
         self, vault_id: str, vault_state: Dict[str, Any]
@@ -249,23 +228,11 @@ class MasterVaultBlackscreenCapture:
             if response.status_code == 200:
                 return response.json()
             else:
-                return self._get_mock_system_status()
-        except Exception:
-            return self._get_mock_system_status()
-
-    def _get_mock_system_status(self) -> Dict[str, Any]:
-        """Generate mock system status"""
-        return {
-            "status": "OPERATIONAL",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
-            "services": {
-                "korenet_api": "OPERATIONAL",
-                "vault_system": "ACTIVE",
-                "master_vault": "SYNCHRONIZED",
-                "ull_broadcast": "ACTIVE",
-                "compliance_system": "OPERATIONAL",
-            },
-        }
+                raise RuntimeError(f"PRODUCTION ERROR: KoreNet health check failed. API returned status {response.status_code}: {response.text}")
+        except requests.exceptions.RequestException as e:
+            raise RuntimeError(f"PRODUCTION ERROR: Failed to connect to KoreNet API for health check: {e}")
+        except Exception as e:
+            raise RuntimeError(f"PRODUCTION ERROR: Unexpected error during health check: {e}")
 
     def _get_compliance_status(self) -> Dict[str, Any]:
         """Get compliance monitoring status"""
