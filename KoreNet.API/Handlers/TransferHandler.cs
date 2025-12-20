@@ -390,6 +390,48 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Insufficient balance", TransferId = transferId };
                 }
 
+                string confirmedTxId = null;
+                var cryptoCurrency = currency?.ToUpperInvariant() ?? "USDT";
+                
+                if (cryptoCurrency == "USDT" || cryptoCurrency == "TRC20")
+                {
+                    confirmedTxId = await GenerateActualTronTransactionAsync(toAddress, amount, cryptoCurrency);
+                }
+                else if (cryptoCurrency == "BTC" || cryptoCurrency == "BITCOIN")
+                {
+                    var btcResult = await _blockchainService.CreateOvexBitcoinTransferAsync(cryptoCurrency, amount, toAddress);
+                    if (btcResult.Success)
+                        confirmedTxId = btcResult.TransactionId;
+                    else
+                    {
+                        _transferStatuses[transferId].Status = "Failed";
+                        _transferStatuses[transferId].Error = btcResult.Error ?? "Bitcoin transfer failed";
+                        await _auditTrail.LogAsync("CryptoTransferBlockchainFailed", new { transferId, fromVaultId, toAddress, amount, currency, error = btcResult.Error });
+                        return new TransferResult { Success = false, Error = btcResult.Error ?? "Bitcoin transfer failed", TransferId = transferId };
+                    }
+                }
+                else if (cryptoCurrency == "ETH" || cryptoCurrency == "ETHEREUM")
+                {
+                    var ethResult = await ExecuteEthereumTransferAsync(amount, toAddress, fromVaultId);
+                    if (ethResult.Success)
+                        confirmedTxId = ethResult.TransactionHash;
+                    else
+                    {
+                        _transferStatuses[transferId].Status = "Failed";
+                        _transferStatuses[transferId].Error = ethResult.Error ?? "Ethereum transfer failed";
+                        await _auditTrail.LogAsync("CryptoTransferBlockchainFailed", new { transferId, fromVaultId, toAddress, amount, currency, error = ethResult.Error });
+                        return new TransferResult { Success = false, Error = ethResult.Error ?? "Ethereum transfer failed", TransferId = transferId };
+                    }
+                }
+
+                if (string.IsNullOrEmpty(confirmedTxId))
+                {
+                    _transferStatuses[transferId].Status = "Failed";
+                    _transferStatuses[transferId].Error = "No blockchain transaction ID received - transfer not confirmed";
+                    await _auditTrail.LogAsync("CryptoTransferStuck", new { transferId, fromVaultId, toAddress, amount, currency, message = "Transfer initiated but no blockchain confirmation" });
+                    return new TransferResult { Success = false, Error = "Transfer not confirmed on blockchain", TransferId = transferId };
+                }
+
                 await _vaultHandler.UpdateBalanceAsync(fromVaultId, -amount);
 
                 await _auditTrail.LogAsync("CryptoTransfer", new
@@ -399,6 +441,7 @@ namespace KoreNet.API.Handlers
                     toAddress,
                     amount,
                     currency,
+                    blockchainTxId = confirmedTxId,
                     signers,
                     timestamp = DateTime.UtcNow
                 });
@@ -406,7 +449,7 @@ namespace KoreNet.API.Handlers
                 _transferStatuses[transferId].Status = "Completed";
                 _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                return new TransferResult { Success = true, TransferId = transferId, ExternalAddress = toAddress };
+                return new TransferResult { Success = true, TransferId = transferId, ExternalAddress = toAddress, BlockchainTxId = confirmedTxId };
             }
             catch (Exception ex)
             {
