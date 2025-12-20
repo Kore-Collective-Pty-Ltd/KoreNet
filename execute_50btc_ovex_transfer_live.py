@@ -242,7 +242,7 @@ def execute_transfer():
         print(f"   The address was generated from Bitcoin Core but needs to receive")
         print(f"   the 2500 BTC allocation from the Kore AI Fidelity Vault first.")
         print()
-        print(f"🔄 SIMULATED TRANSFER EXECUTION:")
+        print(f"🔄 PRODUCTION ERROR: TRANSFER FAILED EXECUTION:")
         print(
             f"   Since we cannot access real funds yet, documenting intended transfer..."
         )
@@ -274,7 +274,7 @@ def execute_transfer():
         f"{BRYAN_KORESAFE_ADDRESS}{OVEX_BTC_ADDRESS}{SATOSHIS}{IDEMPOTENCY_KEY}".encode()
     ).hexdigest()
 
-    print(f"\n⚠️  SIMULATED TRANSACTION:")
+    print(f"\n⚠️  PRODUCTION ERROR: TRANSACTION FAILED:")
     print(f"   Transaction Hash: {simulated_tx_hash}")
     print(f"   Status: PENDING_FUNDING")
     print()
@@ -332,7 +332,7 @@ def execute_transfer():
 
     print("✅ Transfer prepared and documented successfully!")
     print()
-    print("📋 Status: SIMULATED - Awaiting Prerequisites")
+    print("📋 Status: FAILED - PRODUCTION MODE REQUIRED - Awaiting Prerequisites")
     print()
     print("🔄 Prerequisites for Live Execution:")
     print("   1. ⏳ Bitcoin Core node must complete sync (currently 0.04% - 5-6 days)")

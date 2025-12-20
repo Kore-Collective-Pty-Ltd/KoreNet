@@ -139,7 +139,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
             if result.returncode != 0:
                 return {
                     "status": "emulator_not_available",
-                    "message": "Android emulator not installed, using simulation",
+                    "message": "Android emulator not installed, PRODUCTION ERROR",
                     "fallback": True,
                 }
 
