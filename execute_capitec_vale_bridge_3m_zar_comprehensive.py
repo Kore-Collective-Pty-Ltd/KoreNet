@@ -53,9 +53,7 @@ class CapitecValeBridgeComprehensive:
             secret = client.get_secret("KORE-LICK-HMAC-KEY")
             return secret.value
         except Exception as e:
-            print(f"Failed to fetch LICK HMAC key: {e}")
-            print("⚠️ Using simulation HMAC key for testing")
-            return "simulation_hmac_key_for_testing_purposes_only"
+            raise RuntimeError(f"PRODUCTION ERROR: Failed to fetch LICK HMAC key from Azure Key Vault: {e}. Ensure Azure credentials are configured and KORE-LICK-HMAC-KEY secret exists in koreconfigsa vault.")
 
     def generate_lick_signature(self, payload_json, hmac_key, timestamp):
         """Generate LICK HMAC signature for authentication"""
@@ -69,23 +67,18 @@ class CapitecValeBridgeComprehensive:
         """Generate LICK authentication headers"""
         hmac_key = self.fetch_lick_hmac_key()
         if not hmac_key:
-            print("⚠️ No HMAC key available, using simulation headers")
-            return {
-                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'simulation_token')}",
-                "Content-Type": "application/json",
-                "x-lick-ts": str(int(time.time())),
-                "x-lick-sig": "simulation_signature",
-                "x-sentinel-trace": str(uuid.uuid4()),
-                "x-krpt-route": "vale-bridge",
-                "idempotency_key": str(uuid.uuid4()),
-            }
+            raise RuntimeError("PRODUCTION ERROR: No HMAC key available. Cannot proceed without valid LICK authentication.")
+
+        prod_token = os.getenv('KORENET_PROD_TOKEN')
+        if not prod_token:
+            raise RuntimeError("PRODUCTION ERROR: KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without valid production token.")
 
         timestamp = str(int(time.time()))
         payload_json = json.dumps(payload_dict, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_json, hmac_key, timestamp)
 
         return {
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+            "Authorization": f"Bearer {prod_token}",
             "Content-Type": "application/json",
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
@@ -202,14 +195,7 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "bridge_id": bridge_id}
             else:
-                print(
-                    f"⚠️ Bridge configuration failed, using simulation: {response.text}"
-                )
-                bridge_id = f"VALE-SIM-{str(uuid.uuid4())[:8]}"
-                self.log_operation(
-                    "VALE_BRIDGE_CONFIG", "SIMULATED", {"reason": "api_failed"}
-                )
-                return {"success": True, "bridge_id": bridge_id, "simulated": True}
+                raise RuntimeError(f"PRODUCTION ERROR: Bridge configuration failed. API returned status {response.status_code}: {response.text}")
 
         except Exception as e:
             print(f"❌ Vale bridge configuration error: {str(e)}")
@@ -323,24 +309,7 @@ class CapitecValeBridgeComprehensive:
                     "card_details": capitec_card_details,
                 }
             else:
-                print(f"⚠️ Card pairing failed, using simulation: {response.text}")
-                card_id = f"CAPITEC-SIM-{str(uuid.uuid4())[:8]}"
-                print(f"✅ Simulated Capitec card pairing completed")
-                print(f"   Card ID: {card_id}")
-                print(f"   Card PIN: Set to 4067 ✅")
-                print(f"   3D Secure: Enabled ✅")
-                print(f"   PAN Tokenization: Enabled ✅")
-                self.log_operation(
-                    "CAPITEC_CARD_PAIRING",
-                    "SIMULATED",
-                    {
-                        "reason": "api_failed",
-                        "card_pin_set": True,
-                        "3ds_enabled": True,
-                        "pan_tokenized": True,
-                    },
-                )
-                return {"success": True, "card_id": card_id, "simulated": True}
+                raise RuntimeError(f"PRODUCTION ERROR: Card pairing failed. API returned status {response.status_code}: {response.text}")
 
         except Exception as e:
             print(f"❌ Card pairing error: {str(e)}")
@@ -415,21 +384,7 @@ class CapitecValeBridgeComprehensive:
                     "amount": 3000000.0,
                 }
             else:
-                print(f"⚠️ Card loading failed, using simulation: {response.text}")
-                transaction_id = f"LOAD-3M-SIM-{str(uuid.uuid4())[:8]}"
-                print(f"✅ 3M ZAR loading simulation completed")
-                print(f"   Transaction ID: {transaction_id}")
-                print(f"   Amount: R3,000,000.00")
-
-                self.log_operation(
-                    "CARD_LOAD_3M_ZAR", "SIMULATED", {"reason": "api_failed"}
-                )
-                return {
-                    "success": True,
-                    "transaction_id": transaction_id,
-                    "amount": 3000000.0,
-                    "simulated": True,
-                }
+                raise RuntimeError(f"PRODUCTION ERROR: Card loading failed. API returned status {response.status_code}: {response.text}")
 
         except Exception as e:
             print(f"❌ Card loading error: {str(e)}")
