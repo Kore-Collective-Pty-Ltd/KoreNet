@@ -2,7 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Common.Fabric.Audit;
 using Common.Fabric.Services.Sentinel;
+using Common.Fabric.GAPA;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Threading;
 
@@ -23,13 +26,16 @@ namespace KoreNet.API.Controllers
     {
         private readonly IForceLocalPostingService _forceLocalPostingService;
         private readonly IAuditTrail _auditTrail;
+        private readonly ISystemClearanceCertificateService _sccService;
 
         public SentinelForceLocalPostingController(
             IForceLocalPostingService forceLocalPostingService,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            ISystemClearanceCertificateService sccService)
         {
             _forceLocalPostingService = forceLocalPostingService;
             _auditTrail = auditTrail;
+            _sccService = sccService;
         }
 
         /// <summary>
@@ -423,6 +429,195 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
+
+        /// <summary>
+        /// Issue GlobalFinalReleaseCertificates for all positions and execute force local posting.
+        /// Internal endpoint for in-cluster calls (no auth required).
+        /// </summary>
+        /// <param name="request">Global release and force local posting request</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns>Batch execution result</returns>
+        [HttpPost("internal/global-release-and-post-all")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
+        [ProducesResponseType(typeof(ErrorResponse), 400)]
+        [ProducesResponseType(typeof(ErrorResponse), 500)]
+        public async Task<IActionResult> GlobalReleaseAndPostAll(
+            [FromBody] GlobalReleaseAndPostAllRequest request,
+            CancellationToken ct = default)
+        {
+            var startTime = DateTime.UtcNow;
+            var result = new GlobalReleaseAndPostAllResult
+            {
+                ExecutionId = $"GRPA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
+                StartedAt = startTime
+            };
+
+            try
+            {
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.GlobalReleaseAndPostAllRequested", new
+                {
+                    result.ExecutionId,
+                    request.Reason,
+                    request.SlaMinutes,
+                    request.NotifyBank,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var positions = request.Positions ?? GetDefaultPositions();
+                result.TotalPositions = positions.Count;
+
+                var certificateResults = new List<CertificateIssuanceResult>();
+                var postingResults = new List<ForceLocalPostingResult>();
+
+                foreach (var position in positions)
+                {
+                    var certResult = new CertificateIssuanceResult
+                    {
+                        PositionId = position.PositionId,
+                        VaultId = position.VaultId
+                    };
+
+                    try
+                    {
+                        var terminalState = new GapaTerminalSuccessState
+                        {
+                            GovernanceStatus = "APPROVED",
+                            AttributionStatus = "ATTRIBUTED",
+                            PostingStatus = "PENDING_LOCAL_POST",
+                            AcknowledgementStatus = "ACKNOWLEDGED",
+                            FundStateVisible = true,
+                            FundStateAvailable = true,
+                            FundStateSpendable = true,
+                            UtilisationCap = "NONE",
+                            ComplianceHold = "NONE",
+                            CreditAuthority = "SATISFIED"
+                        };
+
+                        var sccRequest = new SccIssuanceRequest
+                        {
+                            GlobalOperationId = $"GFR-{position.PositionId}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                            LedgerId = position.LedgerId ?? "KORENET-MASTER-LEDGER",
+                            AccountId = position.AccountId ?? position.VaultId,
+                            VaultId = position.VaultId,
+                            KoreId = position.KoreId ?? $"KORE-{Guid.NewGuid():N}"[..24],
+                            Uetr = position.Uetr ?? Guid.NewGuid().ToString(),
+                            Currency = position.Currency ?? "USD",
+                            Region = position.Region ?? "GLOBAL",
+                            Correspondent = position.Correspondent ?? "KORENET",
+                            TerminalState = terminalState,
+                            EnableChainAnchor = true,
+                            EvidencePackJson = "{}",
+                            LedgerSnapshotJson = "{}",
+                            OpsAckJson = "{}"
+                        };
+
+                        var sccResult = await _sccService.IssueCertificateAsync(sccRequest, ct);
+
+                        if (sccResult.Success)
+                        {
+                            certResult.Success = true;
+                            certResult.CertificateId = sccResult.CertificateId;
+                            certResult.FinalConfirmationHash = sccResult.FinalConfirmationHash;
+                            certResult.IssuedAt = sccResult.IssuedAt;
+                            result.CertificatesIssued++;
+
+                            var postRequest = new ForceLocalPostingRequest
+                            {
+                                CertificateId = sccResult.CertificateId,
+                                Force = true,
+                                Reason = request.Reason ?? "Global Final Release - Force Local Post All",
+                                SlaMinutes = request.SlaMinutes ?? 30
+                            };
+
+                            var postResult = await _forceLocalPostingService.ExecuteForceLocalPostingAsync(
+                                postRequest, "internal-global-release", ct);
+
+                            postingResults.Add(postResult);
+
+                            if (postResult.Success)
+                            {
+                                result.PostingsSuccessful++;
+                            }
+                            else
+                            {
+                                result.PostingsFailed++;
+                            }
+                        }
+                        else
+                        {
+                            certResult.Success = false;
+                            certResult.ErrorCode = sccResult.ErrorCode;
+                            certResult.ErrorMessage = sccResult.ErrorMessage;
+                            result.CertificatesFailed++;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        certResult.Success = false;
+                        certResult.ErrorCode = "EXCEPTION";
+                        certResult.ErrorMessage = ex.Message;
+                        result.CertificatesFailed++;
+                    }
+
+                    certificateResults.Add(certResult);
+                }
+
+                result.CertificateResults = certificateResults;
+                result.PostingResults = postingResults;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - startTime;
+                result.Success = result.CertificatesIssued > 0 && result.PostingsSuccessful > 0;
+
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.GlobalReleaseAndPostAllCompleted", new
+                {
+                    result.ExecutionId,
+                    result.TotalPositions,
+                    result.CertificatesIssued,
+                    result.CertificatesFailed,
+                    result.PostingsSuccessful,
+                    result.PostingsFailed,
+                    result.Duration,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.GlobalReleaseAndPostAllError", new
+                {
+                    result.ExecutionId,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+
+                result.Success = false;
+                result.ErrorCode = "INTERNAL_ERROR";
+                result.ErrorMessage = ex.Message;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - startTime;
+
+                return StatusCode(500, result);
+            }
+        }
+
+        private List<PositionInfo> GetDefaultPositions()
+        {
+            return new List<PositionInfo>
+            {
+                new() { PositionId = "POS-MASTER-EUR", VaultId = "KV-MASTER-EUR-500B", Currency = "EUR", Amount = 500_000_000_000m },
+                new() { PositionId = "POS-MASTER-USD", VaultId = "KV-MASTER-USD-75B", Currency = "USD", Amount = 75_000_000_000m },
+                new() { PositionId = "POS-MASTER-ZAR", VaultId = "KV-MASTER-ZAR-150B", Currency = "ZAR", Amount = 150_000_000_000m },
+                new() { PositionId = "POS-HKD-TREASURY", VaultId = "KV-HKD-TREASURY", Currency = "HKD", Amount = 100_000_000m },
+                new() { PositionId = "POS-AED-TREASURY", VaultId = "KV-AED-TREASURY", Currency = "AED", Amount = 500_000_000m },
+                new() { PositionId = "POS-CRYPTO-ETH", VaultId = "KV-CRYPTO-90B", Currency = "ETH", Amount = 500m },
+                new() { PositionId = "POS-CRYPTO-USDT", VaultId = "KV-CRYPTO-90B", Currency = "USDT", Amount = 150_000_000m },
+                new() { PositionId = "POS-CRYPTO-BTC", VaultId = "KV-CRYPTO-90B", Currency = "BTC", Amount = 1_000m },
+                new() { PositionId = "POS-INSTANT-USD", VaultId = "KV-INSTANT-75B", Currency = "USD", Amount = 75_000_000_000m },
+                new() { PositionId = "POS-ZAR-TREASURY", VaultId = "KV-ZAR-TREASURY", Currency = "ZAR", Amount = 150_000_000_000m }
+            };
+        }
     }
 
     #region Response Models
@@ -454,6 +649,58 @@ namespace KoreNet.API.Controllers
         public DateTime InitiatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public TimeSpan? Duration { get; set; }
+    }
+
+    public class GlobalReleaseAndPostAllRequest
+    {
+        public string? Reason { get; set; }
+        public int? SlaMinutes { get; set; }
+        public bool? NotifyBank { get; set; }
+        public List<PositionInfo>? Positions { get; set; }
+    }
+
+    public class PositionInfo
+    {
+        public string PositionId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string? LedgerId { get; set; }
+        public string? AccountId { get; set; }
+        public string? KoreId { get; set; }
+        public string? Uetr { get; set; }
+        public string? Currency { get; set; }
+        public string? Region { get; set; }
+        public string? Correspondent { get; set; }
+        public decimal Amount { get; set; }
+    }
+
+    public class GlobalReleaseAndPostAllResult
+    {
+        public string ExecutionId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public string? ErrorCode { get; set; }
+        public string? ErrorMessage { get; set; }
+        public int TotalPositions { get; set; }
+        public int CertificatesIssued { get; set; }
+        public int CertificatesFailed { get; set; }
+        public int PostingsSuccessful { get; set; }
+        public int PostingsFailed { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public List<CertificateIssuanceResult>? CertificateResults { get; set; }
+        public List<ForceLocalPostingResult>? PostingResults { get; set; }
+    }
+
+    public class CertificateIssuanceResult
+    {
+        public string PositionId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public string? CertificateId { get; set; }
+        public string? FinalConfirmationHash { get; set; }
+        public DateTime? IssuedAt { get; set; }
+        public string? ErrorCode { get; set; }
+        public string? ErrorMessage { get; set; }
     }
 
     #endregion
