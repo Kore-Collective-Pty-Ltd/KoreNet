@@ -644,7 +644,7 @@ namespace Common.Fabric.Services.Sentinel
                 {
                     LickAuthenticated = true,
                     LickSignature = lickSignature.Signature,
-                    LickTimestamp = lickSignature.Timestamp,
+                    LickTimestamp = lickSignature.GeneratedAt,
                     UvVerified = true,
                     OmniViewVerified = true,
                     SentinelOpsClearance = "CONFIRMED"
