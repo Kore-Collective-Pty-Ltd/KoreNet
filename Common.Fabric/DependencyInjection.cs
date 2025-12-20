@@ -17,6 +17,7 @@ using Common.Fabric.ZkProof;
 using Common.Fabric.DLT;
 using Common.Fabric.KoreChain;
 using Common.Fabric.GAPA;
+using Common.Fabric.Services.Sentinel;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -201,7 +202,12 @@ namespace Common.Fabric
             services.AddScoped<ILocalPostingExecutionTracker, LocalPostingExecutionTracker>();
             services.AddScoped<IPostCertificateExecutionService, PostCertificateExecutionService>();
 
-                        return services;
+            // FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
+            // Version 7.7.7 - Handles forced local posting when funds are globally released but not locally posted
+            // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
+            services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
+
+            return services;
         }
     }
 }
