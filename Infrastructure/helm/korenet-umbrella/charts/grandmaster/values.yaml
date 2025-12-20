@@ -1,0 +1,257 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/grandmaster
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "grandmaster"
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+  targetPort: 8080
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: grandmaster.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - grandmaster.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: grandmaster-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - grandmaster-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - grandmaster
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: GRANDMASTER_MODE
+    value: "PRODUCTION"
+  - name: PRIMEVAL_INTEGRATION
+    value: "true"
+  - name: TOTALITY_INTEGRATION
+    value: "true"
+  - name: PACKAGE_GENERATION
+    value: "true"
+  - name: DEPLOYMENT_ORCHESTRATION
+    value: "true"
+  - name: VOLUME_GENERATION
+    value: "true"
+  - name: REGULATOR_PACK_GENERATION
+    value: "true"
+  - name: OMNIVIEW_ASSETS
+    value: "true"
+  - name: KEY_VAULT_HARMONIZATION
+    value: "true"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+
+volumeMounts:
+  - name: grandmaster-data
+    mountPath: /app/grandmaster-data
+  - name: package-output
+    mountPath: /app/package-output
+
+volumes:
+  - name: grandmaster-data
+    emptyDir: {}
+  - name: package-output
+    emptyDir:
+      sizeLimit: 50Gi
+
+persistence:
+  enabled: true
+  storageClass: managed-premium
+  accessMode: ReadWriteOnce
+  size: 100Gi
+
+grandmasterConfig:
+  packageCreation:
+    enabled: true
+    outputFormats:
+      - ZIP
+      - TAR
+    includeModules: true
+    includeHelmCharts: true
+    includeBicepTemplates: true
+    includeCicdPipelines: true
+  volumeGeneration:
+    enabled: true
+    totalVolumes: 144
+    totalBooks: 12
+    pdfGeneration: true
+  regulatorPacks:
+    sarb:
+      enabled: true
+      jurisdiction: "South Africa"
+    boa:
+      enabled: true
+      jurisdiction: "United States"
+    afra:
+      enabled: true
+      jurisdiction: "Pan-African"
+    acb:
+      enabled: true
+      jurisdiction: "Continental Africa"
+    bis:
+      enabled: true
+      jurisdiction: "International"
+  keyVaultHarmonization:
+    enabled: true
+    keyVaultName: "korenet-kv"
+    resourceGroup: "korenetprod"
+    primevalDomains:
+      - primeval-escrow
+      - primeval-settlement
+      - primeval-governance
+      - primeval-compliance
+      - primeval-audit
+      - primeval-visibility
+      - primeval-sovereign
+  omniviewAssets:
+    enabled: true
+    dashboards:
+      - main
+      - engines
+      - compliance
+      - settlement
+  deploymentScripts:
+    enabled: true
+    targets:
+      - aks
+      - azure
+      - kubernetes
+  integrations:
+    primeval:
+      enabled: true
+      endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+    totality:
+      enabled: true
+      services:
+        - kore-jpm-gateway-v2
+        - kore-jpm-ledger-oracle
+        - kore-jpm-visibility-godmode
+        - kore-jpm-liquidity-turbine
+        - kore-jpm-simulator-multiverse
+        - kore-jpm-regulator-hologram
+        - kore-jpm-callback-unifier
+
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
