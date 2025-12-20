@@ -240,3 +240,42 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel-live-monitor"
     condition: sentinel-live-monitor.enabled
+  # JPM Primeval Source - 144-Volume Primeval Source Binder
+  - name: jpm-primeval-source
+    version: 7.7.7
+    repository: "file://./charts/jpm-primeval-source"
+    condition: jpm-primeval-source.enabled
+  # JPM Totality Services (7 modules)
+  - name: kore-jpm-gateway-v2
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-gateway-v2"
+    condition: kore-jpm-gateway-v2.enabled
+  - name: kore-jpm-ledger-oracle
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-ledger-oracle"
+    condition: kore-jpm-ledger-oracle.enabled
+  - name: kore-jpm-visibility-godmode
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-visibility-godmode"
+    condition: kore-jpm-visibility-godmode.enabled
+  - name: kore-jpm-liquidity-turbine
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-liquidity-turbine"
+    condition: kore-jpm-liquidity-turbine.enabled
+  - name: kore-jpm-simulator-multiverse
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-simulator-multiverse"
+    condition: kore-jpm-simulator-multiverse.enabled
+  - name: kore-jpm-regulator-hologram
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-regulator-hologram"
+    condition: kore-jpm-regulator-hologram.enabled
+  - name: kore-jpm-callback-unifier
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-callback-unifier"
+    condition: kore-jpm-callback-unifier.enabled
+  # Grandmaster - Primeval Deployment Package Orchestrator
+  - name: grandmaster
+    version: 7.7.7
+    repository: "file://./charts/grandmaster"
+    condition: grandmaster.enabled

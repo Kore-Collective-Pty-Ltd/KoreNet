@@ -212,6 +212,22 @@ namespace Common.Fabric
             // Features: Formal email generation, outreach logging, SLA tracking, escalation workflow, Sentinel notification
             services.AddHttpClient<ITreasuryOpsContactService, TreasuryOpsContactService>();
 
+            // Clearing Resolution Service - Last-Mile Clearing Resolution Workflow
+            // Version 7.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
+            // Features: Stuck transaction identification, delay cause classification, ops resolution instructions,
+            // escalation logic, credit confirmation, and comprehensive resolution reporting with audit trail
+            services.AddScoped<IClearingResolutionService, ClearingResolutionService>();
+
+            // APO Visibility Pipeline Service - Transaction visibility state management
+            // Manages transaction visibility states: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+            services.AddScoped<IAPOVisibilityPipelineService, APOVisibilityPipelineService>();
+
+            // Global Clearing Resolution Orchestrator - System-wide clearing resolution coordination
+            // Version 7.7.7 - Coordinates clearing resolution across all jurisdictions with multi-ledger sync
+            // Features: GFO protocol (16 LICK operations), ULL broadcast to all targets, global visibility metrics,
+            // jurisdiction-level processing, ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)
+            services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
+
             return services;
         }
     }
