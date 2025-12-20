@@ -127,6 +127,26 @@ namespace OmniView.Module.Services
                         ["NotifyEmail"] = true,
                         ["EscalationMinutes"] = 30
                     }
+                },
+                new KRPTTrigger
+                {
+                    TriggerId = "KRPT-OPS-CONTACT-VERIFY",
+                    TriggerType = TriggerType.OpsContactVerify,
+                    Name = "OPS-CONTACT-VERIFY Trigger",
+                    Description = "Verifies Ops Contact Register when treasury transactions are initiated or settlement visibility delays are detected",
+                    IsEnabled = true,
+                    CronExpression = "0 */6 * * *",
+                    ExecutionStatus = "IDLE",
+                    TargetSystems = new List<string> { "Treasury", "Settlement", "OmniView", "Sentinel" },
+                    Parameters = new Dictionary<string, object>
+                    {
+                        ["StaleThresholdDays"] = 30,
+                        ["TriggerDiscovery"] = true,
+                        ["NotifyOperator"] = true,
+                        ["EscalationIntervalMinutes"] = 30,
+                        ["AutoVerifyOnTreasuryTransaction"] = true,
+                        ["AutoVerifyOnSettlementDelay"] = true
+                    }
                 }
             };
 
@@ -549,6 +569,9 @@ namespace OmniView.Module.Services
                 case TriggerType.OperatorAlert:
                     return await ExecuteOperatorAlertCheckAsync(trigger, ct);
                 
+                case TriggerType.OpsContactVerify:
+                    return await ExecuteOpsContactVerifyAsync(trigger, ct);
+                
                 default:
                     _logger.LogWarning("Unknown trigger type: {TriggerType}", trigger.TriggerType);
                     return false;
@@ -710,6 +733,156 @@ namespace OmniView.Module.Services
                     Component = "Sentinel",
                     AffectedEntity = "System"
                 }, ct);
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Execute OPS-CONTACT-VERIFY trigger.
+        /// Trigger Name: OPS-CONTACT-VERIFY
+        /// Condition: Treasury transaction initiated OR settlement visibility delay detected
+        /// Actions:
+        /// - Check Ops Contact Register
+        /// - If missing or stale: Trigger Devin Ops Contact Discovery
+        /// - Notify operator with: Current status, Escalation path, Time-to-resolution estimate
+        /// </summary>
+        private async Task<bool> ExecuteOpsContactVerifyAsync(KRPTTrigger trigger, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing OPS-CONTACT-VERIFY trigger {TriggerId}", trigger.TriggerId);
+
+            try
+            {
+                // Extract parameters from trigger
+                var staleThresholdDays = trigger.Parameters.ContainsKey("StaleThresholdDays")
+                    ? Convert.ToInt32(trigger.Parameters["StaleThresholdDays"])
+                    : 30;
+
+                var triggerDiscovery = !trigger.Parameters.ContainsKey("TriggerDiscovery") ||
+                    Convert.ToBoolean(trigger.Parameters["TriggerDiscovery"]);
+
+                var notifyOperator = !trigger.Parameters.ContainsKey("NotifyOperator") ||
+                    Convert.ToBoolean(trigger.Parameters["NotifyOperator"]);
+
+                // Build the verification request
+                var verificationRequest = new
+                {
+                    TriggerId = trigger.TriggerId,
+                    Condition = "ScheduledVerification",
+                    StaleThresholdDays = staleThresholdDays,
+                    TriggerDiscovery = triggerDiscovery,
+                    NotifyOperator = notifyOperator,
+                    OperatorId = "KRPT-SYSTEM",
+                    OperatorName = "KRPT Trigger Service",
+                    Timestamp = DateTime.UtcNow
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(verificationRequest);
+                var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+
+                // Call the OPS-CONTACT-VERIFY endpoint
+                var response = await _httpClient.PostAsync(
+                    $"{_sentinelEndpoint}/api/v1/ops-contact-verify",
+                    content,
+                    ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    _logger.LogInformation(
+                        "OPS-CONTACT-VERIFY trigger {TriggerId} executed successfully. Response: {Response}",
+                        trigger.TriggerId, responseContent);
+
+                    return true;
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync(ct);
+                    _logger.LogWarning(
+                        "OPS-CONTACT-VERIFY trigger {TriggerId} returned non-success status {StatusCode}: {Error}",
+                        trigger.TriggerId, response.StatusCode, errorContent);
+
+                    // Create operator alert for failed verification
+                    await CreateOperatorAlertAsync(new OperatorAlert
+                    {
+                        Severity = AlertSeverity.Warning,
+                        Title = "OPS-CONTACT-VERIFY Trigger Failed",
+                        Message = $"Ops Contact verification failed with status {response.StatusCode}: {errorContent}",
+                        Component = "OpsContactVerify",
+                        AffectedEntity = trigger.TriggerId
+                    }, ct);
+
+                    return false;
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex,
+                    "OPS-CONTACT-VERIFY trigger {TriggerId} failed due to HTTP error, executing local fallback",
+                    trigger.TriggerId);
+
+                // Fallback: Execute local verification logic
+                return await ExecuteOpsContactVerifyLocalFallbackAsync(trigger, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing OPS-CONTACT-VERIFY trigger {TriggerId}", trigger.TriggerId);
+
+                await CreateOperatorAlertAsync(new OperatorAlert
+                {
+                    Severity = AlertSeverity.Critical,
+                    Title = "OPS-CONTACT-VERIFY Trigger Error",
+                    Message = $"Ops Contact verification failed with error: {ex.Message}",
+                    Component = "OpsContactVerify",
+                    AffectedEntity = trigger.TriggerId
+                }, ct);
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Local fallback for OPS-CONTACT-VERIFY when remote service is unavailable.
+        /// </summary>
+        private async Task<bool> ExecuteOpsContactVerifyLocalFallbackAsync(KRPTTrigger trigger, CancellationToken ct)
+        {
+            _logger.LogInformation(
+                "Executing OPS-CONTACT-VERIFY local fallback for trigger {TriggerId}",
+                trigger.TriggerId);
+
+            try
+            {
+                // Create an operator alert indicating the fallback was triggered
+                await CreateOperatorAlertAsync(new OperatorAlert
+                {
+                    Severity = AlertSeverity.Info,
+                    Title = "OPS-CONTACT-VERIFY Fallback Executed",
+                    Message = "Ops Contact verification executed via local fallback due to remote service unavailability. " +
+                              "Manual verification of Ops Contact Register may be required.",
+                    Component = "OpsContactVerify",
+                    AffectedEntity = trigger.TriggerId,
+                    Metadata = new Dictionary<string, object>
+                    {
+                        ["TriggerId"] = trigger.TriggerId,
+                        ["FallbackReason"] = "RemoteServiceUnavailable",
+                        ["Timestamp"] = DateTime.UtcNow,
+                        ["RecommendedAction"] = "Verify Ops Contact Register manually and ensure contacts are up-to-date"
+                    }
+                }, ct);
+
+                // Log the fallback execution for audit purposes
+                _logger.LogInformation(
+                    "OPS-CONTACT-VERIFY local fallback completed for trigger {TriggerId}. " +
+                    "Operator notification created.",
+                    trigger.TriggerId);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Error executing OPS-CONTACT-VERIFY local fallback for trigger {TriggerId}",
+                    trigger.TriggerId);
 
                 return false;
             }
