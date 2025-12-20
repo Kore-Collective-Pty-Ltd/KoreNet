@@ -417,8 +417,9 @@ namespace Common.Fabric.GAPA
                 return ExecutionFlag.OPS_APPROVAL_REQUIRED;
             }
 
-            // If compliance hold was recently cleared
-            if (certificate.ComplianceHold)
+            // If compliance hold was recently cleared (not "NONE" means there was a hold)
+            if (!string.IsNullOrEmpty(certificate.ComplianceHold) && 
+                certificate.ComplianceHold != "NONE")
             {
                 return ExecutionFlag.OPS_APPROVAL_REQUIRED;
             }
@@ -475,7 +476,22 @@ namespace Common.Fabric.GAPA
         private decimal ExtractAmount(SystemClearanceCertificateEntity certificate)
         {
             // Extract from utilisation cap or metadata
-            return certificate.UtilisationCap;
+            // UtilisationCap is a string like "NONE" or a numeric value
+            if (string.IsNullOrEmpty(certificate.UtilisationCap) || 
+                certificate.UtilisationCap == "NONE")
+            {
+                return 0m;
+            }
+
+            if (decimal.TryParse(certificate.UtilisationCap, 
+                System.Globalization.NumberStyles.Any, 
+                System.Globalization.CultureInfo.InvariantCulture, 
+                out var amount))
+            {
+                return amount;
+            }
+
+            return 0m;
         }
 
         private string DetermineNostroAccount(
