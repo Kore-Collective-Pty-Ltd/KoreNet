@@ -212,6 +212,16 @@ namespace Common.Fabric
             // Features: Formal email generation, outreach logging, SLA tracking, escalation workflow, Sentinel notification
             services.AddHttpClient<ITreasuryOpsContactService, TreasuryOpsContactService>();
 
+            // Clearing Resolution Service - Last-Mile Clearing Resolution Workflow
+            // Version 7.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
+            // Features: Stuck transaction identification, delay cause classification, ops resolution instructions,
+            // escalation logic, credit confirmation, and comprehensive resolution reporting with audit trail
+            services.AddScoped<IClearingResolutionService, ClearingResolutionService>();
+
+            // APO Visibility Pipeline Service - Transaction visibility state management
+            // Manages transaction visibility states: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+            services.AddScoped<IAPOVisibilityPipelineService, APOVisibilityPipelineService>();
+
             return services;
         }
     }
