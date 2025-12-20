@@ -207,6 +207,11 @@ namespace Common.Fabric
             // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
             services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
 
+            // Treasury Ops Contact Register Service
+            // Version 7.7.7 - Establishes and maintains authoritative treasury and operations contact points
+            // Features: Formal email generation, outreach logging, SLA tracking, escalation workflow, Sentinel notification
+            services.AddHttpClient<ITreasuryOpsContactService, TreasuryOpsContactService>();
+
             return services;
         }
     }
