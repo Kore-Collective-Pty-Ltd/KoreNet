@@ -75,7 +75,7 @@ namespace Fabric.Data.Data
                 public DbSet<SentinelLiveMonitorRecoveryEntity> SentinelLiveMonitorRecoveries { get; set; }
                 public DbSet<SentinelLiveMonitorDownstreamSystemEntity> SentinelLiveMonitorDownstreamSystems { get; set; }
                 public DbSet<SentinelLiveMonitorAuthorityChainLinkEntity> SentinelLiveMonitorAuthorityChainLinks { get; set; }
-5b usd
+
                 // Treasury Ops Contact Register entities
                 public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
                 public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
