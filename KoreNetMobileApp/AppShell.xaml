@@ -43,4 +43,19 @@
         Route="settings"
         Icon="settings.png" />
 
+    <ShellContent
+        Title="Orchestration"
+        ContentTemplate="{DataTemplate local:OrchestrationDashboardPage}"
+        Route="orchestration" />
+
+    <ShellContent
+        Title="Module Health"
+        ContentTemplate="{DataTemplate local:ModuleHealthDashboardPage}"
+        Route="modulehealth" />
+
+    <ShellContent
+        Title="Quantum Ledger"
+        ContentTemplate="{DataTemplate local:QuantumLedgerPage}"
+        Route="quantumledger" />
+
 </Shell>
