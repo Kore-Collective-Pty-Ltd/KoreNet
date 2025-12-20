@@ -544,32 +544,10 @@ def main():
         certificates = fetch_certificates_for_posting(session)
     
     if not certificates:
-        print("\n[WARN] No certificates found for force local posting")
-        print("[INFO] Creating sample execution for demonstration...")
-        
-        # Create sample certificates for demonstration
-        certificates = [
-            {
-                "certificateId": f"SCC-{datetime.now().strftime('%Y%m%d')}-{i:04d}",
-                "transactionId": f"TXN-{uuid.uuid4().hex[:8].upper()}",
-                "uetr": str(uuid.uuid4()),
-                "amount": 1000000 * (i + 1),
-                "currency": ["USD", "EUR", "ZAR", "GBP"][i % 4],
-                "beneficiaryName": f"Beneficiary {i + 1}",
-                "status": "GLOBAL_FINAL_RELEASE"
-            }
-            for i in range(5)
-        ]
-        print(f"[INFO] Created {len(certificates)} sample certificates")
-    
-    if args.dry_run:
-        print("\n[DRY RUN] Validating certificates only...")
-        for cert in certificates:
-            cert_id = cert.get("certificateId")
-            validation = validate_certificate(session, cert_id)
-            status = "VALID" if validation.get("isValid") else "INVALID"
-            print(f"  [{status}] {cert_id}")
-        return
+        print("\n[ERROR] No certificates found for force local posting")
+        print("[INFO] Ensure the API is accessible and certificates exist with GLOBAL_FINAL_RELEASE status")
+        print("[INFO] You can also specify certificate IDs manually with --certificate-ids")
+        sys.exit(1)
     
     # Execute force local posting
     results = execute_all_force_local_posting(
