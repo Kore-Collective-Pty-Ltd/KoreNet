@@ -1,3 +1,4 @@
+
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -10,7 +11,7 @@ namespace Common.Fabric.GAPA
     /// - governance=RELEASED, attribution=CUSTOMER_AVAILABLE, posting=POSTED_REALTIME
     /// - acknowledgement=ACKNOWLEDGED, fundState.visible=true, available=true, spendable=true
     /// - constraints.utilisationCap=NONE, complianceHold=NONE, creditAuthority=SATISFIED
-    /// 
+    ///
     /// This entity is IMMUTABLE - no update/delete operations are permitted.
     /// Version: 7.7.77.7.7
     /// </summary>
@@ -245,7 +246,7 @@ namespace Common.Fabric.GAPA
     /// System Invalidation Record (SIR) Entity
     /// Emitted when Post-Release Watchdog detects regression after SCC issuance.
     /// References the original SCC certificateId and finalConfirmationHash.
-    /// 
+    ///
     /// This entity is IMMUTABLE and APPEND-ONLY - no update/delete operations are permitted.
     /// Version: 7.7.77.7.7
     /// </summary>
