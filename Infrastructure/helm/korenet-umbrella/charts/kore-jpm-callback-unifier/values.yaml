@@ -1,0 +1,282 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/kore-jpm-callback-unifier
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "kore-jpm-callback-unifier"
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+  targetPort: 8080
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: jpm-callback.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-callback.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: jpm-callback-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-callback-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - kore-jpm-callback-unifier
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: CALLBACK_MODE
+    value: "UNIFIER"
+  - name: WEBHOOK_MANAGEMENT
+    value: "true"
+  - name: CALLBACK_ROUTING
+    value: "true"
+  - name: EVENT_AGGREGATION
+    value: "true"
+  - name: LICK_AUTHENTICATION
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: PRIMEVAL_INTEGRATION
+    value: "true"
+  - name: TOTALITY_MODE
+    value: "true"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: jpm-callback-secrets
+      optional: true
+
+# ============================================================================
+# JPM CALLBACK UNIFIER CONFIGURATION - FINAL STATE
+# ============================================================================
+callbackConfig:
+  mode: "UNIFIER"
+  
+  # Webhook Management
+  webhookManagement:
+    enabled: true
+    endpoints:
+      - name: "payment-status"
+        path: "/webhooks/payment/status"
+        methods: ["POST"]
+      - name: "settlement-complete"
+        path: "/webhooks/settlement/complete"
+        methods: ["POST"]
+      - name: "compliance-alert"
+        path: "/webhooks/compliance/alert"
+        methods: ["POST"]
+      - name: "escrow-release"
+        path: "/webhooks/escrow/release"
+        methods: ["POST"]
+      - name: "ledger-sync"
+        path: "/webhooks/ledger/sync"
+        methods: ["POST"]
+    validation:
+      signatureVerification: true
+      timestampValidation: true
+      replayProtection: true
+  
+  # Callback Routing
+  callbackRouting:
+    enabled: true
+    routes:
+      - source: "jpm-gateway"
+        destination: "ledger-oracle"
+        events: ["payment-initiated", "payment-completed"]
+      - source: "ledger-oracle"
+        destination: "visibility-godmode"
+        events: ["ledger-updated", "reconciliation-complete"]
+      - source: "liquidity-turbine"
+        destination: "settlement"
+        events: ["liquidity-available", "ull-broadcast"]
+      - source: "regulator-hologram"
+        destination: "compliance"
+        events: ["compliance-validated", "audit-generated"]
+      - source: "simulator-multiverse"
+        destination: "testing"
+        events: ["simulation-complete", "scenario-result"]
+  
+  # Event Aggregation
+  eventAggregation:
+    enabled: true
+    batchSize: 100
+    flushInterval: "5s"
+    deduplication: true
+    ordering: true
+  
+  # Retry Policy
+  retryPolicy:
+    enabled: true
+    maxRetries: 5
+    initialDelay: "5s"
+    maxDelay: "30m"
+    backoffMultiplier: 2
+    retryableErrors:
+      - "timeout"
+      - "connection_refused"
+      - "service_unavailable"
+  
+  # Dead Letter Queue
+  deadLetterQueue:
+    enabled: true
+    retention: "30d"
+    alertThreshold: 100
+    reprocessing: true
+  
+  # RabbitMQ Integration
+  rabbitmq:
+    enabled: true
+    host: "rabbitmq.default.svc.cluster.local"
+    port: 5672
+    vhost: "/"
+    exchanges:
+      - name: "jpm-callbacks"
+        type: "topic"
+        durable: true
+      - name: "jpm-events"
+        type: "fanout"
+        durable: true
+    queues:
+      - name: "callback-processing"
+        durable: true
+        deadLetterExchange: "jpm-dlx"
+      - name: "event-aggregation"
+        durable: true
+  
+  # Primeval Integration
+  primevalIntegration:
+    enabled: true
+    endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+    grpcEndpoint: "jpm-primeval-source.default.svc.cluster.local:50051"
+    eventEmission: true
+  
+  # LICK Authentication
+  lickAuth:
+    enabled: true
+    variant: "SOVEREIGN"
+    keyDomain: "lick.korenet.cloud"
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080

@@ -1,0 +1,260 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/kore-jpm-liquidity-turbine
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "kore-jpm-liquidity-turbine"
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+  targetPort: 8080
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: jpm-liquidity.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-liquidity.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: jpm-liquidity-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-liquidity-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 4000m
+    memory: 4Gi
+  requests:
+    cpu: 1000m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - kore-jpm-liquidity-turbine
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: LIQUIDITY_MODE
+    value: "TURBINE"
+  - name: ULL_BROADCASTING
+    value: "true"
+  - name: LIQUIDITY_MANAGEMENT
+    value: "true"
+  - name: T0_SETTLEMENT
+    value: "true"
+  - name: LICK_AUTHENTICATION
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: PRIMEVAL_INTEGRATION
+    value: "true"
+  - name: TOTALITY_MODE
+    value: "true"
+  - name: CRYPTO_MOVEMENT
+    value: "true"
+  - name: LIQUIDITY_BRIDGE
+    value: "true"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: jpm-liquidity-secrets
+      optional: true
+
+# ============================================================================
+# JPM LIQUIDITY TURBINE CONFIGURATION - FINAL STATE
+# ============================================================================
+liquidityConfig:
+  mode: "TURBINE"
+  
+  # Universal Liquidity Ledger Broadcasting
+  ull:
+    enabled: true
+    syncStatus: "active"
+    broadcastReady: true
+    broadcastTargets:
+      - name: "KoreNetwork"
+        enabled: true
+        endpoint: "http://korenetwork.default.svc.cluster.local:8080"
+      - name: "KorePulse"
+        enabled: true
+        endpoint: "http://korepulse.default.svc.cluster.local:8080"
+      - name: "KoreGuard"
+        enabled: true
+        endpoint: "http://koreguard.default.svc.cluster.local:8080"
+      - name: "KoreRouter"
+        enabled: true
+        endpoint: "http://korerouter.default.svc.cluster.local:8080"
+      - name: "KoreSettlement"
+        enabled: true
+        endpoint: "http://koresettlement.default.svc.cluster.local:8080"
+      - name: "BALKC"
+        enabled: true
+        endpoint: "http://balkc.default.svc.cluster.local:8080"
+      - name: "MasterVault"
+        enabled: true
+        endpoint: "http://mastervault.default.svc.cluster.local:8080"
+  
+  # Liquidity Management
+  liquidityManagement:
+    enabled: true
+    autoRebalance: true
+    thresholds:
+      minLiquidity: 100000
+      maxLiquidity: 10000000
+      rebalanceTrigger: 0.2
+  
+  # T+0 Settlement
+  t0Settlement:
+    enabled: true
+    instantSettlement: true
+    realTimeGross: true
+  
+  # Liquidity Bridge
+  liquidityBridge:
+    enabled: true
+    cryptoMovement: true
+    fiatBridge: true
+    crossChain: true
+  
+  # Currencies Supported
+  currencies:
+    fiat:
+      - "EUR"
+      - "USD"
+      - "ZAR"
+      - "GBP"
+      - "CHF"
+    crypto:
+      - "BTC"
+      - "ETH"
+      - "USDT"
+      - "USDC"
+      - "BNB"
+      - "SOL"
+  
+  # Primeval Integration
+  primevalIntegration:
+    enabled: true
+    endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+    grpcEndpoint: "jpm-primeval-source.default.svc.cluster.local:50051"
+  
+  # LICK Authentication
+  lickAuth:
+    enabled: true
+    variant: "LIQUIDITY"
+    keyDomain: "lick.korenet.cloud"
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080

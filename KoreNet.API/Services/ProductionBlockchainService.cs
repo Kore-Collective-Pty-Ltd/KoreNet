@@ -349,7 +349,49 @@ namespace KoreNet.API.Services
                                 return new BlockchainTransactionResult { Success = false, Error = "OVEX API response missing ID field" };
                             }
 
-                            var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : withdrawalId;
+                            var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : null;
+                            var withdrawalStatus = result.TryGetProperty("status", out var statusElement) ? statusElement.GetString() : "pending";
+
+                            if (string.IsNullOrEmpty(txId))
+                            {
+                                var terminalStatuses = new[] { "completed", "confirmed", "failed", "cancelled", "rejected" };
+                                var pendingStatuses = new[] { "pending", "processing", "awaiting_approval", "submitted" };
+                                
+                                for (var pollAttempt = 0; pollAttempt < 15; pollAttempt++)
+                                {
+                                    await Task.Delay(3000);
+                                    
+                                    var statusRequest = new HttpRequestMessage(HttpMethod.Get, $"{_ovexApiUrl}/withdrawals/{withdrawalId}");
+                                    statusRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", ovexJwtToken);
+                                    
+                                    var statusResponse = await _httpClient.SendAsync(statusRequest);
+                                    if (!statusResponse.IsSuccessStatusCode)
+                                    {
+                                        await _auditTrail.LogAsync("OvexWithdrawalStatusCheckFailed", new { withdrawalId, pollAttempt, statusCode = statusResponse.StatusCode });
+                                        continue;
+                                    }
+                                    
+                                    var statusContent = await statusResponse.Content.ReadAsStringAsync();
+                                    var statusResult = JsonSerializer.Deserialize<JsonElement>(statusContent);
+                                    
+                                    txId = statusResult.TryGetProperty("txid", out var pollTxId) ? pollTxId.GetString() : 
+                                           statusResult.TryGetProperty("transaction_hash", out var pollTxHash) ? pollTxHash.GetString() : null;
+                                    withdrawalStatus = statusResult.TryGetProperty("status", out var pollStatus) ? pollStatus.GetString() : withdrawalStatus;
+                                    
+                                    if (!string.IsNullOrEmpty(txId))
+                                        break;
+                                    
+                                    if (terminalStatuses.Contains(withdrawalStatus?.ToLowerInvariant()))
+                                        break;
+                                    
+                                    if (!pendingStatuses.Contains(withdrawalStatus?.ToLowerInvariant()))
+                                        break;
+                                }
+                            }
+
+                            var hasRealTxId = !string.IsNullOrEmpty(txId) && txId != withdrawalId;
+                            var isConfirmed = withdrawalStatus?.Equals("completed", StringComparison.OrdinalIgnoreCase) == true ||
+                                             withdrawalStatus?.Equals("confirmed", StringComparison.OrdinalIgnoreCase) == true;
 
                             await _auditTrail.LogAsync("OvexProductionBitcoinWithdrawal", new
                             {
@@ -357,17 +399,33 @@ namespace KoreNet.API.Services
                                 amount,
                                 toAddress,
                                 withdrawalId,
-                                txId,
+                                txId = txId ?? "pending",
+                                withdrawalStatus,
+                                hasRealTxId,
+                                isConfirmed,
                                 network = "bitcoin",
                                 timestamp = DateTime.UtcNow,
                                 successfulAttempt = attempt,
                                 totalAttempts = maxRetries
                             });
 
+                            if (!hasRealTxId && !isConfirmed)
+                            {
+                                await _auditTrail.LogAsync("OvexBitcoinTransferStuck", new { withdrawalId, withdrawalStatus, message = "No blockchain txid received - transfer may be stuck" });
+                                return new BlockchainTransactionResult
+                                {
+                                    Success = false,
+                                    TransactionId = withdrawalId,
+                                    Network = "bitcoin",
+                                    WithdrawalId = withdrawalId,
+                                    Error = $"Transfer initiated but not confirmed on blockchain. Status: {withdrawalStatus}. WithdrawalId: {withdrawalId}"
+                                };
+                            }
+
                             return new BlockchainTransactionResult
                             {
                                 Success = true,
-                                TransactionId = txId,
+                                TransactionId = txId ?? withdrawalId,
                                 Network = "bitcoin",
                                 WithdrawalId = withdrawalId
                             };

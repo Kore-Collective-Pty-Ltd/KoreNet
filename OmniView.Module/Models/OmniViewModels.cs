@@ -40,7 +40,8 @@ namespace OmniView.Module.Models
         LedgerReconstruction,
         BeneficiarySync,
         ChainAnchor,
-        OperatorAlert
+        OperatorAlert,
+        OpsContactVerify
     }
 
     public enum RepairJobStatus
@@ -427,4 +428,205 @@ namespace OmniView.Module.Models
         public List<string> SyncErrors { get; set; } = new();
         public DateTime ProcessedAt { get; set; }
     }
+
+    #region OPS-CONTACT-VERIFY Models
+
+    /// <summary>
+    /// Represents an operational contact in the Ops Contact Register.
+    /// Used for treasury transaction verification and settlement visibility escalation.
+    /// </summary>
+    public class OpsContact
+    {
+        public string ContactId { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
+        public string Department { get; set; } = string.Empty;
+        public string Institution { get; set; } = string.Empty;
+        public string InstitutionCode { get; set; } = string.Empty;
+        public OpsContactType ContactType { get; set; }
+        public OpsContactStatus Status { get; set; }
+        public int EscalationLevel { get; set; }
+        public bool IsPrimary { get; set; }
+        public bool IsAvailable { get; set; }
+        public DateTime? LastVerifiedAt { get; set; }
+        public DateTime? LastContactedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? Notes { get; set; }
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+
+    public enum OpsContactType
+    {
+        TreasuryOps,
+        SettlementOps,
+        ComplianceOps,
+        TechnicalOps,
+        EscalationManager,
+        SeniorManager,
+        Executive
+    }
+
+    public enum OpsContactStatus
+    {
+        Active,
+        Inactive,
+        Stale,
+        Unverified,
+        PendingVerification
+    }
+
+    /// <summary>
+    /// Request model for OPS-CONTACT-VERIFY trigger execution.
+    /// </summary>
+    public class OpsContactVerifyRequest
+    {
+        public string? TransactionId { get; set; }
+        public string? VaultId { get; set; }
+        public string? InstitutionCode { get; set; }
+        public OpsContactVerifyCondition Condition { get; set; }
+        public string? OperatorId { get; set; }
+        public string? OperatorName { get; set; }
+        public bool TriggerDiscovery { get; set; } = true;
+        public bool NotifyOperator { get; set; } = true;
+        public int StaleThresholdDays { get; set; } = 30;
+    }
+
+    public enum OpsContactVerifyCondition
+    {
+        TreasuryTransactionInitiated,
+        SettlementVisibilityDelayDetected,
+        ManualVerificationRequested,
+        ScheduledVerification
+    }
+
+    /// <summary>
+    /// Result of OPS-CONTACT-VERIFY trigger execution.
+    /// </summary>
+    public class OpsContactVerifyResult
+    {
+        public string VerificationId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public OpsContactVerifyCondition Condition { get; set; }
+        public string? TransactionId { get; set; }
+        public string? VaultId { get; set; }
+        public string? InstitutionCode { get; set; }
+        public OpsContactRegisterStatus RegisterStatus { get; set; }
+        public List<OpsContact> Contacts { get; set; } = new();
+        public List<OpsContact> StaleContacts { get; set; } = new();
+        public List<OpsContact> MissingContacts { get; set; } = new();
+        public bool DiscoveryTriggered { get; set; }
+        public OpsContactDiscoveryResult? DiscoveryResult { get; set; }
+        public OpsContactNotification? OperatorNotification { get; set; }
+        public string? ErrorMessage { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration => CompletedAt - StartedAt;
+    }
+
+    public enum OpsContactRegisterStatus
+    {
+        Complete,
+        PartiallyComplete,
+        Missing,
+        Stale,
+        RequiresDiscovery
+    }
+
+    /// <summary>
+    /// Result of Devin Ops Contact Discovery process.
+    /// </summary>
+    public class OpsContactDiscoveryResult
+    {
+        public string DiscoveryId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public string InstitutionCode { get; set; } = string.Empty;
+        public string InstitutionName { get; set; } = string.Empty;
+        public List<OpsContact> DiscoveredContacts { get; set; } = new();
+        public List<OpsContact> UpdatedContacts { get; set; } = new();
+        public int TotalDiscovered { get; set; }
+        public int TotalUpdated { get; set; }
+        public string DiscoveryMethod { get; set; } = string.Empty;
+        public string? ErrorMessage { get; set; }
+        public DateTime DiscoveredAt { get; set; }
+    }
+
+    /// <summary>
+    /// Notification sent to operator with current status, escalation path, and time-to-resolution estimate.
+    /// </summary>
+    public class OpsContactNotification
+    {
+        public string NotificationId { get; set; } = string.Empty;
+        public string OperatorId { get; set; } = string.Empty;
+        public string OperatorName { get; set; } = string.Empty;
+        public OpsContactNotificationType NotificationType { get; set; }
+        public string Subject { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public OpsContactCurrentStatus CurrentStatus { get; set; } = new();
+        public OpsContactEscalationPath EscalationPath { get; set; } = new();
+        public TimeSpan EstimatedTimeToResolution { get; set; }
+        public AlertSeverity Severity { get; set; }
+        public bool IsSent { get; set; }
+        public DateTime? SentAt { get; set; }
+        public List<string> NotificationChannels { get; set; } = new();
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+
+    public enum OpsContactNotificationType
+    {
+        RegisterMissing,
+        RegisterStale,
+        DiscoveryInitiated,
+        DiscoveryCompleted,
+        EscalationRequired,
+        VerificationComplete
+    }
+
+    /// <summary>
+    /// Current status information for operator notification.
+    /// </summary>
+    public class OpsContactCurrentStatus
+    {
+        public string StatusCode { get; set; } = string.Empty;
+        public string StatusDescription { get; set; } = string.Empty;
+        public OpsContactRegisterStatus RegisterStatus { get; set; }
+        public int TotalContacts { get; set; }
+        public int ActiveContacts { get; set; }
+        public int StaleContacts { get; set; }
+        public int MissingContacts { get; set; }
+        public DateTime? LastVerificationAt { get; set; }
+        public string? PendingAction { get; set; }
+    }
+
+    /// <summary>
+    /// Escalation path information for operator notification.
+    /// </summary>
+    public class OpsContactEscalationPath
+    {
+        public List<OpsContactEscalationLevel> Levels { get; set; } = new();
+        public int CurrentLevel { get; set; }
+        public int MaxLevel { get; set; }
+        public TimeSpan EscalationInterval { get; set; }
+        public string? NextEscalationContact { get; set; }
+        public DateTime? NextEscalationAt { get; set; }
+    }
+
+    /// <summary>
+    /// Individual escalation level in the escalation path.
+    /// </summary>
+    public class OpsContactEscalationLevel
+    {
+        public int Level { get; set; }
+        public string LevelName { get; set; } = string.Empty;
+        public List<OpsContact> Contacts { get; set; } = new();
+        public TimeSpan ResponseTimeout { get; set; }
+        public bool IsActive { get; set; }
+        public bool IsCompleted { get; set; }
+        public DateTime? ActivatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+    }
+
+    #endregion
 }

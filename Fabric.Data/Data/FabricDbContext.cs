@@ -76,6 +76,10 @@ namespace Fabric.Data.Data
                 public DbSet<SentinelLiveMonitorDownstreamSystemEntity> SentinelLiveMonitorDownstreamSystems { get; set; }
                 public DbSet<SentinelLiveMonitorAuthorityChainLinkEntity> SentinelLiveMonitorAuthorityChainLinks { get; set; }
 
+                // Treasury Ops Contact Register entities
+                public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
+                public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
+
                 protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -203,7 +207,7 @@ namespace Fabric.Data.Data
             model.Entity<CardRecord>()
                 .ToTable("CardRecords")
                 .HasKey(c => c.Id);
-            
+
             model.Entity<CardRecord>()
                 .Property(c => c.Id)
                 .HasColumnName("Id");
@@ -959,6 +963,71 @@ namespace Fabric.Data.Data
             model.Entity<SentinelLiveMonitorAuthorityChainLinkEntity>()
                 .HasIndex(l => new { l.ChainId, l.Position })
                 .IsUnique();
+
+            // Treasury Ops Contact Register configuration
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasKey(c => c.ContactId);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.Country);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.InstitutionName);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.SwiftCode);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.Status);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.ContactType);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.OpsRiskFlag);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => new { c.Country, c.InstitutionName });
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => new { c.Country, c.Status });
+
+            // Treasury Ops Outreach Log configuration
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasKey(o => o.OutreachId);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.ContactId);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.Country);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.InstitutionName);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.RequestType);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.Status);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.PriorityLevel);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.ResponseDeadline);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.SlaBreached);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => new { o.Country, o.Status });
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => new { o.RequestType, o.Status });
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => new { o.ContactId, o.CreatedAt });
         }
     }
 }

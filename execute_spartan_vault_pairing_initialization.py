@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Spartan Global Vault Pairing and Service Initialization
+Kore Collective Pty Ltd Vault Pairing and Service Initialization
 ========================================================
 
 Pairs the new Fed Treasury Corporate Institutional Prime account (91202152301)
-with the Spartan Global JPMorgan Sovereign Perpetual Vault (jpmorgan-spartan-sovereign-perpetual).
+with the Kore Collective Pty Ltd JPMorgan Sovereign Perpetual Vault (jpmorgan-kore-collective-sovereign-perpetual).
 
 Initializes the following services:
 - STP (Straight-Through Processing)
@@ -16,7 +16,7 @@ Initializes the following services:
 - Settlement Services
 - Compliance Integration
 
-Company: Spartan Global Inc (EIN: 92-1863339)
+Company: Kore Collective Pty Ltd (EIN: 92-1863339)
 Signatory: Craig Ard (President/CEO)
 Bank: JPMorgan Chase Bank N.A.
 
@@ -46,9 +46,9 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
 
-# Spartan Global Company Details
+# Kore Collective Pty Ltd Company Details
 COMPANY = {
-    "name": "Spartan Global Inc",
+    "name": "Kore Collective Pty Ltd",
     "jurisdiction": "Texas, USA",
     "ein": "92-1863339",
     "registration_date": "2025-11",
@@ -78,10 +78,10 @@ SIGNATORY = {
     "signing_authority": "Sole Signatory"
 }
 
-# Source Vault (Spartan Global JPMorgan Sovereign Perpetual Vault)
+# Source Vault (Kore Collective Pty Ltd JPMorgan Sovereign Perpetual Vault)
 SOURCE_VAULT = {
-    "vault_id": "jpmorgan-spartan-sovereign-perpetual",
-    "vault_name": "Spartan Global Sovereign Perpetual Vault",
+    "vault_id": "jpmorgan-kore-collective-sovereign-perpetual",
+    "vault_name": "Kore Collective Pty Ltd Sovereign Perpetual Vault",
     "bank": "JP Morgan",
     "swift_code": "CHASUS33",
     "account_number": "JPM20251023110848",
@@ -102,7 +102,7 @@ FED_TREASURY_ACCOUNT = {
     "swift_code": "CHASUS33",
     "routing_number": "021000021",
     "account_type": "Fed Treasury Corporate Institutional Prime",
-    "account_holder": "Spartan Global Inc",
+    "account_holder": "Kore Collective Pty Ltd",
     "signatory": "Craig Ard",
     "currency": "USD",
     "credit_line": 100_000_000_000.00,  # 100B USD
@@ -321,7 +321,7 @@ class LICKAuthenticator:
             "X-LICK-Version": version,
             "X-LICK-Timestamp": str(timestamp),
             "X-LICK-Signature": signature,
-            "X-KoreNet-Client": "SpartanGlobalVaultPairing",
+            "X-KoreNet-Client": "KoreCollectiveVaultPairing",
             "X-Request-ID": str(uuid.uuid4())
         }
 

@@ -16,6 +16,8 @@ using Common.Fabric.IoT;
 using Common.Fabric.ZkProof;
 using Common.Fabric.DLT;
 using Common.Fabric.KoreChain;
+using Common.Fabric.GAPA;
+using Common.Fabric.Services.Sentinel;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -177,7 +179,72 @@ namespace Common.Fabric
                                                 });
                                                 services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>();
 
-                        return services;
+            // Global GAPA Suite - Treasury Operations Automation & Ledger Integrity
+            // Version 7.7.7 - Idempotent execution, full audit trail, region-agnostic
+            services.AddScoped<IGapaPatchCore, GapaPatchCore>();
+            services.AddScoped<ISentinelGlobalGapaRelease, SentinelGlobalGapaRelease>();
+            services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
+            services.AddScoped<IPostReleaseIntegrityMonitor, PostReleaseIntegrityMonitor>();
+
+            // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
+            // Version 7.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
+            // SCC: Issued on GAPA terminal success with deterministic certificateId
+            // SIR: Emitted on post-release regression detection by watchdog
+            services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
+            services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
+
+            // Post-Certificate Execution Layer (PCEL) Services
+            // Version 7.7.7 - Automated local bank posting after Global Final Release Certificate issuance
+            // Triggers treasury ops notification, suspense release, and posting confirmation tracking
+            // Implements escalation logic with configurable SLA (default 30-60 minutes)
+            // Customer visibility gating: funds not marked as "Released to Customer" until LocalPostingExecution == POSTED
+            services.AddScoped<IPostingInstructionGenerator, PostingInstructionGenerator>();
+            services.AddScoped<ILocalPostingExecutionTracker, LocalPostingExecutionTracker>();
+            services.AddScoped<IPostCertificateExecutionService, PostCertificateExecutionService>();
+
+            // FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
+            // Version 7.7.7 - Handles forced local posting when funds are globally released but not locally posted
+            // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
+            services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
+
+            // Treasury Ops Contact Register Service
+            // Version 7.7.7 - Establishes and maintains authoritative treasury and operations contact points
+            // Features: Formal email generation, outreach logging, SLA tracking, escalation workflow, Sentinel notification
+            services.AddHttpClient<ITreasuryOpsContactService, TreasuryOpsContactService>();
+
+            // Clearing Resolution Service - Last-Mile Clearing Resolution Workflow
+            // Version 7.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
+            // Features: Stuck transaction identification, delay cause classification, ops resolution instructions,
+            // escalation logic, credit confirmation, and comprehensive resolution reporting with audit trail
+            services.AddScoped<IClearingResolutionService, ClearingResolutionService>();
+
+            // APO Visibility Pipeline Service - Transaction visibility state management
+            // Manages transaction visibility states: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+            services.AddScoped<IAPOVisibilityPipelineService, APOVisibilityPipelineService>();
+
+            // Global Clearing Resolution Orchestrator - System-wide clearing resolution coordination
+            // Version 7.7.7 - Coordinates clearing resolution across all jurisdictions with multi-ledger sync
+            // Features: GFO protocol (16 LICK operations), ULL broadcast to all targets, global visibility metrics,
+            // jurisdiction-level processing, ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)
+            services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
+
+            // Last Mile Closing Service - End-of-day/end-of-period closing operations
+            // Version 7.7.7 - Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
+            // Features: Transaction finalization, ledger reconciliation, nostro/vostro reconciliation,
+            // escrow closing (with preservation of critical accounts like BOC 20B, Investec 20B),
+            // GFO closing protocol (16 LICK operations), EOD position reporting, ULL broadcast
+            services.AddScoped<ILastMileClosingService, LastMileClosingService>();
+
+            // Global Last Mile Closing Orchestrator - System-wide end-of-day/end-of-period closing operations
+            // Version 7.7.7 - Coordinates closing operations across all 10 jurisdictions with comprehensive documentation
+            // Features: Global closing across ZA/US/GB/EU/AE/UG/CN/SG/HK/AU, GFO protocol (16 LICK operations),
+            // multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain), ULL broadcast to 10 targets,
+            // escrow conclusion with smart contract finalization, individual vault release documentation (PDF),
+            // comprehensive global closing report pack, escrow preservation (BOC 20B, Investec 20B = 40B USD),
+            // tamper lock anchoring, KIP report pack generation
+            services.AddScoped<IGlobalLastMileClosingOrchestrator, GlobalLastMileClosingOrchestrator>();
+
+            return services;
         }
     }
 }

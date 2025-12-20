@@ -3,7 +3,6 @@
   "generated_at": "2025-11-28T03:10:48Z",
   "reference": "ING-VIS-ACT-20251128-030956",
   "uetr": "38810A95047349A8AD64DB891EAE4CCE",
-  
   "beneficiary_details": {
     "company_name": "JDS Trade and Logistics B.V.",
     "account_name": "JDS Trade and Logistics B.V.",
@@ -18,7 +17,6 @@
       "passport_expiry_date": "21.10.2028"
     }
   },
-  
   "bank_details": {
     "bank_name": "ING BANK",
     "swift_bic": "INGBNL2A",
@@ -26,10 +24,9 @@
     "bank_officer": {
       "name": "ALEXANDRA SCHIPPERS",
       "email": "alexandra.schippers@ing.com",
-      "phone": "+31(0)6-1538 8085"
+      "phone": "+27 73 8555959"
     }
   },
-  
   "visibility_state": {
     "current_status": "VISIBILITY_LETTER_SENT",
     "visibility_status": "BANK_OFFICER_LETTER_GENERATED",
@@ -37,7 +34,6 @@
     "is_spendable": false,
     "requires_bank_confirmation": true
   },
-  
   "settlement_path_trace": {
     "source_vault": "absa_sovereign",
     "settlement_layer": "KoreNet Universal Settlement Layer",
@@ -50,7 +46,6 @@
     },
     "expected_settlement": "T+0 for EUR transfers"
   },
-  
   "repair_workflow": {
     "actions_taken": [
       "Created visibility activation record in vault_forced_credits",
@@ -64,14 +59,12 @@
       "Final visibility activation"
     ]
   },
-  
   "bank_officer_letter": {
     "file_path": "reports/bank_officer_letters/ING_VISIBILITY_ACTIVATION_LETTER_20251128.txt",
     "recipient": "ALEXANDRA SCHIPPERS",
     "recipient_email": "alexandra.schippers@ing.com",
     "expected_response_time": "24 business hours"
   },
-  
   "authorization": {
     "primary_authority": "BW Maiden, Governor",
     "secondary_authority": "General Benjii",
@@ -79,7 +72,6 @@
     "cooperative_authority": "Kore Society Sovereign DAO Cooperative",
     "lick_signature": "LICK-SIGNED-38810A95047349A8AD64DB891EAE4CCE"
   },
-  
   "verification_links": {
     "settlement_verification": "https://settlement.korenet.cloud/verify/ING-VIS-ACT-20251128-030956",
     "lick_verification": "https://lick.korenet.cloud/verify/38810A95047349A8AD64DB891EAE4CCE",
