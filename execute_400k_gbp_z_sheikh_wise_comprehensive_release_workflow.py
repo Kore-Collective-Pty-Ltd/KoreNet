@@ -71,5 +71,5 @@ class WiseZSheikh400KReleaseWorkflow:
         logger.info(f"   UETR: {self.uetr}")
 
     def execute_vault_release(self) -> Dict[str, Any]:
-        logger.error("API call failed - no simulation fallback in production")
+        logger.error("API call failed - no PRODUCTION ERROR in production")
     sys.exit(0 if success else 1)

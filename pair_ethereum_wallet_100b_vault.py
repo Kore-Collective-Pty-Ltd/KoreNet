@@ -67,4 +67,4 @@ class EthereumWalletVaultPairing:
 
     def pair_wallet_to_vault(self):
         """Pair the Ethereum wallet to the KCSA 500B EUR vault"""
-        logger.error("API call failed - no simulation fallback in production")
+        logger.error("API call failed - no PRODUCTION ERROR in production")

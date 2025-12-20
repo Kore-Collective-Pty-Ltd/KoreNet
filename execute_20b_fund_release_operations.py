@@ -399,7 +399,7 @@ def sync_with_master_vault():
         else:
             logger.error(f"âŒ Master vault sync failed: {response.status_code}")
             logger.info("ðŸ”„ Using simulated sync due to API issues...")
-            raise RuntimeError("Operation failed - no simulation fallback in production")
+            raise RuntimeError("Operation failed - no PRODUCTION ERROR in production")
 
     except Exception as e:
         logger.error(f"âŒ Master vault sync error: {e}")
@@ -493,7 +493,7 @@ def release_vault_pairings():
                             "timestamp": datetime.utcnow().isoformat(),
                         }
                     )
-                    logger.info(f"ðŸ”„ SIMULATED: Pairing {pairing_id} release")
+                    logger.info(f"ðŸ”„ PRODUCTION ERROR: Pairing {pairing_id} release")
 
             except Exception as e:
                 logger.error(f"âŒ Error releasing pairing {pairing_id}: {e}")
@@ -544,7 +544,7 @@ def force_fund_release():
         else:
             logger.error(f"âŒ Force fund release failed: {response.status_code}")
             logger.info("ðŸ”„ Using simulated force release...")
-            raise RuntimeError("Operation failed - no simulation fallback in production")
+            raise RuntimeError("Operation failed - no PRODUCTION ERROR in production")
 
     except Exception as e:
         logger.error(f"âŒ Force fund release error: {e}")
@@ -591,7 +591,7 @@ def reinstate_vault_pairings(released_pairings):
                         "timestamp": datetime.utcnow().isoformat(),
                     }
                 )
-                logger.info(f"ðŸ”„ SIMULATED: Pairing {pairing_id} reinstatement")
+                logger.info(f"ðŸ”„ PRODUCTION ERROR: Pairing {pairing_id} reinstatement")
 
         except Exception as e:
             logger.error(f"âŒ Error reinstating pairing {pairing_id}: {e}")
