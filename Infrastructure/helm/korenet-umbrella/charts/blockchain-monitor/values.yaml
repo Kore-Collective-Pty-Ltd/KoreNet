@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/blockchain-monitor
   pullPolicy: Always
-  tag: 10.7.7
+  tag: 7.7.7
 imagePullSecrets:
 - name: korenetsacr-secret
 service:

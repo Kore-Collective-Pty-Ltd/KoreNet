@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/controlcenter-backend
   pullPolicy: IfNotPresent
-  tag: 10.7.7
+  tag: 7.7.7
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -33,6 +33,7 @@ service:
 ingress:
   enabled: true
   className: nginx
+  host: admin-backend.korenet.cloud
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
