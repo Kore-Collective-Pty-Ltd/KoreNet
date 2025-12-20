@@ -1,5 +1,5 @@
 // Treasury Transfer Orchestrator Logic App - Bicep Deployment Template
-// Version: 7.7.77.7.7
+// Version: 7.7.7
 // KoreCollective.TreasuryTransfer.Orchestrator
 
 @description('Location for all resources')
@@ -28,7 +28,7 @@ param pollingIntervalSeconds int = 5
 param tags object = {
   Application: 'KoreNet'
   Component: 'TreasuryTransferOrchestrator'
-  Version: '7.7.77.7.7'
+  Version: '7.7.7'
   Environment: 'Production'
 }
 

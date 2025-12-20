@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Spartan Global Vault to JP Morgan Chase SWIFT MX PACS.008 Transfer
+Kore Collective Pty Ltd Vault to JP Morgan Chase SWIFT MX PACS.008 Transfer
 ===================================================================
 
 Executes 89.768M USD transfer via SWIFT MX (ISO 20022) PACS.008 message from
-Spartan Global Vault to JP Morgan Chase with:
+Kore Collective Pty Ltd Vault to JP Morgan Chase with:
 1. Vault release workflow
 2. KIP resync
 3. Escrow settlement with ULL validation broadcast
@@ -56,11 +56,11 @@ JWT_SECRET = os.getenv("JWT_SECRET", "korenet-production-secret-key-2025")
 TRANSFER_AMOUNT = 89_768_000.00  # 89.768M USD
 TRANSFER_CURRENCY = "USD"
 
-# Source Vault - Spartan Global JPMorgan Sovereign Perpetual Vault
+# Source Vault - Kore Collective Pty Ltd JPMorgan Sovereign Perpetual Vault
 SOURCE_VAULT = {
-    "vault_id": "jpmorgan-spartan-sovereign-perpetual",
-    "vault_name": "Spartan Global Sovereign Perpetual Vault",
-    "owner": "Spartan Global Inc",
+    "vault_id": "jpmorgan-kore-collective-sovereign-perpetual",
+    "vault_name": "Kore Collective Pty Ltd Sovereign Perpetual Vault",
+    "owner": "Kore Collective Pty Ltd",
     "bank": "JP Morgan Chase Bank N.A.",
     "swift_code": "CHASUS33",
     "account_number": "JPM20251023110848",
@@ -305,7 +305,7 @@ class PACS008Generator:
         # Charge Bearer
         ET.SubElement(cdt_trf_tx_inf, "ChrgBr").text = "SHAR"  # Shared
         
-        # Instructing Agent (Spartan Global's Bank)
+        # Instructing Agent (Kore Collective Pty Ltd's Bank)
         instg_agt = ET.SubElement(cdt_trf_tx_inf, "InstgAgt")
         fin_instn_id = ET.SubElement(instg_agt, "FinInstnId")
         ET.SubElement(fin_instn_id, "BICFI").text = SOURCE_VAULT["swift_code"]
@@ -317,7 +317,7 @@ class PACS008Generator:
         ET.SubElement(fin_instn_id2, "BICFI").text = BENEFICIARY["swift_code"]
         ET.SubElement(fin_instn_id2, "Nm").text = BENEFICIARY["bank_name"]
         
-        # Debtor (Spartan Global)
+        # Debtor (Kore Collective Pty Ltd)
         dbtr = ET.SubElement(cdt_trf_tx_inf, "Dbtr")
         ET.SubElement(dbtr, "Nm").text = SOURCE_VAULT["owner"]
         pstl_adr = ET.SubElement(dbtr, "PstlAdr")
@@ -438,15 +438,15 @@ class PACS008Generator:
                 "name": BENEFICIARY["credit_to"],
                 "account": BENEFICIARY["account_number"]
             },
-            "remittanceInformation": {
-                "unstructured": f"SPARTAN GLOBAL VAULT RELEASE - UETR: {self.uetr}"
-            }
+                        "remittanceInformation": {
+                            "unstructured": f"KORE COLLECTIVE PTY LTD VAULT RELEASE - UETR: {self.uetr}"
+                        }
         }
 
 
 class SpartanJPMorganTransferOrchestrator:
     """
-    Orchestrates the 89.768M USD SWIFT MX PACS.008 transfer from Spartan Global Vault
+    Orchestrates the 89.768M USD SWIFT MX PACS.008 transfer from Kore Collective Pty Ltd Vault
     to JP Morgan Chase with vault release workflow, KIP resync, escrow settlement,
     ULL validation broadcast, and T+0 settlement.
     """
@@ -475,7 +475,7 @@ class SpartanJPMorganTransferOrchestrator:
         logger.info(f"{status_icon} {operation}: {status}")
     
     def step_1_validate_source_vault(self) -> bool:
-        """Step 1: Validate Spartan Global source vault"""
+        """Step 1: Validate Kore Collective Pty Ltd source vault"""
         logger.info("\n" + "=" * 80)
         logger.info("STEP 1: VALIDATE SOURCE VAULT")
         logger.info("=" * 80)
@@ -1013,10 +1013,10 @@ def sync_sa_commercial_treasury_accounts() -> Dict[str, Any]:
 def main():
     """Main execution"""
     logger.info("\n" + "=" * 100)
-    logger.info("SPARTAN GLOBAL VAULT RELEASE WORKFLOW")
+    logger.info("KORE COLLECTIVE PTY LTD VAULT RELEASE WORKFLOW")
     logger.info("=" * 100)
     logger.info(f"Amount: USD {TRANSFER_AMOUNT:,.2f}")
-    logger.info(f"Source: Spartan Global Sovereign Perpetual Vault")
+    logger.info(f"Source: Kore Collective Pty Ltd Sovereign Perpetual Vault")
     logger.info(f"Destination: JP Morgan Chase - {BENEFICIARY['beneficiary_name']}")
     logger.info("=" * 100)
     

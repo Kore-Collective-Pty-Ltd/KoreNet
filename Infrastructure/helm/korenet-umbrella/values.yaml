@@ -1,6 +1,6 @@
 global:
   registry: korenetsacr.azurecr.io
-  version: 10.7.7
+  version: 7.7.7
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
@@ -28,7 +28,7 @@ global:
   # Branding Configuration - Omega Ultra Sovereign Edition
   branding:
     tier: "Omega Ultra"
-    version: "10.7.7"
+    version: "7.7.7"
     modes:
       militarySovereign: true
       omniversal: true
@@ -40,7 +40,7 @@ global:
   omegaUltraSovereign:
     enabled: true
     mode: "READ_ONLY"
-    version: "10.7.7"
+    version: "7.7.7"
     krpt:
       enabled: true
       retentionPeriod: "P7Y"
@@ -279,7 +279,7 @@ inspectorgadget:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
-    tag: 10.7.7
+    tag: 7.7.7
 koretunnel:
   enabled: true
 korevault-master:
@@ -383,7 +383,7 @@ monitoring:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/monitoring
-    tag: 10.7.7
+    tag: 7.7.7
 benjii:
   enabled: true
 vip:
@@ -409,43 +409,43 @@ koreorchestrator:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 10.7.7
+    tag: 7.7.7
 extensions:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/extensions
-    tag: 10.7.7
+    tag: 7.7.7
 integrations:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/integrations
-    tag: 10.7.7
+    tag: 7.7.7
 validation:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: 10.7.7
+    tag: 7.7.7
 smartcontracts:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/smartcontracts
-    tag: 10.7.7
+    tag: 7.7.7
 azureaifoundry:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
-    tag: 10.7.7
+    tag: 7.7.7
 enterprise-orchestration:
   enabled: true
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
-    tag: 10.7.7
+    tag: 7.7.7
 korecardgateway:
   enabled: true
 korevirtualcardmanager:
@@ -464,7 +464,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     port: 80
@@ -490,7 +490,7 @@ kores2siban:
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: 10.7.7
+    tag: 7.7.7
   ingress:
     enabled: true
     host: s2siban.korenet.cloud
@@ -522,13 +522,13 @@ admin-portal:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/admin-portal
-    tag: 10.7.7
+    tag: 7.7.7
 omniview:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     port: 80
@@ -556,7 +556,7 @@ omniview:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: OmniView__Version
-      value: "10.7.7"
+      value: "7.7.7"
     - name: OmniView__Edition
       value: "Omega Ultra Sovereign Edition"
     - name: OmniView__FabricDataEndpoint
@@ -584,7 +584,7 @@ sentinel-omniview:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     port: 80
@@ -620,7 +620,7 @@ korequantum:
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korequantum
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     http:
@@ -678,7 +678,7 @@ koreglobal:
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     http:
@@ -738,7 +738,7 @@ koreaudit:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/koreaudit
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     http:
@@ -798,7 +798,7 @@ kore-orch:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/kore-orch
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     http:
@@ -939,5 +939,251 @@ sentinel-live-monitor:
       value: "rabbitmq.default.svc.cluster.local"
     - name: REDIS_HOST
       value: "redis-master.default.svc.cluster.local"
+
+# JPM Primeval Source - 144-Volume Primeval Source Binder with 3,003-Step Primeval Flow Engine
+jpm-primeval-source:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/jpm-primeval-source
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: primeval.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - primeval.korenet.cloud
+      secretName: korenetcloud
+
+# JPM Totality Services (7 modules)
+kore-jpm-gateway-v2:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-gateway-v2
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-gateway.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-gateway.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-ledger-oracle:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-ledger-oracle
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-ledger-oracle.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-ledger-oracle.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-visibility-godmode:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-visibility-godmode
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-visibility.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-visibility.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-liquidity-turbine:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-liquidity-turbine
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-liquidity.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-liquidity.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-simulator-multiverse:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-simulator-multiverse
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-simulator.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-simulator.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-regulator-hologram:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-regulator-hologram
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-regulator.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-regulator.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-callback-unifier:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-callback-unifier
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-callback.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-callback.korenet.cloud
+      secretName: korenetcloud
+
+# Grandmaster - Primeval Deployment Package Orchestrator
+grandmaster:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/grandmaster
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: grandmaster.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - grandmaster.korenet.cloud
+      secretName: korenetcloud
 
 # Deployment trigger: 2025-12-17T06:29:17Z - Clearstream and CoreLedger API endpoints
