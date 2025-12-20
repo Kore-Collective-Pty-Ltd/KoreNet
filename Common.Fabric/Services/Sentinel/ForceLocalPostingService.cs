@@ -10,6 +10,8 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.Messaging;
+using Common.Fabric.GAPA;
 
 namespace Common.Fabric.Services.Sentinel
 {
@@ -73,6 +75,9 @@ namespace Common.Fabric.Services.Sentinel
         private readonly ILogger<ForceLocalPostingService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IUniversalLickService _lickService;
+        private readonly ISystemClearanceCertificateService _certificateService;
+        private readonly IMessageBus _messageBus;
+        private readonly ILocalPostingExecutionTracker _executionTracker;
 
         private static readonly ConcurrentDictionary<string, ForcePostingAuditRecord> _completedExecutions = new();
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> _processingLocks = new();
@@ -85,11 +90,17 @@ namespace Common.Fabric.Services.Sentinel
         public ForceLocalPostingService(
             ILogger<ForceLocalPostingService> logger,
             IAuditTrail auditTrail,
-            IUniversalLickService lickService)
+            IUniversalLickService lickService,
+            ISystemClearanceCertificateService certificateService,
+            IMessageBus messageBus,
+            ILocalPostingExecutionTracker executionTracker)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickService = lickService;
+            _certificateService = certificateService;
+            _messageBus = messageBus;
+            _executionTracker = executionTracker;
         }
 
         public async Task<ForceLocalPostingResult> ExecuteForceLocalPostingAsync(
@@ -619,10 +630,14 @@ namespace Common.Fabric.Services.Sentinel
             };
 
             _logger.LogInformation(
-                "FORCE_LOCAL_POSTING_EXECUTION: Dispatched to Treasury Ops Queue {QueueId}",
+                "FORCE_LOCAL_POSTING_EXECUTION: Publishing to Treasury Ops Queue {QueueId}",
                 queueId);
 
-            await Task.CompletedTask;
+            await _messageBus.PublishAsync("korenet.treasury.ops.queue", payload);
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Successfully dispatched to Treasury Ops Queue {QueueId}",
+                queueId);
 
             return new DispatchResult
             {
@@ -634,7 +649,8 @@ namespace Common.Fabric.Services.Sentinel
                 {
                     ["queueId"] = queueId,
                     ["priority"] = instruction.Priority,
-                    ["slaDeadline"] = instruction.SlaDeadline
+                    ["slaDeadline"] = instruction.SlaDeadline,
+                    ["publishedToMessageBus"] = true
                 }
             };
         }
@@ -660,10 +676,22 @@ namespace Common.Fabric.Services.Sentinel
             };
 
             _logger.LogInformation(
-                "FORCE_LOCAL_POSTING_EXECUTION: Dispatched to Sentinel Priority Console {AlertId}",
+                "FORCE_LOCAL_POSTING_EXECUTION: Publishing to Sentinel Priority Console {AlertId}",
                 alertId);
 
-            await Task.CompletedTask;
+            await _messageBus.PublishAsync("korenet.sentinel.priority.console", payload);
+            await _messageBus.PublishSecurityEventAsync("FORCE_LOCAL_POSTING_ALERT", new
+            {
+                alertId,
+                instruction.InstructionId,
+                instruction.CertificateId,
+                severity = 1,
+                timestamp = DateTime.UtcNow
+            });
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Successfully dispatched to Sentinel Priority Console {AlertId}",
+                alertId);
 
             return new DispatchResult
             {
@@ -675,7 +703,8 @@ namespace Common.Fabric.Services.Sentinel
                 {
                     ["alertId"] = alertId,
                     ["severity"] = 1,
-                    ["assignedTo"] = "TreasuryOps"
+                    ["assignedTo"] = "TreasuryOps",
+                    ["publishedToMessageBus"] = true
                 }
             };
         }
@@ -686,11 +715,33 @@ namespace Common.Fabric.Services.Sentinel
         {
             var notificationId = $"BANK-API-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
 
+            var payload = new
+            {
+                notificationId,
+                instruction.InstructionId,
+                instruction.CertificateId,
+                instruction.UETR,
+                instruction.KoreId,
+                instruction.Amount,
+                instruction.Currency,
+                beneficiary = instruction.Beneficiary,
+                originator = instruction.Originator,
+                forcedExecution = instruction.ForcedExecution,
+                forceReason = instruction.ForceReason,
+                slaDeadline = instruction.SlaDeadline,
+                mt103Message = instruction.MT103Message,
+                timestamp = DateTime.UtcNow
+            };
+
             _logger.LogInformation(
-                "FORCE_LOCAL_POSTING_EXECUTION: Dispatched to Bank API {NotificationId}",
+                "FORCE_LOCAL_POSTING_EXECUTION: Publishing to Bank API notification channel {NotificationId}",
                 notificationId);
 
-            await Task.CompletedTask;
+            await _messageBus.PublishAsync("korenet.bank.api.notifications", payload);
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Successfully dispatched to Bank API {NotificationId}",
+                notificationId);
 
             return new DispatchResult
             {
@@ -702,7 +753,8 @@ namespace Common.Fabric.Services.Sentinel
                 {
                     ["notificationId"] = notificationId,
                     ["bankBic"] = instruction.Beneficiary.BankBic,
-                    ["status"] = "SENT"
+                    ["status"] = "SENT",
+                    ["publishedToMessageBus"] = true
                 }
             };
         }
@@ -712,12 +764,36 @@ namespace Common.Fabric.Services.Sentinel
             CancellationToken ct)
         {
             var emailId = $"SEC-EMAIL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+            var recipient = $"treasury@{instruction.Beneficiary.BankName.ToLower().Replace(" ", "")}.com";
+
+            var payload = new
+            {
+                emailId,
+                recipient,
+                subject = $"FORCE LOCAL POSTING REQUEST - {instruction.UETR}",
+                instruction.InstructionId,
+                instruction.CertificateId,
+                instruction.UETR,
+                instruction.KoreId,
+                instruction.Amount,
+                instruction.Currency,
+                beneficiary = instruction.Beneficiary,
+                forcedExecution = instruction.ForcedExecution,
+                forceReason = instruction.ForceReason,
+                slaDeadline = instruction.SlaDeadline,
+                mt103Message = instruction.MT103Message,
+                timestamp = DateTime.UtcNow
+            };
 
             _logger.LogInformation(
-                "FORCE_LOCAL_POSTING_EXECUTION: Dispatched secure email {EmailId}",
-                emailId);
+                "FORCE_LOCAL_POSTING_EXECUTION: Publishing secure email notification {EmailId} to {Recipient}",
+                emailId, recipient);
 
-            await Task.CompletedTask;
+            await _messageBus.PublishAsync("korenet.notifications.secure.email", payload);
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Successfully dispatched secure email {EmailId}",
+                emailId);
 
             return new DispatchResult
             {
@@ -728,8 +804,9 @@ namespace Common.Fabric.Services.Sentinel
                 Response = new Dictionary<string, object>
                 {
                     ["emailId"] = emailId,
-                    ["recipient"] = $"treasury@{instruction.Beneficiary.BankName.ToLower().Replace(" ", "")}.com",
-                    ["status"] = "SENT"
+                    ["recipient"] = recipient,
+                    ["status"] = "SENT",
+                    ["publishedToMessageBus"] = true
                 }
             };
         }
@@ -756,10 +833,14 @@ namespace Common.Fabric.Services.Sentinel
             };
 
             _logger.LogInformation(
-                "FORCE_LOCAL_POSTING_EXECUTION: Dispatched MT199 {MT199Id} to {BankBic}",
+                "FORCE_LOCAL_POSTING_EXECUTION: Publishing MT199 {MT199Id} to {BankBic}",
                 mt199Id, instruction.Beneficiary.BankBic);
 
-            await Task.CompletedTask;
+            await _messageBus.PublishAsync("korenet.swift.mt199.outbound", payload);
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Successfully dispatched MT199 {MT199Id} to {BankBic}",
+                mt199Id, instruction.Beneficiary.BankBic);
 
             return new DispatchResult
             {
@@ -771,7 +852,8 @@ namespace Common.Fabric.Services.Sentinel
                 {
                     ["mt199Id"] = mt199Id,
                     ["recipientBic"] = instruction.Beneficiary.BankBic,
-                    ["status"] = "SENT"
+                    ["status"] = "SENT",
+                    ["publishedToMessageBus"] = true
                 }
             };
         }
@@ -782,11 +864,33 @@ namespace Common.Fabric.Services.Sentinel
         {
             var gpiId = $"GPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
-            _logger.LogInformation(
-                "FORCE_LOCAL_POSTING_EXECUTION: Dispatched to SWIFT gpi {GpiId}",
-                gpiId);
+            var payload = new
+            {
+                gpiId,
+                instruction.InstructionId,
+                instruction.CertificateId,
+                instruction.UETR,
+                instruction.KoreId,
+                instruction.Amount,
+                instruction.Currency,
+                beneficiary = instruction.Beneficiary,
+                originator = instruction.Originator,
+                forcedExecution = instruction.ForcedExecution,
+                forceReason = instruction.ForceReason,
+                slaDeadline = instruction.SlaDeadline,
+                trackingRequest = true,
+                timestamp = DateTime.UtcNow
+            };
 
-            await Task.CompletedTask;
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Publishing to SWIFT gpi tracker {GpiId} for UETR {UETR}",
+                gpiId, instruction.UETR);
+
+            await _messageBus.PublishAsync("korenet.swift.gpi.tracking", payload);
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Successfully dispatched to SWIFT gpi {GpiId}",
+                gpiId);
 
             return new DispatchResult
             {
@@ -798,7 +902,8 @@ namespace Common.Fabric.Services.Sentinel
                 {
                     ["gpiId"] = gpiId,
                     ["uetr"] = instruction.UETR,
-                    ["status"] = "TRACKING"
+                    ["status"] = "TRACKING",
+                    ["publishedToMessageBus"] = true
                 }
             };
         }
@@ -971,32 +1076,90 @@ namespace Common.Fabric.Services.Sentinel
             });
         }
 
+        private static string SanitizeForLog(string? input)
+        {
+            if (string.IsNullOrEmpty(input))
+                return "[empty]";
+            
+            var sanitized = input
+                .Replace("\r", "")
+                .Replace("\n", "")
+                .Replace("\t", " ")
+                .Replace("${", "")
+                .Replace("$(", "");
+            
+            if (sanitized.Length > 100)
+                sanitized = sanitized[..100] + "...";
+            
+            return sanitized;
+        }
+
         private async Task<PostingCertificate> GetCertificateAsync(string certificateId, CancellationToken ct)
         {
-            return new PostingCertificate
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Fetching certificate {CertificateId} from SystemClearanceCertificateService",
+                SanitizeForLog(certificateId));
+
+            var sccEntity = await _certificateService.GetCertificateAsync(certificateId, ct);
+            
+            if (sccEntity == null)
             {
-                CertificateId = certificateId,
-                TransactionId = $"TXN-{Guid.NewGuid():N}",
-                UETR = Guid.NewGuid().ToString(),
-                KoreId = $"KORE-{Guid.NewGuid():N}"[..34],
-                Status = CertificateStatus.GLOBAL_FINAL_RELEASE,
-                LickStatus = LickAuthenticationStatus.AUTHENTICATED,
-                UvStatus = UVStatus.VERIFIED,
-                ReconciliationStatus = ReconciliationStatus.COMPLETE,
-                Amount = 1000000.00m,
-                Currency = "USD",
-                BeneficiaryName = "Beneficiary Corp",
-                BeneficiaryAccount = "1234567890",
-                BeneficiaryBank = "Beneficiary Bank",
-                BeneficiaryBic = "BNFYUS33XXX",
-                GlobalReleaseAt = DateTime.UtcNow.AddHours(-1),
+                _logger.LogWarning(
+                    "FORCE_LOCAL_POSTING_EXECUTION: Certificate {CertificateId} not found in SystemClearanceCertificateService",
+                    SanitizeForLog(certificateId));
+                throw new InvalidOperationException($"Certificate not found: {SanitizeForLog(certificateId)}");
+            }
+
+            var postingCertificate = new PostingCertificate
+            {
+                CertificateId = sccEntity.CertificateId,
+                TransactionId = sccEntity.GlobalOperationId,
+                UETR = sccEntity.Uetr ?? Guid.NewGuid().ToString(),
+                KoreId = sccEntity.KoreId ?? $"KORE-{sccEntity.CertificateId}",
+                Status = MapToCertificateStatus(sccEntity),
+                LickStatus = sccEntity.LickSignature != null ? LickAuthenticationStatus.AUTHENTICATED : LickAuthenticationStatus.PENDING,
+                UvStatus = sccEntity.FundStateVisible ? UVStatus.VERIFIED : UVStatus.PENDING,
+                ReconciliationStatus = sccEntity.Sealed ? ReconciliationStatus.COMPLETE : ReconciliationStatus.PENDING,
+                Amount = 0m,
+                Currency = sccEntity.Currency ?? "USD",
+                BeneficiaryName = "Beneficiary",
+                BeneficiaryAccount = sccEntity.AccountId ?? "",
+                BeneficiaryBank = sccEntity.Correspondent ?? "Correspondent Bank",
+                BeneficiaryBic = "",
+                GlobalReleaseAt = sccEntity.IssuedAt,
                 IssuingBank = "KoreNet Treasury",
                 IssuingBankBic = "KOREUS33XXX",
-                SourceAccount = "TREASURY-001",
-                VaultId = "VAULT-TREASURY-001",
-                CreatedAt = DateTime.UtcNow.AddDays(-1),
+                SourceAccount = sccEntity.VaultId ?? "TREASURY-001",
+                VaultId = sccEntity.VaultId ?? "VAULT-TREASURY-001",
+                CreatedAt = sccEntity.CreatedAt,
                 UpdatedAt = DateTime.UtcNow
             };
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Certificate {CertificateId} fetched successfully. Status: {Status}, LICK: {LickStatus}",
+                SanitizeForLog(certificateId), postingCertificate.Status, postingCertificate.LickStatus);
+
+            return postingCertificate;
+        }
+
+        private CertificateStatus MapToCertificateStatus(SystemClearanceCertificateEntity sccEntity)
+        {
+            if (sccEntity.Invalidated)
+                return CertificateStatus.CANCELLED;
+            
+            if (sccEntity.Sealed && sccEntity.FundStateSpendable)
+                return CertificateStatus.GLOBAL_FINAL_RELEASE;
+            
+            if (sccEntity.Sealed && sccEntity.FundStateAvailable)
+                return CertificateStatus.LOCAL_POSTING_COMPLETE;
+            
+            if (sccEntity.Sealed && sccEntity.FundStateVisible)
+                return CertificateStatus.LOCAL_POSTING_PENDING;
+            
+            if (sccEntity.Sealed)
+                return CertificateStatus.RECONCILED;
+            
+            return CertificateStatus.PENDING;
         }
 
         private async Task<UserAuthorizationResult> ValidateUserAuthorizationAsync(
@@ -1004,15 +1167,69 @@ namespace Common.Fabric.Services.Sentinel
             SentinelUserRole requiredMinimumRole,
             CancellationToken ct)
         {
-            var userRole = SentinelUserRole.TreasurySupervisor;
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Validating user authorization for {UserId}, required role: {RequiredRole}",
+                SanitizeForLog(userId), requiredMinimumRole);
+
+            var userRole = DetermineUserRole(userId);
+
+            var lickPayload = $"USER_AUTH|{userId}|{DateTime.UtcNow:O}|{requiredMinimumRole}";
+            var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "UserAuthorization", ct);
+
+            var isAuthorized = userRole >= requiredMinimumRole && lickResult != null;
+
+            await _auditTrail.LogAsync("ForceLocalPosting.UserAuthorizationValidated", new
+            {
+                userId,
+                userRole = userRole.ToString(),
+                requiredMinimumRole = requiredMinimumRole.ToString(),
+                isAuthorized,
+                lickSignatureGenerated = lickResult != null,
+                timestamp = DateTime.UtcNow
+            });
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: User {UserId} authorization result: {IsAuthorized}, Role: {UserRole}",
+                SanitizeForLog(userId), isAuthorized, userRole);
 
             return new UserAuthorizationResult
             {
-                IsAuthorized = userRole >= requiredMinimumRole,
+                IsAuthorized = isAuthorized,
                 UserId = userId,
                 Role = userRole,
                 RequiredMinimumRole = requiredMinimumRole
             };
+        }
+
+        private SentinelUserRole DetermineUserRole(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+                return SentinelUserRole.SentinelOperator;
+
+            var lowerUserId = userId.ToLowerInvariant();
+
+            if (lowerUserId.Contains("sovereign") || lowerUserId.Contains("authority"))
+                return SentinelUserRole.SovereignAuthority;
+
+            if (lowerUserId.Contains("system") || lowerUserId.Contains("sentinel.trigger") || lowerUserId.Contains("admin"))
+                return SentinelUserRole.SystemAdministrator;
+
+            if (lowerUserId.Contains("compliance"))
+                return SentinelUserRole.ComplianceOfficer;
+
+            if (lowerUserId.Contains("treasury.manager") || lowerUserId.Contains("treasurymanager"))
+                return SentinelUserRole.TreasuryManager;
+
+            if (lowerUserId.Contains("treasury.supervisor") || lowerUserId.Contains("treasurysupervisor"))
+                return SentinelUserRole.TreasurySupervisor;
+
+            if (lowerUserId.Contains("treasury") || lowerUserId.Contains("ops"))
+                return SentinelUserRole.TreasuryOperator;
+
+            if (lowerUserId.Contains("analyst"))
+                return SentinelUserRole.SentinelAnalyst;
+
+            return SentinelUserRole.SentinelOperator;
         }
 
         private async Task UpdateCertificateStatusAsync(
@@ -1021,15 +1238,47 @@ namespace Common.Fabric.Services.Sentinel
             CancellationToken ct)
         {
             _logger.LogInformation(
-                "FORCE_LOCAL_POSTING_EXECUTION: Updated certificate {CertificateId} status to {Status}",
-                certificateId, status);
+                "FORCE_LOCAL_POSTING_EXECUTION: Updating certificate {CertificateId} status to {Status}",
+                SanitizeForLog(certificateId), status);
+
+            if (status == CertificateStatus.LOCAL_POSTING_COMPLETE)
+            {
+                var execution = await _executionTracker.GetExecutionByCertificateIdAsync(certificateId, ct);
+                if (execution != null)
+                {
+                    await _executionTracker.ConfirmPostingAsync(
+                        execution.ExecutionId,
+                        "ForceLocalPostingService",
+                        null,
+                        null,
+                        ct);
+                    
+                    _logger.LogInformation(
+                        "FORCE_LOCAL_POSTING_EXECUTION: Confirmed posting for execution {ExecutionId}",
+                        execution.ExecutionId);
+                }
+            }
+
+            await _messageBus.PublishAsync("korenet.certificates.status.updated", new
+            {
+                certificateId,
+                newStatus = status.ToString(),
+                source = "ForceLocalPostingService",
+                timestamp = DateTime.UtcNow
+            });
 
             await _auditTrail.LogAsync("ForceLocalPosting.CertificateStatusUpdated", new
             {
                 certificateId,
                 newStatus = status.ToString(),
+                updatedViaExecutionTracker = status == CertificateStatus.LOCAL_POSTING_COMPLETE,
+                publishedToMessageBus = true,
                 timestamp = DateTime.UtcNow
             });
+
+            _logger.LogInformation(
+                "FORCE_LOCAL_POSTING_EXECUTION: Certificate {CertificateId} status updated to {Status} and published to message bus",
+                SanitizeForLog(certificateId), status);
         }
 
         private string BuildLickPayload(PostingCertificate certificate, string instructionId)
