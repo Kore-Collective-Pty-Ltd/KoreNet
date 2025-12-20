@@ -16,6 +16,8 @@ using Common.Fabric.IoT;
 using Common.Fabric.ZkProof;
 using Common.Fabric.DLT;
 using Common.Fabric.KoreChain;
+using Common.Fabric.GAPA;
+using Common.Fabric.Services.Sentinel;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -177,7 +179,40 @@ namespace Common.Fabric
                                                 });
                                                 services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>();
 
-                        return services;
+            // Global GAPA Suite - Treasury Operations Automation & Ledger Integrity
+            // Version 7.7.7 - Idempotent execution, full audit trail, region-agnostic
+            services.AddScoped<IGapaPatchCore, GapaPatchCore>();
+            services.AddScoped<ISentinelGlobalGapaRelease, SentinelGlobalGapaRelease>();
+            services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
+            services.AddScoped<IPostReleaseIntegrityMonitor, PostReleaseIntegrityMonitor>();
+
+            // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
+            // Version 7.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
+            // SCC: Issued on GAPA terminal success with deterministic certificateId
+            // SIR: Emitted on post-release regression detection by watchdog
+            services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
+            services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
+
+            // Post-Certificate Execution Layer (PCEL) Services
+            // Version 7.7.7 - Automated local bank posting after Global Final Release Certificate issuance
+            // Triggers treasury ops notification, suspense release, and posting confirmation tracking
+            // Implements escalation logic with configurable SLA (default 30-60 minutes)
+            // Customer visibility gating: funds not marked as "Released to Customer" until LocalPostingExecution == POSTED
+            services.AddScoped<IPostingInstructionGenerator, PostingInstructionGenerator>();
+            services.AddScoped<ILocalPostingExecutionTracker, LocalPostingExecutionTracker>();
+            services.AddScoped<IPostCertificateExecutionService, PostCertificateExecutionService>();
+
+            // FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
+            // Version 7.7.7 - Handles forced local posting when funds are globally released but not locally posted
+            // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
+            services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
+
+            // Treasury Ops Contact Register Service
+            // Version 7.7.7 - Establishes and maintains authoritative treasury and operations contact points
+            // Features: Formal email generation, outreach logging, SLA tracking, escalation workflow, Sentinel notification
+            services.AddHttpClient<ITreasuryOpsContactService, TreasuryOpsContactService>();
+
+            return services;
         }
     }
 }
