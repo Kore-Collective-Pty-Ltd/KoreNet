@@ -1752,6 +1752,7 @@ namespace Common.Fabric.Services
         public string OperationName { get; set; } = string.Empty;
         public DateTime StartedAt { get; set; }
         public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
         public bool Success { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
         public string LickSignature { get; set; } = string.Empty;
