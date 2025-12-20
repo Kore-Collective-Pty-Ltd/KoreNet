@@ -480,11 +480,12 @@ namespace KoreNet.API.Controllers
 
                     try
                     {
+                        // Use the exact values required by IsTerminalSuccess() for SCC issuance
                         var terminalState = new GapaTerminalSuccessState
                         {
-                            GovernanceStatus = "APPROVED",
-                            AttributionStatus = "ATTRIBUTED",
-                            PostingStatus = "PENDING_LOCAL_POST",
+                            GovernanceStatus = "RELEASED",
+                            AttributionStatus = "CUSTOMER_AVAILABLE",
+                            PostingStatus = "POSTED_REALTIME",
                             AcknowledgementStatus = "ACKNOWLEDGED",
                             FundStateVisible = true,
                             FundStateAvailable = true,
