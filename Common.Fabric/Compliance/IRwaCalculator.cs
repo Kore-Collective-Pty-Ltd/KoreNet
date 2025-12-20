@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -8,10 +9,24 @@ namespace Common.Fabric.Compliance
         Task<decimal> GetBetaAsync(string assetType, string jurisdiction, CancellationToken ct = default);
     }
 
+    /// <summary>
+    /// STUB CLASS - FOR DEVELOPMENT/TESTING ONLY
+    /// This stub will throw in production environments to prevent accidental use.
+    /// </summary>
     public class RwaCalculatorStub : IRwaCalculator
     {
-        public Task<decimal> GetBetaAsync(string assetType, string jurisdiction, System.Threading.CancellationToken ct = default)
+        private static void ThrowIfProduction()
         {
+            var env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production";
+            if (env.Equals("Production", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("PRODUCTION ERROR: RwaCalculatorStub cannot be used in production. Configure a real IRwaCalculator implementation.");
+            }
+        }
+
+        public Task<decimal> GetBetaAsync(string assetType, string jurisdiction, CancellationToken ct = default)
+        {
+            ThrowIfProduction();
             return Task.FromResult(0.5m);
         }
     }
