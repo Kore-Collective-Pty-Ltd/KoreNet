@@ -1,9 +1,9 @@
 {
-    "metadata": {
-      "created_at": "2025-12-16T22:50:11+00:00",
-      "last_updated": "2025-12-20T08:30:00.000000+00:00",
-      "total_isins": 26
-    },
+  "metadata": {
+    "created_at": "2025-12-16T22:50:11+00:00",
+    "last_updated": "2025-12-20T13:17:46.898568",
+    "total_isins": 27
+  },
   "isins": {
     "GB9BAFA78579": {
       "isin": "GB9BAFA78579",
@@ -841,6 +841,42 @@
         "clearstream_reference": "CLR-29D400F6"
       },
       "externally_provided": true
+    },
+    "ZASBSA202512209C5E8": {
+      "isin": "ZASBSA202512209C5E8",
+      "coreledger_isin": "CLBK20251220F41F07",
+      "registration_id": "ISIN-REG-02D9883C5B31",
+      "instrument_type": "NCD",
+      "issuer": "Standard Bank of South Africa Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 5000000000,
+      "currency": "USD",
+      "issue_date": "2025-12-20T13:17:46.898568",
+      "maturity_date": "2030-12-19T13:17:46.898568",
+      "ncd_id": "SBSA-NCD-5BUSD-5Y-20251220-B8F5D64B",
+      "coreledger_ref": "CLBK20251220F41F07",
+      "deposit_reference": "CLR-5B-USD-SBSA-3D0E600B",
+      "registration_timestamp": "2025-12-20T13:17:46.898568",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "9c99577640bc9cbaf722eaa2e1096f044a97f285df56da7f0ae7f785fa78e3dd",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "day_count": "ACT/365",
+        "payment_frequency": "ZERO_COUPON",
+        "clearstream_reference": "CLR-5B-USD-SBSA-3D0E600B",
+        "deposit_type": "COURTESY_DEPOSIT_TREASURY_TO_TREASURY"
+      }
     }
   }
 }
