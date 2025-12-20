@@ -104,6 +104,44 @@ namespace Common.Fabric.Services.TreasuryTransfer
         public int RequiredApprovers { get; set; } = 2;
 
         public List<string> ApproverIds { get; set; } = new();
+
+        /// <summary>
+        /// When true, the transfer has been pre-approved and multi-signature validation is bypassed.
+        /// Used for internal operations with UV LICK authentication.
+        /// </summary>
+        public bool PreApproved { get; set; } = false;
+
+        /// <summary>
+        /// When true, the transfer has been signed with UV LICK authentication.
+        /// Enables auto-approval for internal operations.
+        /// </summary>
+        public bool UvLickSigned { get; set; } = false;
+    }
+
+    /// <summary>
+    /// Orchestration options for treasury transfer execution.
+    /// </summary>
+    public class OrchestrationOptions
+    {
+        public bool EnableUV { get; set; } = true;
+        public bool EnableLICK { get; set; } = true;
+        public bool EnableOmniVision { get; set; } = true;
+        public bool EnableGlobalAudit { get; set; } = false;
+        public bool EnableKoreRouter { get; set; } = false;
+        public bool EnableEscrowSmartContract { get; set; } = false;
+        public List<string> GlobalBroadcastTargets { get; set; } = new();
+        public bool AnomalyDetectionEnabled { get; set; } = false;
+        public bool BlockchainAnchoringEnabled { get; set; } = false;
+        public bool MultiSignatureRequired { get; set; } = false;
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public bool ForcedLedgerMerge { get; set; } = false;
+        public bool PreSnapshotMandatory { get; set; } = false;
+        public bool PostSnapshotMandatory { get; set; } = false;
+        
+        /// <summary>
+        /// When true, enables auto-approval for internal operations with UV LICK authentication.
+        /// </summary>
+        public bool AutoApprovalEnabled { get; set; } = false;
     }
 
     /// <summary>
@@ -193,6 +231,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
         public SuspensiveConditions SuspensiveConditions { get; set; } = new();
         public ApprovalRequirements Approvals { get; set; } = new();
         public ComplianceTags ComplianceTags { get; set; } = new();
+        public OrchestrationOptions? OrchestrationOptions { get; set; }
 
         public ExecutionProfile ExecutionProfile { get; set; }
         public string RequestedBy { get; set; } = string.Empty;

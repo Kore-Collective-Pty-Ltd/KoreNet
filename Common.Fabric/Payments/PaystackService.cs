@@ -388,26 +388,72 @@ namespace Common.Fabric.Payments
 
                 var result = JsonSerializer.Deserialize<PaystackApiResponse<PaystackTransferData>>(content);
                 var data = result?.Data;
+                var transferCode = data?.TransferCode ?? string.Empty;
+                var initialStatus = data?.Status ?? string.Empty;
 
                 await _auditTrail.LogAsync("PaystackTransferInitiated", new
                 {
                     request.Reference,
                     request.Amount,
                     request.Currency,
-                    TransferCode = data?.TransferCode,
-                    Status = data?.Status,
+                    TransferCode = transferCode,
+                    Status = initialStatus,
                     LickSignature = lickResult.Signature
                 });
 
+                if (string.IsNullOrEmpty(transferCode))
+                {
+                    return new PaystackTransferResult
+                    {
+                        Success = false,
+                        Message = "Transfer initiated but no transfer code returned",
+                        Reference = request.Reference,
+                        Status = "stuck_no_transfer_code"
+                    };
+                }
+
+                var terminalStates = new[] { "success", "reversed", "failed" };
+                var pendingStates = new[] { "pending", "otp", "processing" };
+                var finalStatus = initialStatus;
+
+                for (var i = 0; i < 10; i++)
+                {
+                    if (terminalStates.Contains(finalStatus.ToLowerInvariant()))
+                        break;
+
+                    if (!pendingStates.Contains(finalStatus.ToLowerInvariant()))
+                        break;
+
+                    await Task.Delay(2000, ct);
+
+                    var verifyResponse = await _httpClient.GetAsync($"/transfer/verify/{transferCode}", ct);
+                    if (!verifyResponse.IsSuccessStatusCode)
+                    {
+                        await _auditTrail.LogAsync("PaystackTransferVerifyFailed", new { transferCode, attempt = i, statusCode = verifyResponse.StatusCode });
+                        continue;
+                    }
+
+                    var verifyContent = await verifyResponse.Content.ReadAsStringAsync(ct);
+                    var verifyResult = JsonSerializer.Deserialize<PaystackApiResponse<PaystackTransferData>>(verifyContent);
+                    finalStatus = verifyResult?.Data?.Status ?? finalStatus;
+                }
+
+                var isSuccess = finalStatus.Equals("success", StringComparison.OrdinalIgnoreCase);
+
+                if (!isSuccess && !finalStatus.Equals("failed", StringComparison.OrdinalIgnoreCase) && !finalStatus.Equals("reversed", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("PaystackTransferStuck", new { transferCode, request.Reference, finalStatus, message = "Transfer not confirmed as delivered" });
+                }
+
                 return new PaystackTransferResult
                 {
-                    Success = true,
-                    Message = result?.Message ?? "Transfer initiated",
-                    TransferCode = data?.TransferCode ?? string.Empty,
+                    Success = isSuccess,
+                    Message = isSuccess ? "Transfer completed successfully" : $"Transfer stuck in status: {finalStatus}",
+                    TransferCode = transferCode,
                     Reference = request.Reference,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    Status = data?.Status ?? string.Empty,
+                    Status = finalStatus,
                     Recipient = request.Recipient,
                     CreatedAt = DateTime.UtcNow
                 };

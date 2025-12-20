@@ -84,8 +84,8 @@ namespace KoreNet.API.Services
                     }
                     else
                     {
-                        // PRODUCTION: Real prompt execution queue operation via service
-                        await Task.CompletedTask;
+                        // No prompts in queue, wait before checking again to avoid busy loop
+                        await Task.Delay(TimeSpan.FromMilliseconds(100), stoppingToken);
                     }
                 }
                 catch (Exception ex)
