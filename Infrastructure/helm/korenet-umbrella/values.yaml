@@ -940,4 +940,250 @@ sentinel-live-monitor:
     - name: REDIS_HOST
       value: "redis-master.default.svc.cluster.local"
 
+# JPM Primeval Source - 144-Volume Primeval Source Binder with 3,003-Step Primeval Flow Engine
+jpm-primeval-source:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/jpm-primeval-source
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: primeval.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - primeval.korenet.cloud
+      secretName: korenetcloud
+
+# JPM Totality Services (7 modules)
+kore-jpm-gateway-v2:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-gateway-v2
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-gateway.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-gateway.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-ledger-oracle:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-ledger-oracle
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-ledger-oracle.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-ledger-oracle.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-visibility-godmode:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-visibility-godmode
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-visibility.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-visibility.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-liquidity-turbine:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-liquidity-turbine
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-liquidity.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-liquidity.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-simulator-multiverse:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-simulator-multiverse
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-simulator.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-simulator.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-regulator-hologram:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-regulator-hologram
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-regulator.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-regulator.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-callback-unifier:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-callback-unifier
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-callback.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-callback.korenet.cloud
+      secretName: korenetcloud
+
+# Grandmaster - Primeval Deployment Package Orchestrator
+grandmaster:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/grandmaster
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: grandmaster.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - grandmaster.korenet.cloud
+      secretName: korenetcloud
+
 # Deployment trigger: 2025-12-17T06:29:17Z - Clearstream and CoreLedger API endpoints
