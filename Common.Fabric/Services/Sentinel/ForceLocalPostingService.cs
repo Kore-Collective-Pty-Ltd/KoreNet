@@ -68,6 +68,19 @@ namespace Common.Fabric.Services.Sentinel
         Task<bool> IsAlreadyProcessedAsync(
             string idempotencyKey,
             CancellationToken ct = default);
+
+        List<PendingExecution> GetPendingExecutions();
+
+        void RegisterAcknowledgment(PostingAcknowledgment ack);
+    }
+
+    public class PendingExecution
+    {
+        public string ExecutionId { get; set; } = string.Empty;
+        public string InstructionId { get; set; } = string.Empty;
+        public string CertificateId { get; set; } = string.Empty;
+        public DateTime StartedAt { get; set; }
+        public DateTime SlaDeadline { get; set; }
     }
 
     public class ForceLocalPostingService : IForceLocalPostingService
@@ -82,6 +95,7 @@ namespace Common.Fabric.Services.Sentinel
         private static readonly ConcurrentDictionary<string, ForcePostingAuditRecord> _completedExecutions = new();
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> _processingLocks = new();
         private static readonly ConcurrentDictionary<string, PostingAcknowledgment> _acknowledgments = new();
+        private static readonly ConcurrentDictionary<string, PendingExecution> _pendingExecutions = new();
 
         private const int DEFAULT_SLA_MINUTES = 15;
         private const int ACK_POLL_INTERVAL_SECONDS = 10;
@@ -947,9 +961,29 @@ namespace Common.Fabric.Services.Sentinel
         {
             _acknowledgments[ack.InstructionId] = ack;
 
+            // Remove from pending executions when ACK is received
+            _pendingExecutions.TryRemove(ack.InstructionId, out _);
+
             _logger.LogInformation(
                 "FORCE_LOCAL_POSTING_EXECUTION: ACK registered for instruction {InstructionId}",
                 ack.InstructionId);
+        }
+
+        public List<PendingExecution> GetPendingExecutions()
+        {
+            return _pendingExecutions.Values.ToList();
+        }
+
+        public static void AddPendingExecution(string executionId, string instructionId, string certificateId, DateTime slaDeadline)
+        {
+            _pendingExecutions[instructionId] = new PendingExecution
+            {
+                ExecutionId = executionId,
+                InstructionId = instructionId,
+                CertificateId = certificateId,
+                StartedAt = DateTime.UtcNow,
+                SlaDeadline = slaDeadline
+            };
         }
 
         public async Task<EscalationRecord> EscalateAsync(
