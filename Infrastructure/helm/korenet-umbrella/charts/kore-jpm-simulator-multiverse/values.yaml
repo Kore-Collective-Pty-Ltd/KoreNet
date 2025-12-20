@@ -1,8 +1,8 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/kore-jpm-simulator-multiverse
-  tag: "10.7.710.7.7"
+  repository: korenetsacr.azurecr.io/kore-jpm-simulator-multiverse
+  tag: "7.7.7"
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
@@ -12,9 +12,8 @@ nameOverride: ""
 fullnameOverride: "kore-jpm-simulator-multiverse"
 
 serviceAccount:
-  create: true
-  annotations: {}
-  name: ""
+  create: false
+  name: "korenet-deploy"
 
 podAnnotations:
   prometheus.io/scrape: "true"
@@ -22,29 +21,34 @@ podAnnotations:
   prometheus.io/path: "/metrics"
 
 podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
   fsGroup: 1000
 
 securityContext:
-  runAsNonRoot: true
-  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
   capabilities:
     drop:
       - ALL
 
 service:
   type: ClusterIP
-  httpPort: 80
+  port: 8080
   grpcPort: 50051
-  targetHttpPort: 8080
-  targetGrpcPort: 50051
+  targetPort: 8080
+  grpcTargetPort: 50051
 
 ingress:
   enabled: true
   className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
   hosts:
     - host: jpm-simulator.korenet.cloud
       paths:
@@ -55,13 +59,30 @@ ingress:
       hosts:
         - jpm-simulator.korenet.cloud
 
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: jpm-simulator-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-simulator-grpc.korenet.cloud
+
 resources:
   limits:
     cpu: 4000m
-    memory: 4Gi
+    memory: 8Gi
   requests:
     cpu: 1000m
-    memory: 1Gi
+    memory: 2Gi
 
 autoscaling:
   enabled: true
@@ -86,33 +107,151 @@ affinity:
                   - kore-jpm-simulator-multiverse
           topologyKey: kubernetes.io/hostname
 
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
-  - name: Redis__ConnectionString
-    value: "redis-master.korenet.svc.cluster.local:6379"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: SIMULATOR_MODE
+    value: "MULTIVERSE"
+  - name: PAYMENT_SIMULATION
+    value: "true"
+  - name: SANDBOX_TESTING
+    value: "true"
+  - name: SCENARIO_MODELING
+    value: "true"
+  - name: LICK_AUTHENTICATION
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: PRIMEVAL_INTEGRATION
+    value: "true"
+  - name: TOTALITY_MODE
+    value: "true"
 
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: jpm-simulator-secrets
+      optional: true
 
-readinessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 10
-  periodSeconds: 5
-
-simulator:
+# ============================================================================
+# JPM SIMULATOR MULTIVERSE CONFIGURATION - FINAL STATE
+# ============================================================================
+simulatorConfig:
+  mode: "MULTIVERSE"
+  
+  # Payment Rails Simulation
   paymentRails:
-    - SWIFT
-    - Fedwire
-    - ACH
-    - RTP
-  sandboxExpiration: 24h
-  maxConcurrentSimulations: 100
+    swift:
+      enabled: true
+      messageTypes:
+        - "MT103"
+        - "MT202"
+        - "MT910"
+        - "MT199"
+    fedwire:
+      enabled: true
+      realTimeGross: true
+    ach:
+      enabled: true
+      sameDay: true
+      nextDay: true
+    rtp:
+      enabled: true
+      realTimePayments: true
+    sepa:
+      enabled: true
+      instant: true
+      credit: true
+    rtgs:
+      enabled: true
+      jurisdictions:
+        - "ZA"
+        - "US"
+        - "EU"
+        - "UK"
+  
+  # Sandbox Configuration
+  sandbox:
+    enabled: true
+    expiration: "24h"
+    maxConcurrentSimulations: 100
+    isolatedEnvironment: true
+    dataRetention: "7d"
+  
+  # Scenario Modeling
+  scenarioModeling:
+    enabled: true
+    scenarios:
+      - name: "high-value-transfer"
+        description: "Simulate high-value cross-border transfers"
+        maxAmount: 1000000000
+      - name: "multi-currency"
+        description: "Simulate multi-currency conversions"
+        currencies: ["EUR", "USD", "ZAR", "GBP"]
+      - name: "compliance-failure"
+        description: "Simulate compliance check failures"
+        failureTypes: ["aml", "sanctions", "kyc"]
+      - name: "settlement-delay"
+        description: "Simulate settlement delays"
+        delayRange: "1h-24h"
+      - name: "network-failure"
+        description: "Simulate network failures and recovery"
+        failureTypes: ["timeout", "disconnect", "partial"]
+  
+  # Multiverse Parallel Testing
+  multiverse:
+    enabled: true
+    parallelUniverses: 10
+    stateIsolation: true
+    deterministicReplay: true
+  
+  # Primeval Integration
+  primevalIntegration:
+    enabled: true
+    endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+    grpcEndpoint: "jpm-primeval-source.default.svc.cluster.local:50051"
+    flowSimulation: true
+  
+  # LICK Authentication
+  lickAuth:
+    enabled: true
+    variant: "SOVEREIGN"
+    keyDomain: "lick.korenet.cloud"
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080
