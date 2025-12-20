@@ -55,32 +55,58 @@ const App: React.FC = () => {
   }, []);
 
   const handleLogin = async (credentials: { username: string; password: string }) => {
+    const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    
     try {
-      const mockUser: User = {
-        id: '1',
-        username: credentials.username,
-        email: `${credentials.username}@korenet.cloud`,
-        role: 'admin',
-        permissions: ['user_management', 'security_rights', 'system_monitoring', 'audit_logs'],
-        koreId: `KORE-${Date.now()}`,
-        vipAddress: `${credentials.username}.korenet.vip`
+      const response = await fetch(`${apiBaseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: credentials.username,
+          password: credentials.password,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Authentication failed: ${response.status}`);
+      }
+
+      const authResponse = await response.json();
+      
+      const user: User = {
+        id: authResponse.userId || authResponse.id,
+        username: authResponse.username || credentials.username,
+        email: authResponse.email || `${credentials.username}@korenet.cloud`,
+        role: authResponse.role || 'user',
+        permissions: authResponse.permissions || [],
+        koreId: authResponse.koreId,
+        vipAddress: authResponse.vipAddress
       };
 
-      const mockToken = `jwt_token_${Date.now()}`;
+      const token = authResponse.token || authResponse.accessToken;
+      
+      if (!token) {
+        throw new Error('No authentication token received from server');
+      }
 
-      localStorage.setItem('korenet_admin_token', mockToken);
-      localStorage.setItem('korenet_admin_user', JSON.stringify(mockUser));
+      localStorage.setItem('korenet_admin_token', token);
+      localStorage.setItem('korenet_admin_user', JSON.stringify(user));
 
       setAuthState({
         isAuthenticated: true,
-        user: mockUser,
-        token: mockToken
+        user: user,
+        token: token
       });
 
       setLastUserAction('User logged in successfully');
       return { success: true };
     } catch (error) {
-      return { success: false, error: 'Authentication failed' };
+      console.error('Login failed:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Authentication failed';
+      return { success: false, error: errorMessage };
     }
   };
 

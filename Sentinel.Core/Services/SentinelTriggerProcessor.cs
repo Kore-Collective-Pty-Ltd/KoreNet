@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using Common.Fabric.Services.Sentinel;
 
 namespace Sentinel.Core.Services;
 
@@ -13,6 +14,7 @@ public class SentinelTriggerProcessor
     private readonly ISniffSniffDetector _sniffDetector;
     private readonly ScriptRunnerService _scriptRunner;
     private readonly IKrptBlockRegistrationService _krptBlockService;
+    private readonly IForceLocalPostingService _forceLocalPostingService;
     private readonly ILogger<SentinelTriggerProcessor> _logger;
 
     public SentinelTriggerProcessor(
@@ -22,6 +24,7 @@ public class SentinelTriggerProcessor
         ISniffSniffDetector sniffDetector,
         ScriptRunnerService scriptRunner,
         IKrptBlockRegistrationService krptBlockService,
+        IForceLocalPostingService forceLocalPostingService,
         ILogger<SentinelTriggerProcessor> logger)
     {
         _httpClient = httpClient;
@@ -30,6 +33,7 @@ public class SentinelTriggerProcessor
         _sniffDetector = sniffDetector;
         _scriptRunner = scriptRunner;
         _krptBlockService = krptBlockService;
+        _forceLocalPostingService = forceLocalPostingService;
         _logger = logger;
     }
 
@@ -597,24 +601,54 @@ public class SentinelTriggerProcessor
             }
 
             _logger.LogInformation(
-                "FORCE_LOCAL_POSTING_EXECUTION: Processing for certificate {CertificateId}, Force: {Force}, SLA: {SlaMinutes}min",
+                "FORCE_LOCAL_POSTING_EXECUTION: Invoking ForceLocalPostingService for certificate {CertificateId}, Force: {Force}, SLA: {SlaMinutes}min",
                 certificateId, force, slaMinutes);
 
-            var executionId = $"FLPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
-
-            return ProcessResult.Success(new
+            var request = new ForceLocalPostingRequest
             {
-                ExecutionId = executionId,
                 CertificateId = certificateId,
                 Force = force,
                 Reason = reason,
-                SlaMinutes = slaMinutes,
-                RequestedBy = requestedBy,
-                Status = "FORCE_POSTING_REQUESTED",
-                SlaDeadline = DateTime.UtcNow.AddMinutes(slaMinutes),
-                Message = $"Force local posting execution initiated for certificate {certificateId}",
-                Timestamp = DateTime.UtcNow
-            });
+                SlaMinutes = slaMinutes
+            };
+
+            var result = await _forceLocalPostingService.ExecuteForceLocalPostingAsync(
+                request,
+                requestedBy,
+                CancellationToken.None);
+
+            if (result.Success)
+            {
+                _logger.LogInformation(
+                    "FORCE_LOCAL_POSTING_EXECUTION: Successfully executed for certificate {CertificateId}, ExecutionId: {ExecutionId}",
+                    certificateId, result.ExecutionId);
+
+                return ProcessResult.Success(new
+                {
+                    result.ExecutionId,
+                    result.CertificateId,
+                    result.PostingInstructionId,
+                    Force = force,
+                    Reason = reason,
+                    SlaMinutes = slaMinutes,
+                    RequestedBy = requestedBy,
+                    Status = result.State.ToString(),
+                    result.SlaDeadline,
+                    result.Success,
+                    result.Message,
+                    result.InitiatedAt,
+                    result.CompletedAt,
+                    result.Duration
+                });
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "FORCE_LOCAL_POSTING_EXECUTION: Execution failed for certificate {CertificateId}: {Message}",
+                    certificateId, result.Message);
+
+                return ProcessResult.Failed(result.Message ?? "Force local posting execution failed");
+            }
         }
         catch (Exception ex)
         {
