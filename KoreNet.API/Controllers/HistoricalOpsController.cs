@@ -112,7 +112,7 @@ namespace KoreNet.API.Controllers
                 if (!string.IsNullOrEmpty(dateTo) && DateTime.TryParse(dateTo, out toDate))
                     nostroQuery = nostroQuery.Where(t => t.CreatedAt <= toDate);
                 if (minAmount.HasValue)
-                    nostroQuery = nostroQuery.Where(t => t.Amount >= minAmount.Value);
+                    nostroQuery = nostroQuery.Where(t => t.Amount >= (double)minAmount.Value);
                 if (!string.IsNullOrEmpty(currency))
                     nostroQuery = nostroQuery.Where(t => t.Currency == currency);
 
