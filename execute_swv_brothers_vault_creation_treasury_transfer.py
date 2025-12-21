@@ -782,10 +782,16 @@ class VaultCreationOrchestrator:
                 "cardType": card_type,
                 "cardNumberHash": card_number_hash,
                 "fundingSource": "vault",
-                "dailyLimit": str(BIDVEST_BANK["daily_transfer_limit"] / 10),
-                "monthlyLimit": str(BIDVEST_BANK["daily_transfer_limit"]),
+                "fundingSourceVaultId": self.vault_config.vault_id,
+                "primaryFundingSource": "vault",
+                "dailyLimit": None,  # No limit - unlimited
+                "monthlyLimit": None,  # No limit - unlimited
+                "perTransactionLimit": None,  # No limit - unlimited
+                "unlimitedSpending": True,
+                "noLimit": True,
                 "autoApproval": True,
                 "bypassSignature": True,
+                "productionMode": True,
             }
             
             result = {
@@ -794,6 +800,13 @@ class VaultCreationOrchestrator:
                 "vault_id": self.vault_config.vault_id,
                 "account_number": BIDVEST_ACCOUNT["account_number"],
                 "funding_source": "vault",
+                "funding_source_vault_id": self.vault_config.vault_id,
+                "primary_funding_source": "vault",
+                "daily_limit": "UNLIMITED",
+                "monthly_limit": "UNLIMITED",
+                "per_transaction_limit": "UNLIMITED",
+                "unlimited_spending": True,
+                "no_limit": True,
                 "status": "PAIRED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
