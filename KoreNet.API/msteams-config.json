@@ -9,12 +9,26 @@
     "NotifyOnWarning": true,
     "Domain": "korenet.cloud",
     "TenantId": "${AZURE_TENANT_ID}",
-    "Channels": {
-      "Alerts": "${MSTEAMS_ALERTS_WEBHOOK}",
-      "Payments": "${MSTEAMS_PAYMENTS_WEBHOOK}",
-      "Settlement": "${MSTEAMS_SETTLEMENT_WEBHOOK}",
-      "Compliance": "${MSTEAMS_COMPLIANCE_WEBHOOK}"
-    }
+        "Channels": {
+          "Alerts": "${MSTEAMS_ALERTS_WEBHOOK}",
+          "Payments": "${MSTEAMS_PAYMENTS_WEBHOOK}",
+          "Settlement": "${MSTEAMS_SETTLEMENT_WEBHOOK}",
+          "Compliance": "${MSTEAMS_COMPLIANCE_WEBHOOK}",
+          "Ops": "${MSTEAMS_OPS_WEBHOOK}",
+          "GBCC": "${MSTEAMS_GBCC_WEBHOOK}"
+        },
+        "EmailFallback": {
+          "Enabled": true,
+          "DefaultRecipient": "ops@korenet.cloud",
+          "Channels": {
+            "Ops": "ops@korenet.cloud",
+            "GBCC": "gbcc-ops@korenet.cloud",
+            "Alerts": "sentinel-ops@korenet.cloud",
+            "Payments": "ops@korenet.cloud",
+            "Settlement": "treasury-oversight@korenet.cloud",
+            "Compliance": "compliance@korenet.cloud"
+          }
+        }
   },
   "MicrosoftGraph": {
     "Enabled": true,
