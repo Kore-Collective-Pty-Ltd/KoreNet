@@ -93,10 +93,13 @@ global:
     korechainApi: korechain-api.default.svc.cluster.local
     korechainListener: korechain-listener.default.svc.cluster.local
   database:
-    host: postgres.korenet.svc.cluster.local
+    # Production Azure PostgreSQL Flexible Server
+    host: korenetprog.postgres.database.azure.com
     port: 5432
-    name: FabricDb
-    username: korenet
+    name: korenet_fabric
+    username: bryanadmin
+    # Password sourced from Azure Key Vault secret: FabricDb-ConnectionString
+    sslMode: Require
   security:
     jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
     encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
@@ -453,8 +456,10 @@ korevirtualcardmanager:
 cardcorrespondence:
   enabled: true
 postgresql:
+  # Azure PostgreSQL Flexible Server - korenetprog.postgres.database.azure.com
+  # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   auth:
-    password: korenet-postgres-password-2024
+    password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
 rabbitmq:
   auth:
     password: korenet-rabbitmq-password-2024
