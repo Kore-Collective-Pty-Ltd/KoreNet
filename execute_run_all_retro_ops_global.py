@@ -37,8 +37,8 @@ from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
 from email import encoders
 
-# Add project root to path
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Note: Project root path is determined dynamically for file operations
+# but we avoid sys.path manipulation for security (CWE-427)
 
 try:
     import requests
@@ -179,11 +179,21 @@ def setup_logging(output_dir: str) -> logging.Logger:
 # ============================================================================
 
 def get_lick_hmac_secret() -> Optional[bytes]:
-    """Get LICK HMAC secret from environment"""
-    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("LICK_SECRET") or ""
+    """
+    Get LICK HMAC secret from environment.
+    
+    Required environment variables (in order of precedence):
+    - LICK_HMAC_SECRET: Base64-encoded HMAC secret from Azure Key Vault (koreconfigsa)
+    - LICK_SECRET: Alternative secret name
+    
+    For production, retrieve from Azure Key Vault:
+    az keyvault secret show --vault-name koreconfigsa --name KORE-LICK-HMAC-KEY
+    """
+    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("LICK_SECRET")
     if not secret:
-        # Fallback to default key for internal operations
-        secret = "GENERAL_BENJII_LICK_AUTH_2025"
+        # No fallback - require explicit configuration for security
+        # In production, LICK_HMAC_SECRET must be set from Azure Key Vault
+        return None
     try:
         return base64.b64decode(secret)
     except Exception:
