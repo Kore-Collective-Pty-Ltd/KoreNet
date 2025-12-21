@@ -85,7 +85,7 @@ app.add_middleware(
 
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.cloud", "*.korenet.cloud", "api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1", "10.*"],
+    allowed_hosts=["api.korenet.cloud", "*.korenet.cloud", "api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1", "*"],
 )
 
 
