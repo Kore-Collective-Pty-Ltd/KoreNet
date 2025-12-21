@@ -1832,5 +1832,7 @@ namespace Common.Fabric.GBCC
             var hash = sha256.ComputeHash(bytes);
             return Convert.ToHexString(hash).ToLower();
         }
+
+        #endregion
     }
 }
