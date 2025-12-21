@@ -76,7 +76,7 @@ logger = logging.getLogger("historical-ops-tiered")
 __version__ = "10.7.7"
 __module_tag__ = "HISTORICAL-OPS-TIERED"
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET")
 LICK_BEARER = os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN")
 
@@ -542,7 +542,7 @@ class TransactionExtractor:
             return self._generate_sample_transactions("PAYMENT", 50)
         
         try:
-            return self._fetch_from_api("/payments/history", "PAYMENT")
+            return self._fetch_from_api("/HistoricalOps/payments", "PAYMENT")
         except Exception as e:
             logger.warning(f"Failed to fetch payments: {e}")
             return self._fetch_offline("payments")
@@ -553,7 +553,7 @@ class TransactionExtractor:
             return self._generate_sample_transactions("TRANSFER", 30)
         
         try:
-            return self._fetch_from_api("/transfers/history", "TRANSFER")
+            return self._fetch_from_api("/HistoricalOps/transfers", "TRANSFER")
         except Exception as e:
             logger.warning(f"Failed to fetch transfers: {e}")
             return self._fetch_offline("transfers")
@@ -564,7 +564,7 @@ class TransactionExtractor:
             return self._generate_sample_transactions("TREASURY", 20)
         
         try:
-            return self._fetch_from_api("/treasury/instructions", "TREASURY")
+            return self._fetch_from_api("/HistoricalOps/treasury-instructions", "TREASURY")
         except Exception as e:
             logger.warning(f"Failed to fetch treasury instructions: {e}")
             return self._fetch_offline("treasury")
@@ -575,7 +575,7 @@ class TransactionExtractor:
             return self._generate_sample_transactions("LEDGER", 40)
         
         try:
-            return self._fetch_from_api("/ledger/entries", "LEDGER")
+            return self._fetch_from_api("/HistoricalOps/ledger-entries", "LEDGER")
         except Exception as e:
             logger.warning(f"Failed to fetch ledger entries: {e}")
             return self._fetch_offline("ledger")
@@ -586,7 +586,7 @@ class TransactionExtractor:
             return self._generate_sample_transactions("RECONCILIATION", 10)
         
         try:
-            return self._fetch_from_api("/reconciliation/events", "RECONCILIATION")
+            return self._fetch_from_api("/HistoricalOps/reconciliation-events", "RECONCILIATION")
         except Exception as e:
             logger.warning(f"Failed to fetch reconciliation events: {e}")
             return self._fetch_offline("reconciliation")
@@ -613,13 +613,19 @@ class TransactionExtractor:
                 logger.error(f"Failed to fetch page {page} from {endpoint}: {e}")
                 break
             
-            items = data if isinstance(data, list) else data.get("items", data.get("transactions", []))
+            # Handle response from HistoricalOpsController which returns {success, data, totalCount, page, pageSize, hasMore}
+            if isinstance(data, dict) and "data" in data:
+                items = data.get("data", [])
+                has_more = data.get("hasMore", False)
+            else:
+                items = data if isinstance(data, list) else data.get("items", data.get("transactions", []))
+                has_more = len(items) >= page_size
             for item in items:
                 tx = self._normalize_transaction(item, source_type)
                 if tx:
                     transactions.append(tx)
             
-            if len(items) < page_size:
+            if not has_more or len(items) < page_size:
                 break
             page += 1
             
