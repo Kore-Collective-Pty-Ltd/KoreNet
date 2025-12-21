@@ -13,36 +13,47 @@ Tests cover:
 Version: 7.7.7
 """
 
+# Standard library imports first
 import os
 import sys
 import json
 import tempfile
 import unittest
+import importlib.util
 from datetime import datetime, timezone
 from unittest.mock import Mock, patch, MagicMock
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+# Path setup - add repo root to path for ops_commands import
+_repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _repo_root not in sys.path:
+    sys.path.insert(0, _repo_root)
 
-from ops_commands.retro_ops_runall import (
-    RetroOpsConfig,
-    TransactionRecord,
-    ReconciliationResult,
-    RunSummary,
-    IdempotencyManager,
-    LICKAuthenticator,
-    TransactionScanner,
-    ReconciliationEngine,
-    ReceiptWriter,
-    PDFRenderer,
-    EmailBuilder,
-    ZIPBundler,
-    RetroOpsOrchestrator,
-    run_all_retro_ops,
-    parse_args,
-    TransactionStatus,
-    VisibilityStatus,
-    SettlementStatus,
-)
+# Dynamic import using importlib to ensure path is set up first
+_module_path = os.path.join(_repo_root, "ops_commands", "retro_ops_runall.py")
+_spec = importlib.util.spec_from_file_location("ops_commands.retro_ops_runall", _module_path)
+_retro_ops_module = importlib.util.module_from_spec(_spec)
+sys.modules["ops_commands.retro_ops_runall"] = _retro_ops_module
+_spec.loader.exec_module(_retro_ops_module)
+
+# Import from the dynamically loaded module
+RetroOpsConfig = _retro_ops_module.RetroOpsConfig
+TransactionRecord = _retro_ops_module.TransactionRecord
+ReconciliationResult = _retro_ops_module.ReconciliationResult
+RunSummary = _retro_ops_module.RunSummary
+IdempotencyManager = _retro_ops_module.IdempotencyManager
+LICKAuthenticator = _retro_ops_module.LICKAuthenticator
+TransactionScanner = _retro_ops_module.TransactionScanner
+ReconciliationEngine = _retro_ops_module.ReconciliationEngine
+ReceiptWriter = _retro_ops_module.ReceiptWriter
+PDFRenderer = _retro_ops_module.PDFRenderer
+EmailBuilder = _retro_ops_module.EmailBuilder
+ZIPBundler = _retro_ops_module.ZIPBundler
+RetroOpsOrchestrator = _retro_ops_module.RetroOpsOrchestrator
+run_all_retro_ops = _retro_ops_module.run_all_retro_ops
+parse_args = _retro_ops_module.parse_args
+TransactionStatus = _retro_ops_module.TransactionStatus
+VisibilityStatus = _retro_ops_module.VisibilityStatus
+SettlementStatus = _retro_ops_module.SettlementStatus
 
 
 class TestRetroOpsConfig(unittest.TestCase):
