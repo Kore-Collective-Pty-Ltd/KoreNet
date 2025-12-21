@@ -635,7 +635,7 @@ public class SentinelTriggerProcessor
                     Status = result.State.ToString(),
                     result.SlaDeadline,
                     result.Success,
-                    result.Message,
+                    result.ErrorMessage,
                     result.InitiatedAt,
                     result.CompletedAt,
                     result.Duration
@@ -643,11 +643,11 @@ public class SentinelTriggerProcessor
             }
             else
             {
-                _logger.LogWarning(
-                    "FORCE_LOCAL_POSTING_EXECUTION: Execution failed for certificate {CertificateId}: {Message}",
-                    certificateId, result.Message);
+                    _logger.LogWarning(
+                        "FORCE_LOCAL_POSTING_EXECUTION: Execution failed for certificate {CertificateId}: {Message}",
+                        certificateId, result.ErrorMessage);
 
-                return ProcessResult.Failed(result.Message ?? "Force local posting execution failed");
+                    return ProcessResult.Failed(result.ErrorMessage ?? "Force local posting execution failed");
             }
         }
         catch (Exception ex)
