@@ -318,4 +318,201 @@ namespace Common.Fabric.GBCC
             return $"GBCC-REF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         }
     }
+
+    #region GBCC Final Handover Completion Models
+
+    public enum HandoverState
+    {
+        PENDING,
+        ACCEPTED,
+        REJECTED,
+        LOCKED
+    }
+
+    public enum SentinelMode
+    {
+        OBSERVE,
+        EXECUTE_WITH_HUMAN_ACK,
+        FULL_AUTONOMOUS,
+        EMERGENCY_OVERRIDE
+    }
+
+    public enum KRPTTierState
+    {
+        INACTIVE,
+        MONITOR_ONLY,
+        ARMED,
+        ACTIVE
+    }
+
+    public enum TierState
+    {
+        INACTIVE,
+        AGGREGATION_COMPLETE,
+        PROMOTION_COMPLETE,
+        ACTIVATED,
+        OPERATIONAL,
+        READ_ONLY,
+        LOCKED
+    }
+
+    public class HandoverAcceptanceMarker
+    {
+        public string HandoverId { get; set; } = "GBCC-HANDOVER-ACTIVE";
+        public HandoverState HandoverState { get; set; } = HandoverState.ACCEPTED;
+        public string AcceptedByRole { get; set; } = "TREASURY_OPS";
+        public string SourceSystem { get; set; } = "GBCC";
+        public List<string> TiersInScope { get; set; } = new() { "C", "B", "A" };
+        public DateTime EffectiveTimestamp { get; set; } = DateTime.UtcNow;
+        public ResponsibilityTransfer ResponsibilityTransfer { get; set; } = new();
+        public List<string> AuthorityScope { get; set; } = new()
+        {
+            "settlement_visibility",
+            "bank_ops_engagement",
+            "downstream_execution",
+            "exception_management"
+        };
+        public string LickSignature { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public string CreatedBy { get; set; } = string.Empty;
+    }
+
+    public class ResponsibilityTransfer
+    {
+        public string From { get; set; } = "SYSTEM_MANAGED_EXECUTION";
+        public string To { get; set; } = "TREASURY_OPS_AND_GLOBAL_OPS";
+    }
+
+    public class SentinelKRPTPosture
+    {
+        public string PostureId { get; set; } = string.Empty;
+        public SentinelMode SentinelMode { get; set; } = SentinelMode.EXECUTE_WITH_HUMAN_ACK;
+        public List<string> KRPTTiersArmed { get; set; } = new() { "A" };
+        public List<string> KRPTTiersMonitorOnly { get; set; } = new() { "B", "C" };
+        public List<string> AllowedActions { get; set; } = new()
+        {
+            "bank_exception_escalation",
+            "visibility_reconciliation",
+            "ops_notification_dispatch"
+        };
+        public List<string> BlockedActions { get; set; } = new()
+        {
+            "funds_force_post",
+            "manual_credit_without_treasury_ack"
+        };
+        public DateTime EffectiveFrom { get; set; } = DateTime.UtcNow;
+        public List<string> BroadcastTargets { get; set; } = new()
+        {
+            "sentinel-ops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
+            "treasury-oversight@korenet.cloud"
+        };
+        public string LickSignature { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    public class GBCCTierAOperationalCertificate
+    {
+        public string CertificateId { get; set; } = string.Empty;
+        public string CertificateType { get; set; } = "GBCC_TIER_A_OPERATIONAL_HANDOVER";
+        public string CertificateStatus { get; set; } = "ACTIVE";
+        public List<string> TiersCovered { get; set; } = new() { "A" };
+        public Dictionary<string, decimal> Totals { get; set; } = new()
+        {
+            { "USD", 97622364864.90m },
+            { "ZAR", 295801740000.00m },
+            { "EUR", 61640000000.00m }
+        };
+        public Dictionary<string, decimal> BankLevelTotals { get; set; } = new()
+        {
+            { "JPMORGAN_CHASE", 159262364864.90m },
+            { "ABSA_GROUP", 295801740000.00m }
+        };
+        public List<string> AuthoritativeUse { get; set; } = new()
+        {
+            "treasury_ops",
+            "bank_ops_confirmation",
+            "audit_reference",
+            "settlement_visibility"
+        };
+        public bool Immutability { get; set; } = true;
+        public string ReferenceHash { get; set; } = string.Empty;
+        public List<string> StorageLocations { get; set; } = new()
+        {
+            "GBCC_LEDGER",
+            "SENTINEL_REFERENCE_STORE",
+            "TREASURY_AUDIT_INDEX"
+        };
+        public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
+        public string IssuedBy { get; set; } = string.Empty;
+        public string LickSignature { get; set; } = string.Empty;
+    }
+
+    public class GBCCTierStateRecord
+    {
+        public string TierId { get; set; } = string.Empty;
+        public string TierName { get; set; } = string.Empty;
+        public TierState State { get; set; } = TierState.INACTIVE;
+        public bool IsReadOnly { get; set; } = false;
+        public DateTime StateChangedAt { get; set; } = DateTime.UtcNow;
+        public string StateChangedBy { get; set; } = string.Empty;
+        public string LickSignature { get; set; } = string.Empty;
+    }
+
+    public class GBCCHandoverCompletionNotice
+    {
+        public string NoticeId { get; set; } = string.Empty;
+        public string NoticeType { get; set; } = "HANDOVER_COMPLETION";
+        public string Subject { get; set; } = "GBCC Final Handover Completion Notice";
+        public string Message { get; set; } = "GBCC Tiers C, B, and A are formally handed over. " +
+            "Tier A is operational and authoritative. " +
+            "Treasury Ops now owns execution and downstream engagement. " +
+            "Sentinel armed in EXECUTE_WITH_HUMAN_ACK mode.";
+        public List<string> TiersHandedOver { get; set; } = new() { "C", "B", "A" };
+        public string OperationalTier { get; set; } = "A";
+        public string OwnershipTransferredTo { get; set; } = "TREASURY_OPS";
+        public SentinelMode SentinelPosture { get; set; } = SentinelMode.EXECUTE_WITH_HUMAN_ACK;
+        public List<string> Recipients { get; set; } = new()
+        {
+            "sentinel-ops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
+            "treasury-oversight@korenet.cloud",
+            "global-treasury@korenet.cloud"
+        };
+        public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
+        public string IssuedBy { get; set; } = string.Empty;
+        public string LickSignature { get; set; } = string.Empty;
+    }
+
+    public class GBCCFinalHandoverRequest
+    {
+        public string RequestId { get; set; } = string.Empty;
+        public string RequestedBy { get; set; } = string.Empty;
+        public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
+        public bool GenerateHAM { get; set; } = true;
+        public bool DeclareSentinelPosture { get; set; } = true;
+        public bool IssueTierACertificate { get; set; } = true;
+        public bool BroadcastCompletionNotice { get; set; } = true;
+        public bool LockPriorTierStates { get; set; } = true;
+    }
+
+    public class GBCCFinalHandoverResult
+    {
+        public string HandoverCompletionId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public HandoverAcceptanceMarker? HAM { get; set; }
+        public SentinelKRPTPosture? SentinelPosture { get; set; }
+        public GBCCTierAOperationalCertificate? TierACertificate { get; set; }
+        public GBCCHandoverCompletionNotice? CompletionNotice { get; set; }
+        public List<GBCCTierStateRecord> TierStates { get; set; } = new();
+        public List<string> BroadcastsSent { get; set; } = new();
+        public List<string> Errors { get; set; } = new();
+        public string LickSignature { get; set; } = string.Empty;
+        public string ImmutableReferenceHash { get; set; } = string.Empty;
+    }
+
+    #endregion
 }
