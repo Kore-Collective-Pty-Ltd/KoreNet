@@ -66,7 +66,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapGrpcService<CallbackUnifierGrpcService>();
-app.MapGrpcReflection();
+app.MapGrpcReflectionService();
 app.MapHealthChecks("/health");
 
 app.MapGet("/", () => Results.Json(new

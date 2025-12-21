@@ -69,7 +69,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapGrpcService<VisibilityGodModeGrpcService>();
-app.MapGrpcReflection();
+app.MapGrpcReflectionService();
 app.MapHub<VisibilityHub>("/hubs/visibility");
 app.MapHealthChecks("/health");
 
