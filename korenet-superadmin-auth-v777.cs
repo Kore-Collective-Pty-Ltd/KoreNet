@@ -80,15 +80,17 @@ namespace KoreNet.SuperAdmin.Authentication
             })
             .AddOAuth("OAuth2", options =>
             {
-                options.ClientId = Configuration["SuperAdmin:OAuth:ClientId"];
-                options.ClientSecret = Configuration["SuperAdmin:OAuth:ClientSecret"];
-                options.AuthorizationEndpoint = "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/authorize";
-                options.TokenEndpoint = "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/token";
-                options.UserInformationEndpoint = "https://graph.microsoft.com/v1.0/me";
+                options.ClientId = Configuration["SuperAdmin:OAuth:ClientId"] ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
+                options.ClientSecret = Configuration["SuperAdmin:OAuth:ClientSecret"] ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
+                options.AuthorizationEndpoint = Configuration["MicrosoftGraph:AuthorizationEndpoint"] ?? "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/authorize";
+                options.TokenEndpoint = Configuration["MicrosoftGraph:TokenEndpoint"] ?? "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/token";
+                options.UserInformationEndpoint = Configuration["MicrosoftGraph:GraphEndpoint"] ?? "https://graph.microsoft.com/v1.0/me";
                 options.Scope.Add("openid");
                 options.Scope.Add("profile");
                 options.Scope.Add("email");
                 options.Scope.Add("User.Read");
+                options.Scope.Add("Mail.Send");
+                options.Scope.Add("Team.ReadBasic.All");
                 options.SaveTokens = true;
             })
             .AddCertificate("Certificate", options =>
