@@ -56,6 +56,14 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: unified.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: benjii.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
@@ -63,6 +71,8 @@ ingress:
     - control.korenet.cloud
     - command.korenet.cloud
     - ops.korenet.cloud
+    - unified.korenet.cloud
+    - benjii.korenet.cloud
   backend:
     service:
       name: '{{ include "controlcenter.fullname" . }}'
