@@ -93,10 +93,13 @@ global:
     korechainApi: korechain-api.default.svc.cluster.local
     korechainListener: korechain-listener.default.svc.cluster.local
   database:
-    host: postgres.korenet.svc.cluster.local
+    # Production Azure PostgreSQL Flexible Server
+    host: korenetprog.postgres.database.azure.com
     port: 5432
-    name: FabricDb
-    username: korenet
+    name: korenet_fabric
+    username: bryanadmin
+    # Password sourced from Azure Key Vault secret: FabricDb-ConnectionString
+    sslMode: Require
   security:
     jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
     encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
@@ -453,8 +456,10 @@ korevirtualcardmanager:
 cardcorrespondence:
   enabled: true
 postgresql:
+  # Azure PostgreSQL Flexible Server - korenetprog.postgres.database.azure.com
+  # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   auth:
-    password: korenet-postgres-password-2024
+    password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
 rabbitmq:
   auth:
     password: korenet-rabbitmq-password-2024
@@ -467,7 +472,7 @@ globalmeshDashboard:
     tag: 7.7.7
   service:
     type: ClusterIP
-    port: 80
+    httpPort: 80
   ingress:
     enabled: true
     className: nginx
@@ -531,7 +536,7 @@ omniview:
     tag: 7.7.7
   service:
     type: ClusterIP
-    port: 80
+    httpPort: 80
     targetPort: 8080
   ingress:
     enabled: true
@@ -587,7 +592,7 @@ sentinel-omniview:
     tag: 7.7.7
   service:
     type: ClusterIP
-    port: 80
+    httpPort: 80
     targetPort: 8080
   ingress:
     enabled: true
@@ -949,7 +954,9 @@ jpm-primeval-source:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -977,7 +984,9 @@ kore-jpm-gateway-v2:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1004,7 +1013,9 @@ kore-jpm-ledger-oracle:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1031,7 +1042,9 @@ kore-jpm-visibility-godmode:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1058,7 +1071,9 @@ kore-jpm-liquidity-turbine:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1085,7 +1100,9 @@ kore-jpm-simulator-multiverse:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1112,7 +1129,9 @@ kore-jpm-regulator-hologram:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1139,7 +1158,9 @@ kore-jpm-callback-unifier:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1167,7 +1188,9 @@ grandmaster:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 8080
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1263,7 +1286,7 @@ msteams-notification:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 80
+    httpPort: 80
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1304,7 +1327,7 @@ email-service:
     tag: "7.7.7"
   service:
     type: ClusterIP
-    port: 80
+    httpPort: 80
   ingress:
     enabled: true
     className: nginx
