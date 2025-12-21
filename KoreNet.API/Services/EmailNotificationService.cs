@@ -317,7 +317,7 @@ This is an automated message. Please do not reply to this email.
                 httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
 
                 var fromEmail = _configuration["SendGrid:FromEmail"] ?? "noreply@korenet.cloud";
-                var fromName = _configuration["SendGrid:FromName"] ?? "KoreNet";
+                var fromName = _configuration["SendGrid:FromName"] ?? "KoreNet Notifications";
 
                 var emailData = new
                 {
@@ -380,7 +380,7 @@ This is an automated message. Please do not reply to this email.
             {
                 var accessKey = _configuration["AWS:AccessKeyId"] ?? Environment.GetEnvironmentVariable("AWS_ACCESS_KEY_ID");
                 var secretKey = _configuration["AWS:SecretAccessKey"] ?? Environment.GetEnvironmentVariable("AWS_SECRET_ACCESS_KEY");
-                var fromEmail = _configuration["AWS:SES:FromEmail"] ?? "noreply@korenet.cloud";
+                var fromEmail = _configuration["AWS:SES:FromEmail"] ?? "notifications@korenet.cloud";
 
                 if (string.IsNullOrEmpty(accessKey) || string.IsNullOrEmpty(secretKey))
                 {
@@ -433,7 +433,7 @@ This is an automated message. Please do not reply to this email.
             {
                 var connectionString = _configuration["Azure:CommunicationServices:ConnectionString"] 
                     ?? Environment.GetEnvironmentVariable("AZURE_COMM_CONNECTION_STRING");
-                var fromEmail = _configuration["Azure:CommunicationServices:FromEmail"] ?? "DoNotReply@korenet.cloud";
+                var fromEmail = _configuration["Azure:CommunicationServices:FromEmail"] ?? "noreply@korenet.cloud";
 
                 if (string.IsNullOrEmpty(connectionString))
                 {

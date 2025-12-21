@@ -347,6 +347,171 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
+        /// Execute complete release workflow for all vaults
+        /// Sequence: fund release -> dissolve pairings -> master vault sync -> ULL broadcast -> reinstate pairings -> documentation
+        /// </summary>
+        [HttpPost("release-workflow/{globalClosingId}")]
+        [ProducesResponseType(typeof(GlobalReleaseWorkflowResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ExecuteGlobalReleaseWorkflow(
+            string globalClosingId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Executing global release workflow for closing {GlobalClosingId}",
+                    globalClosingId);
+
+                var result = await _orchestrator.ExecuteGlobalReleaseWorkflowAsync(globalClosingId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to execute release workflow for global closing {GlobalClosingId}", globalClosingId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Generate four-signatory digital notarization for closing documents
+        /// Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
+        /// </summary>
+        [HttpPost("notarization/{globalClosingId}")]
+        [ProducesResponseType(typeof(GlobalClosingNotarizationResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateFourSignatoryNotarization(
+            string globalClosingId,
+            [FromQuery] string documentType = "GlobalClosingReport",
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Generating four-signatory notarization for {DocumentType} in closing {GlobalClosingId}",
+                    documentType, globalClosingId);
+
+                var result = await _orchestrator.GenerateFourSignatoryNotarizationAsync(globalClosingId, documentType, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to generate notarization for global closing {GlobalClosingId}", globalClosingId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Retrieve Standard Settlement Instructions (SSI) for all jurisdictions
+        /// </summary>
+        [HttpGet("ssi")]
+        [ProducesResponseType(typeof(GlobalSSIResult), 200)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetGlobalStandardSettlementInstructions(CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("API: Retrieving global SSI for all jurisdictions");
+
+                var result = await _orchestrator.GetGlobalStandardSettlementInstructionsAsync(ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to retrieve global SSI");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Generate comprehensive trace documentation with all trace levels
+        /// Includes: Deep ledger traces L3-5, Hummingbird L1-6, SniffSniff L1-6, downstream traces
+        /// </summary>
+        [HttpPost("trace-documentation/{globalClosingId}/{transactionId}")]
+        [ProducesResponseType(typeof(ComprehensiveTraceDocumentation), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateComprehensiveTraceDocumentation(
+            string globalClosingId,
+            string transactionId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Generating comprehensive trace documentation for transaction {TransactionId} in closing {GlobalClosingId}",
+                    transactionId, globalClosingId);
+
+                var result = await _orchestrator.GenerateComprehensiveTraceDocumentationAsync(globalClosingId, transactionId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to generate trace documentation for transaction {TransactionId}", transactionId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Generate KIP Report Pack on Kore Collective template
+        /// </summary>
+        [HttpPost("kip-report-pack/{globalClosingId}")]
+        [ProducesResponseType(typeof(GlobalClosingKIPReportPackResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateKIPReportPack(
+            string globalClosingId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Generating KIP Report Pack for global closing {GlobalClosingId}",
+                    globalClosingId);
+
+                var result = await _orchestrator.GenerateKIPReportPackAsync(globalClosingId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to generate KIP Report Pack for global closing {GlobalClosingId}", globalClosingId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
         /// Health check endpoint for global last mile closing service
         /// </summary>
         [HttpGet("health")]
@@ -370,7 +535,12 @@ namespace KoreNet.API.Controllers
                     "Individual vault release documentation (PDF)",
                     "Comprehensive global closing report pack",
                     "Escrow preservation (BOC 20B, Investec 20B)",
-                    "Tamper lock anchoring"
+                    "Tamper lock anchoring",
+                    "Global release workflow (8-step)",
+                    "Four-signatory digital notarization",
+                    "Standard Settlement Instructions (SSI)",
+                    "Comprehensive trace documentation (Hummingbird, SniffSniff, Deep Ledger)",
+                    "KIP Report Pack on Kore Collective template"
                 },
                 jurisdictions = new[] { "ZA", "US", "GB", "EU", "AE", "UG", "CN", "SG", "HK", "AU" },
                 preservedEscrowValue = "40B USD (BOC 20B + Investec 20B)"
