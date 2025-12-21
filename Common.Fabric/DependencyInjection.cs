@@ -18,6 +18,7 @@ using Common.Fabric.DLT;
 using Common.Fabric.KoreChain;
 using Common.Fabric.GAPA;
 using Common.Fabric.Services.Sentinel;
+using Common.Fabric.GBCC;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -243,6 +244,16 @@ namespace Common.Fabric
             // comprehensive global closing report pack, escrow preservation (BOC 20B, Investec 20B = 40B USD),
             // tamper lock anchoring, KIP report pack generation
             services.AddScoped<IGlobalLastMileClosingOrchestrator, GlobalLastMileClosingOrchestrator>();
+
+            // GBCC Handover Service - Global Banking Command Centre Operational Control
+            // Version 7.7.7 - Formal handover of KoreNet operational control to GBCC
+            // Features: System control configuration (opsController, opsAuthority, opsMailbox, controlMode),
+            // Sentinel rule binding (AUTO_OPS_LATCH_ON_RELEASE_V1), fallback enablement (AUTO_MANUAL_CREDIT_FALLBACK_V1),
+            // Ops mailbox configuration (ops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
+            // LICK integration for signing custody acceptance, execution demands, ACK receipts, and SLA breach artifacts,
+            // Daily reporting (GBCC Treasury Operations – SLA Breach Extract), internal/external notifications,
+            // Verification summary output, reversible via explicit revoke command
+            services.AddScoped<IGBCCHandoverService, GBCCHandoverService>();
 
             return services;
         }
