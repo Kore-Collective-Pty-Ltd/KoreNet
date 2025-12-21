@@ -55,7 +55,7 @@ async def send_email(request: EmailRequest):
             f"Email send request from {request.from_address} to {', '.join(request.to)}"
         )
 
-        smtp_host = os.getenv("SMTP_HOST", "smtp.investec.co.za")
+        smtp_host = os.getenv("SMTP_HOST", "smtp.korenet.cloud")
         smtp_port = int(os.getenv("SMTP_PORT", "587"))
         smtp_user = os.getenv("SMTP_USER", request.from_address)
         smtp_password = os.getenv("SMTP_PASSWORD", "")
