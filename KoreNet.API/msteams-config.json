@@ -1,10 +1,35 @@
 {
   "MSTeamsNotifications": {
     "Enabled": true,
-    "WebhookUrl": "https://outlook.office.com/webhook/korenet-notifications",
+    "WebhookUrl": "${MSTEAMS_WEBHOOK_URL}",
+    "DefaultWebhookUrl": "https://korenet.webhook.office.com/webhookb2/korenet-notifications",
     "Priority": 1,
     "NotifyOnFailure": true,
     "NotifyOnSuccess": true,
-    "NotifyOnWarning": true
+    "NotifyOnWarning": true,
+    "Domain": "korenet.cloud",
+    "TenantId": "${AZURE_TENANT_ID}",
+    "Channels": {
+      "Alerts": "${MSTEAMS_ALERTS_WEBHOOK}",
+      "Payments": "${MSTEAMS_PAYMENTS_WEBHOOK}",
+      "Settlement": "${MSTEAMS_SETTLEMENT_WEBHOOK}",
+      "Compliance": "${MSTEAMS_COMPLIANCE_WEBHOOK}"
+    }
+  },
+  "MicrosoftGraph": {
+    "Enabled": true,
+    "TenantId": "${AZURE_TENANT_ID}",
+    "ClientId": "${AZURE_CLIENT_ID}",
+    "ClientSecret": "${AZURE_CLIENT_SECRET}",
+    "Domain": "korenet.cloud",
+    "AuthorizationEndpoint": "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/authorize",
+    "TokenEndpoint": "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/token",
+    "GraphEndpoint": "https://graph.microsoft.com/v1.0",
+    "Scopes": [
+      "https://graph.microsoft.com/.default",
+      "Mail.Send",
+      "User.Read",
+      "Team.ReadBasic.All"
+    ]
   }
 }
