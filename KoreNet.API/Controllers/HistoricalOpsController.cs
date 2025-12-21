@@ -103,57 +103,12 @@ namespace KoreNet.API.Controllers
                     }
                 }));
 
-                // Get treasury transfers
-                var treasuryQuery = _dbContext.TreasuryTransfers.AsQueryable();
-                if (!string.IsNullOrEmpty(status))
-                    treasuryQuery = treasuryQuery.Where(t => t.Status == status);
-                if (!string.IsNullOrEmpty(dateFrom) && DateTime.TryParse(dateFrom, out fromDate))
-                    treasuryQuery = treasuryQuery.Where(t => t.CreatedAt >= fromDate);
-                if (!string.IsNullOrEmpty(dateTo) && DateTime.TryParse(dateTo, out toDate))
-                    treasuryQuery = treasuryQuery.Where(t => t.CreatedAt <= toDate);
-                if (minAmount.HasValue)
-                    treasuryQuery = treasuryQuery.Where(t => t.Amount >= minAmount.Value);
-                if (!string.IsNullOrEmpty(currency))
-                    treasuryQuery = treasuryQuery.Where(t => t.Currency == currency);
-
-                var treasuryTransfers = await treasuryQuery
-                    .OrderBy(t => t.Amount)
-                    .Skip((page - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToListAsync(ct);
-
-                transactions.AddRange(treasuryTransfers.Select(t => new HistoricalTransactionDto
-                {
-                    TransactionId = t.Id.ToString(),
-                    KoreId = t.TransferReference ?? t.Id.ToString(),
-                    ExternalId = t.TransferReference,
-                    ProviderRef = t.TransferReference,
-                    Uetr = null,
-                    BankProfile = "TREASURY_TRANSFER",
-                    Currency = t.Currency ?? "USD",
-                    Amount = t.Amount,
-                    ValueDate = t.ExecutedAt?.ToString("O") ?? t.CreatedAt.ToString("O"),
-                    CreatedAt = t.CreatedAt.ToString("O"),
-                    FromAccount = MaskAccount(t.SourceVaultId),
-                    ToAccount = MaskAccount(t.DestinationVaultId),
-                    LedgerState = t.Status ?? "UNKNOWN",
-                    InstructionState = t.Status ?? "UNKNOWN",
-                    LastEventAt = t.ExecutedAt?.ToString("O") ?? t.CreatedAt.ToString("O"),
-                    EvidencePointers = new EvidencePointersDto
-                    {
-                        LedgerId = t.Id.ToString(),
-                        MessageId = t.TransferReference,
-                        WebhookId = null
-                    }
-                }));
-
-                // Sort combined results by amount (lowest first) and apply pagination
+                // Sort results by amount (lowest first)
                 transactions = transactions
                     .OrderBy(t => t.Amount)
                     .ToList();
 
-                var totalCount = await _dbContext.SettlementTransactions.CountAsync(ct) + 
-                                 await _dbContext.TreasuryTransfers.CountAsync(ct);
+                var totalCount = await _dbContext.SettlementTransactions.CountAsync(ct);
 
                 return Ok(new HistoricalTransactionsResponse
                 {
