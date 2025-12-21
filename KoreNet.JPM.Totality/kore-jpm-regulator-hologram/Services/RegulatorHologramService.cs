@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using KoreNet.JPM.RegulatorHologram.Models;
+using RegulatorHologramModel = KoreNet.JPM.RegulatorHologram.Models.RegulatorHologram;
 
 namespace KoreNet.JPM.RegulatorHologram.Services
 {
@@ -48,7 +49,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 var complianceStatus = await _complianceService.ValidateAllComplianceAsync(transactionId, ct);
                 var regulatorMatrix = await GetRegulatorMatrixAsync(transactionId, ct);
 
-                var hologram = new RegulatorHologram
+                var hologram = new RegulatorHologramModel
                 {
                     HologramId = hologramId,
                     TransactionId = transactionId,
@@ -172,7 +173,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     };
                 }
 
-                var hologram = JsonSerializer.Deserialize<RegulatorHologram>(hologramJson!);
+                var hologram = JsonSerializer.Deserialize<RegulatorHologramModel>(hologramJson!);
                 return new HologramResult
                 {
                     Success = true,

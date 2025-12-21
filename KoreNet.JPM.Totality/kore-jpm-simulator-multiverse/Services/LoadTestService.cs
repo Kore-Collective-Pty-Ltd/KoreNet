@@ -106,7 +106,7 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                     TotalRequests = successCount + failCount,
                     SuccessfulRequests = successCount,
                     FailedRequests = failCount,
-                    RequestsPerSecond = (successCount + failCount) / (completedAt - startedAt).TotalSeconds,
+                    RequestsPerSecond = (decimal)((successCount + failCount) / (completedAt - startedAt).TotalSeconds),
                     AverageLatency = sortedLatencies.Any() ? TimeSpan.FromMilliseconds(sortedLatencies.Average(l => l.TotalMilliseconds)) : TimeSpan.Zero,
                     P50Latency = GetPercentile(sortedLatencies, 50),
                     P95Latency = GetPercentile(sortedLatencies, 95),
