@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     /// FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Controller
     /// Version: 7.7.7
     /// Build: 20251220-101900
-    /// 
+    ///
     /// Provides API endpoints for the FORCE_LOCAL_POSTING_EXECUTION Sentinel action
     /// which handles cases where funds are globally released but not locally posted.
     /// </summary>
@@ -301,6 +301,128 @@ namespace KoreNet.API.Controllers
                     ErrorCode = "INTERNAL_ERROR",
                     ErrorMessage = ex.Message
                 });
+            }
+        }
+
+        /// <summary>
+        /// Force ACK all pending posting instructions globally.
+        /// Internal endpoint for in-cluster calls (no auth required).
+        /// </summary>
+        /// <param name="request">Force ACK all request</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns>Force ACK all result</returns>
+        [HttpPost("internal/force-ack-all")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ForceAckAllResult), 200)]
+        [ProducesResponseType(typeof(ErrorResponse), 500)]
+        public async Task<IActionResult> ForceAckAll(
+            [FromBody] ForceAckAllRequest request,
+            CancellationToken ct = default)
+        {
+            var startTime = DateTime.UtcNow;
+            var result = new ForceAckAllResult
+            {
+                ExecutionId = $"FACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
+                StartedAt = startTime
+            };
+
+            try
+            {
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.ForceAckAllRequested", new
+                {
+                    result.ExecutionId,
+                    request.Reason,
+                    request.AcknowledgedBy,
+                    timestamp = DateTime.UtcNow
+                });
+
+                // Get all pending executions from the service
+                var pendingExecutions = _forceLocalPostingService.GetPendingExecutions();
+                result.TotalPending = pendingExecutions.Count;
+
+                var ackResults = new List<AckRegistrationResult>();
+
+                foreach (var execution in pendingExecutions)
+                {
+                    try
+                    {
+                        var ack = new PostingAcknowledgment
+                        {
+                            AckId = $"ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
+                            InstructionId = execution.InstructionId,
+                            CertificateId = execution.CertificateId,
+                            Success = true,
+                            AckSource = "GLOBAL_FORCE_ACK",
+                            AckType = "FORCE_ACK",
+                            BankReference = $"GFACK-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                            ReceivedAt = DateTime.UtcNow,
+                            AckData = new Dictionary<string, object>
+                            {
+                                ["Reason"] = request.Reason ?? "Global Force ACK - All Pending Instructions",
+                                ["AcknowledgedBy"] = request.AcknowledgedBy ?? "internal-global-release"
+                            }
+                        };
+
+                        _forceLocalPostingService.RegisterAcknowledgment(ack);
+
+                        ackResults.Add(new AckRegistrationResult
+                        {
+                            Success = true,
+                            AckId = ack.AckId,
+                            InstructionId = ack.InstructionId,
+                            RegisteredAt = DateTime.UtcNow,
+                            Message = "Force ACK registered successfully"
+                        });
+
+                        result.AcksRegistered++;
+                    }
+                    catch (Exception ex)
+                    {
+                        ackResults.Add(new AckRegistrationResult
+                        {
+                            Success = false,
+                            InstructionId = execution.InstructionId,
+                            RegisteredAt = DateTime.UtcNow,
+                            Message = $"Failed: {ex.Message}"
+                        });
+
+                        result.AcksFailed++;
+                    }
+                }
+
+                result.AckResults = ackResults;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - startTime;
+                result.Success = result.AcksRegistered > 0 || result.TotalPending == 0;
+
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.ForceAckAllCompleted", new
+                {
+                    result.ExecutionId,
+                    result.TotalPending,
+                    result.AcksRegistered,
+                    result.AcksFailed,
+                    result.Duration,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.ForceAckAllError", new
+                {
+                    result.ExecutionId,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+
+                result.Success = false;
+                result.ErrorCode = "INTERNAL_ERROR";
+                result.ErrorMessage = ex.Message;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - startTime;
+
+                return StatusCode(500, result);
             }
         }
 
@@ -702,6 +824,27 @@ namespace KoreNet.API.Controllers
         public DateTime? IssuedAt { get; set; }
         public string? ErrorCode { get; set; }
         public string? ErrorMessage { get; set; }
+    }
+
+    public class ForceAckAllRequest
+    {
+        public string? Reason { get; set; }
+        public string? AcknowledgedBy { get; set; }
+    }
+
+    public class ForceAckAllResult
+    {
+        public string ExecutionId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public string? ErrorCode { get; set; }
+        public string? ErrorMessage { get; set; }
+        public int TotalPending { get; set; }
+        public int AcksRegistered { get; set; }
+        public int AcksFailed { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public List<AckRegistrationResult>? AckResults { get; set; }
     }
 
     #endregion
