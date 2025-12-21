@@ -104,6 +104,18 @@ SA_BANKS = {
         "jurisdiction": "SARB",
         "weekly_limit": Decimal("500000000.00"),
         "rails": ["RTGS", "EFT", "SWIFT", "REAL_TIME"]
+    },
+    "ACCESS_BANK_SOUTH_AFRICA": {
+        "name": "Access Bank South Africa",
+        "swift": "ACBSZAJJ",
+        "branch_code": "ACCESS-JOHANNESBURG-MAIN",
+        "country": "ZA",
+        "currency": "ZAR",
+        "jurisdiction": "SARB",
+        "weekly_limit": Decimal("20000000000.00"),  # 20B ZAR weekly
+        "rails": ["RTGS", "EFT", "SWIFT", "REAL_TIME"],
+        "institutional_balance": Decimal("100000000000.00"),  # 100B ZAR
+        "reserve": Decimal("10000000000.00")  # 10B ZAR reserve
     }
 }
 
@@ -160,10 +172,13 @@ class TreasuryTransferConfig:
     source_account: str = "50023258486"  # Investec Nostro
     source_swift: str = "INVLZAJJ"
     
-    # Destination (CoreLedger)
+    # Destination (CoreLedger at Access Bank South Africa)
     destination_ledger: str = "CoreLedger"
-    destination_account: str = "KORE-TREASURY-ZAR-MAIN"
-    destination_vault: str = "KORE-SOVEREIGN-VAULT-ZA"
+    destination_account: str = "KORE-TREASURY-ZAR-ACCESS-SA"
+    destination_vault: str = "KORE-SOVEREIGN-VAULT-ACCESS-ZA"
+    destination_bank: str = "ACCESS_BANK_SOUTH_AFRICA"
+    destination_swift: str = "ACBSZAJJ"
+    destination_branch: str = "ACCESS-JOHANNESBURG-MAIN"
     
     # Rail preference
     rail: str = "RTGS"  # RTGS for same-day high-value
