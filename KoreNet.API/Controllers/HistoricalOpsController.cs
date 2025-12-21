@@ -103,57 +103,12 @@ namespace KoreNet.API.Controllers
                     }
                 }));
 
-                // Get nostro transactions
-                var nostroQuery = _dbContext.NostroTransactions.AsQueryable();
-                if (!string.IsNullOrEmpty(status))
-                    nostroQuery = nostroQuery.Where(t => t.Status == status);
-                if (!string.IsNullOrEmpty(dateFrom) && DateTime.TryParse(dateFrom, out fromDate))
-                    nostroQuery = nostroQuery.Where(t => t.CreatedAt >= fromDate);
-                if (!string.IsNullOrEmpty(dateTo) && DateTime.TryParse(dateTo, out toDate))
-                    nostroQuery = nostroQuery.Where(t => t.CreatedAt <= toDate);
-                if (minAmount.HasValue)
-                    nostroQuery = nostroQuery.Where(t => t.Amount >= (double)minAmount.Value);
-                if (!string.IsNullOrEmpty(currency))
-                    nostroQuery = nostroQuery.Where(t => t.Currency == currency);
-
-                var nostros = await nostroQuery
-                    .OrderBy(t => t.Amount)
-                    .Skip((page - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToListAsync(ct);
-
-                transactions.AddRange(nostros.Select(t => new HistoricalTransactionDto
-                {
-                    TransactionId = t.TransactionId,
-                    KoreId = t.PaymentId ?? t.TransactionId,
-                    ExternalId = t.PaymentReference,
-                    ProviderRef = t.PaymentReference,
-                    Uetr = t.UETR,
-                    BankProfile = "NOSTRO_TRANSFER",
-                    Currency = t.Currency ?? "USD",
-                    Amount = (decimal)t.Amount,
-                    ValueDate = t.SettlementDate.ToString("O"),
-                    CreatedAt = t.CreatedAt.ToString("O"),
-                    FromAccount = MaskAccount(t.SourceVaultId),
-                    ToAccount = MaskAccount(t.TargetNostroAccountId),
-                    LedgerState = t.Status ?? "UNKNOWN",
-                    InstructionState = t.Status ?? "UNKNOWN",
-                    LastEventAt = t.ExecutedAt.ToString("O"),
-                    EvidencePointers = new EvidencePointersDto
-                    {
-                        LedgerId = t.TransactionId,
-                        MessageId = t.PaymentId,
-                        WebhookId = null
-                    }
-                }));
-
-                // Sort combined results by amount (lowest first) and apply pagination
+                // Sort results by amount (lowest first)
                 transactions = transactions
                     .OrderBy(t => t.Amount)
                     .ToList();
 
-                var totalCount = await _dbContext.SettlementTransactions.CountAsync(ct) + 
-                                 await _dbContext.NostroTransactions.CountAsync(ct);
+                var totalCount = await _dbContext.SettlementTransactions.CountAsync(ct);
 
                 return Ok(new HistoricalTransactionsResponse
                 {
