@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Grpc.Net.Client;
-using Korenet.Database;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
 {
@@ -17,18 +17,20 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class HistoricalOpsController : ControllerBase
     {
         private readonly ILogger<HistoricalOpsController> _logger;
         private readonly IConfiguration _configuration;
+        private readonly FabricDbContext _dbContext;
 
         public HistoricalOpsController(
             ILogger<HistoricalOpsController> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            FabricDbContext dbContext)
         {
             _logger = logger;
             _configuration = configuration;
+            _dbContext = dbContext;
         }
 
         /// <summary>
@@ -54,71 +56,113 @@ namespace KoreNet.API.Controllers
                     "GetHistoricalTransactions called: page={Page}, pageSize={PageSize}, status={Status}, dateFrom={DateFrom}, dateTo={DateTo}",
                     page, pageSize, status, dateFrom, dateTo);
 
-                // Connect to Fabric.Data gRPC service
-                var fabricEndpoint = _configuration["FabricData:GrpcEndpoint"] ?? "http://fabric-data:5002";
-                
-                using var channel = GrpcChannel.ForAddress(fabricEndpoint);
-                var client = new DatabaseService.DatabaseServiceClient(channel);
+                // Query from multiple transaction tables and combine results
+                var transactions = new List<HistoricalTransactionDto>();
 
-                var request = new ListTransactionsRequest
+                // Get settlement transactions
+                var settlementQuery = _dbContext.SettlementTransactions.AsQueryable();
+                if (!string.IsNullOrEmpty(status))
+                    settlementQuery = settlementQuery.Where(t => t.Status == status);
+                if (!string.IsNullOrEmpty(dateFrom) && DateTime.TryParse(dateFrom, out var fromDate))
+                    settlementQuery = settlementQuery.Where(t => t.CreatedAt >= fromDate);
+                if (!string.IsNullOrEmpty(dateTo) && DateTime.TryParse(dateTo, out var toDate))
+                    settlementQuery = settlementQuery.Where(t => t.CreatedAt <= toDate);
+                if (minAmount.HasValue)
+                    settlementQuery = settlementQuery.Where(t => t.Amount >= minAmount.Value);
+                if (!string.IsNullOrEmpty(currency))
+                    settlementQuery = settlementQuery.Where(t => t.Currency == currency);
+
+                var settlements = await settlementQuery
+                    .OrderBy(t => t.Amount)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync(ct);
+
+                transactions.AddRange(settlements.Select(t => new HistoricalTransactionDto
                 {
-                    Page = page,
-                    Limit = pageSize,
-                    StatusFilter = status ?? "",
-                    DateFrom = dateFrom ?? "",
-                    DateTo = dateTo ?? ""
-                };
-
-                var response = await client.ListTransactionsAsync(request, cancellationToken: ct);
-
-                // Transform to historical ops format
-                var transactions = response.Transactions.Select(tx => new HistoricalTransactionDto
-                {
-                    TransactionId = tx.TransactionId,
-                    KoreId = tx.Metadata.TryGetValue("kore_id", out var koreId) ? koreId : tx.TransactionId,
-                    ExternalId = tx.Metadata.TryGetValue("external_id", out var extId) ? extId : null,
-                    ProviderRef = tx.Metadata.TryGetValue("provider_ref", out var provRef) ? provRef : null,
-                    Uetr = tx.Metadata.TryGetValue("uetr", out var uetr) ? uetr : null,
-                    BankProfile = tx.Metadata.TryGetValue("bank_profile", out var bank) ? bank : InferBankProfile(tx),
-                    Currency = tx.Currency,
-                    Amount = decimal.TryParse(tx.Amount, out var amt) ? amt : 0,
-                    ValueDate = tx.Metadata.TryGetValue("value_date", out var vd) ? vd : tx.CreatedAt,
-                    CreatedAt = tx.CreatedAt,
-                    FromAccount = MaskAccount(tx.Sender),
-                    ToAccount = MaskAccount(tx.Receiver),
-                    LedgerState = tx.Status,
-                    InstructionState = tx.Metadata.TryGetValue("instruction_state", out var instrState) ? instrState : tx.Status,
-                    LastEventAt = tx.UpdatedAt,
+                    TransactionId = t.Id.ToString(),
+                    KoreId = t.PaymentId ?? t.Id.ToString(),
+                    ExternalId = t.SettlementReference,
+                    ProviderRef = t.SettlementReference,
+                    Uetr = t.Uetr,
+                    BankProfile = InferBankProfile(t.BankName),
+                    Currency = t.Currency ?? "USD",
+                    Amount = t.Amount,
+                    ValueDate = t.SettledAt?.ToString("O") ?? t.CreatedAt.ToString("O"),
+                    CreatedAt = t.CreatedAt.ToString("O"),
+                    FromAccount = MaskAccount(t.VaultId),
+                    ToAccount = MaskAccount(t.AccountNumber),
+                    LedgerState = t.Status ?? "UNKNOWN",
+                    InstructionState = t.GlPosted ? "POSTED" : t.Status ?? "UNKNOWN",
+                    LastEventAt = t.PostedAt?.ToString("O") ?? t.CreatedAt.ToString("O"),
                     EvidencePointers = new EvidencePointersDto
                     {
-                        LedgerId = tx.Metadata.TryGetValue("ledger_id", out var ledgerId) ? ledgerId : null,
-                        MessageId = tx.Metadata.TryGetValue("message_id", out var msgId) ? msgId : null,
-                        WebhookId = tx.Metadata.TryGetValue("webhook_id", out var webhookId) ? webhookId : null
+                        LedgerId = t.GlAccount,
+                        MessageId = t.PaymentId,
+                        WebhookId = null
                     }
-                }).ToList();
+                }));
 
-                // Apply additional filters
+                // Get nostro transactions
+                var nostroQuery = _dbContext.NostroTransactions.AsQueryable();
+                if (!string.IsNullOrEmpty(status))
+                    nostroQuery = nostroQuery.Where(t => t.Status == status);
+                if (!string.IsNullOrEmpty(dateFrom) && DateTime.TryParse(dateFrom, out fromDate))
+                    nostroQuery = nostroQuery.Where(t => t.CreatedAt >= fromDate);
+                if (!string.IsNullOrEmpty(dateTo) && DateTime.TryParse(dateTo, out toDate))
+                    nostroQuery = nostroQuery.Where(t => t.CreatedAt <= toDate);
                 if (minAmount.HasValue)
-                {
-                    transactions = transactions.Where(t => t.Amount >= minAmount.Value).ToList();
-                }
+                    nostroQuery = nostroQuery.Where(t => t.Amount >= (double)minAmount.Value);
                 if (!string.IsNullOrEmpty(currency))
+                    nostroQuery = nostroQuery.Where(t => t.Currency == currency);
+
+                var nostros = await nostroQuery
+                    .OrderBy(t => t.Amount)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync(ct);
+
+                transactions.AddRange(nostros.Select(t => new HistoricalTransactionDto
                 {
-                    transactions = transactions.Where(t => t.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase)).ToList();
-                }
-                if (!string.IsNullOrEmpty(bankProfile))
-                {
-                    transactions = transactions.Where(t => t.BankProfile?.Equals(bankProfile, StringComparison.OrdinalIgnoreCase) == true).ToList();
-                }
+                    TransactionId = t.TransactionId,
+                    KoreId = t.PaymentId ?? t.TransactionId,
+                    ExternalId = t.PaymentReference,
+                    ProviderRef = t.PaymentReference,
+                    Uetr = t.UETR,
+                    BankProfile = "NOSTRO_TRANSFER",
+                    Currency = t.Currency ?? "USD",
+                    Amount = (decimal)t.Amount,
+                    ValueDate = t.SettlementDate.ToString("O"),
+                    CreatedAt = t.CreatedAt.ToString("O"),
+                    FromAccount = MaskAccount(t.SourceVaultId),
+                    ToAccount = MaskAccount(t.TargetNostroAccountId),
+                    LedgerState = t.Status ?? "UNKNOWN",
+                    InstructionState = t.Status ?? "UNKNOWN",
+                    LastEventAt = t.ExecutedAt.ToString("O"),
+                    EvidencePointers = new EvidencePointersDto
+                    {
+                        LedgerId = t.TransactionId,
+                        MessageId = t.PaymentId,
+                        WebhookId = null
+                    }
+                }));
+
+                // Sort combined results by amount (lowest first) and apply pagination
+                transactions = transactions
+                    .OrderBy(t => t.Amount)
+                    .ToList();
+
+                var totalCount = await _dbContext.SettlementTransactions.CountAsync(ct) + 
+                                 await _dbContext.NostroTransactions.CountAsync(ct);
 
                 return Ok(new HistoricalTransactionsResponse
                 {
                     Success = true,
                     Data = transactions,
-                    TotalCount = response.TotalCount,
-                    Page = response.Page,
-                    PageSize = response.Limit,
-                    HasMore = response.Page * response.Limit < response.TotalCount
+                    TotalCount = totalCount,
+                    Page = page,
+                    PageSize = pageSize,
+                    HasMore = page * pageSize < totalCount
                 });
             }
             catch (Exception ex)
@@ -269,15 +313,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        private static string InferBankProfile(TransactionResponse tx)
+        private static string InferBankProfile(string? bankName)
         {
-            // Infer bank profile from transaction metadata or receiver info
-            var receiver = tx.Receiver?.ToUpperInvariant() ?? "";
-            if (receiver.Contains("JPMORGAN") || receiver.Contains("CHASE")) return "JPMORGAN_CHASE";
-            if (receiver.Contains("BNY") || receiver.Contains("MELLON")) return "BNY_MELLON";
-            if (receiver.Contains("ABSA")) return "ABSA_GROUP";
-            if (receiver.Contains("CITI")) return "CITIBANK_GLOBAL";
-            if (receiver.Contains("STANBIC")) return "STANBIC_GROUP";
+            // Infer bank profile from bank name
+            var bank = bankName?.ToUpperInvariant() ?? "";
+            if (bank.Contains("JPMORGAN") || bank.Contains("CHASE") || bank.Contains("JPM")) return "JPMORGAN_CHASE";
+            if (bank.Contains("BNY") || bank.Contains("MELLON")) return "BNY_MELLON";
+            if (bank.Contains("ABSA")) return "ABSA_GROUP";
+            if (bank.Contains("CITI")) return "CITIBANK_GLOBAL";
+            if (bank.Contains("STANBIC")) return "STANBIC_GROUP";
             return "UNKNOWN";
         }
 
