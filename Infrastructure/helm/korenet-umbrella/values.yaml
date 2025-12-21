@@ -950,6 +950,8 @@ jpm-primeval-source:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -978,6 +980,8 @@ kore-jpm-gateway-v2:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1005,6 +1009,8 @@ kore-jpm-ledger-oracle:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1032,6 +1038,8 @@ kore-jpm-visibility-godmode:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1059,6 +1067,8 @@ kore-jpm-liquidity-turbine:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1086,6 +1096,8 @@ kore-jpm-simulator-multiverse:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1113,6 +1125,8 @@ kore-jpm-regulator-hologram:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1140,6 +1154,8 @@ kore-jpm-callback-unifier:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
@@ -1168,6 +1184,8 @@ grandmaster:
   service:
     type: ClusterIP
     httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
     grpcPort: 50051
   ingress:
     enabled: true
