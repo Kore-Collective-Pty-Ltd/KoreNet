@@ -1186,4 +1186,151 @@ grandmaster:
       - grandmaster.korenet.cloud
       secretName: korenetcloud
 
+# Communication Connectors Configuration for korenet.cloud
+connectors:
+  # SMTP Email Connector Configuration
+  smtp:
+    enabled: true
+    host: smtp.korenet.cloud
+    port: 587
+    useTls: true
+    defaultFromAddress: noreply@korenet.cloud
+    defaultFromName: "KoreNet Notifications"
+    providers:
+      sendgrid:
+        enabled: true
+        fromEmail: noreply@korenet.cloud
+        fromName: "KoreNet Notifications"
+        apiKeySecret: SENDGRID_API_KEY
+      awsSes:
+        enabled: true
+        region: eu-west-1
+        fromEmail: notifications@korenet.cloud
+      azureCommunicationServices:
+        enabled: true
+        fromEmail: noreply@korenet.cloud
+        connectionStringSecret: AZURE_COMM_CONNECTION_STRING
+
+  # Microsoft Graph Connector Configuration
+  microsoftGraph:
+    enabled: true
+    domain: korenet.cloud
+    tenantId: "${AZURE_TENANT_ID}"
+    clientId: "${AZURE_CLIENT_ID}"
+    clientSecret: "${AZURE_CLIENT_SECRET}"
+    authorizationEndpoint: "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/authorize"
+    tokenEndpoint: "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/token"
+    graphEndpoint: "https://graph.microsoft.com/v1.0"
+    scopes:
+      - "https://graph.microsoft.com/.default"
+      - "Mail.Send"
+      - "User.Read"
+      - "Team.ReadBasic.All"
+      - "Channel.ReadBasic.All"
+
+  # Microsoft Teams Connector Configuration
+  msTeams:
+    enabled: true
+    domain: korenet.cloud
+    defaultWebhookUrl: "https://korenet.webhook.office.com/webhookb2/korenet-notifications"
+    webhookUrlSecret: MSTEAMS_WEBHOOK_URL
+    notifyOnFailure: true
+    notifyOnSuccess: true
+    notifyOnWarning: true
+    channels:
+      alerts:
+        name: "KoreNet Alerts"
+        webhookSecret: MSTEAMS_ALERTS_WEBHOOK
+      payments:
+        name: "Payment Notifications"
+        webhookSecret: MSTEAMS_PAYMENTS_WEBHOOK
+      settlement:
+        name: "Settlement Updates"
+        webhookSecret: MSTEAMS_SETTLEMENT_WEBHOOK
+      compliance:
+        name: "Compliance Alerts"
+        webhookSecret: MSTEAMS_COMPLIANCE_WEBHOOK
+      operations:
+        name: "Operations"
+        webhookSecret: MSTEAMS_OPERATIONS_WEBHOOK
+
+# MSTeams Notification Module Configuration
+msteams-notification:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/msteams-notification
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 80
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: teams.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - teams.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: MSTEAMS_WEBHOOK_URL
+      valueFrom:
+        secretKeyRef:
+          name: korenet-connectors
+          key: msteams-webhook-url
+          optional: true
+    - name: AZURE_TENANT_ID
+      valueFrom:
+        secretKeyRef:
+          name: korenet-connectors
+          key: azure-tenant-id
+          optional: true
+
+# Email Service Configuration
+email-service:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/email-service
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 80
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: email.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - email.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: SMTP_HOST
+      value: "smtp.korenet.cloud"
+    - name: SMTP_PORT
+      value: "587"
+    - name: SENDGRID_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: korenet-connectors
+          key: sendgrid-api-key
+          optional: true
+
 # Deployment trigger: 2025-12-17T06:29:17Z - Clearstream and CoreLedger API endpoints
