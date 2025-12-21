@@ -33,7 +33,7 @@ app.MapPost("/notify", async (NotificationRequest req) =>
         themeColor = req.Level == "error" ? "FF0000" : req.Level == "warning" ? "FFA500" : "00FF00"
     };
     var response = await client.PostAsJsonAsync(
-        Environment.GetEnvironmentVariable("MSTEAMS_WEBHOOK_URL") ?? "https://outlook.office.com/webhook/korenet",
+        Environment.GetEnvironmentVariable("MSTEAMS_WEBHOOK_URL") ?? "https://korenet.webhook.office.com/webhookb2/korenet-notifications",
         payload
     );
     return Results.Ok(new { sent = response.IsSuccessStatusCode });

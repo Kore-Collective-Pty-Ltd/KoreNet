@@ -45,7 +45,7 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Preparing to send email from {From} to {To}", request.From, string.Join(", ", request.To));
 
-                var smtpHost = _configuration["Email:SmtpHost"] ?? "smtp.investec.co.za";
+                var smtpHost = _configuration["Email:SmtpHost"] ?? "smtp.korenet.cloud";
                 var smtpPort = int.Parse(_configuration["Email:SmtpPort"] ?? "587");
                 var smtpUser = _configuration["Email:SmtpUser"] ?? request.From;
                 var smtpPassword = _configuration["Email:SmtpPassword"];
