@@ -154,6 +154,9 @@ builder.Services.AddScoped<Common.Fabric.Services.IComprehensiveTraceGenerationS
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
 
+// Microsoft 365 Graph Email Service - ops@korenet.cloud and bryan@korenet.cloud mailboxes
+builder.Services.AddSingleton<Common.Fabric.Services.IEmailService, KoreNet.API.Services.MicrosoftGraphEmailService>();
+
 builder.Services.AddFabricData(builder.Configuration);
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
