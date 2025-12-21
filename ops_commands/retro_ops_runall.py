@@ -333,7 +333,7 @@ class TransactionScanner:
                 logger.error(f"Failed to fetch page {page}: {e}")
                 break
 
-            items = data if isinstance(data, list) else data.get("items", [])
+            items = data if isinstance(data, list) else data.get("transactions", data.get("items", []))
             for item in items:
                 tx = self._parse_transaction(item)
                 if tx:
