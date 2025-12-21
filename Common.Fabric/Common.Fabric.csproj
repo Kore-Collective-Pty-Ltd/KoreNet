@@ -27,8 +27,8 @@
       <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.1" />
       <PackageReference Include="Microsoft.ApplicationInsights" Version="2.22.0" />
       <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
-      <PackageReference Include="Polly" Version="8.4.2" />
-      <PackageReference Include="Polly.Extensions" Version="8.4.2" />
+            <PackageReference Include="Polly" Version="8.2.0" />
+            <PackageReference Include="Polly.Extensions" Version="8.2.0" />
       <PackageReference Include="OpenTelemetry" Version="1.9.0" />
       <PackageReference Include="OpenTelemetry.Api" Version="1.9.0" />
       <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.9.0" />
@@ -38,7 +38,7 @@
     <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Grpc.Core" Version="2.*" />
+<PackageReference Include="Grpc.Core" Version="2.*" />
     <PackageReference Include="Grpc.Core.Api" Version="2.*" />
     <PackageReference Include="Grpc.Net.Client" Version="2.*" />
     <PackageReference Include="Grpc.Net.ClientFactory" Version="2.*" />
