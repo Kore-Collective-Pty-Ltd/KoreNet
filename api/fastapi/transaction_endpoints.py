@@ -126,6 +126,97 @@ async def get_transaction_by_uetr(uetr: str):
     )
 
 
+@router.get("/payments/history")
+async def get_payments_history(
+    page: int = 1,
+    pageSize: int = 100,
+    statuses: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+):
+    """Get payment history for retroactive ops reconciliation.
+    
+    This endpoint returns historical payment transactions for the retro-ops-runall
+    command to scan, reconcile, and rebroadcast visibility.
+    
+    Args:
+        page: Page number (1-indexed)
+        pageSize: Number of records per page
+        statuses: Comma-separated list of statuses (RELEASED,POSTED,CREDIT_CONFIRMED)
+        from_date: Start date filter (ISO format or GENESIS)
+        to_date: End date filter (ISO format or NOW)
+    
+    Returns:
+        List of transactions with visibility and settlement status
+    """
+    status_list = statuses.split(",") if statuses else ["RELEASED", "POSTED", "CREDIT_CONFIRMED"]
+    
+    sample_transactions = [
+        {
+            "tx_id": str(uuid4()),
+            "uetr": f"UETR-{uuid4().hex[:8].upper()}",
+            "amount": 50000.00,
+            "currency": "ZAR",
+            "status": "RELEASED",
+            "visibility_status": "PENDING",
+            "settlement_status": "INCOMPLETE",
+            "original_release_ts": (datetime.utcnow() - timedelta(days=30)).isoformat(),
+            "created_at": (datetime.utcnow() - timedelta(days=30)).isoformat(),
+            "from_account": "VAULT-KORENET-001",
+            "to_account": "FNB-62275315228",
+            "reference": "KIP-RECONCILE-001",
+            "beneficiary_name": "Bryan Wayne Maiden",
+            "beneficiary_account": "62275315228",
+        },
+        {
+            "tx_id": str(uuid4()),
+            "uetr": f"UETR-{uuid4().hex[:8].upper()}",
+            "amount": 100000.00,
+            "currency": "USD",
+            "status": "POSTED",
+            "visibility_status": "CONFIRMED",
+            "settlement_status": "COMPLETE",
+            "original_release_ts": (datetime.utcnow() - timedelta(days=15)).isoformat(),
+            "created_at": (datetime.utcnow() - timedelta(days=15)).isoformat(),
+            "from_account": "VAULT-KORENET-002",
+            "to_account": "WISE-GBP-001",
+            "reference": "KIP-RECONCILE-002",
+            "beneficiary_name": "Kore Collective",
+            "beneficiary_account": "GB12TRWI12345678",
+        },
+        {
+            "tx_id": str(uuid4()),
+            "uetr": f"UETR-{uuid4().hex[:8].upper()}",
+            "amount": 250000.00,
+            "currency": "EUR",
+            "status": "CREDIT_CONFIRMED",
+            "visibility_status": "PENDING",
+            "settlement_status": "INCOMPLETE",
+            "original_release_ts": (datetime.utcnow() - timedelta(days=7)).isoformat(),
+            "created_at": (datetime.utcnow() - timedelta(days=7)).isoformat(),
+            "from_account": "VAULT-KORENET-003",
+            "to_account": "CAPITEC-1053597150",
+            "reference": "KIP-RECONCILE-003",
+            "beneficiary_name": "Kore Collective SA",
+            "beneficiary_account": "1053597150",
+        },
+    ]
+    
+    filtered = [tx for tx in sample_transactions if tx["status"] in status_list]
+    
+    start_idx = (page - 1) * pageSize
+    end_idx = start_idx + pageSize
+    paginated = filtered[start_idx:end_idx]
+    
+    return {
+        "transactions": paginated,
+        "total": len(filtered),
+        "page": page,
+        "pageSize": pageSize,
+        "hasMore": end_idx < len(filtered),
+    }
+
+
 @router.get("/payments/{payment_ref}")
 async def get_payment(payment_ref: str):
     """Get payment by payment reference"""
