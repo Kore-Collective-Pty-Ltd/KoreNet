@@ -39,6 +39,8 @@ import requests
 import logging
 import threading
 import argparse
+import copy
+import tempfile
 from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, List, Optional, Tuple
 from pathlib import Path
@@ -259,6 +261,19 @@ class RetroOpsGlobalForceReconcile:
         self.idempotency_state: Dict[str, Dict[str, str]] = {}
         self.idempotency_file = self.output_dir / "idempotency_state.json"
         
+        # Thread-safe locks for concurrent access
+        self._idempotency_lock = threading.Lock()
+        self._results_lock = threading.Lock()
+        self._operations_log_lock = threading.Lock()
+        
+        # Thread-safe counters for summary statistics
+        self._transactions_processed_count = 0
+        self._transactions_reconciled_count = 0
+        self._transactions_failed_count = 0
+        self._gfo_operations_executed_count = 0
+        self._ull_broadcasts_completed_count = 0
+        self._counters_lock = threading.Lock()
+        
         # Execution summary
         self.summary = RetroOpsExecutionSummary(
             session_id=self.session_id,
@@ -299,9 +314,29 @@ class RetroOpsGlobalForceReconcile:
                     pass
     
     def _save_idempotency_state(self):
-        """Save idempotency state to file"""
-        with open(self.idempotency_file, "w") as f:
-            json.dump(self.idempotency_state, f, indent=2, default=str)
+        """Save idempotency state to file with thread-safe deep copy and atomic write"""
+        # Take a deep copy under lock to avoid "dictionary changed size during iteration"
+        with self._idempotency_lock:
+            # Deep copy nested dicts to avoid race conditions during serialization
+            state_copy = {
+                tx_id: {op: dict(meta) for op, meta in ops.items()}
+                for tx_id, ops in self.idempotency_state.items()
+            }
+        
+        # Write to temp file then atomically rename to avoid corrupted state on interruption
+        temp_file = self.idempotency_file.with_suffix('.json.tmp')
+        try:
+            with open(temp_file, "w") as f:
+                json.dump(state_copy, f, indent=2, default=str)
+            # Atomic rename (on POSIX systems)
+            os.replace(temp_file, self.idempotency_file)
+        except Exception as e:
+            logger.warning(f"Failed to save idempotency state: {e}")
+            if temp_file.exists():
+                try:
+                    temp_file.unlink()
+                except:
+                    pass
     
     def _initialize_credentials(self):
         """Initialize authentication credentials"""
@@ -477,7 +512,7 @@ class RetroOpsGlobalForceReconcile:
             return {"status_code": 500, "error": str(e), "success": False, "sentinel_trace_id": sentinel_trace_id}
     
     def log_operation(self, operation: str, status: str, details: dict = None):
-        """Log operation with Sentinel audit"""
+        """Log operation with Sentinel audit (thread-safe)"""
         entry = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "session_id": self.session_id,
@@ -486,31 +521,35 @@ class RetroOpsGlobalForceReconcile:
             "sentinel_trace_id": self.generate_sentinel_trace_id(),
             "details": details or {},
         }
-        self.operations_log.append(entry)
+        with self._operations_log_lock:
+            self.operations_log.append(entry)
         
         status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
         logger.info(f"{status_icon} {operation}: {status}")
     
     def _check_idempotency(self, tx_id: str, operation: str) -> bool:
-        """Check if operation was already completed for this transaction"""
-        if tx_id in self.idempotency_state:
-            op_state = self.idempotency_state[tx_id].get(operation, {})
-            if op_state.get("status") == "success":
-                logger.info(f"   Skipping {operation} for {tx_id} (already completed - idempotency)")
-                return True
+        """Check if operation was already completed for this transaction (thread-safe)"""
+        with self._idempotency_lock:
+            if tx_id in self.idempotency_state:
+                op_state = self.idempotency_state[tx_id].get(operation, {})
+                if op_state.get("status") == "success":
+                    logger.info(f"   Skipping {operation} for {tx_id} (already completed - idempotency)")
+                    return True
         return False
     
     def _record_idempotency(self, tx_id: str, operation: str, status: str):
-        """Record operation completion for idempotency"""
-        if tx_id not in self.idempotency_state:
-            self.idempotency_state[tx_id] = {}
+        """Record operation completion for idempotency (thread-safe)"""
+        with self._idempotency_lock:
+            if tx_id not in self.idempotency_state:
+                self.idempotency_state[tx_id] = {}
+            
+            self.idempotency_state[tx_id][operation] = {
+                "status": status,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "session_id": self.session_id,
+            }
         
-        self.idempotency_state[tx_id][operation] = {
-            "status": status,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "session_id": self.session_id,
-        }
-        
+        # Save outside the lock (uses its own locking internally)
         self._save_idempotency_state()
     
     def discover_transactions_genesis_to_now(self) -> List[TransactionDescriptor]:
@@ -808,7 +847,9 @@ class RetroOpsGlobalForceReconcile:
             "sentinel_trace_id": sentinel_trace_id,
         })
         
-        self.summary.gfo_operations_executed += 1
+        # Thread-safe counter increment
+        with self._counters_lock:
+            self._gfo_operations_executed_count += 1
         
         return GFOOperationResult(
             operation=operation,
@@ -890,7 +931,9 @@ class RetroOpsGlobalForceReconcile:
             f"{ULL_ENDPOINT}/broadcast/force-broadcast",
             {**base_payload, "broadcastTargets": ULL_BROADCAST_TARGETS, "broadcastType": "FULL_TRANSACTION"}
         ))
-        self.summary.ull_broadcasts_completed += 1
+        # Thread-safe counter increment
+        with self._counters_lock:
+            self._ull_broadcasts_completed_count += 1
         
         # Operation 7: FORCED VISIBILITY (Blanket Lift)
         results.append(self.execute_gfo_operation(
@@ -1054,7 +1097,7 @@ class RetroOpsGlobalForceReconcile:
         return results
     
     def process_transaction(self, tx: TransactionDescriptor) -> Dict[str, Any]:
-        """Process a single transaction with all 16 GFO operations"""
+        """Process a single transaction with all 16 GFO operations (thread-safe)"""
         logger.info("")
         logger.info("=" * 100)
         logger.info(f"PROCESSING TRANSACTION: {tx.id}")
@@ -1068,7 +1111,9 @@ class RetroOpsGlobalForceReconcile:
         # Execute all 16 GFO operations
         operations_results = self.execute_all_16_gfo_operations(tx)
         
-        self.results[tx.id] = operations_results
+        # Thread-safe results storage
+        with self._results_lock:
+            self.results[tx.id] = operations_results
         
         successful = sum(1 for r in operations_results if r.status in ["SUCCESS", "EXECUTED"])
         skipped = sum(1 for r in operations_results if r.status == "SKIPPED")
@@ -1079,9 +1124,11 @@ class RetroOpsGlobalForceReconcile:
         logger.info(f"   Successful: {successful}")
         logger.info(f"   Skipped (Idempotency): {skipped}")
         
-        self.summary.transactions_processed += 1
-        if successful > 0:
-            self.summary.transactions_reconciled += 1
+        # Thread-safe counter increments
+        with self._counters_lock:
+            self._transactions_processed_count += 1
+            if successful > 0:
+                self._transactions_reconciled_count += 1
         
         return {
             "transaction_id": tx.id,
@@ -1217,7 +1264,9 @@ class RetroOpsGlobalForceReconcile:
                             "status": "FAILED",
                             "error": str(e),
                         })
-                        self.summary.transactions_failed += 1
+                        # Thread-safe counter increment
+                        with self._counters_lock:
+                            self._transactions_failed_count += 1
         else:
             # Sequential execution
             for tx in transactions:
@@ -1231,7 +1280,17 @@ class RetroOpsGlobalForceReconcile:
                         "status": "FAILED",
                         "error": str(e),
                     })
-                    self.summary.transactions_failed += 1
+                    # Thread-safe counter increment (consistent with parallel path)
+                    with self._counters_lock:
+                        self._transactions_failed_count += 1
+        
+        # Sync thread-safe counters to summary after parallel execution completes
+        with self._counters_lock:
+            self.summary.transactions_processed = self._transactions_processed_count
+            self.summary.transactions_reconciled = self._transactions_reconciled_count
+            self.summary.transactions_failed = self._transactions_failed_count
+            self.summary.gfo_operations_executed = self._gfo_operations_executed_count
+            self.summary.ull_broadcasts_completed = self._ull_broadcasts_completed_count
         
         # Phase 3: Reconcile all ledgers
         logger.info("")
