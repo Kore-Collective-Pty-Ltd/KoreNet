@@ -9,29 +9,18 @@ Process and deliver recent SWIFT confirmations that weren't delivered
 """
 
 
+import datetime
+import json
+import os
+from typing import Any, Dict
 
 import requests
-
-import json
-
-import datetime
-
-import os
-
-from typing import Dict, Any
-
-from requests.exceptions import RequestException
-
-from reportlab.lib.pagesizes import letter
-
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-
-from reportlab.lib.units import inch
-
 from reportlab.lib import colors
-
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from requests.exceptions import RequestException
 
 
 class RecentSwiftConfirmationProcessor:
@@ -42,95 +31,69 @@ class RecentSwiftConfirmationProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            # self.api_base_url = "http://localhost:8081/api/v1"
+            # self.api_base_url = "https://api.korenet.cloud/api/v1"
 
-        # self.headers = {
+            # self.headers = {
 
             # "Content-Type": "application/json",
 
-#             "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"
+            #             "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"
 
-        # }
+            # }
 
-        
-
-        # self.recent_transfers = [
+            # self.recent_transfers = [
 
             {
-
                 # "transfer_id": "PAY-20250813-0001",
-
                 "amount": 312000000.00,
-
                 # "currency": "USD",
-
                 # "beneficiary_name": "EMPRESA TEJEDA MONTILLA, SRL",
-
                 # "account_number": "3200708998",
-
                 # "bank_name": "CITIBANK F.S.B",
-
                 # "swift_code": "CTIUS33",
-
                 # "address": "8750 DORAL BLVD, MIAMI, FLORIDA 33178, UNITED STATES",
-
                 # "kore_id": "13082502/01140001-840c-0a1b-03e8-00010da94eae",
-
                 # "purpose": "Payment to EMPRESA TEJEDA MONTILLA, SRL",
-
                 # "country": "UNITED STATES"
-
             },
 
             {
-
                 # "transfer_id": "KORE-INF01-200MUSD",
-
                 "amount": 200000000.00,
-
                 # "currency": "USD",
-
                 # "beneficiary_name": "Harver Portes",
-
                 # "account_number": "4001234567890",
-
                 # "bank_name": "Citibank N.A.",
-
                 # "swift_code": "CITIUS33XXX",
-
                 # "address": "New York, NY, UNITED STATES",
-
                 # "kore_id": "13082502/01140001-840c-0a1b-03e8-0001064157f9",
-
                 # "purpose": "Corporate payment from KoreNet Vault INF-01-SOV",
-
                 # "country": "UNITED STATES"
-
             },
 
             # {
 
-                # "transfer_id": "KORE-INF01-500KUSD",
+            # "transfer_id": "KORE-INF01-500KUSD",
 
-                # "amount": 500000.00,
+            # "amount": 500000.00,
 
-                # "currency": "USD",
+            # "currency": "USD",
 
-                # "beneficiary_name": "Cottonwood Title",
+            # "beneficiary_name": "Cottonwood Title",
 
-                # "account_number": "9988776655",
+            # "account_number": "9988776655",
 
-                # "bank_name": "Cottonwood Title",
+            # "bank_name": "Cottonwood Title",
 
-                # "swift_code": "COTTONWDXXX",
+            # "swift_code": "COTTONWDXXX",
 
-                # "address": "Denver, CO, UNITED STATES",
+            # "address": "Denver, CO, UNITED STATES",
 
-                # "kore_id": "13082502/01140001-840c-0a1b-03e8-000108b10594",
+            # "kore_id": "13082502/01140001-840c-0a1b-03e8-000108b10594",
 
-                # "purpose": "Corporate payment from KoreNet Vault INF-01-SOV",
+            # "purpose": "Corporate payment from KoreNet Vault INF-01-SOV",
 
-                # "country": "UNITED STATES"
+            # "country": "UNITED STATES"
 
             # }
 
@@ -140,319 +103,274 @@ class RecentSwiftConfirmationProcessor:
 
     # def generate_swift_confirmation_pdf(self, transfer_data: Dict[str, Any]) -> str:
 
-        # """Generate comprehensive SWIFT MT103 confirmation PDF"""
+    # """Generate comprehensive SWIFT MT103 confirmation PDF"""
 
-        
+    # filename = f"KoreNet_SWIFT_Confirmation_{transfer_data['transfer_id'].replace('-', '_')}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
 
-        # filename = f"KoreNet_SWIFT_Confirmation_{transfer_data['transfer_id'].replace('-', '_')}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    # doc = SimpleDocTemplate(filename, pagesize=letter)
 
-        
+    # styles = getSampleStyleSheet()
 
-        # doc = SimpleDocTemplate(filename, pagesize=letter)
+    # title_style = ParagraphStyle(
 
-        # styles = getSampleStyleSheet()
+    # 'CustomTitle',
 
-        
+    # parent=styles['Heading1'],
 
-        # title_style = ParagraphStyle(
+    # fontSize=16,
 
-            # 'CustomTitle',
+    # spaceAfter=30,
 
-            # parent=styles['Heading1'],
+    # textColor=colors.darkblue,
 
-            # fontSize=16,
+    # alignment=1  # Center alignment
 
-            # spaceAfter=30,
+    # )
 
-            # textColor=colors.darkblue,
+    # header_style = ParagraphStyle(
 
-            # alignment=1  # Center alignment
+    # 'CustomHeader',
 
-        # )
+    # parent=styles['Heading2'],
 
-        
+    # fontSize=12,
 
-        # header_style = ParagraphStyle(
+    # spaceAfter=12,
 
-            # 'CustomHeader',
+    # textColor=colors.darkblue
 
-            # parent=styles['Heading2'],
+    # )
 
-            # fontSize=12,
+    # content = []
 
-            # spaceAfter=12,
+    # content.append(Paragraph("SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER", title_style))
 
-            # textColor=colors.darkblue
+    # content.append(Paragraph("CONFIRMATION COPY", title_style))
 
-        # )
+    # content.append(Spacer(1, 20))
 
-        
+    # content.append(Paragraph("KoreNet Settlement Network - KORENETVXXX", header_style))
 
-        # content = []
+    # content.append(Spacer(1, 12))
 
-        
+    # swift_data = [
 
-        # content.append(Paragraph("SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER", title_style))
+    # ["SWIFT Message Type:", "MT103 - Single Customer Credit Transfer"],
 
-        # content.append(Paragraph("CONFIRMATION COPY", title_style))
+    # ["Field 20: Transaction Reference", transfer_data['transfer_id']],
 
-        # content.append(Spacer(1, 20))
+    # ["Field 23B: Bank Operation Code", "CRED"],
 
-        
+    # ["Field 32A: Value Date/Currency/Amount", f"250813{transfer_data['currency']}{transfer_data['amount']:,.2f}"],
 
-        # content.append(Paragraph("KoreNet Settlement Network - KORENETVXXX", header_style))
+    # ["Field 50K: Ordering Customer", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nSOUTH AFRICA"],
 
-        # content.append(Spacer(1, 12))
+    # ["Field 52A: Ordering Institution", "KORENETVXXX"],
 
-        
+    # ["Field 57A: Account With Institution", transfer_data['swift_code']],
 
-        # swift_data = [
+    # ["Field 59: Beneficiary Customer", f"{transfer_data['beneficiary_name']}\nAccount: {transfer_data['account_number']}\n{transfer_data['bank_name']}\n{transfer_data['address']}"],
 
-            # ["SWIFT Message Type:", "MT103 - Single Customer Credit Transfer"],
+    # ["Field 70: Remittance Information", f"{transfer_data['purpose']}\nKOREID: {transfer_data['kore_id']}"],
 
-            # ["Field 20: Transaction Reference", transfer_data['transfer_id']],
-
-            # ["Field 23B: Bank Operation Code", "CRED"],
-
-            # ["Field 32A: Value Date/Currency/Amount", f"250813{transfer_data['currency']}{transfer_data['amount']:,.2f}"],
-
-            # ["Field 50K: Ordering Customer", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nSOUTH AFRICA"],
-
-            # ["Field 52A: Ordering Institution", "KORENETVXXX"],
-
-            # ["Field 57A: Account With Institution", transfer_data['swift_code']],
-
-            # ["Field 59: Beneficiary Customer", f"{transfer_data['beneficiary_name']}\nAccount: {transfer_data['account_number']}\n{transfer_data['bank_name']}\n{transfer_data['address']}"],
-
-            # ["Field 70: Remittance Information", f"{transfer_data['purpose']}\nKOREID: {transfer_data['kore_id']}"],
-
-            # ["Field 71A: Details of Charges", "OUR"]
+    # ["Field 71A: Details of Charges", "OUR"]
 
     # ]
 
-        
+    # swift_table = Table(swift_data, colWidths=[2.5*inch, 4*inch])
 
-        # swift_table = Table(swift_data, colWidths=[2.5*inch, 4*inch])
+    # swift_table.setStyle(TableStyle([
 
-        # swift_table.setStyle(TableStyle([
+    # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+    # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+    # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+    # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+    # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+    # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+    # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+    # ('VALIGN', (0, 0), (-1, -1), 'TOP'),
 
-            # ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+    # ]))
 
-        # ]))
+    # content.append(swift_table)
 
-        
+    # content.append(Spacer(1, 20))
 
-        # content.append(swift_table)
+    # content.append(Paragraph("Settlement Details:", header_style))
 
-        # content.append(Spacer(1, 20))
+    # settlement_data = [
 
-        
+    # ["Message ID:", transfer_data['transfer_id']],
 
-        # content.append(Paragraph("Settlement Details:", header_style))
+    # ["Instruction ID:", transfer_data['transfer_id']],
 
-        # settlement_data = [
+    # ["Transaction ID:", transfer_data['transfer_id']],
 
-            # ["Message ID:", transfer_data['transfer_id']],
+    # ["Creation Date/Time:", "2025-08-13T12:00:00Z"],
 
-            # ["Instruction ID:", transfer_data['transfer_id']],
+    # ["Settlement Method:", "CLRG (Clearing)"],
 
-            # ["Transaction ID:", transfer_data['transfer_id']],
+    # ["Priority:", "HIGH"],
 
-            # ["Creation Date/Time:", "2025-08-13T12:00:00Z"],
-
-            # ["Settlement Method:", "CLRG (Clearing)"],
-
-            # ["Priority:", "HIGH"],
-
-            # ["Settlement Type:", "REAL"]
+    # ["Settlement Type:", "REAL"]
 
     # ]
 
-        
+    # settlement_table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
 
-        # settlement_table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
+    # settlement_table.setStyle(TableStyle([
 
-        # settlement_table.setStyle(TableStyle([
+    # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+    # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+    # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+    # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+    # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+    # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+    # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+    # ]))
 
-        # ]))
+    # content.append(settlement_table)
 
-        
+    # content.append(Spacer(1, 20))
 
-        # content.append(settlement_table)
+    # content.append(Paragraph("Multi-Signature Validation:", header_style))
 
-        # content.append(Spacer(1, 20))
+    # validation_data = [
 
-        
+    # ["Primary Authority:", "General Benjii"],
 
-        # content.append(Paragraph("Multi-Signature Validation:", header_style))
+    # ["Secondary Authority:", "BW Maiden"],
 
-        # validation_data = [
+    # ["System Authority:", "settlement.executor@korenet.vip"],
 
-            # ["Primary Authority:", "General Benjii"],
+    # ["Validation Status:", "APPROVED"],
 
-            # ["Secondary Authority:", "BW Maiden"],
-
-            # ["System Authority:", "settlement.executor@korenet.vip"],
-
-            # ["Validation Status:", "APPROVED"],
-
-            # ["Validation Timestamp:", "2025-08-13T12:00:00Z"]
+    # ["Validation Timestamp:", "2025-08-13T12:00:00Z"]
 
     # ]
 
-        
+    # validation_table = Table(validation_data, colWidths=[2.5*inch, 4*inch])
 
-        # validation_table = Table(validation_data, colWidths=[2.5*inch, 4*inch])
+    # validation_table.setStyle(TableStyle([
 
-        # validation_table.setStyle(TableStyle([
+    # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+    # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+    # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+    # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+    # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+    # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+    # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+    # ]))
 
-        # ]))
+    # content.append(validation_table)
 
-        
+    # content.append(Spacer(1, 20))
 
-        # content.append(validation_table)
+    # content.append(Paragraph("Processing Status:", header_style))
 
-        # content.append(Spacer(1, 20))
+    # processing_data = [
 
-        
+    # ["API Response:", "200 OK"],
 
-        # content.append(Paragraph("Processing Status:", header_style))
+    # ["Settlement Status:", "Successfully Executed"],
 
-        # processing_data = [
+    # ["SWIFT Network:", "Processing Initiated"],
 
-            # ["API Response:", "200 OK"],
+    # ["Processing Time:", "Real-time via PACS webhook"],
 
-            # ["Settlement Status:", "Successfully Executed"],
-
-            # ["SWIFT Network:", "Processing Initiated"],
-
-            # ["Processing Time:", "Real-time via PACS webhook"],
-
-            # ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"]
+    # ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"]
 
     # ]
 
-        
+    # processing_table = Table(processing_data, colWidths=[2.5*inch, 4*inch])
 
-        # processing_table = Table(processing_data, colWidths=[2.5*inch, 4*inch])
+    # processing_table.setStyle(TableStyle([
 
-        # processing_table.setStyle(TableStyle([
+    # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+    # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+    # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+    # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+    # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+    # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+    # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+    # ]))
 
-        # ]))
+    # content.append(processing_table)
 
-        
+    # content.append(Spacer(1, 20))
 
-        # content.append(processing_table)
+    # content.append(Paragraph("Regulatory Compliance:", header_style))
 
-        # content.append(Spacer(1, 20))
+    # compliance_data = [
 
-        
+    # ["PACS.008.001.08:", "Compliant"],
 
-        # content.append(Paragraph("Regulatory Compliance:", header_style))
+    # ["AML Screening:", "Passed"],
 
-        # compliance_data = [
+    # ["KYC Verification:", "Completed"],
 
-            # ["PACS.008.001.08:", "Compliant"],
+    # ["Sanctions Check:", "Clear"],
 
-            # ["AML Screening:", "Passed"],
+    # ["Risk Assessment:", f"High-value international transfer approved"],
 
-            # ["KYC Verification:", "Completed"],
-
-            # ["Sanctions Check:", "Clear"],
-
-            # ["Risk Assessment:", f"High-value international transfer approved"],
-
-            # ["Audit Trail:", "Complete"]
+    # ["Audit Trail:", "Complete"]
 
     # ]
 
-        
+    # compliance_table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
 
-        # compliance_table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
+    # compliance_table.setStyle(TableStyle([
 
-        # compliance_table.setStyle(TableStyle([
+    # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+    # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+    # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+    # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+    # ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+    # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+    # ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+    # ]))
 
-        # ]))
+    # content.append(compliance_table)
 
-        
+    # content.append(Spacer(1, 30))
 
-        # content.append(compliance_table)
+    # footer_text = f"""
 
-        # content.append(Spacer(1, 30))
-
-        
-
-        # footer_text = f"""
 
 # This is a computer-generated SWIFT MT103 confirmation document.
 
@@ -465,385 +383,353 @@ class RecentSwiftConfirmationProcessor:
 # Distribution: Authorized Personnel Only
 
 
-
 # KORENET SETTLEMENT NETWORK
 
 # SWIFT BIC: KORENETVXXX
 
 # Institutional Financial Infrastructure
 
-        # """
+# """
 
-        
 
-        # content.append(Paragraph(footer_text, styles['Normal']))
+# content.append(Paragraph(footer_text, styles['Normal']))
 
-        
 
-        # doc.build(content)
+# doc.build(content)
 
-        # return filename
+# return filename
 
-    
 
-    # def process_recent_confirmations(self):
+# def process_recent_confirmations(self):
 
-        # """Process and generate PDFs for recent SWIFT confirmations"""
+# """Process and generate PDFs for recent SWIFT confirmations"""
 
-        
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        # print("KORENET RECENT SWIFT CONFIRMATIONS PROCESSOR")
+# print("KORENET RECENT SWIFT CONFIRMATIONS PROCESSOR")
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        # print()
+# print()
 
-        # print("Processing recent SWIFT MT103 confirmations that weren't delivered...")
+# print("Processing recent SWIFT MT103 confirmations that weren't delivered...")
 
-        # print(f"Total Confirmations: {len(self.recent_transfers)}")
+# print(f"Total Confirmations: {len(self.recent_transfers)}")
 
-        # print()
+# print()
 
-        
 
-        # generated_pdfs = []
+# generated_pdfs = []
 
-        
 
-        # for i, transfer in enumerate(self.recent_transfers, 1):
+# for i, transfer in enumerate(self.recent_transfers, 1):
 
-            # print(f"Processing {i}/{len(self.recent_transfers)}: {transfer['transfer_id']}")
+# print(f"Processing {i}/{len(self.recent_transfers)}: {transfer['transfer_id']}")
 
-            # print(f"   Amount: {transfer['currency']} {transfer['amount']:,.2f}")
+# print(f"   Amount: {transfer['currency']} {transfer['amount']:,.2f}")
 
-            # print(f"   Beneficiary: {transfer['beneficiary_name']}")
+# print(f"   Beneficiary: {transfer['beneficiary_name']}")
 
-            # print(f"   Country: {transfer['country']}")
+# print(f"   Country: {transfer['country']}")
 
-            
 
-            # try:
+# try:
 
-                # pdf_filename = self.generate_swift_confirmation_pdf(transfer)
+# pdf_filename = self.generate_swift_confirmation_pdf(transfer)
 
-                # generated_pdfs.append(pdf_filename)
+# generated_pdfs.append(pdf_filename)
 
-                # print(f"✅ Generated PDF: {pdf_filename}")
+# print(f"✅ Generated PDF: {pdf_filename}")
 
-                
 
-            # except Exception as e:
+# except Exception as e:
 
-                # print(f"❌ Failed to generate PDF: {str(e)}")
+# print(f"❌ Failed to generate PDF: {str(e)}")
 
-            
 
-            # print()
+# print()
 
-        
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        # print("PROCESSING COMPLETE")
+# print("PROCESSING COMPLETE")
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        # print()
+# print()
 
-        # print(f"Generated PDFs: {len(generated_pdfs)}")
+# print(f"Generated PDFs: {len(generated_pdfs)}")
 
-        # for pdf in generated_pdfs:
+# for pdf in generated_pdfs:
 
-            # print(f"📄 {pdf}")
+# print(f"📄 {pdf}")
 
-        
 
-        # print()
+# print()
 
-        # print("All recent SWIFT MT103 confirmations have been processed and are ready for delivery.")
+# print("All recent SWIFT MT103 confirmations have been processed and are ready for delivery.")
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        
 
-        # return generated_pdfs
-
+# return generated_pdfs
 
 
 # def main():
-    # pass
+# pass
 
-    # processor = RecentSwiftConfirmationProcessor()
+# processor = RecentSwiftConfirmationProcessor()
 
-    # processor.process_recent_confirmations()
-
+# processor.process_recent_confirmations()
 
 
 # if __name__ == "__main__":
 
-    # main()
+# main()
 
-        # content.append(Paragraph("CONFIRMATION COPY", title_style))
+# content.append(Paragraph("CONFIRMATION COPY", title_style))
 
-        # content.append(Spacer(1, 20))
+# content.append(Spacer(1, 20))
 
-        
 
-        # content.append(Paragraph("KoreNet Settlement Network - KORENETVXXX", header_style))
+# content.append(Paragraph("KoreNet Settlement Network - KORENETVXXX", header_style))
 
-        # content.append(Spacer(1, 12))
+# content.append(Spacer(1, 12))
 
-        
 
-        # swift_data = [
+# swift_data = [
 
-            # ["SWIFT Message Type:", "MT103 - Single Customer Credit Transfer"],
+# ["SWIFT Message Type:", "MT103 - Single Customer Credit Transfer"],
 
-            # ["Field 20: Transaction Reference", transfer_data['transfer_id']],
+# ["Field 20: Transaction Reference", transfer_data['transfer_id']],
 
-            # ["Field 23B: Bank Operation Code", "CRED"],
+# ["Field 23B: Bank Operation Code", "CRED"],
 
-            # ["Field 32A: Value Date/Currency/Amount", f"250813{transfer_data['currency']}{transfer_data['amount']:,.2f}"],
+# ["Field 32A: Value Date/Currency/Amount", f"250813{transfer_data['currency']}{transfer_data['amount']:,.2f}"],
 
-            # ["Field 50K: Ordering Customer", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nSOUTH AFRICA"],
+# ["Field 50K: Ordering Customer", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nSOUTH AFRICA"],
 
-            # ["Field 52A: Ordering Institution", "KORENETVXXX"],
+# ["Field 52A: Ordering Institution", "KORENETVXXX"],
 
-            # ["Field 57A: Account With Institution", transfer_data['swift_code']],
+# ["Field 57A: Account With Institution", transfer_data['swift_code']],
 
-            # ["Field 59: Beneficiary Customer", f"{transfer_data['beneficiary_name']}\nAccount: {transfer_data['account_number']}\n{transfer_data['bank_name']}\n{transfer_data['address']}"],
+# ["Field 59: Beneficiary Customer", f"{transfer_data['beneficiary_name']}\nAccount: {transfer_data['account_number']}\n{transfer_data['bank_name']}\n{transfer_data['address']}"],
 
-            # ["Field 70: Remittance Information", f"{transfer_data['purpose']}\nKOREID: {transfer_data['kore_id']}"],
+# ["Field 70: Remittance Information", f"{transfer_data['purpose']}\nKOREID: {transfer_data['kore_id']}"],
 
-            # ["Field 71A: Details of Charges", "OUR"]
+# ["Field 71A: Details of Charges", "OUR"]
 
-    # ]
+# ]
 
-        
 
-        # swift_table = Table(swift_data, colWidths=[2.5*inch, 4*inch])
+# swift_table = Table(swift_data, colWidths=[2.5*inch, 4*inch])
 
-        # swift_table.setStyle(TableStyle([
+# swift_table.setStyle(TableStyle([
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+# ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+# ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+# ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+# ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+# ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+# ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+# ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-            # ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+# ('VALIGN', (0, 0), (-1, -1), 'TOP'),
 
-        # ]))
+# ]))
 
-        
 
-        # content.append(swift_table)
+# content.append(swift_table)
 
-        # content.append(Spacer(1, 20))
+# content.append(Spacer(1, 20))
 
-        
 
-        # content.append(Paragraph("Settlement Details:", header_style))
+# content.append(Paragraph("Settlement Details:", header_style))
 
-        # settlement_data = [
+# settlement_data = [
 
-            # ["Message ID:", transfer_data['transfer_id']],
+# ["Message ID:", transfer_data['transfer_id']],
 
-            # ["Instruction ID:", transfer_data['transfer_id']],
+# ["Instruction ID:", transfer_data['transfer_id']],
 
-            # ["Transaction ID:", transfer_data['transfer_id']],
+# ["Transaction ID:", transfer_data['transfer_id']],
 
-            # ["Creation Date/Time:", "2025-08-13T12:00:00Z"],
+# ["Creation Date/Time:", "2025-08-13T12:00:00Z"],
 
-            # ["Settlement Method:", "CLRG (Clearing)"],
+# ["Settlement Method:", "CLRG (Clearing)"],
 
-            # ["Priority:", "HIGH"],
+# ["Priority:", "HIGH"],
 
-            # ["Settlement Type:", "REAL"]
+# ["Settlement Type:", "REAL"]
 
-    # ]
+# ]
 
-        
 
-        # settlement_table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
+# settlement_table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
 
-        # settlement_table.setStyle(TableStyle([
+# settlement_table.setStyle(TableStyle([
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+# ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+# ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+# ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+# ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+# ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+# ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+# ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-        # ]))
+# ]))
 
-        
 
-        # content.append(settlement_table)
+# content.append(settlement_table)
 
-        # content.append(Spacer(1, 20))
+# content.append(Spacer(1, 20))
 
-        
 
-        # content.append(Paragraph("Multi-Signature Validation:", header_style))
+# content.append(Paragraph("Multi-Signature Validation:", header_style))
 
-        # validation_data = [
+# validation_data = [
 
-            # ["Primary Authority:", "General Benjii"],
+# ["Primary Authority:", "General Benjii"],
 
-            # ["Secondary Authority:", "BW Maiden"],
+# ["Secondary Authority:", "BW Maiden"],
 
-            # ["System Authority:", "settlement.executor@korenet.vip"],
+# ["System Authority:", "settlement.executor@korenet.vip"],
 
-            # ["Validation Status:", "APPROVED"],
+# ["Validation Status:", "APPROVED"],
 
-            # ["Validation Timestamp:", "2025-08-13T12:00:00Z"]
+# ["Validation Timestamp:", "2025-08-13T12:00:00Z"]
 
-    # ]
+# ]
 
-        
 
-        # validation_table = Table(validation_data, colWidths=[2.5*inch, 4*inch])
+# validation_table = Table(validation_data, colWidths=[2.5*inch, 4*inch])
 
-        # validation_table.setStyle(TableStyle([
+# validation_table.setStyle(TableStyle([
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+# ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+# ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+# ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+# ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+# ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+# ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+# ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-        # ]))
+# ]))
 
-        
 
-        # content.append(validation_table)
+# content.append(validation_table)
 
-        # content.append(Spacer(1, 20))
+# content.append(Spacer(1, 20))
 
-        
 
-        # content.append(Paragraph("Processing Status:", header_style))
+# content.append(Paragraph("Processing Status:", header_style))
 
-        # processing_data = [
+# processing_data = [
 
-            # ["API Response:", "200 OK"],
+# ["API Response:", "200 OK"],
 
-            # ["Settlement Status:", "Successfully Executed"],
+# ["Settlement Status:", "Successfully Executed"],
 
-            # ["SWIFT Network:", "Processing Initiated"],
+# ["SWIFT Network:", "Processing Initiated"],
 
-            # ["Processing Time:", "Real-time via PACS webhook"],
+# ["Processing Time:", "Real-time via PACS webhook"],
 
-            # ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"]
+# ["Execution Timestamp:", datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"]
 
-    # ]
+# ]
 
-        
 
-        # processing_table = Table(processing_data, colWidths=[2.5*inch, 4*inch])
+# processing_table = Table(processing_data, colWidths=[2.5*inch, 4*inch])
 
-        # processing_table.setStyle(TableStyle([
+# processing_table.setStyle(TableStyle([
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+# ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+# ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+# ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+# ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+# ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+# ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+# ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-        # ]))
+# ]))
 
-        
 
-        # content.append(processing_table)
+# content.append(processing_table)
 
-        # content.append(Spacer(1, 20))
+# content.append(Spacer(1, 20))
 
-        
 
-        # content.append(Paragraph("Regulatory Compliance:", header_style))
+# content.append(Paragraph("Regulatory Compliance:", header_style))
 
-        # compliance_data = [
+# compliance_data = [
 
-            # ["PACS.008.001.08:", "Compliant"],
+# ["PACS.008.001.08:", "Compliant"],
 
-            # ["AML Screening:", "Passed"],
+# ["AML Screening:", "Passed"],
 
-            # ["KYC Verification:", "Completed"],
+# ["KYC Verification:", "Completed"],
 
-            # ["Sanctions Check:", "Clear"],
+# ["Sanctions Check:", "Clear"],
 
-            # ["Risk Assessment:", f"High-value international transfer approved"],
+# ["Risk Assessment:", f"High-value international transfer approved"],
 
-            # ["Audit Trail:", "Complete"]
+# ["Audit Trail:", "Complete"]
 
-    # ]
+# ]
 
-        
 
-        # compliance_table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
+# compliance_table = Table(compliance_data, colWidths=[2.5*inch, 4*inch])
 
-        # compliance_table.setStyle(TableStyle([
+# compliance_table.setStyle(TableStyle([
 
-            # ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+# ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
 
-            # ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+# ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 
-            # ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+# ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 
-            # ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+# ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
 
-            # ('FONTSIZE', (0, 0), (-1, -1), 9),
+# ('FONTSIZE', (0, 0), (-1, -1), 9),
 
-            # ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+# ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
 
-            # ('GRID', (0, 0), (-1, -1), 1, colors.black),
+# ('GRID', (0, 0), (-1, -1), 1, colors.black),
 
-        # ]))
+# ]))
 
-        
 
-        # content.append(compliance_table)
+# content.append(compliance_table)
 
-        # content.append(Spacer(1, 30))
+# content.append(Spacer(1, 30))
 
-        
 
-        # footer_text = f"""
+# footer_text = f"""
 
 # This is a computer-generated SWIFT MT103 confirmation document.
 
@@ -856,124 +742,109 @@ class RecentSwiftConfirmationProcessor:
 # Distribution: Authorized Personnel Only
 
 
-
 # KORENET SETTLEMENT NETWORK
 
 # SWIFT BIC: KORENETVXXX
 
 # Institutional Financial Infrastructure
 
-        # """
+# """
 
-        
 
-        # content.append(Paragraph(footer_text, styles['Normal']))
+# content.append(Paragraph(footer_text, styles['Normal']))
 
-        
 
-        # doc.build(content)
+# doc.build(content)
 
-        # return filename
+# return filename
 
-    
 
-    # def process_recent_confirmations(self):
+# def process_recent_confirmations(self):
 
-        # """Process and generate PDFs for recent SWIFT confirmations"""
+# """Process and generate PDFs for recent SWIFT confirmations"""
 
-        
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        # print("KORENET RECENT SWIFT CONFIRMATIONS PROCESSOR")
+# print("KORENET RECENT SWIFT CONFIRMATIONS PROCESSOR")
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        # print()
+# print()
 
-        # print("Processing recent SWIFT MT103 confirmations that weren't delivered...")
+# print("Processing recent SWIFT MT103 confirmations that weren't delivered...")
 
-        # print(f"Total Confirmations: {len(self.recent_transfers)}")
+# print(f"Total Confirmations: {len(self.recent_transfers)}")
 
-        # print()
+# print()
 
-        
 
-        # generated_pdfs = []
+# generated_pdfs = []
 
-        
 
-        # for i, transfer in enumerate(self.recent_transfers, 1):
+# for i, transfer in enumerate(self.recent_transfers, 1):
 
-            # print(f"Processing {i}/{len(self.recent_transfers)}: {transfer['transfer_id']}")
+# print(f"Processing {i}/{len(self.recent_transfers)}: {transfer['transfer_id']}")
 
-            # print(f"   Amount: {transfer['currency']} {transfer['amount']:,.2f}")
+# print(f"   Amount: {transfer['currency']} {transfer['amount']:,.2f}")
 
-            # print(f"   Beneficiary: {transfer['beneficiary_name']}")
+# print(f"   Beneficiary: {transfer['beneficiary_name']}")
 
-            # print(f"   Country: {transfer['country']}")
+# print(f"   Country: {transfer['country']}")
 
-            
 
-            # try:
+# try:
 
-                # pdf_filename = self.generate_swift_confirmation_pdf(transfer)
+# pdf_filename = self.generate_swift_confirmation_pdf(transfer)
 
-                # generated_pdfs.append(pdf_filename)
+# generated_pdfs.append(pdf_filename)
 
-                # print(f"✅ Generated PDF: {pdf_filename}")
+# print(f"✅ Generated PDF: {pdf_filename}")
 
-                
 
-            # except Exception as e:
+# except Exception as e:
 
-                # print(f"❌ Failed to generate PDF: {str(e)}")
+# print(f"❌ Failed to generate PDF: {str(e)}")
 
-            
 
-            # print()
+# print()
 
-        
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        # print("PROCESSING COMPLETE")
+# print("PROCESSING COMPLETE")
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        # print()
+# print()
 
-        # print(f"Generated PDFs: {len(generated_pdfs)}")
+# print(f"Generated PDFs: {len(generated_pdfs)}")
 
-        # for pdf in generated_pdfs:
+# for pdf in generated_pdfs:
 
-            # print(f"📄 {pdf}")
+# print(f"📄 {pdf}")
 
-        
 
-        # print()
+# print()
 
-        # print("All recent SWIFT MT103 confirmations have been processed and are ready for delivery.")
+# print("All recent SWIFT MT103 confirmations have been processed and are ready for delivery.")
 
-        # print("=" * 80)
+# print("=" * 80)
 
-        
 
-        # return generated_pdfs
-
+# return generated_pdfs
 
 
 # def main():
-    # pass
+# pass
 
-    # processor = RecentSwiftConfirmationProcessor()
+# processor = RecentSwiftConfirmationProcessor()
 
-    # processor.process_recent_confirmations()
-
+# processor.process_recent_confirmations()
 
 
 # if __name__ == "__main__":
 
-    # main()
+# main()
 
-    # }
+# }

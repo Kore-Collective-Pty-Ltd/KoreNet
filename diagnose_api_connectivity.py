@@ -3,11 +3,12 @@
 Diagnose KoreNet API connectivity and DNS issues
 """
 
-import socket
-import requests
 import json
+import socket
 import sys
 from urllib.parse import urlparse
+
+import requests
 
 
 def test_dns_resolution(hostname):
@@ -26,7 +27,7 @@ def test_api_endpoint(url, timeout=10):
     """Test API endpoint connectivity"""
     try:
         print(f"🌐 Testing endpoint: {url}")
-        response = requests.get(url, timeout=timeout, verify=False)
+        response = requests.get(url, timeout=timeout, verify=True)
         print(f"Status Code: {response.status_code}")
         print(f"Headers: {dict(response.headers)}")
         if response.status_code == 200:

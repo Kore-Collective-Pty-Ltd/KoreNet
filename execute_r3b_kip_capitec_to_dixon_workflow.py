@@ -97,7 +97,7 @@ class KoreNetR3BKIPCapitecToDixonWorkflow:
         except Exception as e:
             print(f"⚠️  KIP payment API failed: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "payment_id": f"sim_capitec_dixon_3b_{int(time.time())}",
                 "source_account": self.source_account,
                 "destination_account": self.destination_account,

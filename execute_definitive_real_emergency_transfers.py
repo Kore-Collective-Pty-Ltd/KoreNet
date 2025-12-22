@@ -4,18 +4,19 @@ DEFINITIVE REAL EMERGENCY TRANSFERS
 Using Azure Service Principal + Production JWT Secret + All 4 Methods
 150,000 EUR to Luke + 150,000 USD to Lara
 """
-import requests
-import json
-import datetime
-import os
-import uuid
-import hmac
-import hashlib
-import jwt
 import base64
+import datetime
+import hashlib
+import hmac
+import json
+import os
 import subprocess
-from azure.keyvault.secrets import SecretClient
+import uuid
+
+import jwt
+import requests
 from azure.identity import ClientSecretCredential
+from azure.keyvault.secrets import SecretClient
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
@@ -253,8 +254,8 @@ def method_2_lick_superadmin_auth(hmac_key, jwt_token):
                 f"{API_BASE_URL}/transfer/vault-to-vault",
                 json=transfer["payload"],
                 headers=headers,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=60,
             )
 
@@ -366,8 +367,8 @@ def method_3_direct_api_calls(jwt_token):
                     f"{API_BASE_URL}/transfer/vault-to-vault",
                     json=transfer["payload"],
                     headers=headers,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,
                     timeout=60,
                 )
 

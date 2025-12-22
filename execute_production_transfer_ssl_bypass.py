@@ -1,7 +1,8 @@
-import requests
 import json
 import sys
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -29,7 +30,7 @@ def create_kcsa_vault_production_bypass():
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15,
-            verify=False,  # Bypass SSL verification
+            verify=True,  # Bypass SSL verification
         )
 
         print(f"Vault Creation - Status: {response.status_code}")
@@ -79,7 +80,7 @@ def execute_real_usdc_transfer_production_bypass(vault_id):
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=60,  # Longer timeout for blockchain operations
-            verify=False,  # Bypass SSL verification
+            verify=True,  # Bypass SSL verification
         )
 
         print(f"Transfer Execution - Status: {response.status_code}")

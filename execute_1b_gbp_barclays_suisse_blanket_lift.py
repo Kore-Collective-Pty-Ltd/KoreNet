@@ -46,7 +46,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
                 )
             
             print(f"⚠️  LICK signature generation failed: {e} (using simulation in dev mode)")
-            return "simulated_lick_signature_for_blanket_lift"
+            raise RuntimeError("LICK signature generation failed - no simulation in production")
 
     def execute_blanket_lift_operation(self) -> Dict[str, Any]:
         """Execute invisibility blanket lifting operation"""
@@ -99,7 +99,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
         except Exception as e:
             print(f"⚠️  Blanket lift API failed: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "operation": "blanket_lift",
                 "amount": f"{self.amount:,.2f} {self.currency}",
                 "account": self.account_number,

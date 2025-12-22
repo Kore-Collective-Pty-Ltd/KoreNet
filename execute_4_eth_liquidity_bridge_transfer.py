@@ -4,14 +4,15 @@ Execute 4 ETH transfer from KoreNet Liquidity Bridge to destination wallet
 Production-grade ETH blockchain transfer using liquidity bridge system with T+0 settlement
 """
 
-import requests
-import json
-import jwt
 import datetime
-import time
+import json
 import os
 import sys
+import time
 from urllib.parse import urlparse
+
+import jwt
+import requests
 
 # Configuration
 TRANSFER_AMOUNT = 4.0
@@ -24,7 +25,7 @@ JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Mi
 API_ENDPOINTS = [
     "https://api.korenet.cloud",
     "https://api.korenet.vip",
-    "http://localhost:8081",
+    "https://api.korenet.cloud",
     "https://api.kore.vet",
     "https://korenet-api.azurewebsites.net",
 ]

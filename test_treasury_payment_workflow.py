@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-import sys
-import os
 import json
-import requests
+import os
 import sys
 from datetime import datetime
+
+import requests
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
@@ -58,7 +58,7 @@ def test_recipient_creation():
         # Try to get existing recipient first
         get_url = f"{API_BASE_URL}/treasury/recipients?external_reference=bryan@korechain.cloud"
         print(f"GET {get_url}")
-        response = requests.get(get_url, headers=HEADERS, verify=False, timeout=10)
+        response = requests.get(get_url, headers=HEADERS, verify=True, timeout=10)
 
         if response.status_code == 200:
             recipient = response.json()
@@ -69,7 +69,7 @@ def test_recipient_creation():
         post_url = f"{API_BASE_URL}/treasury/recipients"
         print(f"POST {post_url}")
         response = requests.post(
-            post_url, headers=HEADERS, json=recipient_data, verify=False, timeout=10
+            post_url, headers=HEADERS, json=recipient_data, verify=True, timeout=10
         )
 
         if response.status_code in [200, 201]:
@@ -114,7 +114,7 @@ def test_reservation_creation():
         url = f"{API_BASE_URL}/treasury/reservations"
         print(f"POST {url}")
         response = requests.post(
-            url, headers=HEADERS, json=reservation_data, verify=False, timeout=10
+            url, headers=HEADERS, json=reservation_data, verify=True, timeout=10
         )
 
         if response.status_code in [200, 201]:
@@ -170,7 +170,7 @@ def test_transfer_creation(recipient_code, reservation_id):
         url = f"{API_BASE_URL}/treasury/transfers"
         print(f"POST {url}")
         response = requests.post(
-            url, headers=HEADERS, json=transfer_data, verify=False, timeout=10
+            url, headers=HEADERS, json=transfer_data, verify=True, timeout=10
         )
 
         if response.status_code in [200, 201]:
@@ -199,7 +199,7 @@ def test_reservation_commit(reservation_id):
     try:
         url = f"{API_BASE_URL}/treasury/reservations/{reservation_id}/commit"
         print(f"POST {url}")
-        response = requests.post(url, headers=HEADERS, verify=False, timeout=10)
+        response = requests.post(url, headers=HEADERS, verify=True, timeout=10)
 
         if response.status_code == 200:
             reservation = response.json()

@@ -4,13 +4,14 @@ Execute 1B ZAR Transfer to Dixon Attorneys via Payment Webhook
 Using the payment-processed webhook that triggers automated PDF service
 """
 
-import requests
-import json
 import datetime
-import uuid
-import os
+import json
 import logging
+import os
+import uuid
 from decimal import Decimal
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -94,7 +95,7 @@ def execute_payment_webhook_transfer():
             json=webhook_payload,
             headers=webhook_headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Payment Webhook Response Status: {response.status_code}")

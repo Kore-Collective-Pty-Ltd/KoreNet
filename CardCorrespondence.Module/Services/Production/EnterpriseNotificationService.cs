@@ -61,15 +61,19 @@ public class EnterpriseNotificationService
             _logger.LogInformation("Twilio SMS service initialized");
         }
 
-        if (!string.IsNullOrEmpty(_options.SendGrid.ApiKey))
+        if (string.IsNullOrEmpty(_options.SendGrid.ApiKey))
         {
-            _sendGridClient = new SendGridClient(_options.SendGrid.ApiKey);
-            _logger.LogInformation("SendGrid email service initialized");
+            throw new InvalidOperationException("SendGrid:ApiKey must be configured. No dummy keys allowed in production.");
         }
-        else
+        
+        if (_options.SendGrid.ApiKey.Contains("dummy", StringComparison.OrdinalIgnoreCase) ||
+            _options.SendGrid.ApiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
         {
-            _sendGridClient = new SendGridClient("dummy-key"); // Fallback
+            throw new InvalidOperationException("Test or dummy API keys are not allowed. Configure a valid SendGrid API key.");
         }
+        
+        _sendGridClient = new SendGridClient(_options.SendGrid.ApiKey);
+        _logger.LogInformation("SendGrid email service initialized");
 
         if (!string.IsNullOrEmpty(_options.Firebase.CredentialsPath) && File.Exists(_options.Firebase.CredentialsPath))
         {

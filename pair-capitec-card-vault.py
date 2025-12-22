@@ -5,10 +5,11 @@ Card: MRS M HAMMAN, 5284 9735 0366 3678, EXP 12/29
 Savings Account: 1700079873
 """
 
-import requests
 import json
-from datetime import datetime
 import os
+from datetime import datetime
+
+import requests
 
 
 def pair_capitec_card_to_vault():
@@ -32,7 +33,7 @@ def pair_capitec_card_to_vault():
         "cardType": "capitec_debit",
     }
 
-    api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8081/api")
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
     print("💳 Card Details:")
     print(f"   Cardholder: {card_details['cardholderName']}")

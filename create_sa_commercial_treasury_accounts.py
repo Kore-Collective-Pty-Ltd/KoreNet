@@ -301,7 +301,7 @@ class SACommercialTreasuryOrchestrator:
                     "JWT library (PyJWT) not available and placeholder tokens are not allowed in production. "
                     "Install PyJWT: pip install PyJWT"
                 )
-            self.jwt_token = "dev-placeholder-token"
+            raise RuntimeError("JWT token required - no placeholder tokens in production")
             return True
 
     def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:

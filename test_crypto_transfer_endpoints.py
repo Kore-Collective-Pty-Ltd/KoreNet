@@ -2,10 +2,11 @@
 """
 Test crypto-transfer endpoints to investigate 401 authorization errors
 """
-import requests
 import json
-import sys
 import os
+import sys
+
+import requests
 
 
 def test_crypto_transfer_endpoint(endpoint_path, use_auth=False):
@@ -49,8 +50,8 @@ def test_crypto_transfer_endpoint(endpoint_path, use_auth=False):
             json=test_data,
             headers=headers,
             timeout=15,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"Status Code: {response.status_code}")
