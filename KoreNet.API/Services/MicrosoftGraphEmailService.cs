@@ -123,6 +123,9 @@ namespace KoreNet.API.Services
                     }
                 }
 
+                // Note: Don't set From/Sender explicitly - the sender is defined by the
+                // /users/{mailbox}/sendMail endpoint path. Setting From can trigger
+                // "send as/on behalf of" permission checks that may fail even with Mail.Send granted.
                 var message = new Message
                 {
                     Subject = subject,
@@ -133,11 +136,7 @@ namespace KoreNet.API.Services
                     },
                     ToRecipients = toRecipients,
                     CcRecipients = ccRecipients,
-                    BccRecipients = bccRecipients,
-                    From = new Recipient
-                    {
-                        EmailAddress = new EmailAddress { Address = from }
-                    }
+                    BccRecipients = bccRecipients
                 };
 
                 var sendMailRequest = new SendMailPostRequestBody
