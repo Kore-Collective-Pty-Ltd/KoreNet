@@ -154,8 +154,9 @@ builder.Services.AddScoped<Common.Fabric.Services.IComprehensiveTraceGenerationS
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
 
-// Microsoft 365 Graph Email Service - ops@korenet.cloud and bryan@korenet.cloud mailboxes
-builder.Services.AddSingleton<Common.Fabric.Services.IEmailService, KoreNet.API.Services.MicrosoftGraphEmailService>();
+// Microsoft 365 SMTP OAuth2 Email Service - ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud mailboxes
+// Using SMTP with OAuth2 instead of Graph API due to Application Access Policy propagation issues
+builder.Services.AddSingleton<Common.Fabric.Services.IEmailService, KoreNet.API.Services.SmtpOAuth2EmailService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
