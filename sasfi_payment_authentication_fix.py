@@ -3,11 +3,12 @@
 SASFI $20K USD Payment Authentication Fix
 Support user's SASFI payment to SEKIKUBO BADRU at Exim Bank Uganda
 """
-import requests
-import json
-import jwt
 import hashlib
+import json
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 
 def generate_sasfi_jwt_token():
@@ -117,8 +118,8 @@ def test_sasfi_payment_endpoints():
                 json=data,
                 headers=headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"Status Code: {response.status_code}")

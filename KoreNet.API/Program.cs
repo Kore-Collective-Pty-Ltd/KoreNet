@@ -5,6 +5,7 @@ using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
 using Common.Fabric;
+using Common.Fabric.Services.TreasuryTransfer;
 using Microsoft.EntityFrameworkCore;
 
 using KoreNet.API.Handlers;
@@ -152,6 +153,10 @@ builder.Services.AddScoped<Common.Fabric.Services.IComprehensiveTraceGenerationS
 // Blackscreen Validation Service - for verify.korenet.cloud
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
+
+// Microsoft 365 SMTP OAuth2 Email Service - ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud mailboxes
+// Using SMTP with OAuth2 instead of Graph API due to Application Access Policy propagation issues
+builder.Services.AddSingleton<Common.Fabric.Services.IEmailService, KoreNet.API.Services.SmtpOAuth2EmailService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
@@ -651,8 +656,26 @@ builder.Services.AddSingleton<KoreNet.API.Services.IWalletService, KoreNet.API.S
 builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempotencyStore>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
+    var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("IdempotencyStore");
     var primary = new KoreNet.API.Services.Idempotency.RedisIdempotencyStore(cfg);
-    return new KoreNet.API.Services.Idempotency.BlobBackupIdempotencyStore(cfg, primary);
+    
+    // Check if blob backup is configured - if not, use primary only
+    var blobConnectionString = cfg["Idempotency:Blob:ConnectionString"];
+    if (string.IsNullOrWhiteSpace(blobConnectionString))
+    {
+        logger.LogInformation("Blob backup idempotency store not configured - using Redis-only idempotency");
+        return primary;
+    }
+    
+    try
+    {
+        return new KoreNet.API.Services.Idempotency.BlobBackupIdempotencyStore(cfg, primary);
+    }
+    catch (Exception ex)
+    {
+        logger.LogWarning(ex, "Failed to initialize blob backup idempotency store - falling back to Redis-only");
+        return primary;
+    }
 });
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
@@ -881,6 +904,12 @@ builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.F
 
 builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
+
+// Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
+builder.Services.AddCommonFabric(builder.Configuration);
+
+// Treasury Transfer Orchestrator Services
+builder.Services.AddTreasuryTransferOrchestrator();
 
 // RealTimeSettlementService already registered above
 

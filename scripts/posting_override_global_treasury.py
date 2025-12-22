@@ -18,7 +18,7 @@ ACTIONS:
   - ISSUE.SETTLEMENT_CONFIRMATION
 
 Author: KoreNet Systems
-Version: 7.7.77.7.7
+Version: 7.7.7
 """
 
 import argparse

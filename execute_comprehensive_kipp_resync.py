@@ -14,21 +14,22 @@ Executes the detect-and-complete resync strategy for 8 specified financial trans
 Based on KIP_Resync_Workflow with fabric gRPC execution and auto approval mechanisms.
 """
 
-import grpc
-import json
 import datetime
-import os
-import uuid
-import time
-import jwt
-import hmac
 import hashlib
-import subprocess
-import requests
-from typing import Dict, List, Any, Optional, Tuple
-from dataclasses import dataclass
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import hmac
+import json
 import logging
+import os
+import subprocess
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple
+
+import grpc
+import jwt
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -269,7 +270,7 @@ class ComprehensiveKIPPResync:
                 f"{self.api_base_url}/api/AutoApproval/process-bryan-benjii-approvals",
                 headers={"Content-Type": "application/json"},
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

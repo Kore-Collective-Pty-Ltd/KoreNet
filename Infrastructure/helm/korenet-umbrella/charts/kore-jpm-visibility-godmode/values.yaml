@@ -1,0 +1,263 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/kore-jpm-visibility-godmode
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "kore-jpm-visibility-godmode"
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  httpPort: 8080
+  grpcPort: 50051
+  targetHttpPort: 8080
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: jpm-visibility.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-visibility.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: jpm-visibility-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-visibility-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 4000m
+    memory: 8Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - kore-jpm-visibility-godmode
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: VISIBILITY_MODE
+    value: "GODMODE"
+  - name: OMNIVIEW_ENABLED
+    value: "true"
+  - name: REAL_TIME_TRACKING
+    value: "true"
+  - name: APO_VISIBILITY
+    value: "true"
+  - name: LICK_AUTHENTICATION
+    value: "true"
+  - name: UV_LICK_ENABLED
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: PRIMEVAL_INTEGRATION
+    value: "true"
+  - name: TOTALITY_MODE
+    value: "true"
+  - name: CINEMATIC_VISUALIZATION
+    value: "true"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: jpm-visibility-secrets
+      optional: true
+
+# ============================================================================
+# JPM VISIBILITY GODMODE CONFIGURATION - FINAL STATE
+# ============================================================================
+visibilityConfig:
+  mode: "GODMODE"
+  
+  # OmniView Integration
+  omniview:
+    enabled: true
+    mode: "GODMODE"
+    cinematicVisualization: true
+    realTimeTracking: true
+    crossLayerVisibility: true
+    dashboards:
+      - "transaction-flow"
+      - "apo-states"
+      - "ledger-sync"
+      - "compliance-status"
+      - "settlement-tracking"
+  
+  # APO Visibility Pipeline
+  apoStates:
+    - name: "PENDING"
+      description: "Transaction pending initial processing"
+    - name: "VISIBLE"
+      description: "Transaction visible in system"
+    - name: "DEPENDABLE"
+      description: "Transaction verified and dependable"
+    - name: "AVAILABLE"
+      description: "Funds available for use"
+    - name: "SPENDABLE"
+      description: "Funds fully cleared and spendable"
+  
+  # Trace Levels
+  traceLevels:
+    hummingbird:
+      level: 6
+      description: "High-frequency transaction monitoring"
+    sniffsniff:
+      level: 6
+      description: "Deep packet inspection"
+    deepLedger:
+      level: 5
+      description: "Ledger-level transaction tracing"
+    downstream:
+      level: 4
+      description: "Downstream system tracking"
+    upstream:
+      level: 4
+      description: "Upstream source tracking"
+    crossBorder:
+      level: 5
+      description: "Cross-border transaction visibility"
+  
+  # Universal Visibility
+  universalVisibility:
+    enabled: true
+    syncStatus: "active"
+    realTimeTracking: true
+    targets:
+      - "KoreNetwork"
+      - "KorePulse"
+      - "KoreGuard"
+      - "KoreRouter"
+      - "KoreSettlement"
+      - "BALKC"
+      - "MasterVault"
+  
+  # UV-LICK Integration
+  uvLick:
+    enabled: true
+    universalVisibility: true
+    realTimeTracking: true
+    crossLayerVisibility: true
+  
+  # Primeval Integration
+  primevalIntegration:
+    enabled: true
+    endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+    grpcEndpoint: "jpm-primeval-source.default.svc.cluster.local:50051"
+  
+  # LICK Authentication
+  lickAuth:
+    enabled: true
+    variant: "UV"
+    keyDomain: "uv.lick.korenet.cloud"
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080

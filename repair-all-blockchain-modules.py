@@ -4,10 +4,11 @@ Repair All Blockchain Service Modules
 Fixes validators, nodes, Bitcoin Core, bridges, explorer, oracles, routers
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -23,11 +24,11 @@ def get_auth_token():
     }
 
     try:
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(
             f"{BASE_URL}/api/onboarding/login",
             json=login_data,
-            verify=False,
+            verify=True,
             timeout=30,
         )
         if response.status_code == 200:
@@ -58,10 +59,10 @@ def repair_validator_service(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/validator/configure",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=repair_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -97,10 +98,10 @@ def repair_bitcoin_core_service(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/bitcoin/configure",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=repair_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -134,10 +135,10 @@ def repair_bridge_services(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/bridge/configure",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=repair_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -171,10 +172,10 @@ def repair_oracle_services(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/oracle/configure",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=repair_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 
@@ -209,10 +210,10 @@ def repair_explorer_service(auth_token):
     try:
         response = requests.post(
             f"{BASE_URL}/api/explorer/configure",
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             json=repair_data,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=60,
         )
 

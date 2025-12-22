@@ -11,6 +11,10 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
+// Resolve ambiguity between KoreCard.Module.Models and Common.Fabric.Services
+using LedgerSyncRequest = KoreCard.Module.Models.LedgerSyncRequest;
+using LedgerSyncResult = KoreCard.Module.Models.LedgerSyncResult;
+
 namespace KoreCard.Module.Services
 {
     public interface ICardIssuerRegistrationService

@@ -1,0 +1,62 @@
+{
+  "documentType": "NCD_IMMEDIATE_CALL_CONFIRMATION",
+  "generatedAt": "2025-12-18T14:27:03.688742+00:00",
+  "correlationId": "KORE-NCD-CALL-20251218142702-497555D1",
+  "certificate": {
+    "number": "NCD-ABSA-2025-MBAT-001",
+    "isin": "ZA7246B88306",
+    "type": "IMMEDIATELY_CALLABLE",
+    "issuer": "Absa Bank Limited"
+  },
+  "call": {
+    "date": "2025-12-18T14:27:03.688746+00:00",
+    "principalAmount": 500000000,
+    "currency": "ZAR",
+    "status": "EXECUTED"
+  },
+  "beneficiary": {
+    "name": "MARJORIE BINGHAM ATTORNEYS",
+    "accountNumber": "407 390 3162",
+    "bank": "ABSA BANK",
+    "swift": "ABSAZAJJ",
+    "branch": "N1 City",
+    "branchCode": "632005"
+  },
+  "delivery": {
+    "method": "INTRABANK_BOOK_ENTRY",
+    "fallback": "SWIFT_MT540",
+    "status": "COMPLETED"
+  },
+  "ledgerSync": {
+    "status": "COMPLETED",
+    "targets": [
+      "KoreLedger",
+      "CoreLedger",
+      "ULL",
+      "UAL",
+      "UBL",
+      "KoreChain",
+      "MasterVault",
+      "OmniVision",
+      "gBCC"
+    ]
+  },
+  "authentication": {
+    "lickTiers": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-prime-infinity-plus-plus-plus",
+      "ultra-celestial-sovereign-quantum"
+    ],
+    "sovereignMode": true,
+    "omniViewEnabled": true
+  },
+  "signatures": {
+    "primaryAuthority": "General Benjii",
+    "secondaryAuthority": "BW Maiden Governor",
+    "tertiaryAuthority": "Kore Society Sovereign DAO Cooperative",
+    "notaryPublic": "Notary Public"
+  }
+}

@@ -293,28 +293,28 @@
     "signatures": [
       {
         "authority": "BW Maiden Governor",
-        "email": "bryan@korenet.cloud",
+        "email": "bryan@korecollective.co.za",
         "signature": "25fff98c8d0a081eb8b7c3a152060d870b8ae97af8ace3e53cd6b26b5a7a5669",
         "lick_signature": "d437025f59ecfa6d47edcc4b08e15a68de18ecdc82311adf1a3f87e92dab7cd0",
         "timestamp": "2025-11-21T04:56:24.030890+00:00"
       },
       {
         "authority": "General Benjii",
-        "email": "general.benjii@korenet.cloud",
+        "email": "bryan@korecollective.co.za",
         "signature": "443d10a23e404dc0be91c60ab9a26e929e86345f078f9d703919651163e53f82",
         "lick_signature": "7d5dcdfe523af7cddec9c9d782edc6887a5c9baef66f9c3a34a9876205e32980",
         "timestamp": "2025-11-21T04:56:24.030967+00:00"
       },
       {
         "authority": "Kore Society Sovereign DAO Cooperative",
-        "email": "dao@korenet.cloud",
+        "email": "bryan@korecollective.co.za",
         "signature": "a39d2140972ac896d063fd09f12af352ab5ec5f43b205f197d87ff17cf668aa4",
         "lick_signature": "69d8f9ea1f8618d6f50ad45fcaed5e46cfd48cc9328fd032ba0c619a42d1b4af",
         "timestamp": "2025-11-21T04:56:24.031026+00:00"
       },
       {
         "authority": "Notary Public",
-        "email": "notary@korenet.cloud",
+        "email": "bryan@korecollective.co.za",
         "signature": "9134f408bae58465fe59e0719ea8ff6aaf2939668e37ece16abcae7a75ad8e3c",
         "lick_signature": "f83b2d85aa97bb9df1ca08ab9ba4faa8b78b805749669c1d1ec52bcb7bfeb771",
         "timestamp": "2025-11-21T04:56:24.031078+00:00"

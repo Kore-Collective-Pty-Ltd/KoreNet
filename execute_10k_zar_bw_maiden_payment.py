@@ -4,15 +4,16 @@ Execute 10,000 ZAR payment to BW Maiden at FNB account 63143136273
 Uses production JWT token generation with KoreNet API endpoints
 """
 
-import requests
+import base64
+import datetime
 import json
-import jwt
+import os
 import time
 import uuid
-import datetime
-import base64
-import os
-from typing import Dict, Any
+from typing import Any, Dict
+
+import jwt
+import requests
 
 
 def get_production_jwt_secret():
@@ -151,7 +152,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
         print(f"📦 Payload: {json.dumps(payload, indent=2)[:300]}...")
         try:
             response = requests.post(
-                endpoint, headers=headers, json=payload, timeout=30, verify=False
+                endpoint, headers=headers, json=payload, timeout=30, verify=True
             )
 
             print(f"📡 Response Status: {response.status_code}")
@@ -238,7 +239,7 @@ def execute_mt199_nudge(
         print(f"📨 Attempting MT199 nudge via {endpoint}...")
         try:
             response = requests.post(
-                endpoint, headers=headers, json=mt199_payload, timeout=30, verify=False
+                endpoint, headers=headers, json=mt199_payload, timeout=30, verify=True
             )
 
             if response.status_code in [200, 201, 202]:

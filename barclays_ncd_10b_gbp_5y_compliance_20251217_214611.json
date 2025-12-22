@@ -1,0 +1,47 @@
+{
+  "document_type": "NCD_COMPLIANCE_DOCUMENTATION",
+  "document_id": "NCD-COMP-9AD01F0E455E",
+  "ncd_id": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+  "isin": "GBF241B52CE6",
+  "issuer_compliance": {
+    "bank_name": "Barclays Bank Plc",
+    "regulator": "Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)",
+    "regulatory_status": "LICENSED_AND_REGULATED",
+    "fca_license": "ACTIVE",
+    "pra_license": "ACTIVE"
+  },
+  "holder_compliance": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "kyc_status": "VERIFIED",
+    "aml_status": "CLEARED"
+  },
+  "instrument_compliance": {
+    "basel_iii": "COMPLIANT",
+    "mifid_ii": "COMPLIANT",
+    "fatf": "COMPLIANT",
+    "ofac": "CLEARED",
+    "uk_sanctions": "CLEARED",
+    "sanctions_screening": "PASSED"
+  },
+  "source_of_funds": {
+    "source": "BARCLAYS_TREASURY_ACCOUNT",
+    "account": "BARC-TREASURY-GBP-10B",
+    "verification": "VERIFIED",
+    "documentation": "COMPLETE"
+  },
+  "risk_assessment": {
+    "risk_rating": "LOW",
+    "risk_classification": "INTERNATIONAL",
+    "risk_factors": [],
+    "mitigating_factors": [
+      "REGULATED_ISSUER",
+      "VERIFIED_HOLDER",
+      "TREASURY_BACKED",
+      "FULL_DOCUMENTATION",
+      "CLEARSTREAM_LISTED"
+    ]
+  },
+  "compliance_timestamp": "2025-12-17T21:46:11.598477+00:00",
+  "blockchain_anchor": "02fb6873b3c58065658dbc72acc873b482bcb95c71d55b284ee9e7f1d97df071"
+}

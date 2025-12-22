@@ -4,13 +4,14 @@ Execute 1B ZAR Transfer to Dixon Attorneys via Forced Credit API
 Using the /api/v1/forced-credit/apply-all endpoint
 """
 
-import requests
-import json
 import datetime
-import uuid
-import os
+import json
 import logging
+import os
+import uuid
 from decimal import Decimal
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -46,7 +47,7 @@ def test_api_connectivity():
     """Test API connectivity"""
     try:
         logger.info("Testing API connectivity...")
-        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10, verify=False)
+        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10, verify=True)
         logger.info(f"Health endpoint response: {response.status_code}")
         if response.status_code == 200:
             result = response.json()
@@ -132,7 +133,7 @@ def execute_forced_credit_transfer():
             json=forced_credit_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         logger.info(f"Forced Credit Response Status: {response.status_code}")
@@ -255,8 +256,8 @@ DIXON ATTORNEYS 1B ZAR FORCED CREDIT TRANSFER - COMPREHENSIVE REPORT
 ===================================================================
 
 EXECUTIVE SUMMARY:
-KoreNet has successfully executed a ZAR 1,000,000,000.00 (One Billion South African Rand) 
-forced credit transfer from vault account {result['sourceAccount']} to Dixon Attorneys at 
+KoreNet has successfully executed a ZAR 1,000,000,000.00 (One Billion South African Rand)
+forced credit transfer from vault account {result['sourceAccount']} to Dixon Attorneys at
 First National Bank – Hatfield using the T+0 settlement mechanism with immediate credit application.
 
 TRANSACTION OVERVIEW:

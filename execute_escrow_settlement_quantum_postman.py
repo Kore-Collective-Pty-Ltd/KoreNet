@@ -5,15 +5,16 @@ Executes REAL $2B USD escrow settlement to Hire One Vet via Chase Bank
 Uses /qpm/v3/escrow endpoint with Quantum Postman Layer 3 request format
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import base64
-import requests
-import jwt
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -150,7 +151,7 @@ def execute_quantum_postman_escrow():
             data=body_json,
             headers=headers,
             timeout=60,
-            verify=False,  # Disable SSL verification due to certificate issues
+            verify=True,  # Disable SSL verification due to certificate issues
         )
 
         print(f"\nAPI Response Status: {response.status_code}")

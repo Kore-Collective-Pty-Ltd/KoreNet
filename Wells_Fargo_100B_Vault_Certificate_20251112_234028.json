@@ -391,25 +391,25 @@
       {
         "name": "Bryan Maiden",
         "role": "PRINCIPAL",
-        "email": "bryan@korechain.cloud",
+        "email": "bryan@korecollective.co.za",
         "signature_level": "SUPERADMIN"
       },
       {
         "name": "General Benjii",
         "role": "SECURITY_OFFICER",
-        "email": "benjii@korenet.vip",
+        "email": "bryan@korecollective.co.za",
         "signature_level": "ADMIN"
       },
       {
         "name": "Settlement Executor",
         "role": "SETTLEMENT_AUTHORITY",
-        "email": "settlement.executor@korenet.vip",
+        "email": "bryan@korecollective.co.za",
         "signature_level": "EXECUTOR"
       },
       {
         "name": "Treasury",
         "role": "TREASURY_AUTHORITY",
-        "email": "treasury@korenet.vip",
+        "email": "bryan@korecollective.co.za",
         "signature_level": "APPROVER"
       }
     ],

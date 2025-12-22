@@ -4,16 +4,17 @@ Production card resync for MR C KOTZE Capitec card using auto approval mechanism
 Bypasses signature requirements using AllowAnonymous endpoints and LICK authentication
 """
 
-import requests
+import hashlib
+import hmac
 import json
 import os
 import time
 import uuid
-import hmac
-import hashlib
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -50,8 +51,8 @@ def process_auto_approvals():
             f"{api_base_url}/api/AutoApproval/process-bryan-benjii-approvals",
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -92,8 +93,8 @@ def execute_capitec_card_resync():
             json=transfer_payload,
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -161,8 +162,8 @@ def sync_capitec_vault():
             json=webhook_payload,
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -190,8 +191,8 @@ def sync_capitec_vault():
             f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -223,8 +224,8 @@ def force_execute_approved_payments():
             f"{api_base_url}/api/AutoApproval/force-execute-approved-payments",
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

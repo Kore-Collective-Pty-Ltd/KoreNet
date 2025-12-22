@@ -4,13 +4,15 @@ Urgent 2M ZAR Payment to ABSA Account 4051895797
 Execute urgent flash credit payment with force execution
 """
 
-import requests
-import json
-import time
-import jwt
 import datetime
+import json
 import os
-from datetime import datetime as dt, timezone, timedelta
+import time
+from datetime import datetime as dt
+from datetime import timedelta, timezone
+
+import jwt
+import requests
 
 BASE_URL = "https://api.korenet.cloud"
 API_BASE_URL = "https://api.korenet.cloud/api"
@@ -156,8 +158,8 @@ def execute_urgent_absa_payment():
         f"{API_BASE_URL}/transfer/absa-from-vault",
         json=absa_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
         timeout=30,
     )
 
@@ -177,8 +179,8 @@ def execute_urgent_absa_payment():
             f"{API_BASE_URL}/auto-approval/force-execute",
             json={"authorizedBy": ["General Benjii", "BW Maiden"]},
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if force_response.status_code == 200:

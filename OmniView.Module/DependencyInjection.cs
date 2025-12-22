@@ -36,6 +36,19 @@ namespace OmniView.Module
             // Detects and repairs "credited but invisible" transactions across all banks, vaults, rails and ledgers
             services.AddScoped<IUniversalVisibilityRepairService, UniversalVisibilityRepairService>();
 
+            // OmniVision GodMode 48 Service - Omega Celestial Sovereign Quantum Edition
+            // Comprehensive 48-hour visibility windows with mega ultra prime infinity+++ capabilities
+            // Includes all LICK variants, UV variants, Global Lift Blanket, GFO 19 ops,
+            // Global Release, Global Card Repair, Global KIP Resync, Global Crypto Broadcast,
+            // Global Merge/Sync with Permanence, Ledger Orchestration, and Sovereignty/Transparency
+            services.AddScoped<IOmniVisionGodMode48Service, OmniVisionGodMode48Service>();
+
+            // OPS-CONTACT-VERIFY Service - Production-ready implementation
+            // Monitors treasury transactions and settlement visibility delays
+            // Checks Ops Contact Register, triggers discovery if missing/stale
+            // Notifies operators with current status, escalation path, and time-to-resolution
+            services.AddScoped<IOpsContactVerifyService, OpsContactVerifyService>();
+
             return services;
         }
     }

@@ -8,19 +8,20 @@ Orchestrates certificate management, API health checks, and service integration
 across the KoreNet ecosystem with real-time monitoring and validation.
 """
 
-import os
-import sys
 import json
-import time
 import logging
-import subprocess
-import requests
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Tuple
-from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import os
 import socket
 import ssl
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import requests
 
 LOG_DIR = Path("/var/log/korenet")
 METRICS_FILE = LOG_DIR / "orchestrator-metrics.json"
@@ -269,7 +270,7 @@ class HealthChecker:
         """
         start_time = time.time()
         try:
-            response = requests.get(url, timeout=timeout, verify=False)
+            response = requests.get(url, timeout=timeout, verify=True)
             response_time = time.time() - start_time
 
             if response.status_code == 200:

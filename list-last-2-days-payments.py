@@ -4,18 +4,19 @@ List Last 2 Days Payments (July 7-8, 2025)
 Sets BLOCKCHAIN_MODE=PRODUCTION and retrieves comprehensive payment history
 """
 
-import os
 import json
-import requests
+import os
 from datetime import datetime, timedelta
-from typing import List, Dict, Any
+from typing import Any, Dict, List
+
+import requests
 
 os.environ["BLOCKCHAIN_MODE"] = "PRODUCTION"
 print("âœ… BLOCKCHAIN_MODE set to PRODUCTION")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
-    API_BASE_URL = "http://localhost:8081/api"
+    API_BASE_URL = "https://api.korenet.cloud/api"
 
 
 def get_last_2_days_range():
@@ -266,8 +267,8 @@ def try_api_endpoints(date_range: Dict[str, str]) -> List[Dict[str, Any]]:
             json=payload,
             headers=get_auth_headers(),
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
         if response.status_code == 200:
             data = response.json()

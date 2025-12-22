@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-$50B USD Escrow Settlement - Spartan Vault JPM to Emirates NBD Common Account
+$50B USD Escrow Settlement - Kore Collective Pty Ltd Vault JPM to Emirates NBD Common Account
 ------------------------------------------------------------------------------
 
 Production escrow settlement with:
@@ -13,7 +13,7 @@ Production escrow settlement with:
 - Comprehensive KIP documentation with LICK authentication
 - Automated PDF generation with all required components
 
-Source: Spartan Global Sovereign Perpetual Vault at JP Morgan (CHASUS33)
+Source: Kore Collective Pty Ltd Sovereign Perpetual Vault at JP Morgan (CHASUS33)
 Destination: Emirates NBD Common Account
 Ultimate Beneficiary (for record purposes): BDAC GHANA LIMITED / ADOME-ADETROR STEPHEN
     - Bank: STANBIC BANK GHANA LIMITED
@@ -155,14 +155,14 @@ class SpartanEmiratesEscrowOrchestrator:
         self.settlement_request = EscrowSettlementRequest(
             amount=50000000000.00,  # 50 Billion USD
             currency="USD",
-            purpose="Escrow settlement - Spartan Vault to Emirates NBD Common Account with universal visibility lift blanket",
+            purpose="Escrow settlement - Kore Collective Pty Ltd Vault to Emirates NBD Common Account with universal visibility lift blanket",
             beneficiary_name="EMIRATES NBD COMMON ACCOUNT",
             beneficiary_account="ENBD-COMMON-USD-001",
             beneficiary_swift="ABORAEADXXX",
             beneficiary_bank="Emirates NBD PJSC",
             beneficiary_iban="AE070260001015000000001",
             beneficiary_country="AE",
-            source_vault_id="SPARTAN-GLOBAL-JPM-SOVEREIGN-VAULT",
+            source_vault_id="KORE-COLLECTIVE-JPM-SOVEREIGN-VAULT",
             source_bank="JP Morgan Chase Bank N.A.",
             source_swift="CHASUS33XXX",
             settlement_policy="T+0",
@@ -375,7 +375,7 @@ class SpartanEmiratesEscrowOrchestrator:
             "x-visibility-blanket": "LIFTED",
             "x-sovereign-override": "ENABLED",
             "x-sentinel-trace": str(uuid.uuid4()),
-            "x-krpt-route": "SPARTAN-JPM-TO-EMIRATES-NBD",
+            "x-krpt-route": "KORE-COLLECTIVE-JPM-TO-EMIRATES-NBD",
             "idempotency-key": str(uuid.uuid4()),
             "audit-tags": "50B-USD,ESCROW,COMMON-ACCOUNT,UNIVERSAL-VISIBILITY",
         }
@@ -452,7 +452,7 @@ class SpartanEmiratesEscrowOrchestrator:
                     "Certificate of Incorporation",
                     "Beneficial Ownership Declaration",
                     "Bank Account Verification Letter",
-                    "Spartan Global Vault Certificate",
+                    "Kore Collective Pty Ltd Vault Certificate",
                 ],
                 "screening_databases": [
                     "World-Check",
@@ -530,7 +530,7 @@ class SpartanEmiratesEscrowOrchestrator:
                 "source_verification": "VAULT_CERTIFICATE_VERIFIED",
                 "fund_origin": "LEGITIMATE_INSTITUTIONAL_OPERATIONS",
                 "documentation": [
-                    "Spartan Global Vault Certificate",
+                    "Kore Collective Pty Ltd Vault Certificate",
                     "JP Morgan Custody Statement",
                     "Source of Wealth Declaration",
                     "Institutional Activity Proof",

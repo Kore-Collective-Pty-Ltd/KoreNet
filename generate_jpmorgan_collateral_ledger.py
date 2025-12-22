@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-JP Morgan Collateral Ledger Generator for Spartan Global Vault
+JP Morgan Collateral Ledger Generator for Kore Collective Pty Ltd Vault
 Creates downloadable ledger for JP Morgan ledger deposit or use as collateral with BO Instructions
 """
 
@@ -101,7 +101,7 @@ class JPMorganCollateralLedgerGenerator:
         """Generate JP Morgan Collateral Ledger for BO Instructions"""
         logger.info("Generating JP Morgan Collateral Ledger...")
 
-        filename = f"JPMorgan_Collateral_Ledger_Spartan_Global_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        filename = f"JPMorgan_Collateral_Ledger_Kore_Collective_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         doc = SimpleDocTemplate(
             filename,
             pagesize=LETTER,
@@ -155,7 +155,7 @@ class JPMorganCollateralLedgerGenerator:
 
         statement_text = f"""This Collateral Ledger Certificate is issued by JP Morgan Chase Bank N.A. 
         to certify the establishment and maintenance of a Sovereign Perpetual Vault Account for 
-        <b>Spartan Global</b>. This document serves as official confirmation for ledger deposit purposes 
+        <b>Kore Collective Pty Ltd</b>. This document serves as official confirmation for ledger deposit purposes 
         and may be used as collateral documentation in accordance with Back Office (BO) Instructions 
         and international banking standards."""
 
@@ -166,7 +166,7 @@ class JPMorganCollateralLedgerGenerator:
 
         account_details = [
             ["Field", "Value"],
-            ["Account Holder", "Spartan Global"],
+            ["Account Holder", "Kore Collective Pty Ltd"],
             ["Account Type", "Sovereign Perpetual Vault Account"],
             ["Account Number", self.vault_data["account_number"]],
             ["Vault ID", self.vault_data["vault_id"]],
@@ -300,7 +300,7 @@ class JPMorganCollateralLedgerGenerator:
         2. Credit Account: {account_number}<br/>
         3. SWIFT: {swift_code}<br/>
         4. Routing (ABA): 021000021<br/>
-        5. Beneficiary: Spartan Global<br/>
+        5. Beneficiary: Kore Collective Pty Ltd<br/>
         6. Bank: JP Morgan Chase Bank N.A., New York<br/>
         <br/>
         <b>For Collateral Use:</b><br/>
@@ -443,7 +443,7 @@ class JPMorganCollateralLedgerGenerator:
 
 
 def main():
-    """Generate JP Morgan Collateral Ledger for Spartan Global Vault"""
+    """Generate JP Morgan Collateral Ledger for Kore Collective Pty Ltd Vault"""
 
     summary_files = [
         f
@@ -453,7 +453,7 @@ def main():
 
     if not summary_files:
         logger.error(
-            "No Spartan Global vault summary found. Please run vault creation script first."
+            "No Kore Collective Pty Ltd vault summary found. Please run vault creation script first."
         )
         return None
 
@@ -464,7 +464,7 @@ def main():
 
     logger.info("=" * 80)
     logger.info("JP MORGAN COLLATERAL LEDGER GENERATION")
-    logger.info("Spartan Global Sovereign Perpetual Vault")
+    logger.info("Kore Collective Pty Ltd Sovereign Perpetual Vault")
     logger.info("=" * 80)
 
     generator = JPMorganCollateralLedgerGenerator(vault_data)

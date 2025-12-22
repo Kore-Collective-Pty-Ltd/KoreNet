@@ -1,238 +1,281 @@
 apiVersion: v2
 name: korenet-umbrella
-description: KoreNet Omega Ultra Production Platform - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator - All Workloads v10.7.7
-version: 10.7.7
-appVersion: "10.7.7"
+description: KoreNet Omega Ultra Production Platform - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator - All Workloads v7.7.7
+version: 7.7.7
+appVersion: "7.7.7"
 dependencies:
   - name: common-fabric
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/common-fabric"
     condition: common-fabric.enabled
   - name: kcsa
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/kcsa"
     condition: kcsa.enabled
   - name: cardprocessor
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/cardprocessor"
     condition: cardprocessor.enabled
   - name: koremesh
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koremesh"
     condition: koremesh.enabled
   - name: fx
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/fx"
     condition: fx.enabled
   - name: escrow
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/escrow"
     condition: escrow.enabled
   - name: korechain-validators
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korechain-validators"
     condition: korechain-validators.enabled
   - name: korebridge
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korebridge"
     condition: korebridge.enabled
   - name: cardtokenvault
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/cardtokenvault"
     condition: cardtokenvault.enabled
   - name: fabric-data
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/fabric-data"
     condition: fabric-data.enabled
   - name: korenet-data
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korenet-data"
     condition: korenet-data.enabled
   - name: koreid
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koreid"
     condition: koreid.enabled
   - name: koredoctor
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koredoctor"
     condition: koredoctor.enabled
   - name: koreoracle
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koreoracle"
     condition: koreoracle.enabled
   - name: korerouter
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korerouter"
     condition: korerouter.enabled
   - name: koreguard
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koreguard"
     condition: koreguard.enabled
   - name: korepulse
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korepulse"
     condition: korepulse.enabled
   - name: koretunnel
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koretunnel"
     condition: koretunnel.enabled
   - name: korevault-master
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korevault-master"
     condition: korevault-master.enabled
   - name: korenet
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korenet"
     condition: korenet.enabled
   - name: liquiditycard
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/liquiditycard"
     condition: liquiditycard.enabled
   - name: koresettlement
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koresettlement"
     condition: koresettlement.enabled
   - name: korevalues
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korevalues"
     condition: korevalues.enabled
   - name: korevaultdao
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korevaultdao"
     condition: korevaultdao.enabled
   - name: sentinelcli
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/sentinelcli"
     condition: sentinelcli.enabled
   - name: lick
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/lick"
     condition: lick.enabled
   - name: licksovereign
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/licksovereign"
     condition: licksovereign.enabled
   - name: stablecoin
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/stablecoin"
     condition: stablecoin.enabled
   - name: tokenization
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/tokenization"
     condition: tokenization.enabled
   - name: lickcli
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/lickcli"
     condition: lickcli.enabled
   - name: onofframp
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/onofframp"
     condition: onofframp.enabled
   - name: ucc
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/ucc"
     condition: ucc.enabled
   - name: ull
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/ull"
     condition: ull.enabled
   - name: ufg
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/ufg"
     condition: ufg.enabled
   - name: cryptohostservice-module
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/cryptohostservice-module"
     condition: cryptohostservice-module.enabled
   - name: koreorchestrator
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koreorchestrator"
     condition: koreorchestrator.enabled
   - name: extensions
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://../extensions"
     condition: extensions.enabled
   - name: integrations
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://../integrations"
     condition: integrations.enabled
   - name: monitoring
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://../monitoring"
     condition: monitoring.enabled
   - name: validation
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://../validation"
     condition: validation.enabled
   - name: smartcontracts
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://../smartcontracts"
     condition: smartcontracts.enabled
   - name: azureaifoundry
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://../azureaifoundry"
     condition: azureaifoundry.enabled
   - name: acquisition-bond
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/acquisition-bond"
     condition: acquisition-bond.enabled
   - name: kores2siban
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/kores2siban"
     condition: kores2siban.enabled
   - name: inspectorgadget
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/inspectorgadget"
     condition: inspectorgadget.enabled
   - name: ledger-monitor
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/ledger-monitor"
     condition: ledger-monitor.enabled
   - name: credit-reconciler
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/credit-reconciler"
     condition: credit-reconciler.enabled
   - name: credit-settlement
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/credit-settlement"
     condition: credit-settlement.enabled
   - name: admin-portal
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/admin-portal"
     condition: admin-portal.enabled
   - name: omniview
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/omniview"
     condition: omniview.enabled
   - name: sentinel-omniview
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/sentinel-omniview"
     condition: sentinel-omniview.enabled
   - name: sentinel-krpt-api
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/sentinel-krpt-api"
     condition: sentinel-krpt-api.enabled
   - name: jpm
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/jpm"
     condition: jpm.enabled
   - name: korequantum
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/korequantum"
     condition: korequantum.enabled
   - name: koreglobal
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koreglobal"
     condition: koreglobal.enabled
   - name: koreaudit
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/koreaudit"
     condition: koreaudit.enabled
   - name: kore-orch
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/kore-orch"
     condition: kore-orch.enabled
   - name: ual
-    version: 10.7.7
+    version: 7.7.7
     repository: "file://./charts/ual"
     condition: ual.enabled
+  - name: sentinel-live-monitor
+    version: 7.7.7
+    repository: "file://./charts/sentinel-live-monitor"
+    condition: sentinel-live-monitor.enabled
+  # JPM Primeval Source - 144-Volume Primeval Source Binder
+  - name: jpm-primeval-source
+    version: 7.7.7
+    repository: "file://./charts/jpm-primeval-source"
+    condition: jpm-primeval-source.enabled
+  # JPM Totality Services (7 modules)
+  - name: kore-jpm-gateway-v2
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-gateway-v2"
+    condition: kore-jpm-gateway-v2.enabled
+  - name: kore-jpm-ledger-oracle
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-ledger-oracle"
+    condition: kore-jpm-ledger-oracle.enabled
+  - name: kore-jpm-visibility-godmode
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-visibility-godmode"
+    condition: kore-jpm-visibility-godmode.enabled
+  - name: kore-jpm-liquidity-turbine
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-liquidity-turbine"
+    condition: kore-jpm-liquidity-turbine.enabled
+  - name: kore-jpm-simulator-multiverse
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-simulator-multiverse"
+    condition: kore-jpm-simulator-multiverse.enabled
+  - name: kore-jpm-regulator-hologram
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-regulator-hologram"
+    condition: kore-jpm-regulator-hologram.enabled
+  - name: kore-jpm-callback-unifier
+    version: 7.7.7
+    repository: "file://./charts/kore-jpm-callback-unifier"
+    condition: kore-jpm-callback-unifier.enabled
+  # Grandmaster - Primeval Deployment Package Orchestrator
+  - name: grandmaster
+    version: 7.7.7
+    repository: "file://./charts/grandmaster"
+    condition: grandmaster.enabled

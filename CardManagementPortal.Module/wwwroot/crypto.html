@@ -406,6 +406,7 @@
             font-size: 18px;
         }
     </style>
+    <script src="/js/omega-portal-sdk.js"></script>
 </head>
 <body>
     <div class="container">
@@ -841,6 +842,26 @@
             await loadUserInfo();
             await loadCryptoSettings();
         });
+    
+        // OmegaPortalSDK Integration
+        async function loadCryptoIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getBlockchainStatus().catch(() => null);
+                    if (status) {
+                        console.log('Crypto blockchain integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load crypto blockchain integration status:', error);
+            }
+        }
+        
+        // Initialize SDK integration on load
+        window.addEventListener('load', () => {
+            loadCryptoIntegration();
+        });
+
     </script>
 </body>
 </html>

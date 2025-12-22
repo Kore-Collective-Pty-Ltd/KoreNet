@@ -3,8 +3,9 @@
 Direct test of vault creation endpoint to debug 400 error
 """
 
-import requests
 import json
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -30,8 +31,8 @@ def test_vault_creation():
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"Status Code: {response.status_code}")

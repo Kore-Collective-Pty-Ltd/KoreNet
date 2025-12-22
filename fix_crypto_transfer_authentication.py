@@ -2,13 +2,14 @@
 """
 Fix crypto-transfer endpoint authentication issues for SpectroCoin transfers
 """
-import requests
-import json
-import sys
-import os
-import jwt
 import base64
+import json
+import os
+import sys
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 
 def generate_production_jwt_token():
@@ -86,8 +87,8 @@ def test_vault_lookup_fix():
             json=test_data,
             headers=headers,
             timeout=15,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"Status Code: {response.status_code}")
@@ -130,8 +131,8 @@ def test_authenticated_endpoints():
                 json=test_data,
                 headers=headers,
                 timeout=15,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"Status Code: {response.status_code}")

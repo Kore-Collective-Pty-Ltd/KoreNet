@@ -5,15 +5,16 @@ For Buddy's mother's funeral - Eugene emergency situation
 Uses production JWT token generation with force credit execution
 """
 
-import requests
+import base64
+import datetime
 import json
-import jwt
+import os
 import time
 import uuid
-import datetime
-import base64
-import os
-from typing import Dict, Any
+from typing import Any, Dict
+
+import jwt
+import requests
 
 
 def get_production_jwt_secret():
@@ -128,7 +129,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
                 headers=headers,
                 json=force_credit_payload,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             print(f"📡 Response Status: {response.status_code}")
