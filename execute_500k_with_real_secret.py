@@ -3,11 +3,12 @@
 FINAL R500,000 FNB TRANSFER - Using actual production JWT secret from Azure Key Vault
 """
 
-import requests
-import json
-import jwt
-import time
 import datetime
+import json
+import time
+
+import jwt
+import requests
 
 
 def execute_transfer():
@@ -66,7 +67,7 @@ def execute_transfer():
     try:
         print("📡 Sending transfer request...")
         response = requests.post(
-            url, headers=headers, json=transfer_payload, timeout=90, verify=False
+            url, headers=headers, json=transfer_payload, timeout=90, verify=True
         )
 
         print(f"Status: {response.status_code}")

@@ -287,6 +287,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         // Initialize portal
         window.addEventListener('DOMContentLoaded', async () => {
@@ -310,6 +311,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 // Inject header
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET SETTLEMENT',
@@ -323,15 +329,31 @@
                 setupRoutingForm();
                 setupFinalityForm();
                 
-                // Load data
-                await loadSettlementRails();
-                await loadReconciliation();
-                await loadAnalytics();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadSettlementRails(),
+                    loadReconciliation(),
+                    loadAnalytics(),
+                    loadStatistics(),
+                    loadSettlementIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
                 KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadSettlementIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const settlementStatus = await OmegaPortalSDK.getSettlementStatus().catch(() => null);
+                    if (settlementStatus) {
+                        console.log('Settlement integration status loaded:', settlementStatus.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load settlement integration status:', error);
             }
         }
         

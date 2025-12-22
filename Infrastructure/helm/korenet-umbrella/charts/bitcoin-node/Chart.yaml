@@ -6,7 +6,7 @@ description: Bitcoin Core Node Helm Chart
 
 type: application
 
-version: 10.7.7
+version: 7.7.7
 
 appVersion: "27.0"
 

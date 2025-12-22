@@ -1,10 +1,10 @@
 ﻿#!/usr/bin/env python3
-import requests
 import json
+import os
 import time
 from datetime import datetime, timezone
 
-import os
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LOCAL_URL = f"{API_BASE_URL}/api"
@@ -12,16 +12,18 @@ LOCAL_URL = f"{API_BASE_URL}/api"
 # Production mode by default - set KORENET_MOCK_MODE=true only for testing
 MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 if MOCK_MODE:
-    raise RuntimeError("MOCK_MODE is not allowed in production. Set KORENET_MOCK_MODE=false or remove the environment variable.")
+    raise RuntimeError(
+        "MOCK_MODE is not allowed in production. Set KORENET_MOCK_MODE=false or remove the environment variable."
+    )
 
 
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
     login_data = {"email": "eddy@korenet.vip", "password": "B0zzwell"}
 
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(
-        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False
+        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=True
     )
     if response.status_code == 200:
         result = response.json()
@@ -118,8 +120,8 @@ def execute_25k_eur_bper_payment(auth_token):
         f"{LOCAL_URL}/api/pacs/008.001.08",
         json=pacs_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:
@@ -146,8 +148,8 @@ def execute_25k_eur_bper_payment(auth_token):
             f"{BASE_URL}/api/institutionalvault/dubai/payment",
             json=payment_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

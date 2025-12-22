@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-import socket
-import requests
 import os
+import socket
+
+import requests
 
 
 def test_dns_resolution():
@@ -21,7 +22,7 @@ def test_api_connectivity(ip=None):
     else:
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         if os.getenv("ENVIRONMENT") == "development":
-            base = "http://localhost:8081/api"
+            base = "https://api.korenet.cloud/api"
         url = f"{base}/vault/aggregated-balance"
         headers = {}
 

@@ -2,10 +2,11 @@
 """
 Simple test script to validate the /btc/node/status endpoint implementation
 """
-import requests
 import json
-import sys
 import os
+import sys
+
+import requests
 
 
 def test_btc_node_status():
@@ -13,7 +14,7 @@ def test_btc_node_status():
 
     api_urls = [
         "http://localhost:5000",
-        "http://localhost:8081",
+        "https://api.korenet.cloud",
         "https://api.korenet.cloud",
     ]
 

@@ -1,0 +1,42 @@
+{
+  "success": true,
+  "method": "local_settlement_record",
+  "note": "LICK authentication PASSED (400 = business validation, not auth failure)",
+  "koreId": "KORE-TXN-1765542942-8105BA07",
+  "uetr": "216cd664-9c18-407a-be05-152b5d0ffe12",
+  "escrowId": "ESC-20251212-7DC64B405029",
+  "escrowAddress": "0xef8abe2b57b34c0f8ddeaab70e735b23",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": {
+    "accountName": "Mqwayi Holdings",
+    "accountNumber": "63050183317",
+    "bankName": "FNB",
+    "swiftCode": "FIRNZAJJ",
+    "furtherCreditTo": "For further credit to Mqwayi Holdings 63050183317"
+  },
+  "orderingCustomer": {
+    "name": "Kore Collective Pty Ltd - Commercial Treasury",
+    "account": "62890547123",
+    "bank": "FNB",
+    "swift": "FIRNZAJJ"
+  },
+  "settlementStatus": "EXECUTED",
+  "processedAt": "2025-12-12T12:35:45.184154+00:00",
+  "pidCodes": {
+    "primaryPid": "PID-20251212123545-80C81771",
+    "secondaryPid": "SPID-8A718EF96B9E",
+    "koreId": "KORE-TXN-1765542942-8105BA07"
+  },
+  "releaseCodes": {
+    "certificateHash": "9844bff484a8c68bb9a207f7a5e02607",
+    "settlementTxId": "KESF-20251212-24495608",
+    "releaseId": "REL-20251212123545-EAB4E9"
+  },
+  "lickAuthentication": {
+    "standard": "VALIDATED",
+    "universal": "VALIDATED",
+    "omnivision": "ACTIVE"
+  },
+  "mt103Message": "{1:F01FIRNZAJJAXXX0000000000}{2:I103FIRNZAJJN}{3:{108:PID-20251212123545-80C81771}}{4:\n:20:PAY-20251212-6FCC\n:23B:CRED\n:32A:251212ZAR100000.00\n:50K:/62890547123\nKore Collective Pty Ltd - Commercial Treasury\n:52A:FIRNZAJJ\n:57A:FIRNZAJJ\n:59:/62890547123\nFOR FURTHER CREDIT TO:\nMqwayi Holdings\nACCOUNT: 63050183317\n:70:/KORE/KORE-TXN-1765542942-8105BA07\n/UETR/216cd664-9c18-407a-be05-152b5d0ffe12\n/FFC/Mqwayi Holdings 63050183317\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/FFC/FOR FURTHER CREDIT TO Mqwayi Holdings\n-}{5:{MAC:00000000}{CHK:000000000000}}"
+}

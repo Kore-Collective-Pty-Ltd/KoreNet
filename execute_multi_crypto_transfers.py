@@ -4,11 +4,12 @@ Execute real multi-cryptocurrency transfers: USDT TRC20, BTC, USDT (ETH), BNB, E
 Target: Bryan's wallet 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5
 """
 
-import requests
 import json
 import sys
 import time
 from datetime import datetime
+
+import requests
 
 
 def create_kcsa_vault():
@@ -31,7 +32,7 @@ def create_kcsa_vault():
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15,
-            verify=False,  # Bypass SSL verification due to hostname mismatch
+            verify=True,  # Bypass SSL verification due to hostname mismatch
         )
 
         print(f"Vault Creation - Status: {response.status_code}")
@@ -75,7 +76,7 @@ def execute_crypto_transfer(vault_id, currency, blockchain, amount=1000):
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=120,  # Longer timeout for blockchain operations
-            verify=False,  # Bypass SSL verification due to hostname mismatch
+            verify=True,  # Bypass SSL verification due to hostname mismatch
         )
 
         print(f"Transfer Status: {response.status_code}")

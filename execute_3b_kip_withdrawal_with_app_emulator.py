@@ -77,7 +77,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
         except Exception as e:
             print(f"⚠️  KIP withdrawal API failed: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "withdrawal_id": f"sim_kip_{int(time.time())}",
                 "account": self.source_account,
                 "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",

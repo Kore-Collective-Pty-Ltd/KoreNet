@@ -2,13 +2,14 @@
 """
 Test crypto-transfer endpoints with fixed JWT token containing proper role claims
 """
-import requests
-import json
-import sys
-import os
-import jwt
 import base64
+import json
+import os
+import sys
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 
 def generate_fixed_jwt_token():
@@ -131,8 +132,8 @@ def test_crypto_transfer_endpoints():
                 json=data,
                 headers=headers,
                 timeout=15,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"Status Code: {response.status_code}")

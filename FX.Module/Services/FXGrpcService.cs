@@ -3,7 +3,12 @@ using FX.Module.Protos;
 
 namespace FX.Module.Services;
 
-public class FXGrpcService : Protos.FXService.FXServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class FXGrpcService : Protos.FXService.FXServiceBase
 {
     private readonly IFXService _service;
 

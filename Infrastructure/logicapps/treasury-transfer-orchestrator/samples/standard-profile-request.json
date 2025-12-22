@@ -1,0 +1,72 @@
+{
+  "$schema": "https://korenet.cloud/schemas/treasury-transfer-request.json",
+  "description": "Sample STANDARD profile treasury transfer request",
+  "version": "7.7.7",
+  "request": {
+    "issuingBankName": "Standard Bank",
+    "issuingBankCountry": "ZA",
+    "issuingBankTreasuryAccountRef": "TREASURY-ZAR-001",
+    "railPreference": "AUTO",
+    "amount": 1000000.00,
+    "currency": "ZAR",
+    "valueDate": "2025-12-18",
+    "beneficiary": {
+      "name": "Kore Collective Pty Ltd",
+      "bankName": "Investec",
+      "accountType": "Current",
+      "accountNumberOrIban": "50023258486",
+      "branchCodeOrSortCodeOrRouting": "580105",
+      "branchName": "Sandton",
+      "bankBicSwift": "IVESZAJJXXX",
+      "beneficiaryCountry": "ZA",
+      "beneficiaryAddress": "100 Grayston Drive, Sandton, Johannesburg, 2196"
+    },
+    "referenceLine": "Treasury Transfer - STANDARD Profile - Invoice INV-2025-001",
+    "suspensiveConditions": {
+      "requireAccountConfirmation": true,
+      "requireNameMatch": true,
+      "allowPartial": false,
+      "maxRetries": 3
+    },
+    "approvals": {
+      "requiredApprovers": 2,
+      "approverIds": [
+        "treasury-operator-001",
+        "treasury-manager-001"
+      ]
+    },
+    "complianceTags": {
+      "purposeOfPayment": "Treasury Management - Liquidity Transfer",
+      "invoiceOrCaseId": "INV-2025-001",
+      "kycReference": "KYC-KORE-2024-001",
+      "amlScreeningRequired": true
+    },
+    "executionProfile": "STANDARD",
+    "correlationId": "CORR-STD-20251218-001",
+    "requestedBy": "treasury.operator@korenet.vip",
+    "metadata": {
+      "source": "KoreNet.API",
+      "department": "Treasury",
+      "costCenter": "CC-TREASURY-001"
+    }
+  },
+  "expectedBehavior": {
+    "railDetermination": "DOMESTIC (same country ZA)",
+    "validationSteps": [
+      "S0: Parameter validation",
+      "S1: Beneficiary confirmation",
+      "S2: Compliance checks (KYC/AML)",
+      "S3: LICK signing",
+      "S4: UV + OmniVision pre-check",
+      "S5: Bank execution via connector",
+      "S6: Acknowledgement receipt",
+      "S7: Ledger write",
+      "S8: OmniVision post-check",
+      "S9: Ledger merge & sync",
+      "S10: Audit pack generation"
+    ],
+    "auditVerbosity": "Standard",
+    "multiSignatureRequired": false,
+    "globalBroadcast": false
+  }
+}

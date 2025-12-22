@@ -7,7 +7,7 @@
   "results": [
     {
       "recipient": "Petrus Prinsloo",
-      "email": "petrus.prinsloo@korenet.cloud",
+      "email": "bryan@korecollective.co.za",
       "result": {
         "success": true,
         "data": {
@@ -38,7 +38,7 @@
     },
     {
       "recipient": "Manny Portes",
-      "email": "manny.portes@korenet.cloud",
+      "email": "bryan@korecollective.co.za",
       "result": {
         "success": true,
         "data": {
@@ -69,7 +69,7 @@
     },
     {
       "recipient": "Kore Collective Staff",
-      "email": "staff@korecollective.co.za",
+      "email": "bryan@korecollective.co.za",
       "result": {
         "success": true,
         "data": {

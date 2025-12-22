@@ -100,6 +100,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -119,6 +120,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'GOVERNANCE & COMPLIANCE',
                     gradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
@@ -126,11 +132,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadCompliance();
-                await loadPolicies();
-                await loadAudits();
-                await loadReporting();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadCompliance(),
+                    loadPolicies(),
+                    loadAudits(),
+                    loadReporting(),
+                    loadStatistics(),
+                    loadGovernanceIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -289,6 +299,19 @@
         
         function generateReport(reportType) {
             window.open(`/api/bff/governance/reports/${reportType}`, '_blank');
+        }
+        
+        async function loadGovernanceIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getQuestStatus().catch(() => null);
+                    if (status) {
+                        console.log('Governance QUEST integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load governance quest integration status:', error);
+            }
         }
         
         document.querySelectorAll('.tab').forEach(tab => {

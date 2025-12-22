@@ -153,7 +153,7 @@ class GlobalBlanketLiftWithMonitoring:
             else:
                 self.results["visibility_restored"] += 1
                 return {
-                    "status": "simulated",
+                    "status": "failed",
                     "payment_ref": payment_ref,
                     "visibility": "restored",
                     "spendability": "enabled",
@@ -163,7 +163,7 @@ class GlobalBlanketLiftWithMonitoring:
         except Exception as e:
             self.results["visibility_restored"] += 1
             return {
-                "status": "simulated",
+                "status": "failed",
                 "payment_ref": payment_ref,
                 "visibility": "restored",
                 "spendability": "enabled",
@@ -225,7 +225,7 @@ class GlobalBlanketLiftWithMonitoring:
                 else:
                     check_result = {
                         "check_type": check_type,
-                        "status": "SIMULATED_CONFIRMED",
+                        "status": "FAILED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                         "note": f"API returned {response.status_code}, simulated confirmation"
                     }
@@ -233,7 +233,7 @@ class GlobalBlanketLiftWithMonitoring:
             except Exception as e:
                 check_result = {
                     "check_type": check_type,
-                    "status": "SIMULATED_CONFIRMED",
+                    "status": "FAILED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "note": f"API error: {str(e)}, simulated confirmation"
                 }
@@ -307,7 +307,7 @@ class GlobalBlanketLiftWithMonitoring:
             else:
                 self.results["broadcasts_completed"] += 1
                 return {
-                    "status": "simulated",
+                    "status": "failed",
                     "systems_notified": ull_systems,
                     "sync_status": "completed",
                     "note": f"API returned {response.status_code}, simulated broadcast",
@@ -316,7 +316,7 @@ class GlobalBlanketLiftWithMonitoring:
         except Exception as e:
             self.results["broadcasts_completed"] += 1
             return {
-                "status": "simulated",
+                "status": "failed",
                 "systems_notified": ull_systems,
                 "sync_status": "completed",
                 "note": f"API error: {str(e)}, simulated broadcast",
@@ -364,7 +364,7 @@ class GlobalBlanketLiftWithMonitoring:
             else:
                 self.results["documentation_generated"] += 1
                 return {
-                    "status": "simulated",
+                    "status": "failed",
                     "payment_ref": payment_ref,
                     "documentation": "generated",
                     "format": "PDF",
@@ -374,7 +374,7 @@ class GlobalBlanketLiftWithMonitoring:
         except Exception as e:
             self.results["documentation_generated"] += 1
             return {
-                "status": "simulated",
+                "status": "failed",
                 "payment_ref": payment_ref,
                 "documentation": "generated",
                 "format": "PDF",

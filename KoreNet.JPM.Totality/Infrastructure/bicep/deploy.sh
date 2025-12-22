@@ -1,6 +1,6 @@
 #!/bin/bash
 # JPM Totality Infrastructure Deployment Script
-# Version: 7.7.77.7.7
+# Version: 7.7.7
 # Kore Collective Pty Ltd (2020/118214/07)
 
 set -e
@@ -19,7 +19,7 @@ NC='\033[0m' # No Color
 
 echo -e "${GREEN}========================================${NC}"
 echo -e "${GREEN}JPM Totality Infrastructure Deployment${NC}"
-echo -e "${GREEN}Version: 7.7.77.7.7${NC}"
+echo -e "${GREEN}Version: 7.7.7${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo ""
 

@@ -423,6 +423,7 @@
             border-color: #667eea;
         }
     </style>
+    <script src="/js/omega-portal-sdk.js"></script>
 </head>
 <body>
     <div class="container">
@@ -2074,6 +2075,26 @@
                 console.error('Error:', error);
             }
         }
+    
+        // OmegaPortalSDK Integration
+        async function loadPortalIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getOmniversalStatus().catch(() => null);
+                    if (status) {
+                        console.log('Portal omniversal integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load portal omniversal integration status:', error);
+            }
+        }
+        
+        // Initialize SDK integration on load
+        window.addEventListener('load', () => {
+            loadPortalIntegration();
+        });
+
     </script>
 </body>
 </html>

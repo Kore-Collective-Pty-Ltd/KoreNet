@@ -114,6 +114,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -133,6 +134,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KOREPAY',
                     gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
@@ -140,10 +146,14 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadGateways();
-                await loadTransactions();
-                await loadAnalytics();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadGateways(),
+                    loadTransactions(),
+                    loadAnalytics(),
+                    loadStatistics(),
+                    loadKorepayIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -270,6 +280,19 @@
         
         function configureWise() {
             KoreUI.Toast.info('Wise configuration would open here');
+        }
+        
+        async function loadKorepayIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    if (status) {
+                        console.log('KorePay treasury integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load korepay treasury integration status:', error);
+            }
         }
         
         document.querySelectorAll('.tab').forEach(tab => {

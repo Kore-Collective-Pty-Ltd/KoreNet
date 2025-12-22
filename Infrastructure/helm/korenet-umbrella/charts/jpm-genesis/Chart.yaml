@@ -2,8 +2,8 @@ apiVersion: v2
 name: jpm-genesis
 description: JPM SOVEREIGN GENESIS Codex - Military-Grade Sovereign Financial Genesis Infrastructure
 type: application
-version: 10.7.77
-appVersion: "10.7.710.7.7"
+version: 7.7.77
+appVersion: "7.7.77.7.7"
 
 keywords:
   - korenet

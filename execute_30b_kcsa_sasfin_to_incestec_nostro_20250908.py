@@ -5,21 +5,22 @@ Scheduled for: September 8, 2025
 Production Mode with Full Compliance and Documentation
 """
 
+import hashlib
+import json
 import os
 import sys
-import json
 import uuid
-import hashlib
-import requests
-import jwt
 from datetime import datetime, timedelta
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+
+import jwt
+import requests
+import urllib3
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import urllib3
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -159,7 +160,7 @@ def create_vault_if_not_exists(vault_config):
             json=vault_data,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201, 202]:
@@ -203,7 +204,7 @@ def pair_vault_with_account(vault_id, vault_config):
             json=pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -255,7 +256,7 @@ def sync_vault_with_master(vault_id):
             json=sync_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -318,7 +319,7 @@ def execute_vault_to_vault_transfer():
             json=transfer_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201, 202]:
@@ -364,7 +365,7 @@ def execute_vault_to_vault_transfer():
             json=nostro_payload,
             headers=headers,
             timeout=120,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201, 202]:
