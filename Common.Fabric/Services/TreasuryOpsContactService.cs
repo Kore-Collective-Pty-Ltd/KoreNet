@@ -233,6 +233,16 @@ namespace Common.Fabric.Services
                 TreasuryOpsEmail = "treasury@emiratesnbd.com",
                 SettlementEmail = "settlements@emiratesnbd.com"
             },
+            ["EMIRATES ISLAMIC BANK"] = new InstitutionalContactInfo
+            {
+                Country = "United Arab Emirates",
+                CountryCode = "AE",
+                InstitutionType = "Islamic Commercial Bank",
+                SwiftCode = "MEBLAEADXXX",
+                PublicEmail = "info@emiratesislamic.ae",
+                TreasuryOpsEmail = "mohammed.alqassimi@emiratesislamic.ae",
+                SettlementEmail = "settlements@emiratesislamic.ae"
+            },
             ["STANBIC BANK UGANDA"] = new InstitutionalContactInfo
             {
                 Country = "Uganda",
