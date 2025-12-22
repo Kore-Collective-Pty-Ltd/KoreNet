@@ -29,6 +29,13 @@ namespace Common.Fabric.Services
             string body,
             bool isHtml = true,
             CancellationToken ct = default);
+
+        Task<EmailServiceResult> SendBankOpsEmailAsync(
+            string[] to,
+            string subject,
+            string body,
+            bool isHtml = true,
+            CancellationToken ct = default);
     }
 
     public class EmailServiceResult
