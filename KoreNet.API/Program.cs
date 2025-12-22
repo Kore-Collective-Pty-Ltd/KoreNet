@@ -1253,7 +1253,9 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/Swift") &&
                !context.Request.Path.StartsWithSegments("/api/v1/swift") &&
                !context.Request.Path.StartsWithSegments("/api/v1/BankBridge") &&
-               !context.Request.Path.StartsWithSegments("/api/v1/bankbridge"),
+               !context.Request.Path.StartsWithSegments("/api/v1/bankbridge") &&
+               !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
+               !context.Request.Path.StartsWithSegments("/api/treasury-ops"),
     builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
