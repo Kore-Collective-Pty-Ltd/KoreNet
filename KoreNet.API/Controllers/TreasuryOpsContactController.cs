@@ -11,7 +11,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/treasury-ops")]
-    [Authorize]
     public class TreasuryOpsContactController : ControllerBase
     {
         private readonly ITreasuryOpsContactService _treasuryOpsContactService;
@@ -26,6 +25,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("initiate-outreach")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(TreasuryOpsOutreachResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -253,6 +253,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("escalate-outreach")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(TreasuryOpsEscalationResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 404)]
@@ -693,6 +694,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("generate-email-preview")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(EmailPreviewResponse), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
         public IActionResult GenerateEmailPreview(
