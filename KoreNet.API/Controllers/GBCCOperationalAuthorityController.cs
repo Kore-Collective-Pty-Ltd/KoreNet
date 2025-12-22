@@ -136,6 +136,7 @@ namespace KoreNet.API.Controllers
         /// Get current GBCC operational mode
         /// </summary>
         [HttpGet("status")]
+        [AllowAnonymous]
         [ProducesResponseType(200)]
         public async Task<IActionResult> GetCurrentMode(CancellationToken ct = default)
         {
@@ -167,6 +168,7 @@ namespace KoreNet.API.Controllers
         /// Escalate a transaction via Treasury Ops Escalation Bus
         /// </summary>
         [HttpPost("toeb/escalate")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(EscalationResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -225,6 +227,7 @@ namespace KoreNet.API.Controllers
         /// Issue manual credit confirmation via Forced Posting Authority
         /// </summary>
         [HttpPost("fpa/manual-credit")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(ManualCreditConfirmationResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
