@@ -52,10 +52,8 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrEmpty(smtpPassword))
                 {
-                    _logger.LogWarning("SMTP password not configured - email will not be sent");
-                    _logger.LogInformation("Email would have been sent: From={From}, To={To}, Subject={Subject}",
-                        request.From, string.Join(", ", request.To), request.Subject);
-                    return true;
+                    _logger.LogError("SMTP password not configured - email cannot be sent. Set Email:SmtpPassword in configuration.");
+                    return false;
                 }
 
                 using var client = new SmtpClient(smtpHost, smtpPort)

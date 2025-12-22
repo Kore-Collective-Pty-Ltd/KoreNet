@@ -979,10 +979,9 @@ def send_via_smtp(
                 server.sendmail(GBCC_OPS_MAILBOX, all_recipients, msg.as_string())
             return True, message_id, "smtp"
         else:
-            # Log that email would be sent (no SMTP password configured)
-            print(f"[INFO] SMTP password not configured - email prepared but not sent")
-            print(f"[INFO] Would send to: {', '.join(to_emails)}")
-            return True, message_id, "smtp_simulated"
+            # SMTP password not configured - fail the operation
+            print(f"[ERROR] SMTP password not configured - email cannot be sent")
+            return False, "SMTP password not configured", "smtp"
             
     except Exception as e:
         return False, f"SMTP error: {str(e)}", "smtp"
