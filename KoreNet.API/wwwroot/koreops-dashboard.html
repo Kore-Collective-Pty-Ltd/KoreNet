@@ -13,51 +13,263 @@
         .nav-link { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; transition: all 0.3s; display: inline-block; }
         .nav-link:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
         .container { max-width: 1600px; margin: 0 auto; padding: 20px; }
-        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; margin-bottom: 30px; }
         .card { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); border-radius: 12px; padding: 25px; box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.2); }
         .card h2 { color: #00d4ff; margin-bottom: 15px; font-size: 1.5em; }
+        .card h3 { color: #8b9dc3; margin-bottom: 10px; font-size: 1.1em; }
         .metric { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .metric-label { color: #8b9dc3; }
-        .metric-value { color: #00ff88; font-weight: bold; }
+        .metric-value { font-weight: bold; }
+        .metric-value.green { color: #00ff88; }
+        .metric-value.amber { color: #ffaa00; }
+        .metric-value.red { color: #ff4444; }
+        .status-badge { display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 1.1em; margin: 5px; }
+        .status-badge.green { background: rgba(0, 255, 136, 0.2); color: #00ff88; border: 1px solid #00ff88; }
+        .status-badge.amber { background: rgba(255, 170, 0, 0.2); color: #ffaa00; border: 1px solid #ffaa00; }
+        .status-badge.red { background: rgba(255, 68, 68, 0.2); color: #ff4444; border: 1px solid #ff4444; }
+        .gbcc-tile { background: linear-gradient(135deg, #1a3a5c 0%, #0d1f33 100%); border: 2px solid #00d4ff; }
+        .gbcc-tile h2 { font-size: 1.8em; text-align: center; margin-bottom: 20px; }
+        .gbcc-status-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+        .totals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+        .total-item { text-align: center; padding: 15px; background: rgba(0, 212, 255, 0.1); border-radius: 8px; }
+        .total-item .currency { color: #8b9dc3; font-size: 0.9em; }
+        .total-item .amount { color: #00ff88; font-size: 1.2em; font-weight: bold; margin-top: 5px; }
+        .bank-totals { margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .cert-hash { font-family: monospace; font-size: 0.8em; color: #8b9dc3; word-break: break-all; margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 4px; }
+        .refresh-time { text-align: center; color: #8b9dc3; font-size: 0.9em; margin-top: 15px; }
         .btn { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 1em; margin: 5px; transition: all 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
+        .escalation-list { max-height: 300px; overflow-y: auto; }
+        .escalation-item { padding: 10px; margin: 5px 0; background: rgba(255, 68, 68, 0.1); border-left: 3px solid #ff4444; border-radius: 4px; }
+        .escalation-item.warning { background: rgba(255, 170, 0, 0.1); border-left-color: #ffaa00; }
+        .no-escalations { text-align: center; color: #00ff88; padding: 20px; }
+        .loading { text-align: center; padding: 40px; color: #00d4ff; font-size: 1.2em; }
     </style>
 </head>
 <body>
     <div class="nav-header">
-        <h1>⚙️ KoreOps Dashboard</h1>
+        <h1>KoreOps Dashboard</h1>
         <div class="nav-links">
-            <a href="#" class="nav-link" onclick="showSection('overview'); return false;">📊 Overview</a>
-            <a href="#" class="nav-link" onclick="showSection('operations'); return false;">⚙️ Operations</a>
-            <a href="#" class="nav-link" onclick="showSection('analytics'); return false;">📈 Analytics</a>
-            <a href="/treasury-dashboard.html" class="nav-link">💰 Treasury</a>
-            <a href="/unified-dashboard.html" class="nav-link">🌐 All Dashboards</a>
+            <a href="#" class="nav-link" onclick="showSection('gbcc'); return false;">GBCC Status</a>
+            <a href="#" class="nav-link" onclick="showSection('escalations'); return false;">Escalations</a>
+            <a href="#" class="nav-link" onclick="showSection('operations'); return false;">Operations</a>
+            <a href="/treasury-dashboard.html" class="nav-link">Treasury</a>
+            <a href="/unified-dashboard.html" class="nav-link">All Dashboards</a>
         </div>
     </div>
     <div class="container">
-        <div id="content"><div style="text-align: center; padding: 40px; color: #00d4ff; font-size: 1.2em;">⏳ Loading koreops data...</div></div>
+        <div id="content"><div class="loading">Loading GBCC status...</div></div>
     </div>
     <script>
-        function showSection(section) {
-            const content = document.getElementById('content');
-            content.innerHTML = `
-                <div class="dashboard-grid">
-                    <div class="card">
-                        <h2>⚙️ KoreOps Overview</h2>
-                        <div class="metric"><span class="metric-label">Status:</span><span class="metric-value">✅ Operational</span></div>
-                        <div class="metric"><span class="metric-label">Active Services:</span><span class="metric-value">127</span></div>
-                        <div class="metric"><span class="metric-label">Success Rate:</span><span class="metric-value">99.9%</span></div>
-                        <div class="metric"><span class="metric-label">Last Updated:</span><span class="metric-value">${new Date().toLocaleString()}</span></div>
-                    </div>
-                    <div class="card">
-                        <h2>📊 Recent Activity</h2>
-                        <div class="metric"><span class="metric-label">Today:</span><span class="metric-value">1,247 ops</span></div>
-                        <div class="metric"><span class="metric-label">This Week:</span><span class="metric-value">8,932 ops</span></div>
-                        <div class="metric"><span class="metric-label">This Month:</span><span class="metric-value">42,156 ops</span></div>
-                    </div>
-                </div>
-            `;
+        const API_BASE = window.location.origin;
+        
+        async function fetchGBCCStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/api/gbcc/ops/status`);
+                if (!response.ok) throw new Error('Failed to fetch GBCC status');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching GBCC status:', error);
+                return null;
+            }
         }
-        document.addEventListener('DOMContentLoaded', () => showSection('overview'));
+        
+        async function fetchEscalations() {
+            try {
+                const response = await fetch(`${API_BASE}/api/gbcc/ops/escalations`);
+                if (!response.ok) throw new Error('Failed to fetch escalations');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching escalations:', error);
+                return null;
+            }
+        }
+        
+        function formatNumber(num) {
+            return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+        }
+        
+        async function showSection(section) {
+            const content = document.getElementById('content');
+            
+            if (section === 'gbcc') {
+                content.innerHTML = '<div class="loading">Loading GBCC status...</div>';
+                const data = await fetchGBCCStatus();
+                
+                if (data && data.success) {
+                    content.innerHTML = `
+                        <div class="dashboard-grid">
+                            <div class="card gbcc-tile" style="grid-column: span 2;">
+                                <h2>GBCC Operational Status</h2>
+                                <div class="gbcc-status-row">
+                                    <span class="status-badge ${data.tierA.statusColor}">${data.tierA.displayText}</span>
+                                    <span class="status-badge ${data.sentinel.statusColor}">${data.sentinel.displayText}</span>
+                                    <span class="status-badge ${data.ham.statusColor}">${data.ham.displayText}</span>
+                                </div>
+                                <div class="totals-grid">
+                                    <div class="total-item">
+                                        <div class="currency">USD</div>
+                                        <div class="amount">${formatNumber(data.totals.USD)}</div>
+                                    </div>
+                                    <div class="total-item">
+                                        <div class="currency">ZAR</div>
+                                        <div class="amount">${formatNumber(data.totals.ZAR)}</div>
+                                    </div>
+                                    <div class="total-item">
+                                        <div class="currency">EUR</div>
+                                        <div class="amount">${formatNumber(data.totals.EUR)}</div>
+                                    </div>
+                                </div>
+                                <div class="bank-totals">
+                                    <h3>Bank Level Totals</h3>
+                                    <div class="metric">
+                                        <span class="metric-label">JPMORGAN CHASE</span>
+                                        <span class="metric-value green">USD ${formatNumber(data.bankLevelTotals.JPMORGAN_CHASE)}</span>
+                                    </div>
+                                    <div class="metric">
+                                        <span class="metric-label">ABSA GROUP</span>
+                                        <span class="metric-value green">ZAR ${formatNumber(data.bankLevelTotals.ABSA_GROUP)}</span>
+                                    </div>
+                                </div>
+                                <div class="cert-hash">
+                                    <strong>Certificate Hash:</strong> ${data.certificateHash}
+                                </div>
+                                <div class="refresh-time">Last Updated: ${new Date(data.lastUpdated).toLocaleString()}</div>
+                            </div>
+                            <div class="card">
+                                <h2>Sentinel Configuration</h2>
+                                <div class="metric">
+                                    <span class="metric-label">Mode</span>
+                                    <span class="metric-value amber">${data.sentinel.mode}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Armed Tiers</span>
+                                    <span class="metric-value green">${data.sentinel.armedTiers.join(', ')}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Monitor Only</span>
+                                    <span class="metric-value">${data.sentinel.monitorOnlyTiers.join(', ')}</span>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h2>Handover Status</h2>
+                                <div class="metric">
+                                    <span class="metric-label">Handover ID</span>
+                                    <span class="metric-value">${data.ham.handoverId}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">State</span>
+                                    <span class="metric-value green">${data.ham.state}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Accepted By</span>
+                                    <span class="metric-value">${data.ham.acceptedByRole}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Ownership</span>
+                                    <span class="metric-value">${data.ham.ownershipTransferredTo}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = `
+                        <div class="card">
+                            <h2>GBCC Status Unavailable</h2>
+                            <p style="color: #ff4444;">Unable to fetch GBCC status. Please check API connectivity.</p>
+                            <button class="btn" onclick="showSection('gbcc')">Retry</button>
+                        </div>
+                    `;
+                }
+            } else if (section === 'escalations') {
+                content.innerHTML = '<div class="loading">Loading escalations...</div>';
+                const data = await fetchEscalations();
+                
+                if (data && data.success) {
+                    const escalationHtml = data.escalations.length > 0 
+                        ? data.escalations.map(e => `
+                            <div class="escalation-item ${e.severity === 'WARNING' ? 'warning' : ''}">
+                                <strong>${e.triggerId}</strong> - ${e.description}
+                                <br><small>Bank: ${e.affectedBank} | Triggered: ${new Date(e.triggeredAt).toLocaleString()}</small>
+                            </div>
+                        `).join('')
+                        : '<div class="no-escalations">No active escalations</div>';
+                    
+                    content.innerHTML = `
+                        <div class="dashboard-grid">
+                            <div class="card" style="grid-column: span 2;">
+                                <h2>KRPT Tier A Escalations</h2>
+                                <div class="escalation-list">${escalationHtml}</div>
+                            </div>
+                            <div class="card">
+                                <h2>Escalation Rules</h2>
+                                ${data.escalationConfig.rules.map(r => `
+                                    <div class="metric">
+                                        <span class="metric-label">${r.ruleName}</span>
+                                        <span class="metric-value ${r.enabled ? 'green' : 'red'}">${r.enabled ? 'ENABLED' : 'DISABLED'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="card">
+                                <h2>SLA Configuration</h2>
+                                <div class="metric">
+                                    <span class="metric-label">Settlement SLA</span>
+                                    <span class="metric-value">${data.escalationConfig.slaConfig.settlementSLA}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Visibility Reconciliation</span>
+                                    <span class="metric-value">${data.escalationConfig.slaConfig.visibilityReconciliationSLA}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Bank Response</span>
+                                    <span class="metric-value">${data.escalationConfig.slaConfig.bankResponseSLA}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Escalation Ack</span>
+                                    <span class="metric-value">${data.escalationConfig.slaConfig.escalationAckSLA}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = `
+                        <div class="card">
+                            <h2>Escalations Unavailable</h2>
+                            <p style="color: #ff4444;">Unable to fetch escalations. Please check API connectivity.</p>
+                            <button class="btn" onclick="showSection('escalations')">Retry</button>
+                        </div>
+                    `;
+                }
+            } else if (section === 'operations') {
+                content.innerHTML = `
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <h2>KoreOps Overview</h2>
+                            <div class="metric"><span class="metric-label">Status:</span><span class="metric-value green">Operational</span></div>
+                            <div class="metric"><span class="metric-label">Active Services:</span><span class="metric-value green">127</span></div>
+                            <div class="metric"><span class="metric-label">Success Rate:</span><span class="metric-value green">99.9%</span></div>
+                            <div class="metric"><span class="metric-label">Last Updated:</span><span class="metric-value">${new Date().toLocaleString()}</span></div>
+                        </div>
+                        <div class="card">
+                            <h2>Recent Activity</h2>
+                            <div class="metric"><span class="metric-label">Today:</span><span class="metric-value green">1,247 ops</span></div>
+                            <div class="metric"><span class="metric-label">This Week:</span><span class="metric-value green">8,932 ops</span></div>
+                            <div class="metric"><span class="metric-label">This Month:</span><span class="metric-value green">42,156 ops</span></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => showSection('gbcc'));
+        
+        setInterval(() => {
+            const currentSection = document.querySelector('.status-badge') ? 'gbcc' : 
+                                   document.querySelector('.escalation-list') ? 'escalations' : 'operations';
+            if (currentSection === 'gbcc') {
+                showSection('gbcc');
+            }
+        }, 30000);
     </script>
 </body>
 </html>

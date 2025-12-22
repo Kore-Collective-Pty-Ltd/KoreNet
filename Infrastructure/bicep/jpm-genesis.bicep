@@ -1,6 +1,6 @@
 // ============================================================================
 // JPM SOVEREIGN GENESIS Codex - Azure Bicep Template
-// Version: 7.7.77.7.7 - Sovereign Genesis Edition
+// Version: 7.7.7 - Sovereign Genesis Edition
 // Military-Grade Sovereign Financial Genesis Infrastructure
 // ============================================================================
 
@@ -12,7 +12,7 @@ param location string = resourceGroup().location
 param environment string = 'production'
 
 @description('Genesis module version')
-param genesisVersion string = '7.7.77.7.7'
+param genesisVersion string = '7.7.7'
 
 @description('AKS cluster name')
 param aksClusterName string = 'akskoreneet'

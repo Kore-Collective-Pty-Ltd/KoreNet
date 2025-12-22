@@ -11,7 +11,7 @@
     "trading_name": "Kore Collective",
     "entity_type": "Private Company",
     "registration_jurisdiction": "South Africa",
-    "registration_number": "TBD",
+    "registration_number": "2020/118214/07",
     "tax_identification_number": "TBD",
     "incorporation_date": "TBD",
     "registered_address": {
@@ -31,7 +31,7 @@
     "contact_information": {
       "primary_email": "bryan@korecollective.co.za",
       "secondary_email": "bryan@korechain.cloud",
-      "phone": "TBD",
+      "phone": "+27 73 8555959",
       "website": "korenet.cloud"
     }
   },
@@ -179,8 +179,8 @@
     ],
     "compliance_officer": {
       "name": "TBD",
-      "email": "TBD",
-      "phone": "TBD"
+      "email": "bryan@korecollective.co.za",
+      "phone": "+27 73 8555959"
     }
   },
   "korenet_integration": {

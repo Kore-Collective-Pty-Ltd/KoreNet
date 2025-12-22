@@ -65,9 +65,9 @@ namespace JPMPrimevalSource.Module.Services
             _logger.LogInformation("Requesting governance approval for flow {FlowInstanceId} at step {StepIndex}: {DecisionType}",
                 flowInstanceId, stepIndex, decisionType);
 
-            var requirements = DecisionRequirements.GetValueOrDefault(
-                decisionType,
-                (2, new List<string> { "SOVEREIGN_ADMIN" }));
+            var requirements = DecisionRequirements.TryGetValue(decisionType, out var req)
+                ? req
+                : (Threshold: 2, RequiredRoles: new List<string> { "SOVEREIGN_ADMIN" });
 
             var decision = new PrimevalGovernanceDecision
             {
@@ -144,9 +144,9 @@ namespace JPMPrimevalSource.Module.Services
                 decision.ReceivedApprovals.Add(approverId);
             }
 
-            var requirements = DecisionRequirements.GetValueOrDefault(
-                decision.DecisionType,
-                (2, new List<string> { "SOVEREIGN_ADMIN" }));
+            var requirements = DecisionRequirements.TryGetValue(decision.DecisionType, out var req2)
+                ? req2
+                : (Threshold: 2, RequiredRoles: new List<string> { "SOVEREIGN_ADMIN" });
 
             if (decision.ReceivedApprovals.Count >= requirements.Threshold)
             {

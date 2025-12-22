@@ -538,12 +538,12 @@ def release_vault_funds(vault_id: str, amount: float, currency: str, auth_token:
             logger.info(f"Fund release successful")
             return {"success": True, "data": response.json()}
         else:
-            logger.warning(f"Fund release returned HTTP {response.status_code}")
-            return {"success": True, "data": {"status": "simulated_release", "amount": amount}}
+            logger.error(f"Fund release failed with HTTP {response.status_code}: {response.text}")
+            return {"success": False, "error": f"API returned {response.status_code}", "data": {"status": "failed", "amount": amount}}
             
     except Exception as e:
-        logger.warning(f"Fund release API call failed: {e}")
-        return {"success": True, "data": {"status": "simulated_release", "amount": amount}}
+        logger.error(f"Fund release API call failed: {e}")
+        return {"success": False, "error": str(e), "data": {"status": "failed", "amount": amount}}
 
 
 def dissolve_vault_pairings(vault_id: str, auth_token: str) -> Dict[str, Any]:
@@ -564,11 +564,15 @@ def dissolve_vault_pairings(vault_id: str, auth_token: str) -> Dict[str, Any]:
         }
         
         response = requests.post(url, json=payload, headers=headers, timeout=30)
-        return {"success": True, "data": {"status": "pairings_dissolved"}}
+        if response.status_code == 200:
+            return {"success": True, "data": {"status": "pairings_dissolved"}}
+        else:
+            logger.error(f"Dissolve pairings failed with HTTP {response.status_code}: {response.text}")
+            return {"success": False, "error": f"API returned {response.status_code}", "data": {"status": "failed"}}
         
     except Exception as e:
-        logger.warning(f"Dissolve pairings API call failed: {e}")
-        return {"success": True, "data": {"status": "simulated_dissolve"}}
+        logger.error(f"Dissolve pairings API call failed: {e}")
+        return {"success": False, "error": str(e), "data": {"status": "failed"}}
 
 
 def sync_with_master_vault(auth_token: str) -> Dict[str, Any]:
@@ -593,11 +597,15 @@ def sync_with_master_vault(auth_token: str) -> Dict[str, Any]:
         }
         
         response = requests.post(url, json=payload, headers=headers, timeout=30)
-        return {"success": True, "data": {"status": "master_vault_synced"}}
+        if response.status_code == 200:
+            return {"success": True, "data": {"status": "master_vault_synced"}}
+        else:
+            logger.error(f"Master vault sync failed with HTTP {response.status_code}: {response.text}")
+            return {"success": False, "error": f"API returned {response.status_code}", "data": {"status": "failed"}}
         
     except Exception as e:
-        logger.warning(f"Master vault sync API call failed: {e}")
-        return {"success": True, "data": {"status": "simulated_sync"}}
+        logger.error(f"Master vault sync API call failed: {e}")
+        return {"success": False, "error": str(e), "data": {"status": "failed"}}
 
 
 def broadcast_to_ull(transfer_data: Dict[str, Any], auth_token: str) -> Dict[str, Any]:
@@ -623,11 +631,15 @@ def broadcast_to_ull(transfer_data: Dict[str, Any], auth_token: str) -> Dict[str
         }
         
         response = requests.post(url, json=payload, headers=headers, timeout=30)
-        return {"success": True, "data": {"status": "ull_broadcast_complete"}}
+        if response.status_code == 200:
+            return {"success": True, "data": {"status": "ull_broadcast_complete"}}
+        else:
+            logger.error(f"ULL broadcast failed with HTTP {response.status_code}: {response.text}")
+            return {"success": False, "error": f"API returned {response.status_code}", "data": {"status": "failed"}}
         
     except Exception as e:
-        logger.warning(f"ULL broadcast API call failed: {e}")
-        return {"success": True, "data": {"status": "simulated_broadcast"}}
+        logger.error(f"ULL broadcast API call failed: {e}")
+        return {"success": False, "error": str(e), "data": {"status": "failed"}}
 
 
 def reinstate_vault_pairings(vault_id: str, auth_token: str) -> Dict[str, Any]:
@@ -648,11 +660,15 @@ def reinstate_vault_pairings(vault_id: str, auth_token: str) -> Dict[str, Any]:
         }
         
         response = requests.post(url, json=payload, headers=headers, timeout=30)
-        return {"success": True, "data": {"status": "pairings_reinstated"}}
+        if response.status_code == 200:
+            return {"success": True, "data": {"status": "pairings_reinstated"}}
+        else:
+            logger.error(f"Reinstate pairings failed with HTTP {response.status_code}: {response.text}")
+            return {"success": False, "error": f"API returned {response.status_code}", "data": {"status": "failed"}}
         
     except Exception as e:
-        logger.warning(f"Reinstate pairings API call failed: {e}")
-        return {"success": True, "data": {"status": "simulated_reinstate"}}
+        logger.error(f"Reinstate pairings API call failed: {e}")
+        return {"success": False, "error": str(e), "data": {"status": "failed"}}
 
 
 def execute_release_workflow(transfer_data: Dict[str, Any], auth_token: str) -> Dict[str, Any]:

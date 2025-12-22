@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Spartan Global Fed Treasury Corporate Institutional Prime Account Registration
+Kore Collective Pty Ltd Fed Treasury Corporate Institutional Prime Account Registration
 JPMorgan Chase Bank N.A. (New York)
 
-Company: Spartan Global Inc
+Company: Kore Collective Pty Ltd
 Signatory: Craig Ard (President/CEO)
 Account Type: Fed Treasury Corporate Institutional Prime
 Features: Internet Banking, ACCESS Platform (7 modules), Unlimited In/Out, 100B USD Credit Line
-Transfer: 50B USD from Spartan Global Vault to new account
+Transfer: 50B USD from Kore Collective Pty Ltd Vault to new account
 
 Execution: python3 execute_spartan_global_jpm_fed_treasury_registration.py
 """
@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 COMPANY = {
-    "name": "Spartan Global Inc",
+    "name": "Kore Collective Pty Ltd",
     "jurisdiction": "Texas, USA",
     "ein": "92-1863339",
     "registration_date": "2025-11",
@@ -109,8 +109,8 @@ ACCOUNT_CONFIG = {
 # =============================================================================
 
 SOURCE_VAULT = {
-    "vault_id": "jpmorgan-spartan-sovereign-perpetual",
-    "vault_name": "Spartan Global Sovereign Perpetual Vault",
+    "vault_id": "jpmorgan-kore-collective-sovereign-perpetual",
+    "vault_name": "Kore Collective Pty Ltd Sovereign Perpetual Vault",
     "bank": "JP Morgan",
     "swift_code": "CHASUS33",
     "account_number": "JPM20251023110848",
@@ -444,7 +444,7 @@ class FedTreasuryAccountRegistrar:
         return registration
 
     def execute_vault_transfer(self, destination_account: str) -> VaultTransfer:
-        """Execute 50B USD transfer from Spartan Global Vault to new account"""
+        """Execute 50B USD transfer from Kore Collective Pty Ltd Vault to new account"""
         logger.info("=" * 80)
         logger.info("PHASE 2: VAULT TRANSFER (50B USD)")
         logger.info("=" * 80)

@@ -41,7 +41,7 @@ public class GenesisGatewayService : IGenesisGatewayService
             ["status"] = "INITIALIZED",
             ["createdAt"] = DateTime.UtcNow,
             ["parameters"] = request.Parameters,
-            ["version"] = "7.7.77.7.7",
+            ["version"] = "7.7.7",
             ["codex"] = "SOVEREIGN GENESIS"
         };
 

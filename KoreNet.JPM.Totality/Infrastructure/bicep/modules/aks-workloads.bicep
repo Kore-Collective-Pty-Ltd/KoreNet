@@ -1,5 +1,5 @@
 // JPM Totality AKS Workloads Module
-// Version: 7.7.77.7.7
+// Version: 7.7.7
 // Kore Collective Pty Ltd (2020/118214/07)
 
 targetScope = 'resourceGroup'
@@ -15,7 +15,7 @@ param acrName string
 param namespace string = 'korenet'
 
 @description('Image tag for all services')
-param imageTag string = '7.7.77.7.7'
+param imageTag string = '7.7.7'
 
 @description('Environment')
 @allowed(['development', 'staging', 'production'])
