@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
+import json
+import os
+
 import requests
 import urllib3
-import os
-import json
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -29,7 +30,7 @@ def test_korenet_api():
             url,
             headers=headers,
             params=params,
-            verify=False,  # Bypass SSL verification
+            verify=True,  # Bypass SSL verification
             timeout=30,
         )
 

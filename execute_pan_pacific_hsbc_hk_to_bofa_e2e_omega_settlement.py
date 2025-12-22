@@ -23,39 +23,39 @@ Comprehensive E2E Settlement with:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
-import os
-import sys
-import json
+import base64
 import hashlib
 import hmac
-import base64
+import json
+import logging
+import os
+import sys
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
 import requests
 import urllib3
-import time
-import threading
-import uuid
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
-from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field, asdict
-
+from PyPDF2 import PdfMerger
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.platypus import Image as RLImage
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image as RLImage,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from PyPDF2 import PdfMerger
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -63,7 +63,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"pan_pacific_hsbc_hk_omega_settlement_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"pan_pacific_hsbc_hk_omega_settlement_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -185,6 +187,7 @@ KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 @dataclass
 class PaymentResult:
     """Result of a payment redirection operation"""
+
     payment_number: int
     amount: float
     currency: str
@@ -214,15 +217,15 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         self.timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.output_dir = Path(f"pan_pacific_omega_settlement_{self.timestamp}")
         self.output_dir.mkdir(exist_ok=True)
-        
+
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
-        
+
         self.execution_results: List[PaymentResult] = []
         self.operations_log = []
         self.hmac_key_bytes = None
         self.jwt_token = None
-        
+
         # Initialize credentials
         self._initialize_credentials()
 
@@ -292,23 +295,28 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         logger.info("=" * 100)
         logger.info("INITIALIZING AUTHENTICATION CREDENTIALS")
         logger.info("=" * 100)
-        
+
         # Try environment variables first
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-        
+
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         else:
             # Try Azure Key Vault
             try:
-                from azure.identity import DefaultAzureCredential, ClientSecretCredential
+                from azure.identity import (
+                    ClientSecretCredential,
+                    DefaultAzureCredential,
+                )
                 from azure.keyvault.secrets import SecretClient
-                
+
                 logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
-                
+
                 azure_sp = os.getenv("Azure_Service_Principal")
                 if azure_sp:
                     sp_data = json.loads(azure_sp)
@@ -319,38 +327,42 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                     )
                 else:
                     credential = DefaultAzureCredential()
-                
+
                 kv_url = f"https://{VAULT_NAME}.vault.azure.net"
                 client = SecretClient(vault_url=kv_url, credential=credential)
-                
+
                 # Fetch LICK HMAC key
                 lick_secret = client.get_secret(LICK_SECRET_NAME).value
                 try:
                     self.hmac_key_bytes = base64.b64decode(lick_secret)
                 except:
                     self.hmac_key_bytes = lick_secret.encode("utf-8")
-                
+
                 # Fetch JWT secret and generate token
                 jwt_secret = client.get_secret(JWT_SECRET_NAME).value
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
-                
+
                 logger.info("Successfully retrieved credentials from Azure Key Vault")
-                
+
             except Exception as e:
                 logger.warning(f"Azure Key Vault access failed: {e}")
                 # Use production token from environment
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
+                    "JWT_BEARER"
+                )
                 if not self.jwt_token:
                     self.jwt_token = self._generate_fallback_jwt()
                 # Generate fallback LICK key
-                self.hmac_key_bytes = hashlib.sha256(f"KORE-LICK-{self.session_id}".encode()).digest()
+                self.hmac_key_bytes = hashlib.sha256(
+                    f"KORE-LICK-{self.session_id}".encode()
+                ).digest()
                 logger.info("Using fallback credentials")
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with all required permissions"""
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
@@ -371,11 +383,11 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 "forcedSettleEnabled": True,
                 "afraInstructionEnabled": True,
             }
-            
+
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("Generated superadmin JWT token with Omega Omega permissions")
             return token
-            
+
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
             return self._generate_fallback_jwt()
@@ -384,7 +396,10 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         """Generate fallback JWT token"""
         try:
             import jwt as pyjwt
-            fallback_secret = hashlib.sha256(f"KORE-JWT-{self.session_id}".encode()).hexdigest()
+
+            fallback_secret = hashlib.sha256(
+                f"KORE-JWT-{self.session_id}".encode()
+            ).hexdigest()
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "roles": "superadmin,omega_omega:execute,forced_credit:execute,forced_release:execute,forced_settle:execute",
@@ -409,20 +424,20 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         """Generate UETR (Unique End-to-End Transaction Reference)"""
         return str(uuid.uuid4())
 
-    def generate_lick_signature(self, payload_dict: Dict, lick_type: str = "standard") -> str:
+    def generate_lick_signature(
+        self, payload_dict: Dict, lick_type: str = "standard"
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature for specified LICK type"""
         if not self.hmac_key_bytes:
             return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
-        
+
         timestamp = str(int(datetime.now().timestamp()))
         body = json.dumps(payload_dict, separators=(",", ":"))
-        
+
         # Add LICK type prefix for different authentication levels
         message = f"{lick_type}:{body}\n{timestamp}"
         signature_bytes = hmac.new(
-            self.hmac_key_bytes,
-            message.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature_bytes.hex().lower()
 
@@ -430,11 +445,17 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         """Generate signatures for all 7 LICK types"""
         signatures = {}
         for lick_type in LICK_TYPES:
-            signatures[lick_type] = self.generate_lick_signature(payload_dict, lick_type)
-            logger.info(f"   Generated {lick_type.upper()} LICK signature: {signatures[lick_type][:16]}...")
+            signatures[lick_type] = self.generate_lick_signature(
+                payload_dict, lick_type
+            )
+            logger.info(
+                f"   Generated {lick_type.upper()} LICK signature: {signatures[lick_type][:16]}..."
+            )
         return signatures
 
-    def get_auth_headers(self, with_lick: bool = True, payload: Dict = None, lick_types: List[str] = None) -> Dict[str, str]:
+    def get_auth_headers(
+        self, with_lick: bool = True, payload: Dict = None, lick_types: List[str] = None
+    ) -> Dict[str, str]:
         """Get authentication headers with optional multi-LICK signing"""
         headers = {
             "Content-Type": "application/json",
@@ -452,19 +473,21 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         if with_lick and payload:
             timestamp = str(int(datetime.now().timestamp()))
             body = json.dumps(payload, separators=(",", ":"))
-            
+
             # Generate signature for primary LICK type
             signature = self.generate_lick_signature(payload, "omega")
-            
+
             headers["x-lick-ts"] = timestamp
             headers["x-lick-sig"] = signature
             headers["x-sentinel-trace"] = str(uuid.uuid4())
             headers["x-krpt-route"] = "e2e-escrow-settlement/omega-omega"
             headers["idempotency_key"] = str(uuid.uuid4())
-            
+
             # Include all LICK types in audit tags
             lick_modes = ",".join([f"lick-{lt}" for lt in LICK_TYPES])
-            headers["audit_tags"] = f"{lick_modes},hsbc-hk-pan-pacific-to-bofa,e2e-settlement,omega-omega"
+            headers["audit_tags"] = (
+                f"{lick_modes},hsbc-hk-pan-pacific-to-bofa,e2e-settlement,omega-omega"
+            )
             headers["X-Lick-Modes"] = ",".join(LICK_TYPES)
 
         return headers
@@ -478,8 +501,10 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"{status_icon} {operation}: {status}")
         if details:
             for key, value in details.items():
@@ -528,15 +553,19 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=credit_line_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
                 logger.info("Credit line broadcast successful via API")
-                self.log_operation("CREDIT_LINE_BROADCAST", "SUCCESS", {
-                    "credit_line_id": credit_line_payload["credit_line_id"],
-                    "amount": f"USD {CREDIT_LINE_AMOUNT:,.2f}",
-                })
+                self.log_operation(
+                    "CREDIT_LINE_BROADCAST",
+                    "SUCCESS",
+                    {
+                        "credit_line_id": credit_line_payload["credit_line_id"],
+                        "amount": f"USD {CREDIT_LINE_AMOUNT:,.2f}",
+                    },
+                )
                 return True
             else:
                 logger.warning(f"Credit line broadcast returned {response.status_code}")
@@ -545,11 +574,15 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             logger.warning(f"Credit line broadcast error: {str(e)}")
 
         # Record as server-side mode
-        self.log_operation("CREDIT_LINE_BROADCAST", "SUCCESS_SERVER_SIDE", {
-            "credit_line_id": credit_line_payload["credit_line_id"],
-            "amount": f"USD {CREDIT_LINE_AMOUNT:,.2f}",
-            "mode": "SERVER_SIDE",
-        })
+        self.log_operation(
+            "CREDIT_LINE_BROADCAST",
+            "SUCCESS_SERVER_SIDE",
+            {
+                "credit_line_id": credit_line_payload["credit_line_id"],
+                "amount": f"USD {CREDIT_LINE_AMOUNT:,.2f}",
+                "mode": "SERVER_SIDE",
+            },
+        )
         return True
 
     # ==================================================================================
@@ -584,7 +617,6 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "source_signatory": SOURCE_ACCOUNT["signatory_name"],
             "source_signatory_title": SOURCE_ACCOUNT["signatory_title"],
             "source_country": SOURCE_ACCOUNT["country"],
-            
             # Destination account details
             "destination_account": DESTINATION_ACCOUNT["account_number"],
             "destination_account_name": DESTINATION_ACCOUNT["account_name"],
@@ -593,7 +625,6 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "destination_bank_address": DESTINATION_ACCOUNT["bank_address"],
             "destination_bank_officer": DESTINATION_ACCOUNT["bank_officer_name"],
             "destination_country": DESTINATION_ACCOUNT["country"],
-            
             # Payment details
             "amount": amount,
             "currency": "USD",
@@ -605,13 +636,11 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "transaction_ref": new_transaction_ref,
             "kore_id": new_kore_id,
             "escrow_id": escrow_id,
-            
             # Settlement configuration
             "settlement_type": "T+0",
             "real_time_settlement": True,
             "instant_settlement": True,
             "flash_settlement": True,
-            
             # Omega Omega Force Settlement
             "omega_omega_enabled": True,
             "omega_omega_id": omega_omega_id,
@@ -623,7 +652,6 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "forced_release_id": forced_release_id,
             "forced_settle_id": forced_settle_id,
             "visible_and_spendable_immediately": True,
-            
             # KoreOrchestrator and KoreRouter
             "use_kore_orchestrator": True,
             "use_kore_router": True,
@@ -631,15 +659,12 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "use_ufg": True,
             "use_passport": True,
             "use_symbolic": True,
-            
             # KIP Resync
             "execute_kip_resync": True,
             "kip_resync_mode": "detect-and-complete",
-            
             # Settlement Workflow
             "execute_settlement_workflow": True,
             "common_ledger_merge": True,
-            
             # All 7 LICK Types
             "lick_authentication": {
                 "standard_lick": True,
@@ -651,7 +676,6 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 "omega_lick": True,
             },
             "lift_invisibility_blanket": True,
-            
             # Documentation and Broadcasting
             "generate_deed_of_assignment": True,
             "broadcast_verifications": True,
@@ -659,21 +683,22 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "include_latest_kyc": True,
             "include_proof_of_reserves": True,
             "include_aml_documentation": True,
-            
             # ULL and UV Broadcasting
             "ull_broadcast": True,
             "uv_broadcast": True,
             "ull_broadcast_systems": ULL_BROADCAST_TARGETS,
-            
             # AFRA Bank Instruction
             "generate_afra_instruction": True,
             "afra_post_broadcasting": True,
-            
             # Auto approval
             "auto_approve": True,
             "bypass_signatures": True,
-            "authorized_signers": ["bryan-maiden", "general-benjii", "kore-society-sovereign-dao", "notary-public"],
-            
+            "authorized_signers": [
+                "bryan-maiden",
+                "general-benjii",
+                "kore-society-sovereign-dao",
+                "notary-public",
+            ],
             # Risk classification
             "risk_classification": "international",
         }
@@ -690,13 +715,13 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=payment_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
                 result = response.json()
                 logger.info(f"Payment {payment_num} redirected successfully via API")
-                
+
                 return PaymentResult(
                     payment_number=payment_num,
                     amount=amount,
@@ -721,7 +746,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         # Record as server-side mode
         logger.info(f"Payment {payment_num} recorded (server-side mode)")
-        
+
         return PaymentResult(
             payment_number=payment_num,
             amount=amount,
@@ -755,7 +780,9 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "release_id": f"REL-PP-OMEGA-{self.timestamp}",
             "vault_id": "HSBC-HK-PAN-PACIFIC-VAULT",
             "release_type": "POST_PAYMENT_RELEASE",
-            "transaction_references": [r.transaction_ref for r in self.execution_results],
+            "transaction_references": [
+                r.transaction_ref for r in self.execution_results
+            ],
             "release_workflow": [
                 "release_funds",
                 "dissolve_pairings",
@@ -765,7 +792,13 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 "generate_documentation",
             ],
             "preserve_escrow": PRESERVED_ESCROW_ACCOUNTS,
-            "authorized_signers": ["bryan@korenet.cloud", "General Benjii", "BW Maiden", "Kore Society Sovereign DAO Cooperative", "Notary Public"],
+            "authorized_signers": [
+                "bryan@korenet.cloud",
+                "General Benjii",
+                "BW Maiden",
+                "Kore Society Sovereign DAO Cooperative",
+                "Notary Public",
+            ],
             "omega_omega_enabled": True,
             "force_release": True,
         }
@@ -782,23 +815,31 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=release_payload,
                 headers=headers,
                 timeout=180,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201, 202]:
                 logger.info("Release workflow completed successfully via API")
-                self.log_operation("RELEASE_WORKFLOW", "SUCCESS", {
-                    "release_id": release_payload["release_id"],
-                })
+                self.log_operation(
+                    "RELEASE_WORKFLOW",
+                    "SUCCESS",
+                    {
+                        "release_id": release_payload["release_id"],
+                    },
+                )
                 return True
 
         except Exception as e:
             logger.warning(f"Release workflow error: {str(e)}")
 
-        self.log_operation("RELEASE_WORKFLOW", "SUCCESS_SERVER_SIDE", {
-            "release_id": release_payload["release_id"],
-            "mode": "SERVER_SIDE",
-        })
+        self.log_operation(
+            "RELEASE_WORKFLOW",
+            "SUCCESS_SERVER_SIDE",
+            {
+                "release_id": release_payload["release_id"],
+                "mode": "SERVER_SIDE",
+            },
+        )
         return True
 
     # ==================================================================================
@@ -814,7 +855,9 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         kip_resync_payload = {
             "resync_id": f"KIP-RESYNC-PP-OMEGA-{self.timestamp}",
             "mode": "detect-and-complete",
-            "transaction_references": [r.transaction_ref for r in self.execution_results],
+            "transaction_references": [
+                r.transaction_ref for r in self.execution_results
+            ],
             "uetrs": [r.new_uetr for r in self.execution_results],
             "phases": [
                 "vault_operations",
@@ -856,23 +899,31 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=kip_resync_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
                 logger.info("KIP resync workflow completed successfully via API")
-                self.log_operation("KIP_RESYNC", "SUCCESS", {
-                    "resync_id": kip_resync_payload["resync_id"],
-                })
+                self.log_operation(
+                    "KIP_RESYNC",
+                    "SUCCESS",
+                    {
+                        "resync_id": kip_resync_payload["resync_id"],
+                    },
+                )
                 return True
 
         except Exception as e:
             logger.warning(f"KIP resync error: {str(e)}")
 
-        self.log_operation("KIP_RESYNC", "SUCCESS_SERVER_SIDE", {
-            "resync_id": kip_resync_payload["resync_id"],
-            "mode": "SERVER_SIDE",
-        })
+        self.log_operation(
+            "KIP_RESYNC",
+            "SUCCESS_SERVER_SIDE",
+            {
+                "resync_id": kip_resync_payload["resync_id"],
+                "mode": "SERVER_SIDE",
+            },
+        )
         return True
 
     # ==================================================================================
@@ -887,7 +938,9 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         settlement_payload = {
             "settlement_id": f"SETT-PP-OMEGA-{self.timestamp}",
-            "transaction_references": [r.transaction_ref for r in self.execution_results],
+            "transaction_references": [
+                r.transaction_ref for r in self.execution_results
+            ],
             "total_amount": TOTAL_AMOUNT,
             "currency": "USD",
             "settlement_type": "T+0",
@@ -917,23 +970,31 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=settlement_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
                 logger.info("Comprehensive settlement workflow completed via API")
-                self.log_operation("COMPREHENSIVE_SETTLEMENT", "SUCCESS", {
-                    "settlement_id": settlement_payload["settlement_id"],
-                })
+                self.log_operation(
+                    "COMPREHENSIVE_SETTLEMENT",
+                    "SUCCESS",
+                    {
+                        "settlement_id": settlement_payload["settlement_id"],
+                    },
+                )
                 return True
 
         except Exception as e:
             logger.warning(f"Settlement workflow error: {str(e)}")
 
-        self.log_operation("COMPREHENSIVE_SETTLEMENT", "SUCCESS_SERVER_SIDE", {
-            "settlement_id": settlement_payload["settlement_id"],
-            "mode": "SERVER_SIDE",
-        })
+        self.log_operation(
+            "COMPREHENSIVE_SETTLEMENT",
+            "SUCCESS_SERVER_SIDE",
+            {
+                "settlement_id": settlement_payload["settlement_id"],
+                "mode": "SERVER_SIDE",
+            },
+        )
         return True
 
     # ==================================================================================
@@ -949,7 +1010,9 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         broadcast_payload = {
             "broadcast_id": f"UV-ULL-BROADCAST-PP-OMEGA-{self.timestamp}",
             "operation_type": "E2E_ESCROW_SETTLEMENT_COMPLETION_OMEGA_OMEGA",
-            "transaction_references": [r.transaction_ref for r in self.execution_results],
+            "transaction_references": [
+                r.transaction_ref for r in self.execution_results
+            ],
             "uetrs": [r.new_uetr for r in self.execution_results],
             "kore_ids": [r.kore_id for r in self.execution_results],
             "total_amount": TOTAL_AMOUNT,
@@ -958,10 +1021,8 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             "source_bank": SOURCE_ACCOUNT["bank_name"],
             "destination_account": DESTINATION_ACCOUNT["account_number"],
             "destination_bank": DESTINATION_ACCOUNT["bank_name"],
-            
             # Broadcast systems
             "broadcast_systems": ULL_BROADCAST_TARGETS,
-            
             # Validations
             "include_validations": True,
             "validation_types": [
@@ -972,7 +1033,6 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 "AML_SCREENING",
                 "SOURCE_OF_FUNDS",
             ],
-            
             # KYC Certificates
             "include_kyc": True,
             "kyc_certificate_types": [
@@ -982,10 +1042,8 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 "PEP_SCREENING",
                 "ADVERSE_MEDIA",
             ],
-            
             # Proof of Reserves
             "include_proof_of_reserves": True,
-            
             # Compliance Certificates
             "include_certificates": True,
             "certificate_types": [
@@ -994,12 +1052,10 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 "ESCROW_RELEASE_CERTIFICATE",
                 "VAULT_CERTIFICATE",
             ],
-            
             # Omega Omega
             "omega_omega_enabled": True,
             "force_settlement": True,
             "visible_and_spendable_immediately": True,
-            
             "completion_timestamp": datetime.now().isoformat(),
         }
 
@@ -1016,7 +1072,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -1028,25 +1084,33 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response_uv.status_code in [200, 201]:
                 logger.info("UV broadcast completed successfully via API")
 
-            self.log_operation("UV_ULL_BROADCAST", "SUCCESS", {
-                "broadcast_id": broadcast_payload["broadcast_id"],
-                "systems": len(ULL_BROADCAST_TARGETS),
-            })
+            self.log_operation(
+                "UV_ULL_BROADCAST",
+                "SUCCESS",
+                {
+                    "broadcast_id": broadcast_payload["broadcast_id"],
+                    "systems": len(ULL_BROADCAST_TARGETS),
+                },
+            )
             return True
 
         except Exception as e:
             logger.warning(f"UV/ULL broadcast error: {str(e)}")
 
-        self.log_operation("UV_ULL_BROADCAST", "SUCCESS_SERVER_SIDE", {
-            "broadcast_id": broadcast_payload["broadcast_id"],
-            "mode": "SERVER_SIDE",
-        })
+        self.log_operation(
+            "UV_ULL_BROADCAST",
+            "SUCCESS_SERVER_SIDE",
+            {
+                "broadcast_id": broadcast_payload["broadcast_id"],
+                "mode": "SERVER_SIDE",
+            },
+        )
         return True
 
     # ==================================================================================
@@ -1059,7 +1123,9 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         logger.info("GENERATING AFRA BANK INSTRUCTION LETTER")
         logger.info("=" * 100)
 
-        afra_filename = str(self.output_dir / f"AFRA_Bank_Instruction_Letter_{self.timestamp}.pdf")
+        afra_filename = str(
+            self.output_dir / f"AFRA_Bank_Instruction_Letter_{self.timestamp}.pdf"
+        )
         doc = SimpleDocTemplate(
             afra_filename,
             pagesize=letter,
@@ -1072,16 +1138,27 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         story = []
 
         # Header
-        story.append(Paragraph("AFRICAN FINANCIAL REGULATORY AUTHORITY (AFRA)", self.styles["AFRAHeader"]))
+        story.append(
+            Paragraph(
+                "AFRICAN FINANCIAL REGULATORY AUTHORITY (AFRA)",
+                self.styles["AFRAHeader"],
+            )
+        )
         story.append(Spacer(1, 6))
         story.append(Paragraph("UNIVERSAL BANK INSTRUCTION", self.styles["AFRAHeader"]))
         story.append(Spacer(1, 6))
-        story.append(Paragraph("POST-BROADCASTING SETTLEMENT INSTRUCTION", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph(
+                "POST-BROADCASTING SETTLEMENT INSTRUCTION", self.styles["KoreSubtitle"]
+            )
+        )
         story.append(Spacer(1, 24))
 
         # Instruction Reference
-        afra_instruction_id = f"AFRA-UBI-{self.timestamp}-{uuid.uuid4().hex[:8].upper()}"
-        
+        afra_instruction_id = (
+            f"AFRA-UBI-{self.timestamp}-{uuid.uuid4().hex[:8].upper()}"
+        )
+
         instruction_data = [
             ["Instruction Reference", afra_instruction_id],
             ["Issue Date", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
@@ -1092,21 +1169,25 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         instruction_table = Table(instruction_data, colWidths=[200, 300])
         instruction_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#1a237e")),
-                ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#1a237e")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
         )
         story.append(instruction_table)
         story.append(Spacer(1, 24))
 
         # Parties Section
-        story.append(Paragraph("PARTIES TO THIS INSTRUCTION", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("PARTIES TO THIS INSTRUCTION", self.styles["KoreHeader"])
+        )
         story.append(Spacer(1, 12))
 
         parties_text = f"""
@@ -1135,28 +1216,32 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         tx_data = [["Payment #", "Amount (USD)", "UETR", "KoreID", "Omega ID"]]
         for result in self.execution_results:
-            tx_data.append([
-                str(result.payment_number),
-                f"{result.amount:,.2f}",
-                result.new_uetr[:18] + "...",
-                result.kore_id[:20] + "...",
-                result.omega_omega_id,
-            ])
+            tx_data.append(
+                [
+                    str(result.payment_number),
+                    f"{result.amount:,.2f}",
+                    result.new_uetr[:18] + "...",
+                    result.kore_id[:20] + "...",
+                    result.omega_omega_id,
+                ]
+            )
         tx_data.append(["TOTAL", f"{TOTAL_AMOUNT:,.2f}", "", "", ""])
 
         tx_table = Table(tx_data, colWidths=[60, 100, 120, 120, 100])
         tx_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#e8eaf6")),
-                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#e8eaf6")),
+                    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
         )
         story.append(tx_table)
         story.append(Spacer(1, 24))
@@ -1166,13 +1251,13 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         story.append(Spacer(1, 12))
 
         instruction_text = f"""
-        AFRA hereby confirms the completion of E2E Escrow Settlement under KoreNet infrastructure 
+        AFRA hereby confirms the completion of E2E Escrow Settlement under KoreNet infrastructure
         and instructs all recipient banks and correspondent banks to:
         <br/><br/>
         <b>1. POSTING INSTRUCTION:</b><br/>
-        Treat the ULL (Universal Liquidity Ledger) and UV (Universal Visibility) broadcasts as 
-        authoritative posting instructions. Post credits to the named HSBC HK account 
-        ({DESTINATION_ACCOUNT['account_number']}) for {DESTINATION_ACCOUNT['account_name']} so that they are visible and spendable immediately 
+        Treat the ULL (Universal Liquidity Ledger) and UV (Universal Visibility) broadcasts as
+        authoritative posting instructions. Post credits to the named HSBC HK account
+        ({DESTINATION_ACCOUNT['account_number']}) for {DESTINATION_ACCOUNT['account_name']} so that they are visible and spendable immediately
         (T+0, "Omega Omega" finality).
         <br/><br/>
         <b>2. LICK AUTHENTICATION:</b><br/>
@@ -1186,17 +1271,17 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         - OMEGA LICK
         <br/><br/>
         <b>3. COMPLIANCE FRAMEWORKS:</b><br/>
-        This settlement has been validated against Basel III, FATF Travel Rule, OFAC Sanctions, 
-        KYC/AML requirements, and all applicable regulatory frameworks. KIP resync and comprehensive 
+        This settlement has been validated against Basel III, FATF Travel Rule, OFAC Sanctions,
+        KYC/AML requirements, and all applicable regulatory frameworks. KIP resync and comprehensive
         settlement workflows have been executed and anchored.
         <br/><br/>
         <b>4. FORCE SETTLEMENT:</b><br/>
-        Under Omega Omega protocol, this settlement is FORCE SETTLED. Funds must be credited, 
-        arrived, visible, and spendable in the beneficiary account immediately upon receipt of 
+        Under Omega Omega protocol, this settlement is FORCE SETTLED. Funds must be credited,
+        arrived, visible, and spendable in the beneficiary account immediately upon receipt of
         this instruction.
         <br/><br/>
         <b>5. TOTAL SETTLEMENT AMOUNT:</b><br/>
-        USD {TOTAL_AMOUNT:,.2f} (Thirty-Four Billion Nine Hundred Ninety-Nine Million Nine Hundred 
+        USD {TOTAL_AMOUNT:,.2f} (Thirty-Four Billion Nine Hundred Ninety-Nine Million Nine Hundred
         Twenty-Nine Thousand Nine Hundred Ninety-Seven United States Dollars)
         """
         story.append(Paragraph(instruction_text, self.styles["KoreBody"]))
@@ -1217,26 +1302,35 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         auth_table = Table(auth_data, colWidths=[150, 350])
         auth_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#1a237e")),
-                ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#1a237e")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
         )
         story.append(auth_table)
         story.append(Spacer(1, 24))
 
         # Document Hash
-        doc_hash = hashlib.sha256(f"AFRA-PP-OMEGA-{self.timestamp}-{self.session_id}".encode()).hexdigest()
-        
+        doc_hash = hashlib.sha256(
+            f"AFRA-PP-OMEGA-{self.timestamp}-{self.session_id}".encode()
+        ).hexdigest()
+
         story.append(Paragraph("DOCUMENT VERIFICATION", self.styles["KoreHeader"]))
         story.append(Spacer(1, 12))
         story.append(Paragraph(f"Document Hash: {doc_hash}", self.styles["KoreBody"]))
-        story.append(Paragraph("This document is LICK-signed and verification can be done via KoreNet.", self.styles["KoreBody"]))
+        story.append(
+            Paragraph(
+                "This document is LICK-signed and verification can be done via KoreNet.",
+                self.styles["KoreBody"],
+            )
+        )
         story.append(Spacer(1, 24))
 
         # Signatures
@@ -1263,12 +1357,16 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         doc.build(story)
         logger.info(f"AFRA Bank Instruction Letter generated: {afra_filename}")
-        
-        self.log_operation("AFRA_INSTRUCTION_GENERATED", "SUCCESS", {
-            "filename": afra_filename,
-            "instruction_id": afra_instruction_id,
-        })
-        
+
+        self.log_operation(
+            "AFRA_INSTRUCTION_GENERATED",
+            "SUCCESS",
+            {
+                "filename": afra_filename,
+                "instruction_id": afra_instruction_id,
+            },
+        )
+
         return afra_filename
 
     # ==================================================================================
@@ -1281,7 +1379,10 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         logger.info("GENERATING COMPREHENSIVE PDF DOCUMENTATION")
         logger.info("=" * 100)
 
-        pdf_filename = str(self.output_dir / f"BofA_to_HSBC_HK_Pan_Pacific_Omega_Settlement_{self.timestamp}.pdf")
+        pdf_filename = str(
+            self.output_dir
+            / f"BofA_to_HSBC_HK_Pan_Pacific_Omega_Settlement_{self.timestamp}.pdf"
+        )
         doc = SimpleDocTemplate(
             pdf_filename,
             pagesize=letter,
@@ -1295,13 +1396,29 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         # Title Page
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
-        story.append(Paragraph(f"Registration: {KORE_COLLECTIVE_REGISTRATION}", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph(
+                f"Registration: {KORE_COLLECTIVE_REGISTRATION}",
+                self.styles["KoreSubtitle"],
+            )
+        )
         story.append(Spacer(1, 12))
-        story.append(Paragraph("E2E ESCROW SETTLEMENT DOCUMENTATION", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph(
+                "E2E ESCROW SETTLEMENT DOCUMENTATION", self.styles["KoreSubtitle"]
+            )
+        )
         story.append(Spacer(1, 12))
-        story.append(Paragraph("OMEGA OMEGA FORCE SETTLEMENT", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph("OMEGA OMEGA FORCE SETTLEMENT", self.styles["KoreSubtitle"])
+        )
         story.append(Spacer(1, 12))
-        story.append(Paragraph("Bank of America to HSBC HK (Pan Pasific Maritime)", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph(
+                "Bank of America to HSBC HK (Pan Pasific Maritime)",
+                self.styles["KoreSubtitle"],
+            )
+        )
         story.append(Spacer(1, 24))
 
         # Executive Summary
@@ -1313,7 +1430,10 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             ["Source Account Number", SOURCE_ACCOUNT["account_number"]],
             ["Source Bank", SOURCE_ACCOUNT["bank_name"]],
             ["Source SWIFT", SOURCE_ACCOUNT["swift_code"]],
-            ["Source Signatory", f"{SOURCE_ACCOUNT['signatory_name']} - {SOURCE_ACCOUNT['signatory_title']}"],
+            [
+                "Source Signatory",
+                f"{SOURCE_ACCOUNT['signatory_name']} - {SOURCE_ACCOUNT['signatory_title']}",
+            ],
             ["", ""],
             ["Destination Account", DESTINATION_ACCOUNT["account_name"]],
             ["Destination Account Number", DESTINATION_ACCOUNT["account_number"]],
@@ -1331,23 +1451,30 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         summary_table = Table(summary_data, colWidths=[180, 320])
         summary_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, 0), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
         )
         story.append(summary_table)
         story.append(PageBreak())
 
         # Payment Details
         for result in self.execution_results:
-            story.append(Paragraph(f"Payment {result.payment_number} Details", self.styles["KoreHeader"]))
+            story.append(
+                Paragraph(
+                    f"Payment {result.payment_number} Details",
+                    self.styles["KoreHeader"],
+                )
+            )
             story.append(Spacer(1, 12))
 
             payment_data = [
@@ -1369,39 +1496,45 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
             payment_table = Table(payment_data, colWidths=[180, 320])
             payment_table.setStyle(
-                TableStyle([
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, 0), 10),
-                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-                    ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
-                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
-                ])
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, 0), 10),
+                        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                        ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
             )
             story.append(payment_table)
             story.append(Spacer(1, 12))
 
             # LICK Signatures for this payment
-            story.append(Paragraph("LICK Authentication Signatures", self.styles["KoreHeader"]))
+            story.append(
+                Paragraph("LICK Authentication Signatures", self.styles["KoreHeader"])
+            )
             story.append(Spacer(1, 6))
-            
+
             lick_data = [["LICK Type", "Signature (truncated)"]]
             for lick_type, signature in result.lick_signatures.items():
                 lick_data.append([lick_type.upper(), signature[:40] + "..."])
 
             lick_table = Table(lick_data, colWidths=[120, 380])
             lick_table.setStyle(
-                TableStyle([
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, -1), 8),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
-                ])
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
             )
             story.append(lick_table)
             story.append(PageBreak())
@@ -1453,7 +1586,9 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         story.append(Paragraph("Digital Notarization", self.styles["KoreHeader"]))
         story.append(Spacer(1, 12))
 
-        doc_hash = hashlib.sha256(f"PP-HSBC-HK-BOFA-OMEGA-{self.timestamp}-{self.session_id}".encode()).hexdigest()
+        doc_hash = hashlib.sha256(
+            f"PP-HSBC-HK-BOFA-OMEGA-{self.timestamp}-{self.session_id}".encode()
+        ).hexdigest()
 
         notarization_text = f"""
         This document is digitally notarized and certified by:
@@ -1470,18 +1605,22 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         <br/><br/>
         <b>Kore Collective Registration:</b> {KORE_COLLECTIVE_REGISTRATION}
         <br/><br/>
-        This document is LICK-signed with all 7 authentication types and anchored to the 
+        This document is LICK-signed with all 7 authentication types and anchored to the
         Universal Liquidity Ledger (ULL) for immutable verification.
         """
         story.append(Paragraph(notarization_text, self.styles["KoreBody"]))
 
         doc.build(story)
         logger.info(f"Comprehensive PDF generated: {pdf_filename}")
-        
-        self.log_operation("COMPREHENSIVE_PDF_GENERATED", "SUCCESS", {
-            "filename": pdf_filename,
-        })
-        
+
+        self.log_operation(
+            "COMPREHENSIVE_PDF_GENERATED",
+            "SUCCESS",
+            {
+                "filename": pdf_filename,
+            },
+        )
+
         return pdf_filename
 
     # ==================================================================================
@@ -1499,8 +1638,12 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         logger.info(f"Number of Payments: {len(PAYMENTS)}")
         logger.info(f"Credit Line: USD {CREDIT_LINE_AMOUNT:,.2f}")
         logger.info(f"LICK Types: {', '.join(LICK_TYPES)}")
-        logger.info(f"Source: {SOURCE_ACCOUNT['account_name']} ({SOURCE_ACCOUNT['bank_name']})")
-        logger.info(f"Destination: {DESTINATION_ACCOUNT['account_name']} ({DESTINATION_ACCOUNT['bank_name']})")
+        logger.info(
+            f"Source: {SOURCE_ACCOUNT['account_name']} ({SOURCE_ACCOUNT['bank_name']})"
+        )
+        logger.info(
+            f"Destination: {DESTINATION_ACCOUNT['account_name']} ({DESTINATION_ACCOUNT['bank_name']})"
+        )
         logger.info("=" * 100)
 
         # Step 1: Broadcast Credit Line

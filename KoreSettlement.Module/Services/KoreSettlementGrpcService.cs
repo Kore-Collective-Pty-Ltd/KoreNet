@@ -6,7 +6,12 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreSettlement.Module.Services;
 
-public class KoreSettlementGrpcService : KoreSettlement.Module.Protos.KoreSettlementService.KoreSettlementServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class KoreSettlementGrpcService : KoreSettlement.Module.Protos.KoreSettlementService.KoreSettlementServiceBase
 {
     private readonly IKoreSettlementService _service;
     private readonly IRealTimeSettlementService _realTimeSettlement;

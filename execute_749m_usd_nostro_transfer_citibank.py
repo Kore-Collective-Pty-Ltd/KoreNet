@@ -7,12 +7,13 @@ Amount: 749,000,000 USD
 Settlement: T+0 Real-time Flash Settlement
 """
 
-import requests
 import json
-import time
-import os
 import logging
+import os
+import time
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -33,8 +34,9 @@ def get_production_auth_token():
         prod_token = None
 
     try:
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
 
@@ -169,8 +171,8 @@ def execute_749m_usd_nostro_transfer(auth_token):
             f"{PRODUCTION_URL}/transfer/nostro-transfer",
             json=transfer_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -245,8 +247,8 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
             f"{PRODUCTION_URL}/swift/generate-mt103",
             json=mt103_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 
@@ -312,8 +314,8 @@ def generate_comprehensive_pdf_documentation(auth_token, transfer_result, mt103_
             f"{PRODUCTION_URL}/documents/generate-comprehensive-pdf",
             json=pdf_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -346,8 +348,8 @@ def verify_transfer_status(auth_token, transfer_id):
         response = requests.get(
             f"{PRODUCTION_URL}/transfer/status/{transfer_id}",
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=30,
         )
 

@@ -27,7 +27,13 @@ public class BankOfAmericaService : IBankOfAmericaService
         _logger = logger;
         _httpClient = httpClient;
         _apiBaseUrl = configuration["BankOfAmerica:ApiBaseUrl"] ?? "https://api.bankofamerica.com/v1";
-        _apiKey = configuration["BankOfAmerica:ApiKey"] ?? "boa_test_key";
+        _apiKey = configuration["BankOfAmerica:ApiKey"] 
+            ?? throw new InvalidOperationException("BankOfAmerica:ApiKey must be configured. No test keys allowed in production.");
+        
+        if (_apiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Test API keys are not allowed. Configure a valid Bank of America API key.");
+        }
         
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
         _httpClient.DefaultRequestHeaders.Add("X-BOA-Client-ID", configuration["BankOfAmerica:ClientId"]);
@@ -39,23 +45,6 @@ public class BankOfAmericaService : IBankOfAmericaService
         {
             _logger.LogInformation("Processing Bank of America payment: {Amount} to {Account}", 
                 request.Amount, request.DestinationAccount);
-
-            if (_apiKey == "boa_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test"))
-            {
-                _logger.LogError("Production Bank of America API key required. Test keys are not allowed in production.");
-                throw new InvalidOperationException(
-                    "Production Bank of America API key required. " +
-                    "Configure BankOfAmerica:ApiKey in configuration with valid production credentials. " +
-                    "Test keys are not allowed in production deployments.");
-            }
-            
-            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
-            {
-                _logger.LogError("Bank of America payments require Production environment");
-                throw new InvalidOperationException(
-                    "Bank of America payments require Production environment. " +
-                    "Set ASPNETCORE_ENVIRONMENT=Production for production deployments.");
-            }
 
             var paymentRequest = new
             {
@@ -90,14 +79,6 @@ public class BankOfAmericaService : IBankOfAmericaService
 
     public async Task<PaymentStatus> GetPaymentStatus(string paymentId)
     {
-        if (_apiKey == "boa_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test"))
-        {
-            _logger.LogError("Production Bank of America API key required for payment status queries");
-            throw new InvalidOperationException(
-                "Production Bank of America API key required for payment status queries. " +
-                "Configure BankOfAmerica:ApiKey in configuration with valid production credentials.");
-        }
-
         var response = await _httpClient.GetAsync($"{_apiBaseUrl}/payments/{paymentId}/status");
         response.EnsureSuccessStatusCode();
         

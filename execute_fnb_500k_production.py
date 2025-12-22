@@ -4,12 +4,13 @@ REAL PRODUCTION FNB TRANSFER: R500,000 to BW Maiden
 Uses actual production JWT secret from Azure Key Vault
 """
 
-import requests
-import json
-import jwt
-import time
-import datetime
 import base64
+import datetime
+import json
+import time
+
+import jwt
+import requests
 
 
 def generate_production_jwt():
@@ -78,7 +79,7 @@ def execute_real_fnb_transfer():
     try:
         print("📡 Sending transfer request...")
         response = requests.post(
-            url, headers=headers, json=payload, timeout=90, verify=False
+            url, headers=headers, json=payload, timeout=90, verify=True
         )
 
         print(f"Response Status: {response.status_code}")

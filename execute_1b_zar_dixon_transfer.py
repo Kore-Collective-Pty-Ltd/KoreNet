@@ -4,13 +4,14 @@ Execute 1B ZAR Transfer to Dixon Attorneys
 From account 63172234460 to Dixon Attorneys FNB account
 """
 
-import requests
-import json
 import datetime
-import uuid
-import os
+import json
 import logging
+import os
+import uuid
 from decimal import Decimal
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -45,7 +46,7 @@ def test_api_connectivity():
     """Test API connectivity"""
     try:
         logger.info("Testing API connectivity...")
-        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10, verify=False)
+        response = requests.get(f"{KORENET_API_BASE}/health", timeout=10, verify=True)
         logger.info(f"Health endpoint response: {response.status_code}")
         if response.status_code == 200:
             result = response.json()
@@ -130,7 +131,7 @@ def execute_fnb_zar_transfer():
                 json=transfer_request,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             logger.info(f"Response Status: {response.status_code}")

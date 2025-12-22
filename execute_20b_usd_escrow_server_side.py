@@ -7,17 +7,18 @@ Server-side Execution for 20B USD Escrow Transfers - Marjorie Bingham
 - Bypass API authentication issues using server-side execution
 """
 
+import datetime
+import hashlib
+import hmac
+import json
 import os
 import sys
-import requests
-import json
-import jwt
-import datetime
-import uuid
 import time
-import hmac
-import hashlib
-from datetime import timezone, timedelta
+import uuid
+from datetime import timedelta, timezone
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
@@ -92,8 +93,8 @@ def find_working_api_endpoint():
     print("ðŸ” Testing API endpoints...")
     for endpoint in API_ENDPOINTS:
         try:
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            response = requests.get(f"{endpoint}/health", timeout=5, verify=False)
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            response = requests.get(f"{endpoint}/health", timeout=5, verify=True)
             if response.status_code == 200:
                 print(f"âœ… Working endpoint found: {endpoint}")
                 return endpoint
@@ -189,8 +190,8 @@ def execute_bank_of_china_escrow_transfer():
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -298,8 +299,8 @@ def execute_investec_nostro_escrow_transfer():
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code == 200:

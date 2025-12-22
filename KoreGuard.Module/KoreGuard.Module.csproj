@@ -14,6 +14,7 @@
     <PackageReference Include="Microsoft.ML" Version="3.*" />
     <PackageReference Include="Microsoft.ML.AutoML" Version="0.21.*" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
+    <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.67.0" />
     <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

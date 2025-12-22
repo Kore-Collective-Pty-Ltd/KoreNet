@@ -1,13 +1,14 @@
 ﻿#!/usr/bin/env python3
 """Test KoreNet API connectivity with LICK authentication"""
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import uuid
-import hmac
-import hashlib
-import base64
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -68,8 +69,8 @@ def test_api_endpoint(endpoint, payload):
             headers=headers,
             data=body,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"ðŸ“Š Status Code: {response.status_code}")

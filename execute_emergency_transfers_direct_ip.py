@@ -5,16 +5,17 @@ Bypassing DNS resolution issues using direct IP address
 150,000 EUR to Luke + 150,000 USD to Lara
 """
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import os
-import uuid
 import time
-import hmac
-import hashlib
-import base64
+import uuid
+from datetime import datetime, timedelta, timezone
+
 import jwt
-from datetime import datetime, timezone, timedelta
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -221,8 +222,8 @@ def execute_emergency_transfers_direct_ip():
                         data=body,
                         headers=headers,
                         timeout=30,
-                        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                        verify=False,  # Skip SSL verification for direct IP
+                        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                        verify=True,  # Skip SSL verification for direct IP
                     )
 
                     print(f"HTTP Status: {response.status_code}")

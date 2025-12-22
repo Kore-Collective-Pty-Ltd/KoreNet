@@ -3,12 +3,13 @@
 EMERGENCY TRANSFER: 150,000 EUR to Luke's Wise Account
 Medical Emergency - Hospital Surgery Payment
 """
-import requests
-import json
-import jwt
 import datetime
+import json
 import os
 import uuid
+
+import jwt
+import requests
 
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
@@ -130,12 +131,12 @@ def execute_luke_emergency_transfer():
         for approach in approaches:
             try:
                 print(f"\nðŸ” Trying {approach['name']} authentication...")
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(
                     endpoint,
                     json=transfer_payload,
                     headers=approach["headers"],
-                    verify=False,
+                    verify=True,
                     timeout=60,
                 )
 

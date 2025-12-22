@@ -1,18 +1,19 @@
 ﻿#!/usr/bin/env python3
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import time
-import hmac
-import hashlib
-import base64
 import uuid
 from datetime import datetime, timezone
-from requests.exceptions import RequestException
-from azure.keyvault.secrets import SecretClient
+
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO,
@@ -119,7 +120,7 @@ def execute_7_7m_usd_flash_settlement_lick():
     API_BASE_URL = "https://api.korenet.cloud"
 
     session = requests.Session()
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
 
     logging.info("\nðŸ’° STEP 1: Testing API connectivity with LICK authentication...")
@@ -366,7 +367,7 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
 
 
 if __name__ == "__main__":
-    mock_mode = os.getenv("KORENET_MOCK_MODE", "true").lower() == "true"
+    mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 
     if mock_mode:
         logging.warning(

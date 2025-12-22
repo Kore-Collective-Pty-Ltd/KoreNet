@@ -13,21 +13,12 @@ Process 10M USDT TRC20 payment to TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
 import os
+from typing import Any, Dict
 
-
-from typing import Dict, Any
-
-
+import requests
 from requests.exceptions import RequestException
 
 
@@ -41,7 +32,7 @@ class USDTTrc20PaymentProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.api_base_url = "http://localhost:8081/api/v1"
+            self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         self.headers = {
             "Content-Type": "application/json",
@@ -444,21 +435,12 @@ Process 10M USDT TRC20 payment to TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
 import os
+from typing import Any, Dict
 
-
-from typing import Dict, Any
-
-
+import requests
 from requests.exceptions import RequestException
 
 
@@ -472,7 +454,7 @@ class USDTTrc20PaymentProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.api_base_url = "http://localhost:8081/api/v1"
+            self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         self.headers = {
             "Content-Type": "application/json",

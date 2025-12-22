@@ -13,21 +13,12 @@ Process $255M USD payment to Real Sunnex Limited at Stanbic Bank Uganda
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
 import os
+from typing import Any, Dict
 
-
-from typing import Dict, Any
-
-
+import requests
 from requests.exceptions import RequestException
 
 
@@ -41,7 +32,7 @@ class StanbicUganda255MProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.api_base_url = "http://localhost:8081/api/v1"
+            self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         self.headers = {
             "Content-Type": "application/json",
@@ -513,21 +504,12 @@ Process $255M USD payment to Real Sunnex Limited at Stanbic Bank Uganda
 """
 
 
-import requests
-
-
-import json
-
-
 import datetime
-
-
+import json
 import os
+from typing import Any, Dict
 
-
-from typing import Dict, Any
-
-
+import requests
 from requests.exceptions import RequestException
 
 
@@ -541,7 +523,7 @@ class StanbicUganda255MProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.api_base_url = "http://localhost:8081/api/v1"
+            self.api_base_url = "https://api.korenet.cloud/api/v1"
 
         self.headers = {
             "Content-Type": "application/json",

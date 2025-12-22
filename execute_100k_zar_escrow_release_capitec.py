@@ -2,20 +2,21 @@
 """
 Release 100k ZAR from 9.9B ZAE Escrow to Capitec Account
 T+0 Comprehensive Release Workflow with KIP Resync
-Includes: Fund release → Pairing dissolution → Master vault sync → ULL broadcast → 
+Includes: Fund release → Pairing dissolution → Master vault sync → ULL broadcast →
 Pairing reinstatement → Comprehensive PDF documentation with digital notarization
 """
 
-import os
-import json
-import uuid
-import hmac
-import hashlib
 import datetime
+import hashlib
+import hmac
+import json
 import logging
-import requests
+import os
 import subprocess
-from typing import Dict, Any, List
+import uuid
+from typing import Any, Dict, List
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -258,7 +259,7 @@ class EscrowReleaseWorkflow:
                 json=release_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -284,8 +285,10 @@ class EscrowReleaseWorkflow:
     def _fallback_release(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Fallback release - blocked in production"""
         # PRODUCTION: Fallback release must not be used in production
-        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                        os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        _is_production = (
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        )
         if _is_production:
             raise RuntimeError(
                 "Release API failed and fallback is not allowed in production. "
@@ -329,7 +332,7 @@ class EscrowReleaseWorkflow:
                 json=transfer_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -356,8 +359,10 @@ class EscrowReleaseWorkflow:
     def _fallback_transfer(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Fallback transfer - blocked in production"""
         # PRODUCTION: Fallback transfer must not be used in production
-        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                        os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        _is_production = (
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        )
         if _is_production:
             raise RuntimeError(
                 "Transfer API failed and fallback is not allowed in production. "

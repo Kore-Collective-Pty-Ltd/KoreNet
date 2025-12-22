@@ -10,15 +10,16 @@ This script creates proper BankAccountPairing database records linking:
 - Vault 1560706447 → Account 1560706447 (vault-as-account registration)
 """
 
+import json
 import os
 import sys
-import json
 import time
+from datetime import datetime, timedelta, timezone
+
 import jwt
 import requests
-from datetime import datetime, timezone, timedelta
-from requests.exceptions import RequestException
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -116,7 +117,7 @@ class Card5456PairingFix:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -177,7 +178,7 @@ class Card5456PairingFix:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -230,7 +231,7 @@ class Card5456PairingFix:
                 f"{self.api_base_url}/api/Vault/{self.vault_id}/balance",
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

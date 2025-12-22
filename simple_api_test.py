@@ -3,9 +3,10 @@
 Simple KoreNet API Test
 """
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 # Disable SSL warnings for testing
 requests.packages.urllib3.disable_warnings()
@@ -29,7 +30,7 @@ def test_basic_endpoints():
     for endpoint in endpoints:
         try:
             url = f"{API_BASE}{endpoint}"
-            response = requests.get(url, verify=False, timeout=5)
+            response = requests.get(url, verify=True, timeout=5)
 
             print(f"📡 {endpoint}")
             print(f"   Status: {response.status_code}")

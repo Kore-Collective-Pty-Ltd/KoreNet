@@ -2,16 +2,19 @@
 """
 Execute 100M USD Citibank production transfer using direct API with JWT_BEARER
 """
+import datetime
+import json
+import logging
 import os
 import sys
-import json
 import time
 import uuid
-import requests
-import datetime
-import logging
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+import requests
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 # Use existing JWT_BEARER from environment
@@ -68,7 +71,7 @@ transfer_payload = {
         "riskClassification": "international",
         "productionMode": True,
         "flashSettlement": True,
-    }
+    },
 }
 
 headers = {
@@ -83,37 +86,40 @@ logger.info(f"📡 Executing transfer to: {endpoint}")
 
 try:
     response = requests.post(
-        endpoint,
-        json=transfer_payload,
-        headers=headers,
-        timeout=120,
-        verify=False
+        endpoint, json=transfer_payload, headers=headers, timeout=120, verify=True
     )
-    
+
     logger.info(f"📊 Transfer Response Status: {response.status_code}")
     logger.info(f"📄 Response: {response.text}")
-    
+
     if response.status_code in [200, 201, 202]:
         logger.info("✅ 100M USD VAULT TRANSFER SUCCESSFUL!")
         try:
             result = response.json()
             transaction_id = result.get("transactionId", result.get("id", trn))
             logger.info(f"🆔 Transaction ID: {transaction_id}")
-            
+
             # Save result
-            with open(f"citibank_100m_production_result_{timestamp.strftime('%Y%m%d_%H%M%S')}.json", "w") as f:
-                json.dump({
-                    "success": True,
-                    "kore_id": kore_id,
-                    "uetr": uetr,
-                    "trn": trn,
-                    "transaction_id": transaction_id,
-                    "amount": 100000000.00,
-                    "currency": "USD",
-                    "timestamp": timestamp.isoformat(),
-                    "response": result
-                }, f, indent=2)
-            
+            with open(
+                f"citibank_100m_production_result_{timestamp.strftime('%Y%m%d_%H%M%S')}.json",
+                "w",
+            ) as f:
+                json.dump(
+                    {
+                        "success": True,
+                        "kore_id": kore_id,
+                        "uetr": uetr,
+                        "trn": trn,
+                        "transaction_id": transaction_id,
+                        "amount": 100000000.00,
+                        "currency": "USD",
+                        "timestamp": timestamp.isoformat(),
+                        "response": result,
+                    },
+                    f,
+                    indent=2,
+                )
+
             sys.exit(0)
         except json.JSONDecodeError:
             logger.info("✅ TRANSFER SUCCESSFUL (No JSON response)")
@@ -121,7 +127,7 @@ try:
     else:
         logger.error(f"❌ Transfer failed: {response.status_code} - {response.text}")
         sys.exit(1)
-        
+
 except requests.exceptions.RequestException as e:
     logger.error(f"❌ Transfer error: {str(e)}")
     sys.exit(1)

@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env python3
 
-import requests
 import json
 import time
-import urllib3
 from datetime import datetime
+
+import requests
+import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -78,8 +79,8 @@ def execute_multi_crypto_transfers():
             response = requests.post(
                 f"{API_BASE_URL}/api/transfer/crypto-transfer-legacy",
                 json=transfer_data,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,  # SSL hostname mismatch workaround
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,  # SSL hostname mismatch workaround
                 timeout=30,
             )
 

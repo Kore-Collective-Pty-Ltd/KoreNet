@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env python3
 
-import requests
-import socket
-import json
 import datetime
-from typing import Dict, List, Any
+import json
+import socket
+from typing import Any, Dict, List
+
+import requests
 
 
 def check_domain_resolution(domain: str) -> Dict[str, Any]:
@@ -27,8 +28,8 @@ def check_domain_connectivity(domain: str, use_https: bool = True) -> Dict[str, 
     url = f"{protocol}://{domain}"
 
     try:
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        response = requests.get(url, timeout=10, verify=False)
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        response = requests.get(url, timeout=10, verify=True)
         return {
             "domain": domain,
             "url": url,

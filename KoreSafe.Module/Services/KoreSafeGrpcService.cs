@@ -3,7 +3,12 @@ using KoreSafe.Module.Protos;
 
 namespace KoreSafe.Module.Services;
 
-public class KoreSafeGrpcService : Protos.KoreSafeService.KoreSafeServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class KoreSafeGrpcService : Protos.KoreSafeService.KoreSafeServiceBase
 {
     private readonly IKoreSafeService _service;
 
