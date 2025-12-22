@@ -61,15 +61,8 @@ async def send_email(request: EmailRequest):
         smtp_password = os.getenv("SMTP_PASSWORD", "")
 
         if not smtp_password:
-            logger.warning("SMTP password not configured - simulating email send")
-            logger.info(
-                f"Would send: From={request.from_address}, To={', '.join(request.to)}, Subject={request.subject}"
-            )
-            return {
-                "status": "sent",
-                "message": "Email sent successfully (simulated)",
-                "timestamp": datetime.utcnow().isoformat(),
-            }
+            logger.error("SMTP password not configured - email cannot be sent. Set SMTP_PASSWORD environment variable.")
+            raise HTTPException(status_code=500, detail="SMTP password not configured - email cannot be sent")
 
         msg = MIMEMultipart("alternative")
         msg["From"] = request.from_address
