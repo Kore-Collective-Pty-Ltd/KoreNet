@@ -4,17 +4,18 @@ REAL EMERGENCY TRANSFERS - CORRECT ENDPOINTS
 Using proper KoreNet API endpoints that support real execution
 150,000 EUR to Luke + 150,000 USD to Lara
 """
-import requests
-import json
 import datetime
-import os
-import uuid
-import hmac
 import hashlib
-import jwt
+import hmac
+import json
+import os
 import subprocess
-from azure.keyvault.secrets import SecretClient
+import uuid
+
+import jwt
+import requests
 from azure.identity import ClientSecretCredential
+from azure.keyvault.secrets import SecretClient
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
@@ -169,8 +170,8 @@ def execute_luke_eur_transfer_wise_euro_account(jwt_token, hmac_key):
             f"{API_BASE_URL}/transfer/wise-euro-account",
             json=payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -261,8 +262,8 @@ def execute_lara_usd_transfer_nostro(jwt_token, hmac_key):
             f"{API_BASE_URL}/transfer/nostro-transfer",
             json=payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -361,8 +362,8 @@ def execute_luke_eur_transfer_wise_gbp_endpoint(jwt_token, hmac_key):
             f"{API_BASE_URL}/transfer/wise-gbp",
             json=payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 

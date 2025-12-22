@@ -107,7 +107,16 @@ namespace KoreNet.API.Services
                     "Creating escrow address via KoreOrchestrator and recording contract hash");
 
                 var escrowId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                result.EscrowAddress = escrowId;
+                
+                // Generate a valid Ethereum address (40 hex chars = 20 bytes) from escrowId hash IMMEDIATELY
+                // This must happen BEFORE any other code to ensure result.EscrowAddress is always valid
+                using var sha256ForAddress = System.Security.Cryptography.SHA256.Create();
+                var escrowIdBytesForAddress = System.Text.Encoding.UTF8.GetBytes(escrowId);
+                var hashBytesForAddress = sha256ForAddress.ComputeHash(escrowIdBytesForAddress);
+                var validEthereumAddress = "0x" + BitConverter.ToString(hashBytesForAddress).Replace("-", "").Substring(0, 40).ToLower();
+                
+                // Set result.EscrowAddress to valid Ethereum address format (NOT KORE-TXN format)
+                result.EscrowAddress = validEthereumAddress;
 
                 var escrowRequest = new CreateEscrowRequest
                 {
@@ -128,6 +137,16 @@ namespace KoreNet.API.Services
                 };
 
                 var orchestratorEndpoint = _configuration["KoreOrchestrator:BaseUrl"] ?? "http://koreorchestrator.default.svc.cluster.local:8080";
+                
+                // Generate a valid Ethereum address (40 hex chars = 20 bytes) from escrowId hash
+                using var sha256 = System.Security.Cryptography.SHA256.Create();
+                var escrowIdBytes = System.Text.Encoding.UTF8.GetBytes(escrowId);
+                var hashBytes = sha256.ComputeHash(escrowIdBytes);
+                var escrowContractAddress = "0x" + BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
+                
+                // Update result.EscrowAddress to use the valid Ethereum address for blockchain operations
+                result.EscrowAddress = escrowContractAddress;
+                
                 try
                 {
                     var orchestrationRequest = new
@@ -137,7 +156,7 @@ namespace KoreNet.API.Services
                         level = "Military",
                         enableBlockchainIntegration = true,
                         vaultId = "KoreNet-Treasury-Primary",
-                        escrowContractAddress = escrowId,
+                        escrowContractAddress = escrowContractAddress,
                         requiredPersonas = new[] { "KoreDoctor", "KoreOracle", "KoreGuard" },
                         enableCrossLevelIntegration = true,
                         enableAIEnhancements = false,

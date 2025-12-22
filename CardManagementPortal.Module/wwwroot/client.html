@@ -100,6 +100,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -113,6 +114,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET CLIENT',
                     gradient: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)'
@@ -120,11 +126,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadOverview();
-                await loadCards();
-                await loadTransactions();
-                await loadProfile();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadOverview(),
+                    loadCards(),
+                    loadTransactions(),
+                    loadProfile(),
+                    loadStatistics(),
+                    loadClientIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -257,6 +267,19 @@
         
         function editProfile() {
             KoreUI.Toast.info('Profile edit form would open here');
+        }
+        
+        async function loadClientIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getSecurityStatus().catch(() => null);
+                    if (status) {
+                        console.log('Client security integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load client security integration status:', error);
+            }
         }
         
         document.querySelectorAll('.tab').forEach(tab => {

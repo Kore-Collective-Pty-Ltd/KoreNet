@@ -4,11 +4,12 @@ Execute Final Production Transfers
 TRC20 USDT, Bitcoin, and 10000 ERC20 transfers in production mode
 """
 
-import os
-import requests
 import json
+import os
 import time
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -107,8 +108,8 @@ def execute_tron_production_transfer(transfer):
             },
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -178,8 +179,8 @@ def execute_bitcoin_production_transfer(transfer):
             },
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -252,8 +253,8 @@ def execute_erc20_production_transfer(transfer):
             },
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

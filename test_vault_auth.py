@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-import jwt
 import hashlib
-import requests
 from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 
 def generate_jwt_token():
@@ -35,7 +36,7 @@ def test_vault_endpoints():
         "X-KoreNet-Client": "vault-test/v1.0",
     }
 
-    base_url = "http://localhost:8081/api"
+    base_url = "https://api.korenet.cloud/api"
     vault_ids = ["liquidity-bridge", "12345678-1234-5678-9abc-123456789012"]
 
     for vault_id in vault_ids:

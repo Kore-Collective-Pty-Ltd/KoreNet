@@ -37,7 +37,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/fabric:10.7.7-data:latest"
+          image: "korenetsacr.azurecr.io/fabric:7.7.7-data:latest"
           imagePullPolicy: IfNotPresent
           ports:
             - name: grpc

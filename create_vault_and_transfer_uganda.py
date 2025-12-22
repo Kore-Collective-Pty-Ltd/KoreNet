@@ -15,18 +15,13 @@ Branch: Village Mall Bugolobi
 """
 
 
-import requests
-
 import json
-
-import urllib3
-
+import os
+import sys
 from datetime import datetime
 
-import sys
-
-import os
-
+import requests
+import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -35,7 +30,7 @@ API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    API_BASE = "http://localhost:8081/api"
+    API_BASE = "https://api.korenet.cloud/api"
 
 
 def create_vault_for_uganda_transfer():
@@ -390,16 +385,12 @@ Branch: Village Mall Bugolobi
 """
 
 
-import requests
-
 import json
-
-import urllib3
-
+import sys
 from datetime import datetime
 
-import sys
-
+import requests
+import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -410,7 +401,7 @@ API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    API_BASE = "http://localhost:8081/api"
+    API_BASE = "https://api.korenet.cloud/api"
 
 
 def create_vault_for_uganda_transfer():

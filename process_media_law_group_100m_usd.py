@@ -4,16 +4,17 @@ KoreNet Media Law Group Payment Processing: $100M USD Sovereign Surety Bond
 Processes payment via Chase Bank (CHASUS33) with comprehensive PDF documentation
 """
 
-import requests
 import json
 import os
 from datetime import datetime
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
+
+import requests
 import urllib3
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -55,8 +56,8 @@ class MediaLawGroupProcessor:
             response = requests.post(
                 f"{self.api_base_url}/transfer/create-sovereign-surety-bond-media-law-group",
                 json=payment_request,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
                 timeout=60,
             )
 

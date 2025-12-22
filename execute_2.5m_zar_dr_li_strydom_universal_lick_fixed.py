@@ -42,7 +42,9 @@ logger = logging.getLogger(__name__)
 # Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+)
 
 PAYMENT_CONFIG = {
     "amount": 2500000.00,
@@ -113,35 +115,33 @@ def generate_universal_lick_signature(
     Generate Universal LICK signature per LickKeyService.cs:
     signaturePayload = payload|timestamp|nonce|signerId
     Returns base64-encoded HMAC-SHA256
-    
+
     Args:
         payload_str: Canonical JSON string
         timestamp_seconds: Unix timestamp in seconds (not milliseconds)
         nonce: UUID nonce
         signer_id: Signer identifier (e.g., "bryan-maiden")
-        
+
     Returns:
         Base64-encoded HMAC-SHA256 signature
     """
     hmac_key = base64.b64decode(LICK_HMAC_KEY)
-    
+
     signature_payload = f"{payload_str}|{timestamp_seconds}|{nonce}|{signer_id}"
-    
+
     hmac_bytes = hmac.new(
-        hmac_key,
-        signature_payload.encode('utf-8'),
-        hashlib.sha256
+        hmac_key, signature_payload.encode("utf-8"), hashlib.sha256
     ).digest()
-    
-    signature = base64.b64encode(hmac_bytes).decode('utf-8')
-    
+
+    signature = base64.b64encode(hmac_bytes).decode("utf-8")
+
     logger.info(f"🔐 Universal LICK Signature Generated:")
     logger.info(f"   Timestamp: {timestamp_seconds} (seconds)")
     logger.info(f"   Nonce: {nonce}")
     logger.info(f"   Signer: {signer_id}")
     logger.info(f"   Payload length: {len(payload_str)} bytes")
     logger.info(f"   Signature (base64): {signature[:30]}...")
-    
+
     return signature
 
 
@@ -156,14 +156,22 @@ def execute_treasury_transfer_with_universal_lick(kore_id: str) -> Dict[str, Any
 
     logger.info(f"🎯 Transaction Details:")
     logger.info(f"   KoreID: {kore_id}")
-    logger.info(f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
+    logger.info(
+        f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+    )
     logger.info(f"   Source Vault: {PAYMENT_CONFIG['source_vault']}")
     logger.info(f"   Beneficiary: {PAYMENT_CONFIG['beneficiary']['name']}")
-    logger.info(f"   Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}")
-    logger.info(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank']} ({PAYMENT_CONFIG['beneficiary']['swift_bic']})")
+    logger.info(
+        f"   Account: {mask_account_number(PAYMENT_CONFIG['beneficiary']['account_number'])}"
+    )
+    logger.info(
+        f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank']} ({PAYMENT_CONFIG['beneficiary']['swift_bic']})"
+    )
     logger.info(f"   Branch: {PAYMENT_CONFIG['beneficiary']['branch_code']}")
     logger.info(f"   Settlement Route: {PAYMENT_CONFIG['settlement']['route']}")
-    logger.info(f"   Settlement Type: {PAYMENT_CONFIG['settlement']['type']} {PAYMENT_CONFIG['settlement']['mode']}")
+    logger.info(
+        f"   Settlement Type: {PAYMENT_CONFIG['settlement']['type']} {PAYMENT_CONFIG['settlement']['mode']}"
+    )
     logger.info(f"   Priority: URGENT")
 
     payload = {
@@ -188,15 +196,15 @@ def execute_treasury_transfer_with_universal_lick(kore_id: str) -> Dict[str, Any
     }
 
     canonical_json = canonicalize_json(payload)
-    
+
     timestamp_seconds = int(time.time())  # SECONDS, not milliseconds
     nonce = str(uuid.uuid4())
     signer_id = "bryan-maiden"
-    
+
     lick_signature = generate_universal_lick_signature(
         canonical_json, timestamp_seconds, nonce, signer_id
     )
-    
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
@@ -231,40 +239,42 @@ def execute_treasury_transfer_with_universal_lick(kore_id: str) -> Dict[str, Any
     for endpoint in endpoints:
         try:
             logger.info(f"\n📤 Sending request to: {endpoint}")
-            
+
             response = requests.post(
                 endpoint,
                 data=canonical_json,  # Send as canonical JSON string
                 headers=headers,
                 timeout=120,
-                verify=False,  # Self-signed cert
+                verify=True,  # Self-signed cert
             )
-            
+
             logger.info(f"   Response Status: {response.status_code}")
-            
+
             if response.status_code == 200:
                 result = response.json()
-                
+
                 logger.info("\n✅ Treasury Transfer Executed Successfully!")
                 logger.info(f"   Transfer ID: {result.get('transferId', 'N/A')}")
                 logger.info(f"   KoreID: {result.get('koreId', kore_id)}")
-                logger.info(f"   Provider Reference: {result.get('providerReference', 'N/A')}")
+                logger.info(
+                    f"   Provider Reference: {result.get('providerReference', 'N/A')}"
+                )
                 logger.info(f"   Status: {result.get('status', 'N/A')}")
-                
-                if result.get('blockchainHash'):
+
+                if result.get("blockchainHash"):
                     logger.info(f"   Blockchain Hash: {result['blockchainHash']}")
-                if result.get('blockHeight'):
+                if result.get("blockHeight"):
                     logger.info(f"   Block Height: {result['blockHeight']}")
-                
+
                 return {
                     "success": True,
-                    "transfer_id": result.get('transferId'),
-                    "kore_id": result.get('koreId', kore_id),
-                    "provider_reference": result.get('providerReference'),
-                    "status": result.get('status'),
-                    "blockchain_hash": result.get('blockchainHash'),
-                    "block_height": result.get('blockHeight'),
-                    "mt103_base64": result.get('mt103Base64'),
+                    "transfer_id": result.get("transferId"),
+                    "kore_id": result.get("koreId", kore_id),
+                    "provider_reference": result.get("providerReference"),
+                    "status": result.get("status"),
+                    "blockchain_hash": result.get("blockchainHash"),
+                    "block_height": result.get("blockHeight"),
+                    "mt103_base64": result.get("mt103Base64"),
                     "endpoint": endpoint,
                 }
             elif response.status_code == 404:
@@ -272,9 +282,11 @@ def execute_treasury_transfer_with_universal_lick(kore_id: str) -> Dict[str, Any
                 last_error = f"404 Not Found: {endpoint}"
                 continue
             else:
-                logger.error(f"   Error: {response.status_code} - {response.text[:500]}")
+                logger.error(
+                    f"   Error: {response.status_code} - {response.text[:500]}"
+                )
                 last_error = f"{response.status_code}: {response.text[:200]}"
-                
+
         except requests.exceptions.RequestException as e:
             logger.error(f"   Request failed: {str(e)}")
             last_error = str(e)
@@ -309,21 +321,25 @@ def main():
         logger.info(f"   Provider Reference: {result['provider_reference']}")
         logger.info(f"   Status: {result['status']}")
         logger.info(f"   Endpoint Used: {result['endpoint']}")
-        if result.get('blockchain_hash'):
+        if result.get("blockchain_hash"):
             logger.info(f"   Blockchain Hash: {result['blockchain_hash']}")
-        if result.get('block_height'):
+        if result.get("block_height"):
             logger.info(f"   Block Height: {result['block_height']}")
-        logger.info(f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
+        logger.info(
+            f"   Amount: R{PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+        )
         logger.info(f"   Beneficiary: {PAYMENT_CONFIG['beneficiary']['name']}")
         logger.info(f"   Account: {PAYMENT_CONFIG['beneficiary']['account_number']}")
         logger.info(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank']}")
-        logger.info(f"   Settlement: {PAYMENT_CONFIG['settlement']['type']} {PAYMENT_CONFIG['settlement']['mode']} via {PAYMENT_CONFIG['settlement']['route']}")
+        logger.info(
+            f"   Settlement: {PAYMENT_CONFIG['settlement']['type']} {PAYMENT_CONFIG['settlement']['mode']} via {PAYMENT_CONFIG['settlement']['route']}"
+        )
         logger.info("=" * 80)
 
-        if result.get('mt103_base64'):
-            mt103_decoded = base64.b64decode(result['mt103_base64']).decode('utf-8')
+        if result.get("mt103_base64"):
+            mt103_decoded = base64.b64decode(result["mt103_base64"]).decode("utf-8")
             mt103_file = f"/tmp/MT103_{result['kore_id']}.txt"
-            with open(mt103_file, 'w') as f:
+            with open(mt103_file, "w") as f:
                 f.write(mt103_decoded)
             logger.info(f"\n📄 MT103 saved to: {mt103_file}")
 

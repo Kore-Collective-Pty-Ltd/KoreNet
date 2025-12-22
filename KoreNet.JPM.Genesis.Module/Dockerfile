@@ -1,6 +1,6 @@
 # ============================================================================
 # KoreNet.JPM.Genesis.Module Dockerfile
-# Version: 7.7.77.7.7 - Sovereign Genesis Edition
+# Version: 7.7.7 - Sovereign Genesis Edition
 # Military-Grade Sovereign Financial Genesis Infrastructure
 # ============================================================================
 
@@ -58,7 +58,7 @@ COPY --from=publish /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080;https://+:8081
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV DOTNET_RUNNING_IN_CONTAINER=true
-ENV GENESIS_VERSION=7.7.77.7.7
+ENV GENESIS_VERSION=7.7.7
 ENV GENESIS_MODE=SOVEREIGN
 ENV GENESIS_VOLUMES=33
 ENV GENESIS_STEPS=333

@@ -5,14 +5,15 @@ Pairs two cards with Vale vault in production mode with 3D Secure, loads 1M USD 
 and executes complete release workflow including ULL broadcast and card association registration.
 """
 
-import os
-import json
-import uuid
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 
 requests.packages.urllib3.disable_warnings()
 
@@ -119,7 +120,7 @@ class ValeVaultDualCardComprehensive:
                 json=dissolve_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -225,7 +226,7 @@ class ValeVaultDualCardComprehensive:
                 json=pairing_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -304,7 +305,7 @@ class ValeVaultDualCardComprehensive:
                 json=card_load_request,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -378,7 +379,7 @@ class ValeVaultDualCardComprehensive:
                 json=authorization_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -449,7 +450,7 @@ class ValeVaultDualCardComprehensive:
                 json=release_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -499,7 +500,7 @@ class ValeVaultDualCardComprehensive:
                 json=sync_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -552,7 +553,7 @@ class ValeVaultDualCardComprehensive:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -613,7 +614,7 @@ class ValeVaultDualCardComprehensive:
                 json=reinstate_payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:

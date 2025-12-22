@@ -9,20 +9,17 @@ Verifies that all validator services are properly registered and functional
 """
 
 
-import requests
-
 import json
-
+import os
 import time
 
-import os
-
+import requests
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    BASE_URL = "http://localhost:8081/api"
+    BASE_URL = "https://api.korenet.cloud/api"
 
 
 def test_bitcoin_validators():
@@ -472,20 +469,17 @@ Verifies that all validator services are properly registered and functional
 """
 
 
-import requests
-
 import json
-
+import os
 import time
 
-
-import os
+import requests
 
 BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    BASE_URL = "http://localhost:8081/api"
+    BASE_URL = "https://api.korenet.cloud/api"
 
 
 def test_bitcoin_validators():

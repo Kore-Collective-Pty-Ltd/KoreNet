@@ -4,15 +4,17 @@ Execute Comprehensive Release Workflow for All Transfers
 Follows sequence: release â†’ dissolve â†’ sync â†’ broadcast â†’ reinstate â†’ document
 """
 
-import requests
-import json
-import time
-import os
-import logging
-from datetime import datetime
-from requests.exceptions import RequestException
-from typing import Dict, Any, List
 import concurrent.futures
+import json
+import logging
+import os
+import time
+from datetime import datetime
+from typing import Any, Dict, List
+
+import requests
+from requests.exceptions import RequestException
+
 from master_vault_blackscreen_capture import (
     MasterVaultBlackscreenCapture,
     integrate_blackscreen_with_master_vault_sync,
@@ -55,7 +57,7 @@ def test_api_connectivity():
     server_alive = False
     for endpoint in basic_endpoints:
         try:
-            response = requests.get(endpoint, timeout=10, verify=False)
+            response = requests.get(endpoint, timeout=10, verify=True)
             logger.info(f"🌐 {endpoint} - Status: {response.status_code}")
             if response.text:
                 logger.info(
@@ -80,7 +82,7 @@ def test_api_connectivity():
 
         for endpoint in discovery_endpoints:
             try:
-                response = requests.get(endpoint, timeout=10, verify=False)
+                response = requests.get(endpoint, timeout=10, verify=True)
                 if response.status_code == 200:
                     logger.info(f"📋 Found documentation at: {endpoint}")
                     logger.info(f"📄 Content: {response.text[:500]}")
@@ -106,8 +108,9 @@ def get_production_auth_token():
         prod_token = None
 
     try:
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
 
@@ -200,8 +203,8 @@ def release_single_vault_funds(auth_token, transfer_id, vault_id):
             f"{API_BASE_URL}/api/v1/workflows/release",
             json=release_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -228,7 +231,7 @@ def release_single_vault_funds(auth_token, transfer_id, vault_id):
                         alt_endpoint,
                         json=release_payload,
                         headers=headers,
-                        verify=False,
+                        verify=True,
                         timeout=60,
                     )
 
@@ -285,8 +288,8 @@ def dissolve_vault_pairings(auth_token, vault_id):
             f"{API_BASE_URL}/vault/{vault_id}/dissolve-pairings",
             json=dissolution_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -326,8 +329,8 @@ def sync_with_master_vault(auth_token, vault_id):
             f"{API_BASE_URL}/vault/{vault_id}/sync-master-vault",
             json=sync_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -374,8 +377,8 @@ def broadcast_to_ull(auth_token, transfer_id, vault_id):
             f"{API_BASE_URL}/ull/broadcast-completion",
             json=broadcast_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -415,8 +418,8 @@ def reinstate_vault_pairings(auth_token, vault_id):
             f"{API_BASE_URL}/vault/{vault_id}/reinstate-pairings",
             json=reinstate_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -463,8 +466,8 @@ def sync_with_ull(auth_token, transfer_id):
             f"{API_BASE_URL}/ull/sync-transfer",
             json=ull_sync_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
@@ -536,8 +539,8 @@ def generate_comprehensive_pdf(auth_token, transfer_id, vault_id, transfer_detai
             f"{API_BASE_URL}/documents/generate-comprehensive-release-pdf",
             json=pdf_payload,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=120,
         )
 

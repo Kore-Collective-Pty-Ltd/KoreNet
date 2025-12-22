@@ -1,7 +1,7 @@
 # JPM TOTALITY CODEX
 ## Volume III: Totality Sandbox Universe
 
-**Version:** 7.7.77.7.7  
+**Version:** 7.7.7  
 **Classification:** SOVEREIGN CONFIDENTIAL  
 **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  
 **Effective Date:** December 2025
@@ -530,7 +530,7 @@ GET /api/v1/sandbox/{sandbox_id}/loadtest/{test_id}/report
 openapi: 3.0.0
 info:
   title: JPM Gateway API
-  version: 7.7.77.7.7
+  version: 7.7.7
 paths:
   /api/v1/payments/swift:
     post:
