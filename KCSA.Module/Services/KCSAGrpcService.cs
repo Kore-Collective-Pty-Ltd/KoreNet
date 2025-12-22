@@ -2,7 +2,12 @@ using Grpc.Core;
 
 namespace KCSA.Module.Services;
 
-public class KCSAGrpcService : global::KCSAService.KCSAServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class KCSAGrpcService : global::KCSAService.KCSAServiceBase
 {
     private readonly IKCSAService _service;
 

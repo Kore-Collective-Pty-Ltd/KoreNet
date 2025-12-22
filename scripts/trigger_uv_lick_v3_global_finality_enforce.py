@@ -26,7 +26,7 @@ FLAGS:
 SIGNATURE: LICK.V3[BRYAN_W_MAIDEN]
 
 Author: KoreNet Systems
-Version: 7.7.77.7.7
+Version: 7.7.7
 """
 
 import argparse
