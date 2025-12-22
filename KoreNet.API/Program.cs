@@ -655,8 +655,26 @@ builder.Services.AddSingleton<KoreNet.API.Services.IWalletService, KoreNet.API.S
 builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempotencyStore>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
+    var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("IdempotencyStore");
     var primary = new KoreNet.API.Services.Idempotency.RedisIdempotencyStore(cfg);
-    return new KoreNet.API.Services.Idempotency.BlobBackupIdempotencyStore(cfg, primary);
+    
+    // Check if blob backup is configured - if not, use primary only
+    var blobConnectionString = cfg["Idempotency:Blob:ConnectionString"];
+    if (string.IsNullOrWhiteSpace(blobConnectionString))
+    {
+        logger.LogInformation("Blob backup idempotency store not configured - using Redis-only idempotency");
+        return primary;
+    }
+    
+    try
+    {
+        return new KoreNet.API.Services.Idempotency.BlobBackupIdempotencyStore(cfg, primary);
+    }
+    catch (Exception ex)
+    {
+        logger.LogWarning(ex, "Failed to initialize blob backup idempotency store - falling back to Redis-only");
+        return primary;
+    }
 });
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
