@@ -1,5 +1,5 @@
 // JPM Totality Networking Module
-// Version: 7.7.77.7.7
+// Version: 7.7.7
 // Kore Collective Pty Ltd (2020/118214/07)
 
 targetScope = 'resourceGroup'

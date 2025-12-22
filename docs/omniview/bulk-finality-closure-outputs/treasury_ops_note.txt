@@ -1,0 +1,352 @@
+================================================================================
+TREASURY OPERATIONS NOTE - BULK FINALITY CLOSURE CONFIRMATION REQUEST
+================================================================================
+
+Date: 2025-12-20 22:56:42 UTC
+Global Operation ID: GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD
+Reference: BFC-BFC-20251220225640-F771C11D
+
+--------------------------------------------------------------------------------
+CONFIRMATION REQUESTED
+--------------------------------------------------------------------------------
+
+This note requests confirmation of the following items related to the Bulk 
+Finality Closure operation executed on 2025-12-20:
+
+1. APO STATUS CONFIRMATION
+   Please confirm that all transactions under Global Operation ID 
+   GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD have APO status = POSTED | FINAL
+
+2. OPS CASE STATUS CONFIRMATION
+   Please confirm that all associated OPS cases have been CLOSED for the 
+   following categories:
+   - TREASURY_SETTLEMENT
+   - INTRADAY_LIQUIDITY
+   - AML_POST_REVIEW
+
+3. AVAILABLE BALANCE PROPAGATION CONFIRMATION
+   Please confirm that available balance propagation has completed:
+   - Available balance == Ledger balance
+   - Withdrawal rails are enabled
+   - Customer balance view is updated
+
+--------------------------------------------------------------------------------
+PROCESSING DETAILS
+--------------------------------------------------------------------------------
+
+Batch Processing Configuration:
+- Batch Size: 200
+- Ordering: OLDEST_FIRST
+- Sequential Commits: Yes
+- Idempotent Controls: Enabled
+
+Execution Summary:
+- Total Enumerated: 120
+- Total Finalised: 120
+- Total Skipped (already terminal): 0
+- Total Exceptions: 30
+- Total Batches Processed: 3
+- Duration: 2.01 seconds
+
+Source of Truth: LEDGER_INDEX
+
+--------------------------------------------------------------------------------
+EXCEPTIONS (if any)
+--------------------------------------------------------------------------------
+
+The following 30 exception(s) require attention:
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000000
+  Bank: FNB
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449377Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000005
+  Bank: INVESTEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449474Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000010
+  Bank: STANDARD_BANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449549Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000015
+  Bank: CITIBANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449619Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000020
+  Bank: CAPITEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449686Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000025
+  Bank: ABSA
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449786Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000030
+  Bank: HSBC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449855Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000035
+  Bank: NEDBANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449922Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000040
+  Bank: FNB
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.449987Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000045
+  Bank: INVESTEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:40.450051Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000200
+  Bank: FNB
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451202Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000205
+  Bank: INVESTEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451269Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000210
+  Bank: STANDARD_BANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451362Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000215
+  Bank: CITIBANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451439Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000220
+  Bank: CAPITEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451514Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000225
+  Bank: ABSA
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451590Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000230
+  Bank: HSBC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451662Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000235
+  Bank: NEDBANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451747Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000240
+  Bank: FNB
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451819Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000245
+  Bank: INVESTEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:41.451888Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000400
+  Bank: FNB
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453136Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000405
+  Bank: INVESTEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453249Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000410
+  Bank: STANDARD_BANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453322Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000415
+  Bank: CITIBANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453407Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000420
+  Bank: CAPITEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453481Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000425
+  Bank: ABSA
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453557Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000430
+  Bank: HSBC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453614Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000435
+  Bank: NEDBANK
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453683Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000440
+  Bank: FNB
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453781Z
+
+Transaction ID: TXN-GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD-000445
+  Bank: INVESTEC
+  Rail: SWIFT
+  Current State: POSTED_PENDING
+  Reason Code: APO_NOT_FINAL
+  Ops Queue: TREASURY_OPS_QUEUE
+  Owner: TREASURY_OPS
+  Last Attempt: 2025-12-20T22:56:42.453861Z
+
+--------------------------------------------------------------------------------
+AUTHORITY
+--------------------------------------------------------------------------------
+
+This operation was executed under the authority of:
+- LICK Authentication: VERIFIED
+- UV Verification: VERIFIED
+- OmniView Verification: VERIFIED
+- Sentinel Ops Clearance: CONFIRMED
+
+Sovereign Controller: Bryan Wayne Maiden
+
+--------------------------------------------------------------------------------
+RESPONSE REQUIRED
+--------------------------------------------------------------------------------
+
+Please respond to this note with confirmation of items 1-3 above, or escalate 
+any discrepancies to the Treasury Operations Supervisor.
+
+Response Deadline: 2025-12-21 22:56:42 UTC
+
+================================================================================
+END OF TREASURY OPERATIONS NOTE
+================================================================================

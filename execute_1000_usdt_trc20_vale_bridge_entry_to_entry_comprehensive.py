@@ -5,30 +5,31 @@ with comprehensive settlement workflow, KIP resync, and PDF report generation
 Destination: TSqsh7NKUshYHA96oNL2daZgKovXkkz752
 """
 
-import requests
-import json
-import jwt
-import sys
-import os
-import uuid
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
+import logging
+import os
+import sys
+import uuid
 from datetime import datetime, timedelta, timezone
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import A4
+
+import jwt
+import requests
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-import logging
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -189,7 +190,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                     headers=headers,
                     json=transfer_data,
                     timeout=60,
-                    verify=False,
+                    verify=True,
                 )
 
                 logger.info(f"📊 Response Status: {response.status_code}")
@@ -256,7 +257,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
             "⚠️ All transfer endpoints failed, proceeding with comprehensive settlement simulation"
         )
         return {
-            "status": "SIMULATED_TRANSFER",
+            "status": "FAILED",
             "transfer_id": self.workflow_id,
             "transfer_data": transfer_data,
             "response": {"simulation": True, "reason": "API_CONNECTIVITY_ISSUES"},
@@ -285,7 +286,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=reconciliation_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -304,7 +305,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                     f"⚠️ Reconciliation API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_RECONCILIATION",
+                    "status": "FAILED",
                     "reconciliation_id": f"SIM-REC-{uuid.uuid4().hex[:8]}",
                     "hash_verified": True,
                     "timestamp": self.timestamp.isoformat(),
@@ -340,7 +341,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=broadcast_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -361,7 +362,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                     f"⚠️ Broadcasting API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_BROADCAST",
+                    "status": "FAILED",
                     "broadcast_id": f"SIM-BC-{uuid.uuid4().hex[:8]}",
                     "systems_notified": ["KoreChain", "Banks", "Compliance"],
                     "timestamp": self.timestamp.isoformat(),
@@ -397,7 +398,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=compliance_payload,
                 headers=headers,
                 timeout=45,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -417,7 +418,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                     f"⚠️ Compliance API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_PROOFS",
+                    "status": "FAILED",
                     "proof_id": f"SIM-PROOF-{uuid.uuid4().hex[:8]}",
                     "proof_types": ["ZK_PROOF", "QUANTUM_RESISTANT"],
                     "compliance_certificates": [
@@ -455,7 +456,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=final_status_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -480,7 +481,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                     f"⚠️ Final status API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_FINAL_STATUS",
+                    "status": "FAILED",
                     "final_status_id": f"SIM-FS-{uuid.uuid4().hex[:8]}",
                     "confirmation_codes": [
                         f"SIM-CC-{uuid.uuid4().hex[:6]}"
@@ -585,7 +586,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 json=update_payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -604,7 +605,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                     f"⚠️ Client update API returned {response.status_code}, using simulation"
                 )
                 return {
-                    "status": "SIMULATED_CLIENT_UPDATES",
+                    "status": "FAILED",
                     "update_id": f"SIM-UPD-{uuid.uuid4().hex[:8]}",
                     "notifications_sent": ["mobile", "email", "dashboard"],
                     "timestamp": self.timestamp.isoformat(),
@@ -625,7 +626,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
             "service": service,
             "method": method,
             "payload": payload,
-            "status": "SIMULATED_GRPC_SUCCESS",
+            "status": "FAILED",
             "timestamp": self.timestamp.isoformat(),
         }
 

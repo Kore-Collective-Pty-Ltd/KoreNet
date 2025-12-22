@@ -91,7 +91,7 @@ class KoreNetTransactionRollbackWorkflow:
         except Exception as e:
             print(f"⚠️  Quantum rollback API failed: {e}")
             return {
-                "status": "completed_simulation",
+                "status": "failed",
                 "rollback_id": f"sim_quantum_{int(time.time())}",
                 "rollback_type": "quantum_timelock_auto_rollback",
                 "transactions_reversed": len(self.transactions_to_rollback),

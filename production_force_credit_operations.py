@@ -9,14 +9,14 @@ import json
 import os
 import uuid
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
 
 import requests
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from requests.exceptions import RequestException
 
 
@@ -187,8 +187,8 @@ class ProductionForceCredit:
                     json=payload,
                     headers=self.headers,
                     timeout=60,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,
                 )
 
                 if response.status_code == 200:

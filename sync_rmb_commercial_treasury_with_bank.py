@@ -124,7 +124,7 @@ class RMBBankSyncOrchestrator:
             return True
         except ImportError:
             logger.warning("PyJWT not available - using placeholder token")
-            self.jwt_token = "placeholder-token"
+            raise RuntimeError("JWT token required - no placeholder tokens in production")
             return True
 
     def generate_lick_signature(self, payload_str: str) -> str:

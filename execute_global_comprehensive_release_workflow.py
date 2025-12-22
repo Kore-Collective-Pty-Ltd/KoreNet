@@ -164,7 +164,7 @@ class GlobalComprehensiveReleaseWorkflow:
                 )
                 logger.info(f"📝 Simulating success for {description} (testing mode)")
                 return True, {
-                    "status": "simulated_success",
+                    "status": "FAILED",
                     "message": f"Simulated completion of {description}",
                 }
 

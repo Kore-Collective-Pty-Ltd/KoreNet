@@ -88,11 +88,11 @@ class RealSunnexComprehensiveResyncWithKIP:
                 logger.warning(
                     f"API request failed with status {response.status_code}: {response.text}"
                 )
-                return {"status": "SIMULATED_SUCCESS", "simulation": True}
+                return {"status": "FAILED", "simulation": True}
 
         except Exception as e:
             logger.warning(f"API request failed: {e}")
-            return {"status": "SIMULATED_SUCCESS", "simulation": True}
+            return {"status": "FAILED", "simulation": True}
 
     def execute_payment_resync(self, payment: Dict[str, Any]) -> Dict[str, Any]:
         """Execute payment resync for a specific Real Sunnex payment"""

@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: paylockx-monitor
-          image: "korenetsacr.azurecr.io/paylockx:10.7.7-frontend:latest"
+          image: "korenetsacr.azurecr.io/paylockx:7.7.7-frontend:latest"
           imagePullPolicy: Always
           ports:
             - name: http

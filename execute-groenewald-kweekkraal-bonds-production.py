@@ -4,14 +4,15 @@ Production execution script for Groenewald-Kweekkraal Trust bonds
 Creates both callable surety bond and promissory bond with Lloyd's insurance
 """
 
+import json
 import os
 import sys
-import json
-import requests
 import time
-import urllib3
 from datetime import datetime, timezone
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
+import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -23,7 +24,7 @@ class GroenewaldKweekkraalBondExecutor:
     def __init__(self):
         self.api_base = API_BASE_URL
         self.session = requests.Session()
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         self.session.verify = False  # Disable SSL verification for production IP access
         self.session.headers.update(
             {
