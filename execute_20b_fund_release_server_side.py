@@ -4,15 +4,16 @@ Server-side Execution for 20B Fund Release Operations
 Alternative execution method using server-side processing with IP fallback
 """
 
-import requests
-import json
-import jwt
 import datetime
-import os
+import json
 import logging
-from requests.exceptions import RequestException
-from concurrent.futures import ThreadPoolExecutor
+import os
 import time
+from concurrent.futures import ThreadPoolExecutor
+
+import jwt
+import requests
+from requests.exceptions import RequestException
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 JWT_ISSUER = "korenet.cloud"
@@ -84,17 +85,17 @@ def make_api_request(endpoint, path, method="GET", data=None):
 
     try:
         if method == "GET":
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            response = requests.get(url, headers=headers, timeout=120, verify=False)
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            response = requests.get(url, headers=headers, timeout=120, verify=True)
         elif method == "POST":
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(
-                url, json=data, headers=headers, timeout=120, verify=False
+                url, json=data, headers=headers, timeout=120, verify=True
             )
         elif method == "PUT":
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.put(
-                url, json=data, headers=headers, timeout=120, verify=False
+                url, json=data, headers=headers, timeout=120, verify=True
             )
 
         logger.info(f"ðŸ“¡ {method} {ip}{path} -> {response.status_code}")

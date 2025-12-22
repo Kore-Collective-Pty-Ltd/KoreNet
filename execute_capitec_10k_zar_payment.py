@@ -9,15 +9,12 @@ Process 10,000 ZAR payment to Capitec Bank account 1560706447 for BW Maiden
 """
 
 
+import datetime
 import json
+import os
+from typing import Any, Dict
 
 import requests
-
-import datetime
-
-import os
-
-from typing import Dict, Any
 
 
 class Capitec10KZARPaymentProcessor:
@@ -28,7 +25,7 @@ class Capitec10KZARPaymentProcessor:
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            base = "http://localhost:8081/api"
+            base = "https://api.korenet.cloud/api"
 
         self.api_endpoints = [
             base,

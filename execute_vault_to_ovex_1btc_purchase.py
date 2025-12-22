@@ -6,12 +6,13 @@ Vault-to-OVEX 1 BTC Purchase Operation
 Executes Bitcoin purchase from OVEX using KoreNet vault funds
 """
 
-import os
-import requests
 import json
 import logging
+import os
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -36,9 +37,11 @@ class VaultToOvexBitcoinPurchase:
         print(f"   - Exchange: OVEX")
         print(f"   - Mode: PRODUCTION (Real Blockchain)")
 
-    def check_vault_balance(self, vault_id: str = "standard-bank-infinity-vault") -> Dict[str, Any]:
+    def check_vault_balance(
+        self, vault_id: str = "standard-bank-infinity-vault"
+    ) -> Dict[str, Any]:
         """Check vault balance to ensure sufficient funds for 1 BTC purchase"""
-        
+
         headers = {
             "Authorization": f"Bearer {self.korenet_token}",
             "Content-Type": "application/json",
@@ -49,7 +52,7 @@ class VaultToOvexBitcoinPurchase:
 
         try:
             balance_url = f"{self.korenet_api_url}/vault/balance?vaultId={vault_id}"
-            
+
             response = requests.get(balance_url, headers=headers, timeout=30)
 
             if response.status_code == 200:
@@ -64,7 +67,9 @@ class VaultToOvexBitcoinPurchase:
                 print(f"   Available BTC: {btc_balance:.8f} BTC")
                 print(f"   Required: 1 BTC")
                 print(f"   Estimated Cost: ${required_usd:,.2f} USD")
-                print(f"   Sufficient Funds: {'✅ YES' if btc_balance >= 1 else '❌ NO'}")
+                print(
+                    f"   Sufficient Funds: {'✅ YES' if btc_balance >= 1 else '❌ NO'}"
+                )
 
                 return {
                     "success": True,
@@ -127,7 +132,11 @@ class VaultToOvexBitcoinPurchase:
             transfer_url = f"{self.korenet_api_url}/transfer/ovex-bitcoin"
 
             response = requests.post(
-                transfer_url, json=transfer_request, headers=headers, timeout=60, verify=False
+                transfer_url,
+                json=transfer_request,
+                headers=headers,
+                timeout=60,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -135,7 +144,9 @@ class VaultToOvexBitcoinPurchase:
 
                 print(f"✅ VAULT-TO-OVEX PURCHASE SUCCESSFUL!")
                 print(f"🆔 Transfer ID: {transfer_result.get('transferId')}")
-                print(f"💰 Bitcoin Acquired: {transfer_result.get('btc_acquired', 1)} BTC")
+                print(
+                    f"💰 Bitcoin Acquired: {transfer_result.get('btc_acquired', 1)} BTC"
+                )
                 print(f"🏪 OVEX Order ID: {transfer_result.get('ovex_order_id')}")
 
                 return {

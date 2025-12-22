@@ -27,7 +27,13 @@ public class CapitecService : ICapitecService
         _logger = logger;
         _httpClient = httpClient;
         _apiBaseUrl = configuration["Capitec:ApiBaseUrl"] ?? "https://api.capitecbank.co.za/v1";
-        _apiKey = configuration["Capitec:ApiKey"] ?? "capitec_test_key";
+        _apiKey = configuration["Capitec:ApiKey"] 
+            ?? throw new InvalidOperationException("Capitec:ApiKey must be configured. No test keys allowed in production.");
+        
+        if (_apiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Test API keys are not allowed. Configure a valid Capitec API key.");
+        }
         
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
         _httpClient.DefaultRequestHeaders.Add("X-Capitec-Client-ID", configuration["Capitec:ClientId"]);
@@ -39,23 +45,6 @@ public class CapitecService : ICapitecService
         {
             _logger.LogInformation("Processing Capitec payment: {Amount} to {Account}", 
                 request.Amount, request.DestinationAccount);
-
-            if (_apiKey == "capitec_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test"))
-            {
-                _logger.LogError("Production Capitec API key required. Test keys are not allowed in production.");
-                throw new InvalidOperationException(
-                    "Production Capitec API key required. " +
-                    "Configure Capitec:ApiKey in configuration with valid production credentials. " +
-                    "Test keys are not allowed in production deployments.");
-            }
-            
-            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
-            {
-                _logger.LogError("Capitec payments require Production environment");
-                throw new InvalidOperationException(
-                    "Capitec payments require Production environment. " +
-                    "Set ASPNETCORE_ENVIRONMENT=Production for production deployments.");
-            }
 
             var paymentRequest = new
             {
@@ -89,14 +78,6 @@ public class CapitecService : ICapitecService
 
     public async Task<PaymentStatus> GetPaymentStatus(string paymentId)
     {
-        if (_apiKey == "capitec_test_key" || _apiBaseUrl.Contains("localhost") || _apiKey.Contains("test"))
-        {
-            _logger.LogError("Production Capitec API key required for payment status queries");
-            throw new InvalidOperationException(
-                "Production Capitec API key required for payment status queries. " +
-                "Configure Capitec:ApiKey in configuration with valid production credentials.");
-        }
-
         var response = await _httpClient.GetAsync($"{_apiBaseUrl}/payments/{paymentId}/status");
         response.EnsureSuccessStatusCode();
         

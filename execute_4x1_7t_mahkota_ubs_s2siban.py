@@ -5,22 +5,23 @@ Using Kore Orchestrator + Omniversal Integration Orchestrator
 With comprehensive KIP documentation, release codes, and full broadcasting
 """
 
+import asyncio
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
 import time
 import uuid
-import json
-import hmac
-import hashlib
-import logging
-import asyncio
-import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+
 import jwt as pyjwt
-from datetime import datetime, timezone, timedelta
+import requests
+import urllib3
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -289,7 +290,7 @@ def execute_s2siban_transfer(jwt_token, payment_number, release_codes):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -321,7 +322,7 @@ def execute_s2siban_transfer(jwt_token, payment_number, release_codes):
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

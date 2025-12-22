@@ -332,24 +332,45 @@ namespace KoreNet.API.Services
 
                 await _auditTrail.LogAsync("WiseGbpFunded", new { koreId, transferId });
 
-                var status = "COMPLETED";
+                var status = "PENDING";
+                var terminalStates = new[] { "outgoing_payment_sent", "funds_converted", "completed", "cancelled", "refunded", "bounced_back" };
+                var pendingStates = new[] { "processing", "incoming_payment_waiting", "waiting_recipient_input_to_proceed", "funds_refunded" };
+                
                 for (var i = 0; i < 10; i++)
                 {
-                    // PRODUCTION: Real Wise business operation via service
-                    await Task.CompletedTask;
                     var stRes = await _httpClient.GetAsync($"{_baseUrl}/v1/transfers/{transferId}", ct);
-                    if (!stRes.IsSuccessStatusCode) break;
+                    if (!stRes.IsSuccessStatusCode)
+                    {
+                        await _auditTrail.LogAsync("WiseGbpStatusCheckFailed", new { koreId, transferId, attempt = i, statusCode = stRes.StatusCode });
+                        await Task.Delay(2000, ct);
+                        continue;
+                    }
                     var stJson = await stRes.Content.ReadAsStringAsync(ct);
                     using var sDoc = JsonDocument.Parse(stJson);
                     status = sDoc.RootElement.GetProperty("status").GetString() ?? status;
-                    if (status.Equals("processing", StringComparison.OrdinalIgnoreCase) || status.Equals("incoming_payment_waiting", StringComparison.OrdinalIgnoreCase))
+                    
+                    if (terminalStates.Contains(status.ToLowerInvariant()))
+                        break;
+                    if (pendingStates.Contains(status.ToLowerInvariant()))
+                    {
+                        await Task.Delay(2000, ct);
                         continue;
+                    }
                     break;
                 }
 
                 await _auditTrail.LogAsync("WiseGbpExecuted", new { koreId, transferId, status });
 
-                return new WiseBusinessTransferResult { Success = true, TransferId = transferId.ToString(), Status = status };
+                var isSuccess = status.Equals("outgoing_payment_sent", StringComparison.OrdinalIgnoreCase) ||
+                               status.Equals("funds_converted", StringComparison.OrdinalIgnoreCase) ||
+                               status.Equals("completed", StringComparison.OrdinalIgnoreCase);
+                
+                if (!isSuccess)
+                {
+                    await _auditTrail.LogAsync("WiseGbpTransferStuck", new { koreId, transferId, status, message = "Transfer not confirmed as delivered" });
+                }
+
+                return new WiseBusinessTransferResult { Success = isSuccess, TransferId = transferId.ToString(), Status = status, Error = isSuccess ? string.Empty : $"Transfer stuck in status: {status}" };
             }
             catch (Exception ex)
             {

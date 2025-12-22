@@ -5,29 +5,30 @@ Implements MT199 nudges, Uganda EXIM transfers, Real Sunnex escrow, Force Barcla
 Generates comprehensive documentation pack for each operation
 """
 
+import datetime
+import json
+import logging
 import os
 import sys
-import json
-import jwt
-import datetime
-import requests
-import logging
-from typing import Dict, List, Any, Optional
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from reportlab.lib.pagesizes import letter, A4
+from typing import Any, Dict, List, Optional
+
+import jwt
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import uuid
 
 logging.basicConfig(
     level=logging.INFO,
@@ -150,24 +151,24 @@ def make_api_request_with_fallback(
             logging.info(f"ðŸ”„ Trying {method} request to {base_url}")
 
             if method.upper() == "GET":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(
-                    base_url, headers=headers, timeout=timeout, verify=False
+                    base_url, headers=headers, timeout=timeout, verify=True
                 )
             elif method.upper() == "POST":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(
-                    base_url, headers=headers, json=data, timeout=timeout, verify=False
+                    base_url, headers=headers, json=data, timeout=timeout, verify=True
                 )
             elif method.upper() == "PUT":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.put(
-                    base_url, headers=headers, json=data, timeout=timeout, verify=False
+                    base_url, headers=headers, json=data, timeout=timeout, verify=True
                 )
             elif method.upper() == "DELETE":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.delete(
-                    base_url, headers=headers, timeout=timeout, verify=False
+                    base_url, headers=headers, timeout=timeout, verify=True
                 )
 
             logging.info(f"ðŸ“¡ {method} {base_url} -> {response.status_code}")

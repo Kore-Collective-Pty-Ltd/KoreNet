@@ -4,14 +4,15 @@ Settlement Infrastructure Recovery Script
 Fixes DNS resolution, starts local services, and validates connectivity
 """
 
-import os
-import sys
-import subprocess
-import time
 import json
-import requests
-from datetime import datetime
+import os
 import socket
+import subprocess
+import sys
+import time
+from datetime import datetime
+
+import requests
 
 
 class SettlementInfrastructureFix:
@@ -136,7 +137,7 @@ BITCOIN_RPC_PASSWORD=korenet_bitcoin_2025
 JWT_SECRET=korenet-settlement-infrastructure-secret-2025
 ASPNETCORE_ENVIRONMENT=Production
 BLOCKCHAIN_MODE=PRODUCTION
-KORENET_API_URL=http://localhost:8081/api
+KORENET_API_URL=https://api.korenet.cloud/api
 SETTLEMENT_API_URL=http://localhost:5008
 """
 
@@ -179,7 +180,7 @@ SETTLEMENT_API_URL=http://localhost:5008
         self.log("⏳ Waiting for services to be ready...")
 
         services_to_check = [
-            ("http://localhost:8081/health", "KoreNet API"),
+            ("https://api.korenet.cloud/health", "KoreNet API"),
             ("http://localhost:5008/health", "Settlement Service"),
             ("http://localhost:1433", "SQL Server"),
             ("http://localhost:15672", "RabbitMQ Management"),
@@ -233,7 +234,7 @@ SETTLEMENT_API_URL=http://localhost:5008
         test_endpoints = [
             "http://localhost:5008/health",
             "http://localhost:5008/api/settlement/status",
-            "http://localhost:8081/api/settlement/webhook",
+            "https://api.korenet.cloud/api/settlement/webhook",
         ]
 
         for endpoint in test_endpoints:
@@ -294,7 +295,7 @@ print("🌟 Unicode encoding fixed - UTF-8 enabled")
 
         # Test services
         services = {
-            "korenet-api": "http://localhost:8081/health",
+            "korenet-api": "https://api.korenet.cloud/health",
             "settlement": "http://localhost:5008/health",
             "sqlserver": "localhost:1433",
             "rabbitmq": "http://localhost:15672",
@@ -412,9 +413,9 @@ def main():
         if success:
             print("\n✅ SETTLEMENT INFRASTRUCTURE RECOVERY COMPLETED")
             print("📍 Settlement services are now available at:")
-            print("   • API: http://localhost:8081/api")
+            print("   • API: https://api.korenet.cloud/api")
             print("   • Settlement: http://localhost:5008")
-            print("   • Health Check: http://localhost:8081/health")
+            print("   • Health Check: https://api.korenet.cloud/health")
             print("\n🔄 You can now re-run failed payment scripts")
         else:
             print("\n❌ INFRASTRUCTURE RECOVERY INCOMPLETE")

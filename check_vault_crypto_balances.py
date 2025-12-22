@@ -9,18 +9,13 @@ Comprehensive vault balance verification for all cryptocurrencies and fiat curre
 """
 
 
+import json
+import logging
 import os
+from datetime import datetime
+from typing import Any, Dict, List
 
 import requests
-
-import json
-
-import logging
-
-from datetime import datetime
-
-from typing import Dict, Any, List
-
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -512,7 +507,7 @@ if __name__ == "__main__":
 
         if os.getenv("ENVIRONMENT") == "development":
 
-            self.korenet_api_url = "http://localhost:8081/api"
+            self.korenet_api_url = "https://api.korenet.cloud/api"
 
         self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
 

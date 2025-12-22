@@ -2,7 +2,12 @@ using Grpc.Core;
 
 namespace KoreVault.Module.Services;
 
-public class KoreVaultGrpcService : KoreVaultService.KoreVaultServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class KoreVaultGrpcService : KoreVaultService.KoreVaultServiceBase
 {
     private readonly IKoreVaultService _service;
 
