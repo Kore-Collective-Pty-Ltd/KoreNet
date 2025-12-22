@@ -97,6 +97,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -116,6 +117,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'SENTINEL',
                     gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
@@ -123,11 +129,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadDashboard();
-                await loadThreats();
-                await loadMonitoring();
-                await loadAlerts();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadDashboard(),
+                    loadThreats(),
+                    loadMonitoring(),
+                    loadAlerts(),
+                    loadStatistics(),
+                    loadSentinelIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -253,6 +263,19 @@
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
+            }
+        }
+        
+        async function loadSentinelIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getGrandmasterStatus().catch(() => null);
+                    if (status) {
+                        console.log('Sentinel grandmaster integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load sentinel grandmaster integration status:', error);
             }
         }
         

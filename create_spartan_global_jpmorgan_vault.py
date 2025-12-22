@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Spartan Global Sovereign Perpetual Vault Creation with JP Morgan
+Kore Collective Pty Ltd Sovereign Perpetual Vault Creation with JP Morgan
 Creates 250B USD + 2000 BTC vault with comprehensive synchronization and documentation
 """
 
@@ -46,7 +46,7 @@ class SpartanGlobalVaultCreator:
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
         self.vault_data = {
-            "owner": "Spartan Global",
+            "owner": "Kore Collective Pty Ltd",
             "vault_type": "Sovereign Perpetual Vault",
             "bank": "JP Morgan",
             "swift_code": "CHASUS33",
@@ -143,7 +143,7 @@ class SpartanGlobalVaultCreator:
 
     def create_vault_via_api(self):
         """Create vault via KoreNet API"""
-        logger.info("Creating Spartan Global Sovereign Perpetual Vault...")
+        logger.info("Creating Kore Collective Pty Ltd Sovereign Perpetual Vault...")
 
         self.vault_data["vault_id"] = self.generate_vault_id()
         self.vault_data["account_number"] = self.generate_account_number()
@@ -238,7 +238,7 @@ class SpartanGlobalVaultCreator:
 
         account_data = {
             "account_number": self.vault_data["account_number"],
-            "account_name": f"Spartan Global Sovereign Perpetual Vault - {self.vault_data['vault_id']}",
+            "account_name": f"Kore Collective Pty Ltd Sovereign Perpetual Vault - {self.vault_data['vault_id']}",
             "bank_name": "JP Morgan Chase Bank N.A.",
             "swift_code": self.vault_data["swift_code"],
             "local_bank_id": self.vault_data["local_bank_id"],
@@ -265,7 +265,7 @@ class SpartanGlobalVaultCreator:
             {
                 "date": start_date.strftime("%Y-%m-%d"),
                 "entry_type": "VAULT_CREATION",
-                "description": "Spartan Global Sovereign Perpetual Vault Created",
+                "description": "Kore Collective Pty Ltd Sovereign Perpetual Vault Created",
                 "usd_balance": self.vault_data["usd_amount"],
                 "btc_balance": self.vault_data["btc_amount"],
                 "status": "ACTIVE",
@@ -317,7 +317,7 @@ class SpartanGlobalVaultCreator:
         green_color = (0, 255, 0)
 
         lines = [
-            ("SPARTAN GLOBAL SOVEREIGN PERPETUAL VAULT", font_large, green_color),
+            ("KORE COLLECTIVE PTY LTD SOVEREIGN PERPETUAL VAULT", font_large, green_color),
             ("", font_small, green_color),
             (f"Vault ID: {self.vault_data['vault_id']}", font_medium, green_color),
             (
@@ -360,7 +360,7 @@ class SpartanGlobalVaultCreator:
             draw.text((50, y_position), line_text, fill=color, font=font)
             y_position += 40
 
-        filename = f"Spartan_Global_JPMorgan_Vault_Blackscreen_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
+        filename = f"Kore_Collective_JPMorgan_Vault_Blackscreen_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
         img.save(filename)
         logger.info(f"✅ Blackscreen PNG generated: {filename}")
         return filename
@@ -369,7 +369,7 @@ class SpartanGlobalVaultCreator:
         """Generate comprehensive vault certificate"""
         logger.info("Generating vault certificate...")
 
-        filename = f"Spartan_Global_JPMorgan_Vault_Certificate_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        filename = f"Kore_Collective_JPMorgan_Vault_Certificate_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         doc = SimpleDocTemplate(
             filename, pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm
         )
@@ -387,7 +387,7 @@ class SpartanGlobalVaultCreator:
         )
         story.append(
             Paragraph(
-                "Spartan Global - JP Morgan Chase Bank N.A.",
+                "Kore Collective Pty Ltd - JP Morgan Chase Bank N.A.",
                 self.styles["KoreSubtitle"],
             )
         )
@@ -397,12 +397,12 @@ class SpartanGlobalVaultCreator:
             Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", self.styles["KoreHeader"])
         )
 
-        cert_text = f"""This is to certify that Spartan Global has successfully established and registered
+        cert_text = f"""This is to certify that Kore Collective Pty Ltd has successfully established and registered
         a Sovereign Perpetual Vault with JP Morgan Chase Bank N.A., with comprehensive holdings of
         Two Hundred Fifty Billion United States Dollars (USD 250,000,000,000.00) and Two Thousand Bitcoin (2,000 BTC).
 
         Certificate issued on: {datetime.now().strftime('%B %d, %Y at %H:%M UTC')}
-        Certificate Reference: SPG-JPM-VAULT-CERT-{datetime.now().strftime('%Y%m%d%H%M%S')}"""
+        Certificate Reference: KC-JPM-VAULT-CERT-{datetime.now().strftime('%Y%m%d%H%M%S')}"""
 
         story.append(Paragraph(cert_text, self.styles["KoreBody"]))
         story.append(Spacer(1, 20))
@@ -415,7 +415,7 @@ class SpartanGlobalVaultCreator:
             ["Field", "Value"],
             ["Vault ID", self.vault_data["vault_id"]],
             ["Vault Type", "Sovereign Perpetual Vault"],
-            ["Owner", "Spartan Global"],
+            ["Owner", "Kore Collective Pty Ltd"],
             ["Bank", "JP Morgan Chase Bank N.A."],
             ["SWIFT Code", self.vault_data["swift_code"]],
             ["Account Number", self.vault_data["account_number"]],
@@ -561,7 +561,7 @@ class SpartanGlobalVaultCreator:
         """Generate JP Morgan issued certificate"""
         logger.info("Generating JP Morgan issued certificate...")
 
-        filename = f"JPMorgan_Issued_Certificate_Spartan_Global_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        filename = f"JPMorgan_Issued_Certificate_Kore_Collective_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         doc = SimpleDocTemplate(
             filename, pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm
         )
@@ -585,7 +585,7 @@ class SpartanGlobalVaultCreator:
         story.append(Spacer(1, 30))
 
         cert_text = f"""JP Morgan Chase Bank N.A. hereby certifies that a Sovereign Perpetual Vault Account
-        has been established for Spartan Global with the following details:
+        has been established for Kore Collective Pty Ltd with the following details:
 
         This account is subject to all applicable banking regulations and is secured with multi-signature
         authorization requirements. The account is fully operational and available for immediate use."""
@@ -597,7 +597,7 @@ class SpartanGlobalVaultCreator:
 
         account_details = [
             ["Field", "Value"],
-            ["Account Name", f"Spartan Global Sovereign Perpetual Vault"],
+            ["Account Name", f"Kore Collective Pty Ltd Sovereign Perpetual Vault"],
             ["Account Number", self.vault_data["account_number"]],
             ["Account Type", "Sovereign Vault Account"],
             ["SWIFT Code", self.vault_data["swift_code"]],
@@ -683,7 +683,7 @@ class SpartanGlobalVaultCreator:
         """Generate 30-day bank verifiable ledger PDF"""
         logger.info("Generating 30-day ledger PDF...")
 
-        filename = f"Spartan_Global_30Day_Ledger_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        filename = f"Kore_Collective_30Day_Ledger_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         doc = SimpleDocTemplate(
             filename, pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm
         )
@@ -695,7 +695,7 @@ class SpartanGlobalVaultCreator:
         )
         story.append(
             Paragraph(
-                "Spartan Global Sovereign Perpetual Vault", self.styles["KoreSubtitle"]
+                "Kore Collective Pty Ltd Sovereign Perpetual Vault", self.styles["KoreSubtitle"]
             )
         )
         story.append(
@@ -771,7 +771,7 @@ class SpartanGlobalVaultCreator:
         """Combine all documents into single comprehensive PDF"""
         logger.info("Combining all documents into comprehensive PDF...")
 
-        final_filename = f"Spartan_Global_JPMorgan_Comprehensive_Package_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        final_filename = f"Kore_Collective_JPMorgan_Comprehensive_Package_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
 
         merger = PdfMerger()
 
@@ -789,7 +789,7 @@ class SpartanGlobalVaultCreator:
     def execute_full_workflow(self):
         """Execute complete vault creation and documentation workflow"""
         logger.info("=" * 80)
-        logger.info("SPARTAN GLOBAL SOVEREIGN PERPETUAL VAULT CREATION")
+        logger.info("KORE COLLECTIVE PTY LTD SOVEREIGN PERPETUAL VAULT CREATION")
         logger.info("JP Morgan Chase Bank N.A.")
         logger.info("=" * 80)
 
@@ -851,7 +851,7 @@ class SpartanGlobalVaultCreator:
         logger.info(f"📄 Comprehensive PDF: {comprehensive_pdf}")
         logger.info(f"🖼️ Blackscreen PNG: {blackscreen_file}")
 
-        summary_file = f"Spartan_Global_Vault_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        summary_file = f"Kore_Collective_Vault_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2)
 

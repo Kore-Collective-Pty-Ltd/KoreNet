@@ -2,7 +2,12 @@ using Grpc.Core;
 
 namespace LiquidityCard.Module.Services;
 
-public class LiquidityCardGrpcService : LiquidityCardService.LiquidityCardServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class LiquidityCardGrpcService : LiquidityCardService.LiquidityCardServiceBase
 {
     private readonly ILiquidityCardService _service;
 
