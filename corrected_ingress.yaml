@@ -112,4 +112,4 @@ spec:
 status:
   loadBalancer:
     ingress:
-    - ip: 4.236.240.87
+    - ip: 4.157.37.241
