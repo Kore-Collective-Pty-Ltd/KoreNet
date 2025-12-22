@@ -1207,6 +1207,16 @@ app.Use(async (context, next) =>
                 return;
             }
 
+            // Allow GBCC authority endpoints through for FPA manual credit and TOEB escalation
+            if (context.Request.Path.StartsWithSegments("/api/gbcc/authority/fpa") ||
+                context.Request.Path.StartsWithSegments("/api/gbcc/authority/toeb") ||
+                context.Request.Path.StartsWithSegments("/api/gbcc/authority/status"))
+            {
+                logger2.LogWarning($"LICK auth failed for GBCC authority endpoint, allowing through with [AllowAnonymous]");
+                await next();
+                return;
+            }
+
             logger2.LogWarning($"LICK auth failed: signature validation failed for signer {signerId}");
             context.Response.StatusCode = 401;
             await context.Response.WriteAsync("LICK authentication failed: invalid signature");
