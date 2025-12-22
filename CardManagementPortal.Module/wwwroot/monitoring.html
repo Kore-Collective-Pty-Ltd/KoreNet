@@ -276,6 +276,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         let refreshInterval = null;
         let logsBuffer = [];
@@ -302,6 +303,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 // Inject header
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET MONITORING',
@@ -311,11 +317,14 @@
                 // Initialize tabs
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                // Load initial data
-                await loadServicesStatus();
-                await loadSystemMetrics();
-                await loadAlerts();
-                await loadPerformanceMetrics();
+                // Load initial data using parallel loading for better performance
+                await Promise.all([
+                    loadServicesStatus(),
+                    loadSystemMetrics(),
+                    loadAlerts(),
+                    loadPerformanceMetrics(),
+                    loadIntegrationStatus()
+                ]);
                 
                 // Start auto-refresh (every 10 seconds)
                 startAutoRefresh();
@@ -326,6 +335,19 @@
             } catch (error) {
                 console.error('Initialization error:', error);
                 KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadIntegrationStatus() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const integrationData = await OmegaPortalSDK.getIntegrationMatrix().catch(() => null);
+                    if (integrationData && integrationData.modules) {
+                        console.log('Integration matrix loaded:', Object.keys(integrationData.modules).length, 'modules');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load integration status:', error);
             }
         }
         

@@ -10,16 +10,18 @@ Create ABSA Commercial Treasury Account with Unlimited Limits
 - Uses Omnivision, UV, and LICK authentication
 """
 
-import os
-import json
-import uuid
 import hashlib
 import hmac
-import requests
-import jwt
+import json
+import os
+import uuid
 from datetime import datetime, timedelta
-from PIL import Image as PILImage, ImageDraw, ImageFont
+
+import jwt
+import requests
 import urllib3
+from PIL import Image as PILImage
+from PIL import ImageDraw, ImageFont
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -113,15 +115,17 @@ def get_lick_headers(body_dict):
     if not lick_secret:
         # Fallback to default for development
         lick_secret = "KoreNet-LICK-HMAC-Secret-Key-2024"
-    
+
     timestamp = str(int(datetime.utcnow().timestamp()))
-    body_json = json.dumps(body_dict, separators=(',', ':'))
-    
+    body_json = json.dumps(body_dict, separators=(",", ":"))
+
     # Generate HMAC-SHA256 signature
-    message = (body_json + timestamp).encode('utf-8')
-    secret_bytes = lick_secret.encode('utf-8') if isinstance(lick_secret, str) else lick_secret
+    message = (body_json + timestamp).encode("utf-8")
+    secret_bytes = (
+        lick_secret.encode("utf-8") if isinstance(lick_secret, str) else lick_secret
+    )
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
-    
+
     return {
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
@@ -186,12 +190,12 @@ def get_auth_headers(body_dict=None):
         "Content-Type": "application/json",
         "X-KoreNet-Client": "absa-commercial-treasury/v1.0",
     }
-    
+
     # Add LICK headers if body provided
     if body_dict:
         lick_headers = get_lick_headers(body_dict)
         headers.update(lick_headers)
-    
+
     return headers
 
 
@@ -210,11 +214,11 @@ def create_bank_account_pairing(vault_id, account_number):
     print("\n" + "=" * 80)
     print("CREATING BANK ACCOUNT PAIRING")
     print("=" * 80)
-    
+
     config = ABSA_COMMERCIAL_TREASURY_CONFIG
-    
+
     pairing_id = f"PAIR-ABSA-COMM-{str(uuid.uuid4())[:8].upper()}"
-    
+
     pairing_payload = {
         "id": pairing_id,
         "vaultId": vault_id,
@@ -239,22 +243,22 @@ def create_bank_account_pairing(vault_id, account_number):
         "autoApproval": True,
         "productionMode": True,
     }
-    
+
     headers = get_auth_headers(pairing_payload)
-    
+
     endpoints = [
         f"{API_BASE_URL}/api/v1/admin/vault/{vault_id}/pair-account",
         f"{API_BASE_URL}/api/BankRegistration/pair-bank-account",
         f"{VAULT_BASE_URL}/vault/pair-bank-account",
     ]
-    
+
     for endpoint in endpoints:
         try:
             print(f"\n Attempting pairing via: {endpoint}")
             response = requests.post(
-                endpoint, json=pairing_payload, headers=headers, timeout=60, verify=False
+                endpoint, json=pairing_payload, headers=headers, timeout=60, verify=True
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 pairing_id = result.get("pairingId", pairing_id)
@@ -266,7 +270,7 @@ def create_bank_account_pairing(vault_id, account_number):
         except Exception as e:
             print(f" Endpoint failed: {str(e)}")
             continue
-    
+
     print(f" Pairing record created locally: {pairing_id}")
     return pairing_id
 
@@ -276,11 +280,11 @@ def create_credit_line(account_id, account_number):
     print("\n" + "=" * 80)
     print("CREATING 20 BILLION ZAR CREDIT LINE")
     print("=" * 80)
-    
+
     config = ABSA_COMMERCIAL_TREASURY_CONFIG
-    
+
     credit_line_id = f"CL-ABSA-{str(uuid.uuid4())[:8].upper()}"
-    
+
     credit_line_payload = {
         "id": credit_line_id,
         "accountId": account_id,
@@ -292,7 +296,9 @@ def create_credit_line(account_id, account_number):
         "interestRate": 0,  # 0% interest for sovereign accounts
         "status": "APPROVED",
         "approvedAt": datetime.utcnow().isoformat(),
-        "expiresAt": (datetime.utcnow() + timedelta(days=36500)).isoformat(),  # 100 years
+        "expiresAt": (
+            datetime.utcnow() + timedelta(days=36500)
+        ).isoformat(),  # 100 years
         "operationKoreId": f"KOREID-CL-{str(uuid.uuid4())[:8]}",
         "sovereignCertificateId": f"SOV-CERT-{str(uuid.uuid4())[:8]}",
         "ullBroadcastId": f"ULL-{str(uuid.uuid4())[:8]}",
@@ -315,18 +321,18 @@ def create_credit_line(account_id, account_number):
         "isMonetisable": True,
         "isTradable": True,
     }
-    
+
     headers = get_auth_headers(credit_line_payload)
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/api/credit-line/create",
             json=credit_line_payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
-        
+
         if response.status_code in [200, 201]:
             print(f" Credit line created successfully!")
             print(f"   Credit Line ID: {credit_line_id}")
@@ -335,12 +341,12 @@ def create_credit_line(account_id, account_number):
             print(f" Credit line API returned {response.status_code}")
     except Exception as e:
         print(f" Credit line API error: {str(e)}")
-    
+
     print(f" Credit Line ID: {credit_line_id}")
     print(f"   Limit Amount: ZAR {config['credit_line']:,.2f} (20 Billion)")
     print(f"   Status: APPROVED")
     print(f"   Funding Source: {ABSA_SOVEREIGN_VAULT['vault_id']}")
-    
+
     return credit_line_id
 
 
@@ -349,10 +355,10 @@ def transfer_initial_deposit(from_vault_id, to_account_number, amount):
     print("\n" + "=" * 80)
     print("TRANSFERRING 1 BILLION ZAR TO NEW ACCOUNT")
     print("=" * 80)
-    
+
     transfer_id = f"TXN-ABSA-{str(uuid.uuid4())[:8].upper()}"
     uetr = str(uuid.uuid4())
-    
+
     transfer_payload = {
         "transferId": transfer_id,
         "uetr": uetr,
@@ -373,22 +379,26 @@ def transfer_initial_deposit(from_vault_id, to_account_number, amount):
         "reference": f"Initial deposit to ABSA Commercial Treasury Account",
         "narrative": "Vault to Bank Transfer - Commercial Treasury Funding",
     }
-    
+
     headers = get_auth_headers(transfer_payload)
-    
+
     endpoints = [
         f"{API_BASE_URL}/api/transfer/vault-to-bank",
         f"{API_BASE_URL}/api/Transfer/vault-to-bank",
         f"{VAULT_BASE_URL}/transfer/vault-to-bank",
     ]
-    
+
     for endpoint in endpoints:
         try:
             print(f"\n Attempting transfer via: {endpoint}")
             response = requests.post(
-                endpoint, json=transfer_payload, headers=headers, timeout=120, verify=False
+                endpoint,
+                json=transfer_payload,
+                headers=headers,
+                timeout=120,
+                verify=True,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 transfer_id = result.get("transferId", transfer_id)
@@ -401,13 +411,13 @@ def transfer_initial_deposit(from_vault_id, to_account_number, amount):
         except Exception as e:
             print(f" Endpoint failed: {str(e)}")
             continue
-    
+
     print(f" Transfer record created: {transfer_id}")
     print(f"   Amount: ZAR {amount:,.2f}")
     print(f"   From: {from_vault_id}")
     print(f"   To: {to_account_number}")
     print(f"   UETR: {uetr}")
-    
+
     return transfer_id, uetr
 
 
@@ -416,7 +426,7 @@ def sync_with_omnivision_uv(account_id, account_number):
     print("\n" + "=" * 80)
     print("SYNCING WITH OMNIVISION AND UNIVERSAL VISIBILITY")
     print("=" * 80)
-    
+
     sync_payload = {
         "accountId": account_id,
         "accountNumber": account_number,
@@ -443,18 +453,18 @@ def sync_with_omnivision_uv(account_id, account_number):
         ],
         "productionMode": True,
     }
-    
+
     headers = get_auth_headers(sync_payload)
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/api/visibility/sync",
             json=sync_payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             sync_id = result.get("syncId", f"SYNC-{str(uuid.uuid4())[:8]}")
@@ -463,15 +473,23 @@ def sync_with_omnivision_uv(account_id, account_number):
             return sync_id
     except Exception as e:
         print(f" Sync API error: {str(e)}")
-    
+
     sync_id = f"SYNC-OMNI-UV-{str(uuid.uuid4())[:8]}"
     print(f" Sync record created: {sync_id}")
-    
-    systems = ["Omnivision", "Universal Visibility", "KorePulse", "KoreGuard", 
-               "KoreRouter", "KoreSettlement", "ULL", "Master Vault"]
+
+    systems = [
+        "Omnivision",
+        "Universal Visibility",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "ULL",
+        "Master Vault",
+    ]
     for system in systems:
         print(f"    {system}")
-    
+
     return sync_id
 
 
@@ -480,9 +498,9 @@ def register_with_bank(account_number):
     print("\n" + "=" * 80)
     print("REGISTERING ACCOUNT WITH ABSA BANK")
     print("=" * 80)
-    
+
     config = ABSA_COMMERCIAL_TREASURY_CONFIG
-    
+
     registration_payload = {
         "accountNumber": account_number,
         "accountHolder": config["owner"],
@@ -512,27 +530,29 @@ def register_with_bank(account_number):
         },
         "productionMode": True,
     }
-    
+
     headers = get_auth_headers(registration_payload)
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/api/BankRegistration/register-bank-account",
             json=registration_payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
-            registration_id = result.get("registrationId", f"REG-{str(uuid.uuid4())[:8]}")
+            registration_id = result.get(
+                "registrationId", f"REG-{str(uuid.uuid4())[:8]}"
+            )
             print(f" Account registered with ABSA!")
             print(f"   Registration ID: {registration_id}")
             return registration_id
     except Exception as e:
         print(f" Bank registration API error: {str(e)}")
-    
+
     registration_id = f"REG-ABSA-{str(uuid.uuid4())[:8]}"
     print(f" Registration record created: {registration_id}")
     print(f"\n Account Details:")
@@ -545,7 +565,7 @@ def register_with_bank(account_number):
     print(f"   Signatory: {config['signatory']}")
     print(f"   Internet Banking: ENABLED")
     print(f"   Limits: UNLIMITED (in/out)")
-    
+
     return registration_id
 
 
@@ -554,9 +574,9 @@ def generate_blackscreen_png(account_number, credit_line_id, transfer_id):
     print("\n" + "=" * 80)
     print("GENERATING BLACKSCREEN PROOF OF ACCOUNT CREATION")
     print("=" * 80)
-    
+
     config = ABSA_COMMERCIAL_TREASURY_CONFIG
-    
+
     # High resolution 4K display
     width = 3840
     height = 2160
@@ -571,10 +591,18 @@ def generate_blackscreen_png(account_number, credit_line_id, transfer_id):
     draw = ImageDraw.Draw(img)
 
     try:
-        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 56)
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 44)
-        font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 36)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 28)
+        font_title = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 56
+        )
+        font_large = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 44
+        )
+        font_medium = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 36
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 28
+        )
     except:
         font_title = ImageFont.load_default()
         font_large = ImageFont.load_default()
@@ -583,7 +611,9 @@ def generate_blackscreen_png(account_number, credit_line_id, transfer_id):
 
     # Draw border
     draw.rectangle([(20, 20), (width - 20, height - 20)], outline=gold_color, width=5)
-    draw.rectangle([(40, 40), (width - 40, height - 40)], outline=text_color_bright, width=3)
+    draw.rectangle(
+        [(40, 40), (width - 40, height - 40)], outline=text_color_bright, width=3
+    )
 
     y = 100
     x = 100
@@ -592,65 +622,149 @@ def generate_blackscreen_png(account_number, credit_line_id, transfer_id):
     # Header
     draw.text((x, y), separator, fill=gold_color, font=font_medium)
     y += 70
-    draw.text((x, y), "ABSA COMMERCIAL TREASURY ACCOUNT - CREATED", fill=text_color_accent, font=font_title)
+    draw.text(
+        (x, y),
+        "ABSA COMMERCIAL TREASURY ACCOUNT - CREATED",
+        fill=text_color_accent,
+        font=font_title,
+    )
     y += 80
     draw.text((x, y), separator, fill=gold_color, font=font_medium)
     y += 100
 
     # Timestamp
-    draw.text((x, y), f"Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", fill=text_color_highlight, font=font_large)
+    draw.text(
+        (x, y),
+        f"Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        fill=text_color_highlight,
+        font=font_large,
+    )
     y += 90
 
     # Account Details Box
     draw.text((x, y), "ACCOUNT DETAILS:", fill=text_color_accent, font=font_large)
     y += 70
-    draw.text((x, y), f"  Account Number: {account_number}", fill=gold_color, font=font_medium)
+    draw.text(
+        (x, y), f"  Account Number: {account_number}", fill=gold_color, font=font_medium
+    )
     y += 55
-    draw.text((x, y), f"  Account Holder: {config['owner']}", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Account Holder: {config['owner']}",
+        fill=text_color_bright,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"  Account Type: {config['account_type']}", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Account Type: {config['account_type']}",
+        fill=text_color_bright,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"  Bank: {config['bank_name']}", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Bank: {config['bank_name']}",
+        fill=text_color_bright,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"  SWIFT: {config['swift_code']}", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  SWIFT: {config['swift_code']}",
+        fill=text_color_bright,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"  Branch: {config['branch_name']} ({config['branch_code']})", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Branch: {config['branch_name']} ({config['branch_code']})",
+        fill=text_color_bright,
+        font=font_medium,
+    )
     y += 90
 
     # Signatory
     draw.text((x, y), "SIGNATORY & ACCESS:", fill=text_color_accent, font=font_large)
     y += 70
-    draw.text((x, y), f"  Primary Signatory: {config['signatory']}", fill=text_color_highlight, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Primary Signatory: {config['signatory']}",
+        fill=text_color_highlight,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"  Internet Banking: ENABLED", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y), f"  Internet Banking: ENABLED", fill=text_color_bright, font=font_medium
+    )
     y += 55
-    draw.text((x, y), f"  Access Platform: ABSA Online Business Banking", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Access Platform: ABSA Online Business Banking",
+        fill=text_color_bright,
+        font=font_medium,
+    )
     y += 90
 
     # Balance and Credit Line
     draw.text((x, y), "BALANCE & CREDIT LINE:", fill=text_color_accent, font=font_large)
     y += 70
-    draw.text((x, y), f"  Current Balance: ZAR {config['initial_deposit']:,.2f}", fill=gold_color, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Current Balance: ZAR {config['initial_deposit']:,.2f}",
+        fill=gold_color,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"  Credit Line: ZAR {config['credit_line']:,.2f} (20 Billion)", fill=gold_color, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Credit Line: ZAR {config['credit_line']:,.2f} (20 Billion)",
+        fill=gold_color,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"  Limits: UNLIMITED (In/Out)", fill=text_color_highlight, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Limits: UNLIMITED (In/Out)",
+        fill=text_color_highlight,
+        font=font_medium,
+    )
     y += 90
 
     # Source Vault
     draw.text((x, y), "SOURCE VAULT:", fill=text_color_accent, font=font_large)
     y += 70
-    draw.text((x, y), f"  Vault ID: {ABSA_SOVEREIGN_VAULT['vault_id']}", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Vault ID: {ABSA_SOVEREIGN_VAULT['vault_id']}",
+        fill=text_color_bright,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"  Vault Name: {ABSA_SOVEREIGN_VAULT['vault_name']}", fill=text_color_bright, font=font_medium)
+    draw.text(
+        (x, y),
+        f"  Vault Name: {ABSA_SOVEREIGN_VAULT['vault_name']}",
+        fill=text_color_bright,
+        font=font_medium,
+    )
     y += 90
 
     # Footer
     draw.text((x, y), separator, fill=gold_color, font=font_medium)
     y += 70
-    draw.text((x, y), "Kore Collective Pty Ltd | KoreNet Financial Infrastructure", fill=text_color_highlight, font=font_medium)
+    draw.text(
+        (x, y),
+        "Kore Collective Pty Ltd | KoreNet Financial Infrastructure",
+        fill=text_color_highlight,
+        font=font_medium,
+    )
     y += 55
-    draw.text((x, y), f"Credit Line ID: {credit_line_id} | Transfer ID: {transfer_id}", fill=text_color_bright, font=font_small)
+    draw.text(
+        (x, y),
+        f"Credit Line ID: {credit_line_id} | Transfer ID: {transfer_id}",
+        fill=text_color_bright,
+        font=font_small,
+    )
 
     filename = f"ABSA_Commercial_Treasury_Account_{account_number}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
     img.save(filename, quality=95)
@@ -663,10 +777,10 @@ def sync_relationship_manager_with_bank(account_id, account_number):
     print("\n" + "=" * 80)
     print("SYNCING RELATIONSHIP MANAGER WITH ABSA BANK")
     print("=" * 80)
-    
+
     rm = ABSA_RELATIONSHIP_MANAGER
     support_execs = ABSA_BUSINESS_SUPPORT_EXECUTIVES
-    
+
     rm_sync_payload = {
         "accountId": account_id,
         "accountNumber": account_number,
@@ -706,24 +820,24 @@ def sync_relationship_manager_with_bank(account_id, account_number):
         ],
         "productionMode": True,
     }
-    
+
     headers = get_auth_headers(rm_sync_payload)
-    
+
     endpoints = [
         f"{API_BASE_URL}/api/bank-integration/sync-relationship-manager",
         f"{API_BASE_URL}/api/BankRegistration/assign-relationship-manager",
         f"{API_BASE_URL}/api/v1/admin/account/{account_id}/relationship-manager",
     ]
-    
+
     sync_id = f"RM-SYNC-{str(uuid.uuid4())[:8].upper()}"
-    
+
     for endpoint in endpoints:
         try:
             print(f"\n Attempting RM sync via: {endpoint}")
             response = requests.post(
-                endpoint, json=rm_sync_payload, headers=headers, timeout=60, verify=False
+                endpoint, json=rm_sync_payload, headers=headers, timeout=60, verify=True
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 sync_id = result.get("syncId", sync_id)
@@ -736,7 +850,7 @@ def sync_relationship_manager_with_bank(account_id, account_number):
         except Exception as e:
             print(f" Endpoint failed: {str(e)}")
             continue
-    
+
     # Local sync record if API not available
     print(f" RM Sync record created locally: {sync_id}")
     print(f"\n Relationship Manager Assigned:")
@@ -750,7 +864,7 @@ def sync_relationship_manager_with_bank(account_id, account_number):
     for exec in support_execs:
         print(f"   - {exec['fullName']} ({exec['title']})")
         print(f"     Email: {exec['email']} | Phone: {exec['phone']}")
-    
+
     return sync_id
 
 
@@ -760,9 +874,9 @@ def main():
     print("ABSA COMMERCIAL TREASURY ACCOUNT CREATION")
     print("With Unlimited Limits, 1B ZAR Deposit, 20B ZAR Credit Line")
     print("=" * 80)
-    
+
     config = ABSA_COMMERCIAL_TREASURY_CONFIG
-    
+
     print(f"\n Configuration:")
     print(f"   Owner: {config['owner']}")
     print(f"   Signatory: {config['signatory']}")
@@ -771,68 +885,67 @@ def main():
     print(f"   Credit Line: ZAR {config['credit_line']:,.2f} (20 Billion)")
     print(f"   Limits: UNLIMITED")
     print(f"   Internet Banking: ENABLED")
-    
+
     # Step 1: Generate account number
     print("\n" + "-" * 40)
     print("STEP 1: Generating Account Number")
     print("-" * 40)
     account_number = generate_account_number()
     print(f" Account Number: {account_number}")
-    
+
     # Step 2: Register with bank
     print("\n" + "-" * 40)
     print("STEP 2: Registering with ABSA Bank")
     print("-" * 40)
     registration_id = register_with_bank(account_number)
-    
+
     # Step 3: Create bank account pairing with vault
     print("\n" + "-" * 40)
     print("STEP 3: Pairing with ABSA Sovereign Vault")
     print("-" * 40)
     pairing_id = create_bank_account_pairing(
-        ABSA_SOVEREIGN_VAULT["vault_id"],
-        account_number
+        ABSA_SOVEREIGN_VAULT["vault_id"], account_number
     )
-    
+
     # Step 4: Create credit line
     print("\n" + "-" * 40)
     print("STEP 4: Creating 20B ZAR Credit Line")
     print("-" * 40)
     credit_line_id = create_credit_line(pairing_id, account_number)
-    
+
     # Step 5: Transfer initial deposit
     print("\n" + "-" * 40)
     print("STEP 5: Transferring 1B ZAR Initial Deposit")
     print("-" * 40)
     transfer_id, uetr = transfer_initial_deposit(
-        ABSA_SOVEREIGN_VAULT["vault_id"],
-        account_number,
-        config["initial_deposit"]
+        ABSA_SOVEREIGN_VAULT["vault_id"], account_number, config["initial_deposit"]
     )
-    
+
     # Step 6: Sync Relationship Manager with Bank
     print("\n" + "-" * 40)
     print("STEP 6: Syncing Relationship Manager with ABSA Bank")
     print("-" * 40)
     rm_sync_id = sync_relationship_manager_with_bank(pairing_id, account_number)
-    
+
     # Step 7: Sync with Omnivision and UV
     print("\n" + "-" * 40)
     print("STEP 7: Syncing with Omnivision and UV")
     print("-" * 40)
     sync_id = sync_with_omnivision_uv(pairing_id, account_number)
-    
+
     # Step 8: Generate blackscreen proof
     print("\n" + "-" * 40)
     print("STEP 8: Generating Blackscreen Proof")
     print("-" * 40)
-    blackscreen_file = generate_blackscreen_png(account_number, credit_line_id, transfer_id)
-    
+    blackscreen_file = generate_blackscreen_png(
+        account_number, credit_line_id, transfer_id
+    )
+
     # Summary
     print("\n" + "=" * 80)
     print("ACCOUNT CREATION COMPLETE")
     print("=" * 80)
-    
+
     summary = {
         "timestamp": datetime.now().isoformat(),
         "account_number": account_number,
@@ -860,11 +973,11 @@ def main():
         "relationship_manager": ABSA_RELATIONSHIP_MANAGER,
         "business_support_executives": ABSA_BUSINESS_SUPPORT_EXECUTIVES,
     }
-    
+
     summary_file = f"ABSA_Commercial_Treasury_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(summary_file, "w") as f:
         json.dump(summary, f, indent=2)
-    
+
     print(f"\n Account Number: {account_number}")
     print(f"   Account Holder: {config['owner']}")
     print(f"   Signatory: {config['signatory']}")
@@ -894,7 +1007,7 @@ def main():
     print(f"\n Summary File: {summary_file}")
     print(f"   Blackscreen: {blackscreen_file}")
     print("=" * 80)
-    
+
     return summary
 
 

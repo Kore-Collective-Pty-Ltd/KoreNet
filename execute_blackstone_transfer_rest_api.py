@@ -4,16 +4,17 @@ Execute 250k GBP transfer to Blackstone UK Investments via Wise Payments
 Using KoreNet REST API as alternative to gRPC when certificate issues occur
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
-import requests
 from datetime import datetime, timezone
+
 import jwt
+import requests
 
 
 def generate_jwt_token():
@@ -117,8 +118,8 @@ def execute_blackstone_wise_transfer():
                 json=transfer_payload,
                 headers=headers,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,  # Skip SSL verification for direct IP
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,  # Skip SSL verification for direct IP
             )
 
             print(f"ðŸ“¤ Response Status: {response.status_code}")

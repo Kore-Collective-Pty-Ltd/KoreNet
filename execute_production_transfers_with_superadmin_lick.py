@@ -3,17 +3,18 @@
 Execute production force credit operations using superadmin JWT + LICK authentication
 """
 
-import requests
-import json
-import hmac
-import hashlib
-import time
 import base64
-from datetime import datetime, timezone
+import hashlib
+import hmac
+import json
 import os
 import subprocess
-from azure.keyvault.secrets import SecretClient
+import time
+from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 
 def authenticate_azure():
@@ -121,9 +122,9 @@ def execute_force_credit_with_dual_auth(operation_data, jwt_token, lick_key):
         print(
             f"ðŸš€ Executing {operation_data['reference']} with dual authentication..."
         )
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(
-            endpoint, json=operation_data, headers=headers, timeout=30, verify=False
+            endpoint, json=operation_data, headers=headers, timeout=30, verify=True
         )
 
         if response.status_code == 200:

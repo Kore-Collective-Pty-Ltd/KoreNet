@@ -3,13 +3,14 @@
 KCSA Vault Multi-Beneficiary Release Workflow: 100M ZAR Each
 Complete comprehensive release workflow for 5 beneficiaries from KCSA Sovereign Treasury Vault
 """
-import requests
 import json
-import time
 import os
+import time
 import uuid
 from datetime import datetime
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
@@ -109,7 +110,7 @@ def execute_kcsa_vault_fund_release():
             f"{API_BASE_URL}/vault/release-funds",
             json=vault_release_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 
@@ -179,7 +180,7 @@ def execute_multi_beneficiary_transfers():
                     endpoint,
                     json=transfer_payload,
                     headers=headers,
-                    verify=False,
+                    verify=True,
                     timeout=10,
                 )
 
@@ -234,7 +235,7 @@ def dissolve_vault_pairings():
             f"{API_BASE_URL}/vault/dissolve-pairings",
             json=pairing_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 
@@ -269,7 +270,7 @@ def sync_with_master_vault():
             f"{API_BASE_URL}/vault/sync-master",
             json=sync_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 
@@ -306,7 +307,7 @@ def broadcast_to_ull():
             f"{API_BASE_URL}/ull/broadcast",
             json=ull_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 
@@ -351,7 +352,7 @@ def generate_comprehensive_pdf_documentation(workflow_results):
             f"{API_BASE_URL}/documentation/generate-comprehensive",
             json=pdf_payload,
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=10,
         )
 

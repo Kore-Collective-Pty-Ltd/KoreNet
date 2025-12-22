@@ -9,25 +9,26 @@ Merge Investec Vault with Marjorie's Nostro Account - Comprehensive Implementati
 - Generate Investec-branded statements for HSBC payments
 """
 
-import os
 import json
+import os
 import uuid
-import requests
 from datetime import datetime, timedelta
+
+import requests
+import urllib3
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    Image,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -136,7 +137,7 @@ def pair_vault_with_nostro_account():
             json=pairing_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -190,7 +191,7 @@ def sync_vault_with_master():
             json=sync_request,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -254,7 +255,7 @@ def verify_vault_account_registration():
         response = requests.get(
             f"{API_BASE_URL}/api/v1/vaults/{config['vault_id']}",
             headers=headers,
-            verify=False,
+            verify=True,
             timeout=30,
         )
 

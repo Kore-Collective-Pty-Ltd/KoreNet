@@ -1,6 +1,6 @@
 global:
   registry: korenetsacr.azurecr.io
-  version: 10.7.7
+  version: 7.7.7
   namespace: korenet
   tlsSecret: wildcardcloudcert
   tlsVipSecret: wildcardvipcert
@@ -28,7 +28,7 @@ global:
   # Branding Configuration - Omega Ultra Sovereign Edition
   branding:
     tier: "Omega Ultra"
-    version: "10.7.7"
+    version: "7.7.7"
     modes:
       militarySovereign: true
       omniversal: true
@@ -40,7 +40,7 @@ global:
   omegaUltraSovereign:
     enabled: true
     mode: "READ_ONLY"
-    version: "10.7.7"
+    version: "7.7.7"
     krpt:
       enabled: true
       retentionPeriod: "P7Y"
@@ -93,13 +93,119 @@ global:
     korechainApi: korechain-api.default.svc.cluster.local
     korechainListener: korechain-listener.default.svc.cluster.local
   database:
-    host: postgres.korenet.svc.cluster.local
+    # Production Azure PostgreSQL Flexible Server
+    host: korenetprog.postgres.database.azure.com
     port: 5432
-    name: FabricDb
-    username: korenet
+    name: korenet_fabric
+    username: bryanadmin
+    # Password sourced from Azure Key Vault secret: FabricDb-ConnectionString
+    sslMode: Require
   security:
     jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
     encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
+  # Server-Wide LICK Configuration - All Variants Enabled
+  lickServerWide:
+    enabled: true
+    # LICK Authentication Variants
+    variants:
+      any:
+        enabled: true
+        description: "Standard LICK authentication"
+      uv:
+        enabled: true
+        description: "Universal Visibility LICK"
+      omniView:
+        enabled: true
+        description: "OmniVision LICK integration"
+      omegaCelestial:
+        enabled: true
+        description: "Omega Celestial sovereign LICK"
+      omegaUltraPrimeInfinity:
+        enabled: true
+        description: "Omega Ultra Prime Infinity++ LICK"
+      omegaCelestialSovereign0:
+        enabled: true
+        description: "Omega Celestial Sovereign Zero-Trust LICK"
+      universal:
+        enabled: true
+        description: "Universal LICK for cross-system sync"
+      sovereign:
+        enabled: true
+        description: "Sovereign LICK for emergency override"
+    # LICK Key Configuration
+    keyConfiguration:
+      keySize: 4096
+      algorithm: "HMAC-SHA256"
+      hardwareProtected: true
+      fipsCompliance: "140-3"
+      azureKeyVaultSecret: "KORE-LICK-HMAC-KEY"
+      azureKeyVaultUri: "https://koreconfigsa.vault.azure.net"
+    # LICK Signature Settings
+    signatureSettings:
+      timestampSync: true
+      timestampSource: "server"
+      signatureFormat: "hex"
+      includeBodyInSignature: true
+      includeTimestampInSignature: true
+    # LICK Headers Configuration
+    headers:
+      signature: "x-lick-sig"
+      timestamp: "x-lick-ts"
+      sentinelTrace: "x-sentinel-trace"
+      krptRoute: "x-krpt-route"
+      idempotencyKey: "idempotency-key"
+      auditTags: "audit-tags"
+      lickVariant: "x-lick-variant"
+    # LICK Verification Endpoints
+    verification:
+      enabled: true
+      endpoint: "https://sentinel.korenet.cloud/api/lick/verify"
+      fallbackEndpoint: "https://lick.korenet.cloud/api/verify"
+      sovereignEndpoint: "https://sovereign.korenet.cloud/api/lick/verify"
+    # LICK Auto-Approval for Internal Operations
+    autoApproval:
+      enabled: true
+      internalOperations: true
+      superadminOverride: true
+      bypassSignatureForInternal: false
+    # LICK Audit Configuration
+    audit:
+      enabled: true
+      logAllRequests: true
+      logSignatureValidation: true
+      retentionDays: 2555
+      blockchainAnchoring: true
+    # LICK Service Integration
+    serviceIntegration:
+      korenetApi: true
+      fabricData: true
+      koreVault: true
+      koreSettlement: true
+      omniView: true
+      sentinel: true
+      treasury: true
+      blockchain: true
+      stablecoin: true
+      tokenization: true
+      ull: true
+      ufg: true
+      ucc: true
+    # LICK gRPC Configuration
+    grpc:
+      enabled: true
+      port: 50051
+      useTls: true
+      certificateSecret: "korenetcloud"
+    # LICK RabbitMQ Integration
+    rabbitmq:
+      enabled: true
+      signMessages: true
+      verifyMessages: true
+    # LICK Redis Integration
+    redis:
+      enabled: true
+      cacheSignatures: true
+      cacheTtlSeconds: 300
   paylockx:
     apiKey: your-paylockx-api-key
     maxConcurrentThreads: 50
@@ -176,7 +282,7 @@ inspectorgadget:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
-    tag: 10.7.7
+    tag: 7.7.7
 koretunnel:
   enabled: true
 korevault-master:
@@ -280,7 +386,7 @@ monitoring:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/monitoring
-    tag: 10.7.7
+    tag: 7.7.7
 benjii:
   enabled: true
 vip:
@@ -306,43 +412,43 @@ koreorchestrator:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 10.7.7
+    tag: 7.7.7
 extensions:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/extensions
-    tag: 10.7.7
+    tag: 7.7.7
 integrations:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/integrations
-    tag: 10.7.7
+    tag: 7.7.7
 validation:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: 10.7.7
+    tag: 7.7.7
 smartcontracts:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/smartcontracts
-    tag: 10.7.7
+    tag: 7.7.7
 azureaifoundry:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
-    tag: 10.7.7
+    tag: 7.7.7
 enterprise-orchestration:
   enabled: true
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
-    tag: 10.7.7
+    tag: 7.7.7
 korecardgateway:
   enabled: true
 korevirtualcardmanager:
@@ -350,8 +456,10 @@ korevirtualcardmanager:
 cardcorrespondence:
   enabled: true
 postgresql:
+  # Azure PostgreSQL Flexible Server - korenetprog.postgres.database.azure.com
+  # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   auth:
-    password: korenet-postgres-password-2024
+    password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
 rabbitmq:
   auth:
     password: korenet-rabbitmq-password-2024
@@ -361,10 +469,10 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
-    port: 80
+    httpPort: 80
   ingress:
     enabled: true
     className: nginx
@@ -387,7 +495,7 @@ kores2siban:
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: 10.7.7
+    tag: 7.7.7
   ingress:
     enabled: true
     host: s2siban.korenet.cloud
@@ -419,16 +527,16 @@ admin-portal:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/admin-portal
-    tag: 10.7.7
+    tag: 7.7.7
 omniview:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
-    port: 80
+    httpPort: 80
     targetPort: 8080
   ingress:
     enabled: true
@@ -453,7 +561,7 @@ omniview:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: OmniView__Version
-      value: "10.7.7"
+      value: "7.7.7"
     - name: OmniView__Edition
       value: "Omega Ultra Sovereign Edition"
     - name: OmniView__FabricDataEndpoint
@@ -481,10 +589,10 @@ sentinel-omniview:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
-    port: 80
+    httpPort: 80
     targetPort: 8080
   ingress:
     enabled: true
@@ -517,7 +625,7 @@ korequantum:
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korequantum
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     http:
@@ -575,7 +683,7 @@ koreglobal:
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     http:
@@ -635,7 +743,7 @@ koreaudit:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/koreaudit
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     http:
@@ -695,7 +803,7 @@ kore-orch:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/kore-orch
-    tag: 10.7.7
+    tag: 7.7.7
   service:
     type: ClusterIP
     http:
@@ -758,3 +866,514 @@ kore-orch:
       value: "true"
     - name: SUPPORTED_CURRENCIES
       value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+# Sentinel Live Monitor - Observe/Alert/Recover Lifecycle Service
+sentinel-live-monitor:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/sentinel-live-monitor
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 80
+    httpTargetPort: 8080
+    grpcPort: 50051
+    grpcTargetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel-live-monitor.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    tls:
+    - hosts:
+      - sentinel-live-monitor.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel-live-monitor-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - sentinel-live-monitor-grpc.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: SENTINEL_MONITOR_ENABLED
+      value: "true"
+    - name: SENTINEL_AUTO_RECOVER
+      value: "true"
+    - name: SENTINEL_LICK_VERIFY
+      value: "true"
+    - name: SENTINEL_KRPT_VERIFY
+      value: "true"
+    - name: SENTINEL_MONITOR_INTERVAL_MS
+      value: "5000"
+    - name: SENTINEL_MAX_RECOVERY_ATTEMPTS
+      value: "3"
+    - name: SENTINEL_RECOVERY_COOLDOWN_SECONDS
+      value: "30"
+    - name: LICK_VERIFY_URL
+      value: "https://sentinel.korenet.cloud/api/lick/verify"
+    - name: KRPT_VERIFY_URL
+      value: "https://sentinel.korenet.cloud/api/krpt/verify"
+    - name: SENTINEL_API_URL
+      value: "https://sentinelapi.korenet.cloud"
+    - name: FABRIC_DATA_GRPC_URL
+      value: "http://fabric-data.default.svc.cluster.local:50051"
+    - name: RABBITMQ_HOST
+      value: "rabbitmq.default.svc.cluster.local"
+    - name: REDIS_HOST
+      value: "redis-master.default.svc.cluster.local"
+
+# JPM Primeval Source - 144-Volume Primeval Source Binder with 3,003-Step Primeval Flow Engine
+jpm-primeval-source:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/jpm-primeval-source
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: primeval.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - primeval.korenet.cloud
+      secretName: korenetcloud
+
+# JPM Totality Services (7 modules)
+kore-jpm-gateway-v2:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-gateway-v2
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-gateway.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-gateway.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-ledger-oracle:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-ledger-oracle
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-ledger-oracle.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-ledger-oracle.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-visibility-godmode:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-visibility-godmode
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-visibility.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-visibility.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-liquidity-turbine:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-liquidity-turbine
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-liquidity.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-liquidity.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-simulator-multiverse:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-simulator-multiverse
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-simulator.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-simulator.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-regulator-hologram:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-regulator-hologram
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-regulator.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-regulator.korenet.cloud
+      secretName: korenetcloud
+
+kore-jpm-callback-unifier:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kore-jpm-callback-unifier
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: jpm-callback.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - jpm-callback.korenet.cloud
+      secretName: korenetcloud
+
+# Grandmaster - Primeval Deployment Package Orchestrator
+grandmaster:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/grandmaster
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    targetHttpPort: 8080
+    targetGrpcPort: 50051
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: grandmaster.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - grandmaster.korenet.cloud
+      secretName: korenetcloud
+
+# Communication Connectors Configuration for korenet.cloud
+connectors:
+  # SMTP Email Connector Configuration
+  smtp:
+    enabled: true
+    host: smtp.korenet.cloud
+    port: 587
+    useTls: true
+    defaultFromAddress: noreply@korenet.cloud
+    defaultFromName: "KoreNet Notifications"
+    providers:
+      sendgrid:
+        enabled: true
+        fromEmail: noreply@korenet.cloud
+        fromName: "KoreNet Notifications"
+        apiKeySecret: SENDGRID_API_KEY
+      awsSes:
+        enabled: true
+        region: eu-west-1
+        fromEmail: notifications@korenet.cloud
+      azureCommunicationServices:
+        enabled: true
+        fromEmail: noreply@korenet.cloud
+        connectionStringSecret: AZURE_COMM_CONNECTION_STRING
+
+  # Microsoft Graph Connector Configuration
+  microsoftGraph:
+    enabled: true
+    domain: korenet.cloud
+    tenantId: "${AZURE_TENANT_ID}"
+    clientId: "${AZURE_CLIENT_ID}"
+    clientSecret: "${AZURE_CLIENT_SECRET}"
+    authorizationEndpoint: "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/authorize"
+    tokenEndpoint: "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/token"
+    graphEndpoint: "https://graph.microsoft.com/v1.0"
+    scopes:
+      - "https://graph.microsoft.com/.default"
+      - "Mail.Send"
+      - "User.Read"
+      - "Team.ReadBasic.All"
+      - "Channel.ReadBasic.All"
+
+  # Microsoft Teams Connector Configuration
+  msTeams:
+    enabled: true
+    domain: korenet.cloud
+    defaultWebhookUrl: "https://korenet.webhook.office.com/webhookb2/korenet-notifications"
+    webhookUrlSecret: MSTEAMS_WEBHOOK_URL
+    notifyOnFailure: true
+    notifyOnSuccess: true
+    notifyOnWarning: true
+    channels:
+      alerts:
+        name: "KoreNet Alerts"
+        webhookSecret: MSTEAMS_ALERTS_WEBHOOK
+      payments:
+        name: "Payment Notifications"
+        webhookSecret: MSTEAMS_PAYMENTS_WEBHOOK
+      settlement:
+        name: "Settlement Updates"
+        webhookSecret: MSTEAMS_SETTLEMENT_WEBHOOK
+      compliance:
+        name: "Compliance Alerts"
+        webhookSecret: MSTEAMS_COMPLIANCE_WEBHOOK
+      operations:
+        name: "Operations"
+        webhookSecret: MSTEAMS_OPERATIONS_WEBHOOK
+
+# MSTeams Notification Module Configuration
+msteams-notification:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/msteams-notification
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 80
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: teams.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - teams.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: MSTEAMS_WEBHOOK_URL
+      valueFrom:
+        secretKeyRef:
+          name: korenet-connectors
+          key: msteams-webhook-url
+          optional: true
+    - name: AZURE_TENANT_ID
+      valueFrom:
+        secretKeyRef:
+          name: korenet-connectors
+          key: azure-tenant-id
+          optional: true
+
+# Email Service Configuration
+email-service:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/email-service
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    httpPort: 80
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: email.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - email.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: SMTP_HOST
+      value: "smtp.korenet.cloud"
+    - name: SMTP_PORT
+      value: "587"
+    - name: SENDGRID_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: korenet-connectors
+          key: sendgrid-api-key
+          optional: true
+
+opsDashboard:
+  enabled: true
+  description: "GBCC Ops Dashboard - Tier A Status, Sentinel, HAM, Escalations"
+  ingress:
+    host: ops.korenet.cloud
+    tlsSecret: korenetcloud
+  # GBCC LICK HMAC Key Configuration
+  lickConfiguration:
+    enabled: true
+    keyName: "GBCC-LICK-HMAC-KEY"
+    azureKeyVaultUri: "https://koreconfigsa.vault.azure.net"
+    algorithm: "HMAC-SHA256"
+  env:
+    - name: GBCC_LICK_HMAC_KEY
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: gbcc-lick-hmac-key
+          optional: false
+
+# Deployment trigger: 2025-12-17T06:29:17Z - Clearstream and CoreLedger API endpoints

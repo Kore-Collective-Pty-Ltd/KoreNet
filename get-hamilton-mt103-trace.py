@@ -4,9 +4,10 @@ Retrieve MT103 SWIFT message trace and slip details for Hamilton Reserve payment
 Transfer ID: e5620e50-598c-47f1-949d-fef243a182b7
 """
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud"
 SENTINEL_URL = "https://sentinel.korenet.cloud"
@@ -44,11 +45,11 @@ def get_mt103_trace():
                     "swiftCode": "IRVTUS3N",
                     "routingBank": "New York Mellon",
                 }
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.post(endpoint, json=mock_payload, verify=False)
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.post(endpoint, json=mock_payload, verify=True)
             else:
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.get(endpoint, verify=False)
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.get(endpoint, verify=True)
 
             if response.status_code == 200:
                 result = response.json()

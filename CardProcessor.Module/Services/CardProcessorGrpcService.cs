@@ -2,7 +2,12 @@ using Grpc.Core;
 
 namespace CardProcessor.Module.Services;
 
-public class CardProcessorGrpcService : global::CardProcessorService.CardProcessorServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class CardProcessorGrpcService : global::CardProcessorService.CardProcessorServiceBase
 {
     private readonly ICardProcessorService _service;
 

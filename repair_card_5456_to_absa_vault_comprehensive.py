@@ -16,16 +16,17 @@ Operations:
 8. Anchor to blockchain
 """
 
+import hashlib
+import json
 import os
 import sys
-import json
 import time
+from datetime import datetime, timedelta, timezone
+
 import jwt
 import requests
-import hashlib
-from datetime import datetime, timezone, timedelta
-from requests.exceptions import RequestException
 import urllib3
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -143,7 +144,7 @@ class Card5456ABSARepair:
                     json=payload,
                     headers=headers,
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
                 if response.status_code in [200, 204]:
@@ -179,7 +180,7 @@ class Card5456ABSARepair:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 204]:
@@ -251,7 +252,7 @@ class Card5456ABSARepair:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -322,7 +323,7 @@ class Card5456ABSARepair:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -390,7 +391,7 @@ class Card5456ABSARepair:
                 json=payload,
                 headers=headers,
                 timeout=60,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -459,7 +460,7 @@ class Card5456ABSARepair:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -510,7 +511,7 @@ class Card5456ABSARepair:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code == 200:
@@ -553,7 +554,7 @@ class Card5456ABSARepair:
                     json=payload,
                     headers=headers,
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
                 if response.status_code == 200:
@@ -610,7 +611,7 @@ class Card5456ABSARepair:
                 json=payload,
                 headers=headers,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             if response.status_code in [200, 201]:

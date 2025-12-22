@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env python3
 """Debug payload validation issues with KoreNet API"""
 
-import requests
 import json
 import uuid
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -48,8 +49,8 @@ def test_minimal_payload():
             headers=headers,
             json=payload,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"ðŸ“Š Status: {response.status_code}")
@@ -103,8 +104,8 @@ def test_extended_payload():
             headers=headers,
             json=payload,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         print(f"ðŸ“Š Status: {response.status_code}")
@@ -163,18 +164,18 @@ def test_different_endpoints():
     for endpoint in endpoints:
         try:
             if endpoint["method"] == "GET":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(
-                    endpoint["url"], headers=headers, timeout=10, verify=False
+                    endpoint["url"], headers=headers, timeout=10, verify=True
                 )
             else:
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(
                     endpoint["url"],
                     headers=headers,
                     json=endpoint["payload"],
                     timeout=30,
-                    verify=False,
+                    verify=True,
                 )
 
             print(f"ðŸ”— {endpoint['url']}: {response.status_code}")

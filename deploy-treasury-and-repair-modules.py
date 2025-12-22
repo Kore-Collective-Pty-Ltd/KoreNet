@@ -4,12 +4,13 @@ Deploy Treasury Module and Repair All Blockchain Modules
 Sequence: 1) Treasury first, 2) Repair modules, 3) Standard Bank pairing, 4) Vault mesh, 5) 250B withdrawal LAST
 """
 
-import subprocess
-import requests
 import json
 import os
+import subprocess
 import time
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -100,7 +101,7 @@ def verify_services_operational():
 
     for service_name, url in services_to_check:
         try:
-            response = requests.get(url, verify=False, timeout=30)
+            response = requests.get(url, verify=True, timeout=30)
             if response.status_code == 200:
                 print(f"✅ {service_name} operational")
                 operational_count += 1

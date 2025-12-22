@@ -4,17 +4,20 @@
 Execute payment to ABSA trust account with comprehensive ledger tracing
 """
 
-import requests
 import json
 import time
 from datetime import datetime, timedelta
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud"
 LOCAL_URL = "https://api.korenet.cloud/api"
 
 # PRODUCTION: Mock mode must be explicitly disabled in production
-_IS_PRODUCTION = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+_IS_PRODUCTION = (
+    os.getenv("ENVIRONMENT", "").lower() == "production"
+    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+)
 MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 
 if _IS_PRODUCTION and MOCK_MODE:
@@ -28,9 +31,9 @@ def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
     login_data = {"email": "eddy@korenet.vip", "password": "B0zzwell"}
 
-    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(
-        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False
+        f"{BASE_URL}/api/onboarding/login", json=login_data, verify=True
     )
     if response.status_code == 200:
         result = response.json()
@@ -43,7 +46,8 @@ def get_auth_token():
 
 def generate_trust_account_mt103():
     """Generate MT103 SWIFT message for ABSA trust account transfer"""
-    from datetime import datetime as dt, timezone
+    from datetime import datetime as dt
+    from datetime import timezone
 
     now = dt.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
@@ -77,7 +81,8 @@ MARJORIE BINGHAM ATTORNEYS
 
 def generate_deep_ledger_trace():
     """Generate comprehensive ledger trace for trust account payment"""
-    from datetime import datetime as dt, timezone
+    from datetime import datetime as dt
+    from datetime import timezone
 
     now = dt.now(timezone.utc)
     trace_id = f"ABSA-TRUST-{now.strftime('%Y%m%d%H%M%S')}"
@@ -250,8 +255,8 @@ def execute_30m_zar_trust_payment(auth_token):
         f"{LOCAL_URL}/api/pacs/008.001.08",
         json=pacs_payload,
         headers=headers,
-        # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-        verify=False,
+        # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+        verify=True,
     )
 
     if response.status_code == 200:

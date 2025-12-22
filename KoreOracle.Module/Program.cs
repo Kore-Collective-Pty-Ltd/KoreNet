@@ -9,6 +9,7 @@ using Common.Fabric.Security;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();
 builder.Services.AddLogging();
 builder.Services.AddSingleton<LickSigner>();
@@ -24,10 +25,23 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
+
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(80, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
+    });
+    
+    options.ListenAnyIP(50051, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+    });
+});
 
 var app = builder.Build();
 
@@ -40,22 +54,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGrpcReflectionService();
 app.MapGrpcService<OracleDataService>();
 
-// Comprehensive omniversal health endpoints
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreOracle", version = "7.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreOracle", version = "7.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreOracle", version = "7.7.7" }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "KoreOracle", 
-    version = "7.7.7",
-    aiMlEnabled = true,
-    monitoringEnabled = true,
-    orchestrationEnabled = true,
-    validationEnabled = true,
-    crossModuleIntegration = true
-}));
-
-
-await app.RunAsync();
+app.RunAsync();
