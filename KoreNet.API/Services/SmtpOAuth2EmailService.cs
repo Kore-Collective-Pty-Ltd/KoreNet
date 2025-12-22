@@ -2,28 +2,30 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Azure.Identity;
 using Common.Fabric.Services;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Identity.Client;
 using MimeKit;
 
 namespace KoreNet.API.Services
 {
+    /// <summary>
+    /// SMTP Email Service using basic authentication for Microsoft 365 mailboxes.
+    /// Uses username/password authentication since Microsoft 365 SMTP doesn't support
+    /// app-only OAuth2 (client credentials flow) - only Graph API does.
+    /// </summary>
     public class SmtpOAuth2EmailService : IEmailService
     {
         private readonly ILogger<SmtpOAuth2EmailService> _logger;
         private readonly IConfiguration _configuration;
-        private readonly IConfidentialClientApplication? _msalClient;
 
         private readonly string _opsMailbox;
         private readonly string _treasuryOpsMailbox;
         private readonly string _bankOpsMailbox;
-        private readonly string _tenantId;
-        private readonly string _clientId;
+        private readonly string _smtpPassword;
+        private readonly bool _isConfigured;
 
         private const string SmtpHost = "smtp.office365.com";
         private const int SmtpPort = 587;
@@ -39,58 +41,20 @@ namespace KoreNet.API.Services
             _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "treasuryops@korenet.cloud";
             _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "bankops@korenet.cloud";
 
-            try
-            {
-                _tenantId = _configuration["MicrosoftGraph:TenantId"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID") ?? "";
-                _clientId = _configuration["MicrosoftGraph:ClientId"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID") ?? "";
-                var clientSecret = _configuration["MicrosoftGraph:ClientSecret"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
+            _smtpPassword = _configuration["Smtp:Password"]
+                ?? Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? "";
 
-                if (!string.IsNullOrEmpty(_tenantId) &&
-                    !string.IsNullOrEmpty(_clientId) &&
-                    !string.IsNullOrEmpty(clientSecret))
-                {
-                    _msalClient = ConfidentialClientApplicationBuilder
-                        .Create(_clientId)
-                        .WithClientSecret(clientSecret)
-                        .WithAuthority(new Uri($"https://login.microsoftonline.com/{_tenantId}"))
-                        .Build();
+            _isConfigured = !string.IsNullOrEmpty(_smtpPassword);
 
-                    _logger.LogInformation("SMTP OAuth2 client initialized successfully for KoreNet email service");
-                    _logger.LogInformation("Configured mailboxes - Ops: {Ops}, TreasuryOps: {TreasuryOps}, BankOps: {BankOps}",
-                        _opsMailbox, _treasuryOpsMailbox, _bankOpsMailbox);
-                }
-                else
-                {
-                    _logger.LogError("CRITICAL: SMTP OAuth2 credentials not configured - email sending DISABLED. Set AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables.");
-                }
-            }
-            catch (Exception ex)
+            if (_isConfigured)
             {
-                _logger.LogError(ex, "Failed to initialize SMTP OAuth2 client");
+                _logger.LogInformation("SMTP Email Service initialized successfully for KoreNet");
+                _logger.LogInformation("Configured mailboxes - Ops: {Ops}, TreasuryOps: {TreasuryOps}, BankOps: {BankOps}",
+                    _opsMailbox, _treasuryOpsMailbox, _bankOpsMailbox);
             }
-        }
-
-        private async Task<string?> GetAccessTokenAsync(string userEmail, CancellationToken ct)
-        {
-            if (_msalClient == null)
+            else
             {
-                _logger.LogError("SMTP_OAUTH2_EMAIL: MSAL client not initialized");
-                return null;
-            }
-
-            try
-            {
-                var scopes = new[] { "https://outlook.office365.com/.default" };
-                var result = await _msalClient.AcquireTokenForClient(scopes).ExecuteAsync(ct);
-                return result.AccessToken;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "SMTP_OAUTH2_EMAIL: Failed to acquire access token for {Email}", userEmail);
-                return null;
+                _logger.LogError("CRITICAL: SMTP password not configured - email sending DISABLED. Set SMTP_PASSWORD environment variable.");
             }
         }
 
@@ -104,25 +68,18 @@ namespace KoreNet.API.Services
             string[]? bcc = null,
             CancellationToken ct = default)
         {
-            var result = new EmailServiceResult { Success = false, Provider = "SmtpOAuth2" };
+            var result = new EmailServiceResult { Success = false, Provider = "SmtpBasicAuth" };
 
             try
             {
                 _logger.LogInformation(
-                    "SMTP_OAUTH2_EMAIL: Sending email from {From} to {To}, Subject: {Subject}",
+                    "SMTP_EMAIL: Sending email from {From} to {To}, Subject: {Subject}",
                     from, string.Join(", ", to), subject);
 
-                if (_msalClient == null)
+                if (!_isConfigured)
                 {
-                    _logger.LogError("SMTP_OAUTH2_EMAIL: Cannot send email - MSAL client not initialized");
-                    result.ErrorMessage = "SMTP OAuth2 client not initialized - credentials not configured";
-                    return result;
-                }
-
-                var accessToken = await GetAccessTokenAsync(from, ct);
-                if (string.IsNullOrEmpty(accessToken))
-                {
-                    result.ErrorMessage = "Failed to acquire OAuth2 access token";
+                    _logger.LogError("SMTP_EMAIL: Cannot send email - SMTP password not configured");
+                    result.ErrorMessage = "SMTP password not configured - set SMTP_PASSWORD environment variable";
                     return result;
                 }
 
@@ -166,9 +123,7 @@ namespace KoreNet.API.Services
                 using var client = new SmtpClient();
                 
                 await client.ConnectAsync(SmtpHost, SmtpPort, SecureSocketOptions.StartTls, ct);
-
-                var oauth2 = new SaslMechanismOAuth2(from, accessToken);
-                await client.AuthenticateAsync(oauth2, ct);
+                await client.AuthenticateAsync(from, _smtpPassword, ct);
 
                 await client.SendAsync(message, ct);
                 await client.DisconnectAsync(true, ct);
@@ -178,7 +133,7 @@ namespace KoreNet.API.Services
                 result.SentAt = DateTime.UtcNow;
 
                 _logger.LogInformation(
-                    "SMTP_OAUTH2_EMAIL: Email sent successfully from {From} to {To}, MessageId: {MessageId}",
+                    "SMTP_EMAIL: Email sent successfully from {From} to {To}, MessageId: {MessageId}",
                     from, string.Join(", ", to), result.MessageId);
 
                 return result;
@@ -186,7 +141,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex,
-                    "SMTP_OAUTH2_EMAIL: Failed to send email from {From} to {To}",
+                    "SMTP_EMAIL: Failed to send email from {From} to {To}",
                     from, string.Join(", ", to));
 
                 result.ErrorMessage = ex.Message;
@@ -201,7 +156,7 @@ namespace KoreNet.API.Services
             bool isHtml = true,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("SMTP_OAUTH2_EMAIL: Sending ops email via {Mailbox}", _opsMailbox);
+            _logger.LogInformation("SMTP_EMAIL: Sending ops email via {Mailbox}", _opsMailbox);
             return await SendEmailAsync(_opsMailbox, to, subject, body, isHtml, ct: ct);
         }
 
@@ -212,7 +167,7 @@ namespace KoreNet.API.Services
             bool isHtml = true,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("SMTP_OAUTH2_EMAIL: Sending treasury ops email via {Mailbox}", _treasuryOpsMailbox);
+            _logger.LogInformation("SMTP_EMAIL: Sending treasury ops email via {Mailbox}", _treasuryOpsMailbox);
 
             var cc = new[] { _opsMailbox };
             return await SendEmailAsync(_treasuryOpsMailbox, to, subject, body, isHtml, cc, ct: ct);
@@ -225,7 +180,7 @@ namespace KoreNet.API.Services
             bool isHtml = true,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("SMTP_OAUTH2_EMAIL: Sending bank ops email via {Mailbox}", _bankOpsMailbox);
+            _logger.LogInformation("SMTP_EMAIL: Sending bank ops email via {Mailbox}", _bankOpsMailbox);
             return await SendEmailAsync(_bankOpsMailbox, to, subject, body, isHtml, ct: ct);
         }
     }
