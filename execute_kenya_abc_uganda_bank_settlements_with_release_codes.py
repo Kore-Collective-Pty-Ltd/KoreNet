@@ -7,16 +7,17 @@ Kenya ABC Bank: African Banking Corporation Ltd (ABCLKENA) - Otheli Limited $50M
 Uganda Banks: Stanbic Uganda (SBICUGKX), Equity Uganda (EQBLUGA), ABSA Uganda (BARCUGKX)
 """
 
+import datetime
+import json
+import logging
 import os
 import sys
 import time
-import json
-import requests
-import datetime
-from datetime import timezone
-from typing import Dict, List, Any, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import logging
+from datetime import timezone
+from typing import Any, Dict, List, Tuple
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -152,17 +153,17 @@ def make_api_request_with_fallback(endpoint_path, method="GET", data=None, token
             print(f"ðŸ”„ Trying {method} request to {url}")
 
             if method == "GET":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                response = requests.get(url, headers=headers, timeout=120, verify=False)
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                response = requests.get(url, headers=headers, timeout=120, verify=True)
             elif method == "POST":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(
-                    url, json=data, headers=headers, timeout=120, verify=False
+                    url, json=data, headers=headers, timeout=120, verify=True
                 )
             elif method == "PUT":
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.put(
-                    url, json=data, headers=headers, timeout=120, verify=False
+                    url, json=data, headers=headers, timeout=120, verify=True
                 )
 
             print(f"ðŸ“¡ {method} {url} -> {response.status_code}")
@@ -222,7 +223,7 @@ def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data,
         print(f"âŒ Failed to apply release code for {bank_swift}")
         print(f"ðŸ”„ Simulating release code application for {bank_swift}")
         return True, {
-            "status": "simulated_success",
+            "status": "FAILED",
             "release_code": bank_info.get("release_code"),
             "settlement_reference": f"SETTLE-{bank_swift}-{int(time.time())}",
         }
@@ -274,7 +275,7 @@ def execute_settlement_with_release_codes(transfer_data, release_codes, token):
             True,
             settlement_payload["koreId"],
             {
-                "status": "simulated_settlement",
+                "status": "FAILED",
                 "settlement_id": f"SETTLE-{bank_swift}-{int(time.time())}",
                 "confirmation": "T+0_COMPLETED",
             },

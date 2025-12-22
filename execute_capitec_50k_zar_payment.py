@@ -3,9 +3,10 @@
 Execute R50000 Capitec payment to account 1896319635 with reference 'DIVINE' using KoreNet API (KIP)
 """
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 BASE_URL = "https://api.korenet.cloud/api/transfer"
 TEST_URL = "https://api.korenet.cloud/api/test-auth"
@@ -46,7 +47,7 @@ def execute_capitec_50k_payment():
     print(f"Branch: {transfer_payload['BranchCode']}")
 
     try:
-        test_response = requests.get(TEST_URL, verify=False)
+        test_response = requests.get(TEST_URL, verify=True)
         if test_response.status_code == 200:
             print(f"\u2705 API connectivity verified")
     except Exception as e:
@@ -57,7 +58,7 @@ def execute_capitec_50k_payment():
         test_endpoint = f"{BASE_URL}/test-capitec-transfer"
         print(f"\n\U0001F517 Trying test endpoint: {test_endpoint}")
         response = requests.post(
-            test_endpoint, json=transfer_payload, headers=headers, verify=False
+            test_endpoint, json=transfer_payload, headers=headers, verify=True
         )
         if response.status_code == 200:
             result = response.json()

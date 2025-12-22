@@ -1,0 +1,242 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/sentinel-live-monitor
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "sentinel-live-monitor"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "sentinel-live-monitor-sa"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/health"
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  httpPort: 80
+  httpTargetPort: 8080
+  grpcPort: 50051
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+  hosts:
+    - host: sentinel-live-monitor.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - sentinel-live-monitor.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - sentinel-live-monitor
+          topologyKey: kubernetes.io/hostname
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080;http://+:50051"
+  - name: SENTINEL_MONITOR_ENABLED
+    value: "true"
+  - name: SENTINEL_AUTO_RECOVER
+    value: "true"
+  - name: SENTINEL_LICK_VERIFY
+    value: "true"
+  - name: SENTINEL_KRPT_VERIFY
+    value: "true"
+  - name: SENTINEL_MONITOR_INTERVAL_MS
+    value: "5000"
+  - name: SENTINEL_MAX_RECOVERY_ATTEMPTS
+    value: "3"
+  - name: SENTINEL_RECOVERY_COOLDOWN_SECONDS
+    value: "30"
+  - name: LICK_VERIFY_URL
+    value: "https://sentinel.korenet.cloud/api/lick/verify"
+  - name: KRPT_VERIFY_URL
+    value: "https://sentinel.korenet.cloud/api/krpt/verify"
+  - name: SENTINEL_API_URL
+    value: "https://sentinelapi.korenet.cloud"
+  - name: FABRIC_DATA_GRPC_URL
+    value: "http://fabric-data:50051"
+  - name: RABBITMQ_HOST
+    value: "rabbitmq.default.svc.cluster.local"
+  - name: RABBITMQ_PORT
+    value: "5672"
+  - name: REDIS_HOST
+    value: "redis-master.default.svc.cluster.local"
+  - name: REDIS_PORT
+    value: "6379"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+
+volumeMounts: []
+
+volumes: []
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 30
+
+alertConditions:
+  authChainStale:
+    enabled: true
+    thresholdSeconds: 300
+  mirrorDriftDetected:
+    enabled: true
+    thresholdPercent: 0.01
+  downstreamNoAck:
+    enabled: true
+    timeoutSeconds: 60
+  postingQueueStall:
+    enabled: true
+    maxQueueDepth: 1000
+  lickVerifyFailed:
+    enabled: true
+  krptVerifyFailed:
+    enabled: true
+  vaultBalanceMismatch:
+    enabled: true
+    tolerancePercent: 0.001
+  settlementTimeout:
+    enabled: true
+    timeoutSeconds: 300
+  complianceFailure:
+    enabled: true
+  multisigThresholdNotMet:
+    enabled: true
+  ullBroadcastFailure:
+    enabled: true
+  ledgerReconciliationMismatch:
+    enabled: true
+  tokenExpirationImminent:
+    enabled: true
+    warningHours: 24
+  recoveryFailed:
+    enabled: true
+
+evidenceArtifacts:
+  authorityChainId:
+    enabled: true
+    retention: "P7Y"
+  reconciliationManifestId:
+    enabled: true
+    retention: "P7Y"
+  tokenStatusSnapshot:
+    enabled: true
+    retention: "P7Y"
+  downstreamAckBundle:
+    enabled: true
+    retention: "P7Y"
+  postingReceiptsBundle:
+    enabled: true
+    retention: "P7Y"
+  lickVerificationProof:
+    enabled: true
+    retention: "P7Y"
+  krptVerificationProof:
+    enabled: true
+    retention: "P7Y"
+  vaultStateSnapshot:
+    enabled: true
+    retention: "P7Y"
+  settlementConfirmation:
+    enabled: true
+    retention: "P7Y"
+  complianceReport:
+    enabled: true
+    retention: "P7Y"
+  multisigValidation:
+    enabled: true
+    retention: "P7Y"
+  ullBroadcastReceipt:
+    enabled: true
+    retention: "P7Y"
+  recoveryLog:
+    enabled: true
+    retention: "P7Y"

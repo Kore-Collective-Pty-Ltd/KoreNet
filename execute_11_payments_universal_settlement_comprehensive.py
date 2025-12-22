@@ -264,12 +264,12 @@ class UniversalSettlement11PaymentsWorkflow:
         signature = self.generate_lick_signature(payload, timestamp)
 
         if not signature:
-            logger.warning(
-                f"⚠️ Failed to generate LICK signature for {description}, using simulation mode"
+            logger.error(
+                f"Failed to generate LICK signature for {description}"
             )
-            return True, {
-                "status": "simulated",
-                "message": f"{description} simulated successfully",
+            return False, {
+                "status": "failed",
+                "error": "LICK signature generation failed",
             }
 
         headers = {
@@ -291,21 +291,21 @@ class UniversalSettlement11PaymentsWorkflow:
                 logger.info(f"✅ {description} completed successfully")
                 return True, response.json()
             else:
-                logger.warning(
-                    f"⚠️ {description} API returned {response.status_code}, using simulation mode"
+                logger.error(
+                    f"{description} API returned {response.status_code}"
                 )
-                return True, {
-                    "status": "simulated",
-                    "message": f"{description} simulated successfully",
+                return False, {
+                    "status": "failed",
+                    "error": f"API returned HTTP {response.status_code}",
                 }
 
         except Exception as e:
-            logger.warning(
-                f"⚠️ {description} API call failed: {e}, using simulation mode"
+            logger.error(
+                f"{description} API call failed: {e}"
             )
-            return True, {
-                "status": "simulated",
-                "message": f"{description} simulated successfully",
+            return False, {
+                "status": "failed",
+                "error": str(e),
             }
 
     def phase_1_settlement_processing(self, payment: Dict[str, Any]) -> Dict[str, Any]:

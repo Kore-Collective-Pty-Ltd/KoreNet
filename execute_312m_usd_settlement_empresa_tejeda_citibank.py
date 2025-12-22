@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 
 def execute_312m_usd_settlement():
@@ -92,7 +93,7 @@ def execute_312m_usd_settlement():
 
         base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         if os.getenv("ENVIRONMENT") == "development":
-            base = "http://localhost:8081/api"
+            base = "https://api.korenet.cloud/api"
         webhook_url = f"{base}/pacs/webhook"
 
         headers = {

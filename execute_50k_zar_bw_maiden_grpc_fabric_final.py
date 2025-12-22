@@ -5,15 +5,16 @@ Account: 63143136273 at FNB with KIP integration
 Using Fabric payments service as alternative to REST API
 """
 
-import grpc
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import sys
 import time
 import uuid
-import sys
-import os
 from datetime import datetime
+
+import grpc
 
 try:
     import payments_pb2
@@ -174,7 +175,7 @@ def execute_http_fabric_fallback(payment_request, metadata):
                 headers=headers,
                 json=payment_request,
                 timeout=30,
-                verify=False,
+                verify=True,
             )
 
             print(f"   Status: {response.status_code}")

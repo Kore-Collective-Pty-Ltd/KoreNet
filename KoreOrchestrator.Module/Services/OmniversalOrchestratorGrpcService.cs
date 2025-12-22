@@ -4,7 +4,12 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreOrchestrator.Module.Services;
 
-public class OmniversalOrchestratorGrpcService : OmniversalOrchestrator.OmniversalOrchestratorBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class OmniversalOrchestratorGrpcService : OmniversalOrchestrator.OmniversalOrchestratorBase
 {
     private readonly IOmniversalOrchestrationService _orchestrationService;
     private readonly ILogger<OmniversalOrchestratorGrpcService> _logger;

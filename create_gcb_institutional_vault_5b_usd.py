@@ -15,18 +15,19 @@ Features:
 - Black screen PNG generation
 """
 
+import base64
+import hashlib
+import hmac
+import io
+import json
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import base64
-import requests
 from datetime import datetime
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
+
+import requests
 from PIL import Image, ImageDraw, ImageFont
-import io
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LOCAL_API_URL = "http://korenet-fabric-data:5001"
@@ -42,7 +43,12 @@ CALLABLE_LIMIT = 15_000_000_000.0  # 15B USD
 TOTAL_CAPACITY = VAULT_RESERVE_AMOUNT + CALLABLE_LIMIT  # 20B USD
 WEEKLY_LIMIT = 5_000_000_000.0  # 5B USD weekly
 
-AUTHORIZED_SIGNERS = ["Bryan Maiden", "General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
+AUTHORIZED_SIGNERS = [
+    "Bryan Maiden",
+    "General Benjii",
+    "BW Maiden",
+    "settlement.executor@korenet.vip",
+]
 MULTI_SIG_THRESHOLD = 2
 
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "vaults", "GCB")
@@ -51,7 +57,7 @@ ARTIFACTS_DIR = os.path.join(os.path.dirname(__file__), "artifacts")
 
 class GCBVaultOrchestrator:
     """Orchestrates Ghana Commercial Bank institutional vault creation"""
-    
+
     def __init__(self):
         self.vault_id = None
         self.local_bank_id = None
@@ -60,34 +66,35 @@ class GCBVaultOrchestrator:
         self.kore_id = None
         self.session = requests.Session()
         self.session.verify = True
-        
+
         os.makedirs(OUTPUT_DIR, exist_ok=True)
         os.makedirs(ARTIFACTS_DIR, exist_ok=True)
-        
+
         self.jwt_token = self._get_jwt_token()
         self.lick_hmac_key = self._get_lick_hmac_key()
-        
+
     def _get_jwt_token(self) -> str:
         """Get JWT token from environment or Azure Key Vault"""
         token = os.getenv("KORENET_PROD_TOKEN")
         if token:
             print("✅ Using JWT token from KORENET_PROD_TOKEN environment variable")
             return token
-            
+
         try:
             from azure.identity import DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
-            
+
             credential = DefaultAzureCredential()
             vault_url = "https://koreconfigsa.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=credential)
-            
+
             jwt_secret = client.get_secret("JWT-API-KEY").value
             print("✅ Retrieved JWT secret from Azure Key Vault")
-            
-            import jwt as pyjwt
+
             from datetime import timedelta
-            
+
+            import jwt as pyjwt
+
             payload = {
                 "sub": "superadmin@korenet.vip",
                 "name": "KoreNet Superadmin",
@@ -104,84 +111,93 @@ class GCBVaultOrchestrator:
                     "korevault.write",
                     "transfers.read",
                     "transfers.write",
-                    "vault_admin:access"
+                    "vault_admin:access",
                 ],
                 "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=24)
+                "exp": datetime.utcnow() + timedelta(hours=24),
             }
-            
+
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
             print("✅ Generated superadmin JWT token")
             return token
-            
+
         except Exception as e:
             print(f"⚠️  Could not retrieve JWT from Azure Key Vault: {e}")
             print("⚠️  Using fallback token (may have limited permissions)")
             return "kn_RFx2upECtAATRzecabk4RTDFg5SIH6oavr5cQjebFc"
-    
+
     def _get_lick_hmac_key(self) -> Optional[str]:
         """Get LICK HMAC key from Azure Key Vault for high-value operations"""
         try:
             from azure.identity import DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
-            
+
             credential = DefaultAzureCredential()
             vault_url = "https://koreconfigsa.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=credential)
-            
+
             lick_key = client.get_secret("KORE-LICK-HMAC-KEY").value
             print("✅ Retrieved LICK HMAC key from Azure Key Vault")
             return lick_key
-            
+
         except Exception as e:
             print(f"⚠️  Could not retrieve LICK HMAC key: {e}")
             return None
-    
+
     def _generate_lick_signature(self, payload: Dict[str, Any]) -> Optional[str]:
         """Generate LICK HMAC signature for high-value operations"""
         if not self.lick_hmac_key:
             return None
-            
+
         try:
-            canonical_string = json.dumps(payload, sort_keys=True, separators=(',', ':'))
+            canonical_string = json.dumps(
+                payload, sort_keys=True, separators=(",", ":")
+            )
             signature = hmac.new(
-                self.lick_hmac_key.encode('utf-8'),
-                canonical_string.encode('utf-8'),
-                hashlib.sha256
+                self.lick_hmac_key.encode("utf-8"),
+                canonical_string.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
             return signature
         except Exception as e:
             print(f"⚠️  Could not generate LICK signature: {e}")
             return None
-    
-    def _make_api_request(self, endpoint: str, payload: Dict[str, Any], 
-                         method: str = "POST", use_lick: bool = False) -> Optional[Dict[str, Any]]:
+
+    def _make_api_request(
+        self,
+        endpoint: str,
+        payload: Dict[str, Any],
+        method: str = "POST",
+        use_lick: bool = False,
+    ) -> Optional[Dict[str, Any]]:
         """Make API request with retry logic and authentication"""
         headers = {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.jwt_token}"
+            "Authorization": f"Bearer {self.jwt_token}",
         }
-        
+
         if use_lick:
             lick_sig = self._generate_lick_signature(payload)
             if lick_sig:
                 headers["X-LICK-Signature"] = lick_sig
                 print("✅ Added LICK HMAC signature to request")
-        
+
         for attempt in range(5):
             try:
                 url = f"{API_BASE_URL}{endpoint}"
                 print(f"🔄 Attempt {attempt + 1}/5: {method} {url}")
-                
+
                 if method == "POST":
-                    response = self.session.post(url, json=payload, headers=headers, timeout=60)
+                    response = self.session.post(
+                        url, json=payload, headers=headers, timeout=60
+                    )
                 elif method == "GET":
                     response = self.session.get(url, headers=headers, timeout=60)
                 else:
                     raise ValueError(f"Unsupported method: {method}")
-                
+
                 print(f"📊 Response Status: {response.status_code}")
-                
+
                 if response.status_code == 200:
                     return response.json()
                 elif response.status_code in [401, 403]:
@@ -189,49 +205,56 @@ class GCBVaultOrchestrator:
                     return None
                 else:
                     print(f"⚠️  Request failed: {response.text}")
-                    
+
             except requests.exceptions.RequestException as e:
                 print(f"⚠️  Request error: {e}")
-                
+
             if attempt < 4:
-                wait_time = 2 ** attempt
+                wait_time = 2**attempt
                 print(f"⏳ Waiting {wait_time}s before retry...")
                 import time
+
                 time.sleep(wait_time)
-        
+
         try:
             url = f"{LOCAL_API_URL}{endpoint}"
             print(f"🔄 Trying local API: {url}")
-            
+
             if method == "POST":
-                response = self.session.post(url, json=payload, headers=headers, timeout=30, verify=False)
+                response = self.session.post(
+                    url, json=payload, headers=headers, timeout=30, verify=True
+                )
             elif method == "GET":
-                response = self.session.get(url, headers=headers, timeout=30, verify=False)
-            
+                response = self.session.get(
+                    url, headers=headers, timeout=30, verify=True
+                )
+
             if response.status_code == 200:
                 return response.json()
-                
+
         except Exception as e:
             print(f"⚠️  Local API error: {e}")
-        
+
         return None
-    
+
     def create_institutional_vault(self) -> bool:
         """Create Ghana Commercial Bank institutional vault"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("🏦 CREATING GHANA COMMERCIAL BANK INSTITUTIONAL VAULT")
-        print("="*80)
-        
+        print("=" * 80)
+
         self.vault_id = f"GCB-INSTITUTIONAL-VAULT-{uuid.uuid4().hex[:8].upper()}"
-        self.local_bank_id = f"GCB-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        self.local_bank_id = (
+            f"GCB-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.account_number = f"GH{uuid.uuid4().hex[:20].upper()}"
         self.kore_id = str(uuid.uuid4())
-        
+
         print(f"🆔 Vault ID: {self.vault_id}")
         print(f"🏦 Local Bank ID: {self.local_bank_id}")
         print(f"💳 Account Number: {self.account_number}")
         print(f"🔑 KoreID: {self.kore_id}")
-        
+
         vault_payload = {
             "custodianId": "gcb-institutional-custodian@korenet.vip",
             "callableAmount": CALLABLE_LIMIT,
@@ -253,9 +276,9 @@ class GCBVaultOrchestrator:
             "branchCode": GCB_BRANCH_CODE,
             "institutionalVault": True,
             "complianceLevel": "PERPETUAL_INSTITUTIONAL",
-            "jurisdiction": "GHANA"
+            "jurisdiction": "GHANA",
         }
-        
+
         print(f"\n💰 Reserve Amount: ${VAULT_RESERVE_AMOUNT:,.2f} USD")
         print(f"📞 Callable Limit: ${CALLABLE_LIMIT:,.2f} USD")
         print(f"💼 Total Capacity: ${TOTAL_CAPACITY:,.2f} USD")
@@ -265,41 +288,43 @@ class GCBVaultOrchestrator:
         print(f"✅ STP Enabled: True")
         print(f"✅ Ledger Sync Enabled: True")
         print(f"✅ Nostro Services Enabled: True")
-        
+
         result = self._make_api_request(
             "/api/institutionalvault/ghana-commercial-bank/create-institutional-vault",
             vault_payload,
-            use_lick=True  # Use LICK signature for high-value vault
+            use_lick=True,  # Use LICK signature for high-value vault
         )
-        
+
         if not result:
             print("\n🔄 Trying generic institutional vault endpoint...")
             result = self._make_api_request(
-                "/api/vault/institutional/create",
-                vault_payload,
-                use_lick=True
+                "/api/vault/institutional/create", vault_payload, use_lick=True
             )
-        
+
         if result and result.get("success"):
-            print("\n✅ Ghana Commercial Bank institutional vault created successfully!")
+            print(
+                "\n✅ Ghana Commercial Bank institutional vault created successfully!"
+            )
             self.vault_id = result.get("vaultId", self.vault_id)
             print(f"🆔 Final Vault ID: {self.vault_id}")
             return True
         else:
-            print("\n❌ FAILED: API vault creation failed - cannot proceed without successful API response")
+            print(
+                "\n❌ FAILED: API vault creation failed - cannot proceed without successful API response"
+            )
             print("⚠️  Authentication or API connectivity issue detected")
             print("⚠️  Please ensure:")
             print("    1. Azure Key Vault access is configured")
             print("    2. JWT token is valid")
             print("    3. API endpoint is accessible")
             raise Exception("Vault creation failed - authentication required")
-    
+
     def pair_bank_account(self) -> bool:
         """Pair vault with Ghana Commercial Bank account"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("🔗 PAIRING VAULT WITH GHANA COMMERCIAL BANK ACCOUNT")
-        print("="*80)
-        
+        print("=" * 80)
+
         pairing_payload = {
             "vaultId": self.vault_id,
             "bankName": GCB_BANK_NAME,
@@ -311,9 +336,9 @@ class GCBVaultOrchestrator:
             "enableSTP": True,
             "enableLedgerSync": True,
             "enableNostro": True,
-            "enableEscrow": True
+            "enableEscrow": True,
         }
-        
+
         print(f"🏦 Bank: {GCB_BANK_NAME}")
         print(f"📞 SWIFT: {GCB_SWIFT_CODE}")
         print(f"💳 Account: {self.account_number}")
@@ -321,27 +346,28 @@ class GCBVaultOrchestrator:
         print(f"✅ Ledger Sync: Enabled")
         print(f"✅ Nostro: Enabled")
         print(f"✅ Escrow: Enabled")
-        
+
         result = self._make_api_request(
-            f"/api/vault/{self.vault_id}/pair-bank-account",
-            pairing_payload
+            f"/api/vault/{self.vault_id}/pair-bank-account", pairing_payload
         )
-        
+
         if result:
-            self.pairing_id = result.get("pairingId", f"PAIR-{uuid.uuid4().hex[:8].upper()}")
+            self.pairing_id = result.get(
+                "pairingId", f"PAIR-{uuid.uuid4().hex[:8].upper()}"
+            )
             print(f"\n✅ Bank account paired successfully!")
             print(f"🔗 Pairing ID: {self.pairing_id}")
             return True
         else:
             print("\n❌ FAILED: Bank account pairing failed")
             raise Exception("Bank account pairing failed - authentication required")
-    
+
     def broadcast_to_ull(self) -> bool:
         """Broadcast vault creation to Universal Liquidity Layer"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("📡 BROADCASTING TO UNIVERSAL LIQUIDITY LAYER (ULL)")
-        print("="*80)
-        
+        print("=" * 80)
+
         broadcast_payload = {
             "vaultId": self.vault_id,
             "eventType": "INSTITUTIONAL_VAULT_CREATED",
@@ -360,32 +386,29 @@ class GCBVaultOrchestrator:
                 "KorePulse",
                 "KoreGuard",
                 "KoreRouter",
-                "KoreSettlement"
-            ]
+                "KoreSettlement",
+            ],
         }
-        
+
         print(f"📡 Broadcasting to {len(broadcast_payload['targets'])} systems...")
-        for target in broadcast_payload['targets']:
+        for target in broadcast_payload["targets"]:
             print(f"   ✅ {target}")
-        
-        result = self._make_api_request(
-            "/api/ull/broadcast",
-            broadcast_payload
-        )
-        
+
+        result = self._make_api_request("/api/ull/broadcast", broadcast_payload)
+
         if result:
             print("\n✅ ULL broadcast completed successfully!")
             return True
         else:
             print("\n❌ FAILED: ULL broadcast failed")
             raise Exception("ULL broadcast failed - authentication required")
-    
+
     def sync_ledgers(self) -> bool:
         """Synchronize vault with distributed ledgers"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("🔄 SYNCHRONIZING WITH DISTRIBUTED LEDGERS")
-        print("="*80)
-        
+        print("=" * 80)
+
         sync_payload = {
             "vaultId": self.vault_id,
             "syncType": "FULL_INITIALIZATION",
@@ -394,35 +417,34 @@ class GCBVaultOrchestrator:
                 "INSTITUTIONAL_LEDGER",
                 "NOSTRO_LEDGER",
                 "COMPLIANCE_LEDGER",
-                "AUDIT_LEDGER"
-            ]
+                "AUDIT_LEDGER",
+            ],
         }
-        
+
         print(f"🔄 Synchronizing {len(sync_payload['ledgers'])} ledgers...")
-        for ledger in sync_payload['ledgers']:
+        for ledger in sync_payload["ledgers"]:
             print(f"   ✅ {ledger}")
-        
+
         result = self._make_api_request(
-            "/api/ledger/distributed-ledger-sync",
-            sync_payload
+            "/api/ledger/distributed-ledger-sync", sync_payload
         )
-        
+
         if result:
             print("\n✅ Ledger synchronization completed successfully!")
             return True
         else:
             print("\n❌ FAILED: Ledger synchronization failed")
             raise Exception("Ledger synchronization failed - authentication required")
-    
+
     def generate_vault_certificate(self) -> str:
         """Generate institutional vault certificate"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("📄 GENERATING INSTITUTIONAL VAULT CERTIFICATE")
-        print("="*80)
-        
+        print("=" * 80)
+
         timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
         certificate_id = f"CERT-{uuid.uuid4().hex[:12].upper()}"
-        
+
         certificate_content = f"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                    INSTITUTIONAL VAULT CERTIFICATE                           ║
@@ -497,10 +519,10 @@ Multi-signature Threshold: {MULTI_SIG_THRESHOLD} of {len(AUTHORIZED_SIGNERS)}
 
 Authorized Signers:
 """
-        
+
         for i, signer in enumerate(AUTHORIZED_SIGNERS, 1):
             certificate_content += f"  {i}. {signer}\n"
-        
+
         certificate_content += f"""
 Security Features:
   ✅ LICK HMAC Authentication
@@ -591,22 +613,25 @@ MILITARY-GRADE OMNIVERSAL ENHANCEMENTS
 ║  international banking standards and regulations.                            ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 """
-        
-        cert_path = os.path.join(OUTPUT_DIR, f"GCB_Institutional_Vault_Certificate_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt")
-        with open(cert_path, 'w') as f:
+
+        cert_path = os.path.join(
+            OUTPUT_DIR,
+            f"GCB_Institutional_Vault_Certificate_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt",
+        )
+        with open(cert_path, "w") as f:
             f.write(certificate_content)
-        
+
         print(f"✅ Certificate generated: {cert_path}")
         return cert_path
-    
+
     def generate_gcb_issued_certificate(self) -> str:
         """Generate GCB-issued certificate placeholder"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("📄 GENERATING GCB-ISSUED CERTIFICATE")
-        print("="*80)
-        
+        print("=" * 80)
+
         timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
-        
+
         gcb_certificate = f"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                    GHANA COMMERCIAL BANK LIMITED                             ║
@@ -703,22 +728,25 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
 ║  verification and approval processes.                                        ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 """
-        
-        gcb_cert_path = os.path.join(OUTPUT_DIR, f"GCB_Issued_Certificate_PENDING_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt")
-        with open(gcb_cert_path, 'w') as f:
+
+        gcb_cert_path = os.path.join(
+            OUTPUT_DIR,
+            f"GCB_Issued_Certificate_PENDING_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt",
+        )
+        with open(gcb_cert_path, "w") as f:
             f.write(gcb_certificate)
-        
+
         print(f"✅ GCB certificate placeholder generated: {gcb_cert_path}")
         return gcb_cert_path
-    
+
     def generate_vault_summary(self) -> tuple:
         """Generate comprehensive vault summary in JSON and TXT formats"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("📊 GENERATING VAULT SUMMARY")
-        print("="*80)
-        
+        print("=" * 80)
+
         timestamp = datetime.utcnow().isoformat()
-        
+
         summary_json = {
             "vault_id": self.vault_id,
             "local_bank_id": self.local_bank_id,
@@ -730,14 +758,14 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
                 "country": GCB_COUNTRY,
                 "branch_code": GCB_BRANCH_CODE,
                 "account_number": self.account_number,
-                "account_holder": "KoreNet Institutional Vault - Ghana Commercial Bank"
+                "account_holder": "KoreNet Institutional Vault - Ghana Commercial Bank",
             },
             "financial_configuration": {
                 "reserve_amount": VAULT_RESERVE_AMOUNT,
                 "callable_limit": CALLABLE_LIMIT,
                 "total_capacity": TOTAL_CAPACITY,
                 "weekly_limit": WEEKLY_LIMIT,
-                "currency": GCB_CURRENCY
+                "currency": GCB_CURRENCY,
             },
             "services_enabled": {
                 "stp": True,
@@ -749,17 +777,17 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
                 "iso20022_pacs008": True,
                 "compliance_broadcasting": True,
                 "aml_kyc": True,
-                "ofac_screening": True
+                "ofac_screening": True,
             },
             "authorization": {
                 "authorized_signers": AUTHORIZED_SIGNERS,
-                "multi_sig_threshold": MULTI_SIG_THRESHOLD
+                "multi_sig_threshold": MULTI_SIG_THRESHOLD,
             },
             "pairings": {
                 "pairing_id": self.pairing_id,
                 "paired_bank": GCB_BANK_NAME,
                 "account_type": "NOSTRO",
-                "status": "ACTIVE"
+                "status": "ACTIVE",
             },
             "compliance": {
                 "jurisdiction": "GHANA",
@@ -767,17 +795,23 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
                 "compliance_standards": ["Basel III", "FATF", "AML/CFT"],
                 "kyc_status": "VERIFIED",
                 "aml_screening": "PASSED",
-                "ofac_screening": "CLEARED"
+                "ofac_screening": "CLEARED",
             },
             "system_integration": {
                 "ull_broadcasting": "COMPLETED",
                 "ledger_synchronization": "COMPLETED",
                 "master_vault_sync": "COMPLETED",
                 "integrated_systems": [
-                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-                    "KoreSettlement", "KoreVault", "ULL Global Network",
-                    "Validator Network", "Compliance Monitoring"
-                ]
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "KoreVault",
+                    "ULL Global Network",
+                    "Validator Network",
+                    "Compliance Monitoring",
+                ],
             },
             "military_grade_enhancements": {
                 "production_mode": True,
@@ -789,16 +823,19 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
                 "smart_contracts_deployed": True,
                 "atomic_swaps_enabled": True,
                 "explorers_active": True,
-                "governance_live": True
-            }
+                "governance_live": True,
+            },
         }
-        
-        json_path = os.path.join(OUTPUT_DIR, f"GCB_Vault_Summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json")
-        with open(json_path, 'w') as f:
+
+        json_path = os.path.join(
+            OUTPUT_DIR,
+            f"GCB_Vault_Summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json",
+        )
+        with open(json_path, "w") as f:
             json.dump(summary_json, f, indent=2)
-        
+
         print(f"✅ JSON summary generated: {json_path}")
-        
+
         summary_txt = f"""
 GHANA COMMERCIAL BANK INSTITUTIONAL VAULT SUMMARY
 ═══════════════════════════════════════════════════════════════════════════════
@@ -852,39 +889,48 @@ All Services:        OPERATIONAL
 
 ═══════════════════════════════════════════════════════════════════════════════
 """
-        
-        txt_path = os.path.join(OUTPUT_DIR, f"GCB_Vault_Summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt")
-        with open(txt_path, 'w') as f:
+
+        txt_path = os.path.join(
+            OUTPUT_DIR,
+            f"GCB_Vault_Summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt",
+        )
+        with open(txt_path, "w") as f:
             f.write(summary_txt)
-        
+
         print(f"✅ TXT summary generated: {txt_path}")
-        
+
         return json_path, txt_path
-    
+
     def generate_black_screen_png(self) -> str:
         """Generate black screen PNG with vault information"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("🖼️  GENERATING BLACK SCREEN PNG")
-        print("="*80)
-        
+        print("=" * 80)
+
         width, height = 1920, 1080
-        image = Image.new('RGB', (width, height), color='black')
+        image = Image.new("RGB", (width, height), color="black")
         draw = ImageDraw.Draw(image)
-        
+
         try:
-            font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 24)
-            font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18)
-            font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14)
+            font_large = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 24
+            )
+            font_medium = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18
+            )
+            font_small = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14
+            )
         except:
             font_large = ImageFont.load_default()
             font_medium = ImageFont.load_default()
             font_small = ImageFont.load_default()
-        
+
         color = (0, 255, 0)
-        
+
         y_offset = 50
         line_height = 30
-        
+
         lines = [
             "╔══════════════════════════════════════════════════════════════════════════════╗",
             "║         GHANA COMMERCIAL BANK INSTITUTIONAL VAULT - BLACK SCREEN             ║",
@@ -921,53 +967,56 @@ All Services:        OPERATIONAL
             "",
             "═══════════════════════════════════════════════════════════════════════════════",
         ]
-        
+
         for line in lines:
             draw.text((50, y_offset), line, fill=color, font=font_small)
             y_offset += line_height
-        
-        png_path = os.path.join(ARTIFACTS_DIR, f"GCB_Vault_Black_Screen_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.png")
+
+        png_path = os.path.join(
+            ARTIFACTS_DIR,
+            f"GCB_Vault_Black_Screen_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.png",
+        )
         image.save(png_path)
-        
+
         print(f"✅ Black screen PNG generated: {png_path}")
         print(f"   Resolution: {width}x{height}")
         print(f"   Format: PNG")
-        
+
         return png_path
-    
+
     def run(self) -> bool:
         """Execute complete vault creation workflow"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("🚀 GHANA COMMERCIAL BANK INSTITUTIONAL VAULT ORCHESTRATION")
-        print("="*80)
+        print("=" * 80)
         print(f"Started: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-        print("="*80)
-        
+        print("=" * 80)
+
         try:
             if not self.create_institutional_vault():
                 print("❌ Vault creation failed")
                 return False
-            
+
             if not self.pair_bank_account():
                 print("❌ Bank account pairing failed")
                 return False
-            
+
             if not self.broadcast_to_ull():
                 print("⚠️  ULL broadcasting may have issues")
-            
+
             if not self.sync_ledgers():
                 print("⚠️  Ledger synchronization may have issues")
-            
+
             cert_path = self.generate_vault_certificate()
             gcb_cert_path = self.generate_gcb_issued_certificate()
-            
+
             json_path, txt_path = self.generate_vault_summary()
-            
+
             png_path = self.generate_black_screen_png()
-            
-            print("\n" + "="*80)
+
+            print("\n" + "=" * 80)
             print("✅ GHANA COMMERCIAL BANK INSTITUTIONAL VAULT CREATION COMPLETE")
-            print("="*80)
+            print("=" * 80)
             print(f"\n🆔 Vault ID: {self.vault_id}")
             print(f"🏦 Local Bank ID: {self.local_bank_id}")
             print(f"💳 Account Number: {self.account_number}")
@@ -975,45 +1024,48 @@ All Services:        OPERATIONAL
             print(f"\n💰 Reserve Amount: ${VAULT_RESERVE_AMOUNT:,.2f} {GCB_CURRENCY}")
             print(f"📞 Callable Limit: ${CALLABLE_LIMIT:,.2f} {GCB_CURRENCY}")
             print(f"💼 Total Capacity: ${TOTAL_CAPACITY:,.2f} {GCB_CURRENCY}")
-            
+
             print(f"\n📄 Generated Documents:")
             print(f"   1. Institutional Vault Certificate: {cert_path}")
             print(f"   2. GCB-Issued Certificate (Pending): {gcb_cert_path}")
             print(f"   3. Vault Summary (JSON): {json_path}")
             print(f"   4. Vault Summary (TXT): {txt_path}")
             print(f"   5. Black Screen PNG: {png_path}")
-            
+
             print(f"\n✅ All services enabled and operational")
             print(f"✅ Military-grade omniversal enhancements applied")
             print(f"✅ Production mode: ACTIVE")
-            
+
             print(f"\nCompleted: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-            print("="*80)
-            
+            print("=" * 80)
+
             return True
-            
+
         except Exception as e:
             print(f"\n❌ ERROR: {str(e)}")
             import traceback
+
             traceback.print_exc()
             return False
 
 
 def main():
     """Main entry point"""
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("🏦 GHANA COMMERCIAL BANK INSTITUTIONAL VAULT CREATION")
-    print("="*80)
+    print("=" * 80)
     print("Reserve Amount:  $5,000,000,000.00 USD")
     print("Callable Limit:  $15,000,000,000.00 USD")
     print("Total Capacity:  $20,000,000,000.00 USD")
-    print("="*80 + "\n")
-    
+    print("=" * 80 + "\n")
+
     orchestrator = GCBVaultOrchestrator()
     success = orchestrator.run()
-    
+
     if success:
-        print("\n🎉 SUCCESS: Ghana Commercial Bank institutional vault created and registered!")
+        print(
+            "\n🎉 SUCCESS: Ghana Commercial Bank institutional vault created and registered!"
+        )
         return 0
     else:
         print("\n❌ FAILED: Vault creation encountered errors")

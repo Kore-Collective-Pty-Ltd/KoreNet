@@ -291,7 +291,7 @@ namespace Common.Fabric.Services
                 "General Benjii - Military Signatory",
                 "Notary Public - Legal Witness",
                 "",
-                "Version 7.7.77.7.7 - GLOBALLY ACTIVATED"
+                "Version 7.7.7 - GLOBALLY ACTIVATED"
             };
 
             var contentStream = new StringBuilder();

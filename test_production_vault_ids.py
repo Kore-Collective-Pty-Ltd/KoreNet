@@ -2,10 +2,11 @@
 """
 Test crypto-transfer endpoints with actual production vault IDs from codebase
 """
-import requests
 import json
-import sys
 import os
+import sys
+
+import requests
 
 
 def test_crypto_transfer_with_production_vault_ids():
@@ -55,8 +56,8 @@ def test_crypto_transfer_with_production_vault_ids():
                 json=test_data,
                 headers={"Content-Type": "application/json"},
                 timeout=15,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
             print(f"    Status: {response.status_code}")
             print(f"    Response: {response.text[:200]}...")
@@ -136,8 +137,8 @@ def test_crypto_transfer_with_production_vault_ids():
                     json=auth_test_data,
                     headers=auth_headers,
                     timeout=15,
-                    # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                    verify=False,
+                    # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                    verify=True,
                 )
                 print(f"    Status: {response.status_code}")
                 print(f"    Response: {response.text[:200]}...")

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-import requests
-import json
-import jwt
 import datetime
+import json
 import uuid
+
+import jwt
+import requests
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 JWT_ISSUER = "korenet.cloud"
@@ -89,7 +90,7 @@ def execute_wise_transfer():
 
         try:
             response = requests.post(
-                url, json=variant["payload"], headers=headers, verify=False, timeout=30
+                url, json=variant["payload"], headers=headers, verify=True, timeout=30
             )
             print(f"Status Code: {response.status_code}")
 

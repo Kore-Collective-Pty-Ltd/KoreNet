@@ -9,18 +9,12 @@ Executes the original transfers requested by Bryan using existing validator infr
 """
 
 
-import requests
-
 import json
-
-import time
-
 import os
-
+import time
 from datetime import datetime
 
-import os
-
+import requests
 
 TRANSFERS = [
     {
@@ -52,7 +46,7 @@ if BASE_URL.endswith("/api") or BASE_URL.endswith("/api/"):
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    BASE_URL = "http://localhost:8081"
+    BASE_URL = "https://api.korenet.cloud"
 
 
 def execute_tron_validator_transfer(transfer):
@@ -428,14 +422,11 @@ Executes the original transfers requested by Bryan using existing validator infr
 """
 
 
-import requests
-
 import json
-
 import time
-
 from datetime import datetime
 
+import requests
 
 TRANSFERS = [
     {
@@ -469,7 +460,7 @@ if BASE_URL.endswith("/api") or BASE_URL.endswith("/api/"):
 
 if os.getenv("ENVIRONMENT") == "development":
 
-    BASE_URL = "http://localhost:8081"
+    BASE_URL = "https://api.korenet.cloud"
 
 
 def execute_tron_validator_transfer(transfer):

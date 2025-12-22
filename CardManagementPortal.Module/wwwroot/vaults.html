@@ -453,6 +453,7 @@
             font-weight: 600;
         }
     </style>
+    <script src="/js/omega-portal-sdk.js"></script>
 </head>
 <body>
     <div class="container">
@@ -1342,6 +1343,26 @@
         function showTransferModal(vaultId) {
             showAlert('Transfer modal coming soon!', 'success');
         }
+    
+        // OmegaPortalSDK Integration
+        async function loadVaultsIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    if (status) {
+                        console.log('Vaults treasury integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load vaults treasury integration status:', error);
+            }
+        }
+        
+        // Initialize SDK integration on load
+        window.addEventListener('load', () => {
+            loadVaultsIntegration();
+        });
+
     </script>
 </body>
 </html>

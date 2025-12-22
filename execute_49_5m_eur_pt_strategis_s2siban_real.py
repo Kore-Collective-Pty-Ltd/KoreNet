@@ -5,17 +5,18 @@ Using KoreOrchestrator + KoreRouter + Escrow Smart Contracts
 With LICK HMAC-SHA256 Authentication and Real SWIFT Dispatch
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
 import time
 import uuid
-import json
-import hmac
-import hashlib
-import logging
-import requests
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
 import jwt as pyjwt
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -47,7 +48,7 @@ BENEFICIARY = {
     "swiftCode": "BRINIDJAXXX",
     "country": "Indonesia",
     "city": "Jakarta",
-    "currency": "EUR"
+    "currency": "EUR",
 }
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
@@ -57,13 +58,14 @@ AUTHORIZED_SIGNERS = [
     "BW Maiden Governor",
     "General Benjii",
     "Kore Society Sovereign DAO Cooperative",
-    "Notary Public"
+    "Notary Public",
 ]
+
 
 def generate_superadmin_jwt():
     """Generate superadmin JWT token with full permissions"""
     logger.info("🔑 Generating Superadmin JWT Token")
-    
+
     payload = {
         "sub": "bryan-maiden",
         "email": "bryan@korenet.cloud",
@@ -79,30 +81,30 @@ def generate_superadmin_jwt():
         "productionMode": True,
         "s2sibanEnabled": True,
     }
-    
+
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     logger.info(f"✅ Superadmin JWT generated")
-    
+
     return token
+
 
 def get_lick_signature(payload_str, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     try:
         message = f"{payload_str}\n{timestamp}"
         signature = hmac.new(
-            LICK_HMAC_KEY.encode("utf-8"),
-            message.encode("utf-8"),
-            hashlib.sha256
+            LICK_HMAC_KEY.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
         return signature
     except Exception as e:
         logger.error(f"Failed to generate LICK signature: {str(e)}")
         return None
 
+
 def get_auth_headers(jwt_token):
     """Get authentication headers with JWT and LICK"""
     timestamp = str(int(time.time() * 1000))  # milliseconds
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -114,13 +116,16 @@ def get_auth_headers(jwt_token):
         "X-KoreNet-Mode": "PRODUCTION",
         "X-S2S-Protocol": "ENABLED",
     }
-    
+
     return headers, timestamp
+
 
 def execute_s2siban_transfer_via_orchestrator(jwt_token):
     """Execute S2SIBAN transfer via KoreOrchestrator + KoreRouter + Escrow"""
     logger.info("=" * 80)
-    logger.info("🚀 EXECUTING EUR 49.5M S2SIBAN TRANSFER TO PT STRATEGIS PRIMA KONSULTAN INDO")
+    logger.info(
+        "🚀 EXECUTING EUR 49.5M S2SIBAN TRANSFER TO PT STRATEGIS PRIMA KONSULTAN INDO"
+    )
     logger.info("=" * 80)
     logger.info(f"From Vault: {SOURCE_VAULT_ID}")
     logger.info(f"To: {BENEFICIARY['companyName']}")
@@ -129,18 +134,20 @@ def execute_s2siban_transfer_via_orchestrator(jwt_token):
     logger.info(f"Amount: EUR {TRANSFER_AMOUNT:,.2f}")
     logger.info(f"Settlement: T+0")
     logger.info("=" * 80)
-    
+
     timestamp_str = datetime.now().strftime("%Y%m%d%H%M%S")
     uetr = str(uuid.uuid4())
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     transaction_ref = f"S2SIBAN-49.5M-EUR-INVESTEC-PTSTRATEGIS-{timestamp_str}"
-    mt103_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    
+    mt103_ref = (
+        f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
+
     logger.info(f"UETR: {uetr}")
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"Transaction Ref: {transaction_ref}")
     logger.info(f"MT103 Ref: {mt103_ref}")
-    
+
     transfer_payload = {
         "operation": "s2siban_transfer",
         "protocol": "S2S_IBAN",
@@ -184,24 +191,26 @@ def execute_s2siban_transfer_via_orchestrator(jwt_token):
         "generateSwiftMT103": True,
         "generatePACS008": True,
     }
-    
+
     headers, timestamp = get_auth_headers(jwt_token)
-    
+
     payload_str = json.dumps(transfer_payload, separators=(",", ":"))
     lick_sig = get_lick_signature(payload_str, timestamp)
     if lick_sig:
         headers["x-lick-sig"] = lick_sig
-    
+
     try:
-        logger.info(f"📡 Sending to KoreOrchestrator at {API_BASE_URL}/orchestrator/execute-transfer...")
+        logger.info(
+            f"📡 Sending to KoreOrchestrator at {API_BASE_URL}/orchestrator/execute-transfer..."
+        )
         response = requests.post(
             f"{API_BASE_URL}/orchestrator/execute-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=180,
-            verify=False
+            verify=True,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"✅ ORCHESTRATOR TRANSFER EXECUTED SUCCESSFULLY")
@@ -209,7 +218,7 @@ def execute_s2siban_transfer_via_orchestrator(jwt_token):
             logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
             logger.info(f"   UETR: {result.get('uetr', uetr)}")
             logger.info(f"   MT103: {result.get('swiftMT103Reference', mt103_ref)}")
-            
+
             return {
                 "success": True,
                 "transferId": result.get("transferId", transaction_ref),
@@ -217,47 +226,49 @@ def execute_s2siban_transfer_via_orchestrator(jwt_token):
                 "koreId": kore_id,
                 "mt103Reference": result.get("swiftMT103Reference", mt103_ref),
                 "status": result.get("status", "COMPLETED"),
-                "result": result
+                "result": result,
             }
         else:
-            logger.warning(f"⚠️ Orchestrator returned {response.status_code}: {response.text}")
+            logger.warning(
+                f"⚠️ Orchestrator returned {response.status_code}: {response.text}"
+            )
     except Exception as e:
         logger.warning(f"⚠️ Orchestrator endpoint failed: {str(e)}")
-    
+
     logger.info(f"📡 Falling back to nostro-transfer endpoint with S2SIBAN protocol...")
-    
+
     nostro_payload = {
         "sourceVaultId": SOURCE_VAULT_ID,
-        "destinationVaultId": BENEFICIARY['accountNumber'],
+        "destinationVaultId": BENEFICIARY["accountNumber"],
         "amount": TRANSFER_AMOUNT,
         "currency": CURRENCY,
-        "beneficiaryName": BENEFICIARY['companyName'],
-        "beneficiaryBank": BENEFICIARY['bankName'],
-        "beneficiaryAccount": BENEFICIARY['accountNumber'],
-        "beneficiarySwift": BENEFICIARY['swiftCode'],
-        "beneficiaryCountry": BENEFICIARY['country'],
+        "beneficiaryName": BENEFICIARY["companyName"],
+        "beneficiaryBank": BENEFICIARY["bankName"],
+        "beneficiaryAccount": BENEFICIARY["accountNumber"],
+        "beneficiarySwift": BENEFICIARY["swiftCode"],
+        "beneficiaryCountry": BENEFICIARY["country"],
         "reference": f"Payment to {BENEFICIARY['companyName']} - {transaction_ref}",
         "transferType": "S2SIBAN",
         "priority": "URGENT",
         "generateSwiftMT103": True,
         "authorizedSigners": ["bryan-maiden", "general-benjii"],
     }
-    
+
     headers, timestamp = get_auth_headers(jwt_token)
     payload_str = json.dumps(nostro_payload, separators=(",", ":"))
     lick_sig = get_lick_signature(payload_str, timestamp)
     if lick_sig:
         headers["x-lick-sig"] = lick_sig
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/transfer/nostro-transfer",
             json=nostro_payload,
             headers=headers,
             timeout=180,
-            verify=False
+            verify=True,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"✅ NOSTRO TRANSFER EXECUTED SUCCESSFULLY")
@@ -265,7 +276,7 @@ def execute_s2siban_transfer_via_orchestrator(jwt_token):
             logger.info(f"   Status: {result.get('status')}")
             logger.info(f"   MT103: {result.get('swiftMT103Reference')}")
             logger.info(f"   KoreID: {result.get('koreId')}")
-            
+
             return {
                 "success": True,
                 "transferId": result.get("transferId"),
@@ -274,20 +285,20 @@ def execute_s2siban_transfer_via_orchestrator(jwt_token):
                 "mt103Reference": result.get("swiftMT103Reference"),
                 "status": result.get("status"),
                 "pdfPath": result.get("pdfPath"),
-                "result": result
+                "result": result,
             }
         else:
-            logger.error(f"❌ Nostro transfer failed: {response.status_code} - {response.text}")
+            logger.error(
+                f"❌ Nostro transfer failed: {response.status_code} - {response.text}"
+            )
             return {
                 "success": False,
-                "error": f"HTTP {response.status_code}: {response.text}"
+                "error": f"HTTP {response.status_code}: {response.text}",
             }
     except Exception as e:
         logger.error(f"❌ Transfer execution failed: {str(e)}")
-        return {
-            "success": False,
-            "error": str(e)
-        }
+        return {"success": False, "error": str(e)}
+
 
 def main():
     """Main execution function"""
@@ -295,11 +306,11 @@ def main():
     logger.info("EUR 49.5M S2SIBAN TRANSFER TO PT STRATEGIS PRIMA KONSULTAN INDO")
     logger.info("Using KoreOrchestrator + KoreRouter + Escrow Smart Contracts")
     logger.info("=" * 80)
-    
+
     jwt_token = generate_superadmin_jwt()
-    
+
     result = execute_s2siban_transfer_via_orchestrator(jwt_token)
-    
+
     if result.get("success"):
         logger.info("=" * 80)
         logger.info("✅ TRANSFER COMPLETED SUCCESSFULLY")
@@ -309,15 +320,15 @@ def main():
         logger.info(f"KoreID: {result.get('koreId')}")
         logger.info(f"MT103 Reference: {result.get('mt103Reference')}")
         logger.info(f"Status: {result.get('status')}")
-        if result.get('pdfPath'):
+        if result.get("pdfPath"):
             logger.info(f"PDF Confirmation: {result.get('pdfPath')}")
         logger.info("=" * 80)
-        
+
         output_file = f"PT_Strategis_49_5M_EUR_S2SIBAN_Result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(output_file, 'w') as f:
+        with open(output_file, "w") as f:
             json.dump(result, f, indent=2)
         logger.info(f"📄 Result saved to: {output_file}")
-        
+
         return 0
     else:
         logger.error("=" * 80)
@@ -326,6 +337,7 @@ def main():
         logger.error(f"Error: {result.get('error')}")
         logger.error("=" * 80)
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

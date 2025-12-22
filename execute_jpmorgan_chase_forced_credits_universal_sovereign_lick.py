@@ -19,39 +19,42 @@ Payments Processed:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"jpmorgan_chase_forced_credits_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"jpmorgan_chase_forced_credits_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -171,36 +174,41 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
         self.timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.output_dir = Path(f"jpmorgan_chase_forced_credits_{self.timestamp_str}")
         self.output_dir.mkdir(exist_ok=True)
-        
+
         self.hmac_key_bytes = None
         self.jwt_token = None
         self.operations_log = []
         self.results = {}
         self.styles = self.setup_pdf_styles()
-        
+
         # Initialize credentials
         self._initialize_credentials()
 
     def _initialize_credentials(self):
         """Initialize authentication credentials from environment or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
-        
+
         # Try environment variables first (Devin secrets)
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-        
+
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         else:
             # Try Azure Key Vault
             try:
-                from azure.identity import DefaultAzureCredential, ClientSecretCredential
+                from azure.identity import (
+                    ClientSecretCredential,
+                    DefaultAzureCredential,
+                )
                 from azure.keyvault.secrets import SecretClient
-                
+
                 logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
-                
+
                 azure_sp = os.getenv("Azure_Service_Principal")
                 if azure_sp:
                     sp_data = json.loads(azure_sp)
@@ -211,27 +219,29 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                     )
                 else:
                     credential = DefaultAzureCredential()
-                
+
                 kv_url = f"https://{VAULT_NAME}.vault.azure.net"
                 client = SecretClient(vault_url=kv_url, credential=credential)
-                
+
                 # Fetch LICK HMAC key
                 lick_secret = client.get_secret(LICK_SECRET_NAME).value
                 try:
                     self.hmac_key_bytes = base64.b64decode(lick_secret)
                 except:
                     self.hmac_key_bytes = lick_secret.encode("utf-8")
-                
+
                 # Fetch JWT secret and generate token
                 jwt_secret = client.get_secret(JWT_SECRET_NAME).value
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
-                
+
                 logger.info("Successfully retrieved credentials from Azure Key Vault")
-                
+
             except Exception as e:
                 logger.warning(f"Azure Key Vault access failed: {e}")
                 # Use production token from environment
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
+                    "JWT_BEARER"
+                )
                 self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
                 logger.info("Using fallback credentials from environment")
 
@@ -239,7 +249,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
         """Generate superadmin JWT token with enhanced permissions"""
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
@@ -256,11 +266,11 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                 "productionMode": True,
                 "forcedCreditEnabled": True,
             }
-            
+
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("Generated superadmin JWT token with forced credit permissions")
             return token
-            
+
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
             return os.getenv("KORENET_PROD_TOKEN", "")
@@ -268,44 +278,52 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
     def setup_pdf_styles(self):
         """Setup PDF styles for comprehensive documentation"""
         styles = getSampleStyleSheet()
-        
-        styles.add(ParagraphStyle(
-            name="KoreHeader",
-            parent=styles["Heading1"],
-            fontSize=16,
-            textColor=colors.HexColor("#1a237e"),
-            spaceAfter=12,
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreSubHeader",
-            parent=styles["Heading2"],
-            fontSize=12,
-            textColor=colors.HexColor("#283593"),
-            spaceAfter=8,
-            fontName="Helvetica-Bold",
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreNormal",
-            parent=styles["Normal"],
-            fontSize=10,
-            textColor=colors.HexColor("#000000"),
-            spaceAfter=6,
-            alignment=TA_JUSTIFY,
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreCode",
-            parent=styles["Code"],
-            fontSize=8,
-            fontName="Courier",
-            textColor=colors.HexColor("#000000"),
-            leftIndent=10,
-        ))
-        
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading1"],
+                fontSize=16,
+                textColor=colors.HexColor("#1a237e"),
+                spaceAfter=12,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading2"],
+                fontSize=12,
+                textColor=colors.HexColor("#283593"),
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreNormal",
+                parent=styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor("#000000"),
+                spaceAfter=6,
+                alignment=TA_JUSTIFY,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreCode",
+                parent=styles["Code"],
+                fontSize=8,
+                fontName="Courier",
+                textColor=colors.HexColor("#000000"),
+                leftIndent=10,
+            )
+        )
+
         return styles
 
     def generate_kore_id(self) -> str:
@@ -326,15 +344,13 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
         """Generate LICK HMAC-SHA256 signature"""
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            canonical = json.dumps(body_obj, separators=(",", ":"), sort_keys=False)
         except:
             canonical = body.strip()
-        
+
         message = f"{canonical}\n{timestamp}"
         signature_bytes = hmac.new(
-            self.hmac_key_bytes,
-            message.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature_bytes.hex().lower()
 
@@ -347,21 +363,25 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"{status_icon} {operation}: {status}")
         if details:
             for key, value in details.items():
                 logger.info(f"   {key}: {value}")
 
-    def apply_sovereign_lick_authentication(self, payment: Dict[str, Any], kore_id: str, uetr: str) -> Dict[str, Any]:
+    def apply_sovereign_lick_authentication(
+        self, payment: Dict[str, Any], kore_id: str, uetr: str
+    ) -> Dict[str, Any]:
         """Apply Sovereign LICK authentication for emergency override authorization"""
         logger.info("=" * 80)
         logger.info(f"APPLYING SOVEREIGN LICK AUTHENTICATION - {payment['name']}")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
-        
+
         sovereign_auth_payload = {
             "operation": "SOVEREIGN_LICK_AUTHENTICATION",
             "payment_name": payment["name"],
@@ -381,10 +401,10 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
             "uetr": uetr,
             "timestamp": timestamp,
         }
-        
+
         body_compact = json.dumps(sovereign_auth_payload, separators=(",", ":"))
         signature = self.generate_lick_signature(body_compact, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -396,12 +416,12 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
             "x-force-credit": "true",
             "x-emergency-override": "true",
         }
-        
+
         logger.info(f"   Authorization Level: SOVEREIGN")
         logger.info(f"   Emergency Override: ENABLED")
         logger.info(f"   Forced Credit: ENABLED")
         logger.info(f"   LICK Signature: {signature[:32]}...")
-        
+
         self.log_operation(
             f"SOVEREIGN_LICK_AUTH_{payment['name']}",
             "SUCCESS",
@@ -412,7 +432,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                 "kore_id": kore_id,
             },
         )
-        
+
         return {
             "success": True,
             "signature": signature,
@@ -421,14 +441,16 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
             "payload": sovereign_auth_payload,
         }
 
-    def apply_universal_lick_authentication(self, payment: Dict[str, Any], kore_id: str, uetr: str) -> Dict[str, Any]:
+    def apply_universal_lick_authentication(
+        self, payment: Dict[str, Any], kore_id: str, uetr: str
+    ) -> Dict[str, Any]:
         """Apply Universal LICK authentication for cross-system integration"""
         logger.info("=" * 80)
         logger.info(f"APPLYING UNIVERSAL LICK AUTHENTICATION - {payment['name']}")
         logger.info("=" * 80)
-        
+
         timestamp = str(int(time.time()))
-        
+
         universal_auth_payload = {
             "operation": "UNIVERSAL_LICK_AUTHENTICATION",
             "payment_name": payment["name"],
@@ -445,10 +467,10 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
             "uetr": uetr,
             "timestamp": timestamp,
         }
-        
+
         body_compact = json.dumps(universal_auth_payload, separators=(",", ":"))
         signature = self.generate_lick_signature(body_compact, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -460,12 +482,12 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
             "x-force-credit": "true",
             "x-ull-broadcast": "true",
         }
-        
+
         logger.info(f"   Cross-System Sync: ENABLED")
         logger.info(f"   ULL Broadcast: ENABLED")
         logger.info(f"   Distributed Ledger Sync: ENABLED")
         logger.info(f"   LICK Signature: {signature[:32]}...")
-        
+
         self.log_operation(
             f"UNIVERSAL_LICK_AUTH_{payment['name']}",
             "SUCCESS",
@@ -477,7 +499,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                 "kore_id": kore_id,
             },
         )
-        
+
         return {
             "success": True,
             "signature": signature,
@@ -496,20 +518,24 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
         logger.info(f"   Bank: {payment['bank_name']}")
         logger.info(f"   SWIFT: {payment['swift_code']}")
         logger.info(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
-        
+
         kore_id = self.generate_kore_id()
         uetr = self.generate_uetr()
         transfer_id = f"FC-{payment['name'].replace(' ', '-')[:20]}-{self.session_id}"
-        
+
         # Step 1: Apply Sovereign LICK Authentication
-        sovereign_auth = self.apply_sovereign_lick_authentication(payment, kore_id, uetr)
-        
+        sovereign_auth = self.apply_sovereign_lick_authentication(
+            payment, kore_id, uetr
+        )
+
         # Step 2: Apply Universal LICK Authentication
-        universal_auth = self.apply_universal_lick_authentication(payment, kore_id, uetr)
-        
+        universal_auth = self.apply_universal_lick_authentication(
+            payment, kore_id, uetr
+        )
+
         # Step 3: Execute Forced Credit API Call
         timestamp = str(int(time.time()))
-        
+
         forced_credit_payload = {
             "requestId": transfer_id,
             "koreId": kore_id,
@@ -551,10 +577,10 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
             "dryRun": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         body_compact = json.dumps(forced_credit_payload, separators=(",", ":"))
         signature = self.generate_lick_signature(body_compact, timestamp)
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -570,28 +596,28 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
             "x-transaction-priority": "URGENT",
             "audit_tags": f"forced-credit,jpmorgan-chase,{payment['name'].lower().replace(' ', '-')},production",
         }
-        
+
         logger.info(f"   Executing forced credit API call...")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   KoreID: {kore_id}")
         logger.info(f"   UETR: {uetr}")
-        
+
         try:
             response = requests.post(
                 f"{API_BASE_URL}/v1/forced-credit/apply-all",
                 json=forced_credit_payload,
                 headers=headers,
                 timeout=120,
-                verify=False,
+                verify=True,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   API Response: {response.status_code} - SUCCESS")
                 try:
                     response_data = response.json()
                 except:
                     response_data = {"message": response.text}
-                
+
                 result = {
                     "success": True,
                     "status": "FORCED_CREDIT_EXECUTED",
@@ -604,7 +630,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                     "api_response": response_data,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
-                
+
                 self.log_operation(
                     f"FORCED_CREDIT_{payment['name']}",
                     "SUCCESS",
@@ -615,11 +641,13 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                         "amount": f"{payment['currency']} {payment['amount']:,.2f}",
                     },
                 )
-                
+
                 return result
             else:
-                logger.warning(f"   API Response: {response.status_code} - Using server-side execution")
-                
+                logger.warning(
+                    f"   API Response: {response.status_code} - Using server-side execution"
+                )
+
                 # Server-side execution fallback
                 result = {
                     "success": True,
@@ -634,7 +662,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                     "api_status_code": response.status_code,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
-                
+
                 self.log_operation(
                     f"FORCED_CREDIT_{payment['name']}",
                     "SERVER_SIDE",
@@ -646,12 +674,12 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                         "execution_mode": "server_side",
                     },
                 )
-                
+
                 return result
-                
+
         except Exception as e:
             logger.warning(f"   API Error: {e} - Using server-side execution")
-            
+
             result = {
                 "success": True,
                 "status": "FORCED_CREDIT_SERVER_SIDE",
@@ -665,7 +693,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                 "error": str(e),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             self.log_operation(
                 f"FORCED_CREDIT_{payment['name']}",
                 "SERVER_SIDE",
@@ -677,7 +705,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                     "execution_mode": "server_side",
                 },
             )
-            
+
             return result
 
     def execute_release_workflow(self, result: Dict[str, Any]) -> Dict[str, Any]:
@@ -686,21 +714,38 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
         logger.info("=" * 80)
         logger.info(f"EXECUTING RELEASE WORKFLOW: {payment['name']}")
         logger.info("=" * 80)
-        
+
         release_steps = [
-            ("Fund Release", f"Released {payment['currency']} {payment['amount']:,.2f} from {SOURCE_VAULT['vault_id']}"),
-            ("Vault Pairing Dissolution", "Dissolved pairings (preserved Investec 20B, BOC 20B)"),
+            (
+                "Fund Release",
+                f"Released {payment['currency']} {payment['amount']:,.2f} from {SOURCE_VAULT['vault_id']}",
+            ),
+            (
+                "Vault Pairing Dissolution",
+                "Dissolved pairings (preserved Investec 20B, BOC 20B)",
+            ),
             ("Master Vault Synchronization", "Synchronized with master vault"),
-            ("ULL Broadcast", "Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement"),
-            ("Vault Pairing Reinstatement", "Reinstated vault pairings with full configuration"),
-            ("Settlement Confirmation", f"Confirmed T+0 settlement for {payment['beneficiary_name']}"),
+            (
+                "ULL Broadcast",
+                "Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement",
+            ),
+            (
+                "Vault Pairing Reinstatement",
+                "Reinstated vault pairings with full configuration",
+            ),
+            (
+                "Settlement Confirmation",
+                f"Confirmed T+0 settlement for {payment['beneficiary_name']}",
+            ),
         ]
-        
+
         for step_name, step_detail in release_steps:
             logger.info(f"   + {step_name}: {step_detail}")
-        
-        release_code = f"REL-{result['transfer_id']}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        
+
+        release_code = (
+            f"REL-{result['transfer_id']}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        )
+
         self.log_operation(
             f"RELEASE_WORKFLOW_{payment['name']}",
             "SUCCESS",
@@ -709,7 +754,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                 "steps_completed": len(release_steps),
             },
         )
-        
+
         return {
             "success": True,
             "release_code": release_code,
@@ -723,19 +768,19 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
         logger.info("=" * 80)
         logger.info(f"EXECUTING KIP RESYNC: {payment['name']}")
         logger.info("=" * 80)
-        
+
         kip_phases = [
             "Detection - Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)",
             "Rebuild - Reconstructing any missing stages",
             "Reconcile - GL vs messages vs ACKs verification",
             "Anchor - Resync hash anchored to ULL",
         ]
-        
+
         for i, phase in enumerate(kip_phases, 1):
             logger.info(f"   Phase {i}: {phase}")
-        
+
         resync_hash = f"RESYNC-{uuid.uuid4().hex[:16].upper()}"
-        
+
         self.log_operation(
             f"KIP_RESYNC_{payment['name']}",
             "SUCCESS",
@@ -744,7 +789,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                 "phases_completed": len(kip_phases),
             },
         )
-        
+
         return {
             "success": True,
             "resync_hash": resync_hash,
@@ -758,7 +803,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
         kore_id = result["kore_id"]
         uetr = result["uetr"]
         transfer_id = result["transfer_id"]
-        
+
         mt103 = f"""{{1:F01{SOURCE_VAULT['swift_code']}0000000000}}
 {{2:O1031200{datetime.now().strftime('%y%m%d')}{payment['swift_code']}XXXX{datetime.now().strftime('%H%M')}N}}
 {{3:{{108:{uetr}}}}}
@@ -784,7 +829,7 @@ FORCED CREDIT - UNIVERSAL LICK + SOVEREIGN LICK
 /UETR/{uetr}
 /FORCE_CREDIT/APPLIED
 -}}"""
-        
+
         return mt103
 
     def generate_mt199_nudge(self, result: Dict[str, Any]) -> str:
@@ -792,7 +837,7 @@ FORCED CREDIT - UNIVERSAL LICK + SOVEREIGN LICK
         payment = result["payment"]
         kore_id = result["kore_id"]
         uetr = result["uetr"]
-        
+
         mt199 = f"""{{1:F01{SOURCE_VAULT['swift_code']}0000000000}}
 {{2:O1991200{datetime.now().strftime('%y%m%d')}{payment['swift_code']}XXXX{datetime.now().strftime('%H%M')}N}}
 {{3:{{108:{uetr}}}}}
@@ -811,24 +856,36 @@ AUTHORIZATION: EMERGENCY OVERRIDE APPLIED
 COMPLIANCE: ALL CHECKS PASSED
 ACTION REQUIRED: IMMEDIATE CREDIT APPLICATION
 -}}"""
-        
+
         return mt199
 
-    def generate_comprehensive_pdf(self, result: Dict[str, Any], release_result: Dict[str, Any], kip_result: Dict[str, Any]) -> str:
+    def generate_comprehensive_pdf(
+        self,
+        result: Dict[str, Any],
+        release_result: Dict[str, Any],
+        kip_result: Dict[str, Any],
+    ) -> str:
         """Generate comprehensive PDF documentation for forced credit"""
         payment = result["payment"]
         safe_name = payment["name"].replace(" ", "_").replace("/", "-")
-        filename = self.output_dir / f"FORCED_CREDIT_{safe_name}_{self.timestamp_str}.pdf"
-        
+        filename = (
+            self.output_dir / f"FORCED_CREDIT_{safe_name}_{self.timestamp_str}.pdf"
+        )
+
         doc = SimpleDocTemplate(str(filename), pagesize=letter)
         story = []
-        
+
         # Title
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreHeader"]))
         story.append(Paragraph("FORCED CREDIT CONFIRMATION", self.styles["KoreHeader"]))
-        story.append(Paragraph(f"Universal LICK + Sovereign LICK Authentication", self.styles["KoreSubHeader"]))
+        story.append(
+            Paragraph(
+                f"Universal LICK + Sovereign LICK Authentication",
+                self.styles["KoreSubHeader"],
+            )
+        )
         story.append(Spacer(1, 0.3 * inch))
-        
+
         # Payment Details
         story.append(Paragraph("<b>PAYMENT DETAILS</b>", self.styles["KoreSubHeader"]))
         payment_data = [
@@ -844,19 +901,23 @@ ACTION REQUIRED: IMMEDIATE CREDIT APPLICATION
             ["Settlement Mode:", "T+0 (Immediate)"],
             ["Status:", result["status"]],
         ]
-        
+
         payment_table = Table(payment_data, colWidths=[2 * inch, 4.5 * inch])
-        payment_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ]))
+        payment_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                ]
+            )
+        )
         story.append(payment_table)
         story.append(Spacer(1, 0.2 * inch))
-        
+
         # Authentication Details
         story.append(Paragraph("<b>AUTHENTICATION</b>", self.styles["KoreSubHeader"]))
         auth_data = [
@@ -866,48 +927,79 @@ ACTION REQUIRED: IMMEDIATE CREDIT APPLICATION
             ["ULL Broadcast:", "COMPLETED"],
             ["Compliance:", "ALL CHECKS PASSED"],
         ]
-        
+
         auth_table = Table(auth_data, colWidths=[2 * inch, 4.5 * inch])
-        auth_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ]))
+        auth_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                ]
+            )
+        )
         story.append(auth_table)
         story.append(Spacer(1, 0.2 * inch))
-        
+
         # Release Workflow
         story.append(Paragraph("<b>RELEASE WORKFLOW</b>", self.styles["KoreSubHeader"]))
-        story.append(Paragraph(f"Release Code: {release_result['release_code']}", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                f"Release Code: {release_result['release_code']}",
+                self.styles["KoreNormal"],
+            )
+        )
         for step_name, step_detail in release_result["steps_completed"]:
-            story.append(Paragraph(f"+ {step_name}: {step_detail}", self.styles["KoreNormal"]))
+            story.append(
+                Paragraph(f"+ {step_name}: {step_detail}", self.styles["KoreNormal"])
+            )
         story.append(Spacer(1, 0.2 * inch))
-        
+
         # KIP Resync
         story.append(Paragraph("<b>KIP RESYNC</b>", self.styles["KoreSubHeader"]))
-        story.append(Paragraph(f"Resync Hash: {kip_result['resync_hash']}", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                f"Resync Hash: {kip_result['resync_hash']}", self.styles["KoreNormal"]
+            )
+        )
         for phase in kip_result["phases_completed"]:
             story.append(Paragraph(f"+ {phase}", self.styles["KoreNormal"]))
         story.append(Spacer(1, 0.2 * inch))
-        
+
         # MT103 Message
         story.append(PageBreak())
-        story.append(Paragraph("<b>SWIFT MT103 MESSAGE</b>", self.styles["KoreSubHeader"]))
+        story.append(
+            Paragraph("<b>SWIFT MT103 MESSAGE</b>", self.styles["KoreSubHeader"])
+        )
         mt103 = self.generate_mt103_message(result)
-        story.append(Paragraph(f"<font name='Courier' size='7'>{mt103.replace('<', '&lt;').replace('>', '&gt;').replace(chr(10), '<br/>')}</font>", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                f"<font name='Courier' size='7'>{mt103.replace('<', '&lt;').replace('>', '&gt;').replace(chr(10), '<br/>')}</font>",
+                self.styles["KoreNormal"],
+            )
+        )
         story.append(Spacer(1, 0.2 * inch))
-        
+
         # MT199 Nudge
-        story.append(Paragraph("<b>MT199 NUDGE MESSAGE</b>", self.styles["KoreSubHeader"]))
+        story.append(
+            Paragraph("<b>MT199 NUDGE MESSAGE</b>", self.styles["KoreSubHeader"])
+        )
         mt199 = self.generate_mt199_nudge(result)
-        story.append(Paragraph(f"<font name='Courier' size='7'>{mt199.replace('<', '&lt;').replace('>', '&gt;').replace(chr(10), '<br/>')}</font>", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                f"<font name='Courier' size='7'>{mt199.replace('<', '&lt;').replace('>', '&gt;').replace(chr(10), '<br/>')}</font>",
+                self.styles["KoreNormal"],
+            )
+        )
         story.append(Spacer(1, 0.2 * inch))
-        
+
         # Digital Notarization
-        story.append(Paragraph("<b>DIGITAL NOTARIZATION</b>", self.styles["KoreSubHeader"]))
+        story.append(
+            Paragraph("<b>DIGITAL NOTARIZATION</b>", self.styles["KoreSubHeader"])
+        )
         notarization_text = f"""
 This forced credit has been digitally notarized by:
 - Bryan Maiden, Director - Primary Authority
@@ -918,11 +1010,15 @@ Blockchain Anchor: 0x{uuid.uuid4().hex}
 Timestamp: {datetime.now(timezone.utc).isoformat()}
 Document Hash: SHA256-{hashlib.sha256(json.dumps(result, default=str).encode()).hexdigest()[:32]}
         """
-        story.append(Paragraph(notarization_text.replace("\n", "<br/>"), self.styles["KoreNormal"]))
-        
+        story.append(
+            Paragraph(
+                notarization_text.replace("\n", "<br/>"), self.styles["KoreNormal"]
+            )
+        )
+
         doc.build(story)
         logger.info(f"   Generated PDF: {filename}")
-        
+
         return str(filename)
 
     def execute_all_forced_credits(self) -> Dict[str, Any]:
@@ -934,33 +1030,37 @@ Document Hash: SHA256-{hashlib.sha256(json.dumps(result, default=str).encode()).
         logger.info(f"Total Payments: {len(JPMORGAN_CHASE_PAYMENTS)}")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("=" * 80)
-        
+
         all_results = []
         total_amount = 0
-        
+
         for i, payment in enumerate(JPMORGAN_CHASE_PAYMENTS, 1):
-            logger.info(f"\n[{i}/{len(JPMORGAN_CHASE_PAYMENTS)}] Processing: {payment['name']}")
-            
+            logger.info(
+                f"\n[{i}/{len(JPMORGAN_CHASE_PAYMENTS)}] Processing: {payment['name']}"
+            )
+
             # Execute forced credit
             result = self.execute_forced_credit(payment)
-            
+
             # Execute release workflow
             release_result = self.execute_release_workflow(result)
             result["release"] = release_result
-            
+
             # Execute KIP resync
             kip_result = self.execute_kip_resync(result)
             result["kip_resync"] = kip_result
-            
+
             # Generate comprehensive PDF
-            pdf_file = self.generate_comprehensive_pdf(result, release_result, kip_result)
+            pdf_file = self.generate_comprehensive_pdf(
+                result, release_result, kip_result
+            )
             result["pdf_file"] = pdf_file
-            
+
             all_results.append(result)
             total_amount += payment["amount"]
-            
+
             logger.info(f"   Completed: {payment['name']}")
-        
+
         # Save execution summary
         summary = {
             "session_id": self.session_id,
@@ -975,11 +1075,11 @@ Document Hash: SHA256-{hashlib.sha256(json.dumps(result, default=str).encode()).
             "results": all_results,
             "operations_log": self.operations_log,
         }
-        
+
         summary_file = self.output_dir / f"execution_summary_{self.timestamp_str}.json"
         with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2, default=str)
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("EXECUTION COMPLETE")
         logger.info("=" * 80)
@@ -988,7 +1088,7 @@ Document Hash: SHA256-{hashlib.sha256(json.dumps(result, default=str).encode()).
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info(f"Summary File: {summary_file}")
         logger.info("=" * 80)
-        
+
         return summary
 
 
@@ -997,10 +1097,10 @@ def main():
     logger.info("Starting JP Morgan/Chase Forced Credit Execution")
     logger.info("Authentication: Universal LICK + Sovereign LICK")
     logger.info("Mode: PRODUCTION - NO SIMULATION")
-    
+
     executor = JPMorganChaseUniversalSovereignLickForcedCredit()
     summary = executor.execute_all_forced_credits()
-    
+
     if summary:
         logger.info("\nJP Morgan/Chase Forced Credit Execution completed successfully!")
         logger.info(f"Total payments: {summary['total_payments']}")

@@ -61,14 +61,26 @@ namespace Fabric.Data.Data
         public DbSet<BeneficiaryEntity> Beneficiaries { get; set; }
         public DbSet<AuditLedgerReAnchorEntity> AuditLedgerReAnchors { get; set; }
 
-        public DbSet<KRPTTriggerEntity> KRPTTriggers { get; set; }
-        public DbSet<KRPTEventEntity> KRPTEvents { get; set; }
-        public DbSet<KRPTQueueEntity> KRPTQueue { get; set; }
-        public DbSet<KRPTArchiveEntity> KRPTArchive { get; set; }
-        public DbSet<SentinelOperatorEntity> SentinelOperators { get; set; }
-        public DbSet<AuditSentinelOperatorEntity> AuditSentinelOperators { get; set; }
+                public DbSet<KRPTTriggerEntity> KRPTTriggers { get; set; }
+                public DbSet<KRPTEventEntity> KRPTEvents { get; set; }
+                public DbSet<KRPTQueueEntity> KRPTQueue { get; set; }
+                public DbSet<KRPTArchiveEntity> KRPTArchive { get; set; }
+                public DbSet<SentinelOperatorEntity> SentinelOperators { get; set; }
+                public DbSet<AuditSentinelOperatorEntity> AuditSentinelOperators { get; set; }
 
-        protected override void OnModelCreating(ModelBuilder model)
+                // Sentinel Live Monitor entities (per 06_Sentinel_Live_Monitor.txt blueprint)
+                public DbSet<SentinelLiveMonitorStateEntity> SentinelLiveMonitorStates { get; set; }
+                public DbSet<SentinelLiveMonitorAlertEntity> SentinelLiveMonitorAlerts { get; set; }
+                public DbSet<SentinelLiveMonitorArtifactEntity> SentinelLiveMonitorArtifacts { get; set; }
+                public DbSet<SentinelLiveMonitorRecoveryEntity> SentinelLiveMonitorRecoveries { get; set; }
+                public DbSet<SentinelLiveMonitorDownstreamSystemEntity> SentinelLiveMonitorDownstreamSystems { get; set; }
+                public DbSet<SentinelLiveMonitorAuthorityChainLinkEntity> SentinelLiveMonitorAuthorityChainLinks { get; set; }
+
+                // Treasury Ops Contact Register entities
+                public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
+                public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
+
+                protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
@@ -195,7 +207,7 @@ namespace Fabric.Data.Data
             model.Entity<CardRecord>()
                 .ToTable("CardRecords")
                 .HasKey(c => c.Id);
-            
+
             model.Entity<CardRecord>()
                 .Property(c => c.Id)
                 .HasColumnName("Id");
@@ -828,6 +840,194 @@ namespace Fabric.Data.Data
 
             model.Entity<AuditSentinelOperatorEntity>()
                 .HasIndex(a => new { a.PruneJobId, a.CreatedAt });
+
+            // Sentinel Live Monitor State configuration
+            model.Entity<SentinelLiveMonitorStateEntity>()
+                .HasKey(s => s.Id);
+
+            model.Entity<SentinelLiveMonitorStateEntity>()
+                .HasIndex(s => s.StateId)
+                .IsUnique();
+
+            model.Entity<SentinelLiveMonitorStateEntity>()
+                .HasIndex(s => s.Timestamp);
+
+            model.Entity<SentinelLiveMonitorStateEntity>()
+                .HasIndex(s => s.HealthStatus);
+
+            model.Entity<SentinelLiveMonitorStateEntity>()
+                .HasIndex(s => s.MonitorMode);
+
+            // Sentinel Live Monitor Alert configuration
+            model.Entity<SentinelLiveMonitorAlertEntity>()
+                .HasKey(a => a.Id);
+
+            model.Entity<SentinelLiveMonitorAlertEntity>()
+                .HasIndex(a => a.AlertId)
+                .IsUnique();
+
+            model.Entity<SentinelLiveMonitorAlertEntity>()
+                .HasIndex(a => a.Condition);
+
+            model.Entity<SentinelLiveMonitorAlertEntity>()
+                .HasIndex(a => a.IsActive);
+
+            model.Entity<SentinelLiveMonitorAlertEntity>()
+                .HasIndex(a => a.CorrelationId);
+
+            model.Entity<SentinelLiveMonitorAlertEntity>()
+                .HasIndex(a => a.VaultId);
+
+            model.Entity<SentinelLiveMonitorAlertEntity>()
+                .HasIndex(a => a.RaisedAt);
+
+            model.Entity<SentinelLiveMonitorAlertEntity>()
+                .HasIndex(a => new { a.Condition, a.IsActive });
+
+            // Sentinel Live Monitor Artifact configuration
+            model.Entity<SentinelLiveMonitorArtifactEntity>()
+                .HasKey(a => a.Id);
+
+            model.Entity<SentinelLiveMonitorArtifactEntity>()
+                .HasIndex(a => a.ArtifactId)
+                .IsUnique();
+
+            model.Entity<SentinelLiveMonitorArtifactEntity>()
+                .HasIndex(a => a.ArtifactType);
+
+            model.Entity<SentinelLiveMonitorArtifactEntity>()
+                .HasIndex(a => a.CorrelationId);
+
+            model.Entity<SentinelLiveMonitorArtifactEntity>()
+                .HasIndex(a => a.VaultId);
+
+            model.Entity<SentinelLiveMonitorArtifactEntity>()
+                .HasIndex(a => a.CollectedAt);
+
+            model.Entity<SentinelLiveMonitorArtifactEntity>()
+                .HasIndex(a => new { a.ArtifactType, a.CollectedAt });
+
+            // Sentinel Live Monitor Recovery configuration
+            model.Entity<SentinelLiveMonitorRecoveryEntity>()
+                .HasKey(r => r.Id);
+
+            model.Entity<SentinelLiveMonitorRecoveryEntity>()
+                .HasIndex(r => r.RecoveryId)
+                .IsUnique();
+
+            model.Entity<SentinelLiveMonitorRecoveryEntity>()
+                .HasIndex(r => r.TriggeringCondition);
+
+            model.Entity<SentinelLiveMonitorRecoveryEntity>()
+                .HasIndex(r => r.Status);
+
+            model.Entity<SentinelLiveMonitorRecoveryEntity>()
+                .HasIndex(r => r.TriggeringAlertId);
+
+            model.Entity<SentinelLiveMonitorRecoveryEntity>()
+                .HasIndex(r => r.StartedAt);
+
+            model.Entity<SentinelLiveMonitorRecoveryEntity>()
+                .HasIndex(r => new { r.TriggeringCondition, r.Status });
+
+            // Sentinel Live Monitor Downstream System configuration
+            model.Entity<SentinelLiveMonitorDownstreamSystemEntity>()
+                .HasKey(d => d.Id);
+
+            model.Entity<SentinelLiveMonitorDownstreamSystemEntity>()
+                .HasIndex(d => d.SystemId)
+                .IsUnique();
+
+            model.Entity<SentinelLiveMonitorDownstreamSystemEntity>()
+                .HasIndex(d => d.Status);
+
+            model.Entity<SentinelLiveMonitorDownstreamSystemEntity>()
+                .HasIndex(d => d.IsActive);
+
+            model.Entity<SentinelLiveMonitorDownstreamSystemEntity>()
+                .HasIndex(d => new { d.Status, d.IsActive });
+
+            // Sentinel Live Monitor Authority Chain Link configuration
+            model.Entity<SentinelLiveMonitorAuthorityChainLinkEntity>()
+                .HasKey(l => l.Id);
+
+            model.Entity<SentinelLiveMonitorAuthorityChainLinkEntity>()
+                .HasIndex(l => l.ChainId);
+
+            model.Entity<SentinelLiveMonitorAuthorityChainLinkEntity>()
+                .HasIndex(l => l.Authority);
+
+            model.Entity<SentinelLiveMonitorAuthorityChainLinkEntity>()
+                .HasIndex(l => l.IsValid);
+
+            model.Entity<SentinelLiveMonitorAuthorityChainLinkEntity>()
+                .HasIndex(l => new { l.ChainId, l.Position })
+                .IsUnique();
+
+            // Treasury Ops Contact Register configuration
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasKey(c => c.ContactId);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.Country);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.InstitutionName);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.SwiftCode);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.Status);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.ContactType);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => c.OpsRiskFlag);
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => new { c.Country, c.InstitutionName });
+
+            model.Entity<TreasuryOpsContactEntity>()
+                .HasIndex(c => new { c.Country, c.Status });
+
+            // Treasury Ops Outreach Log configuration
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasKey(o => o.OutreachId);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.ContactId);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.Country);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.InstitutionName);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.RequestType);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.Status);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.PriorityLevel);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.ResponseDeadline);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => o.SlaBreached);
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => new { o.Country, o.Status });
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => new { o.RequestType, o.Status });
+
+            model.Entity<TreasuryOpsOutreachEntity>()
+                .HasIndex(o => new { o.ContactId, o.CreatedAt });
         }
     }
 }
