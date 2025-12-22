@@ -1119,8 +1119,8 @@ helm upgrade --install {module} ./charts/{module} \
 - Microsoft Fabric connection strings
 
 ### Required DNS Records
-- *.korenet.cloud → 4.236.240.87
-- *.korenet.vip → 4.236.240.87
+- *.korenet.cloud → 4.157.37.241 (Static IP - LOCKED)
+- *.korenet.vip → 4.157.37.241 (Static IP - LOCKED)
 
 ### Cost Estimate
 - Infrastructure: $15,000-20,000/month
