@@ -18,8 +18,9 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
         private readonly GraphServiceClient? _graphClient;
 
-        private const string OPS_MAILBOX = "ops@korenet.cloud";
-        private const string BRYAN_MAILBOX = "bryan@korenet.cloud";
+        private readonly string _opsMailbox;
+        private readonly string _treasuryOpsMailbox;
+        private readonly string _bankOpsMailbox;
 
         public MicrosoftGraphEmailService(
             ILogger<MicrosoftGraphEmailService> logger,
@@ -27,6 +28,11 @@ namespace KoreNet.API.Services
         {
             _logger = logger;
             _configuration = configuration;
+
+            // Load mailbox addresses from configuration with defaults
+            _opsMailbox = _configuration["MicrosoftGraph:OpsMailbox"] ?? "ops@korenet.cloud";
+            _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "treasuryops@korenet.cloud";
+            _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "bankops@korenet.cloud";
 
             try
             {
@@ -37,6 +43,11 @@ namespace KoreNet.API.Services
                 var clientSecret = _configuration["MicrosoftGraph:ClientSecret"] 
                     ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
 
+                // Treat placeholder values as unset
+                if (tenantId?.StartsWith("${") == true) tenantId = null;
+                if (clientId?.StartsWith("${") == true) clientId = null;
+                if (clientSecret?.StartsWith("${") == true) clientSecret = null;
+
                 if (!string.IsNullOrEmpty(tenantId) && 
                     !string.IsNullOrEmpty(clientId) && 
                     !string.IsNullOrEmpty(clientSecret))
@@ -44,6 +55,8 @@ namespace KoreNet.API.Services
                     var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
                     _graphClient = new GraphServiceClient(credential, new[] { "https://graph.microsoft.com/.default" });
                     _logger.LogInformation("Microsoft Graph client initialized successfully for KoreNet email service");
+                    _logger.LogInformation("Configured mailboxes - Ops: {Ops}, TreasuryOps: {TreasuryOps}, BankOps: {BankOps}",
+                        _opsMailbox, _treasuryOpsMailbox, _bankOpsMailbox);
                 }
                 else
                 {
@@ -172,8 +185,8 @@ namespace KoreNet.API.Services
             bool isHtml = true,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("MICROSOFT_GRAPH_EMAIL: Sending ops email via {Mailbox}", OPS_MAILBOX);
-            return await SendEmailAsync(OPS_MAILBOX, to, subject, body, isHtml, ct: ct);
+            _logger.LogInformation("MICROSOFT_GRAPH_EMAIL: Sending ops email via {Mailbox}", _opsMailbox);
+            return await SendEmailAsync(_opsMailbox, to, subject, body, isHtml, ct: ct);
         }
 
         public async Task<EmailServiceResult> SendTreasuryOpsEmailAsync(
@@ -183,10 +196,21 @@ namespace KoreNet.API.Services
             bool isHtml = true,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("MICROSOFT_GRAPH_EMAIL: Sending treasury ops email via {Mailbox}", BRYAN_MAILBOX);
+            _logger.LogInformation("MICROSOFT_GRAPH_EMAIL: Sending treasury ops email via {Mailbox}", _treasuryOpsMailbox);
             
-            var cc = new[] { OPS_MAILBOX };
-            return await SendEmailAsync(BRYAN_MAILBOX, to, subject, body, isHtml, cc, ct: ct);
+            var cc = new[] { _opsMailbox };
+            return await SendEmailAsync(_treasuryOpsMailbox, to, subject, body, isHtml, cc, ct: ct);
+        }
+
+        public async Task<EmailServiceResult> SendBankOpsEmailAsync(
+            string[] to,
+            string subject,
+            string body,
+            bool isHtml = true,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation("MICROSOFT_GRAPH_EMAIL: Sending bank ops email via {Mailbox}", _bankOpsMailbox);
+            return await SendEmailAsync(_bankOpsMailbox, to, subject, body, isHtml, ct: ct);
         }
     }
 }
