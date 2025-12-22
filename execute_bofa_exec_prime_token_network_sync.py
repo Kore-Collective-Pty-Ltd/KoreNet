@@ -77,6 +77,26 @@ SIGNATORIES = [
     {"name": "General Benjii", "role": "Security Authority", "title": "General"}
 ]
 
+# Bank of America Treasury Signatories (independent signing authority - either can authorize alone)
+BOFA_TREASURY_SIGNATORIES = [
+    {
+        "name": "Bryan Wayne Maiden",
+        "signatory_id": "A10475783",
+        "role": "Treasury Signatory",
+        "title": "Authorized Signatory",
+        "signing_authority": "Independent",
+        "can_authorize_alone": True
+    },
+    {
+        "name": "Laura Ann Lavi",
+        "signatory_id": "A37681241",
+        "role": "Treasury Signatory",
+        "title": "Authorized Signatory",
+        "signing_authority": "Independent",
+        "can_authorize_alone": True
+    }
+]
+
 # Sovereign signers for UV-LICK authority
 SOVEREIGN_SIGNERS = [
     "BW Maiden Governor",
@@ -95,7 +115,9 @@ BOFA_CONFIG = {
     "branch_code": "BOFA-EXEC-PRIME",
     "local_bank_id": "BOFA-EXEC-TREAS-PRIME",
     "execution_tier": "EXECUTIVE_PRIME",
-    "treasury_scope": "EXEC-TREAS-PRIME-99A"
+    "treasury_scope": "EXEC-TREAS-PRIME-99A",
+    "treasury_signatories": BOFA_TREASURY_SIGNATORIES,
+    "signatory_threshold": 1  # Independent signing - either signatory can authorize alone
 }
 
 # KCTV-00-Prime Vault Configuration
