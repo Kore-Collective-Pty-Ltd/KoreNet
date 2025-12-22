@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env python3
 
-import requests
 import json
-import uuid
 import os
+import uuid
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -66,8 +67,8 @@ def create_2b_vault():
             json=vault_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -125,8 +126,8 @@ def pair_wise_card_with_vault(vault_id):
             json=pairing_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:
@@ -192,8 +193,8 @@ def fund_gbp_account(vault_id):
             json=funding_request,
             headers=headers,
             timeout=60,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code in [200, 201]:

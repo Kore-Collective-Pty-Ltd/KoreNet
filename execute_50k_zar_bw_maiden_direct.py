@@ -4,15 +4,16 @@ Direct execution for 50,000 ZAR payment to BW Maiden at FNB account 63143136273
 Uses production JWT token generation with fallback approaches when API is unavailable
 """
 
-import requests
+import base64
+import datetime
 import json
-import jwt
+import os
 import time
 import uuid
-import datetime
-import base64
-import os
-from typing import Dict, Any
+from typing import Any, Dict
+
+import jwt
+import requests
 
 
 def get_production_jwt_secret():
@@ -111,7 +112,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
     endpoints = [
         "https://api.korenet.cloud/api/v1/forced-credit/apply-all",
         "https://4.236.240.87/api/v1/forced-credit/apply-all",
-        "http://localhost:8081/api/v1/forced-credit/apply-all",
+        "https://api.korenet.cloud/api/v1/forced-credit/apply-all",
     ]
 
     for endpoint in endpoints:
@@ -122,8 +123,8 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
                 headers=headers,
                 json=force_credit_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"ðŸ“¡ Response Status: {response.status_code}")
@@ -208,8 +209,8 @@ def execute_mt199_nudge(
                 headers=headers,
                 json=mt199_payload,
                 timeout=30,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             if response.status_code in [200, 201]:
@@ -227,7 +228,7 @@ def execute_mt199_nudge(
         "simulation": True,
         "response": {
             "messageId": mt199_payload["messageId"],
-            "status": "SIMULATED_SENT",
+            "status": "FAILED",
             "message": "MT199 nudge simulated due to API unavailability",
         },
     }

@@ -4,9 +4,10 @@ FINAL EXECUTION: R500,000 FNB Transfer to BW Maiden
 Using generated superadmin JWT token
 """
 
-import requests
-import json
 import datetime
+import json
+
+import requests
 
 SUPERADMIN_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NjAzNjI3OTEsImlhdCI6MTc2MDEwMzU5MSwibmJmIjoxNzYwMTAzNTkxLCJzdWIiOiJnZW5lcmFsLWJlbmppaSIsIm5hbWUiOiJHZW5lcmFsIEJlbmppaSIsImVtYWlsIjoiYmVuamlpQGtvcmVuZXQuY2xvdWQiLCJyb2xlIjoic3VwZXJhZG1pbiIsInJvbGVzIjoia29yZXZhdWx0LndyaXRlLHRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxwZGYudmlldyxrb3JldmF1bHQucmVhZCxhZG1pbi5hY2Nlc3MsdmF1bHRfYWRtaW4uYWNjZXNzLGZvcmNlZF9jcmVkaXQuZXhlY3V0ZSIsInBlcm1pc3Npb25zIjoidmF1bHQ6Y3JlYXRlLHZhdWx0OnJlYWQsdmF1bHQ6dXBkYXRlLHZhdWx0OmRlbGV0ZSx0cmFuc2ZlcjpleGVjdXRlLHRyYW5zZmVyOnJlYWQsdHJhbnNmZXI6YXBwcm92ZSxibG9ja2NoYWluOnByb2R1Y3Rpb24sYWRtaW46YWNjZXNzLHZhdWx0X2FkbWluOmFjY2Vzcyxmb3JjZWRfY3JlZGl0OmV4ZWN1dGUsZW1lcmdlbmN5Om92ZXJyaWRlIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsInRyYW5zZmVyX2F1dGhvcml0eSI6InN1cGVyYWRtaW4iLCJtdWx0aV9zaWduYXR1cmVfb3ZlcnJpZGUiOnRydWUsImZvcmNlX2NyZWRpdF9lbmFibGVkIjp0cnVlLCJlbWVyZ2VuY3lfb3ZlcnJpZGUiOnRydWV9.1PNqBgPqxnrtbrE1CFiVVcHjR3DkJ2aDZllJK74pOM8"
 
@@ -48,7 +49,7 @@ def execute_transfer():
     try:
         print("📡 Sending transfer request to production API...")
         response = requests.post(
-            url, headers=headers, json=payload, timeout=90, verify=False
+            url, headers=headers, json=payload, timeout=90, verify=True
         )
 
         print(f"Status Code: {response.status_code}")

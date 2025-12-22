@@ -14,6 +14,11 @@ using Common.Fabric.Validators;
 using Common.Fabric.CBDC;
 using Common.Fabric.IoT;
 using Common.Fabric.ZkProof;
+using Common.Fabric.DLT;
+using Common.Fabric.KoreChain;
+using Common.Fabric.GAPA;
+using Common.Fabric.Services.Sentinel;
+using Common.Fabric.GBCC;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -56,6 +61,10 @@ namespace Common.Fabric
             services.AddScoped<IGlobalPaymentEscrowOrchestrator, GlobalPaymentEscrowOrchestrator>();
             services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
             services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
+            
+            // Ledger Sync Orchestrator - Comprehensive ledger synchronization, merging, and broadcasting
+            // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
+            services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
             
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
             services.AddScoped<ISwiftMessageGenerationService, SwiftMessageGenerationService>();
@@ -134,9 +143,133 @@ namespace Common.Fabric
 
             // services.AddScoped<LickAuthenticationService>();
             
-            // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
-            // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
-            services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
+                        // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
+                        // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
+                        services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
+
+                        // South African Bank DLT Services - Distributed Ledger Technology for all SA banks
+                        // Supports: ABSA, FNB, Capitec, Standard Bank, Nedbank, Investec, African Bank, Sasfin,
+                        // Ithala, Bidvest, Access Bank, RMB, Discovery, TymeBank, Bank Zero, Grindrod, Postbank, Ubank
+                        services.AddSingleton<ISABankRegistry, SABankRegistry>();
+                        services.AddScoped<ISABankDLTService, SABankDLTService>();
+                        services.AddScoped<ISASWITCHClient>(sp =>
+                        {
+                            var logger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SASWITCHClient>>();
+                            var bankRegistry = sp.GetRequiredService<ISABankRegistry>();
+                            var auditTrail = sp.GetRequiredService<IAuditTrail>();
+                            var options = new SASWITCHClientOptions
+                            {
+                                Endpoint = config["SASWITCH:Endpoint"] ?? "https://saswitch.korenet.cloud",
+                                ParticipantId = config["SASWITCH:ParticipantId"] ?? "KORENET001",
+                                ApiKey = config["SASWITCH:ApiKey"] ?? "",
+                                TimeoutSeconds = int.TryParse(config["SASWITCH:TimeoutSeconds"], out var timeout) ? timeout : 30,
+                                EnableRealTimeSettlement = bool.TryParse(config["SASWITCH:EnableRealTimeSettlement"], out var rtgs) ? rtgs : true,
+                                SettlementMode = config["SASWITCH:SettlementMode"] ?? "T0"
+                            };
+                            return new SASWITCHClient(logger, bankRegistry, auditTrail, options);
+                        });
+                        services.AddScoped<SABankRailAdapterFactory>();
+
+                                                // KoreChain Client - HTTP transport for blockchain anchoring
+                                                services.AddSingleton(new KoreChainOptions
+                                                {
+                                                    Endpoint = config["KoreChain:Endpoint"] ?? "https://korechain.korenet.cloud",
+                                                    ApiKey = config["KoreChain:ApiKey"] ?? "",
+                                                    Network = config["KoreChain:Network"] ?? "ethereum-mainnet",
+                                                    TimeoutSeconds = int.TryParse(config["KoreChain:TimeoutSeconds"], out var t) ? t : 30
+                                                });
+                                                services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>();
+
+            // Global GAPA Suite - Treasury Operations Automation & Ledger Integrity
+            // Version 7.7.7 - Idempotent execution, full audit trail, region-agnostic
+            services.AddScoped<IGapaPatchCore, GapaPatchCore>();
+            services.AddScoped<ISentinelGlobalGapaRelease, SentinelGlobalGapaRelease>();
+            services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
+            services.AddScoped<IPostReleaseIntegrityMonitor, PostReleaseIntegrityMonitor>();
+
+            // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
+            // Version 7.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
+            // SCC: Issued on GAPA terminal success with deterministic certificateId
+            // SIR: Emitted on post-release regression detection by watchdog
+            services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
+            services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
+
+            // Post-Certificate Execution Layer (PCEL) Services
+            // Version 7.7.7 - Automated local bank posting after Global Final Release Certificate issuance
+            // Triggers treasury ops notification, suspense release, and posting confirmation tracking
+            // Implements escalation logic with configurable SLA (default 30-60 minutes)
+            // Customer visibility gating: funds not marked as "Released to Customer" until LocalPostingExecution == POSTED
+            services.AddScoped<IPostingInstructionGenerator, PostingInstructionGenerator>();
+            services.AddScoped<ILocalPostingExecutionTracker, LocalPostingExecutionTracker>();
+            services.AddScoped<IPostCertificateExecutionService, PostCertificateExecutionService>();
+
+            // FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
+            // Version 7.7.7 - Handles forced local posting when funds are globally released but not locally posted
+            // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
+            services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
+
+            // Treasury Ops Contact Register Service
+            // Version 7.7.7 - Establishes and maintains authoritative treasury and operations contact points
+            // Features: Formal email generation, outreach logging, SLA tracking, escalation workflow, Sentinel notification
+            services.AddHttpClient<ITreasuryOpsContactService, TreasuryOpsContactService>();
+
+            // Clearing Resolution Service - Last-Mile Clearing Resolution Workflow
+            // Version 7.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
+            // Features: Stuck transaction identification, delay cause classification, ops resolution instructions,
+            // escalation logic, credit confirmation, and comprehensive resolution reporting with audit trail
+            services.AddScoped<IClearingResolutionService, ClearingResolutionService>();
+
+            // APO Visibility Pipeline Service - Transaction visibility state management
+            // Manages transaction visibility states: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+            services.AddScoped<IAPOVisibilityPipelineService, APOVisibilityPipelineService>();
+
+            // Global Clearing Resolution Orchestrator - System-wide clearing resolution coordination
+            // Version 7.7.7 - Coordinates clearing resolution across all jurisdictions with multi-ledger sync
+            // Features: GFO protocol (16 LICK operations), ULL broadcast to all targets, global visibility metrics,
+            // jurisdiction-level processing, ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)
+            services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
+
+            // Last Mile Closing Service - End-of-day/end-of-period closing operations
+            // Version 7.7.7 - Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
+            // Features: Transaction finalization, ledger reconciliation, nostro/vostro reconciliation,
+            // escrow closing (with preservation of critical accounts like BOC 20B, Investec 20B),
+            // GFO closing protocol (16 LICK operations), EOD position reporting, ULL broadcast
+            services.AddScoped<ILastMileClosingService, LastMileClosingService>();
+
+            // Global Last Mile Closing Orchestrator - System-wide end-of-day/end-of-period closing operations
+            // Version 7.7.7 - Coordinates closing operations across all 10 jurisdictions with comprehensive documentation
+            // Features: Global closing across ZA/US/GB/EU/AE/UG/CN/SG/HK/AU, GFO protocol (16 LICK operations),
+            // multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain), ULL broadcast to 10 targets,
+            // escrow conclusion with smart contract finalization, individual vault release documentation (PDF),
+            // comprehensive global closing report pack, escrow preservation (BOC 20B, Investec 20B = 40B USD),
+            // tamper lock anchoring, KIP report pack generation
+            services.AddScoped<IGlobalLastMileClosingOrchestrator, GlobalLastMileClosingOrchestrator>();
+
+            // GBCC Handover Service - Global Banking Command Centre Operational Control
+            // Version 7.7.7 - Formal handover of KoreNet operational control to GBCC
+            // Features: System control configuration (opsController, opsAuthority, opsMailbox, controlMode),
+            // Sentinel rule binding (AUTO_OPS_LATCH_ON_RELEASE_V1), fallback enablement (AUTO_MANUAL_CREDIT_FALLBACK_V1),
+            // Ops mailbox configuration (ops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
+            // LICK integration for signing custody acceptance, execution demands, ACK receipts, and SLA breach artifacts,
+            // Daily reporting (GBCC Treasury Operations – SLA Breach Extract), internal/external notifications,
+            // Verification summary output, reversible via explicit revoke command
+            services.AddScoped<IGBCCHandoverService, GBCCHandoverService>();
+
+            // GBCC Operational Authority Service - Full Operational Authority for Live Treasury Execution
+            // Version 7.7.7 - Brings GBCC from OBSERVE mode to FULL OPERATIONAL AUTHORITY
+            // Scope: GLOBAL | ALL REGIONS | ALL BANKS | ALL ACTIVE LEDGERS
+            // Subsystems:
+            // 1. Treasury Ops Escalation Bus (TOEB) - Routes stuck/pending transactions to ops teams
+            // 2. Forced Posting Authority (FPA) - Manual credit confirmation and ledger override
+            // 3. Downstream Visibility Monitor (DVM) - Tracks fund visibility across ledgers
+            // 4. Correspondent Bank Trace Orchestrator (FULL MODE) - SWIFT gpi and UETR correlation
+            // 5. Sentinel-Bound Authority Mode - Live execution authority binding
+            // 6. Ops Contact Resolver - Treasury ops contacts caching
+            // 7. Certificate-to-Cash Verifier - Links certificates with spend authority
+            // Governance: UV Authentication, LICK signature verification, OmniVision logging
+            // Auto-arming triggers: VISIBLE_NOT_SPENDABLE, posting_confirmed+settlement_pending,
+            // certificate_issued+funds_not_callable, elapsed_time>30min+not_settled
+            services.AddScoped<IGBCCOperationalAuthorityService, GBCCOperationalAuthorityService>();
 
             return services;
         }

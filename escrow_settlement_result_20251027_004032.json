@@ -139,7 +139,7 @@
         "contact": {
           "name": "Bob Beringer",
           "email": "bob@hireonevet.com",
-          "phone": "+12404756858"
+          "phone": "+27 73 8555959"
         }
       },
       "transaction_reference": "PAY-20251027-D522",
@@ -188,25 +188,25 @@
       "signatures": [
         {
           "authority": "BW Maiden Governor",
-          "email": "bryan@korenet.cloud",
+          "email": "bryan@korecollective.co.za",
           "signature": "8f8e9245b2e4d8b7224d61a9eb58856fd83ef2fc8442c403d92caf56fd1d2786",
           "timestamp": "2025-10-27T00:40:32.329227+00:00"
         },
         {
           "authority": "General Benjii",
-          "email": "general.benjii@korenet.cloud",
+          "email": "bryan@korecollective.co.za",
           "signature": "b0a7e65c4ed28a92958bda3ff13da4696a38d1295c28541fa29d3f5374ab5b5d",
           "timestamp": "2025-10-27T00:40:32.329240+00:00"
         },
         {
           "authority": "Kore Society Sovereign DAO Cooperative",
-          "email": "dao@korenet.cloud",
+          "email": "bryan@korecollective.co.za",
           "signature": "aceba606ea671a94d94c7133c5dbe2bf2e0616058133ecb3447c16e1326b2c63",
           "timestamp": "2025-10-27T00:40:32.329247+00:00"
         },
         {
           "authority": "Notary Public",
-          "email": "notary@korenet.cloud",
+          "email": "bryan@korecollective.co.za",
           "signature": "76b0ee266fd81c78ebb3b2c89fc2f89f54a6e322887764cec8ccb035ca538da5",
           "timestamp": "2025-10-27T00:40:32.329252+00:00"
         }
@@ -254,7 +254,7 @@
         "contact": {
           "name": "Bob Beringer",
           "email": "bob@hireonevet.com",
-          "phone": "+12404756858"
+          "phone": "+27 73 8555959"
         }
       },
       "ordering_customer": {
@@ -285,19 +285,19 @@
       "digital_signatures": [
         {
           "authority": "BW Maiden Governor",
-          "email": "bryan@korenet.cloud"
+          "email": "bryan@korecollective.co.za"
         },
         {
           "authority": "General Benjii",
-          "email": "general.benjii@korenet.cloud"
+          "email": "bryan@korecollective.co.za"
         },
         {
           "authority": "Kore Society Sovereign DAO Cooperative",
-          "email": "dao@korenet.cloud"
+          "email": "bryan@korecollective.co.za"
         },
         {
           "authority": "Notary Public",
-          "email": "notary@korenet.cloud"
+          "email": "bryan@korecollective.co.za"
         }
       ],
       "bank_branding": "CHASE_BANK",

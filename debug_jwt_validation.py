@@ -2,12 +2,13 @@
 """
 Debug JWT validation by exactly matching Program.cs logic
 """
-import requests
-import json
-import jwt
 import base64
 import hashlib
+import json
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 
 def generate_jwt_matching_program_cs():
@@ -114,8 +115,8 @@ def test_crypto_transfer_with_debug_token():
                 json=data,
                 headers=headers,
                 timeout=15,
-                # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-                verify=False,
+                # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+                verify=True,
             )
 
             print(f"Status Code: {response.status_code}")

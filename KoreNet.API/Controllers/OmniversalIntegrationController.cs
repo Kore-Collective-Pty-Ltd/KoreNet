@@ -51,7 +51,7 @@ public class OmniversalIntegrationController : ControllerBase
             return Ok(new TierDefinitionsResponse
             {
                 Success = true,
-                Version = "7.7.77.7.7",
+                Version = "7.7.7",
                 Tiers = tiers,
                 Timestamp = DateTime.UtcNow
             });
@@ -96,7 +96,7 @@ public class OmniversalIntegrationController : ControllerBase
             return Ok(new CapabilityMatrixResponse
             {
                 Success = true,
-                Version = "7.7.77.7.7",
+                Version = "7.7.7",
                 Modules = modules,
                 TotalModules = modules.Count,
                 DeployedModules = modules.Count(m => m.Status == "Deployed"),
@@ -190,7 +190,7 @@ public class OmniversalIntegrationController : ControllerBase
             return Ok(new IntegrationHealthResponse
             {
                 Success = true,
-                Version = "7.7.77.7.7",
+                Version = "7.7.7",
                 Integrations = integrations,
                 HealthyCount = integrations.Count(i => i.Status == "Healthy"),
                 TotalCount = integrations.Count,
@@ -257,7 +257,7 @@ public class OmniversalIntegrationController : ControllerBase
 public class TierDefinitionsResponse
 {
     public bool Success { get; set; }
-    public string Version { get; set; } = "7.7.77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public Dictionary<string, TierInfo> Tiers { get; set; } = new();
     public DateTime Timestamp { get; set; }
 }
@@ -272,7 +272,7 @@ public class TierInfo
 public class CapabilityMatrixResponse
 {
     public bool Success { get; set; }
-    public string Version { get; set; } = "7.7.77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public List<ModuleCapability> Modules { get; set; } = new();
     public int TotalModules { get; set; }
     public int DeployedModules { get; set; }
@@ -317,7 +317,7 @@ public class StageResult
 public class IntegrationHealthResponse
 {
     public bool Success { get; set; }
-    public string Version { get; set; } = "7.7.77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public List<IntegrationHealth> Integrations { get; set; } = new();
     public int HealthyCount { get; set; }
     public int TotalCount { get; set; }

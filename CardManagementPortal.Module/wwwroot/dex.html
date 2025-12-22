@@ -136,6 +136,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -149,6 +150,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'KORENET DEX',
                     gradient: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
@@ -156,11 +162,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadMarketOverview();
-                await loadLiquidity();
-                await loadPools();
-                await loadHistory();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadMarketOverview(),
+                    loadLiquidity(),
+                    loadPools(),
+                    loadHistory(),
+                    loadStatistics(),
+                    loadDexIntegration()
+                ]);
                 
                 document.getElementById('swapForm').addEventListener('submit', async (e) => {
                     e.preventDefault();
@@ -330,6 +340,19 @@
             } catch (error) {
                 console.error('Swap error:', error);
                 KoreUI.Toast.error('Failed to execute swap');
+            }
+        }
+        
+        async function loadDexIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getBlockchainStatus().catch(() => null);
+                    if (status) {
+                        console.log('DEX blockchain integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load dex blockchain integration status:', error);
             }
         }
         

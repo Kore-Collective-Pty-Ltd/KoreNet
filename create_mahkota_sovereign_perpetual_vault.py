@@ -5,17 +5,18 @@ Implements: Sovereign vault creation → Bank pairing → Card integration → E
 Production mode only - no simulation
 """
 
-import os
-import sys
-import requests
 import json
 import logging
+import os
+import sys
 import uuid
 from datetime import datetime, timezone
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-from requests.exceptions import RequestException
+
+import requests
 import urllib3
+from requests.adapters import HTTPAdapter
+from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -50,8 +51,9 @@ MAHKOTA_CONFIG = {
 def generate_production_jwt_token():
     """Generate production JWT token with vault creation permissions"""
     try:
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
@@ -178,7 +180,7 @@ def create_mahkota_sovereign_vault(currency=DEFAULT_CURRENCY, amount=VAULT_AMOUN
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
 
         response.raise_for_status()
@@ -246,7 +248,7 @@ def pair_bank_account(vault_id, bank_config):
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -304,7 +306,7 @@ def pair_card(vault_id, card_config):
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()
@@ -383,7 +385,7 @@ def create_escrow(vault_id, escrow_amount=ESCROW_AMOUNT, currency=DEFAULT_CURREN
             json=payload,
             headers=headers,
             timeout=60,
-            verify=False,
+            verify=True,
         )
         response.raise_for_status()
         result = response.json()

@@ -4,10 +4,11 @@ Join Vault Mesh for Infinity Sovereign Collateral Accounts
 Establishes shared vault ownership and infinity account features
 """
 
-import requests
 import json
 import os
 from datetime import datetime
+
+import requests
 
 
 def join_vault_mesh():
@@ -57,8 +58,8 @@ def join_vault_mesh():
             json=vault_mesh_data,
             headers={"Content-Type": "application/json"},
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

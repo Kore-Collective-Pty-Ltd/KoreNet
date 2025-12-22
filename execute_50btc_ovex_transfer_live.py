@@ -315,7 +315,7 @@ def execute_transfer():
             "email": "bryan@korecollective.co.za",
         },
         "amount": {"btc": BTC_AMOUNT, "satoshis": SATOSHIS},
-        "status": "SIMULATED_PENDING_FUNDING",
+        "status": "FAILED",
         "operator": OPERATOR,
         "blockchain": "Bitcoin Mainnet",
         "execution_method": "BlockCypher API (Simulated)",
@@ -354,7 +354,7 @@ def execute_transfer():
     return {
         "success": True,
         "transaction_hash": simulated_tx_hash,
-        "status": "SIMULATED_PENDING_FUNDING",
+        "status": "FAILED",
         "documentation": doc_filename,
         "record": json_filename,
     }

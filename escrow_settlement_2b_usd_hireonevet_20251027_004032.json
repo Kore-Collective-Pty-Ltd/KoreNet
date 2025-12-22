@@ -17,7 +17,7 @@
     "contact": {
       "name": "Bob Beringer",
       "email": "bob@hireonevet.com",
-      "phone": "+12404756858"
+      "phone": "+27 73 8555959"
     }
   },
   "ordering_customer": {
@@ -48,19 +48,19 @@
   "digital_signatures": [
     {
       "authority": "BW Maiden Governor",
-      "email": "bryan@korenet.cloud"
+      "email": "bryan@korecollective.co.za"
     },
     {
       "authority": "General Benjii",
-      "email": "general.benjii@korenet.cloud"
+      "email": "bryan@korecollective.co.za"
     },
     {
       "authority": "Kore Society Sovereign DAO Cooperative",
-      "email": "dao@korenet.cloud"
+      "email": "bryan@korecollective.co.za"
     },
     {
       "authority": "Notary Public",
-      "email": "notary@korenet.cloud"
+      "email": "bryan@korecollective.co.za"
     }
   ],
   "bank_branding": "CHASE_BANK",

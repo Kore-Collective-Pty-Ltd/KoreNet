@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/cryptohost-service
   pullPolicy: Always
-  tag: 10.7.7
+  tag: 7.7.7
 imagePullSecrets:
 - name: korenetsacr-secret
 nameOverride: ''

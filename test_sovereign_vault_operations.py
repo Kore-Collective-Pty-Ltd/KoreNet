@@ -4,12 +4,13 @@ Test Sovereign Vault Operations
 Comprehensive testing of Kore_Sasfin and Kore_Capitec vault functionality
 """
 
-import os
-import sys
-import requests
 import json
 import logging
+import os
+import sys
 from datetime import datetime
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -49,8 +50,8 @@ def test_vault_balance(vault_id, vault_name, expected_balance):
             f"{VAULT_URL}/{vault_id}/balance",
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -95,8 +96,8 @@ def test_card_transaction(vault_id, card_id):
             json=payload,
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -136,8 +137,8 @@ def test_vault_transfer(from_vault_id, to_vault_id):
             json=payload,
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:
@@ -178,8 +179,8 @@ def test_drawdown_functionality(vault_id):
             json=payload,
             headers=headers,
             timeout=30,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
         )
 
         if response.status_code == 200:

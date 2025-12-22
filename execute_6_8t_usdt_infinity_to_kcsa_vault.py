@@ -7,12 +7,13 @@ Network: TRC20 (Tron)
 Amount: 6,800,000,000,000 USDT (6.8 Trillion)
 """
 
-import requests
 import json
 import os
-import uuid
 import time
+import uuid
 from datetime import datetime, timezone
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -87,7 +88,7 @@ def execute_vault_to_vault_transfer():
 
     try:
         response = requests.post(
-            endpoint, json=payload, headers=headers, verify=False, timeout=30
+            endpoint, json=payload, headers=headers, verify=True, timeout=30
         )
 
         print(f"\n📡 Response Status: {response.status_code}")

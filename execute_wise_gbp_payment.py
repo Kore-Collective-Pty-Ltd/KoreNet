@@ -3,11 +3,12 @@
 Execute 1M GBP payment to Zaheer Sheikh Wise account
 """
 
-import requests
-import os
 import json
 import logging
+import os
 from datetime import datetime, timezone
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -41,8 +42,8 @@ def execute_wise_gbp_payment():
             "https://api.korenet.cloud/api/transfer/wise-gbp",
             json=payment_data,
             headers=headers,
-            # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-            verify=False,
+            # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
+            verify=True,
             timeout=60,
         )
 
