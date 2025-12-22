@@ -43,11 +43,6 @@ namespace KoreNet.API.Services
                 var clientSecret = _configuration["MicrosoftGraph:ClientSecret"] 
                     ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
 
-                // Treat placeholder values as unset
-                if (tenantId?.StartsWith("${") == true) tenantId = null;
-                if (clientId?.StartsWith("${") == true) clientId = null;
-                if (clientSecret?.StartsWith("${") == true) clientSecret = null;
-
                 if (!string.IsNullOrEmpty(tenantId) && 
                     !string.IsNullOrEmpty(clientId) && 
                     !string.IsNullOrEmpty(clientSecret))
@@ -60,7 +55,7 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    _logger.LogWarning("Microsoft Graph credentials not configured - email sending will be simulated");
+                    _logger.LogError("CRITICAL: Microsoft Graph credentials not configured - email sending DISABLED. Set AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables.");
                 }
             }
             catch (Exception ex)
@@ -89,12 +84,9 @@ namespace KoreNet.API.Services
 
                 if (_graphClient == null)
                 {
-                    _logger.LogWarning("Microsoft Graph client not initialized - simulating email send");
-                    result.Success = true;
-                    result.MessageId = $"SIMULATED-{Guid.NewGuid():N}";
-                    _logger.LogInformation(
-                        "MICROSOFT_GRAPH_EMAIL: Simulated email from {From} to {To}",
-                        from, string.Join(", ", to));
+                    _logger.LogError("MICROSOFT_GRAPH_EMAIL: Cannot send email - Microsoft Graph client not initialized. Check AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables.");
+                    result.Success = false;
+                    result.ErrorMessage = "Microsoft Graph client not initialized - email credentials not configured";
                     return result;
                 }
 
