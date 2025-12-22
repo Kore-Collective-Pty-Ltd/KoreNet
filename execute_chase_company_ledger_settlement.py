@@ -101,7 +101,7 @@ class ChaseCompanyLedgerSettlement:
         except Exception as e:
             return {
                 "command": "move_funds_to_company_ledger",
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -167,7 +167,7 @@ class ChaseCompanyLedgerSettlement:
         except Exception as e:
             return {
                 "command": "settle_final_credit",
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -238,7 +238,7 @@ class ChaseCompanyLedgerSettlement:
         except Exception as e:
             return {
                 "command": "sync_with_ull_and_ledgers",
-                "status": "SIMULATED",
+                "status": "failed",
                 "error": str(e),
                 "timestamp": datetime.datetime.now().isoformat(),
             }

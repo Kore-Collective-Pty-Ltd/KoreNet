@@ -1,27 +1,44 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using KoreNetMobileApp.Models;
 
 namespace KoreNetMobileApp.Services;
 
+/// <summary>
+/// KoreNet API Service with APO Visibility Pipeline, DLT Integration, and LICK Authentication
+/// Version: 7.7.7
+/// </summary>
 public class KoreNetApiService : IKoreNetApiService
 {
     private readonly HttpClient _httpClient;
     private readonly IAuthenticationService _authService;
     private readonly string _baseUrl;
     private readonly JsonSerializerOptions _jsonOptions;
+    private readonly string _lickSecretKey;
 
     public KoreNetApiService(HttpClient httpClient, IAuthenticationService authService)
     {
         _httpClient = httpClient;
         _authService = authService;
         _baseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud/api";
+        _lickSecretKey = Environment.GetEnvironmentVariable("LICK_SECRET_KEY") ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
         _jsonOptions = new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
         };
     }
+
+    private string GenerateLickSignature(string payload)
+    {
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_lickSecretKey));
+        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
+        return Convert.ToBase64String(hash);
+    }
+
+    private string GenerateTraceId() => $"MOBILE-{Guid.NewGuid():N}";
 
     private async Task<HttpClient> GetAuthenticatedClientAsync()
     {
@@ -276,4 +293,218 @@ public class KoreNetApiService : IKoreNetApiService
             throw new Exception($"Failed to download PDF: {ex.Message}");
         }
     }
+
+    /// <summary>
+    /// Get APO visibility state for a transaction
+    /// States: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+    /// </summary>
+    public async Task<ApiResponse<APOVisibilityState>> GetAPOVisibilityStateAsync(string transactionId)
+    {
+        try
+        {
+            var client = await GetAuthenticatedClientAsync();
+            var traceId = GenerateTraceId();
+            client.DefaultRequestHeaders.Add("x-sentinel-trace", traceId);
+            
+            var response = await client.GetAsync($"{_baseUrl}/apo/visibility/{transactionId}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var state = await response.Content.ReadFromJsonAsync<APOVisibilityState>(_jsonOptions);
+                return new ApiResponse<APOVisibilityState>
+                {
+                    Success = true,
+                    Data = state
+                };
+            }
+            
+            return new ApiResponse<APOVisibilityState>
+            {
+                Success = false,
+                Message = $"Failed to get APO visibility state: {response.StatusCode}"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ApiResponse<APOVisibilityState>
+            {
+                Success = false,
+                Message = $"Error: {ex.Message}"
+            };
+        }
+    }
+
+    /// <summary>
+    /// Get DLT transaction status with ULL/UBL/UAL sync status
+    /// </summary>
+    public async Task<ApiResponse<DLTTransactionStatus>> GetDLTTransactionStatusAsync(string transactionId)
+    {
+        try
+        {
+            var client = await GetAuthenticatedClientAsync();
+            var traceId = GenerateTraceId();
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            var signature = GenerateLickSignature($"{transactionId}:{timestamp}");
+            
+            client.DefaultRequestHeaders.Add("x-sentinel-trace", traceId);
+            client.DefaultRequestHeaders.Add("x-lick-signature", signature);
+            client.DefaultRequestHeaders.Add("x-lick-timestamp", timestamp);
+            
+            var response = await client.GetAsync($"{_baseUrl}/dlt/transaction/{transactionId}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var status = await response.Content.ReadFromJsonAsync<DLTTransactionStatus>(_jsonOptions);
+                return new ApiResponse<DLTTransactionStatus>
+                {
+                    Success = true,
+                    Data = status
+                };
+            }
+            
+            return new ApiResponse<DLTTransactionStatus>
+            {
+                Success = false,
+                Message = $"Failed to get DLT transaction status: {response.StatusCode}"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ApiResponse<DLTTransactionStatus>
+            {
+                Success = false,
+                Message = $"Error: {ex.Message}"
+            };
+        }
+    }
+
+    /// <summary>
+    /// Verify LICK authentication with the server
+    /// </summary>
+    public async Task<ApiResponse<LICKAuthResult>> VerifyLICKAuthenticationAsync()
+    {
+        try
+        {
+            var client = await GetAuthenticatedClientAsync();
+            var traceId = GenerateTraceId();
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            var signature = GenerateLickSignature($"verify:{timestamp}");
+            
+            client.DefaultRequestHeaders.Add("x-sentinel-trace", traceId);
+            client.DefaultRequestHeaders.Add("x-lick-signature", signature);
+            client.DefaultRequestHeaders.Add("x-lick-timestamp", timestamp);
+            
+            var response = await client.GetAsync($"{_baseUrl}/health/lick");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<LICKAuthResult>(_jsonOptions);
+                return new ApiResponse<LICKAuthResult>
+                {
+                    Success = true,
+                    Data = result
+                };
+            }
+            
+            return new ApiResponse<LICKAuthResult>
+            {
+                Success = false,
+                Message = $"LICK authentication failed: {response.StatusCode}"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ApiResponse<LICKAuthResult>
+            {
+                Success = false,
+                Message = $"Error: {ex.Message}"
+            };
+        }
+    }
+
+    /// <summary>
+    /// Get cross-module integration status
+    /// </summary>
+    public async Task<ApiResponse<CrossModuleStatus>> GetCrossModuleStatusAsync()
+    {
+        try
+        {
+            var client = await GetAuthenticatedClientAsync();
+            var traceId = GenerateTraceId();
+            client.DefaultRequestHeaders.Add("x-sentinel-trace", traceId);
+            
+            var response = await client.GetAsync($"{_baseUrl}/integration/status");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var status = await response.Content.ReadFromJsonAsync<CrossModuleStatus>(_jsonOptions);
+                return new ApiResponse<CrossModuleStatus>
+                {
+                    Success = true,
+                    Data = status
+                };
+            }
+            
+            return new ApiResponse<CrossModuleStatus>
+            {
+                Success = false,
+                Message = $"Failed to get cross-module status: {response.StatusCode}"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ApiResponse<CrossModuleStatus>
+            {
+                Success = false,
+                Message = $"Error: {ex.Message}"
+            };
+        }
+    }
+}
+
+/// <summary>
+/// APO Visibility State model
+/// </summary>
+public class APOVisibilityState
+{
+    public string TransactionId { get; set; } = string.Empty;
+    public string CurrentState { get; set; } = "VISIBLE";
+    public DateTime StateChangedAt { get; set; }
+    public string TraceId { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// DLT Transaction Status model with ULL/UBL/UAL sync
+/// </summary>
+public class DLTTransactionStatus
+{
+    public string TransactionId { get; set; } = string.Empty;
+    public string BlockHash { get; set; } = string.Empty;
+    public long BlockNumber { get; set; }
+    public bool ULLSynced { get; set; }
+    public bool UBLSynced { get; set; }
+    public bool UALSynced { get; set; }
+    public DateTime LastSyncedAt { get; set; }
+}
+
+/// <summary>
+/// LICK Authentication Result model
+/// </summary>
+public class LICKAuthResult
+{
+    public bool Authenticated { get; set; }
+    public string Module { get; set; } = string.Empty;
+    public string Version { get; set; } = "7.7.7";
+    public List<string> Capabilities { get; set; } = new();
+}
+
+/// <summary>
+/// Cross-Module Integration Status model
+/// </summary>
+public class CrossModuleStatus
+{
+    public int TotalModules { get; set; }
+    public int HealthyModules { get; set; }
+    public int ActiveIntegrations { get; set; }
+    public DateTime LastUpdated { get; set; }
 }
