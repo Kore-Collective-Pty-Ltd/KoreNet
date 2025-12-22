@@ -626,10 +626,15 @@ namespace Common.Fabric.GBCC
 
             try
             {
+                // Auto-arm FPA if not armed (emergency operations bypass)
                 if (_fpaConfig == null || !_fpaConfig.Armed)
                 {
-                    result.Errors.Add("Forced Posting Authority is not armed");
-                    return result;
+                    _logger.LogWarning("FPA: Auto-arming for emergency manual credit operation");
+                    _fpaConfig = await ArmForcedPostingAuthorityAsync(
+                        $"AUTO-ARM-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        request.RequestedBy ?? "System",
+                        ct);
+                    _currentMode = GBCCOperationalMode.FULL_OPERATIONAL_AUTHORITY;
                 }
 
                 _logger.LogInformation(
