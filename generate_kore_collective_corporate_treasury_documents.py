@@ -87,7 +87,7 @@ DEAN_FUENTES = {
 # Corporate Treasury Account Details
 CORPORATE_TREASURY_ACCOUNT = {
     "account_name": "Kore Collective Corporate Treasury Account",
-    "account_number": "820251212373B8D0B",
+    "account_number": "KC-CORP-TREASURY-001",
     "vault_id": "VAULT-KC-TREASURY-SOVEREIGN",
     "account_type": "Sovereign Corporate Treasury",
     "currency": "Multi-Currency (USD, EUR, GBP, ZAR)",
