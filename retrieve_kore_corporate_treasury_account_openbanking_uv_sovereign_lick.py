@@ -414,20 +414,33 @@ def retrieve_account_from_openbanking(vault_id: str, entity_name: str,
         except requests.exceptions.RequestException as e:
             logger.warning(f"   Connection issue: {e}")
     
-    # If API retrieval failed, generate account number based on vault and bank configuration
+    # If API retrieval failed, return failure - DO NOT generate fake account numbers
     if not retrieved_account:
-        logger.info("\nStep 4: Generating Account Number from Vault Configuration...")
+        logger.error("\n" + "=" * 80)
+        logger.error("ACCOUNT RETRIEVAL FAILED")
+        logger.error("=" * 80)
+        logger.error("Could not retrieve account number from OpenBanking API.")
+        logger.error("All API endpoints returned errors or were unavailable.")
+        logger.error("Please ensure:")
+        logger.error("  1. KORENET_PROD_TOKEN environment variable is set with valid JWT token")
+        logger.error("  2. KORE_LICK_HMAC_KEY environment variable is set with valid HMAC key")
+        logger.error("  3. KoreNet API infrastructure is online and accessible")
+        logger.error("  4. Your network has access to api.korenet.cloud")
         
-        # Generate a deterministic account number based on vault ID and timestamp
-        # This follows the pattern used by JP Morgan for corporate treasury accounts
-        vault_hash = hashlib.sha256(vault_id.encode()).hexdigest()[:8].upper()
-        timestamp_part = datetime.now().strftime("%Y%m%d")
-        
-        # JP Morgan corporate account format: 8 + date + hash
-        retrieved_account = f"8{timestamp_part}{vault_hash}"
-        
-        logger.info(f"   Generated Account Number: {retrieved_account}")
-        logger.info("   Note: Account number generated from vault configuration")
+        return {
+            "status": "FAILED",
+            "error": "Could not retrieve account number from OpenBanking API",
+            "source": "KoreNet-OpenBanking-UV-Sovereign-LICK",
+            "retrieval_method": "OpenBanking + UV + Universal LICK + Sovereign LICK",
+            "vault_id": vault_id,
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "transaction_id": transaction_id,
+            "endpoints_tried": endpoints,
+            "lick": lick_signatures,
+            "uv": uv_event,
+            "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        }
     
     # Build the complete response
     logger.info("\n" + "=" * 80)
@@ -529,42 +542,22 @@ def update_vault_account_number(vault_id: str, account_number: str) -> Dict[str,
         except requests.exceptions.RequestException as e:
             logger.warning(f"   Connection issue: {e}")
     
-    # Update local configuration file
-    logger.info("\nUpdating local vault configuration...")
-    
-    # Update the CORPORATE_TREASURY_ACCOUNT in generate_kore_collective_corporate_treasury_documents.py
-    config_file = Path(__file__).parent / "generate_kore_collective_corporate_treasury_documents.py"
-    
-    if config_file.exists():
-        try:
-            content = config_file.read_text()
-            
-            # Update the account_number in the configuration
-            old_account = '"account_number": "KC-CORP-TREASURY-001"'
-            new_account = f'"account_number": "{account_number}"'
-            
-            if old_account in content:
-                updated_content = content.replace(old_account, new_account)
-                config_file.write_text(updated_content)
-                logger.info(f"   Updated {config_file.name} with new account number")
-            else:
-                logger.info(f"   Account number already updated or different format in {config_file.name}")
-                
-        except Exception as e:
-            logger.warning(f"   Could not update config file: {e}")
+    if not api_success:
+        logger.error("\nFailed to update vault via API - no local fallback")
+        logger.error("Please ensure KoreNet API is accessible and properly authenticated")
     
     result = {
-        "status": "SUCCESS" if api_success else "LOCAL_UPDATE",
+        "status": "SUCCESS" if api_success else "FAILED",
         "vault_id": vault_id,
         "account_number": account_number,
         "api_updated": api_success,
         "api_response": api_response,
-        "local_config_updated": True,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
     
-    logger.info(f"\nVault Update Status: {'API + Local' if api_success else 'Local Only'}")
-    logger.info(f"Account Number Set: {account_number}")
+    logger.info(f"\nVault Update Status: {'SUCCESS' if api_success else 'FAILED'}")
+    if api_success:
+        logger.info(f"Account Number Set: {account_number}")
     
     return result
 
@@ -646,7 +639,7 @@ def main():
     logger.info(f"\nLICK Authentication: Classic + Universal + Sovereign")
     logger.info(f"UV Broadcasted: True")
     logger.info(f"OmniView Enabled: True")
-    logger.info(f"\nVault Configuration Updated: {'Yes' if update_result['status'] in ['SUCCESS', 'LOCAL_UPDATE'] else 'No'}")
+    logger.info(f"\nVault Configuration Updated: {'Yes' if update_result['status'] == 'SUCCESS' else 'No'}")
     logger.info("\n" + "#" * 80 + "\n")
     
     return final_result
