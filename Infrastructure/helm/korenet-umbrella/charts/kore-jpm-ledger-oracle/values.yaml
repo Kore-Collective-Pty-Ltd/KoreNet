@@ -1,0 +1,265 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/kore-jpm-ledger-oracle
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "kore-jpm-ledger-oracle"
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  httpPort: 8080
+  grpcPort: 50051
+  targetHttpPort: 8080
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: jpm-ledger-oracle.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-ledger-oracle.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: jpm-ledger-oracle-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - jpm-ledger-oracle-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 4000m
+    memory: 4Gi
+  requests:
+    cpu: 1000m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - kore-jpm-ledger-oracle
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: Logging__LogLevel__Default
+    value: "Information"
+  - name: Logging__LogLevel__Microsoft
+    value: "Warning"
+  - name: LEDGER_MODE
+    value: "SOVEREIGN_PRODUCTION"
+  - name: TRANSACTION_RECORDING
+    value: "true"
+  - name: LEDGER_SYNC
+    value: "true"
+  - name: RECONCILIATION
+    value: "true"
+  - name: LICK_AUTHENTICATION
+    value: "true"
+  - name: DLT_INTEGRATION
+    value: "true"
+  - name: PRIMEVAL_INTEGRATION
+    value: "true"
+  - name: TOTALITY_MODE
+    value: "true"
+  - name: UBL_ENABLED
+    value: "true"
+  - name: UAL_ENABLED
+    value: "true"
+
+envFrom:
+  - secretRef:
+      name: korenet-secrets
+      optional: true
+  - secretRef:
+      name: jpm-ledger-secrets
+      optional: true
+
+# ============================================================================
+# JPM LEDGER ORACLE CONFIGURATION - FINAL STATE
+# ============================================================================
+ledgerConfig:
+  mode: "SOVEREIGN_PRODUCTION"
+  
+  # Transaction Recording
+  transactionRecording:
+    enabled: true
+    messageTypes:
+      - "MT103"
+      - "MT202"
+      - "MT910"
+      - "MT199"
+      - "PACS.008"
+      - "PACS.009"
+    identifiers:
+      - "UETR"
+      - "PID"
+      - "SSI"
+      - "KoreID"
+      - "VaultID"
+      - "ESC-ADDR"
+      - "ULL-RID"
+    dataSources:
+      - "MT103/202/910"
+      - "PACS.008"
+      - "Wise JSON"
+      - "Vault JSON"
+      - "KorePulse logs"
+  
+  # Ledger Synchronization
+  ledgerSync:
+    enabled: true
+    universalBankingLedger:
+      enabled: true
+      syncStatus: "active"
+      reconciliationActive: true
+    universalAssetLedger:
+      enabled: true
+      syncStatus: "active"
+      assetTrackingEnabled: true
+  
+  # Reconciliation
+  reconciliation:
+    enabled: true
+    autoReconcile: true
+    interval: 300
+    toleranceThreshold: 0.01
+  
+  # APO Visibility Pipeline
+  apoVisibility:
+    enabled: true
+    states:
+      - "VISIBLE"
+      - "DEPENDABLE"
+      - "AVAILABLE"
+      - "SPENDABLE"
+    holdStates:
+      - "fraud_pending"
+      - "aml_hold"
+      - "internal_review"
+      - "settlement_only"
+      - "ledger_premerge"
+      - "treasury_restriction"
+  
+  # Financial Institutions
+  financialInstitutions:
+    - name: "JPM Chase"
+      enabled: true
+    - name: "Wise"
+      enabled: true
+    - name: "VX Financial"
+      enabled: true
+    - name: "KoreVault"
+      enabled: true
+  
+  # Primeval Integration
+  primevalIntegration:
+    enabled: true
+    endpoint: "http://jpm-primeval-source.default.svc.cluster.local:8080"
+    grpcEndpoint: "jpm-primeval-source.default.svc.cluster.local:50051"
+  
+  # LICK Authentication
+  lickAuth:
+    enabled: true
+    variant: "SOVEREIGN"
+    keyDomain: "lick.korenet.cloud"
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+  prometheus:
+    enabled: true
+    path: "/metrics"
+    port: 8080

@@ -100,6 +100,7 @@
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
     <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             await initializePortal();
@@ -119,6 +120,11 @@
                     return;
                 }
                 
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
                 KoreUI.injectHeader('headerContainer', {
                     title: 'CONFIGURATION',
                     gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
@@ -126,11 +132,15 @@
                 
                 KoreUI.TabManager.init('tabs', 'tab-');
                 
-                await loadSystemConfig();
-                await loadServicesConfig();
-                await loadSecurityConfig();
-                await loadIntegrationConfig();
-                await loadStatistics();
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadSystemConfig(),
+                    loadServicesConfig(),
+                    loadSecurityConfig(),
+                    loadIntegrationConfig(),
+                    loadStatistics(),
+                    loadConfigurationIntegration()
+                ]);
                 
             } catch (error) {
                 console.error('Initialization error:', error);
@@ -275,6 +285,19 @@ ${JSON.stringify(config, null, 2)}
         
         function editIntegrationConfig(integrationId) {
             window.location.href = `/configuration/integrations/${integrationId}/edit`;
+        }
+        
+        async function loadConfigurationIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getGrandmasterStatus().catch(() => null);
+                    if (status) {
+                        console.log('Configuration grandmaster integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load configuration grandmaster integration status:', error);
+            }
         }
         
         document.querySelectorAll('.tab').forEach(tab => {
