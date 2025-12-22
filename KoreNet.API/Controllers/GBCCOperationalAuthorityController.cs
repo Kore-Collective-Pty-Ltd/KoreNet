@@ -34,6 +34,7 @@ namespace KoreNet.API.Controllers
         /// Enables all 7 subsystems: TOEB, FPA, DVM, CBTO, Sentinel Authority, Ops Contact Resolver, C2C Verifier
         /// </summary>
         [HttpPost("activate")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(GBCCOperationalAuthorityResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
