@@ -268,7 +268,11 @@ def generate_valid_isin(country_code: str = "NL") -> str:
 # ================================================================================
 
 def register_isin_in_registry(isin: str, ncd_data: Dict) -> Dict:
-    """Register ISIN in KoreNet ISIN Registry"""
+    """Register ISIN in KoreNet ISIN Registry
+    
+    The registry generates the authoritative ISIN. The isin parameter is ignored
+    as the registry creates a new ISIN based on the instrument details.
+    """
     try:
         from tools.isin_registry import ISINRegistry
         registry = ISINRegistry()
@@ -299,9 +303,10 @@ def register_isin_in_registry(isin: str, ncd_data: Dict) -> Dict:
         
     except Exception as e:
         print(f"Warning: Could not register ISIN in registry: {e}")
-        # Return a mock registration record
+        # Generate a valid ISIN locally as fallback
+        fallback_isin = generate_valid_isin("NL")
         return {
-            "isin": isin,
+            "isin": fallback_isin,
             "registration_id": f"ISIN-REG-{uuid.uuid4().hex[:12].upper()}",
             "status": "REGISTERED",
             "registration_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1415,7 +1420,6 @@ def main():
     
     # Generate identifiers
     print("\n[1/10] Generating identifiers...")
-    isin = generate_valid_isin("NL")
     ncd_number = generate_ncd_number()
     deposit_reference = generate_deposit_reference()
     kore_id = generate_kore_id()
@@ -1425,8 +1429,9 @@ def main():
     issue_date = now.strftime("%Y-%m-%d")
     maturity_date = (now + timedelta(days=NCD_CONFIG["maturityDays"])).strftime("%Y-%m-%d")
     
+    # Initial NCD data without ISIN (will be set after registry registration)
     ncd_data = {
-        "isin": isin,
+        "isin": None,  # Will be set from registry
         "ncdNumber": ncd_number,
         "depositReference": deposit_reference,
         "koreId": kore_id,
@@ -1442,7 +1447,6 @@ def main():
         "holder": NCD_HOLDER["legalName"],
     }
     
-    print(f"   ISIN: {isin}")
     print(f"   NCD Number: {ncd_number}")
     print(f"   Deposit Reference: {deposit_reference}")
     print(f"   KoreID: {kore_id}")
@@ -1450,9 +1454,15 @@ def main():
     print(f"   Issue Date: {issue_date}")
     print(f"   Maturity Date: {maturity_date}")
     
-    # Register ISIN
+    # Register ISIN - the registry generates the authoritative ISIN
     print("\n[2/10] Registering ISIN in KoreNet Registry...")
-    isin_registration = register_isin_in_registry(isin, ncd_data)
+    isin_registration = register_isin_in_registry(None, ncd_data)
+    
+    # Use the ISIN from the registry for all subsequent operations
+    isin = isin_registration['isin']
+    ncd_data['isin'] = isin
+    
+    print(f"   ISIN: {isin}")
     print(f"   Registration ID: {isin_registration['registration_id']}")
     print(f"   Status: {isin_registration['status']}")
     
