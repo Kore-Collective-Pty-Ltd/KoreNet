@@ -1299,8 +1299,8 @@ def main():
         jwt_token = generate_superadmin_jwt(jwt_secret)
         if jwt_token:
             print("   Production authentication initialized successfully")
-            print(f"   JWT Token: {jwt_token[:50]}...")
-            print(f"   LICK Key: {len(lick_key)} bytes")
+            print("   JWT Token: [REDACTED - token generated]")
+            print("   LICK Key: [REDACTED - key loaded]")
             production_mode = True
         else:
             print("   JWT token generation failed - using local mode")
