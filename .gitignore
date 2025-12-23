@@ -115,3 +115,6 @@ jpmorgan_chase_forced_credits_*/
 *.tgz
 jpmorgan_chase_post_settlement_*/
 *.tgz
+
+# Script execution results
+abn_amro_*_results_*.json
