@@ -21,6 +21,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddMilitaryGradeSecurity();
 
 builder.Services.AddScoped<ISwiftNetGatewayService, SwiftNetGatewayService>();
 builder.Services.AddScoped<IUniversalOrchestrationService, UniversalOrchestrationService>();
@@ -77,9 +78,9 @@ builder.Services.AddGrpcReflection();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80, listenOptions =>
+    options.ListenAnyIP(8080, listenOptions =>
     {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
     });
     
     options.ListenAnyIP(50051, listenOptions =>
