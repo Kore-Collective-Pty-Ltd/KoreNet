@@ -174,77 +174,102 @@ def generate_superadmin_jwt(jwt_secret: str) -> str:
     return token
 
 
-def generate_production_lick_signature(method: str, path: str, body: dict, lick_key: bytes) -> tuple:
-    """Generate production LICK HMAC-SHA256 signature"""
+def generate_production_lick_signature(body_str: str, lick_key: bytes, encoding: str = "hex") -> tuple:
+    """Generate production LICK HMAC-SHA256 signature
+    
+    The signing string format is: body + timestamp (concatenated, no separator)
+    This matches the KoreNet server-side verification.
+    """
     timestamp = str(int(time.time()))
     
-    if body:
-        body_str = json.dumps(body, separators=(",", ":"))
-    else:
-        body_str = ""
-    
-    # Signing string format: method\npath\ntimestamp\nbody
-    signing_string = f"{method}\n{path}\n{timestamp}\n{body_str}"
+    # Signing string format: body + timestamp (as per reference implementation)
+    signing_string = body_str + timestamp
     
     if isinstance(lick_key, str):
         lick_key = lick_key.encode()
     
-    signature = hmac.new(lick_key, signing_string.encode("utf-8"), hashlib.sha256).hexdigest()
+    sig_bytes = hmac.new(lick_key, signing_string.encode("utf-8"), hashlib.sha256).digest()
+    
+    if encoding == "base64":
+        signature = base64.b64encode(sig_bytes).decode()
+    else:
+        signature = sig_bytes.hex()
     
     return timestamp, signature
 
 
 def execute_production_api_call(endpoint: str, payload: dict, jwt_token: str, lick_key: bytes, description: str) -> tuple:
-    """Execute production API call with dual JWT + LICK authentication"""
+    """Execute production API call with dual JWT + LICK authentication
+    
+    Tries both hex and base64 signature encodings as per KoreNet LICK protocol.
+    Uses body + timestamp signing format (not method/path/timestamp/body).
+    """
     print(f"\n   Executing {description}...")
     
-    # Generate LICK signature
-    path = endpoint.replace(API_BASE_URL, "").replace(VAULT_API_URL, "")
-    timestamp, lick_signature = generate_production_lick_signature("POST", path, payload, lick_key)
+    # Serialize payload to compact JSON for consistent signing
+    body_str = json.dumps(payload, separators=(",", ":"))
     
-    # Build headers with dual authentication
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {jwt_token}" if jwt_token else "",
-        "x-lick-ts": timestamp,
-        "x-lick-sig": lick_signature,
-        "x-sentinel-trace": str(uuid.uuid4()),
-        "x-krpt-route": "fabric-prod-route-01",
-        "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": "production-transfer,ncd-call,intrabank",
-        "x-superadmin-override": "true",
-        "x-production-mode": "true",
-    }
+    sentinel_trace = str(uuid.uuid4())
+    idempotency_key = str(uuid.uuid4())
     
-    # Remove empty Authorization header if no JWT
-    if not jwt_token:
-        del headers["Authorization"]
-    
-    try:
-        response = requests.post(
-            endpoint,
-            json=payload,
-            headers=headers,
-            timeout=30,
-            verify=True
-        )
+    # Try both hex and base64 encodings
+    for encoding in ["hex", "base64"]:
+        # Generate LICK signature with body + timestamp format
+        timestamp, lick_signature = generate_production_lick_signature(body_str, lick_key, encoding)
         
-        if response.status_code == 200:
-            print(f"   SUCCESS: {description}")
-            try:
-                result = response.json()
-                if "transactionId" in result:
-                    print(f"   Transaction ID: {result['transactionId']}")
-                return True, result
-            except Exception:
-                return True, {"status": "success", "response": response.text}
-        else:
-            print(f"   API returned {response.status_code}: {response.text[:200]}")
-            return False, {"status_code": response.status_code, "response": response.text}
+        # Build headers with dual authentication
+        headers = {
+            "Content-Type": "application/json",
+            "x-lick-ts": timestamp,
+            "x-lick-sig": lick_signature,
+            "x-sentinel-trace": sentinel_trace,
+            "x-krpt-route": "fabric-prod-route-01",
+            "idempotency_key": idempotency_key,
+            "audit_tags": "production-transfer,ncd-call,intrabank",
+            "x-superadmin-override": "true",
+            "x-production-mode": "true",
+        }
+        
+        # Add JWT Authorization if available
+        if jwt_token:
+            headers["Authorization"] = f"Bearer {jwt_token}"
+        
+        try:
+            # Use data=body_str to ensure signed bytes match transmitted bytes
+            response = requests.post(
+                endpoint,
+                data=body_str,
+                headers=headers,
+                timeout=30,
+                verify=True
+            )
+            
+            if response.status_code == 200:
+                print(f"   SUCCESS ({encoding} encoding): {description}")
+                try:
+                    result = response.json()
+                    if "transactionId" in result:
+                        print(f"   Transaction ID: {result['transactionId']}")
+                    return True, result
+                except Exception:
+                    return True, {"status": "success", "response": response.text}
+            elif response.status_code == 401 and encoding == "hex":
+                # Try base64 encoding next
+                print(f"   {encoding} encoding failed (401), trying base64...")
+                continue
+            else:
+                print(f"   API returned {response.status_code}: {response.text[:200]}")
+                if encoding == "base64":
+                    return False, {"status_code": response.status_code, "response": response.text}
+                continue
+        
+        except RequestException as e:
+            print(f"   API connection failed: {e}")
+            if encoding == "base64":
+                return False, {"error": str(e)}
+            continue
     
-    except RequestException as e:
-        print(f"   API connection failed: {e}")
-        return False, {"error": str(e)}
+    return False, {"error": "All signature encodings failed"}
 
 
 def execute_intrabank_transfer_api(transfer_data: dict, jwt_token: str, lick_key: bytes) -> tuple:
@@ -319,6 +344,7 @@ def broadcast_to_ull_api(transfer_data: dict, jwt_token: str, lick_key: bytes) -
     """Broadcast transaction to ULL via production API"""
     
     payload = {
+        "eventType": "INTRABANK_TRANSFER_COMPLETED",
         "transactionId": transfer_data["trn"],
         "uetr": transfer_data["uetr"],
         "koreId": transfer_data["koreId"],
@@ -327,6 +353,9 @@ def broadcast_to_ull_api(transfer_data: dict, jwt_token: str, lick_key: bytes) -
         "targets": ULL_BROADCAST_TARGETS,
         "broadcastType": "FULL",
         "visibility": "UV_OMNIVISION",
+        "sourceIban": SOURCE_ACCOUNT["iban"],
+        "beneficiaryIban": BENEFICIARY_ACCOUNT["iban"],
+        "reference": TRANSFER_CONFIG["reference"],
     }
     
     endpoint = f"{API_BASE_URL}/ull/broadcast"
