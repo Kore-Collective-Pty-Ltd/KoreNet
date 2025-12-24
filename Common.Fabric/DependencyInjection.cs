@@ -67,7 +67,12 @@ namespace Common.Fabric
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
             
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
+            // SwiftTemplateLibrary - Centralized SWIFT message templates with KoreID, ULL, BALKC, compliance, and notarization
+            // Provides standardized templates for MT103, MT199, MT910, PACS.008, PAIN.001 messages
+            services.AddScoped<ISwiftTemplateLibrary, SwiftTemplateLibrary>();
             services.AddScoped<ISwiftMessageGenerationService, SwiftMessageGenerationService>();
+            services.AddScoped<ISwiftComplianceService, SwiftComplianceService>();
+            services.AddScoped<IAdvancedSwiftOrchestrationService, AdvancedSwiftOrchestrationService>();
             services.AddScoped<IFourSignatoryNotarizationService, FourSignatoryNotarizationService>();
             services.AddScoped<IComprehensiveTraceGenerationService, ComprehensiveTraceGenerationService>();
 
