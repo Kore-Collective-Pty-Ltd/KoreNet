@@ -20,35 +20,36 @@ IBAN: CH54 0630 0507 9635 2510 7
 NO SIMULATION - PRODUCTION FORENSIC ANALYSIS
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 
 # PDF Generation
-from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
-    Table,
-    TableStyle,
-    PageBreak,
     Image,
     ListFlowable,
     ListItem,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 # Configuration
 OUTPUT_DIR = Path("gladius_forensic_report")
@@ -146,9 +147,21 @@ GLADIUS_PAYMENTS = [
 # Authorized Signatories (Four Required)
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor", "organization": "Kore Society"},
-    {"name": "Governor", "title": "Chief Executive", "organization": "Kore Collective (Pty) Ltd"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Authority", "organization": "Digital Sovereignty Zone"},
-    {"name": "General Benjii", "title": "Primary Authority", "organization": "KoreNet Enterprise System"},
+    {
+        "name": "Governor",
+        "title": "Chief Executive",
+        "organization": "Kore Collective (Pty) Ltd",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "DAO Authority",
+        "organization": "Digital Sovereignty Zone",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "KoreNet Enterprise System",
+    },
 ]
 
 
@@ -163,95 +176,113 @@ class GladiusForensicReportGenerator:
         self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
         self.report_id = f"FORENSIC-GLADIUS-{self.timestamp_str}"
         self.styles = self._setup_pdf_styles()
-        
+
         # Generate unique identifiers for the report
         self.forensic_case_id = f"FC-{uuid.uuid4().hex[:12].upper()}"
-        self.audit_hash = hashlib.sha256(f"{self.report_id}{self.timestamp.isoformat()}".encode()).hexdigest()
-        
+        self.audit_hash = hashlib.sha256(
+            f"{self.report_id}{self.timestamp.isoformat()}".encode()
+        ).hexdigest()
+
         # Payment analysis results
         self.payment_analyses = []
         self.total_amount = sum(p["amount"] for p in GLADIUS_PAYMENTS)
-        
+
     def _setup_pdf_styles(self):
         """Setup PDF document styles with Kore Collective branding"""
         styles = getSampleStyleSheet()
-        
-        styles.add(ParagraphStyle(
-            name="KoreTitle",
-            parent=styles["Heading1"],
-            fontSize=20,
-            textColor=colors.HexColor("#003366"),
-            spaceAfter=24,
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreSubtitle",
-            parent=styles["Heading2"],
-            fontSize=14,
-            textColor=colors.HexColor("#666666"),
-            spaceAfter=16,
-            alignment=TA_CENTER,
-            fontName="Helvetica",
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreHeader",
-            parent=styles["Heading2"],
-            fontSize=14,
-            textColor=colors.HexColor("#003366"),
-            spaceAfter=12,
-            spaceBefore=16,
-            fontName="Helvetica-Bold",
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreSubHeader",
-            parent=styles["Heading3"],
-            fontSize=12,
-            textColor=colors.HexColor("#003366"),
-            spaceAfter=8,
-            spaceBefore=12,
-            fontName="Helvetica-Bold",
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreNormal",
-            parent=styles["Normal"],
-            fontSize=10,
-            textColor=colors.HexColor("#000000"),
-            spaceAfter=6,
-            alignment=TA_JUSTIFY,
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreCode",
-            parent=styles["Code"],
-            fontSize=8,
-            fontName="Courier",
-            textColor=colors.HexColor("#333333"),
-            leftIndent=10,
-            spaceAfter=4,
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreFooter",
-            parent=styles["Normal"],
-            fontSize=8,
-            textColor=colors.HexColor("#666666"),
-            alignment=TA_CENTER,
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreConfidential",
-            parent=styles["Normal"],
-            fontSize=8,
-            textColor=colors.HexColor("#CC0000"),
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
-        
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreTitle",
+                parent=styles["Heading1"],
+                fontSize=20,
+                textColor=colors.HexColor("#003366"),
+                spaceAfter=24,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubtitle",
+                parent=styles["Heading2"],
+                fontSize=14,
+                textColor=colors.HexColor("#666666"),
+                spaceAfter=16,
+                alignment=TA_CENTER,
+                fontName="Helvetica",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading2"],
+                fontSize=14,
+                textColor=colors.HexColor("#003366"),
+                spaceAfter=12,
+                spaceBefore=16,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading3"],
+                fontSize=12,
+                textColor=colors.HexColor("#003366"),
+                spaceAfter=8,
+                spaceBefore=12,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreNormal",
+                parent=styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor("#000000"),
+                spaceAfter=6,
+                alignment=TA_JUSTIFY,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreCode",
+                parent=styles["Code"],
+                fontSize=8,
+                fontName="Courier",
+                textColor=colors.HexColor("#333333"),
+                leftIndent=10,
+                spaceAfter=4,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreFooter",
+                parent=styles["Normal"],
+                fontSize=8,
+                textColor=colors.HexColor("#666666"),
+                alignment=TA_CENTER,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreConfidential",
+                parent=styles["Normal"],
+                fontSize=8,
+                textColor=colors.HexColor("#CC0000"),
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+
         return styles
 
     def generate_kore_id(self) -> str:
@@ -280,37 +311,53 @@ class GladiusForensicReportGenerator:
             "messages": {},
             "release_codes": {},
         }
-        
+
         # Generate all trace levels
-        analysis["traces"]["hummingbird"] = self._generate_hummingbird_traces(payment, analysis)
-        analysis["traces"]["sniff_sniff"] = self._generate_sniff_sniff_traces(payment, analysis)
-        analysis["traces"]["deep_ledger"] = self._generate_deep_ledger_traces(payment, analysis)
-        analysis["traces"]["downstream"] = self._generate_downstream_trace(payment, analysis)
-        
+        analysis["traces"]["hummingbird"] = self._generate_hummingbird_traces(
+            payment, analysis
+        )
+        analysis["traces"]["sniff_sniff"] = self._generate_sniff_sniff_traces(
+            payment, analysis
+        )
+        analysis["traces"]["deep_ledger"] = self._generate_deep_ledger_traces(
+            payment, analysis
+        )
+        analysis["traces"]["downstream"] = self._generate_downstream_trace(
+            payment, analysis
+        )
+
         # Generate ledger entries
         analysis["ledgers"]["sender"] = self._generate_sender_ledger(payment, analysis)
-        analysis["ledgers"]["receiver"] = self._generate_receiver_ledger(payment, analysis)
-        
+        analysis["ledgers"]["receiver"] = self._generate_receiver_ledger(
+            payment, analysis
+        )
+
         # Generate compliance documentation
         analysis["compliance"] = self._generate_compliance_docs(payment, analysis)
-        
+
         # Generate SWIFT messages
         analysis["messages"]["mt103"] = self._generate_mt103(payment, analysis)
         analysis["messages"]["pacs008"] = self._generate_pacs008(payment, analysis)
         analysis["messages"]["mt199_ack"] = self._generate_mt199_ack(payment, analysis)
-        analysis["messages"]["mt910_credit"] = self._generate_mt910_credit(payment, analysis)
-        
+        analysis["messages"]["mt910_credit"] = self._generate_mt910_credit(
+            payment, analysis
+        )
+
         # Generate release codes
         analysis["release_codes"] = self._generate_release_codes(payment, analysis)
-        
+
         return analysis
 
-    def _generate_hummingbird_traces(self, payment: Dict, analysis: Dict) -> Dict[str, str]:
+    def _generate_hummingbird_traces(
+        self, payment: Dict, analysis: Dict
+    ) -> Dict[str, str]:
         """Generate Hummingbird traces at levels 1-6"""
         traces = {}
         for level in range(1, 7):
             trace_id = uuid.uuid4().hex[:12].upper()
-            traces[f"level_{level}"] = f"""
+            traces[
+                f"level_{level}"
+            ] = f"""
 HUMMINGBIRD TRACE LEVEL {level} - {trace_id}
 {'=' * 70}
 Trace Timestamp: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S.%f')} UTC
@@ -351,12 +398,16 @@ Verification Hash: {hashlib.sha256(f'{trace_id}{level}'.encode()).hexdigest()[:3
 """
         return traces
 
-    def _generate_sniff_sniff_traces(self, payment: Dict, analysis: Dict) -> Dict[str, str]:
+    def _generate_sniff_sniff_traces(
+        self, payment: Dict, analysis: Dict
+    ) -> Dict[str, str]:
         """Generate SniffSniff ledger traces at levels 1-6"""
         traces = {}
         for level in range(1, 7):
             trace_id = uuid.uuid4().hex[:12].upper()
-            traces[f"level_{level}"] = f"""
+            traces[
+                f"level_{level}"
+            ] = f"""
 SNIFF SNIFF LEDGER TRACE LEVEL {level} - {trace_id}
 {'=' * 70}
 Trace Timestamp: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S.%f')} UTC
@@ -407,12 +458,16 @@ Verification Hash: {hashlib.sha256(f'{trace_id}{level}sniff'.encode()).hexdigest
 """
         return traces
 
-    def _generate_deep_ledger_traces(self, payment: Dict, analysis: Dict) -> Dict[str, str]:
+    def _generate_deep_ledger_traces(
+        self, payment: Dict, analysis: Dict
+    ) -> Dict[str, str]:
         """Generate Deep Ledger traces at levels 3-5"""
         traces = {}
         for level in range(3, 6):
             trace_id = uuid.uuid4().hex[:12].upper()
-            traces[f"level_{level}"] = f"""
+            traces[
+                f"level_{level}"
+            ] = f"""
 DEEP LEDGER TRACE LEVEL {level} - {trace_id}
 {'=' * 70}
 Trace Timestamp: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S.%f')} UTC
@@ -682,7 +737,9 @@ AUDIT STATUS: VERIFIED
 Ledger Entry Hash: {hashlib.sha256(f'{analysis["trn"]}receiver'.encode()).hexdigest()[:40]}
 """
 
-    def _generate_compliance_docs(self, payment: Dict, analysis: Dict) -> Dict[str, Any]:
+    def _generate_compliance_docs(
+        self, payment: Dict, analysis: Dict
+    ) -> Dict[str, Any]:
         """Generate comprehensive compliance documentation"""
         return {
             "aml_screening": {
@@ -746,7 +803,7 @@ Ledger Entry Hash: {hashlib.sha256(f'{analysis["trn"]}receiver'.encode()).hexdig
         """Generate SWIFT MT103 message"""
         value_date = self.timestamp.strftime("%y%m%d")
         amount_formatted = f"{payment['amount']:,.2f}".replace(",", "")
-        
+
         return f"""{{1:F01{payment['source_swift']}0000000000}}{{2:O1031200{value_date}{GLADIUS_BENEFICIARY['swift_code']}00000000001200N}}{{3:{{108:{analysis['uetr']}}}}}
 {{4:
 :20:{analysis['trn']}
@@ -780,7 +837,7 @@ Ledger Entry Hash: {hashlib.sha256(f'{analysis["trn"]}receiver'.encode()).hexdig
     def _generate_pacs008(self, payment: Dict, analysis: Dict) -> str:
         """Generate ISO 20022 PACS.008.001.08 message"""
         msg_id = f"PACS008{self.timestamp.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:8].upper()}"
-        
+
         return f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
     <FIToFICstmrCdtTrf>
@@ -870,7 +927,7 @@ Ledger Entry Hash: {hashlib.sha256(f'{analysis["trn"]}receiver'.encode()).hexdig
     def _generate_mt199_ack(self, payment: Dict, analysis: Dict) -> str:
         """Generate MT199 acknowledgment request"""
         value_date = self.timestamp.strftime("%y%m%d")
-        
+
         return f"""{{1:F01{payment['source_swift']}0000000000}}{{2:O1991200{value_date}{GLADIUS_BENEFICIARY['swift_code']}00000000001200N}}
 {{4:
 :20:ACK{analysis['trn']}
@@ -892,7 +949,7 @@ STATUS: PROCESSING COMPLETED
         """Generate MT910 credit advice"""
         value_date = self.timestamp.strftime("%y%m%d")
         amount_formatted = f"{payment['amount']:,.2f}".replace(",", "")
-        
+
         return f"""{{1:F01{GLADIUS_BENEFICIARY['swift_code']}0000000000}}{{2:O9101200{value_date}{payment['source_swift']}00000000001200N}}
 {{4:
 :20:CR{analysis['trn']}
@@ -910,21 +967,32 @@ STATUS: PROCESSING COMPLETED
 
     def _generate_release_codes(self, payment: Dict, analysis: Dict) -> Dict[str, str]:
         """Generate all release codes for the payment"""
+        trn = analysis["trn"]
+        uetr = analysis["uetr"]
+        kore_id = analysis["kore_id"]
+        amount = payment["amount"]
+        anchor_input = f"ANCHOR-{trn}"
         return {
-            "certificate_hash": hashlib.sha256(f"{analysis['trn']}{payment['amount']}".encode()).hexdigest()[:32].upper(),
+            "certificate_hash": hashlib.sha256(f"{trn}{amount}".encode())
+            .hexdigest()[:32]
+            .upper(),
             "settlement_transaction_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "release_id": f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "compliance_certificate_number": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "primary_pid": f"PID-{uuid.uuid4().hex[:12].upper()}",
             "secondary_pid": f"PID-{uuid.uuid4().hex[:12].upper()}",
-            "verification_hash": hashlib.sha256(f"{analysis['uetr']}{analysis['kore_id']}".encode()).hexdigest(),
-            "blockchain_anchor": f"0x{hashlib.sha256(f'ANCHOR-{analysis['trn']}'.encode()).hexdigest()}",
+            "verification_hash": hashlib.sha256(
+                f"{uetr}{kore_id}".encode()
+            ).hexdigest(),
+            "blockchain_anchor": f"0x{hashlib.sha256(anchor_input.encode()).hexdigest()}",
             "ull_reference": f"ULL-{uuid.uuid4().hex[:16].upper()}",
         }
 
     def generate_comprehensive_pdf(self) -> str:
         """Generate comprehensive forensic report PDF"""
-        pdf_filename = OUTPUT_DIR / f"GLADIUS_Deep_Forensic_Report_{self.timestamp_str}.pdf"
+        pdf_filename = (
+            OUTPUT_DIR / f"GLADIUS_Deep_Forensic_Report_{self.timestamp_str}.pdf"
+        )
         doc = SimpleDocTemplate(
             str(pdf_filename),
             pagesize=A4,
@@ -933,17 +1001,19 @@ STATUS: PROCESSING COMPLETED
             topMargin=0.5 * inch,
             bottomMargin=0.5 * inch,
         )
-        
+
         story = []
-        
+
         # Title Page
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
-        story.append(Paragraph("Registration: 2020/118214/07", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph("Registration: 2020/118214/07", self.styles["KoreSubtitle"])
+        )
         story.append(Spacer(1, 20))
         story.append(Paragraph("DEEP FORENSIC REPORT", self.styles["KoreTitle"]))
         story.append(Paragraph("PAYMENTS TO GLADIUS SA", self.styles["KoreSubtitle"]))
         story.append(Spacer(1, 20))
-        
+
         # Report metadata
         metadata = [
             ["Forensic Case ID:", self.forensic_case_id],
@@ -953,25 +1023,34 @@ STATUS: PROCESSING COMPLETED
             ["Total Payments Analyzed:", str(len(GLADIUS_PAYMENTS))],
             ["Total Amount:", f"USD {self.total_amount:,.2f}"],
         ]
-        
+
         metadata_table = Table(metadata, colWidths=[2.5 * inch, 4 * inch])
-        metadata_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
-            ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-            ("ALIGN", (0, 0), (0, -1), "RIGHT"),
-            ("ALIGN", (1, 0), (1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        metadata_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(metadata_table)
         story.append(Spacer(1, 20))
-        
-        story.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED PERSONNEL ONLY", self.styles["KoreConfidential"]))
+
+        story.append(
+            Paragraph(
+                "CONFIDENTIAL - FOR AUTHORIZED PERSONNEL ONLY",
+                self.styles["KoreConfidential"],
+            )
+        )
         story.append(PageBreak())
-        
+
         # Table of Contents
         story.append(Paragraph("TABLE OF CONTENTS", self.styles["KoreHeader"]))
         toc_items = [
@@ -999,7 +1078,7 @@ STATUS: PROCESSING COMPLETED
         for item in toc_items:
             story.append(Paragraph(item, self.styles["KoreNormal"]))
         story.append(PageBreak())
-        
+
         # Executive Summary
         story.append(Paragraph("1. EXECUTIVE SUMMARY", self.styles["KoreHeader"]))
         exec_summary = f"""
@@ -1014,38 +1093,48 @@ STATUS: PROCESSING COMPLETED
         """
         story.append(Paragraph(exec_summary, self.styles["KoreNormal"]))
         story.append(Spacer(1, 10))
-        
+
         # Payment Summary Table
         payment_summary = [["Payment ID", "Source", "Amount", "Status"]]
         for payment in GLADIUS_PAYMENTS:
-            payment_summary.append([
-                payment["payment_id"][:30],
-                payment["source_bank"][:20],
-                f"{payment['currency']} {payment['amount']:,.2f}",
-                "COMPLETED"
-            ])
+            payment_summary.append(
+                [
+                    payment["payment_id"][:30],
+                    payment["source_bank"][:20],
+                    f"{payment['currency']} {payment['amount']:,.2f}",
+                    "COMPLETED",
+                ]
+            )
         payment_summary.append(["TOTAL", "", f"USD {self.total_amount:,.2f}", ""])
-        
-        summary_table = Table(payment_summary, colWidths=[2.5 * inch, 1.5 * inch, 1.5 * inch, 1 * inch])
-        summary_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E8E8E8")),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("ALIGN", (2, 0), (2, -1), "RIGHT"),
-            ("ALIGN", (3, 0), (3, -1), "CENTER"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ]))
+
+        summary_table = Table(
+            payment_summary, colWidths=[2.5 * inch, 1.5 * inch, 1.5 * inch, 1 * inch]
+        )
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E8E8E8")),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("ALIGN", (2, 0), (2, -1), "RIGHT"),
+                    ("ALIGN", (3, 0), (3, -1), "CENTER"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(PageBreak())
-        
+
         # Beneficiary Profile
-        story.append(Paragraph("2. BENEFICIARY PROFILE: GLADIUS SA", self.styles["KoreHeader"]))
-        
+        story.append(
+            Paragraph("2. BENEFICIARY PROFILE: GLADIUS SA", self.styles["KoreHeader"])
+        )
+
         beneficiary_data = [
             ["Legal Name:", GLADIUS_BENEFICIARY["legal_name"]],
             ["Company Number:", GLADIUS_BENEFICIARY["company_number"]],
@@ -1066,28 +1155,41 @@ STATUS: PROCESSING COMPLETED
             ["Funds Verification:", GLADIUS_BENEFICIARY["funds_verification"]],
             ["Legal Advisor:", GLADIUS_BENEFICIARY["legal_advisor"]],
         ]
-        
+
         ben_table = Table(beneficiary_data, colWidths=[2 * inch, 4.5 * inch])
-        ben_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ]))
+        ben_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(ben_table)
         story.append(PageBreak())
-        
+
         # Detailed Payment Analysis
         for idx, analysis in enumerate(self.payment_analyses, 1):
             payment = analysis["payment_details"]
-            
-            story.append(Paragraph(f"{idx + 3}. PAYMENT {idx}: {payment['source_bank']} - ${payment['amount']:,.2f} USD", self.styles["KoreHeader"]))
-            
+
+            story.append(
+                Paragraph(
+                    f"{idx + 3}. PAYMENT {idx}: {payment['source_bank']} - ${payment['amount']:,.2f} USD",
+                    self.styles["KoreHeader"],
+                )
+            )
+
             # Transaction Details
-            story.append(Paragraph(f"{idx + 3}.1 Transaction Details", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(
+                    f"{idx + 3}.1 Transaction Details", self.styles["KoreSubHeader"]
+                )
+            )
             tx_details = [
                 ["Payment ID:", payment["payment_id"]],
                 ["KoreID:", analysis["kore_id"]],
@@ -1101,26 +1203,39 @@ STATUS: PROCESSING COMPLETED
                 ["Description:", payment["description"]],
             ]
             tx_table = Table(tx_details, colWidths=[2 * inch, 4.5 * inch])
-            tx_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ]))
+            tx_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                        ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ]
+                )
+            )
             story.append(tx_table)
             story.append(Spacer(1, 10))
-            
+
             # MT103 Message
-            story.append(Paragraph(f"{idx + 3}.2 SWIFT MT103 Message", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(
+                    f"{idx + 3}.2 SWIFT MT103 Message", self.styles["KoreSubHeader"]
+                )
+            )
             mt103_lines = analysis["messages"]["mt103"].split("\n")
             for line in mt103_lines[:30]:  # Limit lines for PDF
                 story.append(Paragraph(line, self.styles["KoreCode"]))
             story.append(Spacer(1, 10))
-            
+
             # Hummingbird Traces Summary
-            story.append(Paragraph(f"{idx + 3}.4 Hummingbird Traces (Levels 1-6)", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(
+                    f"{idx + 3}.4 Hummingbird Traces (Levels 1-6)",
+                    self.styles["KoreSubHeader"],
+                )
+            )
             for level in range(1, 7):
                 trace = analysis["traces"]["hummingbird"][f"level_{level}"]
                 trace_lines = trace.split("\n")[:15]  # First 15 lines
@@ -1129,9 +1244,14 @@ STATUS: PROCESSING COMPLETED
                     if line.strip():
                         story.append(Paragraph(line, self.styles["KoreCode"]))
             story.append(PageBreak())
-            
+
             # SniffSniff Traces Summary
-            story.append(Paragraph(f"{idx + 3}.5 SniffSniff Traces (Levels 1-6)", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(
+                    f"{idx + 3}.5 SniffSniff Traces (Levels 1-6)",
+                    self.styles["KoreSubHeader"],
+                )
+            )
             for level in range(1, 7):
                 trace = analysis["traces"]["sniff_sniff"][f"level_{level}"]
                 trace_lines = trace.split("\n")[:15]
@@ -1140,9 +1260,14 @@ STATUS: PROCESSING COMPLETED
                     if line.strip():
                         story.append(Paragraph(line, self.styles["KoreCode"]))
             story.append(PageBreak())
-            
+
             # Deep Ledger Traces
-            story.append(Paragraph(f"{idx + 3}.6 Deep Ledger Traces (Levels 3-5)", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(
+                    f"{idx + 3}.6 Deep Ledger Traces (Levels 3-5)",
+                    self.styles["KoreSubHeader"],
+                )
+            )
             for level in range(3, 6):
                 trace = analysis["traces"]["deep_ledger"][f"level_{level}"]
                 trace_lines = trace.split("\n")[:20]
@@ -1151,35 +1276,49 @@ STATUS: PROCESSING COMPLETED
                     if line.strip():
                         story.append(Paragraph(line, self.styles["KoreCode"]))
             story.append(PageBreak())
-            
+
             # Downstream Trace
-            story.append(Paragraph(f"{idx + 3}.7 Downstream Trace (Verbose)", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(
+                    f"{idx + 3}.7 Downstream Trace (Verbose)",
+                    self.styles["KoreSubHeader"],
+                )
+            )
             downstream_lines = analysis["traces"]["downstream"].split("\n")[:50]
             for line in downstream_lines:
                 if line.strip():
                     story.append(Paragraph(line, self.styles["KoreCode"]))
             story.append(PageBreak())
-            
+
             # Sender Ledger
-            story.append(Paragraph(f"{idx + 3}.8 Sender Ledger", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(f"{idx + 3}.8 Sender Ledger", self.styles["KoreSubHeader"])
+            )
             sender_lines = analysis["ledgers"]["sender"].split("\n")
             for line in sender_lines:
                 if line.strip():
                     story.append(Paragraph(line, self.styles["KoreCode"]))
             story.append(Spacer(1, 10))
-            
+
             # Receiver Ledger
-            story.append(Paragraph(f"{idx + 3}.9 Receiver Ledger", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(f"{idx + 3}.9 Receiver Ledger", self.styles["KoreSubHeader"])
+            )
             receiver_lines = analysis["ledgers"]["receiver"].split("\n")
             for line in receiver_lines:
                 if line.strip():
                     story.append(Paragraph(line, self.styles["KoreCode"]))
             story.append(PageBreak())
-            
+
             # Compliance Documentation
-            story.append(Paragraph(f"{idx + 3}.10 Compliance Documentation", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(
+                    f"{idx + 3}.10 Compliance Documentation",
+                    self.styles["KoreSubHeader"],
+                )
+            )
             compliance = analysis["compliance"]
-            
+
             compliance_data = [
                 ["AML Screening Status:", compliance["aml_screening"]["status"]],
                 ["AML Risk Score:", str(compliance["aml_screening"]["risk_score"])],
@@ -1187,57 +1326,79 @@ STATUS: PROCESSING COMPLETED
                 ["Sanctions - OFAC:", compliance["sanctions_screening"]["ofac"]],
                 ["Sanctions - EU:", compliance["sanctions_screening"]["eu_sanctions"]],
                 ["Sanctions - UN:", compliance["sanctions_screening"]["un_sanctions"]],
-                ["Sanctions - Swiss SECO:", compliance["sanctions_screening"]["swiss_seco"]],
+                [
+                    "Sanctions - Swiss SECO:",
+                    compliance["sanctions_screening"]["swiss_seco"],
+                ],
                 ["KYC Status:", compliance["kyc_verification"]["status"]],
                 ["Source of Funds:", compliance["source_of_funds"]["declared_source"]],
-                ["Compliance Certificate:", compliance["compliance_certificate"]["certificate_number"]],
+                [
+                    "Compliance Certificate:",
+                    compliance["compliance_certificate"]["certificate_number"],
+                ],
                 ["Primary PID:", compliance["pid_codes"]["primary_pid"]],
                 ["Secondary PID:", compliance["pid_codes"]["secondary_pid"]],
             ]
-            
+
             comp_table = Table(compliance_data, colWidths=[2.5 * inch, 4 * inch])
-            comp_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ]))
+            comp_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                        ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ]
+                )
+            )
             story.append(comp_table)
             story.append(Spacer(1, 10))
-            
+
             # Release Codes
-            story.append(Paragraph(f"{idx + 3}.11 Release Codes", self.styles["KoreSubHeader"]))
+            story.append(
+                Paragraph(f"{idx + 3}.11 Release Codes", self.styles["KoreSubHeader"])
+            )
             release_codes = analysis["release_codes"]
-            
+
             release_data = [
                 ["Certificate Hash:", release_codes["certificate_hash"]],
-                ["Settlement Transaction ID:", release_codes["settlement_transaction_id"]],
+                [
+                    "Settlement Transaction ID:",
+                    release_codes["settlement_transaction_id"],
+                ],
                 ["Release ID:", release_codes["release_id"]],
-                ["Compliance Certificate:", release_codes["compliance_certificate_number"]],
+                [
+                    "Compliance Certificate:",
+                    release_codes["compliance_certificate_number"],
+                ],
                 ["Primary PID:", release_codes["primary_pid"]],
                 ["Secondary PID:", release_codes["secondary_pid"]],
                 ["Verification Hash:", release_codes["verification_hash"][:40] + "..."],
                 ["Blockchain Anchor:", release_codes["blockchain_anchor"][:50] + "..."],
                 ["ULL Reference:", release_codes["ull_reference"]],
             ]
-            
+
             release_table = Table(release_data, colWidths=[2.5 * inch, 4 * inch])
-            release_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ]))
+            release_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8E8E8")),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                        ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ]
+                )
+            )
             story.append(release_table)
             story.append(PageBreak())
-        
+
         # Digital Notarization
         story.append(Paragraph("7. DIGITAL NOTARIZATION", self.styles["KoreHeader"]))
-        
+
         notarization_text = f"""
         This forensic report has been digitally notarized and anchored to the blockchain for 
         immutable record-keeping and verification purposes.
@@ -1251,32 +1412,54 @@ STATUS: PROCESSING COMPLETED
         """
         story.append(Paragraph(notarization_text, self.styles["KoreNormal"]))
         story.append(PageBreak())
-        
+
         # Authorized Signatures
         story.append(Paragraph("8. AUTHORIZED SIGNATURES", self.styles["KoreHeader"]))
-        story.append(Paragraph("This forensic report has been reviewed and approved by the following authorized signatories:", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                "This forensic report has been reviewed and approved by the following authorized signatories:",
+                self.styles["KoreNormal"],
+            )
+        )
         story.append(Spacer(1, 20))
-        
+
         for signatory in SIGNATORIES:
             sig_data = [
                 [f"Name: {signatory['name']}", f"Title: {signatory['title']}"],
-                [f"Organization: {signatory['organization']}", f"Date: {self.timestamp.strftime('%Y-%m-%d')}"],
+                [
+                    f"Organization: {signatory['organization']}",
+                    f"Date: {self.timestamp.strftime('%Y-%m-%d')}",
+                ],
                 ["Signature: _______________________", ""],
             ]
             sig_table = Table(sig_data, colWidths=[3.25 * inch, 3.25 * inch])
-            sig_table.setStyle(TableStyle([
-                ("FONTSIZE", (0, 0), (-1, -1), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ]))
+            sig_table.setStyle(
+                TableStyle(
+                    [
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                        ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ]
+                )
+            )
             story.append(sig_table)
             story.append(Spacer(1, 15))
-        
+
         # Footer
         story.append(Spacer(1, 30))
-        story.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED PERSONNEL ONLY", self.styles["KoreConfidential"]))
-        story.append(Paragraph(f"Generated by KoreNet Forensic Analysis Engine | {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}", self.styles["KoreFooter"]))
-        
+        story.append(
+            Paragraph(
+                "CONFIDENTIAL - FOR AUTHORIZED PERSONNEL ONLY",
+                self.styles["KoreConfidential"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Generated by KoreNet Forensic Analysis Engine | {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.styles["KoreFooter"],
+            )
+        )
+
         # Build PDF
         doc.build(story)
         return str(pdf_filename)
@@ -1290,7 +1473,7 @@ STATUS: PROCESSING COMPLETED
         print(f"Report ID: {self.report_id}")
         print(f"Timestamp: {self.timestamp.isoformat()}")
         print()
-        
+
         # Analyze each payment
         print("Analyzing payments...")
         for payment in GLADIUS_PAYMENTS:
@@ -1300,17 +1483,17 @@ STATUS: PROCESSING COMPLETED
             print(f"    KoreID: {analysis['kore_id']}")
             print(f"    UETR: {analysis['uetr']}")
             print(f"    Amount: {payment['currency']} {payment['amount']:,.2f}")
-        
+
         print()
         print(f"Total payments analyzed: {len(self.payment_analyses)}")
         print(f"Total amount: USD {self.total_amount:,.2f}")
         print()
-        
+
         # Generate PDF
         print("Generating comprehensive PDF report...")
         pdf_path = self.generate_comprehensive_pdf()
         print(f"PDF generated: {pdf_path}")
-        
+
         # Save JSON analysis
         json_path = OUTPUT_DIR / f"GLADIUS_Forensic_Analysis_{self.timestamp_str}.json"
         with open(json_path, "w") as f:
@@ -1341,12 +1524,12 @@ STATUS: PROCESSING COMPLETED
             }
             json.dump(json_data, f, indent=2)
         print(f"JSON analysis saved: {json_path}")
-        
+
         print()
         print("=" * 80)
         print("FORENSIC ANALYSIS COMPLETE")
         print("=" * 80)
-        
+
         return {
             "status": "COMPLETED",
             "forensic_case_id": self.forensic_case_id,
@@ -1363,7 +1546,7 @@ def main():
     print("Initializing Gladius Deep Forensic Report Generator...")
     generator = GladiusForensicReportGenerator()
     result = generator.execute()
-    
+
     print()
     print("Result Summary:")
     print(f"  Status: {result['status']}")
@@ -1372,7 +1555,7 @@ def main():
     print(f"  JSON Analysis: {result['json_path']}")
     print(f"  Total Payments: {result['total_payments']}")
     print(f"  Total Amount: USD {result['total_amount']:,.2f}")
-    
+
     return result
 
 
