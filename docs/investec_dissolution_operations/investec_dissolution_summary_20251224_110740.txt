@@ -1,0 +1,75 @@
+================================================================================
+INVESTEC 100B EUR/USD DISSOLUTION OPERATIONS SUMMARY
+================================================================================
+
+Run ID: INVESTEC-DISS-20251224110740-2696AAF7
+Timestamp: 2025-12-24T11:07:40.062753+00:00
+Status: IN_PROGRESS
+Bank: Investec Bank Limited
+SWIFT: IVESZAJJ
+
+--------------------------------------------------------------------------------
+DISSOLUTIONS
+--------------------------------------------------------------------------------
+
+Dissolution ID: DISS-INV-20251224110740-85744B26
+Type: INVESTEC_100B_EUR_COURTESY_DEPOSIT
+Amount: EUR 100,000,000,000.00
+KoreID: KORE-DISS-INV-24122511/D383426D
+UETR: b39df7c0-4c3a-44c0-9f20-5bb3e9a74ca8
+Status: COMPLETED
+Phases Completed: FUND_RELEASE, PAIRING_DISSOLUTION
+
+Dissolution ID: DISS-INV-20251224110740-355E1D5D
+Type: INVESTEC_100B_USD_COURTESY_DEPOSIT
+Amount: USD 100,000,000,000.00
+KoreID: KORE-DISS-INV-24122511/641BB7AD
+UETR: 9de23a2a-5f15-44c0-9f9d-83070e61c7b3
+Status: COMPLETED
+Phases Completed: FUND_RELEASE, PAIRING_DISSOLUTION
+
+Dissolution ID: DISS-INV-20251224110741-865730E2
+Type: INVESTEC_NCD
+Amount: MULTI 200,000,000,000.00
+KoreID: KORE-DISS-INV-24122511/938AD1B7
+UETR: 5f8dc0f5-65fc-46e0-9def-1c45548c21ed
+Status: COMPLETED
+Phases Completed: NCD_DISSOLUTION
+
+--------------------------------------------------------------------------------
+RELEASE CODES
+--------------------------------------------------------------------------------
+
+certificate_hash: 13de47421fc8d21a7b8d8562ded56df2
+settlement_txn_id: KESF-INV-20251224110740-A7A0B916
+release_id: REL-INV-20251224110740-4D02C0
+compliance_cert: CC-INV-20251224110740-e7c8f0bf
+pid_primary: PID-INV-P-D9560E7CA8FD
+pid_secondary: PID-INV-S-A39CD7C9FF04
+verification_hash: 1ae3d72425308e5ee8a651c7ee9ba81fa74461af
+
+--------------------------------------------------------------------------------
+PRESERVED ESCROW ACCOUNTS
+--------------------------------------------------------------------------------
+
+- INVESTEC-NOSTRO-MARJORIE-ESCROW-20B
+- INVESTEC-NOSTRO-MARJORIE-20B
+- BOC-ESCROW-MARJORIE-20B-USD
+- BOC-ESCROW-20B-USD
+- 50023258486
+- BOC_VALE_LIQUIDITY_BRIDGE
+
+--------------------------------------------------------------------------------
+AUTHORIZED SIGNATORIES
+--------------------------------------------------------------------------------
+
+BW Maiden - Governor (Primary Authority)
+Kore Society Sovereign DAO Cooperative - DAO Authority (Secondary Authority)
+General Benjii - General (System Authority)
+Notary Public - Notary (Legal Authority)
+
+================================================================================
+Company: Kore Collective Pty Ltd
+Registration: 2020/118214/07
+Address: 70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa
+================================================================================
