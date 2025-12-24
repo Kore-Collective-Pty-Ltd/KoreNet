@@ -575,7 +575,7 @@ namespace Common.Fabric.Services
                 pain001.AppendLine($"      <PmtInfId>{data.PaymentInfoId ?? data.TransactionReference}</PmtInfId>");
                 pain001.AppendLine("      <PmtMtd>TRF</PmtMtd>");
                 pain001.AppendLine("      <ReqdExctnDt>");
-                pain001.AppendLine($"        <Dt>{data.RequestedExecutionDate ?? DateTime.UtcNow:yyyy-MM-dd}</Dt>");
+                pain001.AppendLine($"        <Dt>{data.RequestedExecutionDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd")}</Dt>");
                 pain001.AppendLine("      </ReqdExctnDt>");
                 pain001.AppendLine("      <Dbtr>");
                 pain001.AppendLine($"        <Nm>{data.DebtorName}</Nm>");
@@ -728,6 +728,7 @@ namespace Common.Fabric.Services
         public string? ULLReference { get; set; }
         public string? BALKCReference { get; set; }
         public string? BlockchainAnchor { get; set; }
+        public ComplianceData? Compliance { get; set; }
     }
 
     public class PACS008TemplateData
