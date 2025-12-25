@@ -27,6 +27,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddMilitaryGradeSecurity();
 
 builder.Services.AddScoped<ISovereignOnboardingService, SovereignOnboardingService>();
 builder.Services.AddScoped<IIBANValidationService, IBANValidationService>();
