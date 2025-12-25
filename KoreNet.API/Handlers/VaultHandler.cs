@@ -813,18 +813,19 @@ namespace KoreNet.API.Handlers
 
                 if (iso20022Service == null)
                 {
-                    await _auditTrail.LogAsync("FNBBankTransferFallbackToMock", new { transactionId, reason = "ISO20022 service not available" });
+                    await _auditTrail.LogAsync("FNBBankTransferServiceUnavailable", new { transactionId, reason = "ISO20022 service not registered or configured" });
                     
                     return new BankTransferResult
                     {
-                        Success = true,
+                        Success = false,
                         TransactionId = transactionId,
                         Amount = amount,
                         Currency = currency,
                         BeneficiaryAccount = beneficiaryAccount,
                         BeneficiaryName = beneficiaryName,
                         BankName = bankName,
-                        SwiftCode = swiftCode
+                        SwiftCode = swiftCode,
+                        Error = "ISO20022 orchestrator service not available. Ensure the service is properly registered and configured for production use."
                     };
                 }
 
