@@ -14,11 +14,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(5010, listenOptions =>
+    options.ListenAnyIP(8081, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
     });
-    options.ListenLocalhost(50051, listenOptions =>
+    options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = HttpProtocols.Http2;
     });
@@ -93,6 +93,6 @@ if (args.Length > 0 && args[0] == "banks")
     return;
 }
 
-app.Logger.LogInformation("KoreNet Accounts Orchestrator Module starting on ports 5010 (HTTP) and 50051 (gRPC)");
+app.Logger.LogInformation("KoreNet Accounts Orchestrator Module starting on ports 8081 (HTTP) and 50051 (gRPC)");
 
 await app.RunAsync();
