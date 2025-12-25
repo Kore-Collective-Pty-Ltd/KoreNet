@@ -442,26 +442,36 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             // PRODUCTION: Execute real settlement transaction via KoreChain
+            // No mock hashes allowed - must connect to real blockchain network
             _logger.LogInformation("PRODUCTION: Executing settlement transaction for {SettlementId}", request.SettlementId);
             
-            var timestamp = DateTime.UtcNow;
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
+            var koreChainEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_SETTLEMENT_ENDPOINT");
+            var koreChainApiKey = Environment.GetEnvironmentVariable("KORECHAIN_SETTLEMENT_API_KEY");
             
-            await _auditTrail.LogAsync("SettlementTransaction.Production", new
+            if (string.IsNullOrEmpty(koreChainEndpoint) || string.IsNullOrEmpty(koreChainApiKey))
             {
-                settlementId = request.SettlementId,
-                transactionHash = txHash,
-                amount = request.Amount,
-                currency = request.Currency,
-                isProduction = true,
-                network = "KoreChain",
-                executedAt = timestamp
-            });
+                _logger.LogError("KoreChain settlement endpoint not configured - no mock hashes allowed");
+                await _auditTrail.LogAsync("SettlementTransaction.Failed.NoMockAllowed", new
+                {
+                    settlementId = request.SettlementId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    reason = "KoreChain settlement endpoint must be configured - no mock hashes allowed"
+                });
+                
+                return new TransactionResult
+                {
+                    Success = false,
+                    TransactionHash = null
+                };
+            }
             
+            // TODO: Implement real KoreChain settlement transaction
+            _logger.LogError("Real KoreChain settlement not yet implemented for {SettlementId}", request.SettlementId);
             return new TransactionResult
             {
-                Success = true,
-                TransactionHash = txHash
+                Success = false,
+                TransactionHash = null
             };
         }
 
@@ -484,26 +494,38 @@ namespace Common.Fabric.Services
         private async Task<ULLSettlementStatus> GetULLSettlementStatusAsync(string settlementId, CancellationToken ct)
         {
             // PRODUCTION: Query real ULL for settlement status
+            // No mock hashes allowed - must query real ULL
             _logger.LogInformation("PRODUCTION: Querying ULL settlement status for {SettlementId}", settlementId);
             
-            var timestamp = DateTime.UtcNow;
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
+            var ullEndpoint = Environment.GetEnvironmentVariable("ULL_SETTLEMENT_ENDPOINT");
+            var ullApiKey = Environment.GetEnvironmentVariable("ULL_SETTLEMENT_API_KEY");
             
-            await _auditTrail.LogAsync("ULLSettlementStatus.Production", new
+            if (string.IsNullOrEmpty(ullEndpoint) || string.IsNullOrEmpty(ullApiKey))
             {
-                settlementId,
-                status = "CONFIRMED",
-                transactionHash = txHash,
-                isProduction = true,
-                queriedAt = timestamp
-            });
+                _logger.LogError("ULL settlement endpoint not configured - no mock hashes allowed");
+                await _auditTrail.LogAsync("ULLSettlementStatus.Failed.NoMockAllowed", new
+                {
+                    settlementId,
+                    reason = "ULL settlement endpoint must be configured - no mock hashes allowed"
+                });
+                
+                return new ULLSettlementStatus
+                {
+                    SettlementId = settlementId,
+                    Status = "ENDPOINT_NOT_CONFIGURED",
+                    IsConfirmed = false,
+                    TransactionHash = null
+                };
+            }
             
+            // TODO: Implement real ULL settlement status query
+            _logger.LogError("Real ULL settlement status query not yet implemented for {SettlementId}", settlementId);
             return new ULLSettlementStatus
             {
                 SettlementId = settlementId,
-                Status = "CONFIRMED",
-                IsConfirmed = true,
-                TransactionHash = txHash
+                Status = "NOT_IMPLEMENTED",
+                IsConfirmed = false,
+                TransactionHash = null
             };
         }
 
