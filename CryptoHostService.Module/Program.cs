@@ -1,12 +1,21 @@
 using CryptoHostService.Module.Services;
 using Common.Fabric;
-
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
+
+// Add FabricDbContext for database persistence
+var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
+    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+    ?? "Host=localhost;Database=fabric;Username=postgres;Password=postgres";
+builder.Services.AddDbContext<FabricDbContext>(options =>
+    options.UseNpgsql(connectionString));
 
 // Add gRPC
 builder.Services.AddGrpc();
@@ -18,6 +27,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
+builder.Services.AddScoped<ICryptoHostService, CryptoHostService.Module.Services.CryptoHostService>();
 builder.Services.AddScoped<ICryptoHostServiceService, CryptoHostServiceService>();
 
 // Add OpenTelemetry

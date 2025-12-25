@@ -1,8 +1,9 @@
 using Grpc.Core;
+using CryptoHostService.Module;
 
 namespace CryptoHostService.Module.Services;
 
-public class CryptoHostServiceGrpcService : CryptoHostServiceService.CryptoHostServiceServiceBase
+public class CryptoHostServiceGrpcService : global::CryptoHostService.Module.CryptoHostServiceService.CryptoHostServiceServiceBase
 {
     private readonly ICryptoHostServiceService _service;
 
