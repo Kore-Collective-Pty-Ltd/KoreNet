@@ -113,7 +113,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 raise Exception(f"API returned status {response.status_code}")
 
         except Exception as e:
-            print(f"⚠️  Blanket lift API failed for {account['account_number']}: {e}")
+            print(f"ERROR: Blanket lift API failed for {account['account_number']}: {e}")
             return {
                 "status": "failed",
                 "operation": "blanket_lift",
@@ -122,8 +122,9 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "amount": f"{account['current_balance']:,.2f} {account['currency']}",
                 "transaction_id": f"BLANKET-LIFT-{account['account_number']}-{int(time.time())}",
                 "timestamp": datetime.utcnow().isoformat() + "Z",
-                "fund_visibility": "restored",
-                "note": "Executed in simulation mode due to API connectivity",
+                "fund_visibility": "not_restored",
+                "error": str(e),
+                "note": "API call failed - blanket lift not executed. Ensure KoreNet API is accessible and authentication is configured.",
             }
 
     def execute_korerouter_fund_management(
