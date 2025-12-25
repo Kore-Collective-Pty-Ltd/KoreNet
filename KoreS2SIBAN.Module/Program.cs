@@ -1,6 +1,7 @@
 using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Auth;
+using Common.Fabric.Audit;
 using KoreS2SIBAN.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Certificate;
@@ -140,6 +141,10 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 var app = builder.Build();
+
+// JWT configuration values from configuration
+var jwtIssuer = builder.Configuration["JwtValidation:Issuer"] ?? "https://korenet.cloud";
+var jwtAudience = builder.Configuration["JwtValidation:Audience"] ?? "korenet-api";
 
 if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
