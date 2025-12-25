@@ -41,6 +41,11 @@ autoscaling:
   maxReplicas: 15
   targetCPUUtilizationPercentage: 70
 
+# Database Configuration - Azure PostgreSQL for persistent card storage
+database:
+  enabled: true
+  connectionStringSecretRef: "kv:FabricDb-ConnectionString"
+
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
