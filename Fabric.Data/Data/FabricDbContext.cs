@@ -80,6 +80,17 @@ namespace Fabric.Data.Data
                 public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
                 public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
 
+                // Bond management entities
+                public DbSet<BondRecord> BondRecords { get; set; }
+
+                // Crypto wallet and transaction entities
+                public DbSet<CryptoWalletRecord> CryptoWallets { get; set; }
+                public DbSet<CryptoTransactionRecord> CryptoTransactions { get; set; }
+                public DbSet<CryptoBalanceRecord> CryptoBalances { get; set; }
+                public DbSet<CryptoDepositAddressRecord> CryptoDepositAddresses { get; set; }
+                public DbSet<CryptoExchangeQuoteRecord> CryptoExchangeQuotes { get; set; }
+                public DbSet<CryptoStakingRecord> CryptoStakingRecords { get; set; }
+
                 protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -1028,6 +1039,200 @@ namespace Fabric.Data.Data
 
             model.Entity<TreasuryOpsOutreachEntity>()
                 .HasIndex(o => new { o.ContactId, o.CreatedAt });
+
+            // BondRecord configuration
+            model.Entity<BondRecord>()
+                .HasKey(b => b.Id);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.BondId)
+                .IsUnique();
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.BondType);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.Beneficiary);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.Counterparty);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.Status);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.IsActive);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.VaultId);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.MaturityDate);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => new { b.Status, b.IsActive });
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => new { b.Beneficiary, b.Status });
+
+            model.Entity<BondRecord>()
+                .Property(b => b.FaceValue)
+                .HasPrecision(18, 2);
+
+            model.Entity<BondRecord>()
+                .Property(b => b.LloydsCoverageAmount)
+                .HasPrecision(18, 2);
+
+            model.Entity<BondRecord>()
+                .Property(b => b.LloydsMaxValue)
+                .HasPrecision(18, 2);
+
+            model.Entity<BondRecord>()
+                .Property(b => b.BinanceCurrentPrice)
+                .HasPrecision(18, 8);
+
+            model.Entity<BondRecord>()
+                .Property(b => b.BinanceVolume24h)
+                .HasPrecision(18, 2);
+
+            // CryptoWalletRecord configuration
+            model.Entity<CryptoWalletRecord>()
+                .HasKey(w => w.Id);
+
+            model.Entity<CryptoWalletRecord>()
+                .HasIndex(w => w.WalletId)
+                .IsUnique();
+
+            model.Entity<CryptoWalletRecord>()
+                .HasIndex(w => w.UserId);
+
+            model.Entity<CryptoWalletRecord>()
+                .HasIndex(w => w.VaultId);
+
+            model.Entity<CryptoWalletRecord>()
+                .HasIndex(w => w.Status);
+
+            // CryptoTransactionRecord configuration
+            model.Entity<CryptoTransactionRecord>()
+                .HasKey(t => t.Id);
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.TransactionId)
+                .IsUnique();
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.TxHash);
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.WalletId);
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.Status);
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.CreatedAt);
+
+            model.Entity<CryptoTransactionRecord>()
+                .Property(t => t.Amount)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoTransactionRecord>()
+                .Property(t => t.Fee)
+                .HasPrecision(28, 18);
+
+            // CryptoBalanceRecord configuration
+            model.Entity<CryptoBalanceRecord>()
+                .HasKey(b => b.Id);
+
+            model.Entity<CryptoBalanceRecord>()
+                .HasIndex(b => new { b.WalletId, b.Symbol })
+                .IsUnique();
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.TotalBalance)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.AvailableBalance)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.PendingBalance)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.StakedBalance)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.UsdValue)
+                .HasPrecision(18, 2);
+
+            // CryptoDepositAddressRecord configuration
+            model.Entity<CryptoDepositAddressRecord>()
+                .HasKey(a => a.Id);
+
+            model.Entity<CryptoDepositAddressRecord>()
+                .HasIndex(a => a.WalletId);
+
+            model.Entity<CryptoDepositAddressRecord>()
+                .HasIndex(a => a.Address);
+
+            model.Entity<CryptoDepositAddressRecord>()
+                .HasIndex(a => new { a.WalletId, a.Network });
+
+            // CryptoExchangeQuoteRecord configuration
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .HasKey(q => q.Id);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .HasIndex(q => q.QuoteId)
+                .IsUnique();
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .HasIndex(q => q.Status);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .Property(q => q.FromAmount)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .Property(q => q.ToAmount)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .Property(q => q.ExchangeRate)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .Property(q => q.Fee)
+                .HasPrecision(28, 18);
+
+            // CryptoStakingRecord configuration
+            model.Entity<CryptoStakingRecord>()
+                .HasKey(s => s.Id);
+
+            model.Entity<CryptoStakingRecord>()
+                .HasIndex(s => s.StakingId)
+                .IsUnique();
+
+            model.Entity<CryptoStakingRecord>()
+                .HasIndex(s => s.WalletId);
+
+            model.Entity<CryptoStakingRecord>()
+                .HasIndex(s => s.Status);
+
+            model.Entity<CryptoStakingRecord>()
+                .Property(s => s.Amount)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoStakingRecord>()
+                .Property(s => s.Apy)
+                .HasPrecision(10, 4);
+
+            model.Entity<CryptoStakingRecord>()
+                .Property(s => s.RewardsEarned)
+                .HasPrecision(28, 18);
         }
     }
 }

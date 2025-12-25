@@ -3,6 +3,8 @@ using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Models;
+using Fabric.Data.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Services
 {
@@ -37,6 +39,7 @@ namespace KoreNet.API.Services
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<BondManagementService> _logger;
+        private readonly FabricDbContext _dbContext;
 
         public BondManagementService(
             IBinanceRegistryService binanceRegistryService,
@@ -44,7 +47,8 @@ namespace KoreNet.API.Services
             ICallableBondCertificateService certificateService,
             IRegulatoryComplianceService complianceService,
             IAuditTrail auditTrail,
-            ILogger<BondManagementService> logger)
+            ILogger<BondManagementService> logger,
+            FabricDbContext dbContext)
         {
             _binanceRegistryService = binanceRegistryService;
             _lloydsInsuranceService = lloydsInsuranceService;
@@ -52,6 +56,7 @@ namespace KoreNet.API.Services
             _complianceService = complianceService;
             _auditTrail = auditTrail;
             _logger = logger;
+            _dbContext = dbContext;
         }
 
         public async Task<BondCreationResult> CreateCallableSuretyBondAsync(CallableSuretyBondRequest request)
@@ -411,12 +416,57 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.BondSearchResult> SearchBondsAsync(Controllers.BondSearchCriteria criteria)
         {
-            // PRODUCTION: Real bond management operation via service
-            await Task.CompletedTask;
+            _logger.LogInformation("Searching bonds with criteria: BondId={BondId}, Beneficiary={Beneficiary}, Status={Status}", 
+                criteria.BondId, criteria.Beneficiary, criteria.Status);
+
+            var query = _dbContext.BondRecords.AsQueryable();
+
+            if (!string.IsNullOrEmpty(criteria.BondId))
+                query = query.Where(b => b.BondId.Contains(criteria.BondId));
+
+            if (!string.IsNullOrEmpty(criteria.Beneficiary))
+                query = query.Where(b => b.Beneficiary.Contains(criteria.Beneficiary));
+
+            if (!string.IsNullOrEmpty(criteria.Counterparty))
+                query = query.Where(b => b.Counterparty.Contains(criteria.Counterparty));
+
+            if (!string.IsNullOrEmpty(criteria.Status))
+                query = query.Where(b => b.Status == criteria.Status);
+
+            if (!string.IsNullOrEmpty(criteria.Currency))
+                query = query.Where(b => b.Currency == criteria.Currency);
+
+            if (criteria.MinAmount.HasValue)
+                query = query.Where(b => b.FaceValue >= criteria.MinAmount.Value);
+
+            if (criteria.MaxAmount.HasValue)
+                query = query.Where(b => b.FaceValue <= criteria.MaxAmount.Value);
+
+            var totalCount = await query.CountAsync();
+            var bonds = await query
+                .OrderByDescending(b => b.CreatedAt)
+                .Skip((criteria.Page - 1) * criteria.PageSize)
+                .Take(criteria.PageSize)
+                .Select(b => new Controllers.BondSummary
+                {
+                    BondId = b.BondId,
+                    BondType = b.BondType,
+                    FaceValue = b.FaceValue,
+                    Currency = b.Currency,
+                    Beneficiary = b.Beneficiary,
+                    Counterparty = b.Counterparty,
+                    Status = b.Status,
+                    IssueDate = b.IssueDate,
+                    MaturityDate = b.MaturityDate
+                })
+                .ToArrayAsync();
+
+            _logger.LogInformation("Found {Count} bonds matching criteria (total: {Total})", bonds.Length, totalCount);
+
             return new Controllers.BondSearchResult
             {
-                Bonds = Array.Empty<Controllers.BondSummary>(),
-                TotalCount = 0,
+                Bonds = bonds,
+                TotalCount = totalCount,
                 Page = criteria.Page,
                 PageSize = criteria.PageSize
             };
@@ -424,12 +474,64 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.BondDetails> GetBondDetailsAsync(string bondId)
         {
-            // PRODUCTION: Real bond management operation via service
-            await Task.CompletedTask;
+            _logger.LogInformation("Retrieving bond details for BondId: {BondId}", bondId);
+
+            var bond = await _dbContext.BondRecords
+                .FirstOrDefaultAsync(b => b.BondId == bondId);
+
+            if (bond == null)
+            {
+                _logger.LogWarning("Bond not found: {BondId}", bondId);
+                return new Controllers.BondDetails
+                {
+                    BondId = bondId,
+                    Status = "not_found"
+                };
+            }
+
+            _logger.LogInformation("Retrieved bond details for BondId: {BondId}, Status: {Status}", bondId, bond.Status);
+
             return new Controllers.BondDetails
             {
-                BondId = bondId,
-                Status = "not_found"
+                BondId = bond.BondId,
+                BondType = bond.BondType,
+                FaceValue = bond.FaceValue,
+                Currency = bond.Currency,
+                Beneficiary = bond.Beneficiary,
+                Counterparty = bond.Counterparty,
+                Status = bond.Status,
+                IssueDate = bond.IssueDate,
+                MaturityDate = bond.MaturityDate,
+                LloydsInsurance = new Controllers.LloydsInsuranceInfo
+                {
+                    PolicyId = bond.LloydsPolicyId ?? string.Empty,
+                    CoverageAmount = bond.LloydsCoverageAmount ?? 0,
+                    MaxValue = bond.LloydsMaxValue ?? 0,
+                    ClaimsContact = bond.LloydsClaimsContact ?? string.Empty,
+                    ClaimsEmail = bond.LloydsClaimsEmail ?? string.Empty,
+                    ClaimsPhone = bond.LloydsClaimsPhone ?? string.Empty
+                },
+                BinanceRegistration = new Controllers.BinanceRegistrationInfo
+                {
+                    TradingSymbol = bond.BinanceTradingSymbol ?? string.Empty,
+                    TradingPair = bond.BinanceTradingPair ?? string.Empty,
+                    CurrentPrice = bond.BinanceCurrentPrice ?? 0,
+                    Volume24h = bond.BinanceVolume24h ?? 0
+                },
+                AvailableActions = GetAvailableActions(bond.Status)
+            };
+        }
+
+        private static string[] GetAvailableActions(string status)
+        {
+            return status.ToUpperInvariant() switch
+            {
+                "ACTIVE" => new[] { "CALL", "DRAWDOWN", "CEDE", "VERIFY", "TOKENIZE", "RETURN" },
+                "PENDING" => new[] { "VERIFY", "CANCEL" },
+                "CALLED" => new[] { "CLAIM_INSURANCE", "VERIFY" },
+                "MATURED" => new[] { "RETURN", "VERIFY" },
+                "CANCELLED" => new[] { "VERIFY" },
+                _ => new[] { "VERIFY" }
             };
         }
 

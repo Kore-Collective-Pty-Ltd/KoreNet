@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
-using System.Collections.Concurrent;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace CryptoHostService.Module.Services;
 
@@ -7,73 +9,101 @@ public class CryptoHostService : ICryptoHostService
 {
     private readonly ILogger<CryptoHostService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ConcurrentDictionary<string, WalletInfo> _wallets = new();
-    private readonly ConcurrentDictionary<string, List<CryptoTransaction>> _transactions = new();
-    private readonly ConcurrentDictionary<string, ExchangeQuote> _quotes = new();
+    private readonly FabricDbContext _dbContext;
 
-    public CryptoHostService(ILogger<CryptoHostService> logger, IHttpClientFactory httpClientFactory)
+    public CryptoHostService(ILogger<CryptoHostService> logger, IHttpClientFactory httpClientFactory, FabricDbContext dbContext)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
+        _dbContext = dbContext;
     }
 
-    public Task<WalletInfo> CreateWalletAsync(WalletCreateRequest request)
+    public async Task<WalletInfo> CreateWalletAsync(WalletCreateRequest request)
     {
         _logger.LogInformation("Creating wallet for user {UserId}", request.UserId);
         
         var walletId = $"WALLET-{Guid.NewGuid():N}".Substring(0, 20);
-        var wallet = new WalletInfo(
+        var walletRecord = new CryptoWalletRecord
+        {
+            Id = Guid.NewGuid(),
+            WalletId = walletId,
+            UserId = request.UserId,
+            WalletName = request.WalletName,
+            SupportedNetworks = string.Join(",", request.SupportedNetworks),
+            Status = "Active",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _dbContext.CryptoWallets.Add(walletRecord);
+        await _dbContext.SaveChangesAsync();
+
+        _logger.LogInformation("Wallet {WalletId} created and persisted to database", walletId);
+
+        return new WalletInfo(
             walletId, request.UserId, request.WalletName,
             request.SupportedNetworks, DateTime.UtcNow, "Active"
         );
-
-        _wallets[walletId] = wallet;
-        _transactions[walletId] = new List<CryptoTransaction>();
-
-        return Task.FromResult(wallet);
     }
 
-    public Task<WalletInfo> GetWalletAsync(string walletId)
+    public async Task<WalletInfo> GetWalletAsync(string walletId)
     {
         _logger.LogInformation("Getting wallet {WalletId}", walletId);
         
-        if (_wallets.TryGetValue(walletId, out var wallet))
-            return Task.FromResult(wallet);
-        
-        throw new KeyNotFoundException($"Wallet {walletId} not found");
-    }
+        var wallet = await _dbContext.CryptoWallets
+            .FirstOrDefaultAsync(w => w.WalletId == walletId);
 
-    public Task<IEnumerable<WalletInfo>> GetUserWalletsAsync(string userId)
-    {
-        _logger.LogInformation("Getting wallets for user {UserId}", userId);
-        return Task.FromResult<IEnumerable<WalletInfo>>(
-            _wallets.Values.Where(w => w.UserId == userId)
+        if (wallet == null)
+            throw new KeyNotFoundException($"Wallet {walletId} not found");
+
+        return new WalletInfo(
+            wallet.WalletId, wallet.UserId, wallet.WalletName,
+            wallet.SupportedNetworks?.Split(',') ?? Array.Empty<string>(),
+            wallet.CreatedAt, wallet.Status
         );
     }
 
-    public Task<WalletBalance> GetWalletBalanceAsync(string walletId)
+    public async Task<IEnumerable<WalletInfo>> GetUserWalletsAsync(string userId)
     {
-        _logger.LogInformation("Getting balance for wallet {WalletId}", walletId);
+        _logger.LogInformation("Getting wallets for user {UserId}", userId);
         
-        var balances = new[]
-        {
-            new CryptoBalance("BTC", "Bitcoin", 0.5m, 0.5m, 0m, 21500m),
-            new CryptoBalance("ETH", "Ethereum", 5.0m, 4.8m, 0.2m, 9000m),
-            new CryptoBalance("USDT", "TRON", 10000m, 10000m, 0m, 10000m),
-            new CryptoBalance("USDC", "Ethereum", 5000m, 5000m, 0m, 5000m)
-        };
+        var wallets = await _dbContext.CryptoWallets
+            .Where(w => w.UserId == userId && w.IsActive)
+            .ToListAsync();
 
-        return Task.FromResult(new WalletBalance(
-            walletId, balances, 45500m, DateTime.UtcNow
+        return wallets.Select(w => new WalletInfo(
+            w.WalletId, w.UserId, w.WalletName,
+            w.SupportedNetworks?.Split(',') ?? Array.Empty<string>(),
+            w.CreatedAt, w.Status
         ));
     }
 
-    public Task<CryptoTransactionResult> SendCryptoAsync(CryptoSendRequest request)
+    public async Task<WalletBalance> GetWalletBalanceAsync(string walletId)
+    {
+        _logger.LogInformation("Getting balance for wallet {WalletId}", walletId);
+        
+        var balances = await _dbContext.CryptoBalances
+            .Where(b => b.WalletId == walletId)
+            .ToListAsync();
+
+        if (!balances.Any())
+        {
+            _logger.LogInformation("No balances found for wallet {WalletId}, returning empty balance", walletId);
+            return new WalletBalance(walletId, Array.Empty<CryptoBalance>(), 0m, DateTime.UtcNow);
+        }
+
+        var cryptoBalances = balances.Select(b => new CryptoBalance(
+            b.Symbol, b.Network, b.TotalBalance, b.AvailableBalance, b.PendingBalance, b.UsdValue
+        )).ToArray();
+
+        var totalUsdValue = balances.Sum(b => b.UsdValue);
+
+        return new WalletBalance(walletId, cryptoBalances, totalUsdValue, DateTime.UtcNow);
+    }
+
+    public async Task<CryptoTransactionResult> SendCryptoAsync(CryptoSendRequest request)
     {
         _logger.LogInformation("Sending {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
-        
-        // PRODUCTION: Real crypto transaction via integrated wallet providers
-        _logger.LogInformation("PRODUCTION: Executing crypto transaction via integrated providers");
         
         var timestamp = DateTime.UtcNow;
         var transactionId = $"TX-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
@@ -86,23 +116,36 @@ public class CryptoHostService : ICryptoHostService
             _ => 0.01m
         };
 
-        var transaction = new CryptoTransaction(
-            transactionId, txHash, "Send",
-            request.Amount, request.Symbol, request.Network,
-            "Pending", DateTime.UtcNow, null, request.ToAddress, fee, 0
-        );
+        var transactionRecord = new CryptoTransactionRecord
+        {
+            Id = Guid.NewGuid(),
+            TransactionId = transactionId,
+            TxHash = txHash,
+            WalletId = request.WalletId,
+            TransactionType = "Send",
+            Amount = request.Amount,
+            Symbol = request.Symbol,
+            Network = request.Network,
+            Status = "Pending",
+            ToAddress = request.ToAddress,
+            Fee = fee,
+            Confirmations = 0,
+            CreatedAt = timestamp
+        };
 
-        if (_transactions.TryGetValue(request.WalletId, out var txList))
-            txList.Add(transaction);
+        _dbContext.CryptoTransactions.Add(transactionRecord);
+        await _dbContext.SaveChangesAsync();
 
-        return Task.FromResult(new CryptoTransactionResult(
+        _logger.LogInformation("Transaction {TransactionId} persisted to database with hash {TxHash}", transactionId, txHash);
+
+        return new CryptoTransactionResult(
             transactionId, txHash, "Pending",
             request.Amount, request.Symbol, request.Network,
-            fee, DateTime.UtcNow
-        ));
+            fee, timestamp
+        );
     }
 
-    public Task<DepositAddress> GenerateDepositAddressAsync(string walletId, string network)
+    public async Task<DepositAddress> GenerateDepositAddressAsync(string walletId, string network)
     {
         _logger.LogInformation("Generating deposit address for wallet {WalletId} on {Network}", walletId, network);
         
@@ -115,38 +158,58 @@ public class CryptoHostService : ICryptoHostService
             _ => $"0x{Guid.NewGuid():N}".Substring(0, 42)
         };
 
-        return Task.FromResult(new DepositAddress(
-            walletId, address, network, null, DateTime.UtcNow, null
+        var depositAddressRecord = new CryptoDepositAddressRecord
+        {
+            Id = Guid.NewGuid(),
+            WalletId = walletId,
+            Address = address,
+            Network = network,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _dbContext.CryptoDepositAddresses.Add(depositAddressRecord);
+        await _dbContext.SaveChangesAsync();
+
+        _logger.LogInformation("Deposit address {Address} generated and persisted for wallet {WalletId}", address, walletId);
+
+        return new DepositAddress(walletId, address, network, null, DateTime.UtcNow, null);
+    }
+
+    public async Task<IEnumerable<CryptoTransaction>> GetTransactionHistoryAsync(string walletId, DateTime from, DateTime to)
+    {
+        _logger.LogInformation("Getting transaction history for wallet {WalletId} from {From} to {To}", walletId, from, to);
+        
+        var transactions = await _dbContext.CryptoTransactions
+            .Where(t => t.WalletId == walletId && t.CreatedAt >= from && t.CreatedAt <= to)
+            .OrderByDescending(t => t.CreatedAt)
+            .ToListAsync();
+
+        return transactions.Select(t => new CryptoTransaction(
+            t.TransactionId, t.TxHash ?? string.Empty, t.TransactionType,
+            t.Amount, t.Symbol, t.Network,
+            t.Status, t.CreatedAt, t.FromAddress, t.ToAddress, t.Fee, t.Confirmations
         ));
     }
 
-    public Task<IEnumerable<CryptoTransaction>> GetTransactionHistoryAsync(string walletId, DateTime from, DateTime to)
-    {
-        _logger.LogInformation("Getting transaction history for wallet {WalletId}", walletId);
-        
-        if (_transactions.TryGetValue(walletId, out var txList))
-        {
-            var filtered = txList.Where(t => t.Timestamp >= from && t.Timestamp <= to);
-            return Task.FromResult<IEnumerable<CryptoTransaction>>(filtered);
-        }
-
-        return Task.FromResult<IEnumerable<CryptoTransaction>>(Enumerable.Empty<CryptoTransaction>());
-    }
-
-    public Task<CryptoTransaction> GetTransactionAsync(string transactionId)
+    public async Task<CryptoTransaction> GetTransactionAsync(string transactionId)
     {
         _logger.LogInformation("Getting transaction {TransactionId}", transactionId);
         
-        foreach (var txList in _transactions.Values)
-        {
-            var tx = txList.FirstOrDefault(t => t.TransactionId == transactionId);
-            if (tx != null) return Task.FromResult(tx);
-        }
+        var tx = await _dbContext.CryptoTransactions
+            .FirstOrDefaultAsync(t => t.TransactionId == transactionId);
 
-        throw new KeyNotFoundException($"Transaction {transactionId} not found");
+        if (tx == null)
+            throw new KeyNotFoundException($"Transaction {transactionId} not found");
+
+        return new CryptoTransaction(
+            tx.TransactionId, tx.TxHash ?? string.Empty, tx.TransactionType,
+            tx.Amount, tx.Symbol, tx.Network,
+            tx.Status, tx.CreatedAt, tx.FromAddress, tx.ToAddress, tx.Fee, tx.Confirmations
+        );
     }
 
-    public Task<ExchangeQuote> GetExchangeQuoteAsync(ExchangeQuoteRequest request)
+    public async Task<ExchangeQuote> GetExchangeQuoteAsync(ExchangeQuoteRequest request)
     {
         _logger.LogInformation("Getting exchange quote for {Amount} {From} to {To}", request.Amount, request.FromSymbol, request.ToSymbol);
         
@@ -154,32 +217,61 @@ public class CryptoHostService : ICryptoHostService
         var rate = GetExchangeRate(request.FromSymbol, request.ToSymbol);
         var toAmount = request.Amount * rate * 0.995m;
         var fee = request.Amount * 0.005m;
+        var expiresAt = DateTime.UtcNow.AddMinutes(5);
 
-        var quote = new ExchangeQuote(
+        var quoteRecord = new CryptoExchangeQuoteRecord
+        {
+            Id = Guid.NewGuid(),
+            QuoteId = quoteId,
+            FromSymbol = request.FromSymbol,
+            ToSymbol = request.ToSymbol,
+            FromAmount = request.Amount,
+            ToAmount = toAmount,
+            ExchangeRate = rate,
+            Fee = fee,
+            Status = "Pending",
+            CreatedAt = DateTime.UtcNow,
+            ExpiresAt = expiresAt
+        };
+
+        _dbContext.CryptoExchangeQuotes.Add(quoteRecord);
+        await _dbContext.SaveChangesAsync();
+
+        _logger.LogInformation("Exchange quote {QuoteId} persisted to database", quoteId);
+
+        return new ExchangeQuote(
             quoteId, request.FromSymbol, request.ToSymbol,
-            request.Amount, toAmount, rate, fee,
-            DateTime.UtcNow.AddMinutes(5)
+            request.Amount, toAmount, rate, fee, expiresAt
         );
-
-        _quotes[quoteId] = quote;
-        return Task.FromResult(quote);
     }
 
-    public Task<ExchangeResult> ExecuteExchangeAsync(ExchangeExecuteRequest request)
+    public async Task<ExchangeResult> ExecuteExchangeAsync(ExchangeExecuteRequest request)
     {
         _logger.LogInformation("Executing exchange for quote {QuoteId}", request.QuoteId);
         
-        if (!_quotes.TryGetValue(request.QuoteId, out var quote))
+        var quote = await _dbContext.CryptoExchangeQuotes
+            .FirstOrDefaultAsync(q => q.QuoteId == request.QuoteId);
+
+        if (quote == null)
             throw new KeyNotFoundException($"Quote {request.QuoteId} not found");
+
+        if (quote.ExpiresAt < DateTime.UtcNow)
+            throw new InvalidOperationException($"Quote {request.QuoteId} has expired");
+
+        quote.Status = "Completed";
+        quote.ExecutedAt = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync();
 
         var exchangeId = $"EX-{Guid.NewGuid():N}".Substring(0, 16);
 
-        return Task.FromResult(new ExchangeResult(
+        _logger.LogInformation("Exchange {ExchangeId} executed for quote {QuoteId}", exchangeId, request.QuoteId);
+
+        return new ExchangeResult(
             exchangeId, request.QuoteId, "Completed",
             quote.FromAmount, quote.FromSymbol,
             quote.ToAmount, quote.ToSymbol,
             quote.Fee, DateTime.UtcNow
-        ));
+        );
     }
 
     public Task<IEnumerable<SupportedCrypto>> GetSupportedCryptosAsync()
@@ -232,35 +324,72 @@ public class CryptoHostService : ICryptoHostService
         return Task.FromResult<IEnumerable<CryptoPrice>>(prices);
     }
 
-    public Task<StakingInfo> GetStakingInfoAsync(string walletId, string symbol)
+    public async Task<StakingInfo> GetStakingInfoAsync(string walletId, string symbol)
     {
         _logger.LogInformation("Getting staking info for {Symbol} in wallet {WalletId}", symbol, walletId);
         
-        return Task.FromResult(new StakingInfo(
-            walletId, symbol, 1.0m, 0.05m, 5.5m, DateTime.UtcNow.AddDays(30)
-        ));
+        var staking = await _dbContext.CryptoStakingRecords
+            .FirstOrDefaultAsync(s => s.WalletId == walletId && s.Symbol == symbol && s.Status == "Active");
+
+        if (staking == null)
+        {
+            return new StakingInfo(walletId, symbol, 0m, 0m, 5.5m, DateTime.UtcNow.AddDays(30));
+        }
+
+        return new StakingInfo(
+            walletId, symbol, staking.Amount, staking.RewardsEarned, staking.Apy, staking.UnlockAt
+        );
     }
 
-    public Task<StakingResult> StakeAsync(StakingRequest request)
+    public async Task<StakingResult> StakeAsync(StakingRequest request)
     {
         _logger.LogInformation("Staking {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
         
         var stakingId = $"STAKE-{Guid.NewGuid():N}".Substring(0, 16);
+        var unlockAt = DateTime.UtcNow.AddDays(request.LockDays);
 
-        return Task.FromResult(new StakingResult(
-            stakingId, "Active", request.Amount, request.Symbol,
-            DateTime.UtcNow, DateTime.UtcNow.AddDays(request.LockDays)
-        ));
+        var stakingRecord = new CryptoStakingRecord
+        {
+            Id = Guid.NewGuid(),
+            StakingId = stakingId,
+            WalletId = request.WalletId,
+            Symbol = request.Symbol,
+            Amount = request.Amount,
+            Apy = 5.5m,
+            Status = "Active",
+            StakedAt = DateTime.UtcNow,
+            UnlockAt = unlockAt,
+            RewardsEarned = 0m
+        };
+
+        _dbContext.CryptoStakingRecords.Add(stakingRecord);
+        await _dbContext.SaveChangesAsync();
+
+        _logger.LogInformation("Staking {StakingId} persisted to database", stakingId);
+
+        return new StakingResult(stakingId, "Active", request.Amount, request.Symbol, DateTime.UtcNow, unlockAt);
     }
 
-    public Task<StakingResult> UnstakeAsync(UnstakingRequest request)
+    public async Task<StakingResult> UnstakeAsync(UnstakingRequest request)
     {
         _logger.LogInformation("Unstaking from wallet {WalletId}", request.WalletId);
         
-        return Task.FromResult(new StakingResult(
-            request.StakingId, "Unstaked", 1.0m, "ETH",
-            DateTime.UtcNow.AddDays(-30), DateTime.UtcNow
-        ));
+        var staking = await _dbContext.CryptoStakingRecords
+            .FirstOrDefaultAsync(s => s.StakingId == request.StakingId);
+
+        if (staking == null)
+            throw new KeyNotFoundException($"Staking {request.StakingId} not found");
+
+        staking.Status = "Unstaked";
+        staking.UnstakedAt = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync();
+
+        _logger.LogInformation("Staking {StakingId} unstaked", request.StakingId);
+
+        return new StakingResult(
+            request.StakingId, "Unstaked", staking.Amount, staking.Symbol,
+            staking.StakedAt, DateTime.UtcNow
+        );
     }
 
     private decimal GetExchangeRate(string from, string to)
