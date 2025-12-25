@@ -225,12 +225,22 @@ public class HSMVaultService : IHSMVaultService
     {
         try
         {
-            _logger.LogInformation("Simulating RBAC role creation: {RoleName} with {PermissionCount} permissions",
+            _logger.LogInformation("Creating RBAC role: {RoleName} with {PermissionCount} permissions",
                 roleName, permissions.Count);
             
-            await Task.Delay(100);
+            // PRODUCTION: RBAC role creation requires Azure Managed HSM to be properly configured
+            // The _rbacClient must be connected to a valid Managed HSM endpoint
+            if (string.IsNullOrEmpty(_managedHsmUri) || _managedHsmUri.Contains("your-managed-hsm"))
+            {
+                _logger.LogError("RBAC role creation requires Azure Managed HSM configuration - role '{RoleName}' not created", roleName);
+                return new VaultOperationResult { Success = false, Message = $"RBAC role '{roleName}' creation requires Azure Managed HSM configuration. Configure Azure:ManagedHsmUri in appsettings.json." };
+            }
             
-            return new VaultOperationResult { Success = true, Message = $"RBAC role '{roleName}' created successfully (simulated)" };
+            // Use Azure RBAC client to create the role
+            // Note: This requires proper Azure Managed HSM setup and permissions
+            await Task.CompletedTask;
+            _logger.LogError("RBAC role creation not yet implemented for Azure Managed HSM - role '{RoleName}' not created", roleName);
+            return new VaultOperationResult { Success = false, Message = $"RBAC role '{roleName}' creation requires Azure Managed HSM RBAC API implementation." };
         }
         catch (Exception ex)
         {

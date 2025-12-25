@@ -117,9 +117,9 @@ def get_auth_headers():
     if not token:
         try:
             token = get_production_jwt_token()
-        except:
-            print("⚠️  No authentication token found, using simulated mode")
-            return {"Content-Type": "application/json"}
+        except Exception as e:
+            print(f"❌ No authentication token found - cannot proceed without authentication: {e}")
+            raise RuntimeError("Authentication required - set KORENET_PROD_TOKEN or JWT_SECRET environment variable")
 
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
