@@ -166,6 +166,46 @@ namespace KoreNet.API.Controllers
         #region Treasury Ops Escalation Bus (TOEB)
 
         /// <summary>
+        /// Restart the Treasury Ops Escalation Bus with updated configuration
+        /// </summary>
+        [HttpPost("toeb/restart")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(TreasuryOpsEscalationBusConfig), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> RestartTreasuryEscalationBus(
+            [FromBody] RestartTOEBRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "TOEB API: Restart requested by {RequestedBy}",
+                    request.RequestedBy);
+
+                var result = await _authorityService.RestartTreasuryEscalationBusAsync(
+                    request.RequestedBy, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = $"Treasury Ops Escalation Bus restarted - BusId: {result.BusId}",
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "TOEB API: Restart error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Internal server error during TOEB restart",
+                    error = ex.Message
+                });
+            }
+        }
+
+        /// <summary>
         /// Escalate a transaction via Treasury Ops Escalation Bus
         /// </summary>
         [HttpPost("toeb/escalate")]
@@ -677,6 +717,11 @@ namespace KoreNet.API.Controllers
         public bool CertificateIssued { get; set; }
         public bool FundsCallable { get; set; }
         public int ElapsedMinutes { get; set; }
+    }
+
+    public class RestartTOEBRequest
+    {
+        public string RequestedBy { get; set; } = string.Empty;
     }
 
     #endregion
