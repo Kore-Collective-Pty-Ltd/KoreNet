@@ -21,12 +21,7 @@ builder.Services.AddSwaggerGen();
 // Add module services
 builder.Services.AddScoped<IBitcoinServiceService, BitcoinServiceService>();
 
-// Add OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
+// OpenTelemetry configured via Common.Fabric
 
 
 builder.WebHost.ConfigureKestrel(options =>
