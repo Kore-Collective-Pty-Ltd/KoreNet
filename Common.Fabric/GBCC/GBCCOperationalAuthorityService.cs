@@ -603,7 +603,8 @@ namespace Common.Fabric.GBCC
                     RequestType = "Escalation",
                     PriorityLevel = "High",
                     RequestorIdentity = request.RequestedBy,
-                    RequestorEmail = "ops@korenet.cloud"
+                    RequestorEmail = "ops@korenet.cloud",
+                    RecipientEmail = route.TargetEmail  // Use the route's target email for direct delivery
                 };
                 await _treasuryOpsContactService.InitiateOutreachAsync(outreachRequest, ct);
 
