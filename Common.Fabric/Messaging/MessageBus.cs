@@ -1,8 +1,9 @@
 using System;
+using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
-using RabbitMQ.Client;
-using RabbitMQ.Client.Events;
+using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -12,36 +13,48 @@ namespace Common.Fabric.Messaging
 {
     public class MessageBus : IMessageBus
     {
-        private readonly IConnection? _connection;
-        private readonly IModel? _channel;
+        private readonly ServiceBusClient? _serviceBusClient;
+        private readonly ConcurrentDictionary<string, ServiceBusSender> _senders = new();
+        private readonly ConcurrentDictionary<string, ServiceBusProcessor> _processors = new();
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly IRegulatoryComplianceService _complianceService;
+        private readonly string _defaultTopicName;
+        private readonly bool _isConnected;
 
         public MessageBus(IConfiguration config, IEncryptionService encryption, IAuditTrail auditTrail, IRegulatoryComplianceService complianceService)
         {
             _encryption = encryption;
             _auditTrail = auditTrail;
             _complianceService = complianceService;
+            _defaultTopicName = config["MessageBus:TopicName"] ?? "korenet-events";
 
             try
             {
-                var factory = new ConnectionFactory()
-                {
-                    HostName = config["MessageBus:HostName"] ?? "localhost",
-                    UserName = config["MessageBus:UserName"] ?? "guest",
-                    Password = config["MessageBus:Password"] ?? "guest"
-                };
+                var connectionString = config["MessageBus:ServiceBusConnectionString"] 
+                    ?? config["ServiceBus:ConnectionString"]
+                    ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
-                _connection = factory.CreateConnection();
-                _channel = _connection.CreateModel();
+                if (!string.IsNullOrEmpty(connectionString))
+                {
+                    _serviceBusClient = new ServiceBusClient(connectionString);
+                    _isConnected = true;
+                    Console.WriteLine("MessageBus: Connected to Azure Service Bus successfully");
+                }
+                else
+                {
+                    Console.WriteLine("MessageBus: No Azure Service Bus connection string found");
+                    Console.WriteLine("MessageBus: Running in offline mode for local development");
+                    _serviceBusClient = null;
+                    _isConnected = false;
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"MessageBus: RabbitMQ connection failed: {ex.Message}");
+                Console.WriteLine($"MessageBus: Azure Service Bus connection failed: {ex.Message}");
                 Console.WriteLine("MessageBus: Running in offline mode for local development");
-                _connection = null;
-                _channel = null;
+                _serviceBusClient = null;
+                _isConnected = false;
             }
         }
 
@@ -49,49 +62,103 @@ namespace Common.Fabric.Messaging
         {
             await _auditTrail.LogAsync("MessagePublished", new { topic, messageType = typeof(T).Name });
 
-            if (_channel == null)
+            if (!_isConnected || _serviceBusClient == null)
             {
                 Console.WriteLine($"MessageBus: Offline mode - skipping publish to topic: {topic}");
                 return;
             }
 
-            _channel.QueueDeclare(queue: topic, durable: true, exclusive: false, autoDelete: false, arguments: null);
+            try
+            {
+                // Get or create sender for this queue/topic
+                var sender = _senders.GetOrAdd(topic, queueName => 
+                    _serviceBusClient.CreateSender(queueName));
 
-            var messageBody = JsonSerializer.Serialize(message);
-            var encryptedMessage = await _encryption.EncryptAsync(messageBody);
-            var body = System.Text.Encoding.UTF8.GetBytes(encryptedMessage);
+                var messageBody = JsonSerializer.Serialize(message);
+                var encryptedMessage = await _encryption.EncryptAsync(messageBody);
 
-            var properties = _channel.CreateBasicProperties();
-            properties.Persistent = true;
+                var serviceBusMessage = new ServiceBusMessage(encryptedMessage)
+                {
+                    Subject = topic,
+                    ContentType = "application/json",
+                    MessageId = Guid.NewGuid().ToString()
+                };
 
-            _channel.BasicPublish(exchange: "", routingKey: topic, basicProperties: properties, body: body);
+                await sender.SendMessageAsync(serviceBusMessage);
+                Console.WriteLine($"MessageBus: Published message to Azure Service Bus queue: {topic}");
+            }
+            catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
+            {
+                // Queue doesn't exist - log and continue (queue should be created in Azure portal or via ARM template)
+                Console.WriteLine($"MessageBus: Queue '{topic}' not found in Azure Service Bus. Message logged but not delivered.");
+                Console.WriteLine($"MessageBus: Create the queue in Azure Portal or use ARM/Bicep templates.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"MessageBus: Failed to publish to Azure Service Bus: {ex.Message}");
+            }
         }
 
         public async Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
         {
             await _auditTrail.LogAsync("MessageSubscribed", new { topic, messageType = typeof(T).Name });
 
-            if (_channel == null)
+            if (!_isConnected || _serviceBusClient == null)
             {
                 Console.WriteLine($"MessageBus: Offline mode - skipping subscribe to topic: {topic}");
                 return;
             }
 
-            _channel.QueueDeclare(queue: topic, durable: true, exclusive: false, autoDelete: false, arguments: null);
-
-            var consumer = new EventingBasicConsumer(_channel);
-            consumer.Received += async (model, ea) =>
+            try
             {
-                var body = ea.Body.ToArray();
-                var encryptedMessage = System.Text.Encoding.UTF8.GetString(body);
-                var decryptedMessage = await _encryption.DecryptAsync(encryptedMessage);
-                var message = JsonSerializer.Deserialize<T>(decryptedMessage);
+                var processor = _serviceBusClient.CreateProcessor(topic, new ServiceBusProcessorOptions
+                {
+                    AutoCompleteMessages = false,
+                    MaxConcurrentCalls = 1,
+                    PrefetchCount = 10
+                });
 
-                await handler(message);
-                _channel.BasicAck(deliveryTag: ea.DeliveryTag, multiple: false);
-            };
+                processor.ProcessMessageAsync += async args =>
+                {
+                    try
+                    {
+                        var encryptedMessage = args.Message.Body.ToString();
+                        var decryptedMessage = await _encryption.DecryptAsync(encryptedMessage);
+                        var message = JsonSerializer.Deserialize<T>(decryptedMessage);
 
-            _channel.BasicConsume(queue: topic, autoAck: false, consumer: consumer);
+                        if (message != null)
+                        {
+                            await handler(message);
+                        }
+
+                        await args.CompleteMessageAsync(args.Message);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"MessageBus: Error processing message from {topic}: {ex.Message}");
+                        await args.AbandonMessageAsync(args.Message);
+                    }
+                };
+
+                processor.ProcessErrorAsync += args =>
+                {
+                    Console.WriteLine($"MessageBus: Error in processor for {topic}: {args.Exception.Message}");
+                    return Task.CompletedTask;
+                };
+
+                await processor.StartProcessingAsync();
+                _processors[topic] = processor;
+
+                Console.WriteLine($"MessageBus: Subscribed to Azure Service Bus queue: {topic}");
+            }
+            catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
+            {
+                Console.WriteLine($"MessageBus: Queue '{topic}' not found in Azure Service Bus. Subscription not created.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"MessageBus: Failed to subscribe to Azure Service Bus: {ex.Message}");
+            }
         }
 
         public async Task PublishVaultOperationAsync(string vaultId, string operation, object data)
@@ -126,8 +193,37 @@ namespace Common.Fabric.Messaging
 
         public void Dispose()
         {
-            _channel?.Close();
-            _connection?.Close();
+            // Dispose all processors
+            foreach (var processor in _processors.Values)
+            {
+                try
+                {
+                    processor.StopProcessingAsync().GetAwaiter().GetResult();
+                    processor.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"MessageBus: Error disposing processor: {ex.Message}");
+                }
+            }
+            _processors.Clear();
+
+            // Dispose all senders
+            foreach (var sender in _senders.Values)
+            {
+                try
+                {
+                    sender.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"MessageBus: Error disposing sender: {ex.Message}");
+                }
+            }
+            _senders.Clear();
+
+            // Dispose the client
+            _serviceBusClient?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
     }
 }
