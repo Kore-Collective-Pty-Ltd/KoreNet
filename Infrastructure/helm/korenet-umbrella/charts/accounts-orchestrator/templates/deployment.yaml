@@ -44,6 +44,9 @@ spec:
             optional: true
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+        - name: tmp-volume
+          mountPath: /tmp
         livenessProbe:
           httpGet:
             path: /health
@@ -56,6 +59,9 @@ spec:
             port: http
           initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
           periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
