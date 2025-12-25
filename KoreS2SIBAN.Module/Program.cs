@@ -27,6 +27,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddMilitaryGradeSecurity();
 
 builder.Services.AddScoped<ISovereignOnboardingService, SovereignOnboardingService>();
 builder.Services.AddScoped<IIBANValidationService, IBANValidationService>();
@@ -129,7 +130,7 @@ builder.Services.AddHealthChecks()
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80, listenOptions =>
+    options.ListenAnyIP(8080, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
