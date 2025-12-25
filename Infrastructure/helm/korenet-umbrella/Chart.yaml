@@ -279,3 +279,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/grandmaster"
     condition: grandmaster.enabled
+  # Accounts Orchestrator - Bank Onboarding, Settlement Orchestration, Ledger Governance
+  - name: accounts-orchestrator
+    version: 7.7.7
+    repository: "file://./charts/accounts-orchestrator"
+    condition: accounts-orchestrator.enabled
