@@ -62,8 +62,7 @@ public record RouteInfo(string RouteId, string Type, string Destination, bool En
 // Configuration Types
 public record GlobalConfig(string Version, IEnumerable<string> EnabledRegions, IEnumerable<string> EnabledFeatures, Dictionary<string, object> Settings, DateTime LastUpdated);
 public record GlobalConfigUpdate(IEnumerable<string>? EnabledRegions = null, IEnumerable<string>? EnabledFeatures = null, Dictionary<string, object>? Settings = null);
-public record RegionConfig(string RegionId, string Name, string Endpoint, bool IsActive, int Priority, Dictionary<string, object> Settings);
-public record RegionConfigUpdate(string? Name = null, string? Endpoint = null, bool? IsActive = null, int? Priority = null, Dictionary<string, object>? Settings = null);
+// Note: RegionConfig and RegionConfigUpdate are defined in IGlobalService.cs
 
 // Routing Types
 public record CreateRouteRequest(string Type, string Destination, int Priority, Dictionary<string, object>? Conditions = null, bool Enabled = true);
