@@ -97,23 +97,24 @@ namespace Common.Fabric.GBCC
         private readonly ITreasuryOpsContactService _treasuryOpsContactService;
         private readonly IConfiguration _configuration;
 
-        private GBCCOperationalMode _currentMode = GBCCOperationalMode.OBSERVE;
-        private GBCCOperationalAuthorityResult? _currentAuthority;
-        private readonly object _stateLock = new();
+        // Static state to persist across scoped instances (service is registered as Scoped)
+        private static GBCCOperationalMode _currentMode = GBCCOperationalMode.OBSERVE;
+        private static GBCCOperationalAuthorityResult? _currentAuthority;
+        private static readonly object _stateLock = new();
 
-        // Component configurations
-        private TreasuryOpsEscalationBusConfig? _toebConfig;
-        private ForcedPostingAuthorityConfig? _fpaConfig;
-        private DownstreamVisibilityMonitorConfig? _dvmConfig;
-        private CorrespondentBankTraceOrchestratorConfig? _cbtoConfig;
-        private SentinelBoundAuthorityConfig? _sentinelConfig;
-        private OpsContactResolverConfig? _opsContactConfig;
-        private CertificateToCashVerifierConfig? _c2cConfig;
+        // Component configurations (static to persist across requests)
+        private static TreasuryOpsEscalationBusConfig? _toebConfig;
+        private static ForcedPostingAuthorityConfig? _fpaConfig;
+        private static DownstreamVisibilityMonitorConfig? _dvmConfig;
+        private static CorrespondentBankTraceOrchestratorConfig? _cbtoConfig;
+        private static SentinelBoundAuthorityConfig? _sentinelConfig;
+        private static OpsContactResolverConfig? _opsContactConfig;
+        private static CertificateToCashVerifierConfig? _c2cConfig;
 
-        // Caches
-        private readonly ConcurrentDictionary<string, OpsContact> _contactCache = new();
-        private readonly ConcurrentDictionary<string, EscalationResult> _escalationHistory = new();
-        private readonly ConcurrentDictionary<string, VisibilityTraceResult> _visibilityTraceHistory = new();
+        // Caches (static to persist across requests)
+        private static readonly ConcurrentDictionary<string, OpsContact> _contactCache = new();
+        private static readonly ConcurrentDictionary<string, EscalationResult> _escalationHistory = new();
+        private static readonly ConcurrentDictionary<string, VisibilityTraceResult> _visibilityTraceHistory = new();
 
         // Default escalation routes
         private static readonly List<EscalationRoute> DefaultEscalationRoutes = new()
