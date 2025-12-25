@@ -195,11 +195,10 @@ public class DbCardOrchestrationService : ICardOrchestrationService
 
         card.DailyLimit = limits.DailyLimit;
         card.MonthlyLimit = limits.MonthlyLimit;
-        card.TransactionLimit = limits.TransactionLimit;
-        card.MaxTransactionsPerDay = limits.MaxTransactionsPerDay;
-        card.OnlineEnabled = limits.OnlineEnabled;
-        card.InternationalEnabled = limits.InternationalEnabled;
-        card.ContactlessEnabled = limits.ContactlessEnabled;
+        card.TransactionLimit = limits.SingleTransactionLimit;
+        card.MaxTransactionsPerDay = limits.DailyTransactionCount;
+        card.OnlineEnabled = limits.OnlineTransactionsEnabled;
+        card.InternationalEnabled = limits.InternationalTransactionsEnabled;
         card.UpdatedAt = DateTime.UtcNow;
 
         await _dbContext.SaveChangesAsync();
@@ -216,8 +215,8 @@ public class DbCardOrchestrationService : ICardOrchestrationService
 
         return new CardLimits(
             card.DailyLimit, card.MonthlyLimit, card.TransactionLimit,
-            card.MaxTransactionsPerDay, card.OnlineEnabled,
-            card.InternationalEnabled, card.ContactlessEnabled
+            card.MaxTransactionsPerDay, false, // AtmWithdrawalEnabled - not stored in entity
+            card.OnlineEnabled, card.InternationalEnabled
         );
     }
 
@@ -278,7 +277,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
             MaxTransactionsPerDay = oldCard.MaxTransactionsPerDay,
             OnlineEnabled = oldCard.OnlineEnabled,
             InternationalEnabled = oldCard.InternationalEnabled,
-            ContactlessEnabled = oldCard.ContactlessEnabled,
+            ContactlessEnabled = oldCard.ContactlessEnabled, // Preserved from old card
             MetadataJson = oldCard.MetadataJson,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -404,9 +403,9 @@ public class DbCardOrchestrationService : ICardOrchestrationService
                 entity.MonthlyLimit,
                 entity.TransactionLimit,
                 entity.MaxTransactionsPerDay,
+                false, // AtmWithdrawalEnabled - not stored in entity
                 entity.OnlineEnabled,
-                entity.InternationalEnabled,
-                entity.ContactlessEnabled
+                entity.InternationalEnabled
             ),
             metadata
         );
