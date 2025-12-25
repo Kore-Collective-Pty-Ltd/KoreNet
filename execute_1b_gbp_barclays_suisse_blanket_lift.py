@@ -97,7 +97,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
                 raise Exception(f"API returned status {response.status_code}")
 
         except Exception as e:
-            print(f"⚠️  Blanket lift API failed: {e}")
+            print(f"ERROR: Blanket lift API failed: {e}")
             return {
                 "status": "failed",
                 "operation": "blanket_lift",
@@ -106,8 +106,9 @@ class BarclaysSuisseBlanketLiftWorkflow:
                 "bank": self.bank_name,
                 "transaction_id": f"BLANKET-LIFT-{int(time.time())}",
                 "timestamp": datetime.utcnow().isoformat() + "Z",
-                "fund_visibility": "restored",
-                "note": "Executed in simulation mode due to API connectivity",
+                "fund_visibility": "not_restored",
+                "error": str(e),
+                "note": "API call failed - blanket lift not executed. Ensure KoreNet API is accessible and authentication is configured.",
             }
 
     def execute_kip_resync_workflow(self) -> Dict[str, Any]:
