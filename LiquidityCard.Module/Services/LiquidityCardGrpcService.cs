@@ -7,7 +7,7 @@ namespace LiquidityCard.Module.Services;
     // Version: 7.7.7
     // Features: Cross-module visibility, DLT sync, LICK authentication
 
-    public class LiquidityCardGrpcService : LiquidityCardService.LiquidityCardServiceBase
+    public class LiquidityCardGrpcService : LiquidityCard.Module.LiquidityCardService.LiquidityCardServiceBase
 {
     private readonly ILiquidityCardService _service;
 
