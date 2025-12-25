@@ -1100,7 +1100,7 @@ Digitally Signed | Blockchain Anchored | LICK Authenticated
             logger.info("✅ Authentication configured for production mode")
         else:
             logger.warning(
-                "⚠️ No authentication token found - running in simulation mode"
+                "⚠️ No authentication token found - operation cannot proceed"
             )
 
         logger.info("🔄 STEP 1: Vault fund release")
