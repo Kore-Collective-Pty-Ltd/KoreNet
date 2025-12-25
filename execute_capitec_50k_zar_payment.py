@@ -4,6 +4,7 @@ Execute R50000 Capitec payment to account 1896319635 with reference 'DIVINE' usi
 """
 
 import json
+import os
 from datetime import datetime
 
 import requests
@@ -23,7 +24,10 @@ def execute_capitec_50k_payment():
     print(f"Approved Execution: ENABLED")
     print("=" * 70)
 
-    capitec_vault_id = "YOUR_CAPITEC_VAULT_ID"  # TODO: Replace with actual vault ID
+    capitec_vault_id = os.environ.get("CAPITEC_VAULT_ID")
+    if not capitec_vault_id:
+        print("❌ CAPITEC_VAULT_ID environment variable is required")
+        return None
 
     transfer_payload = {
         "VaultId": capitec_vault_id,
