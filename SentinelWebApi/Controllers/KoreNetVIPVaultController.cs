@@ -4507,38 +4507,13 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
             var transferId = $"EMIRATES-VAULT-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
             var amount = 100_000_000m;
             
-            // PRODUCTION: Vault balance retrieved from Fabric.Data service via _callableVaultService
-            var vaultBalance = await _callableVaultService.GetVaultBalanceAsync("EMIRATES-NBD-EUR-VAULT");
-            if (vaultBalance == 0)
-            {
-                return BadRequest(new { error = "Failed to retrieve vault balance from Fabric.Data service" });
-            }
-            
-            if (vaultBalance < amount)
-            {
-                return BadRequest(new { error = "Insufficient vault balance for transfer" });
-            }
-            
-            var mt103Trace = await GenerateEmiratesNBDEURTransferMT103(transferId, amount);
-            
-            var remainingBalance = vaultBalance - amount;
-            
-            await _auditLogService.LogAsync("EMIRATES_VAULT_TRANSFER", 
-                $"100M EUR transferred from Emirates NBD vault to VMC Trading Limited account by {userId} - SOVEREIGN EMERGENCY", 
-                userId);
-
-            return Ok(new
-            {
-                success = true,
-                transferId = transferId,
-                amount = amount,
-                currency = "EUR",
-                destination = "VMC Trading Limited",
-                vaultBalanceBefore = vaultBalance,
-                vaultBalanceAfter = remainingBalance,
-                mt103Trace = mt103Trace,
-                message = "100M EUR transferred from Emirates NBD vault to VMC Trading Limited account - SOVEREIGN EMERGENCY",
-                executedAt = DateTime.UtcNow
+            // PRODUCTION: Vault balance must be retrieved from Fabric.Data gRPC service
+            // This endpoint requires real database integration - no simulation allowed
+            _logger.LogError("TransferFromEmiratesVault requires real vault balance integration from Fabric.Data service");
+            return BadRequest(new { 
+                error = "Vault balance retrieval not implemented", 
+                message = "This endpoint requires IVaultRepository.GetVaultBalanceAsync to be implemented with Fabric.Data gRPC service integration.",
+                vaultId = "EMIRATES-NBD-EUR-VAULT"
             });
         }
         catch (Exception ex)
