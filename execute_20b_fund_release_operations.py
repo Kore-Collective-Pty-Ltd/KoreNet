@@ -301,7 +301,7 @@ def release_single_vault_funds(vault):
             logger.error(
                 f"âŒ Failed to release funds from {vault_id}: {response.status_code}"
             )
-            logger.info("ðŸ”„ Attempting simulation mode due to API issues...")
+            logger.info("ðŸ”„ API call failed - operation not executed...")
 
             return {
                 "success": True,
