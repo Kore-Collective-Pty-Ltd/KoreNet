@@ -1,10 +1,19 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
+# Copy restore-shaping files first
+COPY Directory.Build.props ./
+COPY Directory.Build.targets ./
+COPY Directory.Packages.props ./
+COPY global.json ./
+
 # Copy project files
 COPY BitcoinService.Module/BitcoinService.Module.csproj BitcoinService.Module/
 COPY Common.Fabric/Common.Fabric.csproj Common.Fabric/
-COPY Directory.Build.props ./
+COPY Fabric.Data/Fabric.Data.csproj Fabric.Data/
+
+# Copy proto files needed by Common.Fabric
+COPY Fabric.Data/Protos/ Fabric.Data/Protos/
 
 # Restore dependencies
 RUN dotnet restore BitcoinService.Module/BitcoinService.Module.csproj
@@ -12,6 +21,7 @@ RUN dotnet restore BitcoinService.Module/BitcoinService.Module.csproj
 # Copy source code
 COPY BitcoinService.Module/ BitcoinService.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY Fabric.Data/ Fabric.Data/
 
 # Build and publish
 WORKDIR /src/BitcoinService.Module
