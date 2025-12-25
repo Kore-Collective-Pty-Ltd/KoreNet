@@ -354,24 +354,10 @@ public class VaultManagementService : IVaultManagementService
                     "or implement real approval database integration.");
             }
 
-            _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
-            
-            await Task.Delay(100);
-            var simulatedApprovals = new List<PaymentApproval>
-            {
-                new PaymentApproval
-                {
-                    PaymentId = "payment-001",
-                    Amount = 1000.00m,
-                    Currency = "USD",
-                    Status = "Pending",
-                    RequiredSignatures = 2,
-                    CurrentSignatures = 1,
-                    CreatedDate = DateTime.UtcNow.AddHours(-1),
-                    ExpiryDate = DateTime.UtcNow.AddHours(23)
-                }
-            };
-            return simulatedApprovals;
+            _logger.LogError("PRODUCTION MODE - Real approval database integration required");
+            throw new InvalidOperationException(
+                "Production approval queries require real database integration. " +
+                "Implement IPaymentApprovalRepository to retrieve pending approvals from Fabric.Data service.");
         }
         catch (Exception ex)
         {
@@ -568,19 +554,10 @@ public class VaultManagementService : IVaultManagementService
                 IsImmutable = true
             });
 
-            return new CallableVault
-            {
-                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : Guid.NewGuid(),
-                Name = "Mock Callable Vault",
-                Owner = "mock@korenet.vip",
-                Balance = 1000000m,
-                Currency = "USD",
-                IsCallable = true,
-                CallableAmount = 1000000m,
-                CallableDate = DateTime.UtcNow.AddDays(1),
-                CreatedAt = DateTime.UtcNow,
-                Status = "active"
-            };
+            // PRODUCTION: Retrieve callable vault from Fabric.Data service
+            _logger.LogError("GetCallableVaultAsync requires real database integration - vault {VaultId} not found", vaultId);
+            throw new InvalidOperationException(
+                $"Callable vault '{vaultId}' not found. Implement ICallableVaultRepository to retrieve vaults from Fabric.Data service.");
         }
         catch (Exception ex)
         {
