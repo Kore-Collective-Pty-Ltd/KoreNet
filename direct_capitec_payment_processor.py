@@ -43,17 +43,32 @@ class DirectCapitecPaymentProcessor:
         return True
 
     def check_vault_balance(self) -> bool:
-        """Simulate vault balance check"""
-        vault_balance = 50000.00  # Simulated vault balance
-        if vault_balance >= self.payment_data["amount"]:
-            print(
-                f"✅ Vault balance sufficient: ZAR {vault_balance:,.2f} >= ZAR {self.payment_data['amount']:,.2f}"
+        """Check vault balance via KoreNet API"""
+        import os
+        api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        try:
+            response = requests.get(
+                f"{api_url}/vault/capitec-master/balance",
+                headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                timeout=30
             )
-            return True
-        else:
-            print(
-                f"❌ Insufficient vault balance: ZAR {vault_balance:,.2f} < ZAR {self.payment_data['amount']:,.2f}"
-            )
+            if response.status_code == 200:
+                vault_balance = response.json().get("balance", 0)
+                if vault_balance >= self.payment_data["amount"]:
+                    print(
+                        f"✅ Vault balance sufficient: ZAR {vault_balance:,.2f} >= ZAR {self.payment_data['amount']:,.2f}"
+                    )
+                    return True
+                else:
+                    print(
+                        f"❌ Insufficient vault balance: ZAR {vault_balance:,.2f} < ZAR {self.payment_data['amount']:,.2f}"
+                    )
+                    return False
+            else:
+                print(f"❌ Failed to retrieve vault balance: API returned {response.status_code}")
+                return False
+        except Exception as e:
+            print(f"❌ Failed to check vault balance: {e}")
             return False
 
     def process_capitec_transfer(self) -> Dict[str, Any]:
