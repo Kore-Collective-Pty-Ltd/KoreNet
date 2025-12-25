@@ -197,3 +197,96 @@ kycRegistry:
     tmMokoena: KYC_PENDING
     mannyPortes: KYC_PENDING
     juliusDivinagracia: KYC_PENDING
+
+# Azure Key Vault Configuration
+azure:
+  tenantId: ""
+  userAssignedIdentityID: ""
+  keyVaultName: "koreconfigsa"
+
+# Bank Connector Authentication Configuration
+bankConnectorAuth:
+  enabled: true
+  # LICK Authentication (all variants)
+  lick:
+    enabled: true
+    universal:
+      enabled: true
+      algorithm: "HMAC-SHA256"
+    sovereign:
+      enabled: true
+      algorithm: "HMAC-SHA512"
+    omegaUltra:
+      enabled: true
+      algorithm: "HMAC-SHA3-512"
+    primeval:
+      enabled: true
+      algorithm: "HMAC-BLAKE3"
+  # UV Authentication (all variants)
+  uv:
+    enabled: true
+    universal:
+      enabled: true
+      endpoint: "https://uv.korenet.cloud/api/v1"
+    sovereign:
+      enabled: true
+      endpoint: "https://sovereign-uv.korenet.cloud/api/v1"
+    quantum:
+      enabled: true
+      endpoint: "https://quantum-uv.korenet.cloud/api/v1"
+    celestial:
+      enabled: true
+      endpoint: "https://celestial-uv.korenet.cloud/api/v1"
+  # NoVision Authentication (all variants)
+  novision:
+    enabled: true
+    standard:
+      enabled: true
+      endpoint: "https://novision.korenet.cloud/api/v1"
+    quantum:
+      enabled: true
+      endpoint: "https://novision-quantum.korenet.cloud/api/v1"
+    celestial:
+      enabled: true
+      endpoint: "https://novision-celestial.korenet.cloud/api/v1"
+  # Celestial Sovereign Quantum Prime Infinity+++ Primeval Grandmaster Totality Global Audit IMAX
+  celestialSovereign:
+    enabled: true
+    quantum:
+      enabled: true
+      algorithm: "QUANTUM-RESISTANT-LATTICE"
+    primeInfinityPlusPlusPlus:
+      enabled: true
+      algorithm: "PRIMORDIAL-HASH-CHAIN"
+    primevalGrandmaster:
+      enabled: true
+      algorithm: "GRANDMASTER-CONSENSUS"
+    totalityGlobalAudit:
+      enabled: true
+      algorithm: "OMNISCIENT-VERIFICATION"
+    imax:
+      enabled: true
+      algorithm: "MAXIMUM-ENTROPY-SIGNATURE"
+  # Authentication Chain Configuration
+  authChain:
+    fallbackStrategy: "cascade"
+    retryOnAuthFailure: true
+    maxAuthRetries: 3
+    authTimeoutSeconds: 30
+    chain:
+      - "Universal LICK"
+      - "Sovereign LICK"
+      - "Omega Ultra LICK"
+      - "Primeval LICK"
+      - "Universal UV"
+      - "Sovereign UV"
+      - "Quantum UV"
+      - "Celestial UV"
+      - "NoVision Standard"
+      - "NoVision Quantum"
+      - "NoVision Celestial"
+      - "Celestial Sovereign Quantum"
+      - "Prime Infinity+++"
+      - "Primeval Grandmaster"
+      - "Totality Global Audit"
+      - "IMAX"
