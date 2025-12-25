@@ -1121,16 +1121,9 @@ public class OrchestrationBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                // Return mock data for development
-                return Ok(new
-                {
-                    status = "ACTIVE",
-                    securityLevel = "ENTERPRISE",
-                    activeTransactions = 42,
-                    quantumValidated = true,
-                    lastValidation = DateTime.UtcNow,
-                    sdkVersion = "7.7.7"
-                });
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning("QUEST status request failed with status {StatusCode}: {Error}", response.StatusCode, error);
+                return StatusCode((int)response.StatusCode, new { error = "QUEST service unavailable", details = error, statusCode = (int)response.StatusCode });
             }
 
             var result = await response.Content.ReadAsStringAsync();
@@ -1139,14 +1132,7 @@ public class OrchestrationBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting QUEST status");
-            return Ok(new
-            {
-                status = "ACTIVE",
-                securityLevel = "ENTERPRISE",
-                activeTransactions = 0,
-                quantumValidated = false,
-                error = "Service temporarily unavailable"
-            });
+            return StatusCode(503, new { error = "QUEST service unavailable", message = ex.Message });
         }
     }
 
@@ -1169,15 +1155,9 @@ public class OrchestrationBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
-                {
-                    success = true,
-                    operationId = Guid.NewGuid().ToString(),
-                    status = "EXECUTED",
-                    securityLevel = request.SecurityLevel ?? "enterprise",
-                    quantumSignature = Convert.ToBase64String(Guid.NewGuid().ToByteArray()),
-                    timestamp = DateTime.UtcNow
-                });
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning("QUEST execute request failed with status {StatusCode}: {Error}", response.StatusCode, error);
+                return StatusCode((int)response.StatusCode, new { error = "QUEST operation failed", details = error, statusCode = (int)response.StatusCode });
             }
 
             var result = await response.Content.ReadAsStringAsync();
@@ -1186,7 +1166,7 @@ public class OrchestrationBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing QUEST operation");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "QUEST service unavailable", message = ex.Message });
         }
     }
 
@@ -1203,16 +1183,9 @@ public class OrchestrationBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
-                {
-                    status = "ACTIVE",
-                    aiOptimization = true,
-                    crossModuleActive = true,
-                    modulesCount = 17,
-                    orchestrationLevel = "GRANDMASTER",
-                    lastOrchestration = DateTime.UtcNow,
-                    sdkVersion = "7.7.7"
-                });
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning("Grandmaster status request failed with status {StatusCode}: {Error}", response.StatusCode, error);
+                return StatusCode((int)response.StatusCode, new { error = "Grandmaster service unavailable", details = error, statusCode = (int)response.StatusCode });
             }
 
             var result = await response.Content.ReadAsStringAsync();
@@ -1221,13 +1194,7 @@ public class OrchestrationBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting Grandmaster status");
-            return Ok(new
-            {
-                status = "INITIALIZING",
-                aiOptimization = false,
-                crossModuleActive = false,
-                modulesCount = 0
-            });
+            return StatusCode(503, new { error = "Grandmaster service unavailable", message = ex.Message });
         }
     }
 
@@ -1250,23 +1217,9 @@ public class OrchestrationBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
-                {
-                    success = true,
-                    orchestrationId = Guid.NewGuid().ToString(),
-                    status = "ORCHESTRATED",
-                    mode = request.Mode ?? "comprehensive",
-                    aiOptimization = request.AiOptimization,
-                    crossModuleIntegration = request.CrossModuleIntegration,
-                    modulesOrchestrated = new[] { "Treasury", "Blockchain", "Compliance", "Audit", "Router", "Oracle" },
-                    recommendations = new[]
-                    {
-                        "Enable quantum validation for enhanced security",
-                        "Consider activating totality mode for comprehensive control",
-                        "Cross-module integration is optimized"
-                    },
-                    timestamp = DateTime.UtcNow
-                });
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning("Grandmaster orchestration request failed with status {StatusCode}: {Error}", response.StatusCode, error);
+                return StatusCode((int)response.StatusCode, new { error = "Grandmaster orchestration failed", details = error, statusCode = (int)response.StatusCode });
             }
 
             var result = await response.Content.ReadAsStringAsync();
@@ -1275,7 +1228,7 @@ public class OrchestrationBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing Grandmaster orchestration");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "Grandmaster service unavailable", message = ex.Message });
         }
     }
 
@@ -1292,16 +1245,9 @@ public class OrchestrationBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
-                {
-                    status = "ACTIVE",
-                    totalityMode = "MONITORING",
-                    universalScope = true,
-                    integrationsCount = 24,
-                    commandCenterActive = true,
-                    lastCommand = DateTime.UtcNow,
-                    sdkVersion = "7.7.7"
-                });
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning("Omniversal status request failed with status {StatusCode}: {Error}", response.StatusCode, error);
+                return StatusCode((int)response.StatusCode, new { error = "Omniversal service unavailable", details = error, statusCode = (int)response.StatusCode });
             }
 
             var result = await response.Content.ReadAsStringAsync();
@@ -1310,13 +1256,7 @@ public class OrchestrationBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting Omniversal status");
-            return Ok(new
-            {
-                status = "INITIALIZING",
-                totalityMode = "MONITORING",
-                universalScope = false,
-                integrationsCount = 0
-            });
+            return StatusCode(503, new { error = "Omniversal service unavailable", message = ex.Message });
         }
     }
 
@@ -1339,17 +1279,9 @@ public class OrchestrationBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
-                {
-                    success = true,
-                    commandId = Guid.NewGuid().ToString(),
-                    status = "EXECUTED",
-                    commandType = request.CommandType ?? "universal_integration",
-                    totalityMode = request.TotalityMode ?? "orchestration",
-                    universalScope = request.UniversalScope,
-                    integrationsActivated = new[] { "Treasury", "Blockchain", "Compliance", "Audit", "Router", "Oracle", "KoreHQ", "OneKore", "KoreNation" },
-                    timestamp = DateTime.UtcNow
-                });
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning("Omniversal command request failed with status {StatusCode}: {Error}", response.StatusCode, error);
+                return StatusCode((int)response.StatusCode, new { error = "Omniversal command failed", details = error, statusCode = (int)response.StatusCode });
             }
 
             var result = await response.Content.ReadAsStringAsync();
@@ -1358,7 +1290,7 @@ public class OrchestrationBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing Omniversal command");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "Omniversal service unavailable", message = ex.Message });
         }
     }
 
@@ -1381,21 +1313,9 @@ public class OrchestrationBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
-                {
-                    auditTrail = new[]
-                    {
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-5), action = "QUEST_OPERATION", module = "Quest", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) },
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-10), action = "GRANDMASTER_ORCHESTRATION", module = "Grandmaster", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) },
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-15), action = "OMNIVERSAL_COMMAND", module = "Omniversal", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) },
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-20), action = "TREASURY_OPERATION", module = "Treasury", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) },
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-25), action = "BLOCKCHAIN_TRANSACTION", module = "Blockchain", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) }
-                    },
-                    totalCount = 5,
-                    immutable = true,
-                    hashAlgorithm = "SHA3-512",
-                    sdkVersion = "7.7.7"
-                });
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning("Primeval audit request failed with status {StatusCode}: {Error}", response.StatusCode, error);
+                return StatusCode((int)response.StatusCode, new { error = "Primeval audit service unavailable", details = error, statusCode = (int)response.StatusCode });
             }
 
             var result = await response.Content.ReadAsStringAsync();
@@ -1404,7 +1324,7 @@ public class OrchestrationBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting Primeval audit trail");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "Primeval audit service unavailable", message = ex.Message });
         }
     }
 
@@ -1421,33 +1341,9 @@ public class OrchestrationBFFController : ControllerBase
 
             if (!response.IsSuccessStatusCode)
             {
-                return Ok(new
-                {
-                    metrics = new
-                    {
-                        cpu = 45.2,
-                        memory = 62.8,
-                        network = 78.5,
-                        storage = 34.1,
-                        transactions = 1247,
-                        activeUsers = 89,
-                        apiLatency = 23.5
-                    },
-                    modules = new[]
-                    {
-                        new { name = "Treasury", status = "HEALTHY", latency = 12.3 },
-                        new { name = "Blockchain", status = "HEALTHY", latency = 45.6 },
-                        new { name = "Compliance", status = "HEALTHY", latency = 8.9 },
-                        new { name = "Router", status = "HEALTHY", latency = 5.2 },
-                        new { name = "Oracle", status = "HEALTHY", latency = 15.7 },
-                        new { name = "Quest", status = "HEALTHY", latency = 10.1 },
-                        new { name = "Grandmaster", status = "HEALTHY", latency = 18.4 },
-                        new { name = "Omniversal", status = "HEALTHY", latency = 22.8 }
-                    },
-                    timestamp = DateTime.UtcNow,
-                    refreshInterval = 5000,
-                    sdkVersion = "7.7.7"
-                });
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning("IMAX monitoring request failed with status {StatusCode}: {Error}", response.StatusCode, error);
+                return StatusCode((int)response.StatusCode, new { error = "IMAX monitoring service unavailable", details = error, statusCode = (int)response.StatusCode });
             }
 
             var result = await response.Content.ReadAsStringAsync();
@@ -1456,7 +1352,7 @@ public class OrchestrationBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting IMAX monitoring data");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "IMAX monitoring service unavailable", message = ex.Message });
         }
     }
 
