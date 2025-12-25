@@ -36,6 +36,20 @@ spec:
           protocol: TCP
         env:
           {{- toYaml .Values.env | nindent 10 }}
+          {{- if .Values.database.enabled }}
+          - name: ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: fabricdb-connection-string
+                optional: true
+          - name: ConnectionStrings__AccountsOrchestratorDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: fabricdb-connection-string
+                optional: true
+          {{- end }}
         envFrom:
         - configMapRef:
             name: {{ include "accounts-orchestrator.fullname" . }}-config
