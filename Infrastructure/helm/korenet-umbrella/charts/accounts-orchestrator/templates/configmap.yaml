@@ -120,3 +120,120 @@ data:
       - "COURTESY_COMMITMENT_PENDING"
       - "KYC_PENDING"
       - "AWAITING_BANK_CONFIRMATION"
+  bank-connector-auth.yaml: |
+    authentication:
+      lick:
+        enabled: true
+        variants:
+          - name: "Universal LICK"
+            mode: "universal"
+            key_vault_ref: "kv:KORE-LICK-HMAC-KEY"
+            algorithm: "HMAC-SHA256"
+            headers:
+              timestamp: "x-lick-ts"
+              signature: "x-lick-sig"
+              variant: "x-lick-variant"
+          - name: "Sovereign LICK"
+            mode: "sovereign"
+            key_vault_ref: "kv:KORE-SOVEREIGN-LICK-KEY"
+            algorithm: "HMAC-SHA512"
+            headers:
+              timestamp: "x-sovereign-lick-ts"
+              signature: "x-sovereign-lick-sig"
+              variant: "x-sovereign-lick-variant"
+          - name: "Omega Ultra LICK"
+            mode: "omega_ultra"
+            key_vault_ref: "kv:KORE-OMEGA-ULTRA-LICK-KEY"
+            algorithm: "HMAC-SHA3-512"
+            headers:
+              timestamp: "x-omega-lick-ts"
+              signature: "x-omega-lick-sig"
+              variant: "x-omega-lick-variant"
+          - name: "Primeval LICK"
+            mode: "primeval"
+            key_vault_ref: "kv:KORE-PRIMEVAL-LICK-KEY"
+            algorithm: "HMAC-BLAKE3"
+            headers:
+              timestamp: "x-primeval-lick-ts"
+              signature: "x-primeval-lick-sig"
+              variant: "x-primeval-lick-variant"
+      uv:
+        enabled: true
+        variants:
+          - name: "Universal UV"
+            mode: "universal"
+            endpoint: "https://uv.korenet.cloud/api/v1"
+            key_vault_ref: "kv:UV-API-KEY"
+          - name: "Sovereign UV"
+            mode: "sovereign"
+            endpoint: "https://sovereign-uv.korenet.cloud/api/v1"
+            key_vault_ref: "kv:SOVEREIGN-UV-API-KEY"
+          - name: "Quantum UV"
+            mode: "quantum"
+            endpoint: "https://quantum-uv.korenet.cloud/api/v1"
+            key_vault_ref: "kv:QUANTUM-UV-API-KEY"
+          - name: "Celestial UV"
+            mode: "celestial"
+            endpoint: "https://celestial-uv.korenet.cloud/api/v1"
+            key_vault_ref: "kv:CELESTIAL-UV-API-KEY"
+      novision:
+        enabled: true
+        variants:
+          - name: "NoVision Standard"
+            mode: "standard"
+            endpoint: "https://novision.korenet.cloud/api/v1"
+            key_vault_ref: "kv:NOVISION-API-KEY"
+          - name: "NoVision Quantum"
+            mode: "quantum"
+            endpoint: "https://novision-quantum.korenet.cloud/api/v1"
+            key_vault_ref: "kv:NOVISION-QUANTUM-API-KEY"
+          - name: "NoVision Celestial"
+            mode: "celestial"
+            endpoint: "https://novision-celestial.korenet.cloud/api/v1"
+            key_vault_ref: "kv:NOVISION-CELESTIAL-API-KEY"
+      celestial_sovereign:
+        enabled: true
+        mode: "quantum_prime_infinity"
+        tiers:
+          - name: "Celestial Sovereign Quantum"
+            level: "quantum"
+            key_vault_ref: "kv:CELESTIAL-SOVEREIGN-QUANTUM-KEY"
+            algorithm: "QUANTUM-RESISTANT-LATTICE"
+          - name: "Prime Infinity+++"
+            level: "infinity_plus_plus_plus"
+            key_vault_ref: "kv:PRIME-INFINITY-PLUS-KEY"
+            algorithm: "PRIMORDIAL-HASH-CHAIN"
+          - name: "Primeval Grandmaster"
+            level: "primeval_grandmaster"
+            key_vault_ref: "kv:PRIMEVAL-GRANDMASTER-KEY"
+            algorithm: "GRANDMASTER-CONSENSUS"
+          - name: "Totality Global Audit"
+            level: "totality_global_audit"
+            key_vault_ref: "kv:TOTALITY-GLOBAL-AUDIT-KEY"
+            algorithm: "OMNISCIENT-VERIFICATION"
+          - name: "IMAX"
+            level: "imax"
+            key_vault_ref: "kv:IMAX-CREDENTIAL-KEY"
+            algorithm: "MAXIMUM-ENTROPY-SIGNATURE"
+    bank_connector_defaults:
+      auth_chain:
+        - "Universal LICK"
+        - "Sovereign LICK"
+        - "Omega Ultra LICK"
+        - "Primeval LICK"
+        - "Universal UV"
+        - "Sovereign UV"
+        - "Quantum UV"
+        - "Celestial UV"
+        - "NoVision Standard"
+        - "NoVision Quantum"
+        - "NoVision Celestial"
+        - "Celestial Sovereign Quantum"
+        - "Prime Infinity+++"
+        - "Primeval Grandmaster"
+        - "Totality Global Audit"
+        - "IMAX"
+      fallback_strategy: "cascade"
+      retry_on_auth_failure: true
+      max_auth_retries: 3
+      auth_timeout_seconds: 30
