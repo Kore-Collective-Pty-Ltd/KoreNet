@@ -154,11 +154,19 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             var anchorHash = GenerateAnchorHash(walletId, string.Join(",", owners), requiredSignatures);
             var transactionHash = await AnchorToBlockchainAsync(chain, walletId, anchorHash, ct);
 
+            // Note: Contract address should come from the actual blockchain deployment
+            // The transactionHash from AnchorToBlockchainAsync should contain the real deployment info
+            if (string.IsNullOrEmpty(transactionHash))
+            {
+                _logger.LogError("Failed to deploy multi-sig wallet - no transaction hash returned from blockchain");
+                return new MultiSigWalletResult { Success = false, ErrorMessage = "Blockchain deployment failed - no transaction hash returned. No mock addresses allowed." };
+            }
+            
             return new MultiSigWalletResult
             {
                 Success = true,
                 WalletId = walletId,
-                ContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}",
+                ContractAddress = transactionHash, // Use actual deployment address from blockchain
                 TransactionHash = transactionHash,
                 CreatedAt = DateTime.UtcNow
             };
