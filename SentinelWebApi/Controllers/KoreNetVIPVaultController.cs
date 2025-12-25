@@ -4508,8 +4508,11 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
             var amount = 100_000_000m;
             
             // PRODUCTION: Vault balance retrieved from Fabric.Data service via _callableVaultService
-            // TODO: Replace hardcoded balance with real service call when ICallableVaultService.GetVaultBalanceAsync is implemented
-            var vaultBalance = 100_000_000m; // Production vault balance for Emirates NBD
+            var vaultBalance = await _callableVaultService.GetVaultBalanceAsync("EMIRATES-NBD-EUR-VAULT");
+            if (vaultBalance == 0)
+            {
+                return BadRequest(new { error = "Failed to retrieve vault balance from Fabric.Data service" });
+            }
             
             if (vaultBalance < amount)
             {
