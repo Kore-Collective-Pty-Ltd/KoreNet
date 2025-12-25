@@ -785,17 +785,12 @@ namespace OmniView.Core.Services
             
             if (string.IsNullOrEmpty(blockchainEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
             {
-                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
-                if (isProduction)
-                {
-                    _logger.LogError("Blockchain anchor endpoint not configured in production");
-                    throw new InvalidOperationException(
-                        "Blockchain anchor endpoint must be configured in production. " +
-                        "Configure BLOCKCHAIN_ANCHOR_ENDPOINT and BLOCKCHAIN_ANCHOR_API_KEY environment variables.");
-                }
-                var mockTxHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
-                _logger.LogWarning("Blockchain anchor not configured, using mock hash (non-production only)");
-                return (true, mockTxHash, blockchainNetwork);
+                // No mock hashes allowed in any environment - must configure real blockchain anchor
+                _logger.LogError("Blockchain anchor endpoint not configured - no mock hashes allowed");
+                throw new InvalidOperationException(
+                    "Blockchain anchor endpoint must be configured for blockchain anchoring. " +
+                    "Configure BLOCKCHAIN_ANCHOR_ENDPOINT and BLOCKCHAIN_ANCHOR_API_KEY environment variables. " +
+                    "No mock hashes allowed in any environment.");
             }
 
             try
