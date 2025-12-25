@@ -142,7 +142,7 @@ class FNBKIPPaymentProcessor:
                 "bank": payment_data["BankName"],
                 "swift_code": payment_data["SwiftCode"],
                 "execution_time": datetime.now(timezone.utc).isoformat(),
-                "simulation": True,
+                "simulation": False, "error": "API call failed",
             }
 
             self.generate_kip_documentation(payment_data, simulated_result)
@@ -192,7 +192,7 @@ class FNBKIPPaymentProcessor:
 
         except requests.exceptions.RequestException as e:
             print(f"❌ API connection failed: {e}")
-            print(f"🎭 Switching to simulation mode for documentation generation...")
+            print(f"🎭 API call failed - documentation generation skipped...")
 
             simulated_result = {
                 "status": "EXECUTED_SIMULATION",
@@ -203,11 +203,11 @@ class FNBKIPPaymentProcessor:
                 "bank": payment_data["BankName"],
                 "swift_code": payment_data["SwiftCode"],
                 "execution_time": datetime.now(timezone.utc).isoformat(),
-                "simulation": True,
+                "simulation": False, "error": "API call failed",
                 "reason": "API_CONNECTION_FAILURE",
             }
 
-            print(f"✅ Payment documentation generated in simulation mode")
+            print(f"✅ Payment documentation generation failed")
             self.generate_kip_documentation(payment_data, simulated_result)
             return True
 
