@@ -14,19 +14,22 @@ public class KoreNetVIPVaultController : ControllerBase
     private readonly IAuditLogService _auditLogService;
     private readonly IKoreIDValidationService _koreIDValidation;
     private readonly ISovereignTransferAuthorizationService _sovereignAuth;
+    private readonly IFabricVaultClient _fabricVaultClient;
 
     public KoreNetVIPVaultController(
         ILogger<KoreNetVIPVaultController> logger,
         ICallableVaultService callableVaultService,
         IAuditLogService auditLogService,
         IKoreIDValidationService koreIDValidation,
-        ISovereignTransferAuthorizationService sovereignAuth)
+        ISovereignTransferAuthorizationService sovereignAuth,
+        IFabricVaultClient fabricVaultClient)
     {
         _logger = logger;
         _callableVaultService = callableVaultService;
         _auditLogService = auditLogService;
         _koreIDValidation = koreIDValidation;
         _sovereignAuth = sovereignAuth;
+        _fabricVaultClient = fabricVaultClient;
     }
 
     [HttpPost("create-vip-vault")]
@@ -4505,46 +4508,91 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
         {
             var userId = User.Identity?.Name ?? "unknown";
             var transferId = $"EMIRATES-VAULT-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-            var amount = 100_000_000m;
+            var vaultId = request.VaultId != Guid.Empty ? request.VaultId.ToString() : "EMIRATES-NBD-EUR-VAULT";
             
-            // PRODUCTION: Vault balance retrieved from Fabric.Data service via _callableVaultService
-            var vaultBalance = await _callableVaultService.GetVaultBalanceAsync("EMIRATES-NBD-EUR-VAULT");
-            if (vaultBalance == 0)
+            // PRODUCTION: Get real vault balance from Fabric.Data HTTP service
+            var balanceResult = await _fabricVaultClient.GetVaultBalanceAsync(vaultId);
+            
+            if (!balanceResult.Success)
             {
-                return BadRequest(new { error = "Failed to retrieve vault balance from Fabric.Data service" });
+                _logger.LogError("Failed to retrieve vault balance for {VaultId}: {Error}", vaultId, balanceResult.Error);
+                return StatusCode(503, new { 
+                    error = "Vault balance retrieval failed", 
+                    message = balanceResult.Error,
+                    vaultId = vaultId,
+                    transferId = transferId
+                });
             }
             
+            var vaultBalance = balanceResult.Balance;
+            var currency = !string.IsNullOrEmpty(balanceResult.Currency) ? balanceResult.Currency : request.Currency;
+            var amount = request.Amount > 0 ? request.Amount : vaultBalance;
+            
+            // Validate sufficient balance
             if (vaultBalance < amount)
             {
-                return BadRequest(new { error = "Insufficient vault balance for transfer" });
+                _logger.LogWarning("Insufficient vault balance for transfer. Vault: {VaultId}, Balance: {Balance}, Requested: {Amount}", 
+                    vaultId, vaultBalance, amount);
+                return BadRequest(new { 
+                    error = "Insufficient vault balance", 
+                    vaultId = vaultId,
+                    currentBalance = vaultBalance,
+                    requestedAmount = amount,
+                    currency = currency
+                });
             }
             
-            var mt103Trace = await GenerateEmiratesNBDEURTransferMT103(transferId, amount);
+            // PRODUCTION: Execute the vault balance update via Fabric.Data HTTP service
+            var updateResult = await _fabricVaultClient.UpdateVaultBalanceAsync(vaultId, -amount);
+            
+            if (!updateResult.Success)
+            {
+                _logger.LogError("Failed to update vault balance for {VaultId}: {Error}", vaultId, updateResult.Error);
+                return StatusCode(503, new { 
+                    error = "Vault balance update failed", 
+                    message = updateResult.Error,
+                    vaultId = vaultId,
+                    transferId = transferId
+                });
+            }
             
             var remainingBalance = vaultBalance - amount;
             
+            // Generate MT103 trace for the transfer
+            var mt103Trace = await GenerateEmiratesNBDEURTransferMT103(transferId, amount);
+            
+            var destination = !string.IsNullOrEmpty(request.TargetAccount) ? request.TargetAccount : "VMC Trading Limited";
+            
             await _auditLogService.LogAsync("EMIRATES_VAULT_TRANSFER", 
-                $"100M EUR transferred from Emirates NBD vault to VMC Trading Limited account by {userId} - SOVEREIGN EMERGENCY", 
+                $"{amount} {currency} transferred from Emirates NBD vault to {destination} by {userId}", 
                 userId);
+
+            _logger.LogInformation("Emirates vault transfer completed. TransferId: {TransferId}, Amount: {Amount} {Currency}, RemainingBalance: {RemainingBalance}", 
+                transferId, amount, currency, remainingBalance);
 
             return Ok(new
             {
                 success = true,
                 transferId = transferId,
+                sourceVault = vaultId,
                 amount = amount,
-                currency = "EUR",
-                destination = "VMC Trading Limited",
+                currency = currency,
+                destination = destination,
                 vaultBalanceBefore = vaultBalance,
                 vaultBalanceAfter = remainingBalance,
                 mt103Trace = mt103Trace,
-                message = "100M EUR transferred from Emirates NBD vault to VMC Trading Limited account - SOVEREIGN EMERGENCY",
-                executedAt = DateTime.UtcNow
+                status = "TRANSFER_INITIATED",
+                message = $"{amount} {currency} transfer initiated from Emirates NBD vault - awaiting bank settlement confirmation",
+                executedAt = DateTime.UtcNow,
+                executedBy = userId,
+                purpose = request.Purpose,
+                approvers = request.RequiredApprovers
             });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error transferring from Emirates vault");
-            return StatusCode(500, new { error = "Failed to transfer from Emirates vault" });
+            return StatusCode(500, new { error = "Failed to transfer from Emirates vault", details = ex.Message });
         }
     }
 
