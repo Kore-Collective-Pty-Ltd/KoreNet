@@ -1,5 +1,9 @@
 replicaCount: 3
 
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
 image:
   repository: korenetsacr.azurecr.io/korecardorchestrator
   tag: "7.7.7"
@@ -27,6 +31,10 @@ ingress:
       hosts:
         - cardorchestrator.korenet.cloud
 
+podSecurityContext: {}
+
+securityContext: {}
+
 resources:
   limits:
     cpu: 2000m
@@ -34,6 +42,20 @@ resources:
   requests:
     cpu: 1000m
     memory: 1Gi
+
+livenessProbe:
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  initialDelaySeconds: 15
+  periodSeconds: 5
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
 
 autoscaling:
   enabled: true
