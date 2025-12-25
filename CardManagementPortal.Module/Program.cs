@@ -10,6 +10,8 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using CardManagementPortal.Module.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -91,6 +93,12 @@ builder.Services.AddHttpClient("QuantumAPI", client =>
 });
 
 builder.Services.AddHttpContextAccessor();
+
+// Register LICK Signer for authentication
+builder.Services.AddSingleton<ILickSigner, LickSigner>();
+
+// Register AuditTrail service
+builder.Services.AddSingleton<IAuditTrail, ConsoleAuditTrail>();
 
 builder.Services.AddTransient<CardManagementPortal.Module.Handlers.AuthorizationHeaderHandler>();
 
