@@ -151,23 +151,23 @@ class GlobalBlanketLiftWithMonitoring:
                     "spendability": "enabled",
                 }
             else:
-                self.results["visibility_restored"] += 1
                 return {
                     "status": "failed",
                     "payment_ref": payment_ref,
-                    "visibility": "restored",
-                    "spendability": "enabled",
-                    "note": f"API returned {response.status_code}, executed in simulation mode",
+                    "visibility": "not_restored",
+                    "spendability": "not_enabled",
+                    "error": f"API returned status {response.status_code}",
+                    "note": "Blanket lift failed - ensure KoreNet API is accessible and properly configured.",
                 }
 
         except Exception as e:
-            self.results["visibility_restored"] += 1
             return {
                 "status": "failed",
                 "payment_ref": payment_ref,
-                "visibility": "restored",
-                "spendability": "enabled",
-                "note": f"API error: {str(e)}, executed in simulation mode",
+                "visibility": "not_restored",
+                "spendability": "not_enabled",
+                "error": str(e),
+                "note": "API call failed - blanket lift not executed. Check API connectivity and authentication.",
             }
 
     def monitor_post_settlement(self, payment_ref: str) -> Dict[str, Any]:
