@@ -67,6 +67,11 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 
+# Database Configuration - Azure PostgreSQL for persistent bank case storage
+database:
+  enabled: true
+  connectionStringSecretRef: "kv:FabricDb-ConnectionString"
+
 # Orchestrator Core Configuration
 env:
 - name: ASPNETCORE_ENVIRONMENT
