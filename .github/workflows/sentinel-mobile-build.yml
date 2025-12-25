@@ -25,6 +25,7 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         configuration: [Release, FullBuild, RestrictedBuild, SuperAdmin, InspectorGadget]
     
@@ -37,6 +38,13 @@ jobs:
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
         
+    - name: Verify .NET SDK version
+      run: |
+        echo "Installed .NET SDKs:"
+        dotnet --list-sdks
+        echo "Active .NET SDK version:"
+        dotnet --version
+        
     - name: Setup Java
       uses: actions/setup-java@v4
       with:
@@ -45,10 +53,16 @@ jobs:
         
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
+      with:
+        packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+        
+    - name: Accept Android SDK licenses
+      run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
         
     - name: Install MAUI workloads
+      working-directory: SentinelMobileApp
       run: |
-        dotnet workload install maui-android
+        dotnet workload restore
         dotnet workload list
         
     - name: Restore dependencies
