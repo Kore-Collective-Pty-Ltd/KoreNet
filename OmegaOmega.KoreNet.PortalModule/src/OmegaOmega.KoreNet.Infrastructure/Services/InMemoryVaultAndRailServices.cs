@@ -1,80 +1,155 @@
+using System;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using OmegaOmega.KoreNet.Core.Domain;
 using OmegaOmega.KoreNet.Core.Services;
 
 namespace OmegaOmega.KoreNet.Infrastructure.Services;
 
-public sealed class InMemoryVaultSummaryService : IVaultSummaryService
+/// <summary>
+/// Production vault summary service that fetches data from KoreNet API.
+/// </summary>
+public sealed class ApiVaultSummaryService : IVaultSummaryService
 {
-    private readonly IReadOnlyList<VaultSummary> _vaults;
+    private readonly ILogger<ApiVaultSummaryService>? _logger;
+    private readonly HttpClient _httpClient;
+    private readonly string _apiBaseUrl;
+    private readonly bool _isConfigured;
 
-    public InMemoryVaultSummaryService()
+    // KoreNet API configuration
+    private const string DefaultApiUrl = "https://api.korenet.cloud/api/v1";
+
+    public ApiVaultSummaryService(ILogger<ApiVaultSummaryService>? logger = null, HttpClient? httpClient = null)
     {
-        _vaults = new List<VaultSummary>
+        _logger = logger;
+        _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+
+        try
         {
-            new()
+            _apiBaseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? DefaultApiUrl;
+            
+            // Add authorization header if token is available
+            var token = Environment.GetEnvironmentVariable("KORENET_API_TOKEN");
+            if (!string.IsNullOrEmpty(token))
             {
-                Name = "Spartan Global Infinity Vault",
-                Institution = "J.P. Morgan",
-                NominalValue = 2_000_000_000_000m,
-                Currency = "USD",
-                ActiveRails = 7,
-                Jurisdictions = 4
-            },
-            new()
-            {
-                Name = "Mozambique Sovereign Reserve Vault",
-                Institution = "Millennium BIM",
-                NominalValue = 60_000_000_000m,
-                Currency = "EUR",
-                ActiveRails = 3,
-                Jurisdictions = 1
+                _httpClient.DefaultRequestHeaders.Authorization = 
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
             }
-        };
+
+            _isConfigured = true;
+            _logger?.LogInformation("ApiVaultSummaryService initialized with API {ApiUrl}", _apiBaseUrl);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "Failed to initialize API vault summary service");
+            _isConfigured = false;
+        }
     }
 
-    public Task<IReadOnlyList<VaultSummary>> GetAllAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult(_vaults);
+    public async Task<IReadOnlyList<VaultSummary>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        if (!_isConfigured)
+        {
+            _logger?.LogWarning("API vault summary service is not configured - returning empty list");
+            return Array.Empty<VaultSummary>();
+        }
+
+        try
+        {
+            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/vaults/summary", cancellationToken);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var vaults = await response.Content.ReadFromJsonAsync<List<VaultSummary>>(cancellationToken: cancellationToken);
+                _logger?.LogDebug("Retrieved {Count} vault summaries from API", vaults?.Count ?? 0);
+                return vaults?.AsReadOnly() ?? (IReadOnlyList<VaultSummary>)Array.Empty<VaultSummary>();
+            }
+            else
+            {
+                _logger?.LogWarning("Failed to get vault summaries from API: {StatusCode} - {Reason}", 
+                    response.StatusCode, response.ReasonPhrase);
+                return Array.Empty<VaultSummary>();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Error fetching vault summaries from API");
+            return Array.Empty<VaultSummary>();
+        }
+    }
 }
 
-public sealed class InMemoryRailSummaryService : IRailSummaryService
+/// <summary>
+/// Production rail summary service that fetches data from KoreNet API.
+/// </summary>
+public sealed class ApiRailSummaryService : IRailSummaryService
 {
-    private readonly IReadOnlyList<RailSummary> _rails;
+    private readonly ILogger<ApiRailSummaryService>? _logger;
+    private readonly HttpClient _httpClient;
+    private readonly string _apiBaseUrl;
+    private readonly bool _isConfigured;
 
-    public InMemoryRailSummaryService()
+    // KoreNet API configuration
+    private const string DefaultApiUrl = "https://api.korenet.cloud/api/v1";
+
+    public ApiRailSummaryService(ILogger<ApiRailSummaryService>? logger = null, HttpClient? httpClient = null)
     {
-        _rails = new List<RailSummary>
+        _logger = logger;
+        _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+
+        try
         {
-            new()
+            _apiBaseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? DefaultApiUrl;
+            
+            // Add authorization header if token is available
+            var token = Environment.GetEnvironmentVariable("KORENET_API_TOKEN");
+            if (!string.IsNullOrEmpty(token))
             {
-                Name = "SWIFT MT103 High-Value",
-                Type = "SWIFT",
-                Institution = "J.P. Morgan",
-                Active = true
-            },
-            new()
-            {
-                Name = "SEPA Instant Premium",
-                Type = "SEPA",
-                Institution = "ING",
-                Active = true
-            },
-            new()
-            {
-                Name = "ACH High Value",
-                Type = "ACH",
-                Institution = "Bank of America",
-                Active = true
-            },
-            new()
-            {
-                Name = "Internal Ledger Bridge",
-                Type = "Internal",
-                Institution = "Emirates NBD",
-                Active = false
+                _httpClient.DefaultRequestHeaders.Authorization = 
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
             }
-        };
+
+            _isConfigured = true;
+            _logger?.LogInformation("ApiRailSummaryService initialized with API {ApiUrl}", _apiBaseUrl);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "Failed to initialize API rail summary service");
+            _isConfigured = false;
+        }
     }
 
-    public Task<IReadOnlyList<RailSummary>> GetAllAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult(_rails);
+    public async Task<IReadOnlyList<RailSummary>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        if (!_isConfigured)
+        {
+            _logger?.LogWarning("API rail summary service is not configured - returning empty list");
+            return Array.Empty<RailSummary>();
+        }
+
+        try
+        {
+            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/rails/summary", cancellationToken);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var rails = await response.Content.ReadFromJsonAsync<List<RailSummary>>(cancellationToken: cancellationToken);
+                _logger?.LogDebug("Retrieved {Count} rail summaries from API", rails?.Count ?? 0);
+                return rails?.AsReadOnly() ?? (IReadOnlyList<RailSummary>)Array.Empty<RailSummary>();
+            }
+            else
+            {
+                _logger?.LogWarning("Failed to get rail summaries from API: {StatusCode} - {Reason}", 
+                    response.StatusCode, response.ReasonPhrase);
+                return Array.Empty<RailSummary>();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Error fetching rail summaries from API");
+            return Array.Empty<RailSummary>();
+        }
+    }
 }
