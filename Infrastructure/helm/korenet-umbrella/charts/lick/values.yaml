@@ -119,15 +119,30 @@ autoRecovery:
     repository: korenetsacr.azurecr.io/lick-autofix
     tag: 7.7.7
     pullPolicy: Always
+  # Azure Database for PostgreSQL (managed service)
   postgres:
-    host: postgres.korenet.svc
+    host: korenetprog.postgres.database.azure.com
     port: "5432"
     database: lickdb
     secretName: postgres-credentials
+    sslMode: require
+  # Azure Cache for Redis (managed service)
   redis:
-    host: redis.korenet.svc
-    port: "6379"
+    host: korenet-redis.redis.cache.windows.net
+    port: "6380"
     secretName: redis-credentials
+    ssl: true
+  # Azure Service Bus (replacing RabbitMQ)
+  servicebus:
+    namespace: korenet-servicebus.servicebus.windows.net
+    secretName: lick-azure-secrets
+    queues:
+      settlements: settlements
+      dlq: dlq
+      transactions: transactions
+      notifications: notifications
+      audit: audit
+      lickRecovery: lick-recovery
   ciWebhook:
     url: ""
     secretName: ci-webhook-credentials
