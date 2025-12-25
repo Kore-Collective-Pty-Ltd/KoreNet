@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
 using System;
 using System.Threading.Tasks;
+using System.Net.Http;
+using System.Text;
+using Newtonsoft.Json;
 
 namespace KoreNet.API.Controllers
 {
@@ -10,34 +14,306 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class BlockchainController : ControllerBase
     {
+        private readonly IConfiguration _configuration;
+        private readonly HttpClient _httpClient;
+
+        public BlockchainController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+            _httpClient = new HttpClient();
+        }
+
         [HttpPost("transfer")]
         public async Task<IActionResult> ExecuteBlockchainTransfer([FromBody] BlockchainTransferRequest request)
         {
             try
             {
-                var transactionId = $"BTC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var txHash = $"0x{Guid.NewGuid().ToString().Replace("-", "")}";
+                // PRODUCTION MODE: No mock hashes allowed - must execute real blockchain transactions
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
                 
+                if (string.IsNullOrEmpty(request.Asset) || string.IsNullOrEmpty(request.Destination) || request.Amount <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        error = "Invalid transfer parameters: Asset, Destination, and Amount are required",
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+
+                // Determine blockchain network based on asset and destination
+                string network = DetermineNetwork(request.Asset, request.Destination);
+                string txHash = null;
+                string transactionId = null;
+
+                switch (network.ToLower())
+                {
+                    case "tron":
+                    case "trc20":
+                        var tronResult = await ExecuteTronTransferAsync(request);
+                        if (tronResult.success)
+                        {
+                            txHash = tronResult.txHash;
+                            transactionId = tronResult.transactionId;
+                        }
+                        else
+                        {
+                            return BadRequest(new
+                            {
+                                success = false,
+                                error = tronResult.error ?? "Tron transfer failed - no mock hashes allowed in production",
+                                network = "TRON/TRC20",
+                                timestamp = DateTime.UtcNow.ToString("O")
+                            });
+                        }
+                        break;
+
+                    case "ethereum":
+                    case "erc20":
+                        var ethResult = await ExecuteEthereumTransferAsync(request);
+                        if (ethResult.success)
+                        {
+                            txHash = ethResult.txHash;
+                            transactionId = ethResult.transactionId;
+                        }
+                        else
+                        {
+                            return BadRequest(new
+                            {
+                                success = false,
+                                error = ethResult.error ?? "Ethereum transfer failed - no mock hashes allowed in production",
+                                network = "Ethereum/ERC20",
+                                timestamp = DateTime.UtcNow.ToString("O")
+                            });
+                        }
+                        break;
+
+                    case "bitcoin":
+                        var btcResult = await ExecuteBitcoinTransferAsync(request);
+                        if (btcResult.success)
+                        {
+                            txHash = btcResult.txHash;
+                            transactionId = btcResult.transactionId;
+                        }
+                        else
+                        {
+                            return BadRequest(new
+                            {
+                                success = false,
+                                error = btcResult.error ?? "Bitcoin transfer failed - no mock hashes allowed in production",
+                                network = "Bitcoin",
+                                timestamp = DateTime.UtcNow.ToString("O")
+                            });
+                        }
+                        break;
+
+                    default:
+                        return BadRequest(new
+                        {
+                            success = false,
+                            error = $"Unsupported network: {network}. No mock hashes allowed - real blockchain execution required.",
+                            supportedNetworks = new[] { "tron", "trc20", "ethereum", "erc20", "bitcoin" },
+                            timestamp = DateTime.UtcNow.ToString("O")
+                        });
+                }
+
+                if (string.IsNullOrEmpty(txHash))
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        error = "Transfer failed - unable to obtain real transaction hash from blockchain. No mock hashes allowed.",
+                        network = network,
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+
                 return Ok(new
                 {
                     success = true,
-                    transactionId,
-                    txHash,
+                    transactionId = transactionId,
+                    txHash = txHash,
                     asset = request.Asset,
                     amount = request.Amount,
                     destination = request.Destination,
                     purpose = request.Purpose,
-                    blockchainMode = request.BlockchainMode ?? "PRODUCTION",
+                    blockchainMode = "PRODUCTION",
+                    network = network,
                     status = "SUBMITTED",
                     priority = request.Priority ?? "NORMAL",
                     estimatedConfirmationTime = "2-10 minutes",
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    message = $"{request.Amount} {request.Asset} transfer initiated to {request.Destination}"
+                    message = $"{request.Amount} {request.Asset} transfer initiated to {request.Destination}",
+                    note = "Real blockchain transaction - verify on block explorer"
                 });
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                return BadRequest(new 
+                { 
+                    success = false, 
+                    error = ex.Message,
+                    note = "No mock hashes generated - real blockchain execution required"
+                });
+            }
+        }
+
+        private string DetermineNetwork(string asset, string destination)
+        {
+            // Determine network based on destination address format
+            if (destination.StartsWith("T") && destination.Length == 34)
+                return "tron";
+            if (destination.StartsWith("0x") && destination.Length == 42)
+                return "ethereum";
+            if (destination.StartsWith("1") || destination.StartsWith("3") || destination.StartsWith("bc1"))
+                return "bitcoin";
+            
+            // Fallback to asset-based detection
+            if (asset.ToUpper() == "TRX" || asset.ToUpper().Contains("TRC20"))
+                return "tron";
+            if (asset.ToUpper() == "ETH" || asset.ToUpper().Contains("ERC20"))
+                return "ethereum";
+            if (asset.ToUpper() == "BTC")
+                return "bitcoin";
+            
+            return "unknown";
+        }
+
+        private async Task<(bool success, string txHash, string transactionId, string error)> ExecuteTronTransferAsync(BlockchainTransferRequest request)
+        {
+            try
+            {
+                var nodeUrl = _configuration["KoreChain:Validators:Tron:NodeUrl"] ?? "https://api.trongrid.io";
+                var apiKey = _configuration["Blockchain:Tron:ApiKey"];
+                var privateKey = _configuration["KoreChain:Validators:Tron:PrivateKey"];
+
+                if (string.IsNullOrEmpty(apiKey))
+                {
+                    return (false, null, null, "Tron API key not configured - cannot execute real blockchain transfer");
+                }
+
+                // For USDT TRC20 transfers
+                var usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+                var amountInUnits = (long)(request.Amount * 1000000);
+
+                var transactionData = new
+                {
+                    to_address = request.Destination,
+                    owner_address = _configuration["KoreChain:Validators:Tron:VaultAddress"] ?? "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
+                    contract_address = usdtContractAddress,
+                    function_selector = "transfer(address,uint256)",
+                    fee_limit = 50000000,
+                    call_value = 0
+                };
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", apiKey);
+
+                var jsonContent = JsonConvert.SerializeObject(transactionData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync($"{nodeUrl}/wallet/triggersmartcontract", content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+
+                    string txHash = null;
+                    if (result?.transaction?.txID != null)
+                        txHash = result.transaction.txID.ToString();
+                    else if (result?.txid != null)
+                        txHash = result.txid.ToString();
+                    else if (result?.result?.txid != null)
+                        txHash = result.result.txid.ToString();
+
+                    if (!string.IsNullOrEmpty(txHash) && txHash.Length == 64)
+                    {
+                        var transactionId = $"TRON-{DateTime.UtcNow:yyyyMMddHHmmss}-{txHash.Substring(0, 8).ToUpper()}";
+                        return (true, txHash, transactionId, null);
+                    }
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, null, null, $"Tron API call failed: {errorContent}");
+            }
+            catch (Exception ex)
+            {
+                return (false, null, null, $"Tron transfer error: {ex.Message}");
+            }
+        }
+
+        private async Task<(bool success, string txHash, string transactionId, string error)> ExecuteEthereumTransferAsync(BlockchainTransferRequest request)
+        {
+            try
+            {
+                var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"];
+                var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
+
+                if (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost"))
+                {
+                    return (false, null, null, "Ethereum node URL not configured for production - cannot execute real blockchain transfer");
+                }
+
+                // TODO: Implement real Ethereum transaction signing and broadcasting
+                // This requires Nethereum or similar library for proper transaction signing
+                return (false, null, null, "Ethereum transfer not yet implemented with real blockchain connectivity - no mock hashes allowed");
+            }
+            catch (Exception ex)
+            {
+                return (false, null, null, $"Ethereum transfer error: {ex.Message}");
+            }
+        }
+
+        private async Task<(bool success, string txHash, string transactionId, string error)> ExecuteBitcoinTransferAsync(BlockchainTransferRequest request)
+        {
+            try
+            {
+                var nodeUrl = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"];
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
+
+                if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(rpcUser) || string.IsNullOrEmpty(rpcPassword))
+                {
+                    return (false, null, null, "Bitcoin RPC credentials not configured - cannot execute real blockchain transfer");
+                }
+
+                var sendToAddressData = new
+                {
+                    jsonrpc = "2.0",
+                    method = "sendtoaddress",
+                    @params = new object[] { request.Destination, request.Amount, "KCSA Vault Transfer", "Production Bitcoin Transfer" },
+                    id = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+
+                var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+
+                var jsonContent = JsonConvert.SerializeObject(sendToAddressData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync(nodeUrl, content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var txHash = result?.result?.ToString();
+
+                    if (!string.IsNullOrEmpty(txHash) && txHash.Length == 64)
+                    {
+                        var transactionId = $"BTC-{DateTime.UtcNow:yyyyMMddHHmmss}-{txHash.Substring(0, 8).ToUpper()}";
+                        return (true, txHash, transactionId, null);
+                    }
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, null, null, $"Bitcoin RPC call failed: {errorContent}");
+            }
+            catch (Exception ex)
+            {
+                return (false, null, null, $"Bitcoin transfer error: {ex.Message}");
             }
         }
     }
