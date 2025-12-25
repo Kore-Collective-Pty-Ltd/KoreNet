@@ -1,6 +1,7 @@
 using System.CommandLine;
 using KoreNet.AccountsOrchestrator.Module.CLI;
 using KoreNet.AccountsOrchestrator.Module.Connectors;
+using KoreNet.AccountsOrchestrator.Module.Data;
 using KoreNet.AccountsOrchestrator.Module.Evidence;
 using KoreNet.AccountsOrchestrator.Module.Handlers;
 using KoreNet.AccountsOrchestrator.Module.Interfaces;
@@ -8,6 +9,7 @@ using KoreNet.AccountsOrchestrator.Module.Models;
 using KoreNet.AccountsOrchestrator.Module.Orchestrator;
 using KoreNet.AccountsOrchestrator.Module.Services;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -36,7 +38,34 @@ builder.Services.Configure<LiquidityPoolsPolicy>(builder.Configuration.GetSectio
 builder.Services.Configure<BroadcastConfig>(builder.Configuration.GetSection("Broadcast"));
 builder.Services.Configure<KoreChainAnchorConfig>(builder.Configuration.GetSection("KoreChainAnchor"));
 
-builder.Services.AddSingleton<IBankCaseRepository, BankCaseRepository>();
+// Database configuration - uses Azure PostgreSQL for persistent bank case storage
+var connectionString = builder.Configuration.GetConnectionString("AccountsOrchestratorDb") 
+    ?? builder.Configuration["Database:ConnectionString"]
+    ?? Environment.GetEnvironmentVariable("ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING");
+
+if (!string.IsNullOrEmpty(connectionString))
+{
+    builder.Services.AddDbContext<AccountsOrchestratorDbContext>(options =>
+        options.UseNpgsql(connectionString, npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorCodesToAdd: null);
+        }));
+    
+    // Use database-backed repository for persistent storage
+    builder.Services.AddScoped<IBankCaseRepository, DbBankCaseRepository>();
+    builder.Logging.AddConsole().SetMinimumLevel(LogLevel.Information);
+    Console.WriteLine("Using PostgreSQL database backend for bank case storage");
+}
+else
+{
+    // Fallback to in-memory repository (ephemeral, for development/testing only)
+    builder.Services.AddSingleton<IBankCaseRepository, BankCaseRepository>();
+    Console.WriteLine("WARNING: No database connection string configured. Using in-memory storage (ephemeral).");
+}
+
 builder.Services.AddSingleton<IParallelWorkerPool, ParallelWorkerPool>();
 
 builder.Services.AddScoped<IAuthorityModelService, AuthorityModelService>();
@@ -75,6 +104,37 @@ builder.Services.AddScoped<IPhase12KoreChainAnchoringHandler, Phase12KoreChainAn
 builder.Services.AddScoped<IAccountsOrchestrator, AccountsOrchestrator>();
 
 var app = builder.Build();
+
+// Apply pending migrations on startup (if database is configured)
+if (!string.IsNullOrEmpty(connectionString))
+{
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AccountsOrchestratorDbContext>();
+        await dbContext.Database.MigrateAsync();
+        var startupLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        startupLogger.LogInformation("AccountsOrchestrator database migrations applied successfully");
+    }
+    catch (Exception ex)
+    {
+        var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
+        startupLogger.LogWarning(ex, "Error applying database migrations - attempting to ensure database is created");
+        
+        // Fallback: try to create the database if migrations fail
+        try
+        {
+            using var scope = app.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AccountsOrchestratorDbContext>();
+            await dbContext.Database.EnsureCreatedAsync();
+            startupLogger.LogInformation("AccountsOrchestrator database created successfully");
+        }
+        catch (Exception createEx)
+        {
+            startupLogger.LogError(createEx, "Failed to create database - bank cases will not be persisted");
+        }
+    }
+}
 
 app.MapHealthChecks("/health");
 
