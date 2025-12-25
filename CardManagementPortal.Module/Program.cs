@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Rewrite;
+using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
@@ -486,7 +487,7 @@ app.MapGet("/health/payments", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = context.Request.Headers["x-sentinel-trace"].FirstOrDefault() ?? Guid.NewGuid().ToString();
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
