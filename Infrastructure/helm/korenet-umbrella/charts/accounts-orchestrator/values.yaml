@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/accounts-orchestrator
+  repository: korenetsacr.azurecr.io/accounts-orchestrator
   pullPolicy: IfNotPresent
   tag: 7.7.7
 imagePullSecrets: []
@@ -9,7 +9,7 @@ fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  name: 'Korenet-deploy'
+  name: 'default'
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
