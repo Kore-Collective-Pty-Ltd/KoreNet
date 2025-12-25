@@ -22,7 +22,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-korenet-api
                 port:
                   number: 8080
   tls:
