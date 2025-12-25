@@ -126,6 +126,7 @@ namespace Common.Fabric.Services
                 IncorporatedCountry = "South Africa",
                 CertificationDate = new DateTime(2025, 9, 19),
                 CertifyingOfficer = "Bryan Wayne Maiden",
+                // TaxNumber loaded from Azure Key Vault: KC_TAX_NUMBER
                 RegisteredAddress = new CorporateAddress
                 {
                     StreetAddress = "70 Kruger Street, President Park AH",
@@ -154,10 +155,46 @@ namespace Common.Fabric.Services
                 },
                 BoardOfDirectors = new List<CorporateOfficer>
                 {
-                    new CorporateOfficer { Title = "Chief Executive Officer" },
-                    new CorporateOfficer { Title = "Chief Operating Officer" },
-                    new CorporateOfficer { Title = "Chief Risk Officer" },
-                    new CorporateOfficer { Title = "Chief Compliance Officer" }
+                    new CorporateOfficer 
+                    { 
+                        FirstName = "Bryan",
+                        MiddleName = "Wayne",
+                        LastName = "Maiden",
+                        Title = "Director",
+                        Gender = "Male",
+                        CountryOfCitizenship = "South Africa",
+                        Languages = new List<string> { "English", "Afrikaans" },
+                        HomeAddress = new CorporateAddress
+                        {
+                            StreetAddress = "70 Kruger Street, President Park AH",
+                            City = "Midrand",
+                            State = "Gauteng",
+                            Country = "South Africa",
+                            PostalCode = "1685"
+                        }
+                        // PII (ID, Passport, DOB) loaded from Azure Key Vault at runtime
+                        // Key Vault secrets: KC_DIRECTOR_BWM_ID, KC_DIRECTOR_BWM_PASSPORT, KC_DIRECTOR_BWM_DOB
+                    },
+                    new CorporateOfficer 
+                    { 
+                        FirstName = "Francis",
+                        MiddleName = "Hendrika",
+                        LastName = "van Heerden",
+                        Title = "Director",
+                        Gender = "Female",
+                        CountryOfCitizenship = "South Africa",
+                        Languages = new List<string> { "English", "Afrikaans" },
+                        HomeAddress = new CorporateAddress
+                        {
+                            StreetAddress = "70 Kruger Street, President Park AH",
+                            City = "Midrand",
+                            State = "Gauteng",
+                            Country = "South Africa",
+                            PostalCode = "1685"
+                        }
+                        // PII (ID, DOB) loaded from Azure Key Vault at runtime
+                        // Key Vault secrets: KC_DIRECTOR_FVH_ID, KC_DIRECTOR_FVH_DOB
+                    }
                 },
                 NonExecutiveDirectors = new List<CorporateOfficer>
                 {
