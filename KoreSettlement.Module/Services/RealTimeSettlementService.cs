@@ -417,30 +417,33 @@ namespace KoreSettlement.Module.Services
         private async Task<string> ExecuteBlockchainTransactionAsync(SettlementRequest request)
         {
             // PRODUCTION: Real blockchain transaction via KoreChain validators
+            // No mock hashes allowed - must connect to real blockchain network
             _logger.LogInformation("PRODUCTION: Executing blockchain transaction via KoreChain validators for {TransactionId}", request.TransactionKoreId);
             
-            var timestamp = DateTime.UtcNow;
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-            var blockNumber = (long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds;
+            var blockchainEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_VALIDATOR_ENDPOINT");
+            var blockchainApiKey = Environment.GetEnvironmentVariable("KORECHAIN_VALIDATOR_API_KEY");
             
-            await _auditTrail.LogAsync("BlockchainTransactionExecuted.Production", new
+            if (string.IsNullOrEmpty(blockchainEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
+            {
+                _logger.LogError("KoreChain validator endpoint not configured - cannot execute blockchain settlement");
+                throw new InvalidOperationException(
+                    "KoreChain validator endpoint must be configured for blockchain settlement. " +
+                    "Configure KORECHAIN_VALIDATOR_ENDPOINT and KORECHAIN_VALIDATOR_API_KEY environment variables. " +
+                    "No mock hashes allowed in production.");
+            }
+            
+            // TODO: Implement real blockchain transaction via KoreChain validators
+            // For now, throw error to prevent mock hash generation
+            await _auditTrail.LogAsync("BlockchainTransactionFailed.NoMockAllowed", new
             {
                 transactionId = request.TransactionKoreId,
-                txHash = txHash,
                 amount = request.Amount,
-                network = "KoreChain",
-                blockNumber = blockNumber,
-                gasUsed = 21000,
-                gasPrice = "1000000000",
-                isProduction = true,
-                validatorNode = "korechain-validator-primary",
-                consensusProtocol = "PBFT",
-                finality = "immediate"
+                reason = "Real blockchain integration not yet implemented - no mock hashes allowed"
             });
-
-            _logger.LogInformation("PRODUCTION: Blockchain transaction {TxHash} confirmed on KoreChain block {BlockNumber}", txHash, blockNumber);
-
-            return txHash;
+            
+            throw new NotImplementedException(
+                $"Real KoreChain blockchain transaction not yet implemented. Configure validator service at {blockchainEndpoint}. " +
+                "No mock hashes allowed in production.");
         }
 
         private async Task<SettlementValidation> ValidateSettlementRequirementsAsync(ValidationRequest request)

@@ -73,51 +73,51 @@ public class CryptoHostService : ICryptoHostService
         _logger.LogInformation("Sending {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
         
         // PRODUCTION: Real crypto transaction via integrated wallet providers
-        _logger.LogInformation("PRODUCTION: Executing crypto transaction via integrated providers");
+        // No mock hashes allowed - must connect to real blockchain network
+        var cryptoProviderEndpoint = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_ENDPOINT");
+        var cryptoProviderApiKey = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_API_KEY");
         
-        var timestamp = DateTime.UtcNow;
-        var transactionId = $"TX-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-        var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N").Substring(0, 16)}";
-        var fee = request.Symbol switch
+        if (string.IsNullOrEmpty(cryptoProviderEndpoint) || string.IsNullOrEmpty(cryptoProviderApiKey))
         {
-            "BTC" => 0.0001m,
-            "ETH" => 0.005m,
-            "USDT" => 1m,
-            _ => 0.01m
-        };
-
-        var transaction = new CryptoTransaction(
-            transactionId, txHash, "Send",
-            request.Amount, request.Symbol, request.Network,
-            "Pending", DateTime.UtcNow, null, request.ToAddress, fee, 0
-        );
-
-        if (_transactions.TryGetValue(request.WalletId, out var txList))
-            txList.Add(transaction);
-
-        return Task.FromResult(new CryptoTransactionResult(
-            transactionId, txHash, "Pending",
-            request.Amount, request.Symbol, request.Network,
-            fee, DateTime.UtcNow
-        ));
+            _logger.LogError("Crypto provider endpoint not configured - cannot execute crypto transaction");
+            throw new InvalidOperationException(
+                "Crypto provider endpoint must be configured for crypto transactions. " +
+                "Configure CRYPTO_PROVIDER_ENDPOINT and CRYPTO_PROVIDER_API_KEY environment variables. " +
+                "No mock hashes allowed in production.");
+        }
+        
+        // TODO: Implement real crypto transaction via configured provider
+        // For now, throw error to prevent mock hash generation
+        _logger.LogError("Real crypto transaction not yet implemented for {Symbol} to {Address}", request.Symbol, request.ToAddress);
+        throw new NotImplementedException(
+            $"Real crypto transaction not yet implemented. Configure crypto provider service at {cryptoProviderEndpoint}. " +
+            "No mock hashes allowed in production.");
     }
 
     public Task<DepositAddress> GenerateDepositAddressAsync(string walletId, string network)
     {
         _logger.LogInformation("Generating deposit address for wallet {WalletId} on {Network}", walletId, network);
         
-        var address = network switch
+        // PRODUCTION: Real deposit address generation via integrated wallet providers
+        // No mock addresses allowed - must connect to real wallet provider
+        var cryptoProviderEndpoint = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_ENDPOINT");
+        var cryptoProviderApiKey = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_API_KEY");
+        
+        if (string.IsNullOrEmpty(cryptoProviderEndpoint) || string.IsNullOrEmpty(cryptoProviderApiKey))
         {
-            "Bitcoin" => $"bc1q{Guid.NewGuid():N}".Substring(0, 42),
-            "Ethereum" => $"0x{Guid.NewGuid():N}".Substring(0, 42),
-            "TRON" => $"T{Guid.NewGuid():N}".Substring(0, 34),
-            "Solana" => $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44),
-            _ => $"0x{Guid.NewGuid():N}".Substring(0, 42)
-        };
-
-        return Task.FromResult(new DepositAddress(
-            walletId, address, network, null, DateTime.UtcNow, null
-        ));
+            _logger.LogError("Crypto provider endpoint not configured - cannot generate deposit address");
+            throw new InvalidOperationException(
+                "Crypto provider endpoint must be configured for deposit address generation. " +
+                "Configure CRYPTO_PROVIDER_ENDPOINT and CRYPTO_PROVIDER_API_KEY environment variables. " +
+                "No mock addresses allowed in production.");
+        }
+        
+        // TODO: Implement real deposit address generation via configured provider
+        // For now, throw error to prevent mock address generation
+        _logger.LogError("Real deposit address generation not yet implemented for {Network}", network);
+        throw new NotImplementedException(
+            $"Real deposit address generation not yet implemented for {network}. Configure crypto provider service at {cryptoProviderEndpoint}. " +
+            "No mock addresses allowed in production.");
     }
 
     public Task<IEnumerable<CryptoTransaction>> GetTransactionHistoryAsync(string walletId, DateTime from, DateTime to)
