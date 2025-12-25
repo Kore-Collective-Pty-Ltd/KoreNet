@@ -1,0 +1,199 @@
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/korenet/accounts-orchestrator
+  pullPolicy: IfNotPresent
+  tag: 7.7.7
+imagePullSecrets: []
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: false
+  annotations: {}
+  name: 'Korenet-deploy'
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+service:
+  type: ClusterIP
+  http:
+    port: 8081
+    targetPort: 8081
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+  hosts:
+  - host: accounts-orchestrator.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - accounts-orchestrator.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "accounts-orchestrator.fullname" . }}'
+      port:
+        number: 8081
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Orchestrator Core Configuration
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://+:8081
+- name: BASELINE_VERSION
+  value: '1.4.1'
+- name: MAX_PARALLEL_BANK_CONNECTIONS
+  value: '20'
+- name: WORKER_HEARTBEAT_SECONDS
+  value: '15'
+- name: OAUTH_TIMEOUT_SECONDS
+  value: '30'
+- name: RETRY_MAX_ATTEMPTS
+  value: '6'
+- name: RETRY_BASE_DELAY_MS
+  value: '500'
+- name: RETRY_MAX_DELAY_MS
+  value: '30000'
+- name: BACKOFF_JITTER
+  value: 'true'
+# Guardrails Configuration
+- name: FAIL_CLOSED_NO_EVIDENCE
+  value: 'true'
+- name: PROHIBIT_FABRICATION
+  value: 'true'
+- name: PROHIBIT_PLACEHOLDER_ACCOUNT_NUMBERS
+  value: 'true'
+- name: ALLOW_ONLY_STATE_FLAGS_FOR_PENDING
+  value: 'true'
+# Human ACK Requirements
+- name: REQUIRE_HUMAN_ACK_FOR_SUBMISSION
+  value: 'true'
+- name: REQUIRE_HUMAN_ACK_FOR_BENEFICIARY_CHANGES
+  value: 'true'
+- name: REQUIRE_HUMAN_ACK_FOR_MANDATE_CHANGES
+  value: 'true'
+- name: REQUIRE_HUMAN_ACK_FOR_FACILITY_REQUESTS
+  value: 'true'
+# Event Topics
+- name: UV_EVENT_TOPIC
+  value: 'korenet.uv.events'
+- name: AUDIT_TOPIC
+  value: 'korenet.audit.events'
+# Ledger Configuration
+- name: LEDGER_SYNC_ENABLED
+  value: 'true'
+- name: BROADCAST_ULL_ENABLED
+  value: 'true'
+- name: BROADCAST_UBL_ENABLED
+  value: 'true'
+- name: BROADCAST_UAL_ENABLED
+  value: 'true'
+- name: KORECHAIN_ANCHOR_ENABLED
+  value: 'true'
+# Monitoring
+- name: Monitoring__PrometheusEnabled
+  value: 'true'
+- name: Monitoring__MetricsPath
+  value: /metrics
+- name: Monitoring__ScrapeIntervalSeconds
+  value: '15'
+# Audit Trail
+- name: AuditTrail__Enabled
+  value: 'true'
+- name: AuditTrail__LogLevel
+  value: INFO
+
+metrics:
+  enabled: true
+  port: 9090
+  path: /metrics
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8081
+  initialDelaySeconds: 30
+  periodSeconds: 10
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8081
+  initialDelaySeconds: 5
+  periodSeconds: 5
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true
+
+# Authority Model Configuration
+authorityModel:
+  operatingEntity: "Kore Collective Pty Ltd"
+  sovereignGovernance: "Kore Nation Sovereign DAO Cooperative"
+  ownershipEntity: "Kore Holdings"
+  regulatoryVehicle: "Mudzimrema Group"
+  sovereignPrincipal: "Kingdom of the Philippine Islands"
+
+# KYC Registry Configuration
+kycRegistry:
+  entities:
+    koreCollective: KYC_COMPLETE
+    mudzimremaGroup: KYC_REFERENCE_LOADED
+  persons:
+    bwMaiden: KYC_COMPLETE
+    drAgrippaDamba: KYC_COMPLETE
+    tmMokoena: KYC_PENDING
+    mannyPortes: KYC_PENDING
+    juliusDivinagracia: KYC_PENDING
