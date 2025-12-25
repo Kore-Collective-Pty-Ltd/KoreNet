@@ -21,6 +21,14 @@
 		<!-- SuperAdmin APK build trigger -->
 	</PropertyGroup>
 
+	<!-- Distribution build settings - disable Fast Deployment and embed assemblies for all configurations -->
+	<PropertyGroup>
+		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+		<AndroidUseFastDeployment>false</AndroidUseFastDeployment>
+		<AndroidUseSharedRuntime>false</AndroidUseSharedRuntime>
+		<Debuggable>false</Debuggable>
+	</PropertyGroup>
+
 	<PropertyGroup Condition="'$(Configuration)' == 'FullBuild'">
 		<DefineConstants>FULL_BUILD</DefineConstants>
 	</PropertyGroup>
