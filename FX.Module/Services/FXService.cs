@@ -146,18 +146,22 @@ public class FXService : IFXService
                 return new ExecuteConversionResult(false, string.Empty, string.Empty, 0, 0, 0, DateTime.UtcNow, "Quote expired");
 
             // PRODUCTION: Real FX conversion via integrated FX providers
+            // Note: FX conversions are internal ledger operations, not blockchain transactions
+            // The conversionId is an internal reference, not a blockchain transaction hash
             _logger.LogInformation("PRODUCTION: Executing FX conversion via integrated providers");
             
             var timestamp = DateTime.UtcNow;
             var conversionId = $"CV-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
+            // Internal conversion reference - not a blockchain transaction hash
+            var internalRef = $"FX-{timestamp:yyyyMMddHHmmss}-{conversionId.GetHashCode():X8}";
 
             await _auditTrail.LogAsync("FX.ExecuteConversion", new { conversionId, request.QuoteId, quote.FromAmount, quote.ToAmount, quote.Rate, isProduction = true, provider = "KoreFX" });
             _logger.LogInformation("PRODUCTION: Executed conversion {ConversionId} from quote {QuoteId}", conversionId, request.QuoteId);
 
             _quotes.TryRemove(request.QuoteId, out _);
 
-            return new ExecuteConversionResult(true, conversionId, txHash, quote.FromAmount, quote.ToAmount, quote.Rate, DateTime.UtcNow, null);
+            // Note: internalRef is an internal FX reference, not a blockchain transaction hash
+            return new ExecuteConversionResult(true, conversionId, internalRef, quote.FromAmount, quote.ToAmount, quote.Rate, DateTime.UtcNow, null);
         }
         catch (Exception ex)
         {
