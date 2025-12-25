@@ -1,8 +1,10 @@
 using KoreCardOrchestrator.Module.Services;
+using KoreCardOrchestrator.Module.Data;
 using KoreCardGateway.Module;
 using KoreVirtualCardManager.Module;
 using CardCorrespondence.Module;
 using Common.Fabric;
+using Microsoft.EntityFrameworkCore;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -17,6 +19,33 @@ builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddKoreCardGateway(builder.Configuration);
 builder.Services.AddKoreVirtualCardManager();
 builder.Services.AddCardCorrespondence();
+
+// Database configuration - uses Azure PostgreSQL for persistent card storage
+var connectionString = builder.Configuration.GetConnectionString("CardOrchestratorDb") 
+    ?? builder.Configuration["Database:ConnectionString"]
+    ?? Environment.GetEnvironmentVariable("CARD_ORCHESTRATOR_DB_CONNECTION_STRING");
+
+if (!string.IsNullOrEmpty(connectionString))
+{
+    builder.Services.AddDbContext<CardOrchestratorDbContext>(options =>
+        options.UseNpgsql(connectionString, npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorCodesToAdd: null);
+        }));
+    
+    // Use database-backed service for persistent storage
+    builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
+    Console.WriteLine("Using PostgreSQL database backend for card orchestration storage");
+}
+else
+{
+    // Fallback to in-memory service (ephemeral, for development/testing only)
+    builder.Services.AddSingleton<ICardOrchestrationService, CardOrchestrationService>();
+    Console.WriteLine("WARNING: No database connection string configured. Using in-memory storage (ephemeral).");
+}
 
 builder.Services.AddScoped<IUniversalCardOrchestrator, UniversalCardOrchestrator>();
 
@@ -39,6 +68,35 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 var app = builder.Build();
+
+// Apply pending migrations on startup (if database is configured)
+if (!string.IsNullOrEmpty(connectionString))
+{
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<CardOrchestratorDbContext>();
+        await dbContext.Database.MigrateAsync();
+        Console.WriteLine("CardOrchestrator database migrations applied successfully");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
+        
+        // Fallback: try to create the database if migrations fail
+        try
+        {
+            using var scope = app.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<CardOrchestratorDbContext>();
+            await dbContext.Database.EnsureCreatedAsync();
+            Console.WriteLine("CardOrchestrator database created successfully");
+        }
+        catch (Exception createEx)
+        {
+            Console.WriteLine($"Failed to create database - cards will not be persisted: {createEx.Message}");
+        }
+    }
+}
 
 app.UseRouting();
 app.MapGrpcReflectionService();
