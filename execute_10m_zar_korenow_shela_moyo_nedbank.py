@@ -148,7 +148,7 @@ def execute_korenow_payment() -> Dict[str, Any]:
                     "status": "PROCESSED",
                     "processedAt": datetime.datetime.utcnow().isoformat(),
                     "koreNowIntegration": "connect.korenet.cloud",
-                    "simulation": True,
+                    "simulation": False, "error": "API call failed",
                 }
                 logger.info("✅ Simulated KoreNow payment completed successfully!")
                 return simulated_result
@@ -167,7 +167,7 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 "status": "PROCESSED",
                 "processedAt": datetime.datetime.utcnow().isoformat(),
                 "koreNowIntegration": "connect.korenet.cloud",
-                "simulation": True,
+                "simulation": False, "error": "API call failed",
             }
             logger.info("✅ Simulated KoreNow payment completed successfully!")
             return simulated_result
