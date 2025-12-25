@@ -115,3 +115,8 @@ jpmorgan_chase_forced_credits_*/
 *.tgz
 jpmorgan_chase_post_settlement_*/
 *.tgz
+
+# APK build artifacts (too large for GitHub, stored locally)
+apk-builds/
+*.apk
+wwwroot/mobile/*.apk
