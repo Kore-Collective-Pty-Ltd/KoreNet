@@ -112,3 +112,64 @@ Jenkinsfile
 
 # Backup files
 *.backup
+
+# Large media files
+*.mp4
+*.mp3
+*.wav
+*.avi
+*.mov
+*.mkv
+*.webm
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+*.bmp
+*.tiff
+
+# Python virtual environments
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Large documentation directories
+Comprehensive_Payment_Documentation*/
+*_Documentation*/
+*_documentation*/
+Payment_Documentation*/
+COMPREHENSIVE_*/
+
+# Sentinel directories with large files
+Sentinel/
+SentinelCLI/
+sentinel-ecosystem/
+
+# Frontend build artifacts
+frontend/
+AdminPortal/
+wwwroot/
+
+# Test and sample data
+samples/
+sample_data/
+test_data/
+
+# Charts and helm (not needed for module builds)
+charts/
+helm/
+
+# Python scripts (not needed for .NET builds)
+*.py
+execute_*.py
+tools/
+
+# Large binary directories
+**/bin/Debug/
+**/bin/Release/
+**/obj/Debug/
+**/obj/Release/
