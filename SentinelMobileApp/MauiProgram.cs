@@ -21,6 +21,8 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<IKeyVaultService, SentinelMobileApp.Services.KeyVaultService>();
         builder.Services.AddSingleton<ITriggerService, TriggerService>();
+        builder.Services.AddSingleton<ISentinelEventService, SentinelEventService>();
+        builder.Services.AddSingleton<IMonitorService, MonitorService>();
         builder.Services.AddHttpClient();
 
         builder.Services.AddTransient<MainViewModel>();
@@ -37,6 +39,15 @@ public static class MauiProgram
         builder.Services.AddTransient<KrptApprovalsViewModel>();
         
         builder.Services.AddTransient<KeyManagementPage>();
+        
+        builder.Services.AddTransient<SubmitKrptTriggerPage>();
+        builder.Services.AddTransient<SubmitKrptTriggerViewModel>();
+        
+        builder.Services.AddTransient<SubmitSentinelEventPage>();
+        builder.Services.AddTransient<SubmitSentinelEventViewModel>();
+        
+        builder.Services.AddTransient<MonitorsPage>();
+        builder.Services.AddTransient<MonitorsViewModel>();
 
 #if DEBUG
         builder.Logging.AddDebug();

@@ -36,7 +36,7 @@ namespace Common.Fabric.GBCC
     {
         public string OpsController { get; set; } = "GBCC";
         public string OpsAuthority { get; set; } = "GLOBAL_BANKING_COMMAND_CENTRE";
-        public string OpsMailbox { get; set; } = "ops@korenet.cloud";
+        public string OpsMailbox { get; set; } = "acbops@korenet.cloud";
         public OpsControlMode ControlMode { get; set; } = OpsControlMode.EXCLUSIVE;
         public bool DisableHumanOpsOverrides { get; set; } = true;
         public DateTime EffectiveFrom { get; set; } = DateTime.UtcNow;
@@ -89,7 +89,7 @@ namespace Common.Fabric.GBCC
 
     public class OpsMailboxConfig
     {
-        public string MailboxAddress { get; set; } = "ops@korenet.cloud";
+        public string MailboxAddress { get; set; } = "acbops@korenet.cloud";
         public bool IsAuthoritative { get; set; } = true;
         public bool AutoReceiptEnabled { get; set; } = true;
         public string AutoReceiptTemplate { get; set; } = "Received by GBCC Ops – Reference {GBCC_REF}";
