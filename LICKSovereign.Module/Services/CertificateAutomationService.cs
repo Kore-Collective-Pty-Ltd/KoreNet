@@ -50,32 +50,32 @@ namespace LICKSovereign.Module.Services
 
             try
             {
-                if (_certificateClient != null)
+                if (_certificateClient == null)
                 {
-                    var certName = $"sovereign-{sovereignId}";
-                    var policy = new CertificatePolicy("Self", $"CN={sovereignId}")
-                    {
-                        KeyType = config.Algorithm == "ECDSA_P256" ? CertificateKeyType.Ec : CertificateKeyType.Rsa,
-                        KeySize = config.Algorithm == "RSA2048" ? 2048 : null,
-                        KeyCurveName = config.Algorithm == "ECDSA_P256" ? CertificateKeyCurveName.P256 : null,
-                        ValidityInMonths = 12
-                    };
-
-                    var operation = await _certificateClient.StartCreateCertificateAsync(certName, policy);
-                    var certificate = await operation.WaitForCompletionAsync();
-
-                    certificateInfo.Thumbprint = BitConverter.ToString(certificate.Value.Properties.X509Thumbprint ?? Array.Empty<byte>()).Replace("-", "");
-                    var timeUntilExpiry = certificate.Value.Properties.ExpiresOn - DateTimeOffset.UtcNow;
-                    certificateInfo.DaysUntilExpiry = timeUntilExpiry.HasValue ? (int)timeUntilExpiry.Value.TotalDays : 365;
-
-                    _logger.LogInformation("Certificate issued successfully: {CertificateId}", certificateInfo.CertificateId);
+                    _logger.LogError("Azure Key Vault certificate client not initialized. Cannot issue certificate without proper Key Vault configuration.");
+                    certificateInfo.Status = "Failed";
+                    certificateInfo.Thumbprint = string.Empty;
+                    certificateInfo.DaysUntilExpiry = 0;
+                    return certificateInfo;
                 }
-                else
+
+                var certName = $"sovereign-{sovereignId}";
+                var policy = new CertificatePolicy("Self", $"CN={sovereignId}")
                 {
-                    certificateInfo.Thumbprint = Guid.NewGuid().ToString("N");
-                    certificateInfo.DaysUntilExpiry = 365;
-                    _logger.LogWarning("Azure Key Vault not configured, using mock certificate");
-                }
+                    KeyType = config.Algorithm == "ECDSA_P256" ? CertificateKeyType.Ec : CertificateKeyType.Rsa,
+                    KeySize = config.Algorithm == "RSA2048" ? 2048 : null,
+                    KeyCurveName = config.Algorithm == "ECDSA_P256" ? CertificateKeyCurveName.P256 : null,
+                    ValidityInMonths = 12
+                };
+
+                var operation = await _certificateClient.StartCreateCertificateAsync(certName, policy);
+                var certificate = await operation.WaitForCompletionAsync();
+
+                certificateInfo.Thumbprint = BitConverter.ToString(certificate.Value.Properties.X509Thumbprint ?? Array.Empty<byte>()).Replace("-", "");
+                var timeUntilExpiry = certificate.Value.Properties.ExpiresOn - DateTimeOffset.UtcNow;
+                certificateInfo.DaysUntilExpiry = timeUntilExpiry.HasValue ? (int)timeUntilExpiry.Value.TotalDays : 365;
+
+                _logger.LogInformation("Certificate issued successfully: {CertificateId}", certificateInfo.CertificateId);
             }
             catch (Exception ex)
             {
