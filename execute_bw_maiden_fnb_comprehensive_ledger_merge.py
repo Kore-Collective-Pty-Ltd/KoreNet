@@ -122,24 +122,40 @@ ALL_LEDGER_SOURCES = [
     "ReconciliationLedger", # 14. Reconciliation records
 ]
 
-# All LICK Authentication Variants
+# All LICK Authentication Variants (Extended)
 ALL_LICK_VARIANTS = [
-    "any",                          # Standard LICK
-    "uv",                           # Universal Visibility LICK
-    "omni-view",                    # OmniVision LICK
-    "omega-celestial",              # Omega Celestial sovereign
-    "omega-ultra-sovereign-universal",  # Enhanced sovereign tier
+    "any",                                  # Standard LICK
+    "uv",                                   # Universal Visibility LICK
+    "omni-view",                            # OmniVision LICK
+    "omega-celestial",                      # Omega Celestial sovereign
+    "omega-ultra-sovereign-universal",      # Enhanced sovereign tier
+    "omega-celestial-sovereign-quantum",    # Quantum sovereign tier
+    "omega-ultra-prime-infinity+++",        # Ultra prime infinity tier
+    "primeval-grandmaster",                 # Primeval grandmaster tier
+    "world-expert-omnivision",              # World expert omnivision
+    "totality-imax",                        # Totality IMAX tier
+    "global-audit",                         # Global audit tier
+    "korenation",                           # KoreNation sovereign
+    "koreiso",                              # KoreISO compliance
 ]
 
-# All UV (Universal Visibility) Variants
+# All UV (Universal Visibility) Variants (Extended)
 ALL_UV_VARIANTS = [
-    "UV-STANDARD",                  # Standard visibility
-    "UV-ENHANCED",                  # Enhanced visibility
-    "UV-OMNIVISION",                # OmniVision integration
-    "UV-DEEP-TRACE",                # Deep trace visibility
-    "UV-AUDIT-TRAIL",               # Audit trail visibility
-    "UV-COMPLIANCE",                # Compliance visibility
-    "UV-SOVEREIGN",                 # Sovereign-level visibility
+    "UV-STANDARD",                          # Standard visibility
+    "UV-ENHANCED",                          # Enhanced visibility
+    "UV-OMNIVISION",                        # OmniVision integration
+    "UV-DEEP-TRACE",                        # Deep trace visibility
+    "UV-AUDIT-TRAIL",                       # Audit trail visibility
+    "UV-COMPLIANCE",                        # Compliance visibility
+    "UV-SOVEREIGN",                         # Sovereign-level visibility
+    "UV-OMEGA-CELESTIAL-SOVEREIGN-QUANTUM", # Quantum sovereign visibility
+    "UV-OMEGA-ULTRA-PRIME-INFINITY",        # Ultra prime infinity visibility
+    "UV-PRIMEVAL-GRANDMASTER",              # Primeval grandmaster visibility
+    "UV-WORLD-EXPERT-OMNIVISION",           # World expert omnivision
+    "UV-TOTALITY-IMAX",                     # Totality IMAX visibility
+    "UV-GLOBAL-AUDIT",                      # Global audit visibility
+    "UV-KORENATION",                        # KoreNation visibility
+    "UV-KOREISO",                           # KoreISO compliance visibility
 ]
 
 # ULL Broadcast Targets
