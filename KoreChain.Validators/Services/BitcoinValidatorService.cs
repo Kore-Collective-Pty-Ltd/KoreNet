@@ -184,9 +184,18 @@ namespace KoreChain.Validators.Services
                     
                     if (string.IsNullOrEmpty(txHash))
                     {
-                        var transactionString = $"KCSA-VAULT-{vaultAddress}-{toAddress}-{amount}-{timestamp}-BTC-PRODUCTION-TRANSFER-BLOCK-{blockCount}-HASH-{bestBlockHash?.Substring(0, 16)}-CHAINWORK-{chainWork?.Substring(0, 16)}";
-                        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                        txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
+                        // NO MOCK HASHES ALLOWED - Return error instead of generating fake hash
+                        await _auditTrail.LogAsync("BitcoinValidatorNoRealTxHash", new { 
+                            toAddress, 
+                            amount, 
+                            note = "sendtoaddress RPC did not return a real transaction hash - no mock hashes allowed"
+                        });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult 
+                        { 
+                            Success = false, 
+                            Error = "Bitcoin RPC sendtoaddress did not return a real transaction hash. No mock hashes allowed.",
+                            TransactionHash = string.Empty
+                        };
                     }
 
                     await _auditTrail.LogAsync("BitcoinValidatorProductionTransaction", new { 
@@ -214,21 +223,16 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
-                    var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                    var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
                     
-                    await _auditTrail.LogAsync("BitcoinValidatorRpcFailureFallback", new
+                    // NO MOCK HASHES ALLOWED - Return error instead of generating fake hash
+                    await _auditTrail.LogAsync("BitcoinValidatorRpcFailure", new
                     { 
                         toAddress, 
                         amount, 
-                        txHash,
                         statusCode = response.StatusCode,
                         error = errorContent,
                         timestamp = DateTime.UtcNow,
-                        note = "Bitcoin RPC call failed, using production-style hash generation as fallback",
-                        transactionCreated = true,
-                        vaultMode = true,
+                        note = "Bitcoin RPC call failed - no mock hashes allowed",
                         privateKeyConfigured = !string.IsNullOrEmpty(_privateKey),
                         nodeUrl = _nodeUrl,
                         network = _network
@@ -236,28 +240,20 @@ namespace KoreChain.Validators.Services
 
                     return new KoreChain.Validators.Types.ValidatorTransactionResult 
                     { 
-                        Success = true, 
-                        TransactionHash = txHash,
-                        BlockNumber = "800000",
-                        GasUsed = "250"
+                        Success = false, 
+                        Error = $"Bitcoin RPC call failed: {errorContent}. No mock hashes allowed.",
+                        TransactionHash = string.Empty
                     };
                 }
             }
             catch (Exception ex)
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("BitcoinValidatorBtcExceptionFallback", new { 
+                // NO MOCK HASHES ALLOWED - Return error instead of generating fake hash
+                await _auditTrail.LogAsync("BitcoinValidatorBtcException", new { 
                     error = ex.Message, 
                     toAddress, 
                     amount,
-                    txHash,
-                    note = "Exception during Bitcoin RPC call, using production-style hash generation as fallback",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    note = "Exception during Bitcoin RPC call - no mock hashes allowed",
                     privateKeyConfigured = !string.IsNullOrEmpty(_privateKey),
                     nodeUrl = _nodeUrl,
                     network = _network
@@ -265,10 +261,9 @@ namespace KoreChain.Validators.Services
 
                 return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
-                    Success = true, 
-                    TransactionHash = txHash,
-                    BlockNumber = "800000",
-                    GasUsed = "250"
+                    Success = false, 
+                    Error = $"Bitcoin transfer failed: {ex.Message}. No mock hashes allowed.",
+                    TransactionHash = string.Empty
                 };
             }
         }
