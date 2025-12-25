@@ -152,18 +152,11 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                // PRODUCTION: No simulation allowed
-                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
-                {
-                    _logger.LogError("Bitcoin RPC call failed and KORENET_PRODUCTION_MODE not set");
-                    throw new InvalidOperationException(
-                        "Bitcoin RPC validation failed. Configure valid Bitcoin node credentials or set KORENET_PRODUCTION_MODE=yes for simulation mode.");
-                }
-                
-                _logger.LogWarning("PRODUCTION MODE - Bitcoin RPC call failed, using simulated validation");
-                confirmations = 6;
-                merkleRoot = GenerateSimulatedMerkleRoot(txid);
-                confirmed = true;
+                // PRODUCTION: No simulation allowed - must have real Bitcoin RPC connectivity
+                _logger.LogError("Bitcoin RPC call failed - no simulation allowed in production");
+                throw new InvalidOperationException(
+                    "Bitcoin RPC validation failed. Configure valid Bitcoin node credentials. " +
+                    "No simulated validation allowed in production mode.");
             }
 
             var validation = new BitcoinValidation
@@ -189,21 +182,9 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         {
             _logger.LogError(ex, "Error validating Bitcoin transaction");
             
-            // PRODUCTION: No simulation allowed
-            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                throw;
-            }
-            
-            _logger.LogWarning("PRODUCTION MODE - Exception occurred, returning simulated validation");
-            return new BitcoinValidation
-            {
-                Txid = txid,
-                Confirmations = 6,
-                Confirmed = true,
-                MerkleRoot = GenerateSimulatedMerkleRoot(txid),
-                ValidatedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: No simulation allowed - must have real Bitcoin RPC connectivity
+            _logger.LogError("Bitcoin validation exception - no simulation allowed in production");
+            throw;
         }
     }
 
@@ -246,21 +227,11 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                // PRODUCTION: No simulation allowed
-                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
-                {
-                    _logger.LogError("SWIFT gateway call failed and KORENET_PRODUCTION_MODE not set");
-                    ackReceived = false;
-                    settlementStatus = "unknown";
-                    ackHash = string.Empty;
-                }
-                else
-                {
-                    _logger.LogWarning("PRODUCTION MODE - SWIFT gateway call failed, using simulated validation");
-                    ackReceived = true;
-                    settlementStatus = "settled";
-                    ackHash = GenerateAckHash(uetr, settlementStatus);
-                }
+                // PRODUCTION: No simulation allowed - must have real SWIFT gateway connectivity
+                _logger.LogError("SWIFT gateway call failed - no simulation allowed in production");
+                ackReceived = false;
+                settlementStatus = "gateway_error";
+                ackHash = string.Empty;
             }
 
             var validation = new SwiftValidation
@@ -285,21 +256,9 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         {
             _logger.LogError(ex, "Error validating SWIFT settlement");
             
-            // PRODUCTION: No simulation allowed
-            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                throw;
-            }
-            
-            _logger.LogWarning("PRODUCTION MODE - Exception occurred, returning simulated validation");
-            return new SwiftValidation
-            {
-                Uetr = uetr,
-                AckReceived = true,
-                AckHash = GenerateAckHash(uetr, "settled"),
-                SettlementStatus = "settled",
-                ValidatedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: No simulation allowed - must have real SWIFT gateway connectivity
+            _logger.LogError("SWIFT validation exception - no simulation allowed in production");
+            throw;
         }
     }
 
