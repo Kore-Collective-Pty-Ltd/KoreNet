@@ -92,6 +92,8 @@ temp/
 !ledger-watcher-config.json
 !package*.json
 !stripe_korevault_integration.json
+!global.json
+!appsettings*.json
 *.xml
 data/
 migrations/
