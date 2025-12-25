@@ -225,7 +225,7 @@ def execute_mt199_nudge(
 
     return {
         "success": False,
-        "simulation": True,
+        "simulation": False, "error": "API call failed",
         "response": {
             "messageId": mt199_payload["messageId"],
             "status": "FAILED",
