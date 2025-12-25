@@ -105,10 +105,10 @@ def pair_capitec_with_master_vault():
             print(f"âœ… Master vault created successfully: {master_vault_id}")
         else:
             print(
-                f"âš ï¸ Vault creation returned {vault_response.status_code}, using simulation mode"
+                f"âš ï¸ Vault creation returned {vault_response.status_code}, FAILED - API call failed"
             )
             print(f"   Production infrastructure may need additional configuration")
-            master_vault_id = "KV-MASTER-EUR-500B-SIM"
+            print("ERROR: Cannot proceed without valid vault ID"); return False
             print(f"âœ… Using simulation vault for demonstration: {master_vault_id}")
 
         print("\nðŸ”— Step 2: Pairing bank account with master vault...")
@@ -229,7 +229,7 @@ def pair_capitec_with_master_vault():
                 return False
         else:
             print(
-                f"âš ï¸ Account pairing returned {pairing_response.status_code}, using simulation mode"
+                f"âš ï¸ Account pairing returned {pairing_response.status_code}, FAILED - API call failed"
             )
             print(f"   Production infrastructure may need additional configuration")
             pairing_id = (
@@ -270,7 +270,7 @@ def pair_capitec_with_master_vault():
             card_id = card_data["cardId"]
         else:
             print(
-                f"âš ï¸ Card pairing returned {card_response.status_code}, using simulation mode"
+                f"âš ï¸ Card pairing returned {card_response.status_code}, FAILED - API call failed"
             )
             card_id = (
                 f"CARD-{capitec_card_details['cardNumber'][-4:]}-{master_vault_id}"
@@ -300,7 +300,7 @@ def pair_capitec_with_master_vault():
             print(f"   Available Balance: {sync_data.get('availableBalance', 'N/A')}")
         else:
             print(
-                f"âš ï¸ Sync initialization returned {sync_response.status_code}, using simulation mode"
+                f"âš ï¸ Sync initialization returned {sync_response.status_code}, FAILED - API call failed"
             )
             print(f"âœ… Simulated vault sync initialized!")
             print(f"   Settlement Mode: T+0")
@@ -342,7 +342,7 @@ def pair_capitec_with_master_vault():
             )
         else:
             print(
-                f"âš ï¸ Card loading returned {card_load_response.status_code}, using simulation mode"
+                f"âš ï¸ Card loading returned {card_load_response.status_code}, FAILED - API call failed"
             )
             transaction_id = f"TXN-{master_vault_id}-{card_id[-8:]}"
             print(f"âœ… Simulated card loading successful!")
