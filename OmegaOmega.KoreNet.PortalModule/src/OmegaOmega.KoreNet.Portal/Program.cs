@@ -30,10 +30,10 @@ builder.Services.AddKoreNetAuth(builder.Configuration);
 builder.Services.AddKoreNetIntegration(builder.Configuration);
 builder.Services.AddKoreNetSignalR();
 
-// Register OmegaOmega portal-specific services (in-memory implementations)
-builder.Services.AddSingleton<IVisibilityService, InMemoryVisibilityService>();
-builder.Services.AddSingleton<IVaultSummaryService, InMemoryVaultSummaryService>();
-builder.Services.AddSingleton<IRailSummaryService, InMemoryRailSummaryService>();
+// Register OmegaOmega portal-specific services (production API implementations)
+builder.Services.AddSingleton<IVisibilityService, ApiVisibilityService>();
+builder.Services.AddSingleton<IVaultSummaryService, ApiVaultSummaryService>();
+builder.Services.AddSingleton<IRailSummaryService, ApiRailSummaryService>();
 
 // Use KoreNet.Auth RoleContextService as the primary role context
 // The OmegaOmega portal's IRoleContextService interface is compatible
