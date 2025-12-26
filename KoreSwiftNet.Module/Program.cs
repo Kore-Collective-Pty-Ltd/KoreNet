@@ -21,6 +21,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddMilitaryGradeSecurity();
 
 builder.Services.AddScoped<ISwiftNetGatewayService, SwiftNetGatewayService>();
 builder.Services.AddScoped<IUniversalOrchestrationService, UniversalOrchestrationService>();
@@ -77,9 +78,9 @@ builder.Services.AddGrpcReflection();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80, listenOptions =>
+    options.ListenAnyIP(8080, listenOptions =>
     {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
     });
     
     options.ListenAnyIP(50051, listenOptions =>
@@ -187,7 +188,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", (HttpContext context, ILickSigner? lickSigner) => {
     var traceId = context.Request.Headers["x-sentinel-trace"].FirstOrDefault() ?? Guid.NewGuid().ToString();
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -205,17 +206,6 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
-            if (auditTrail != null)
-            {
-                await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
-                {
-                    module = "KoreSwiftNet",
-                    traceId,
-                    lickVariant,
-                    timestamp = ts
-                });
-            }
         }
         else
         {

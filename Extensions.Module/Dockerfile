@@ -1,18 +1,39 @@
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
-WORKDIR /app
-EXPOSE 5027
-
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Extensions.Module.csproj", "./"]
-RUN dotnet restore "./Extensions.Module.csproj"
-COPY . .
-RUN dotnet build "Extensions.Module.csproj" -c Release -o /app/build
 
-FROM build AS publish
-RUN dotnet publish "Extensions.Module.csproj" -c Release -o /app/publish
+# Copy restore-shaping files first
+COPY Directory.Build.props ./
+COPY Directory.Build.targets ./
+COPY Directory.Packages.props ./
+COPY global.json ./
 
-FROM base AS final
+# Copy project files
+COPY Extensions.Module/Extensions.Module.csproj Extensions.Module/
+COPY Common.Fabric/Common.Fabric.csproj Common.Fabric/
+COPY Fabric.Data/Fabric.Data.csproj Fabric.Data/
+
+# Copy proto files needed by Common.Fabric
+COPY Fabric.Data/Protos/ Fabric.Data/Protos/
+
+# Restore dependencies
+RUN dotnet restore Extensions.Module/Extensions.Module.csproj
+
+# Copy source code
+COPY Extensions.Module/ Extensions.Module/
+COPY Common.Fabric/ Common.Fabric/
+COPY Fabric.Data/ Fabric.Data/
+
+# Build and publish
+WORKDIR /src/Extensions.Module
+RUN dotnet publish -c Release -o /app/publish
+
+# Runtime image
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
 WORKDIR /app
-COPY --from=publish /app/publish .
+
+COPY --from=build /app/publish .
+
+EXPOSE 80
+EXPOSE 50051
+
 ENTRYPOINT ["dotnet", "Extensions.Module.dll"]

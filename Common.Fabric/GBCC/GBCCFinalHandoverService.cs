@@ -242,8 +242,8 @@ namespace Common.Fabric.GBCC
                 BroadcastTargets = new List<string>
                 {
                     "sentinel-ops@korenet.cloud",
-                    "gbcc-ops@korenet.cloud",
-                    "treasury-oversight@korenet.cloud"
+                    "acbops@korenet.cloud",
+                    "acbliquidityops@korenet.cloud"
                 },
                 CreatedAt = DateTime.UtcNow
             };
@@ -328,8 +328,8 @@ namespace Common.Fabric.GBCC
                 Recipients = new List<string>
                 {
                     "sentinel-ops@korenet.cloud",
-                    "gbcc-ops@korenet.cloud",
-                    "treasury-oversight@korenet.cloud",
+                    "acbops@korenet.cloud",
+                    "acbliquidityops@korenet.cloud",
                     "global-treasury@korenet.cloud"
                 },
                 IssuedAt = DateTime.UtcNow,

@@ -258,6 +258,7 @@ builder.Services.AddScoped<IEnhancedKeyVaultMonitoringService, EnhancedKeyVaultM
 builder.Services.AddHostedService<AutomatedSecretRotationService>();
 builder.Services.AddScoped<ICallableVaultService, CallableVaultService>();
 builder.Services.AddScoped<ISovereignTransferAuthorizationService, SovereignTransferAuthorizationService>();
+builder.Services.AddSingleton<IFabricVaultClient, FabricVaultClient>();
 
 builder.Services.AddCors(options =>
 {
