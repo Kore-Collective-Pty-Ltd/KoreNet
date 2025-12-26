@@ -31,4 +31,19 @@
         ContentTemplate="{DataTemplate local:KrptApprovalsPage}"
         Route="KrptApprovalsPage" />
 
+    <ShellContent
+        Title="Submit Trigger"
+        ContentTemplate="{DataTemplate local:SubmitKrptTriggerPage}"
+        Route="SubmitKrptTriggerPage" />
+
+    <ShellContent
+        Title="Submit Event"
+        ContentTemplate="{DataTemplate local:SubmitSentinelEventPage}"
+        Route="SubmitSentinelEventPage" />
+
+    <ShellContent
+        Title="Monitors"
+        ContentTemplate="{DataTemplate local:MonitorsPage}"
+        Route="MonitorsPage" />
+
 </Shell>

@@ -13,8 +13,8 @@ import jwt
 from datetime import datetime, timedelta
 
 API_ENDPOINT = os.environ.get("KORENET_API_ENDPOINT", "https://api.korenet.cloud")
-SWIFT_CODE_PLACEHOLDER = "ABSAZAJJ"
-BRANCH_CODE_PLACEHOLDER = "632005"
+ABSA_SWIFT_CODE = "ABSAZAJJ"
+ABSA_BRANCH_CODE = "632005"
 
 def get_jwt_token():
     jwt_secret = os.environ.get("JWT_SECRET", "")
@@ -72,7 +72,9 @@ def create_vault(jwt_token):
 def pair_account(vault_id, jwt_token):
     print("Pairing bank account...")
     
-    account_number = os.environ.get("ABSA_ACCOUNT_NUMBER", "PLACEHOLDER-ACCOUNT")
+    account_number = os.environ.get("ABSA_ACCOUNT_NUMBER")
+    if not account_number:
+        raise ValueError("ABSA_ACCOUNT_NUMBER environment variable is required for production pairing")
     
     pairing_data = {
         "vaultId": vault_id,

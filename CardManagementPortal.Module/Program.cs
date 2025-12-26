@@ -10,6 +10,8 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using CardManagementPortal.Module.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -91,6 +93,12 @@ builder.Services.AddHttpClient("QuantumAPI", client =>
 });
 
 builder.Services.AddHttpContextAccessor();
+
+// Register LICK Signer for authentication
+builder.Services.AddSingleton<ILickSigner, LickSigner>();
+
+// Register AuditTrail service
+builder.Services.AddSingleton<IAuditTrail, ConsoleAuditTrail>();
 
 builder.Services.AddTransient<CardManagementPortal.Module.Handlers.AuthorizationHeaderHandler>();
 
@@ -311,7 +319,7 @@ builder.Services.AddHttpClient("KoreISO20022API", client =>
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80, listenOptions =>
+    options.ListenAnyIP(8080, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });

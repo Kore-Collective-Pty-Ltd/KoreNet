@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2025-12-20T13:17:46.898568",
-    "total_isins": 27
+    "last_updated": "2025-12-23T13:32:29.728894+00:00",
+    "total_isins": 29
   },
   "isins": {
     "GB9BAFA78579": {
@@ -876,6 +876,78 @@
         "payment_frequency": "ZERO_COUPON",
         "clearstream_reference": "CLR-5B-USD-SBSA-3D0E600B",
         "deposit_type": "COURTESY_DEPOSIT_TREASURY_TO_TREASURY"
+      }
+    },
+    "ZAD8E0CBD504": {
+      "isin": "ZAD8E0CBD504",
+      "coreledger_isin": "CLBK20251223597F21",
+      "registration_id": "ISIN-REG-B9F61690EA55",
+      "instrument_type": "PROMISSORY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "PHAROAH AUTO INVESTMENTS JOHANNESBURG",
+      "principal": 250000000.0,
+      "currency": "ZAR",
+      "issue_date": "2025-12-23T13:31:39.937673+00:00",
+      "maturity_date": "2035-12-21T13:31:39.937673+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20251223D818D8",
+      "deposit_reference": "CLR-250M-ZAR-PHAROAH-BOND",
+      "registration_timestamp": "2025-12-23T13:31:39.938282+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "7fd49b95d22ec16f864468c65ab3dd5f233b50e30a116c50988e24e4dd69b651",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 10,
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "bond_type": "PROMISSORY_BOND",
+        "insurance_wrap": "200% Lloyd's of London",
+        "binance_registration": true
+      }
+    },
+    "ZA12BD381F85": {
+      "isin": "ZA12BD381F85",
+      "coreledger_isin": "CLBK20251223EE161E",
+      "registration_id": "ISIN-REG-6FBF929699AD",
+      "instrument_type": "PROMISSORY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "PHAROAH AUTO INVESTMENTS JOHANNESBURG",
+      "principal": 250000000.0,
+      "currency": "ZAR",
+      "issue_date": "2025-12-23T13:32:29.728771+00:00",
+      "maturity_date": "2035-12-21T13:32:29.728771+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202512233A0DDB",
+      "deposit_reference": "CLR-250M-ZAR-PHAROAH-BOND",
+      "registration_timestamp": "2025-12-23T13:32:29.728867+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "e6ebd9576d56f164ca27919510e71318a6832d19333fa2174939eaf69f5bc8b7",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 10,
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "bond_type": "PROMISSORY_BOND",
+        "insurance_wrap": "200% Lloyds of London",
+        "binance_registration": true
       }
     }
   }

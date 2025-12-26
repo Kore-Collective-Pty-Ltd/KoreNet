@@ -33,6 +33,10 @@ namespace Common.Fabric.GBCC
         Task<GBCCOperationalMode> GetCurrentModeAsync(CancellationToken ct = default);
 
         // Treasury Ops Escalation Bus (TOEB)
+        Task<TreasuryOpsEscalationBusConfig> RestartTreasuryEscalationBusAsync(
+            string requestedBy,
+            CancellationToken ct = default);
+
         Task<EscalationResult> EscalateTransactionAsync(
             EscalationRequest request,
             CancellationToken ct = default);
@@ -93,23 +97,24 @@ namespace Common.Fabric.GBCC
         private readonly ITreasuryOpsContactService _treasuryOpsContactService;
         private readonly IConfiguration _configuration;
 
-        private GBCCOperationalMode _currentMode = GBCCOperationalMode.OBSERVE;
-        private GBCCOperationalAuthorityResult? _currentAuthority;
-        private readonly object _stateLock = new();
+        // Static state to persist across scoped instances (service is registered as Scoped)
+        private static GBCCOperationalMode _currentMode = GBCCOperationalMode.OBSERVE;
+        private static GBCCOperationalAuthorityResult? _currentAuthority;
+        private static readonly object _stateLock = new();
 
-        // Component configurations
-        private TreasuryOpsEscalationBusConfig? _toebConfig;
-        private ForcedPostingAuthorityConfig? _fpaConfig;
-        private DownstreamVisibilityMonitorConfig? _dvmConfig;
-        private CorrespondentBankTraceOrchestratorConfig? _cbtoConfig;
-        private SentinelBoundAuthorityConfig? _sentinelConfig;
-        private OpsContactResolverConfig? _opsContactConfig;
-        private CertificateToCashVerifierConfig? _c2cConfig;
+        // Component configurations (static to persist across requests)
+        private static TreasuryOpsEscalationBusConfig? _toebConfig;
+        private static ForcedPostingAuthorityConfig? _fpaConfig;
+        private static DownstreamVisibilityMonitorConfig? _dvmConfig;
+        private static CorrespondentBankTraceOrchestratorConfig? _cbtoConfig;
+        private static SentinelBoundAuthorityConfig? _sentinelConfig;
+        private static OpsContactResolverConfig? _opsContactConfig;
+        private static CertificateToCashVerifierConfig? _c2cConfig;
 
-        // Caches
-        private readonly ConcurrentDictionary<string, OpsContact> _contactCache = new();
-        private readonly ConcurrentDictionary<string, EscalationResult> _escalationHistory = new();
-        private readonly ConcurrentDictionary<string, VisibilityTraceResult> _visibilityTraceHistory = new();
+        // Caches (static to persist across requests)
+        private static readonly ConcurrentDictionary<string, OpsContact> _contactCache = new();
+        private static readonly ConcurrentDictionary<string, EscalationResult> _escalationHistory = new();
+        private static readonly ConcurrentDictionary<string, VisibilityTraceResult> _visibilityTraceHistory = new();
 
         // Default escalation routes
         private static readonly List<EscalationRoute> DefaultEscalationRoutes = new()
@@ -118,8 +123,8 @@ namespace Common.Fabric.GBCC
             {
                 RouteId = "ROUTE-INTERNAL-001",
                 Tier = EscalationTier.INTERNAL_KORE_TREASURY_OPS,
-                TargetTeam = "Kore Treasury Operations",
-                TargetEmail = "treasury.ops@korenet.cloud",
+                TargetTeam = "ACB Treasury Operations",
+                TargetEmail = "acbliquidityops@korenet.cloud",
                 SlaMinutes = 30,
                 TransactionTypes = new List<string> { "ALL" },
                 IsActive = true
@@ -128,8 +133,8 @@ namespace Common.Fabric.GBCC
             {
                 RouteId = "ROUTE-CORRESPONDENT-001",
                 Tier = EscalationTier.CORRESPONDENT_BANK_OPS,
-                TargetTeam = "Correspondent Bank Operations",
-                TargetEmail = "correspondent.ops@korenet.cloud",
+                TargetTeam = "ACB Operations",
+                TargetEmail = "acbops@korenet.cloud",
                 SlaMinutes = 60,
                 TransactionTypes = new List<string> { "SWIFT", "WIRE", "RTGS" },
                 IsActive = true
@@ -138,8 +143,8 @@ namespace Common.Fabric.GBCC
             {
                 RouteId = "ROUTE-LOCAL-001",
                 Tier = EscalationTier.LOCAL_BANK_TREASURY_OPS,
-                TargetTeam = "Local Bank Treasury Operations",
-                TargetEmail = "local.treasury@korenet.cloud",
+                TargetTeam = "ACB Liquidity Operations",
+                TargetEmail = "acbliquidityops@korenet.cloud",
                 SlaMinutes = 120,
                 TransactionTypes = new List<string> { "DOMESTIC", "LOCAL" },
                 IsActive = true
@@ -461,6 +466,80 @@ namespace Common.Fabric.GBCC
             return config;
         }
 
+        public async Task<TreasuryOpsEscalationBusConfig> RestartTreasuryEscalationBusAsync(
+            string requestedBy,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation(
+                "TOEB: Restart requested by {RequestedBy}",
+                requestedBy);
+
+            // Clear existing escalation history
+            _escalationHistory.Clear();
+
+            // Disable existing config
+            if (_toebConfig != null)
+            {
+                _toebConfig.Enabled = false;
+                await _auditTrail.LogAsync("TOEB.Disabled", new
+                {
+                    _toebConfig.BusId,
+                    DisabledBy = requestedBy,
+                    Reason = "Restart requested",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+
+            // Create new TOEB config with updated routes
+            var newConfig = new TreasuryOpsEscalationBusConfig
+            {
+                BusId = $"TOEB-RESTART-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                Enabled = true,
+                Routes = DefaultEscalationRoutes,
+                AuditConfig = new EscalationAuditConfig
+                {
+                    TimestampedLogging = true,
+                    ImmutableAuditTrail = true,
+                    AuditStorageLocation = "KORENET_AUDIT_LEDGER",
+                    RequireLickSignature = true
+                },
+                ActivatedAt = DateTime.UtcNow,
+                ActivatedBy = requestedBy
+            };
+
+            // Generate LICK signature
+            var lickPayload = BuildLickPayload(newConfig);
+            var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "TOEB_RESTART", ct);
+            newConfig.LickSignature = lickResult.Signature;
+
+            // Store new config
+            _toebConfig = newConfig;
+
+            // Broadcast restart event
+            await _messageBus.PublishAsync("gbcc.toeb.restarted", new
+            {
+                newConfig.BusId,
+                RouteCount = newConfig.Routes.Count,
+                Routes = newConfig.Routes.Select(r => new { r.RouteId, r.TargetTeam, r.TargetEmail }),
+                requestedBy,
+                Timestamp = DateTime.UtcNow
+            });
+
+            await _auditTrail.LogAsync("TOEB.Restarted", new
+            {
+                newConfig.BusId,
+                RouteCount = newConfig.Routes.Count,
+                requestedBy,
+                Timestamp = DateTime.UtcNow
+            });
+
+            _logger.LogInformation(
+                "TOEB: Restarted successfully - BusId={BusId}, Routes={RouteCount}",
+                newConfig.BusId, newConfig.Routes.Count);
+
+            return newConfig;
+        }
+
         public async Task<EscalationResult> EscalateTransactionAsync(
             EscalationRequest request,
             CancellationToken ct = default)
@@ -524,7 +603,8 @@ namespace Common.Fabric.GBCC
                     RequestType = "Escalation",
                     PriorityLevel = "High",
                     RequestorIdentity = request.RequestedBy,
-                    RequestorEmail = "ops@korenet.cloud"
+                    RequestorEmail = "ops@korenet.cloud",
+                    RecipientEmail = route.TargetEmail  // Use the route's target email for direct delivery
                 };
                 await _treasuryOpsContactService.InitiateOutreachAsync(outreachRequest, ct);
 

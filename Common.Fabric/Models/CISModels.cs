@@ -18,6 +18,7 @@ namespace Common.Fabric.Models
         public BankingInformation AppointedPaymaster { get; set; }
         public DateTime CertificationDate { get; set; }
         public string CertifyingOfficer { get; set; }
+        public string TaxNumber { get; set; }
         
         public CorporateInformationSheet()
         {
