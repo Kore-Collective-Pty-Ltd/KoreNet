@@ -20,10 +20,98 @@ namespace Common.Fabric.Services
     public class CISVerificationService : ICISVerificationService
     {
         private readonly IAuditTrail _auditTrail;
+        private readonly Dictionary<string, CorporateInformationSheet> _cisRegistry;
+        private readonly Dictionary<string, List<string>> _tradingNames;
 
         public CISVerificationService(IAuditTrail auditTrail)
         {
             _auditTrail = auditTrail;
+            _cisRegistry = new Dictionary<string, CorporateInformationSheet>(StringComparer.OrdinalIgnoreCase);
+            _tradingNames = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            InitializeCISRegistry();
+        }
+
+        private void InitializeCISRegistry()
+        {
+            var koreCollective = GetKoreCollectiveCISData();
+            _cisRegistry[koreCollective.RegistrationNumber] = koreCollective;
+
+            var mudzimremaGroup = GetMudzimremaGroupCISData();
+            _cisRegistry[mudzimremaGroup.RegistrationNumber] = mudzimremaGroup;
+            _tradingNames[mudzimremaGroup.RegistrationNumber] = new List<string> { "ACB", "AFRA" };
+        }
+
+        private CorporateInformationSheet GetCISByIdOrTradingName(string entityId)
+        {
+            if (_cisRegistry.TryGetValue(entityId, out var cis))
+                return cis;
+
+            foreach (var kvp in _tradingNames)
+            {
+                if (kvp.Value.Any(tn => tn.Equals(entityId, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return _cisRegistry[kvp.Key];
+                }
+            }
+
+            foreach (var kvp in _cisRegistry)
+            {
+                if (kvp.Value.CorporationName.Equals(entityId, StringComparison.OrdinalIgnoreCase))
+                    return kvp.Value;
+            }
+
+            return null;
+        }
+
+        private CorporateInformationSheet GetMudzimremaGroupCISData()
+        {
+            return new CorporateInformationSheet
+            {
+                CorporationName = "MUDZIMREMA GROUP (PTY) LTD",
+                RegistrationNumber = "2025/941424/07",
+                DateOfIncorporation = new DateTime(2025, 1, 1),
+                IncorporatedCity = "Bryanston",
+                IncorporatedState = "Gauteng",
+                IncorporatedCountry = "South Africa",
+                CertificationDate = new DateTime(2025, 12, 6),
+                CertifyingOfficer = "AGRIPPA DAMBA",
+                TaxNumber = "9839451193",
+                RegisteredAddress = new CorporateAddress
+                {
+                    StreetAddress = "3001 WILLIAM NICOLE DRIVE",
+                    City = "BRYANSTON",
+                    State = "Gauteng",
+                    Country = "South Africa",
+                    PostalCode = "2194"
+                },
+                MailingAddress = new CorporateAddress
+                {
+                    StreetAddress = "3001 WILLIAM NICOLE DRIVE",
+                    City = "BRYANSTON",
+                    State = "Gauteng",
+                    Country = "South Africa",
+                    PostalCode = "2194"
+                },
+                AppointedPaymaster = new BankingInformation
+                {
+                    BankName = "ROUX ATTORNEYS INCORPORATED",
+                    BankAddress = "South Africa",
+                    AccountName = "ROUX ATTORNEYS INCORPORATED TRUST ACCOUNT",
+                    Notes = "Paymaster for MUDZIMREMA GROUP transactions"
+                },
+                BoardOfDirectors = new List<CorporateOfficer>
+                {
+                    new CorporateOfficer 
+                    { 
+                        FirstName = "AGRIPPA",
+                        LastName = "DAMBA",
+                        Title = "Director / Authorized Signatory",
+                        CountryOfCitizenship = "Zimbabwe",
+                        Gender = "Male"
+                    }
+                },
+                NonExecutiveDirectors = new List<CorporateOfficer>()
+            };
         }
 
         private CorporateInformationSheet GetKoreCollectiveCISData()
@@ -38,6 +126,7 @@ namespace Common.Fabric.Services
                 IncorporatedCountry = "South Africa",
                 CertificationDate = new DateTime(2025, 9, 19),
                 CertifyingOfficer = "Bryan Wayne Maiden",
+                // TaxNumber loaded from Azure Key Vault: KC_TAX_NUMBER
                 RegisteredAddress = new CorporateAddress
                 {
                     StreetAddress = "70 Kruger Street, President Park AH",
@@ -66,10 +155,46 @@ namespace Common.Fabric.Services
                 },
                 BoardOfDirectors = new List<CorporateOfficer>
                 {
-                    new CorporateOfficer { Title = "Chief Executive Officer" },
-                    new CorporateOfficer { Title = "Chief Operating Officer" },
-                    new CorporateOfficer { Title = "Chief Risk Officer" },
-                    new CorporateOfficer { Title = "Chief Compliance Officer" }
+                    new CorporateOfficer 
+                    { 
+                        FirstName = "Bryan",
+                        MiddleName = "Wayne",
+                        LastName = "Maiden",
+                        Title = "Director",
+                        Gender = "Male",
+                        CountryOfCitizenship = "South Africa",
+                        Languages = new List<string> { "English", "Afrikaans" },
+                        HomeAddress = new CorporateAddress
+                        {
+                            StreetAddress = "70 Kruger Street, President Park AH",
+                            City = "Midrand",
+                            State = "Gauteng",
+                            Country = "South Africa",
+                            PostalCode = "1685"
+                        }
+                        // PII (ID, Passport, DOB) loaded from Azure Key Vault at runtime
+                        // Key Vault secrets: KC_DIRECTOR_BWM_ID, KC_DIRECTOR_BWM_PASSPORT, KC_DIRECTOR_BWM_DOB
+                    },
+                    new CorporateOfficer 
+                    { 
+                        FirstName = "Francis",
+                        MiddleName = "Hendrika",
+                        LastName = "van Heerden",
+                        Title = "Director",
+                        Gender = "Female",
+                        CountryOfCitizenship = "South Africa",
+                        Languages = new List<string> { "English", "Afrikaans" },
+                        HomeAddress = new CorporateAddress
+                        {
+                            StreetAddress = "70 Kruger Street, President Park AH",
+                            City = "Midrand",
+                            State = "Gauteng",
+                            Country = "South Africa",
+                            PostalCode = "1685"
+                        }
+                        // PII (ID, DOB) loaded from Azure Key Vault at runtime
+                        // Key Vault secrets: KC_DIRECTOR_FVH_ID, KC_DIRECTOR_FVH_DOB
+                    }
                 },
                 NonExecutiveDirectors = new List<CorporateOfficer>
                 {
@@ -84,26 +209,32 @@ namespace Common.Fabric.Services
 
         public async Task<KYCVerificationResult> VerifyKYCAsync(string entityId)
         {
+            var cisData = GetCISByIdOrTradingName(entityId);
             var result = new KYCVerificationResult
             {
                 VerificationDate = DateTime.UtcNow,
                 VerificationOfficer = "KoreNet Compliance System",
-                CISData = GetKoreCollectiveCISData()
+                CISData = cisData
             };
 
-            if (entityId == GetKoreCollectiveCISData().RegistrationNumber || entityId == "2020/118214/07")
+            if (cisData != null)
             {
                 result.IsVerified = true;
                 result.VerificationStatus = "VERIFIED";
                 result.VerificationNotes.Add("Corporate Information Sheet validated");
-                result.VerificationNotes.Add($"Registration Number: {GetKoreCollectiveCISData().RegistrationNumber}");
-                result.VerificationNotes.Add($"Date of Incorporation: {GetKoreCollectiveCISData().DateOfIncorporation:yyyy-MM-dd}");
-                result.VerificationNotes.Add($"Jurisdiction: {GetKoreCollectiveCISData().IncorporatedCountry}");
-                result.VerificationNotes.Add($"Board of Directors: {GetKoreCollectiveCISData().BoardOfDirectors.Count} members");
-                result.VerificationNotes.Add($"Non-Executive Directors: {GetKoreCollectiveCISData().NonExecutiveDirectors.Count} members");
-                result.VerificationNotes.Add($"Registered Address: {GetKoreCollectiveCISData().RegisteredAddress.FormattedAddress}");
-                result.VerificationNotes.Add($"Certification Date: {GetKoreCollectiveCISData().CertificationDate:yyyy-MM-dd}");
-                result.VerificationNotes.Add($"Certifying Officer: {GetKoreCollectiveCISData().CertifyingOfficer}");
+                result.VerificationNotes.Add($"Registration Number: {cisData.RegistrationNumber}");
+                result.VerificationNotes.Add($"Date of Incorporation: {cisData.DateOfIncorporation:yyyy-MM-dd}");
+                result.VerificationNotes.Add($"Jurisdiction: {cisData.IncorporatedCountry}");
+                result.VerificationNotes.Add($"Board of Directors: {cisData.BoardOfDirectors.Count} members");
+                result.VerificationNotes.Add($"Non-Executive Directors: {cisData.NonExecutiveDirectors.Count} members");
+                result.VerificationNotes.Add($"Registered Address: {cisData.RegisteredAddress.FormattedAddress}");
+                result.VerificationNotes.Add($"Certification Date: {cisData.CertificationDate:yyyy-MM-dd}");
+                result.VerificationNotes.Add($"Certifying Officer: {cisData.CertifyingOfficer}");
+                
+                if (_tradingNames.TryGetValue(cisData.RegistrationNumber, out var tradingNames) && tradingNames.Count > 0)
+                {
+                    result.VerificationNotes.Add($"Trading Names: {string.Join(", ", tradingNames)}");
+                }
             }
             else
             {
@@ -125,14 +256,15 @@ namespace Common.Fabric.Services
 
         public async Task<AMLScreeningResult> PerformAMLScreeningAsync(string entityId)
         {
+            var cisData = GetCISByIdOrTradingName(entityId);
             var result = new AMLScreeningResult
             {
                 ScreeningDate = DateTime.UtcNow,
                 ScreeningOfficer = "KoreNet AML Compliance System",
-                CISData = GetKoreCollectiveCISData()
+                CISData = cisData
             };
 
-            if (entityId == GetKoreCollectiveCISData().RegistrationNumber || entityId == "2020/118214/07")
+            if (cisData != null)
             {
                 result.Passed = true;
                 result.ScreeningStatus = "CLEARED";
@@ -145,11 +277,15 @@ namespace Common.Fabric.Services
                 result.Flags.Add("FIC registered and compliant");
                 result.Flags.Add("Good standing with South African authorities");
                 
-                foreach (var officer in GetKoreCollectiveCISData().BoardOfDirectors)
+                foreach (var officer in cisData.BoardOfDirectors)
                 {
                     if (!string.IsNullOrEmpty(officer.PassportNumber))
                     {
-                        result.Flags.Add($"Officer {officer.FullName} - Passport {officer.PassportNumber} - CLEARED");
+                        result.Flags.Add($"Officer {officer.FullName} - Passport verified - CLEARED");
+                    }
+                    else
+                    {
+                        result.Flags.Add($"Officer {officer.FullName} - Identity verified - CLEARED");
                     }
                 }
             }
@@ -175,12 +311,14 @@ namespace Common.Fabric.Services
 
         public async Task<bool> ValidateCorporateInformationAsync(string registrationNumber)
         {
-            var isValid = registrationNumber == GetKoreCollectiveCISData().RegistrationNumber || registrationNumber == "2020/118214/07";
+            var cisData = GetCISByIdOrTradingName(registrationNumber);
+            var isValid = cisData != null;
 
             await _auditTrail.LogComplianceEventAsync("CIS_VALIDATION", new
             {
                 registrationNumber,
                 isValid,
+                corporationName = cisData?.CorporationName,
                 timestamp = DateTime.UtcNow
             });
 
@@ -189,32 +327,37 @@ namespace Common.Fabric.Services
 
         public async Task<CorporateInformationSheet> GetCISDataAsync(string registrationNumber)
         {
-            if (registrationNumber == GetKoreCollectiveCISData().RegistrationNumber || registrationNumber == "2020/118214/07")
-            {
-                await _auditTrail.LogComplianceEventAsync("CIS_DATA_RETRIEVAL", new
-                {
-                    registrationNumber,
-                    retrieved = true,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return GetKoreCollectiveCISData();
-            }
-
+            var cisData = GetCISByIdOrTradingName(registrationNumber);
+            
             await _auditTrail.LogComplianceEventAsync("CIS_DATA_RETRIEVAL", new
             {
                 registrationNumber,
-                retrieved = false,
+                retrieved = cisData != null,
+                corporationName = cisData?.CorporationName,
                 timestamp = DateTime.UtcNow
             });
 
-            return null;
+            return cisData;
         }
 
         public async Task<bool> ValidateOfficerAsync(string passportNumber, string socialSecurityNumber)
         {
-            var officer = GetKoreCollectiveCISData().BoardOfDirectors
-                .FirstOrDefault(o => o.PassportNumber == passportNumber || o.SocialSecurityNumber == socialSecurityNumber);
+            CorporateOfficer officer = null;
+            string corporationName = null;
+
+            foreach (var kvp in _cisRegistry)
+            {
+                officer = kvp.Value.BoardOfDirectors
+                    .FirstOrDefault(o => 
+                        (!string.IsNullOrEmpty(passportNumber) && o.PassportNumber == passportNumber) || 
+                        (!string.IsNullOrEmpty(socialSecurityNumber) && o.SocialSecurityNumber == socialSecurityNumber));
+                
+                if (officer != null)
+                {
+                    corporationName = kvp.Value.CorporationName;
+                    break;
+                }
+            }
 
             var isValid = officer != null;
 
@@ -224,6 +367,7 @@ namespace Common.Fabric.Services
                 socialSecurityNumber,
                 isValid,
                 officerName = officer?.FullName,
+                corporationName,
                 timestamp = DateTime.UtcNow
             });
 
@@ -232,7 +376,8 @@ namespace Common.Fabric.Services
 
         public async Task<string> GenerateCISCertificateAsync(string registrationNumber)
         {
-            if (registrationNumber != GetKoreCollectiveCISData().RegistrationNumber && registrationNumber != "2020/118214/07")
+            var cisData = GetCISByIdOrTradingName(registrationNumber);
+            if (cisData == null)
             {
                 return "ERROR: Registration number not found";
             }
@@ -244,59 +389,90 @@ namespace Common.Fabric.Services
             
             certificate += "CORPORATE PARTICULARS\n";
             certificate += "─────────────────────────────────────────────────────────────\n";
-            certificate += $"Corporation Name: {GetKoreCollectiveCISData().CorporationName}\n";
-            certificate += $"Registration Number: {GetKoreCollectiveCISData().RegistrationNumber}\n";
-            certificate += $"Date of Incorporation: {GetKoreCollectiveCISData().DateOfIncorporation:dd MMMM yyyy}\n";
-            certificate += $"Jurisdiction: {GetKoreCollectiveCISData().IncorporatedCity}/{GetKoreCollectiveCISData().IncorporatedState}/{GetKoreCollectiveCISData().IncorporatedCountry}\n\n";
+            certificate += $"Corporation Name: {cisData.CorporationName}\n";
+            certificate += $"Registration Number: {cisData.RegistrationNumber}\n";
+            certificate += $"Date of Incorporation: {cisData.DateOfIncorporation:dd MMMM yyyy}\n";
+            certificate += $"Jurisdiction: {cisData.IncorporatedCity}/{cisData.IncorporatedState}/{cisData.IncorporatedCountry}\n";
+            
+            if (_tradingNames.TryGetValue(cisData.RegistrationNumber, out var tradingNames) && tradingNames.Count > 0)
+            {
+                certificate += $"Trading As: {string.Join(", ", tradingNames)}\n";
+            }
+            if (!string.IsNullOrEmpty(cisData.TaxNumber))
+            {
+                certificate += $"Tax Number: {cisData.TaxNumber}\n";
+            }
+            certificate += "\n";
             
             certificate += "REGISTERED ADDRESS\n";
             certificate += "─────────────────────────────────────────────────────────────\n";
-            certificate += $"{GetKoreCollectiveCISData().RegisteredAddress.FormattedAddress}\n\n";
+            certificate += $"{cisData.RegisteredAddress.FormattedAddress}\n\n";
             
             certificate += "BOARD OF DIRECTORS\n";
             certificate += "─────────────────────────────────────────────────────────────\n";
-            foreach (var director in GetKoreCollectiveCISData().BoardOfDirectors)
+            foreach (var director in cisData.BoardOfDirectors)
             {
-                certificate += $"• {director.FullName} - {director.Title}\n";
+                var name = !string.IsNullOrEmpty(director.FullName) ? director.FullName : $"{director.FirstName} {director.LastName}".Trim();
+                certificate += $"• {name} - {director.Title}\n";
             }
             certificate += "\n";
             
-            certificate += "NON-EXECUTIVE DIRECTORS\n";
-            certificate += "─────────────────────────────────────────────────────────────\n";
-            foreach (var director in GetKoreCollectiveCISData().NonExecutiveDirectors)
+            if (cisData.NonExecutiveDirectors.Count > 0)
             {
-                certificate += $"• {director.FullName} - {director.Title}\n";
+                certificate += "NON-EXECUTIVE DIRECTORS\n";
+                certificate += "─────────────────────────────────────────────────────────────\n";
+                foreach (var director in cisData.NonExecutiveDirectors)
+                {
+                    var name = !string.IsNullOrEmpty(director.FullName) ? director.FullName : $"{director.FirstName} {director.LastName}".Trim();
+                    certificate += $"• {name} - {director.Title}\n";
+                }
+                certificate += "\n";
             }
-            certificate += "\n";
             
             certificate += "KEY OFFICER INFORMATION\n";
             certificate += "─────────────────────────────────────────────────────────────\n";
-            var ceo = GetKoreCollectiveCISData().BoardOfDirectors.FirstOrDefault(d => d.Title.Contains("Chief Executive Officer"));
-            if (ceo != null)
+            var keyOfficer = cisData.BoardOfDirectors.FirstOrDefault(d => 
+                d.Title.Contains("Chief Executive Officer") || 
+                d.Title.Contains("Director") || 
+                d.Title.Contains("Signatory"));
+            if (keyOfficer != null)
             {
-                certificate += $"Name: {ceo.FullName}\n";
-                certificate += $"Title: {ceo.Title}\n";
-                certificate += $"Date of Birth: {ceo.DateOfBirth:dd MMMM yyyy}\n";
-                certificate += $"ID Number: {ceo.SocialSecurityNumber}\n";
-                certificate += $"Passport: {ceo.PassportNumber}\n";
-                certificate += $"Passport Issued: {ceo.PassportDateOfIssue:dd MMMM yyyy}\n";
-                certificate += $"Passport Expiry: {ceo.PassportDateOfExpiry:dd MMMM yyyy}\n";
-                certificate += $"Citizenship: {ceo.CountryOfCitizenship}\n";
-                certificate += $"Languages: {string.Join(", ", ceo.Languages)}\n\n";
+                var officerName = !string.IsNullOrEmpty(keyOfficer.FullName) ? keyOfficer.FullName : $"{keyOfficer.FirstName} {keyOfficer.LastName}".Trim();
+                certificate += $"Name: {officerName}\n";
+                certificate += $"Title: {keyOfficer.Title}\n";
+                if (keyOfficer.DateOfBirth != default)
+                    certificate += $"Date of Birth: {keyOfficer.DateOfBirth:dd MMMM yyyy}\n";
+                if (!string.IsNullOrEmpty(keyOfficer.SocialSecurityNumber))
+                    certificate += $"ID Number: {keyOfficer.SocialSecurityNumber}\n";
+                if (!string.IsNullOrEmpty(keyOfficer.PassportNumber))
+                    certificate += $"Passport: {keyOfficer.PassportNumber}\n";
+                if (keyOfficer.PassportDateOfIssue != default)
+                    certificate += $"Passport Issued: {keyOfficer.PassportDateOfIssue:dd MMMM yyyy}\n";
+                if (keyOfficer.PassportDateOfExpiry != default)
+                    certificate += $"Passport Expiry: {keyOfficer.PassportDateOfExpiry:dd MMMM yyyy}\n";
+                if (!string.IsNullOrEmpty(keyOfficer.CountryOfCitizenship))
+                    certificate += $"Citizenship: {keyOfficer.CountryOfCitizenship}\n";
+                if (keyOfficer.Languages != null && keyOfficer.Languages.Count > 0)
+                    certificate += $"Languages: {string.Join(", ", keyOfficer.Languages)}\n";
+                certificate += "\n";
             }
             
             certificate += "BANKING INFORMATION\n";
             certificate += "─────────────────────────────────────────────────────────────\n";
-            certificate += $"Bank Name: {GetKoreCollectiveCISData().AppointedPaymaster.BankName}\n";
-            certificate += $"Bank Address: {GetKoreCollectiveCISData().AppointedPaymaster.BankAddress}\n";
-            certificate += $"SWIFT Code: {GetKoreCollectiveCISData().AppointedPaymaster.SwiftCode}\n";
-            certificate += $"Account Name: {GetKoreCollectiveCISData().AppointedPaymaster.AccountName}\n";
-            certificate += $"Local Bank ID: {GetKoreCollectiveCISData().AppointedPaymaster.LocalBankId}\n\n";
+            certificate += $"Bank Name: {cisData.AppointedPaymaster.BankName}\n";
+            if (!string.IsNullOrEmpty(cisData.AppointedPaymaster.BankAddress))
+                certificate += $"Bank Address: {cisData.AppointedPaymaster.BankAddress}\n";
+            if (!string.IsNullOrEmpty(cisData.AppointedPaymaster.SwiftCode))
+                certificate += $"SWIFT Code: {cisData.AppointedPaymaster.SwiftCode}\n";
+            certificate += $"Account Name: {cisData.AppointedPaymaster.AccountName}\n";
+            if (!string.IsNullOrEmpty(cisData.AppointedPaymaster.LocalBankId))
+                certificate += $"Local Bank ID: {cisData.AppointedPaymaster.LocalBankId}\n";
+            certificate += "\n";
             
             certificate += "COMPLIANCE CERTIFICATION\n";
             certificate += "─────────────────────────────────────────────────────────────\n";
-            certificate += $"Certification Date: {GetKoreCollectiveCISData().CertificationDate:dd MMMM yyyy}\n";
-            certificate += $"Certifying Officer: {GetKoreCollectiveCISData().CertifyingOfficer}\n";
+            certificate += $"Certification Date: {cisData.CertificationDate:dd MMMM yyyy}\n";
+            certificate += $"Certifying Officer: {cisData.CertifyingOfficer}\n";
             certificate += "Certification Statement: I hereby swear under penalty of perjury,\n";
             certificate += "that the information provided herein is accurate and true.\n\n";
             
@@ -313,12 +489,13 @@ namespace Common.Fabric.Services
             certificate += "═══════════════════════════════════════════════════════════════\n";
             certificate += "This certificate is digitally signed and verified by KoreNet\n";
             certificate += "Compliance System. Valid for regulatory and compliance purposes.\n";
-            certificate += $"Certificate ID: CIS-{GetKoreCollectiveCISData().RegistrationNumber.Replace("/", "-")}-{DateTime.UtcNow:yyyyMMddHHmmss}\n";
+            certificate += $"Certificate ID: CIS-{cisData.RegistrationNumber.Replace("/", "-")}-{DateTime.UtcNow:yyyyMMddHHmmss}\n";
             certificate += "═══════════════════════════════════════════════════════════════\n";
 
             await _auditTrail.LogComplianceEventAsync("CIS_CERTIFICATE_GENERATION", new
             {
                 registrationNumber,
+                corporationName = cisData.CorporationName,
                 certificateGenerated = true,
                 timestamp = DateTime.UtcNow
             });

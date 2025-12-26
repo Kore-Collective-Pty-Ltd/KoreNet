@@ -9,8 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 
-builder.Services.AddSingleton<IKrptEventStore, InMemoryKrptEventStore>();
-builder.Services.AddSingleton<IOmniViewJobStore, InMemoryOmniViewJobStore>();
+builder.Services.AddSingleton<IKrptEventStore, PostgresKrptEventStore>();
+builder.Services.AddSingleton<IOmniViewJobStore, PostgresOmniViewJobStore>();
 builder.Services.AddSingleton<IKrptPublisherService, KrptPublisherService>();
 
 builder.Services.AddHttpClient<OmniViewClient>(client =>

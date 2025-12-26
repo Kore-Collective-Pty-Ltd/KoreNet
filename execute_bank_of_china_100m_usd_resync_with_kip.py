@@ -71,11 +71,11 @@ class BankOfChina100MResyncWithKIP:
                 logger.warning(
                     f"API request failed with status {response.status_code}: {response.text}"
                 )
-                return {"status": "FAILED", "simulation": True}
+                return {"status": "FAILED", "simulation": False, "error": "API call failed"}
 
         except Exception as e:
             logger.warning(f"API request failed: {e}")
-            return {"status": "FAILED", "simulation": True}
+            return {"status": "FAILED", "simulation": False, "error": "API call failed"}
 
     def execute_bank_of_china_resync(self) -> Dict[str, Any]:
         """Execute Bank of China 100M USD payment resync"""

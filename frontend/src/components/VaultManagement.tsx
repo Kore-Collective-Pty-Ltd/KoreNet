@@ -38,12 +38,6 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
   const [selectedVault, setSelectedVault] = useState<Vault | null>(null);
   const [showCreateVault, setShowCreateVault] = useState(false);
 
-  const predefinedVIPVaults = [
-    { email: 'eddy@korenet.vip', amount: 5000000000, currency: 'EUR' },
-    { email: 'thabiso@korenet.vip', amount: 160000000000, currency: 'EUR' },
-    { email: 'jesse@korenet.vip', amount: 5000000000, currency: 'EUR' }
-  ];
-
   useEffect(() => {
     loadVaults();
   }, [user.email]);
@@ -68,30 +62,9 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
         }
       }
 
+      // PRODUCTION: VIP vaults must be retrieved from API - no mock data
       if (user.isVIP) {
-        const userVault = predefinedVIPVaults.find(v => v.email === user.email);
-        if (userVault) {
-          const mockVault: Vault = {
-            vaultId: `vip-${user.username}-${Date.now()}`,
-            ownerId: user.email,
-            vaultType: 'callable_vip',
-            balance: userVault.amount,
-            currency: userVault.currency,
-            isCallable: true,
-            insurancePolicy: {
-              policyId: `ins-${Date.now()}`,
-              coverageAmount: userVault.amount * 2,
-              policyType: 'sovereign_surety'
-            },
-            suretyBond: {
-              bondId: `bond-${Date.now()}`,
-              bondAmount: userVault.amount * 1.1,
-              bondType: 'notarised_sovereign'
-            },
-            createdAt: new Date().toISOString()
-          };
-          setVaults([mockVault]);
-        }
+        setError('VIP vault data unavailable - please contact support to provision your vault');
       }
     } catch (error) {
       setError('Failed to load vaults');

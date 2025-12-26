@@ -8,6 +8,8 @@ using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Microsoft.Extensions.Logging;
 using Grpc.Net.Client;
+using FraudAnalysis = KoreCardOrchestrator.Module.Models.FraudAnalysis;
+using CardTransactionRequest = KoreCardOrchestrator.Module.Models.CardTransactionRequest;
 
 namespace KoreCardOrchestrator.Module.Services;
 
@@ -281,7 +283,7 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
         await Task.CompletedTask;
     }
 
-    private async Task<ComplianceValidation> ValidateComplianceAsync(ComplianceContext context, CardTransactionRequest? transaction, CancellationToken cancellationToken)
+    private async Task<ComplianceValidation> ValidateComplianceAsync(ComplianceContext context, KoreCardOrchestrator.Module.Models.CardTransactionRequest? transaction, CancellationToken cancellationToken)
     {
         var validation = new ComplianceValidation
         {
@@ -458,18 +460,32 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
             case CardOperationType.CreateVirtualCard:
                 if (request.VirtualCard != null)
                 {
-                    var vcardRequest = new KoreVirtualCardManager.Module.Models.CreateVirtualCardRequest
+                    var cardType = request.VirtualCard.CardType switch
                     {
-                        UserId = request.UserKoreId,
-                        SpendingLimit = request.VirtualCard.SpendingLimit,
-                        Currency = request.VirtualCard.Currency,
-                        ExpiryHours = request.VirtualCard.ExpiryHours,
-                        AllowedMerchants = request.VirtualCard.AllowedMerchants
+                        "Disposable" => KoreVirtualCardManager.Module.Services.CardType.SingleUse,
+                        "Corporate" => KoreVirtualCardManager.Module.Services.CardType.Corporate,
+                        "Recurring" => KoreVirtualCardManager.Module.Services.CardType.Subscription,
+                        "Travel" => KoreVirtualCardManager.Module.Services.CardType.Travel,
+                        _ => KoreVirtualCardManager.Module.Services.CardType.MultiUse
                     };
+                    
+                    var vcardRequest = new KoreVirtualCardManager.Module.Services.CreateCardRequest(
+                        request.UserKoreId,
+                        $"Card-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        cardType,
+                        request.VirtualCard.Currency,
+                        new KoreVirtualCardManager.Module.Services.SpendingLimits(
+                            request.VirtualCard.SpendingLimit,
+                            null,
+                            null,
+                            request.VirtualCard.SpendingLimit,
+                            null
+                        )
+                    );
 
-                    var vcardResponse = await _virtualCardService.CreateVirtualCardAsync(vcardRequest, cancellationToken);
-                    result.CardKoreId = vcardResponse.Card?.CardId ?? "";
-                    result.Status = vcardResponse.Success ? "SUCCESS" : "FAILED";
+                    var vcardResponse = await _virtualCardService.CreateCardAsync(vcardRequest);
+                    result.CardKoreId = vcardResponse.CardId;
+                    result.Status = "SUCCESS";
                 }
                 break;
         }

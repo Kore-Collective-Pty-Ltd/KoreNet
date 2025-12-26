@@ -64,6 +64,9 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<bool>("IsNostroAccount")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsClientFacing")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("Jurisdiction")
                         .HasColumnType("integer");
 

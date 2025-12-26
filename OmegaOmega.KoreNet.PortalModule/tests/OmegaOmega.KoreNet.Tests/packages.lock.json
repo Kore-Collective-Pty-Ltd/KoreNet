@@ -1197,7 +1197,7 @@
           "KoreNet.Config": "[10.7.7, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[9.0.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.0, )",
-          "Microsoft.IdentityModel.Tokens": "[8.3.0, )",
+          "Microsoft.IdentityModel.Tokens": "[8.15.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.3.0, )"
         }
       },

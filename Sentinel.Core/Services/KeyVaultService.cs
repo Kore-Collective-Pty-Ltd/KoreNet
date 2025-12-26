@@ -95,19 +95,11 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<List<ActivityLogEntry>> GetAuditLogsAsync(DateTime? startDate = null, DateTime? endDate = null, string? userId = null, string? component = null)
     {
-        await Task.Delay(200);
-        return new List<ActivityLogEntry>
-        {
-            new ActivityLogEntry
-            {
-                Id = Guid.NewGuid().ToString(),
-                Timestamp = DateTime.UtcNow,
-                UserId = userId ?? "system",
-                Component = component ?? "KeyVault",
-                Action = "GetSecret",
-                Description = "Mock audit log entry"
-            }
-        };
+        // PRODUCTION: Retrieve audit logs from Azure Key Vault or audit database
+        _logger.LogError("GetAuditLogsAsync requires real audit log integration");
+        throw new InvalidOperationException(
+            "Audit log retrieval requires real database integration. " +
+            "Implement IAuditLogRepository to retrieve logs from Azure Key Vault diagnostic logs or audit database.");
     }
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
