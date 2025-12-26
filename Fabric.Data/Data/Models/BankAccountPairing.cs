@@ -21,6 +21,7 @@ namespace Fabric.Data.Data.Models
         public bool IsGlobalCollateralAccount { get; set; } = false;
         public bool IsNostroAccount { get; set; } = false;
         public bool IsInfinityAccount { get; set; } = false;
+        public bool IsClientFacing { get; set; } = false;
         public string CollateralAccountType { get; set; } = string.Empty;
         public string NostroAccountReference { get; set; } = string.Empty;
         public bool EscrowEnabled { get; set; } = true;
