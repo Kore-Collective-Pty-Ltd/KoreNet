@@ -28,7 +28,7 @@ namespace KoreNet.API.Handlers
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly LICK.Module.Services.LiquidityService _liquidityService;
-        private readonly Stablecoin.Module.Services.StablecoinModuleService _stablecoinService;
+        private readonly Stablecoin.Module.Services.IStablecoinService _stablecoinService;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly ISettlementRelayService _settlementRelay;
@@ -55,7 +55,7 @@ namespace KoreNet.API.Handlers
                 public TransferHandler(
             IVaultHandler vaultHandler,
             LICK.Module.Services.LiquidityService liquidityService,
-            Stablecoin.Module.Services.StablecoinModuleService stablecoinService,
+            Stablecoin.Module.Services.IStablecoinService stablecoinService,
             IEncryptionService encryption,
             IAuditTrail auditTrail,
             ISettlementRelayService settlementRelay,
