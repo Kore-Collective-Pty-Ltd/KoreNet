@@ -3,7 +3,7 @@
 100M USDT ERC20 Drawdown from Standard Bank Infinity Account
 Production Execution with Full Authentication Stack
 
-Target: 0x278BdAA1d9B82DBFe2d2B4bf34BB4E0fB33Da39b
+Target: 0x189e68461cde198755291c35933a2191ac7915d0
 Amount: 100,000,000 USDT (ERC20)
 Source: Standard Bank Infinity Account (Liquidity Bridge)
 
@@ -89,7 +89,7 @@ class StandardBankInfinityUSDTDrawdown:
             "amount": Decimal("100000000.00"),  # 100M USDT
             "currency": "USDT",
             "network": "ERC20",
-            "destination_address": "0x278BdAA1d9B82DBFe2d2B4bf34BB4E0fB33Da39b",
+            "destination_address": "0x189e68461cde198755291c35933a2191ac7915d0",
             "source_account": "STANDARD_BANK_INFINITY",
             "source_vault_id": "standard-bank-infinity-usdt",
             "settlement_type": "T+0",
