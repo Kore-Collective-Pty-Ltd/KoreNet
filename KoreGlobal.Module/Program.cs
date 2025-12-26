@@ -30,7 +30,7 @@ builder.Services.AddOpenTelemetry()
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(8080, listenOptions =>
+    options.ListenAnyIP(8081, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
@@ -67,7 +67,17 @@ app.MapGet("/health/ready", () => Results.Ok(new {
     version = "7.7.7",
     quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
+app.MapGet("/health/readiness", () => Results.Ok(new { 
+    status = "ready", 
+    module = "KoreGlobal", 
+    version = "7.7.7"
+}));
+app.MapGet("/health/liveness", () => Results.Ok(new { 
+    status = "live", 
+    module = "KoreGlobal", 
+    version = "7.7.7"
+}));
+app.MapGet("/health/live", () => Results.Ok(new {
     status = "live", 
     module = "KoreGlobal", 
     version = "7.7.7",
