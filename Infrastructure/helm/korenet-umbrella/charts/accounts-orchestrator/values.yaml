@@ -1,0 +1,589 @@
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/accounts-orchestrator
+  pullPolicy: IfNotPresent
+  tag: 7.7.7
+imagePullSecrets: []
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: false
+  annotations: {}
+  name: 'default'
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+service:
+  type: ClusterIP
+  http:
+    port: 8081
+    targetPort: 8081
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+  hosts:
+  - host: accounts.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: accounts-orchestrator.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - accounts.korenet.cloud
+    - accounts-orchestrator.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "accounts-orchestrator.fullname" . }}'
+      port:
+        number: 8081
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Database Configuration - Azure PostgreSQL for persistent bank case storage
+database:
+  enabled: true
+  connectionStringSecretRef: "kv:FabricDb-ConnectionString"
+
+# Orchestrator Core Configuration
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://+:8081
+- name: BASELINE_VERSION
+  value: '1.4.1'
+- name: MAX_PARALLEL_BANK_CONNECTIONS
+  value: '20'
+- name: WORKER_HEARTBEAT_SECONDS
+  value: '15'
+- name: OAUTH_TIMEOUT_SECONDS
+  value: '30'
+- name: RETRY_MAX_ATTEMPTS
+  value: '6'
+- name: RETRY_BASE_DELAY_MS
+  value: '500'
+- name: RETRY_MAX_DELAY_MS
+  value: '30000'
+- name: BACKOFF_JITTER
+  value: 'true'
+# Guardrails Configuration
+- name: FAIL_CLOSED_NO_EVIDENCE
+  value: 'true'
+- name: PROHIBIT_FABRICATION
+  value: 'true'
+- name: PROHIBIT_PLACEHOLDER_ACCOUNT_NUMBERS
+  value: 'true'
+- name: ALLOW_ONLY_STATE_FLAGS_FOR_PENDING
+  value: 'true'
+# Human ACK Requirements
+- name: REQUIRE_HUMAN_ACK_FOR_SUBMISSION
+  value: 'true'
+- name: REQUIRE_HUMAN_ACK_FOR_BENEFICIARY_CHANGES
+  value: 'true'
+- name: REQUIRE_HUMAN_ACK_FOR_MANDATE_CHANGES
+  value: 'true'
+- name: REQUIRE_HUMAN_ACK_FOR_FACILITY_REQUESTS
+  value: 'true'
+# Event Topics
+- name: UV_EVENT_TOPIC
+  value: 'korenet.uv.events'
+- name: AUDIT_TOPIC
+  value: 'korenet.audit.events'
+# Ledger Configuration
+- name: LEDGER_SYNC_ENABLED
+  value: 'true'
+- name: BROADCAST_ULL_ENABLED
+  value: 'true'
+- name: BROADCAST_UBL_ENABLED
+  value: 'true'
+- name: BROADCAST_UAL_ENABLED
+  value: 'true'
+- name: KORECHAIN_ANCHOR_ENABLED
+  value: 'true'
+# Monitoring
+- name: Monitoring__PrometheusEnabled
+  value: 'true'
+- name: Monitoring__MetricsPath
+  value: /metrics
+- name: Monitoring__ScrapeIntervalSeconds
+  value: '15'
+# Audit Trail
+- name: AuditTrail__Enabled
+  value: 'true'
+- name: AuditTrail__LogLevel
+  value: INFO
+
+metrics:
+  enabled: true
+  port: 9090
+  path: /metrics
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8081
+  initialDelaySeconds: 30
+  periodSeconds: 10
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8081
+  initialDelaySeconds: 5
+  periodSeconds: 5
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true
+
+# Authority Model Configuration
+authorityModel:
+  operatingEntity: "Kore Collective Pty Ltd"
+  sovereignGovernance: "Kore Nation Sovereign DAO Cooperative"
+  ownershipEntity: "Kore Holdings"
+  regulatoryVehicle: "Mudzimrema Group"
+  sovereignPrincipal: "Kingdom of the Philippine Islands"
+
+# KYC Registry Configuration
+kycRegistry:
+  entities:
+    koreCollective: KYC_COMPLETE
+    mudzimremaGroup: KYC_REFERENCE_LOADED
+  persons:
+    bwMaiden: KYC_COMPLETE
+    drAgrippaDamba: KYC_COMPLETE
+    tmMokoena: KYC_PENDING
+    mannyPortes: KYC_PENDING
+    juliusDivinagracia: KYC_PENDING
+
+# Azure Key Vault Configuration
+azure:
+  tenantId: ""
+  userAssignedIdentityID: ""
+  keyVaultName: "koreconfigsa"
+
+# Bank Connector Authentication Configuration
+bankConnectorAuth:
+  enabled: true
+  # LICK Authentication (all variants)
+  lick:
+    enabled: true
+    universal:
+      enabled: true
+      algorithm: "HMAC-SHA256"
+    sovereign:
+      enabled: true
+      algorithm: "HMAC-SHA512"
+    omegaUltra:
+      enabled: true
+      algorithm: "HMAC-SHA3-512"
+    primeval:
+      enabled: true
+      algorithm: "HMAC-BLAKE3"
+  # UV Authentication (all variants)
+  uv:
+    enabled: true
+    universal:
+      enabled: true
+      endpoint: "https://uv.korenet.cloud/api/v1"
+    sovereign:
+      enabled: true
+      endpoint: "https://sovereign-uv.korenet.cloud/api/v1"
+    quantum:
+      enabled: true
+      endpoint: "https://quantum-uv.korenet.cloud/api/v1"
+    celestial:
+      enabled: true
+      endpoint: "https://celestial-uv.korenet.cloud/api/v1"
+  # NoVision Authentication (all variants)
+  novision:
+    enabled: true
+    standard:
+      enabled: true
+      endpoint: "https://novision.korenet.cloud/api/v1"
+    quantum:
+      enabled: true
+      endpoint: "https://novision-quantum.korenet.cloud/api/v1"
+    celestial:
+      enabled: true
+      endpoint: "https://novision-celestial.korenet.cloud/api/v1"
+  # Celestial Sovereign Quantum Prime Infinity+++ Primeval Grandmaster Totality Global Audit IMAX
+  celestialSovereign:
+    enabled: true
+    quantum:
+      enabled: true
+      algorithm: "QUANTUM-RESISTANT-LATTICE"
+    primeInfinityPlusPlusPlus:
+      enabled: true
+      algorithm: "PRIMORDIAL-HASH-CHAIN"
+    primevalGrandmaster:
+      enabled: true
+      algorithm: "GRANDMASTER-CONSENSUS"
+    totalityGlobalAudit:
+      enabled: true
+      algorithm: "OMNISCIENT-VERIFICATION"
+    imax:
+      enabled: true
+      algorithm: "MAXIMUM-ENTROPY-SIGNATURE"
+  # Authentication Chain Configuration
+  authChain:
+    fallbackStrategy: "cascade"
+    retryOnAuthFailure: true
+    maxAuthRetries: 3
+    authTimeoutSeconds: 30
+    chain:
+      - "Universal LICK"
+      - "Sovereign LICK"
+      - "Omega Ultra LICK"
+      - "Primeval LICK"
+      - "Universal UV"
+      - "Sovereign UV"
+      - "Quantum UV"
+      - "Celestial UV"
+      - "NoVision Standard"
+      - "NoVision Quantum"
+      - "NoVision Celestial"
+      - "Celestial Sovereign Quantum"
+      - "Prime Infinity+++"
+      - "Primeval Grandmaster"
+      - "Totality Global Audit"
+      - "IMAX"
+
+# Bank Connector Registry - Global Banks for Orchestration Genesis
+bankConnectorRegistry:
+  defaults:
+    introspectionRequired: true
+    manualOnlyIfIntrospectionFails: true
+    throttle:
+      maxRps: 5
+      burst: 10
+  banks:
+    # South African Banks
+    - bankName: "ABSA Bank"
+      connectorName: "absa-openbanking"
+      bic: "ABSAZAJJ"
+      baseUrlSecretRef: "kv:ABSA-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:ABSA-CLIENT-ID"
+        clientSecretSecretRef: "kv:ABSA-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:ABSA-TOKEN-URL"
+        scopesSecretRef: "kv:ABSA-SCOPES"
+      capabilityProbe:
+        whoami: "/whoami"
+        scopes: "/oauth/scopes"
+        endpoints: "/meta/endpoints"
+        accounts: "/accounts"
+        statements: "/statements"
+        beneficiaries: "/beneficiaries"
+    - bankName: "First National Bank"
+      connectorName: "fnb-openbanking"
+      bic: "FIABORJJ"
+      baseUrlSecretRef: "kv:FNB-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:FNB-CLIENT-ID"
+        clientSecretSecretRef: "kv:FNB-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:FNB-TOKEN-URL"
+        scopesSecretRef: "kv:FNB-SCOPES"
+    - bankName: "Standard Bank"
+      connectorName: "standardbank-openbanking"
+      bic: "SBZAZAJJ"
+      baseUrlSecretRef: "kv:STANDARDBANK-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:STANDARDBANK-CLIENT-ID"
+        clientSecretSecretRef: "kv:STANDARDBANK-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:STANDARDBANK-TOKEN-URL"
+        scopesSecretRef: "kv:STANDARDBANK-SCOPES"
+    - bankName: "Investec"
+      connectorName: "investec-openbanking"
+      bic: "LOLOAAJJ"
+      baseUrlSecretRef: "kv:INVESTEC-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:INVESTEC-CLIENT-ID"
+        clientSecretSecretRef: "kv:INVESTEC-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:INVESTEC-TOKEN-URL"
+        scopesSecretRef: "kv:INVESTEC-SCOPES"
+    - bankName: "Capitec"
+      connectorName: "capitec-openbanking"
+      bic: "CABORJJ"
+      baseUrlSecretRef: "kv:CAPITEC-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:CAPITEC-CLIENT-ID"
+        clientSecretSecretRef: "kv:CAPITEC-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:CAPITEC-TOKEN-URL"
+        scopesSecretRef: "kv:CAPITEC-SCOPES"
+    - bankName: "Nedbank"
+      connectorName: "nedbank-openbanking"
+      bic: "NEDSZAJJ"
+      baseUrlSecretRef: "kv:NEDBANK-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:NEDBANK-CLIENT-ID"
+        clientSecretSecretRef: "kv:NEDBANK-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:NEDBANK-TOKEN-URL"
+        scopesSecretRef: "kv:NEDBANK-SCOPES"
+    # US Banks
+    - bankName: "JPMorgan Chase"
+      connectorName: "jpmorgan-swift"
+      bic: "CHASUS33"
+      baseUrlSecretRef: "kv:JPMORGAN-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:JPMORGAN-CLIENT-ID"
+        clientSecretSecretRef: "kv:JPMORGAN-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:JPMORGAN-TOKEN-URL"
+        scopesSecretRef: "kv:JPMORGAN-SCOPES"
+        mtls:
+          enabled: true
+          certSecretRef: "kv:JPMORGAN-MTLS-CERT"
+          keySecretRef: "kv:JPMORGAN-MTLS-KEY"
+    - bankName: "Bank of America"
+      connectorName: "bofa-swift"
+      bic: "BOFAUS3N"
+      baseUrlSecretRef: "kv:BOFA-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:BOFA-CLIENT-ID"
+        clientSecretSecretRef: "kv:BOFA-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:BOFA-TOKEN-URL"
+        scopesSecretRef: "kv:BOFA-SCOPES"
+    - bankName: "Citibank"
+      connectorName: "citi-swift"
+      bic: "CITIUS33"
+      baseUrlSecretRef: "kv:CITI-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:CITI-CLIENT-ID"
+        clientSecretSecretRef: "kv:CITI-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:CITI-TOKEN-URL"
+        scopesSecretRef: "kv:CITI-SCOPES"
+    - bankName: "Wells Fargo"
+      connectorName: "wellsfargo-swift"
+      bic: "WFBIUS6S"
+      baseUrlSecretRef: "kv:WELLSFARGO-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:WELLSFARGO-CLIENT-ID"
+        clientSecretSecretRef: "kv:WELLSFARGO-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:WELLSFARGO-TOKEN-URL"
+        scopesSecretRef: "kv:WELLSFARGO-SCOPES"
+    - bankName: "Goldman Sachs"
+      connectorName: "goldmansachs-swift"
+      bic: "GOLDUS33"
+      baseUrlSecretRef: "kv:GOLDMANSACHS-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:GOLDMANSACHS-CLIENT-ID"
+        clientSecretSecretRef: "kv:GOLDMANSACHS-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:GOLDMANSACHS-TOKEN-URL"
+        scopesSecretRef: "kv:GOLDMANSACHS-SCOPES"
+    # UK Banks
+    - bankName: "HSBC"
+      connectorName: "hsbc-openbanking"
+      bic: "MIDLGB22"
+      baseUrlSecretRef: "kv:HSBC-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:HSBC-CLIENT-ID"
+        clientSecretSecretRef: "kv:HSBC-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:HSBC-TOKEN-URL"
+        scopesSecretRef: "kv:HSBC-SCOPES"
+    - bankName: "Barclays"
+      connectorName: "barclays-openbanking"
+      bic: "BABORJJ"
+      baseUrlSecretRef: "kv:BARCLAYS-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:BARCLAYS-CLIENT-ID"
+        clientSecretSecretRef: "kv:BARCLAYS-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:BARCLAYS-TOKEN-URL"
+        scopesSecretRef: "kv:BARCLAYS-SCOPES"
+    - bankName: "Lloyds Bank"
+      connectorName: "lloyds-openbanking"
+      bic: "LOYDGB2L"
+      baseUrlSecretRef: "kv:LLOYDS-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:LLOYDS-CLIENT-ID"
+        clientSecretSecretRef: "kv:LLOYDS-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:LLOYDS-TOKEN-URL"
+        scopesSecretRef: "kv:LLOYDS-SCOPES"
+    - bankName: "Standard Chartered"
+      connectorName: "standardchartered-swift"
+      bic: "SCBLGB2L"
+      baseUrlSecretRef: "kv:STANDARDCHARTERED-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:STANDARDCHARTERED-CLIENT-ID"
+        clientSecretSecretRef: "kv:STANDARDCHARTERED-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:STANDARDCHARTERED-TOKEN-URL"
+        scopesSecretRef: "kv:STANDARDCHARTERED-SCOPES"
+    # European Banks
+    - bankName: "Deutsche Bank"
+      connectorName: "deutschebank-sepa"
+      bic: "DEUTDEFF"
+      baseUrlSecretRef: "kv:DEUTSCHEBANK-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:DEUTSCHEBANK-CLIENT-ID"
+        clientSecretSecretRef: "kv:DEUTSCHEBANK-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:DEUTSCHEBANK-TOKEN-URL"
+        scopesSecretRef: "kv:DEUTSCHEBANK-SCOPES"
+    - bankName: "BNP Paribas"
+      connectorName: "bnpparibas-sepa"
+      bic: "BNPAFRPP"
+      baseUrlSecretRef: "kv:BNPPARIBAS-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:BNPPARIBAS-CLIENT-ID"
+        clientSecretSecretRef: "kv:BNPPARIBAS-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:BNPPARIBAS-TOKEN-URL"
+        scopesSecretRef: "kv:BNPPARIBAS-SCOPES"
+    - bankName: "Societe Generale"
+      connectorName: "socgen-sepa"
+      bic: "SOGEFRPP"
+      baseUrlSecretRef: "kv:SOCGEN-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:SOCGEN-CLIENT-ID"
+        clientSecretSecretRef: "kv:SOCGEN-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:SOCGEN-TOKEN-URL"
+        scopesSecretRef: "kv:SOCGEN-SCOPES"
+    - bankName: "Credit Agricole"
+      connectorName: "creditagricole-sepa"
+      bic: "AGRIFRPP"
+      baseUrlSecretRef: "kv:CREDITAGRICOLE-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:CREDITAGRICOLE-CLIENT-ID"
+        clientSecretSecretRef: "kv:CREDITAGRICOLE-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:CREDITAGRICOLE-TOKEN-URL"
+        scopesSecretRef: "kv:CREDITAGRICOLE-SCOPES"
+    - bankName: "UBS"
+      connectorName: "ubs-swift"
+      bic: "UBSWCHZH"
+      baseUrlSecretRef: "kv:UBS-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:UBS-CLIENT-ID"
+        clientSecretSecretRef: "kv:UBS-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:UBS-TOKEN-URL"
+        scopesSecretRef: "kv:UBS-SCOPES"
+    - bankName: "Santander"
+      connectorName: "santander-sepa"
+      bic: "BSCHESMM"
+      baseUrlSecretRef: "kv:SANTANDER-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:SANTANDER-CLIENT-ID"
+        clientSecretSecretRef: "kv:SANTANDER-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:SANTANDER-TOKEN-URL"
+        scopesSecretRef: "kv:SANTANDER-SCOPES"
+    # Asian Banks
+    - bankName: "Mizuho Bank"
+      connectorName: "mizuho-swift"
+      bic: "MHCBJPJT"
+      baseUrlSecretRef: "kv:MIZUHO-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:MIZUHO-CLIENT-ID"
+        clientSecretSecretRef: "kv:MIZUHO-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:MIZUHO-TOKEN-URL"
+        scopesSecretRef: "kv:MIZUHO-SCOPES"
+    - bankName: "MUFG Bank"
+      connectorName: "mufg-swift"
+      bic: "BOTKJPJT"
+      baseUrlSecretRef: "kv:MUFG-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:MUFG-CLIENT-ID"
+        clientSecretSecretRef: "kv:MUFG-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:MUFG-TOKEN-URL"
+        scopesSecretRef: "kv:MUFG-SCOPES"
+    - bankName: "ICBC"
+      connectorName: "icbc-swift"
+      bic: "ICBKCNBJ"
+      baseUrlSecretRef: "kv:ICBC-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:ICBC-CLIENT-ID"
+        clientSecretSecretRef: "kv:ICBC-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:ICBC-TOKEN-URL"
+        scopesSecretRef: "kv:ICBC-SCOPES"
+    - bankName: "Bank of China"
+      connectorName: "boc-swift"
+      bic: "BKCHCNBJ"
+      baseUrlSecretRef: "kv:BOC-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:BOC-CLIENT-ID"
+        clientSecretSecretRef: "kv:BOC-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:BOC-TOKEN-URL"
+        scopesSecretRef: "kv:BOC-SCOPES"
+    # Middle East Banks
+    - bankName: "Emirates NBD"
+      connectorName: "emiratesnbd-swift"
+      bic: "EABORJJ"
+      baseUrlSecretRef: "kv:EMIRATESNBD-API-BASE-URL"
+      auth:
+        mode: "oauth2"
+        clientIdSecretRef: "kv:EMIRATESNBD-CLIENT-ID"
+        clientSecretSecretRef: "kv:EMIRATESNBD-CLIENT-SECRET"
+        tokenUrlSecretRef: "kv:EMIRATESNBD-TOKEN-URL"
+        scopesSecretRef: "kv:EMIRATESNBD-SCOPES"

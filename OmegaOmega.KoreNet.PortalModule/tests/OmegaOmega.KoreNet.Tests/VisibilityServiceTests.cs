@@ -9,7 +9,7 @@ public class VisibilityServiceTests
     [Fact]
     public async Task GetByStatusAsync_FiltersCorrectly()
     {
-        var svc = new InMemoryVisibilityService();
+        var svc = new ApiVisibilityService();
 
         var all = await svc.GetAllAsync();
         Assert.NotEmpty(all);
