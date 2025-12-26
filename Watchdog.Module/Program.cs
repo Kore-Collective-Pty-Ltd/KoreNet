@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Auth;
 using Watchdog.Module;
+using Watchdog.Module.Data;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -35,13 +37,40 @@ builder.Services.AddCors(options =>
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
-builder.Services.AddSingleton<IMonitoringService, MonitoringService>();
+
+// Database configuration - uses Azure PostgreSQL for persistent metrics storage
+var connectionString = builder.Configuration.GetConnectionString("WatchdogDb") 
+    ?? builder.Configuration["Database:ConnectionString"]
+    ?? Environment.GetEnvironmentVariable("WATCHDOG_DB_CONNECTION_STRING");
+
+if (!string.IsNullOrEmpty(connectionString))
+{
+    builder.Services.AddDbContext<WatchdogDbContext>(options =>
+        options.UseNpgsql(connectionString, npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorCodesToAdd: null);
+        }));
+    
+    // Use database-backed service for persistent metrics storage
+    builder.Services.AddScoped<IMonitoringService, DbMonitoringService>();
+    Console.WriteLine("Using PostgreSQL database backend for Watchdog metrics storage");
+}
+else
+{
+    // Fallback to in-memory service (ephemeral, for development/testing only)
+    builder.Services.AddSingleton<IMonitoringService, MonitoringService>();
+    Console.WriteLine("WARNING: No database connection string configured. Using in-memory storage (ephemeral).");
+}
+
 builder.Services.AddHealthChecks();
 
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80, listenOptions =>
+    options.ListenAnyIP(8080, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
@@ -53,6 +82,35 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 var app = builder.Build();
+
+// Apply pending migrations on startup (if database is configured)
+if (!string.IsNullOrEmpty(connectionString))
+{
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<WatchdogDbContext>();
+        await dbContext.Database.MigrateAsync();
+        Console.WriteLine("Watchdog database migrations applied successfully");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
+        
+        // Fallback: try to create the database if migrations fail
+        try
+        {
+            using var scope = app.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<WatchdogDbContext>();
+            await dbContext.Database.EnsureCreatedAsync();
+            Console.WriteLine("Watchdog database created successfully");
+        }
+        catch (Exception createEx)
+        {
+            Console.WriteLine($"Failed to create database - metrics will not be persisted: {createEx.Message}");
+        }
+    }
+}
 
 app.UseSwagger();
 app.UseSwaggerUI();

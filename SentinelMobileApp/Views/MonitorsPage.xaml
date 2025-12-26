@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SentinelMobileApp.Views.MonitorsPage"
+             Title="Monitors">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="15" Padding="20">
+
+            <StackLayout>
+                <Label Text="Sentinel Monitors"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                <Label Text="Configure and manage live monitoring"
+                       FontSize="14"
+                       TextColor="Gray"
+                       HorizontalOptions="Center" />
+            </StackLayout>
+
+            <Frame BackgroundColor="White" CornerRadius="10" Padding="15" HasShadow="True"
+                   IsVisible="{Binding HasCurrentStatus}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Current Status" FontSize="16" FontAttributes="Bold" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="5" ColumnSpacing="10">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Health:" FontAttributes="Bold" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding CurrentStatus.HealthStatus}" />
+                        <Label Grid.Row="1" Grid.Column="0" Text="Mode:" FontAttributes="Bold" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding CurrentStatus.CurrentMode}" />
+                        <Label Grid.Row="2" Grid.Column="0" Text="Active Alerts:" FontAttributes="Bold" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding CurrentStatus.ActiveAlerts}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="5">
+                        <Frame Grid.Column="0" BackgroundColor="LightGreen" CornerRadius="5" Padding="8">
+                            <StackLayout>
+                                <Label Text="Recoveries OK" FontSize="10" HorizontalOptions="Center" />
+                                <Label Text="{Binding CurrentStatus.TotalRecoveriesSucceeded}" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </StackLayout>
+                        </Frame>
+                        <Frame Grid.Column="1" BackgroundColor="LightCoral" CornerRadius="5" Padding="8">
+                            <StackLayout>
+                                <Label Text="Recoveries Failed" FontSize="10" HorizontalOptions="Center" />
+                                <Label Text="{Binding CurrentStatus.TotalRecoveriesFailed}" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </StackLayout>
+                        </Frame>
+                        <Frame Grid.Column="2" BackgroundColor="LightBlue" CornerRadius="5" Padding="8">
+                            <StackLayout>
+                                <Label Text="Total Alerts" FontSize="10" HorizontalOptions="Center" />
+                                <Label Text="{Binding CurrentStatus.TotalAlertsRaised}" FontAttributes="Bold" HorizontalOptions="Center" />
+                            </StackLayout>
+                        </Frame>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Button Text="Refresh Status" 
+                    Command="{Binding RefreshStatusCommand}"
+                    BackgroundColor="DodgerBlue"
+                    TextColor="White"
+                    CornerRadius="8" />
+
+            <Frame BackgroundColor="White" CornerRadius="10" Padding="15" HasShadow="True">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Create Monitor Configuration" FontSize="16" FontAttributes="Bold" />
+
+                    <StackLayout>
+                        <Label Text="Monitor Mode" FontSize="14" FontAttributes="Bold" />
+                        <Picker ItemsSource="{Binding MonitorModes}"
+                                SelectedItem="{Binding SelectedMode}"
+                                Title="Select monitor mode" />
+                    </StackLayout>
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+                        <StackLayout Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                            <Switch IsToggled="{Binding MonitorEnabled}" />
+                            <Label Text="Monitor Enabled" VerticalOptions="Center" />
+                        </StackLayout>
+                        <StackLayout Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                            <Switch IsToggled="{Binding AutoRecover}" />
+                            <Label Text="Auto Recover" VerticalOptions="Center" />
+                        </StackLayout>
+                        <StackLayout Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                            <Switch IsToggled="{Binding LickVerify}" />
+                            <Label Text="LICK Verify" VerticalOptions="Center" />
+                        </StackLayout>
+                        <StackLayout Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                            <Switch IsToggled="{Binding KrptVerify}" />
+                            <Label Text="KRPT Verify" VerticalOptions="Center" />
+                        </StackLayout>
+                    </Grid>
+
+                    <StackLayout>
+                        <Label Text="Monitoring Interval (ms)" FontSize="14" FontAttributes="Bold" />
+                        <Entry Keyboard="Numeric" 
+                               Text="{Binding MonitoringIntervalMs}" 
+                               Placeholder="5000" />
+                    </StackLayout>
+
+                    <StackLayout>
+                        <Label Text="Max Recovery Attempts" FontSize="14" FontAttributes="Bold" />
+                        <Entry Keyboard="Numeric" 
+                               Text="{Binding MaxRecoveryAttempts}" 
+                               Placeholder="3" />
+                    </StackLayout>
+
+                    <Button Text="Create Monitor"
+                            Command="{Binding CreateMonitorCommand}"
+                            IsEnabled="{Binding IsNotLoading}"
+                            BackgroundColor="Green"
+                            TextColor="White"
+                            CornerRadius="8" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BackgroundColor="{Binding HasError, Converter={StaticResource BoolToColorConverter}}"
+                   CornerRadius="8"
+                   Padding="10"
+                   IsVisible="{Binding HasStatusMessage}">
+                <Label Text="{Binding StatusMessage}"
+                       TextColor="White"
+                       HorizontalOptions="Center" />
+            </Frame>
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}" 
+                               Color="DodgerBlue"
+                               HeightRequest="40" />
+
+            <Label Text="Active Alerts" 
+                   FontSize="18" 
+                   FontAttributes="Bold"
+                   IsVisible="{Binding HasAlerts}" />
+
+            <CollectionView ItemsSource="{Binding Alerts}"
+                            IsVisible="{Binding HasAlerts}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="0,5">
+                            <Frame BackgroundColor="White" 
+                                   CornerRadius="10" 
+                                   Padding="15"
+                                   HasShadow="True">
+                                <StackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Grid.Column="0" 
+                                               Text="{Binding Condition}" 
+                                               FontSize="14" 
+                                               FontAttributes="Bold" />
+                                        <Frame Grid.Column="1" 
+                                               BackgroundColor="Orange"
+                                               CornerRadius="10"
+                                               Padding="6,3">
+                                            <Label Text="{Binding Severity}" 
+                                                   FontSize="10" 
+                                                   TextColor="White"
+                                                   FontAttributes="Bold" />
+                                        </Frame>
+                                    </Grid>
+                                    <Label Text="{Binding Description}" 
+                                           FontSize="12" 
+                                           TextColor="Gray" />
+                                    <Label Text="{Binding RaisedAt, StringFormat='Raised: {0:MMM dd, HH:mm}'}" 
+                                           FontSize="11" 
+                                           TextColor="Gray" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                        <Button Grid.Column="0" 
+                                                Text="Acknowledge" 
+                                                BackgroundColor="Orange"
+                                                TextColor="White"
+                                                FontSize="12"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AcknowledgeAlertCommand}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Grid.Column="1" 
+                                                Text="Resolve" 
+                                                BackgroundColor="Green"
+                                                TextColor="White"
+                                                FontSize="12"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ResolveAlertCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </StackLayout>
+                            </Frame>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Frame BackgroundColor="LightGray" CornerRadius="8" Padding="15">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Monitor Modes:" FontAttributes="Bold" />
+                    <Label Text="LiquidityMovementOversight - Primary liquidity monitoring" FontSize="11" TextColor="Gray" />
+                    <Label Text="SettlementOversight - Settlement process monitoring" FontSize="11" TextColor="Gray" />
+                    <Label Text="ComplianceOversight - Compliance monitoring" FontSize="11" TextColor="Gray" />
+                    <Label Text="FullSystemOversight - Complete system monitoring" FontSize="11" TextColor="Gray" />
+                    <Label Text="ReadOnlySweep - Read-only monitoring mode" FontSize="11" TextColor="Gray" />
+                    <Label Text="ActiveIntervention - Active intervention mode" FontSize="11" TextColor="Gray" />
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

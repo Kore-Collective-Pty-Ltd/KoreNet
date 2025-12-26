@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Broadcast and finalize ABSA-1B-DIXON transaction (safe default: simulation)
+"""Broadcast and finalize ABSA-1B-DIXON transaction - PRODUCTION ONLY
 
 This script will:
 - Generate the KIP report PDF for the transaction (uses tools/generate_kip_report.py)
 - Create a final settlement advice bundle in `reports/`
-- If environment variable KORENET_PROD_TOKEN is set, will attempt to call the KoreNet API endpoints to:
+- Call the KoreNet API endpoints to:
   - Broadcast to ULL (/api/ull/broadcast-transaction)
   - Sync master vault (/api/vault/sync-master)
   - Attach returned broadcast/sync IDs to the final bundle
-- Otherwise it will run in simulation mode and write JSON files under `reports/` describing the simulated actions.
 
-Safe-by-default: no network calls are made unless KORENET_PROD_TOKEN is present.
+REQUIRES: KORENET_PROD_TOKEN environment variable or Azure Key Vault access.
+This script will NOT run in simulation mode - it requires proper authentication.
 """
 
 import os
@@ -28,12 +28,6 @@ TRANSACTION_JSON = os.path.join(ROOT, "transactions", "1b_dixon_transaction_kip.
 KIP_PDF = os.path.join(ROOT, "reports", "KIP_Report_Pack_1B_Dixon_Attorneys.pdf")
 FINAL_PDF = os.path.join(
     ROOT, "reports", "Final_Settlement_Advice_ABSA-1B-DIXON-20250919-0001.pdf"
-)
-SIMULATED_BROADCAST_JSON = os.path.join(
-    ROOT, "reports", "simulated_ull_broadcast_ABSA-1B-DIXON.json"
-)
-SIMULATED_SYNC_JSON = os.path.join(
-    ROOT, "reports", "simulated_master_sync_ABSA-1B-DIXON.json"
 )
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -136,39 +130,6 @@ def create_final_bundle():
     return metadata
 
 
-def do_ull_broadcast_simulated(tx):
-    payload = {
-        "transactionType": "VAULT_RELEASE_TRANSACTION",
-        "paymentReference": tx.get("transfer_id"),
-        "koreId": tx.get("transaction_id"),
-        "amount": tx.get("amount"),
-        "currency": tx.get("currency"),
-        "beneficiary": tx.get("beneficiary", {}),
-        "timestamp": tx.get("timestamp"),
-    }
-    result = {
-        "broadcast_id": f"ULL-SIM-{int(datetime.utcnow().timestamp())}",
-        "status": "failed",
-        "payload": payload,
-        "targets_reached": ["universal-ledger", "kore-network", "kore-pulse"],
-    }
-    with open(SIMULATED_BROADCAST_JSON, "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2)
-    print("Simulated ULL broadcast written to", SIMULATED_BROADCAST_JSON)
-    return result
-
-
-def do_master_sync_simulated(tx):
-    result = {
-        "sync_id": f"SIM-SYNC-{int(datetime.utcnow().timestamp())}",
-        "status": "failed",
-        "master_vault_id": "korenet-master-vault-eur",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
-    }
-    with open(SIMULATED_SYNC_JSON, "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2)
-    print("Simulated master vault sync written to", SIMULATED_SYNC_JSON)
-    return result
 
 
 def do_ull_broadcast_real(tx):
@@ -228,29 +189,36 @@ def main():
         except Exception as e:
             print("Unable to retrieve PROD token from Key Vault:", e)
 
-    if prod_token_local:
-        # assign to module-level PROD_TOKEN so existing helper functions can use it
-        PROD_TOKEN = prod_token_local
-        print(
-            "KORENET_PROD_TOKEN available — attempting real ULL broadcast and master sync. Ensure you intend this."
-        )
-        try:
-            broadcast_result = do_ull_broadcast_real(tx)
-            print("ULL broadcast result:", broadcast_result)
-        except Exception as e:
-            print("ULL broadcast failed:", e)
-            broadcast_result = {"error": str(e)}
+    if not prod_token_local:
+        print("ERROR: KORENET_PROD_TOKEN not available.")
+        print("This script requires production authentication and will NOT run in simulation mode.")
+        print("")
+        print("To run this script, either:")
+        print("  1. Set KORENET_PROD_TOKEN environment variable")
+        print("  2. Ensure Azure credentials are configured for Key Vault access (koreconfigsa)")
+        print("")
+        print("Exiting without executing ULL broadcast or master sync.")
+        sys.exit(1)
 
-        try:
-            sync_result = do_master_sync_real()
-            print("Master sync result:", sync_result)
-        except Exception as e:
-            print("Master sync failed:", e)
-            sync_result = {"error": str(e)}
-    else:
-        print("No KORENET_PROD_TOKEN found — running in SIMULATION mode.")
-        broadcast_result = do_ull_broadcast_simulated(tx)
-        sync_result = do_master_sync_simulated(tx)
+    # assign to module-level PROD_TOKEN so existing helper functions can use it
+    PROD_TOKEN = prod_token_local
+    print(
+        "KORENET_PROD_TOKEN available — executing real ULL broadcast and master sync."
+    )
+    
+    try:
+        broadcast_result = do_ull_broadcast_real(tx)
+        print("ULL broadcast result:", broadcast_result)
+    except Exception as e:
+        print("ULL broadcast failed:", e)
+        broadcast_result = {"error": str(e), "status": "failed"}
+
+    try:
+        sync_result = do_master_sync_real()
+        print("Master sync result:", sync_result)
+    except Exception as e:
+        print("Master sync failed:", e)
+        sync_result = {"error": str(e), "status": "failed"}
 
     # Attach results to a final metadata file
     final_summary = {
