@@ -70,7 +70,16 @@ builder.Services.AddSingleton<IParallelWorkerPool, ParallelWorkerPool>();
 
 builder.Services.AddScoped<IAuthorityModelService, AuthorityModelService>();
 builder.Services.AddScoped<IKycGatingService, KycGatingService>();
-builder.Services.AddScoped<ILickSigningService, LickSigningService>();
+// Celestial Quantum IMAX Cinematic Totality Grandmaster LICK Authentication
+builder.Services.AddScoped<ILickSigningService, CelestialQuantumLickService>();
+builder.Services.AddScoped<CelestialQuantumLickService>();
+
+// Universal Visibility (UV) Service - all modes: Universal, Sovereign, Quantum, Celestial
+builder.Services.AddScoped<IUniversalVisibilityService, UniversalVisibilityService>();
+
+// Omniversal OmniVision - complete visibility across all layers
+builder.Services.AddScoped<IOmniversalOmniVisionService, OmniversalOmniVisionService>();
+
 builder.Services.AddScoped<IHumanAckService, HumanAckService>();
 builder.Services.AddScoped<IUVEventService, UVEventService>();
 builder.Services.AddScoped<IBankConnectorService, BankConnectorService>();
