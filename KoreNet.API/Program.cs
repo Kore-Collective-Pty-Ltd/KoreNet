@@ -283,8 +283,7 @@ builder.Services.AddScoped<IDocumentPackConsolidator, DocumentPackConsolidator>(
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
-    var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
-    return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
+    return new KoreNet.API.Services.AzureBlobStorageService(cfg);
 });
 
 builder.Services.AddCors(options =>
@@ -653,7 +652,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, K
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IPdfJobQueue, KoreNet.API.Services.InMemoryPdfJobQueue>();
+builder.Services.AddSingleton<KoreNet.API.Services.IPdfJobQueue, KoreNet.API.Services.ServiceBusPdfJobQueue>();
 builder.Services.AddHostedService<KoreNet.API.Services.PdfJobWorker>();
 builder.Services.AddSingleton<KoreNet.API.Services.IWalletService, KoreNet.API.Services.WalletService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempotencyStore>(sp =>
@@ -683,8 +682,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempo
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
-    var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
-    return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
+    return new KoreNet.API.Services.AzureBlobStorageService(cfg);
 });
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
