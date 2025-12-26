@@ -85,21 +85,23 @@ class StandardBankInfinityUSDTDrawdown:
         self.output_dir = f"100m_usdt_erc20_drawdown_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         
         # Transfer configuration
+        # Using STD-VAULT-202508-006 as both account ID and vault ID
+        # The API derives vault key as {infinityAccountId}-{currency}
         self.transfer_config = {
             "amount": Decimal("100000000.00"),  # 100M USDT
             "currency": "USDT",
             "network": "ERC20",
             "destination_address": "0x189e68461cde198755291c35933a2191ac7915d0",
-            "source_account": "STANDARD_BANK_INFINITY",
-            "source_vault_id": "standard-bank-infinity-usdt",
+            "source_account": "STD-VAULT-202508-006",
+            "source_vault_id": "STD-VAULT-202508-006",
             "settlement_type": "T+0",
             "priority": "ULTRA_HIGH",
         }
         
         # Standard Bank Infinity Account Configuration
         self.standard_bank_infinity = {
-            "id": "STANDARD_BANK_INFINITY",
-            "vault_id": "standard-bank-infinity-usdt",
+            "id": "STD-VAULT-202508-006",
+            "vault_id": "STD-VAULT-202508-006",
             "bank": "Standard Bank of South Africa Limited",
             "swift": "SBZAZAJJ",
             "account": "421058796",
