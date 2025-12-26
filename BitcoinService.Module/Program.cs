@@ -26,7 +26,7 @@ builder.Services.AddScoped<IBitcoinServiceService, BitcoinServiceService>();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80, listenOptions =>
+    options.ListenAnyIP(8080, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
