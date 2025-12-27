@@ -3,6 +3,7 @@ LABEL version="7.7.7"
 WORKDIR /src
 COPY ["LICKSovereign.Module/LICKSovereign.Module.csproj", "LICKSovereign.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Protos/", "Fabric.Data/Protos/"]
 RUN dotnet restore "LICKSovereign.Module/LICKSovereign.Module.csproj"
 COPY LICKSovereign.Module/ LICKSovereign.Module/
 COPY Common.Fabric/ Common.Fabric/
