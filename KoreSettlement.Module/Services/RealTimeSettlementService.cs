@@ -417,30 +417,28 @@ namespace KoreSettlement.Module.Services
         private async Task<string> ExecuteBlockchainTransactionAsync(SettlementRequest request)
         {
             // PRODUCTION: Real blockchain transaction via KoreChain validators
+            // NO SIMULATIONS - must use actual blockchain service
             _logger.LogInformation("PRODUCTION: Executing blockchain transaction via KoreChain validators for {TransactionId}", request.TransactionKoreId);
             
-            var timestamp = DateTime.UtcNow;
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-            var blockNumber = (long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds;
+            // TODO: Integrate with IProductionBlockchainService for real blockchain transactions
+            // This method should call the actual blockchain service to execute the transaction
+            // and return the real transaction hash from the blockchain
             
-            await _auditTrail.LogAsync("BlockchainTransactionExecuted.Production", new
+            await _auditTrail.LogAsync("BlockchainTransactionAttempted.Production", new
             {
                 transactionId = request.TransactionKoreId,
-                txHash = txHash,
                 amount = request.Amount,
                 network = "KoreChain",
-                blockNumber = blockNumber,
-                gasUsed = 21000,
-                gasPrice = "1000000000",
+                status = "REQUIRES_REAL_BLOCKCHAIN_SERVICE",
                 isProduction = true,
                 validatorNode = "korechain-validator-primary",
-                consensusProtocol = "PBFT",
-                finality = "immediate"
+                consensusProtocol = "PBFT"
             });
 
-            _logger.LogInformation("PRODUCTION: Blockchain transaction {TxHash} confirmed on KoreChain block {BlockNumber}", txHash, blockNumber);
-
-            return txHash;
+            // PRODUCTION: Fail explicitly instead of generating fake hash
+            throw new InvalidOperationException(
+                $"Blockchain transaction execution requires IProductionBlockchainService integration. " +
+                $"No simulated/fake transaction hashes allowed in production. TransactionId: {request.TransactionKoreId}");
         }
 
         private async Task<SettlementValidation> ValidateSettlementRequirementsAsync(ValidationRequest request)
