@@ -154,7 +154,7 @@ namespace KoreNet.API.Controllers
                     koreId,
                     uetr,
                     escrowId,
-                    escrowAddress = $"0x{Guid.NewGuid():N}",
+                    escrowAddress = string.Empty,  // No fake address - must come from real escrow contract deployment
                     contractHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                         System.Text.Encoding.UTF8.GetBytes($"{escrowId}{DateTime.UtcNow.Ticks}"))),
                     amount = request.Amount,

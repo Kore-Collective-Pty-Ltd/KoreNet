@@ -307,13 +307,12 @@ namespace Fabric.Data.Services
         private RealTreasuryTransferResult CreateDryRunResult(string transferId, string koreId, string providerReference, string uetr, RealTreasuryTransferRequest request)
         {
             // PRODUCTION: Dry run mode generates validation result without fund movement
-            _logger.LogInformation("PRODUCTION: Generating dry run validation result (no fund movement)");
+            // Note: Dry run explicitly does NOT generate blockchain hash - that only comes from real transactions
+            _logger.LogInformation("PRODUCTION: Generating dry run validation result (no fund movement, no blockchain hash)");
             var mt103Message = GenerateMT103Message(request, transferId, koreId, providerReference, uetr);
             var mt103Base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(mt103Message));
             
             var timestamp = DateTime.UtcNow;
-            var blockchainHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N").Substring(0, 16)}";
-            var blockHeight = ((long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds).ToString();
 
             return new RealTreasuryTransferResult
             {
@@ -324,8 +323,8 @@ namespace Fabric.Data.Services
                 ProviderReference = providerReference,
                 Uetr = uetr,
                 Mt103Base64 = mt103Base64,
-                BlockchainHash = blockchainHash,
-                BlockHeight = blockHeight,
+                BlockchainHash = string.Empty,  // No fake hash - dry run does not anchor to blockchain
+                BlockHeight = string.Empty,     // No fake block - dry run does not anchor to blockchain
                 CreatedAt = timestamp.ToString("o"),
                 CompletedAt = timestamp.ToString("o")
             };

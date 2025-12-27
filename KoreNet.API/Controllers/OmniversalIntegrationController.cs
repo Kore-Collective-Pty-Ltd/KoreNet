@@ -143,7 +143,7 @@ public class OmniversalIntegrationController : ControllerBase
                     new() { Stage = "Explorer Visibility", Status = "Completed", Timestamp = DateTime.UtcNow.AddSeconds(6) }
                 },
                 KipPackId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                BlockchainAnchor = $"0x{Guid.NewGuid():N}",
+                BlockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
                 Timestamp = DateTime.UtcNow
             };
 

@@ -6065,7 +6065,7 @@ Status: COMPLETED
             auditId = auditId,
             operationId = operationId,
             auditHash = $"HASH-{Guid.NewGuid():N}",
-            blockchainAnchor = $"0x{Guid.NewGuid():N}"[..16],
+            blockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
             verificationUrl = $"https://vault.korenet.cloud/audit/{auditId}",
             operationSummary = new
             {
