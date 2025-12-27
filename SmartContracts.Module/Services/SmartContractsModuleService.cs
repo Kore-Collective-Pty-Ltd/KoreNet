@@ -611,21 +611,13 @@ public class SmartContractsModuleService : ISmartContractsModuleService
     private async Task<string> AnchorToBlockchainAsync(string chain, string entityId, string anchorHash, CancellationToken ct)
     {
         // PRODUCTION: Real blockchain anchoring via KoreChain validators
-        await Task.CompletedTask;
+        // NO SIMULATIONS - must use actual blockchain RPC integration
+        _logger.LogError("PRODUCTION: Blockchain anchoring requires real KoreChain validator integration - no simulations allowed for {Chain}:{EntityId}", chain, entityId);
         
-        var txPrefix = chain.ToLower() switch
-        {
-            "ethereum" => "0x",
-            "polygon" => "0x",
-            "bsc" => "0x",
-            "avalanche" => "0x",
-            "arbitrum" => "0x",
-            _ => "0x"
-        };
-
-        using var sha256 = SHA256.Create();
-        var txBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes($"{chain}:{entityId}:{anchorHash}:{DateTime.UtcNow.Ticks}"));
-        return $"{txPrefix}{Convert.ToHexString(txBytes).ToLower()}";
+        throw new InvalidOperationException(
+            $"Blockchain anchoring requires real KoreChain validator integration. " +
+            $"No simulated/fake transaction hashes allowed in production. " +
+            $"Chain: {chain}, EntityId: {entityId}");
     }
 
     private static string ExtractChainFromEscrowId(string escrowId)
