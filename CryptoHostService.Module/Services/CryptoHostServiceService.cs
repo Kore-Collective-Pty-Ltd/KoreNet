@@ -25,7 +25,14 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
     // Wallet Management
     public Task<Wallet> CreateWalletAsync(CreateWalletRequest request)
-        => Task.FromResult(new Wallet(Guid.NewGuid().ToString(), request.Name, request.ChainId, request.Type, "0x0", DateTime.UtcNow, true, request.Metadata));
+    {
+        // PRODUCTION: Real wallet creation required - no simulations
+        _logger.LogError("PRODUCTION: Wallet creation requires real crypto host integration - no simulations allowed");
+        throw new InvalidOperationException(
+            "Wallet creation requires real crypto host integration. " +
+            "No simulated/fake wallet IDs or addresses allowed in production. " +
+            $"Name: {request.Name}, ChainId: {request.ChainId}");
+    }
 
     public Task<Wallet> GetWalletAsync(string walletId)
         => Task.FromResult(new Wallet(walletId, "Wallet", "ETH", WalletType.Standard, "0x0", DateTime.UtcNow, true, null));
@@ -79,7 +86,14 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
     // Multi-Signature
     public Task<MultiSigWallet> CreateMultiSigWalletAsync(CreateMultiSigRequest request)
-        => Task.FromResult(new MultiSigWallet(Guid.NewGuid().ToString(), request.Name, request.ChainId, "0x0", request.RequiredSignatures, request.Signers, DateTime.UtcNow));
+    {
+        // PRODUCTION: Real multi-sig wallet creation required - no simulations
+        _logger.LogError("PRODUCTION: Multi-sig wallet creation requires real crypto host integration - no simulations allowed");
+        throw new InvalidOperationException(
+            "Multi-sig wallet creation requires real crypto host integration. " +
+            "No simulated/fake wallet IDs or addresses allowed in production. " +
+            $"Name: {request.Name}, ChainId: {request.ChainId}");
+    }
 
     public Task<MultiSigWallet> GetMultiSigWalletAsync(string walletId)
         => Task.FromResult(new MultiSigWallet(walletId, "MultiSig", "ETH", "0x0", 2, Array.Empty<string>(), DateTime.UtcNow));
@@ -98,7 +112,14 @@ public class CryptoHostServiceService : ICryptoHostServiceService
         => Task.FromResult(new HDWallet(Guid.NewGuid().ToString(), request.Name, request.ChainId, "master-public-key", DateTime.UtcNow));
 
     public Task<DerivedAddress> DeriveAddressAsync(string walletId, string derivationPath)
-        => Task.FromResult(new DerivedAddress(Guid.NewGuid().ToString(), walletId, "0x0", derivationPath, 0, DateTime.UtcNow));
+    {
+        // PRODUCTION: Real address derivation required - no simulations
+        _logger.LogError("PRODUCTION: Address derivation requires real crypto host integration - no simulations allowed");
+        throw new InvalidOperationException(
+            "Address derivation requires real crypto host integration. " +
+            "No simulated/fake addresses allowed in production. " +
+            $"WalletId: {walletId}, Path: {derivationPath}");
+    }
 
     public Task<IEnumerable<DerivedAddress>> GetDerivedAddressesAsync(string walletId)
         => Task.FromResult<IEnumerable<DerivedAddress>>(Array.Empty<DerivedAddress>());
@@ -108,7 +129,14 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
     // Address Management
     public Task<Address> GenerateAddressAsync(string walletId, AddressType type)
-        => Task.FromResult(new Address(Guid.NewGuid().ToString(), walletId, "0x0", type, null, DateTime.UtcNow, false));
+    {
+        // PRODUCTION: Real address generation required - no simulations
+        _logger.LogError("PRODUCTION: Address generation requires real crypto host integration - no simulations allowed");
+        throw new InvalidOperationException(
+            "Address generation requires real crypto host integration. " +
+            "No simulated/fake addresses allowed in production. " +
+            $"WalletId: {walletId}, Type: {type}");
+    }
 
     public Task<Address> GetAddressAsync(string addressId)
         => Task.FromResult(new Address(addressId, "wallet", "0x0", AddressType.External, null, DateTime.UtcNow, false));

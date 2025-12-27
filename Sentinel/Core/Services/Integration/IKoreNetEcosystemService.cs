@@ -248,36 +248,24 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
 
     private async Task<AssetLockResult> LockSourceChainAssetsAsync(CrossChainTransferRequest request)
     {
-        // PRODUCTION: Real asset locking via KoreChain cross-chain bridge
-        _logger.LogInformation("PRODUCTION: Locking source chain assets via KoreChain bridge");
+        // PRODUCTION: Real asset locking required - no simulations
+        _logger.LogError("PRODUCTION: Asset locking requires real KoreChain cross-chain bridge integration - no simulations allowed");
         
-        var timestamp = DateTime.UtcNow;
-        var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-        
-        await Task.CompletedTask;
-        
-        return new AssetLockResult
-        {
-            Success = true,
-            TransactionHash = txHash
-        };
+        throw new InvalidOperationException(
+            "Asset locking requires real KoreChain cross-chain bridge integration. " +
+            "No simulated/fake transaction hashes allowed in production. " +
+            $"Source chain: {request.SourceChain}");
     }
 
     private async Task<AssetMintResult> MintDestinationChainAssetsAsync(CrossChainTransferRequest request)
     {
-        // PRODUCTION: Real asset minting via KoreChain cross-chain bridge
-        _logger.LogInformation("PRODUCTION: Minting destination chain assets via KoreChain bridge");
+        // PRODUCTION: Real asset minting required - no simulations
+        _logger.LogError("PRODUCTION: Asset minting requires real KoreChain cross-chain bridge integration - no simulations allowed");
         
-        var timestamp = DateTime.UtcNow;
-        var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-        
-        await Task.CompletedTask;
-        
-        return new AssetMintResult
-        {
-            Success = true,
-            TransactionHash = txHash
-        };
+        throw new InvalidOperationException(
+            "Asset minting requires real KoreChain cross-chain bridge integration. " +
+            "No simulated/fake transaction hashes allowed in production. " +
+            $"Destination chain: {request.DestinationChain}");
     }
 
     private double CalculateFraudScore(TransactionData transaction)

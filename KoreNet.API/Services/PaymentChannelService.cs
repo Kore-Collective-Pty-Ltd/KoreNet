@@ -356,15 +356,11 @@ namespace KoreNet.API.Services
 
         private async Task<TokenGenerationResult> GenerateErc7689TokenAsync(SwiftToErc7689Request request)
         {
-            // PRODUCTION: Real payment channel operation via service
-            await Task.CompletedTask;
-            return new TokenGenerationResult
-            {
-                TokenAddress = $"0x{Guid.NewGuid().ToString().Replace("/", "").Replace("-", "")}",
-                TokenAmount = request.Amount,
-                TokenStandard = "ERC7689",
-                TransactionHash = await _encryption.GenerateHashAsync($"ERC7689_{request.Amount}_{DateTime.UtcNow.Ticks}")
-            };
+            // PRODUCTION: Real ERC7689 token generation required - no simulations
+            throw new InvalidOperationException(
+                "ERC7689 token generation requires real smart contract deployment. " +
+                "No simulated/fake token addresses allowed in production. " +
+                $"Amount: {request.Amount} {request.Currency}");
         }
 
         private async Task<FedNowCreditResult> ProcessFedNowCreditAsync(UsdcToFedNowRequest request)
