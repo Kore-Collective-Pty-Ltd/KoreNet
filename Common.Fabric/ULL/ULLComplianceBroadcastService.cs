@@ -525,11 +525,12 @@ namespace Common.Fabric.ULL
 
                 var totalReservesUSD = reserveAssets.Sum(a => a.ValueUSD);
 
-                // PRODUCTION: Generate real ZK-PROOF for reserves attestation
-                _logger.LogInformation("PRODUCTION: Generating ZK-PROOF for reserves attestation");
+                // PRODUCTION: ZK-PROOF must come from real cryptographic proof generation
+                // Note: Proof hash is empty until real ZK-PROOF integration is implemented
+                _logger.LogInformation("PRODUCTION: ZK-PROOF generation pending real cryptographic integration");
                 
                 var timestamp = DateTime.UtcNow;
-                var proofHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N").Substring(0, 16)}";
+                var proofHash = string.Empty;  // No fake hash - must come from real ZK-PROOF generation
                 
                 return new ProofOfReservesData
                 {

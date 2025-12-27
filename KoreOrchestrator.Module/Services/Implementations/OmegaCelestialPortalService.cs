@@ -663,29 +663,14 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         _logger.LogInformation("[{OperationId}] Executing Escrow Operation: {OperationType} on {Network}", 
             operationId, request.OperationType, request.Network);
 
-        var contractAddress = request.OperationType == "CREATE" 
-            ? $"0x{Guid.NewGuid():N}"[..42] 
-            : request.ContractId;
-
-        var transactionHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
-
-        return Task.FromResult(new EscrowOperationResult(
-            OperationId: operationId,
-            Status: "COMPLETED",
-            ContractAddress: contractAddress,
-            TransactionHash: transactionHash,
-            ExecutedAt: DateTime.UtcNow,
-            Results: new Dictionary<string, object>
-            {
-                ["operationType"] = request.OperationType,
-                ["network"] = request.Network,
-                ["amount"] = request.Amount,
-                ["currency"] = request.Currency,
-                ["success"] = true,
-                ["blockConfirmations"] = 6,
-                ["auditTrailId"] = $"AUD-{operationId}"
-            }
-        ));
+        // PRODUCTION: No fake contract addresses or transaction hashes
+        // Must integrate with real blockchain escrow service
+        _logger.LogError("[{OperationId}] Escrow operation requires real blockchain integration - no simulations allowed", operationId);
+        
+        throw new InvalidOperationException(
+            $"Escrow operation execution requires real blockchain escrow service integration. " +
+            $"No simulated/fake contract addresses or transaction hashes allowed in production. " +
+            $"OperationId: {operationId}, OperationType: {request.OperationType}, Network: {request.Network}");
     }
 
     #endregion
@@ -893,23 +878,14 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         _logger.LogInformation("[{OperationId}] Executing Blockchain Operation: {OperationType} on {Network}", 
             operationId, request.OperationType, request.Network);
 
-        var transactionHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
-
-        return Task.FromResult(new BlockchainOperationResult(
-            OperationId: operationId,
-            Status: "COMPLETED",
-            TransactionHash: transactionHash,
-            Network: request.Network,
-            ExecutedAt: DateTime.UtcNow,
-            Results: new Dictionary<string, object>
-            {
-                ["operationType"] = request.OperationType,
-                ["contractAddress"] = request.ContractAddress,
-                ["blockConfirmations"] = 6,
-                ["gasUsed"] = Random.Shared.Next(21000, 100000),
-                ["success"] = true
-            }
-        ));
+        // PRODUCTION: No fake transaction hashes
+        // Must integrate with real blockchain service
+        _logger.LogError("[{OperationId}] Blockchain operation requires real blockchain integration - no simulations allowed", operationId);
+        
+        throw new InvalidOperationException(
+            $"Blockchain operation execution requires real blockchain service integration. " +
+            $"No simulated/fake transaction hashes allowed in production. " +
+            $"OperationId: {operationId}, OperationType: {request.OperationType}, Network: {request.Network}");
     }
 
     #endregion
