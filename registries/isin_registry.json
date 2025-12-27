@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2025-12-27T23:34:10.596813+00:00",
-    "total_isins": 30
+    "last_updated": "2025-12-27T23:51:24.015059+00:00",
+    "total_isins": 31
   },
   "isins": {
     "GB9BAFA78579": {
@@ -980,6 +980,38 @@
         "term_years": 5,
         "interest_rate": 5.0,
         "cusip": "0605055D2"
+      }
+    },
+    "US21BE3521E5": {
+      "isin": "US21BE3521E5",
+      "coreledger_isin": "CLBK2025122787184A",
+      "registration_id": "ISIN-REG-4CBA58FB745C",
+      "instrument_type": "NCD",
+      "issuer": "Bank of America, N.A.",
+      "holder": "Bank of America Corporation (Balance Sheet)",
+      "principal": 1300000000000.0,
+      "currency": "EUR",
+      "issue_date": "2025-12-27T23:51:24.014859+00:00",
+      "maturity_date": "2030-12-26T23:51:24.014866+00:00",
+      "ncd_id": "BOFA-NCD-20251227",
+      "coreledger_ref": "CLBK2025122787184A",
+      "deposit_reference": "CLEARSTREAM-BOFA-22E08349",
+      "registration_timestamp": "2025-12-27T23:51:24.015016+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "734615bce742c24b6fe7bebd9f3cbcf6465a9380550d24d6166aff50155d428c",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "cusip": "0605051C8"
       }
     }
   }
