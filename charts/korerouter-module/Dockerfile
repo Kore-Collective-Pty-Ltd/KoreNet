@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+LABEL version="7.7.7"
 WORKDIR /app
 COPY . .
 EXPOSE 80

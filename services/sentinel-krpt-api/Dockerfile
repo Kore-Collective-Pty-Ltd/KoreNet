@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+LABEL version="7.7.7"
 WORKDIR /src
 
 COPY src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj src/Sentinel.Krpt.Api/
