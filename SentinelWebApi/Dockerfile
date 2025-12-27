@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0.7 AS base
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443
