@@ -46,8 +46,8 @@ namespace Common.Fabric.Models
         public string TransactionId { get; set; } = string.Empty;
         public string DisplayMode { get; set; } = "SWIFT-Compatible View";
         public string Origin { get; set; } = "Internal Ledger Mirror (Non-SWIFT)";
-        public string SWIFT_Status { get; set; } = "Simulated";
-        public string Ledger_Settlement { get; set; } = "Verified";
+        public string SWIFT_Status { get; set; } = "Pending";  // PRODUCTION: No simulated status - must be set from actual SWIFT response
+        public string Ledger_Settlement { get; set; } = "Pending";
         public string AuditTrail { get; set; } = "On-chain + Database Verified";
         public bool TransparencyFlag { get; set; } = true;
         public string ComplianceNote { get; set; } = 
