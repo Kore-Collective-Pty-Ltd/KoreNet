@@ -954,10 +954,16 @@ sentinel-live-monitor:
       value: "https://sentinelapi.korenet.cloud"
     - name: FABRIC_DATA_GRPC_URL
       value: "http://fabric-data.default.svc.cluster.local:50051"
-    - name: RABBITMQ_HOST
-      value: "rabbitmq.default.svc.cluster.local"
+    # Azure Service Bus - replaces RabbitMQ
+    - name: AZURE_SERVICEBUS_NAMESPACE
+      value: "korenet-servicebus.servicebus.windows.net"
+    # Azure Cache for Redis
     - name: REDIS_HOST
-      value: "redis-master.default.svc.cluster.local"
+      value: "korenet-redis.redis.cache.windows.net"
+    - name: REDIS_PORT
+      value: "6380"
+    - name: REDIS_SSL
+      value: "true"
 
 # JPM Primeval Source - 144-Volume Primeval Source Binder with 3,003-Step Primeval Flow Engine
 jpm-primeval-source:
