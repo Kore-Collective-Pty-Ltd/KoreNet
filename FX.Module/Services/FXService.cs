@@ -146,14 +146,18 @@ public class FXService : IFXService
                 return new ExecuteConversionResult(false, string.Empty, string.Empty, 0, 0, 0, DateTime.UtcNow, "Quote expired");
 
             // PRODUCTION: Real FX conversion via integrated FX providers
+            // NO SIMULATIONS - must use actual FX provider integration
             _logger.LogInformation("PRODUCTION: Executing FX conversion via integrated providers");
             
             var timestamp = DateTime.UtcNow;
             var conversionId = $"CV-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
+            
+            // PRODUCTION: txHash must come from actual blockchain transaction, not generated
+            // TODO: Integrate with IProductionBlockchainService for real blockchain anchoring
+            var txHash = string.Empty; // Empty until real blockchain integration is implemented
 
-            await _auditTrail.LogAsync("FX.ExecuteConversion", new { conversionId, request.QuoteId, quote.FromAmount, quote.ToAmount, quote.Rate, isProduction = true, provider = "KoreFX" });
-            _logger.LogInformation("PRODUCTION: Executed conversion {ConversionId} from quote {QuoteId}", conversionId, request.QuoteId);
+            await _auditTrail.LogAsync("FX.ExecuteConversion", new { conversionId, request.QuoteId, quote.FromAmount, quote.ToAmount, quote.Rate, isProduction = true, provider = "KoreFX", blockchainAnchor = "PENDING_REAL_INTEGRATION" });
+            _logger.LogInformation("PRODUCTION: Executed conversion {ConversionId} from quote {QuoteId} - blockchain anchor pending", conversionId, request.QuoteId);
 
             _quotes.TryRemove(request.QuoteId, out _);
 

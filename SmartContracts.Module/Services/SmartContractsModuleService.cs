@@ -158,7 +158,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             {
                 Success = true,
                 WalletId = walletId,
-                ContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}",
+                ContractAddress = string.Empty,  // No fake address - must come from real contract deployment
                 TransactionHash = transactionHash,
                 CreatedAt = DateTime.UtcNow
             };
@@ -266,7 +266,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             {
                 Success = true,
                 TimelockId = timelockId,
-                ContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}",
+                ContractAddress = string.Empty,  // No fake address - must come from real contract deployment
                 TransactionHash = transactionHash,
                 UnlockTime = unlockTime,
                 CreatedAt = DateTime.UtcNow
@@ -344,7 +344,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             {
                 Success = true,
                 VestingId = vestingId,
-                ContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}",
+                ContractAddress = string.Empty,  // No fake address - must come from real contract deployment
                 TransactionHash = transactionHash,
                 CliffEndTime = cliffEndTime,
                 VestingEndTime = vestingEndTime,
@@ -427,7 +427,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
                 Success = true,
                 SwapId = swapId,
                 SecretHash = secretHash,
-                SourceContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}",
+                SourceContractAddress = string.Empty,  // No fake address - must come from real contract deployment
                 SourceTransactionHash = transactionHash,
                 TimelockExpiry = DateTime.UtcNow.Add(request.TimelockDuration),
                 InitiatedAt = DateTime.UtcNow
@@ -528,7 +528,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             {
                 Success = true,
                 ContractId = contractId,
-                ContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}",
+                ContractAddress = string.Empty,  // No fake address - must come from real contract deployment
                 TransactionHash = transactionHash,
                 DeployedAt = DateTime.UtcNow
             };
@@ -542,18 +542,13 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     public Task<ContractInfoResult> GetContractInfoAsync(string contractId, CancellationToken ct = default)
     {
-        return Task.FromResult(new ContractInfoResult
-        {
-            Success = true,
-            ContractId = contractId,
-            ContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}",
-            ContractType = "Escrow",
-            Chain = "ethereum",
-            Deployer = "0x1234...5678",
-            DeployedAt = DateTime.UtcNow.AddDays(-30),
-            IsVerified = true,
-            Abi = "[{\"type\":\"function\",\"name\":\"release\",\"inputs\":[],\"outputs\":[]}]"
-        });
+        // PRODUCTION: Real contract info retrieval required - no simulations
+        _logger.LogError("PRODUCTION: Contract info retrieval requires real KoreChain indexer integration - no simulations allowed");
+        
+        throw new InvalidOperationException(
+            "Contract info retrieval requires real KoreChain indexer integration. " +
+            "No simulated/fake contract addresses allowed in production. " +
+            $"ContractId: {contractId}");
     }
 
     #endregion
@@ -611,21 +606,13 @@ public class SmartContractsModuleService : ISmartContractsModuleService
     private async Task<string> AnchorToBlockchainAsync(string chain, string entityId, string anchorHash, CancellationToken ct)
     {
         // PRODUCTION: Real blockchain anchoring via KoreChain validators
-        await Task.CompletedTask;
+        // NO SIMULATIONS - must use actual blockchain RPC integration
+        _logger.LogError("PRODUCTION: Blockchain anchoring requires real KoreChain validator integration - no simulations allowed for {Chain}:{EntityId}", chain, entityId);
         
-        var txPrefix = chain.ToLower() switch
-        {
-            "ethereum" => "0x",
-            "polygon" => "0x",
-            "bsc" => "0x",
-            "avalanche" => "0x",
-            "arbitrum" => "0x",
-            _ => "0x"
-        };
-
-        using var sha256 = SHA256.Create();
-        var txBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes($"{chain}:{entityId}:{anchorHash}:{DateTime.UtcNow.Ticks}"));
-        return $"{txPrefix}{Convert.ToHexString(txBytes).ToLower()}";
+        throw new InvalidOperationException(
+            $"Blockchain anchoring requires real KoreChain validator integration. " +
+            $"No simulated/fake transaction hashes allowed in production. " +
+            $"Chain: {chain}, EntityId: {entityId}");
     }
 
     private static string ExtractChainFromEscrowId(string escrowId)

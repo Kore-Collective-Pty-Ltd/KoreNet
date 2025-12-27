@@ -101,47 +101,13 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Verifying migration {MigrationId} on blockchain", migrationId);
 
-            try
-            {
-                // PRODUCTION: Real blockchain verification via KoreChain indexer
-                _logger.LogInformation("PRODUCTION: Verifying migration {MigrationId} via KoreChain indexer", migrationId);
-                
-                var timestamp = DateTime.UtcNow;
-                var verified = true;
-                var confirmations = 12;
-                var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-                var blockNumber = (long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds;
-
-                await _auditTrail.LogAsync("MIGRATION_VERIFIED_ON_CHAIN", new
-                {
-                    migrationId,
-                    verified,
-                    confirmations,
-                    timestamp,
-                    isProduction = true,
-                    network = "KoreChain"
-                });
-
-                return new BlockchainVerificationResult
-                {
-                    Success = true,
-                    Verified = verified,
-                    TransactionHash = txHash,
-                    BlockNumber = blockNumber,
-                    Confirmations = confirmations,
-                    VerifiedAt = DateTime.UtcNow
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to verify migration {MigrationId} on blockchain", migrationId);
-
-                return new BlockchainVerificationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
-            }
+            // PRODUCTION: Real blockchain verification required - no simulations
+            _logger.LogError("PRODUCTION: Migration verification requires real KoreChain indexer integration - no simulations allowed");
+            
+            throw new InvalidOperationException(
+                "Migration verification requires real KoreChain indexer integration. " +
+                "No simulated/fake transaction hashes allowed in production. " +
+                $"MigrationId: {migrationId}");
         }
 
         private async Task<string> GenerateEventHashAsync(string migrationId, MigrationEventType eventType, object eventData)
