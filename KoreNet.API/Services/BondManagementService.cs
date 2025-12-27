@@ -630,7 +630,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
                 // PRODUCTION: Real blockchain anchor via KoreChain
                 // Note: Blockchain anchor must come from real KoreChain integration, not generated
-                _logger.LogInformation("PRODUCTION: Bond verification completed for {BondId} - blockchain anchoring pending real integration", bondId);
+                _logger.LogInformation("PRODUCTION: Bond verification completed for BondId: {BondId} - blockchain anchoring pending real integration", Utilities.LogSanitizer.SanitizeForLog(bondId));
                 var timestamp = DateTime.UtcNow;
                 var blockchainAnchor = string.Empty;  // No fake hash - must come from real blockchain integration
                 

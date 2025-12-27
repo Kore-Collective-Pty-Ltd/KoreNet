@@ -479,7 +479,7 @@ namespace KoreNet.API.Services
             
             // PRODUCTION: Real escrow contract execution via KoreChain
             // NO SIMULATIONS - must use actual smart contract integration
-            _logger.LogError("PRODUCTION: Escrow contract execution requires real KoreChain integration - no simulations allowed for {ContractAddress}", contractAddress);
+            _logger.LogError("PRODUCTION: Escrow contract execution requires real KoreChain integration - no simulations allowed for ContractAddress: {ContractAddress}", Utilities.LogSanitizer.SanitizeForLog(contractAddress));
             
             throw new InvalidOperationException(
                 $"Escrow contract execution requires real KoreChain smart contract integration. " +
