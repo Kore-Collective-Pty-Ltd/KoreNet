@@ -410,10 +410,13 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     public Task<string> GenerateSimulatedTransactionHashAsync(string currency, decimal amount)
     {
-        _logger.LogWarning("GenerateSimulatedTransactionHashAsync called - simulation mode is deprecated in production");
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var hash = GenerateSecureHash($"SIM-{currency}-{amount}-{timestamp}");
-        return Task.FromResult($"SIM-0x{hash}");
+        // PRODUCTION: Simulation mode is not allowed - fail explicitly
+        _logger.LogError("GenerateSimulatedTransactionHashAsync called - simulation mode is NOT allowed in production");
+        
+        throw new InvalidOperationException(
+            "Simulated transaction hash generation is NOT allowed in production. " +
+            "Use real blockchain integration instead. " +
+            $"Currency: {currency}, Amount: {amount}");
     }
 
     public async Task<bool> IsSimulatedModeAsync()

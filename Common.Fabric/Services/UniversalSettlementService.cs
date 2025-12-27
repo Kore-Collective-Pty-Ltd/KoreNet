@@ -442,27 +442,26 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             // PRODUCTION: Execute real settlement transaction via KoreChain
+            // NO SIMULATIONS - must use actual blockchain service
             _logger.LogInformation("PRODUCTION: Executing settlement transaction for {SettlementId}", request.SettlementId);
             
             var timestamp = DateTime.UtcNow;
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
             
             await _auditTrail.LogAsync("SettlementTransaction.Production", new
             {
                 settlementId = request.SettlementId,
-                transactionHash = txHash,
                 amount = request.Amount,
                 currency = request.Currency,
                 isProduction = true,
                 network = "KoreChain",
-                executedAt = timestamp
+                status = "REQUIRES_REAL_BLOCKCHAIN_SERVICE",
+                attemptedAt = timestamp
             });
             
-            return new TransactionResult
-            {
-                Success = true,
-                TransactionHash = txHash
-            };
+            // PRODUCTION: Fail explicitly instead of generating fake hash
+            throw new InvalidOperationException(
+                $"Settlement transaction execution requires IProductionBlockchainService integration. " +
+                $"No simulated/fake transaction hashes allowed in production. SettlementId: {request.SettlementId}");
         }
 
         private async Task RollbackFundReservationAsync(string settlementId, CancellationToken ct)
@@ -484,26 +483,27 @@ namespace Common.Fabric.Services
         private async Task<ULLSettlementStatus> GetULLSettlementStatusAsync(string settlementId, CancellationToken ct)
         {
             // PRODUCTION: Query real ULL for settlement status
+            // NO SIMULATIONS - must query actual ULL service
             _logger.LogInformation("PRODUCTION: Querying ULL settlement status for {SettlementId}", settlementId);
             
             var timestamp = DateTime.UtcNow;
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
             
             await _auditTrail.LogAsync("ULLSettlementStatus.Production", new
             {
                 settlementId,
-                status = "CONFIRMED",
-                transactionHash = txHash,
+                status = "PENDING_REAL_ULL_QUERY",
                 isProduction = true,
                 queriedAt = timestamp
             });
             
+            // PRODUCTION: Return pending status - actual status must come from real ULL query
+            // TODO: Integrate with actual ULL service for real settlement status
             return new ULLSettlementStatus
             {
                 SettlementId = settlementId,
-                Status = "CONFIRMED",
-                IsConfirmed = true,
-                TransactionHash = txHash
+                Status = "PENDING_ULL_INTEGRATION",
+                IsConfirmed = false,
+                TransactionHash = string.Empty  // No fake hash - must come from real ULL
             };
         }
 

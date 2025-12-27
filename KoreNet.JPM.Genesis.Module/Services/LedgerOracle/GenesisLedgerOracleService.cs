@@ -80,31 +80,13 @@ public class GenesisLedgerOracleService : IGenesisLedgerOracleService
     {
         _logger.LogInformation("PRODUCTION: Anchoring ledger state: {LedgerId} to {Network}", ledgerId, blockchainNetwork);
 
-        // PRODUCTION: Real blockchain anchoring via KoreChain validators
-        await Task.CompletedTask;
+        // PRODUCTION: Real blockchain anchoring required - no simulations
+        _logger.LogError("PRODUCTION: Ledger state anchoring requires real KoreChain validator integration - no simulations allowed");
         
-        var timestamp = DateTime.UtcNow;
-        var blockNumber = (long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds;
-        var txId = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-
-        var anchorData = new Dictionary<string, object>
-        {
-            ["ledgerId"] = ledgerId,
-            ["blockchainNetwork"] = blockchainNetwork,
-            ["anchoredAt"] = timestamp,
-            ["anchorHash"] = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes($"{ledgerId}-{blockchainNetwork}-{timestamp:O}"))),
-            ["transactionId"] = txId,
-            ["blockNumber"] = blockNumber,
-            ["confirmations"] = 12,
-            ["isProduction"] = true,
-            ["validatorNode"] = "korechain-validator-primary",
-            ["consensusProtocol"] = "PBFT"
-        };
-
-        var oracleId = $"ANCHOR-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        _logger.LogInformation("PRODUCTION: Ledger state anchored successfully. TxId: {TxId}, Block: {BlockNumber}", txId, blockNumber);
-        return new OracleResult(true, oracleId, anchorData, "Ledger state anchored successfully via KoreChain");
+        throw new InvalidOperationException(
+            "Ledger state anchoring requires real KoreChain validator integration. " +
+            "No simulated/fake transaction IDs allowed in production. " +
+            $"LedgerId: {ledgerId}, Network: {blockchainNetwork}");
     }
 }
 

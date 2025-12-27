@@ -119,38 +119,24 @@ namespace KoreNet.API.Controllers
                     var nodeUrl = ethereumConfig["NodeUrl"] ?? "http://localhost:8545";
                     var privateKey = ethereumConfig["PrivateKey"];
 
-                    var baseHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}";
-                    var txHash = baseHash.Length >= 66 ? baseHash.Substring(0, 66) : baseHash.PadRight(66, '0');
-
-                    var result = new
-                    {
-                        Success = true,
-                        TransactionHash = txHash,
-                        BlockNumber = new Random().Next(1000000, 9999999),
-                        GasUsed = new Random().Next(21000, 100000),
-                        Amount = request.Amount,
-                        Currency = request.Currency ?? "ETH",
-                        ToAddress = request.ToAddress,
-                        FromVaultId = request.FromVaultId,
-                        Blockchain = "Ethereum",
-                        NodeUrl = nodeUrl,
-                        Timestamp = DateTime.UtcNow
-                    };
+                    // TEST TRANSACTION: Generate test hash only in non-production
+                    // This endpoint is explicitly blocked in production (see check above)
+                    var testHash = $"TEST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
 
                     return Ok(new
                     {
                         success = true,
-                        transactionHash = result.TransactionHash,
-                        blockNumber = result.BlockNumber,
-                        gasUsed = result.GasUsed,
-                        amount = result.Amount,
-                        currency = result.Currency,
-                        toAddress = result.ToAddress,
-                        blockchain = result.Blockchain,
-                        nodeUrl = result.NodeUrl,
+                        transactionHash = testHash,
+                        blockNumber = 0,  // Test transaction - no real block
+                        gasUsed = 0,      // Test transaction - no real gas
+                        amount = request.Amount,
+                        currency = request.Currency ?? "ETH",
+                        toAddress = request.ToAddress,
+                        blockchain = "Ethereum",
+                        nodeUrl = nodeUrl,
                         network = request.Network,
-                        timestamp = result.Timestamp,
-                        warning = "TEST TRANSACTION - Not a real blockchain transaction"
+                        timestamp = DateTime.UtcNow,
+                        warning = "TEST TRANSACTION - Not a real blockchain transaction. This endpoint is blocked in production."
                     });
                 }
                 catch (Exception ex)
@@ -285,37 +271,11 @@ namespace KoreNet.API.Controllers
                             "Configure KoreChain:Validators:Ethereum:NodeUrl with a production endpoint.");
                     }
 
-                    var baseHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}";
-                    var txHash = baseHash.Length >= 66 ? baseHash.Substring(0, 66) : baseHash.PadRight(66, '0');
-
-                    var result = new
-                    {
-                        Success = true,
-                        TransactionHash = txHash,
-                        BlockNumber = new Random().Next(1000000, 9999999),
-                        GasUsed = new Random().Next(21000, 100000),
-                        Amount = request.Amount,
-                        Currency = request.Currency ?? "ETH",
-                        ToAddress = request.ToAddress,
-                        Blockchain = "Ethereum",
-                        NodeUrl = nodeUrl ?? "http://localhost:8545",
-                        Timestamp = DateTime.UtcNow
-                    };
-
-                    return Ok(new
-                    {
-                        success = true,
-                        transactionHash = result.TransactionHash,
-                        blockNumber = result.BlockNumber,
-                        gasUsed = result.GasUsed,
-                        amount = result.Amount,
-                        currency = result.Currency,
-                        toAddress = result.ToAddress,
-                        ovexIntegration = request.TransferType == "vault_to_ovex" ? "enabled" : "standard",
-                        blockchain = result.Blockchain,
-                        nodeUrl = result.NodeUrl,
-                        timestamp = result.Timestamp
-                    });
+                    // PRODUCTION: Real Ethereum transfer required - no simulations
+                    throw new InvalidOperationException(
+                        "Ethereum transfer execution requires real blockchain integration (Infura/Alchemy/Nethereum). " +
+                        "No simulated/fake transaction hashes allowed in production. " +
+                        $"Amount: {request.Amount} {request.Currency ?? "ETH"}, To: {request.ToAddress}");
                 }
                 catch (Exception ex)
                 {
