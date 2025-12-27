@@ -87,9 +87,12 @@ global:
   serviceFqdns:
     fabricData: fabric-data.default.svc.cluster.local
     korenetApi: korenet-api.default.svc.cluster.local
-    rabbitmq: rabbitmq.default.svc.cluster.local
-    redisMaster: redis-master.default.svc.cluster.local
-    postgres: postgres.default.svc.cluster.local
+    # Azure Service Bus - no in-cluster RabbitMQ
+    azureServiceBus: korenet-servicebus.servicebus.windows.net
+    # Azure Cache for Redis
+    redisMaster: korenet-redis.redis.cache.windows.net
+    # Azure PostgreSQL Flexible Server
+    postgres: korenetprog.postgres.database.azure.com
     korechainApi: korechain-api.default.svc.cluster.local
     korechainListener: korechain-listener.default.svc.cluster.local
   database:
@@ -196,11 +199,16 @@ global:
       port: 50051
       useTls: true
       certificateSecret: "korenetcloud"
-    # LICK RabbitMQ Integration
-    rabbitmq:
+    # LICK Azure Service Bus Integration (RabbitMQ disabled)
+    azureServiceBus:
       enabled: true
       signMessages: true
       verifyMessages: true
+      namespace: korenet-servicebus
+    rabbitmq:
+      enabled: false
+      signMessages: false
+      verifyMessages: false
     # LICK Redis Integration
     redis:
       enabled: true
@@ -232,13 +240,19 @@ global:
     api: api.korenet.cloud
     hooks: hooks.korenet.cloud
   messageBus:
-    host: rabbitmq.korenet.svc.cluster.local
-    port: 5672
-    username: korenet
-    vhost: /
+    # Azure Service Bus - korenet-servicebus.servicebus.windows.net
+    type: azureServiceBus
+    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
+    # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+    namespace: korenet-servicebus
+    # Legacy RabbitMQ disabled - using Azure Service Bus
+    rabbitmqEnabled: false
   redis:
-    host: redis-master.korenet.svc.cluster.local
-    port: 6379
+    # Azure Cache for Redis - korenet-redis.redis.cache.windows.net
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
+    # Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
   bitcoin:
     rpcUser: korenet
     rpcPassword: korenet-bitcoin-rpc-password
