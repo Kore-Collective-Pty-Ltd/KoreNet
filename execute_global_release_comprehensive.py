@@ -81,7 +81,8 @@ PRESERVED_ACCOUNTS = {
     },
 }
 
-EXCLUDED_BANKS = ["HSBC_HK", "HSBC_HONG_KONG", "HSBCHKHH", "HSBCHKHHHKH"]
+# EXCLUDED_BANKS - REMOVED: No longer excluding HSBC HK
+EXCLUDED_BANKS = []
 
 
 class LICKAuthenticator:
