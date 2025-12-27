@@ -47,23 +47,8 @@ WISE_CARD_EXCLUSION = {
     "reason": "Wise card pairing preserved as per operational requirements",
 }
 
-INVESTEC_ESCROW_EXCLUSION = {
-    "bank_name": "Investec Bank Limited",
-    "swift_code": "IVESZAJJ",
-    "account_name": "Marjorie Bingham Escrow Account",
-    "account_number": "INVESTEC-NOSTRO-MARJORIE-20B",
-    "amount": "20B USD",
-    "reason": "20B USD Investec escrow preserved as per user instructions",
-}
-
-BOC_ESCROW_EXCLUSION = {
-    "bank_name": "Bank of China",
-    "swift_code": "BKCHCNBJ",
-    "account_name": "KoreNet Escrow Account",
-    "account_number": "BOC-ESCROW-20B-USD",
-    "amount": "20B USD",
-    "reason": "20B USD Bank of China escrow preserved as per user instructions",
-}
+# INVESTEC_ESCROW_EXCLUSION - REMOVED: No longer preserving Investec 20B escrow
+# BOC_ESCROW_EXCLUSION - REMOVED: No longer preserving Bank of China 20B escrow
 
 
 def get_auth_headers():
@@ -94,54 +79,9 @@ def get_session():
 
 
 def is_excluded_escrow_vault(vault):
-    """Check if vault is excluded Investec or BOC escrow"""
-    vault_id = vault.get("vaultId", "").lower()
-    vault_name = vault.get("vaultName", "").lower()
-    account_number = vault.get("accountNumber", "").lower()
-    owner_id = vault.get("ownerId", "").lower()
-
-    investec_patterns = [
-        "investec",
-        "marjorie",
-        "nostro",
-        "investec-nostro-marjorie-20b",
-        "iveszajj",
-        "marjorie.bingham",
-    ]
-
-    boc_patterns = [
-        "bank of china",
-        "boc-escrow-20b-usd",
-        "bkchcnbj",
-        "china",
-        "boc",
-        "escrow",
-    ]
-
-    for pattern in investec_patterns:
-        if (
-            pattern in vault_id
-            or pattern in vault_name
-            or pattern in account_number
-            or pattern in owner_id
-        ):
-            logger.info(
-                f"ðŸ”’ EXCLUDED: Vault {vault_id} matches Investec escrow pattern: {pattern}"
-            )
-            return True
-
-    for pattern in boc_patterns:
-        if (
-            pattern in vault_id
-            or pattern in vault_name
-            or pattern in account_number
-            or pattern in owner_id
-        ):
-            logger.info(
-                f"ðŸ”’ EXCLUDED: Vault {vault_id} matches BOC escrow pattern: {pattern}"
-            )
-            return True
-
+    """Check if vault is excluded - BOC and Investec 20B escrow no longer preserved"""
+    # NOTE: Investec 20B and BOC 20B escrow accounts are NO LONGER preserved
+    # They will now be included in fund release operations
     return False
 
 

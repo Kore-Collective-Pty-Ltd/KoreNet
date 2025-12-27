@@ -33,11 +33,12 @@ RUN_TRANSFORM_ERROR_SCAN = True
 RUN_CONNECTOR_HEALTH_CHECK = True
 FORCE_REPLAY = True
 
+# HSBC_HK_EXCLUSIONS - REMOVED: No longer excluding HSBC HK transactions
 HSBC_HK_EXCLUSIONS = {
-    "bank_codes": ["HSBCHKHH"],
-    "countries": ["HK"],
-    "bank_names": ["HSBC Hong Kong", "HSBC HONG KONG"],
-    "transaction_ids": []  # Add specific transaction IDs if provided
+    "bank_codes": [],
+    "countries": [],
+    "bank_names": [],
+    "transaction_ids": []
 }
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
