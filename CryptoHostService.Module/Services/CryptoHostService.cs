@@ -91,18 +91,13 @@ public class CryptoHostService : ICryptoHostService
     {
         _logger.LogInformation("Generating deposit address for wallet {WalletId} on {Network}", walletId, network);
         
-        var address = network switch
-        {
-            "Bitcoin" => $"bc1q{Guid.NewGuid():N}".Substring(0, 42),
-            "Ethereum" => $"0x{Guid.NewGuid():N}".Substring(0, 42),
-            "TRON" => $"T{Guid.NewGuid():N}".Substring(0, 34),
-            "Solana" => $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44),
-            _ => $"0x{Guid.NewGuid():N}".Substring(0, 42)
-        };
-
-        return Task.FromResult(new DepositAddress(
-            walletId, address, network, null, DateTime.UtcNow, null
-        ));
+        // PRODUCTION: Real deposit address generation required - no simulations
+        _logger.LogError("PRODUCTION: Deposit address generation requires real wallet provider integration - no simulations allowed");
+        
+        throw new InvalidOperationException(
+            "Deposit address generation requires real wallet provider integration. " +
+            "No simulated/fake addresses allowed in production. " +
+            $"WalletId: {walletId}, Network: {network}");
     }
 
     public Task<IEnumerable<CryptoTransaction>> GetTransactionHistoryAsync(string walletId, DateTime from, DateTime to)
