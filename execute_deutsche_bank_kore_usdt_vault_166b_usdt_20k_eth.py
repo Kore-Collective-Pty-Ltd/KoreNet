@@ -191,10 +191,22 @@ class DeutscheBankKoreUSDTVaultCreator:
             from azure.identity import ClientSecretCredential
             from azure.keyvault.secrets import SecretClient
 
+            # Parse Azure Service Principal JSON from environment
+            sp_json = os.getenv("Azure_Service_Principal", "{}")
+            sp = json.loads(sp_json) if sp_json else {}
+
+            tenant_id = sp.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+            client_id = sp.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+            client_secret = sp.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
+
+            if not all([tenant_id, client_id, client_secret]):
+                print("[AUTH] Missing Azure credentials for Key Vault access")
+                return ""
+
             credential = ClientSecretCredential(
-                tenant_id=os.getenv("AZURE_TENANT_ID"),
-                client_id=os.getenv("AZURE_CLIENT_ID"),
-                client_secret=os.getenv("AZURE_CLIENT_SECRET"),
+                tenant_id=tenant_id,
+                client_id=client_id,
+                client_secret=client_secret,
             )
 
             vault_url = "https://koreconfigsa.vault.azure.net"
@@ -265,10 +277,22 @@ class DeutscheBankKoreUSDTVaultCreator:
             from azure.identity import ClientSecretCredential
             from azure.keyvault.secrets import SecretClient
 
+            # Parse Azure Service Principal JSON from environment
+            sp_json = os.getenv("Azure_Service_Principal", "{}")
+            sp = json.loads(sp_json) if sp_json else {}
+
+            tenant_id = sp.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+            client_id = sp.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+            client_secret = sp.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
+
+            if not all([tenant_id, client_id, client_secret]):
+                print("[LICK] Missing Azure credentials for Key Vault access")
+                return ""
+
             credential = ClientSecretCredential(
-                tenant_id=os.getenv("AZURE_TENANT_ID"),
-                client_id=os.getenv("AZURE_CLIENT_ID"),
-                client_secret=os.getenv("AZURE_CLIENT_SECRET"),
+                tenant_id=tenant_id,
+                client_id=client_id,
+                client_secret=client_secret,
             )
 
             vault_url = "https://koreconfigsa.vault.azure.net"
