@@ -26,7 +26,8 @@ if (!string.IsNullOrWhiteSpace(sentinelKrptEndpoint))
 }
 else
 {
-    builder.Services.AddSingleton<IKrptSentinelNotifier, NoOpKrptSentinelNotifier>();
+    // Use production Sentinel HTTP notifier (connects to sentinelapi.korenet.cloud)
+    builder.Services.AddSingleton<IKrptSentinelNotifier, SentinelHttpNotifier>();
 }
 
 // Register KRPT Event Publisher based on configuration (Service Bus path)
@@ -85,8 +86,8 @@ if (!string.IsNullOrWhiteSpace(koreChainGatewayUrl))
 }
 else
 {
-    // No configuration - use no-op anchor (default for local dev)
-    builder.Services.AddSingleton<IKrptKoreChainAnchor, NoOpKoreChainAnchor>();
+    // Use production KoreChain anchor service (connects to korechain.korenet.cloud)
+    builder.Services.AddSingleton<IKrptKoreChainAnchor, KoreChainAnchorService>();
 }
 
 // Register KRPT Sentinel Forwarder based on configuration
@@ -131,7 +132,8 @@ if (!string.IsNullOrWhiteSpace(koreLedgerUrl))
 }
 else
 {
-    builder.Services.AddSingleton<IKrptLedgerAnchor, NoOpKrptLedgerAnchor>();
+    // Use production KoreLedger anchor service (connects to koreledger.korenet.cloud)
+    builder.Services.AddSingleton<IKrptLedgerAnchor, KoreLedgerAnchorService>();
 }
 
 // Register Universal Transaction Visibility Services
@@ -153,8 +155,8 @@ if (!string.IsNullOrWhiteSpace(koreNetApiUrl) && !koreNetApiUrl.Contains("localh
 }
 else
 {
-    // Use in-memory data source for local development
-    builder.Services.AddSingleton<IKoreTransactionDataSource, InMemoryKoreTransactionDataSource>();
+    // Use PostgreSQL data source (connects to Azure PostgreSQL)
+    builder.Services.AddSingleton<IKoreTransactionDataSource, PostgresKoreTransactionDataSource>();
 }
 
 // Register mapper and visibility service

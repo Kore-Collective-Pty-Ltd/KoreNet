@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0-noble AS base
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8081
 EXPOSE 50051
