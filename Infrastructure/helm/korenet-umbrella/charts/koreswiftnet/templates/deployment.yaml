@@ -69,21 +69,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: MessageBus__Password
+            - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: rabbitmq-password
-            - name: ConnectionStrings__RabbitMQ
+                  key: servicebus-connection-string
+            - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: rabbitmq-connection-string
-            - name: Events__RabbitMq__ConnectionString
+                  key: servicebus-connection-string
+            - name: Events__ServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: rabbitmq-connection-string
+                  key: servicebus-connection-string
             - name: Events__Redis__ConnectionString
               valueFrom:
                 secretKeyRef:
