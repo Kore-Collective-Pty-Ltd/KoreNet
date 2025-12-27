@@ -73,33 +73,18 @@ public class CryptoHostService : ICryptoHostService
         _logger.LogInformation("Sending {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
         
         // PRODUCTION: Real crypto transaction via integrated wallet providers
-        _logger.LogInformation("PRODUCTION: Executing crypto transaction via integrated providers");
+        // NO SIMULATIONS - must use actual blockchain service
+        _logger.LogInformation("PRODUCTION: Crypto transaction requires real blockchain integration");
         
         var timestamp = DateTime.UtcNow;
         var transactionId = $"TX-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-        var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N").Substring(0, 16)}";
-        var fee = request.Symbol switch
-        {
-            "BTC" => 0.0001m,
-            "ETH" => 0.005m,
-            "USDT" => 1m,
-            _ => 0.01m
-        };
-
-        var transaction = new CryptoTransaction(
-            transactionId, txHash, "Send",
-            request.Amount, request.Symbol, request.Network,
-            "Pending", DateTime.UtcNow, null, request.ToAddress, fee, 0
-        );
-
-        if (_transactions.TryGetValue(request.WalletId, out var txList))
-            txList.Add(transaction);
-
-        return Task.FromResult(new CryptoTransactionResult(
-            transactionId, txHash, "Pending",
-            request.Amount, request.Symbol, request.Network,
-            fee, DateTime.UtcNow
-        ));
+        
+        // PRODUCTION: Fail explicitly instead of generating fake hash
+        // TODO: Integrate with IProductionBlockchainService for real blockchain transactions
+        throw new InvalidOperationException(
+            $"Crypto transaction execution requires IProductionBlockchainService integration. " +
+            $"No simulated/fake transaction hashes allowed in production. " +
+            $"TransactionId: {transactionId}, Amount: {request.Amount} {request.Symbol}, To: {request.ToAddress}");
     }
 
     public Task<DepositAddress> GenerateDepositAddressAsync(string walletId, string network)
