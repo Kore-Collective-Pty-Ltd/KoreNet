@@ -478,30 +478,13 @@ namespace KoreNet.API.Services
                 contractAddress, operation);
             
             // PRODUCTION: Real escrow contract execution via KoreChain
-            _logger.LogInformation("PRODUCTION: Executing escrow contract via KoreChain for {ContractAddress}", contractAddress);
+            // NO SIMULATIONS - must use actual smart contract integration
+            _logger.LogError("PRODUCTION: Escrow contract execution requires real KoreChain integration - no simulations allowed for ContractAddress: {ContractAddress}", Utilities.LogSanitizer.SanitizeForLog(contractAddress));
             
-            var timestamp = DateTime.UtcNow;
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-            var blockNumber = (long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds;
-            
-            return new EscrowContractResult
-            {
-                ContractAddress = contractAddress,
-                Operation = operation,
-                Timestamp = timestamp,
-                TransactionHash = txHash,
-                BlockNumber = blockNumber,
-                GasUsed = 145000,
-                Success = true,
-                ContractState = "Executed",
-                EventsEmitted = new List<string>
-                {
-                    "EscrowCreated",
-                    "FundsLocked",
-                    "ConditionsMet",
-                    "FundsReleased"
-                }
-            };
+            throw new InvalidOperationException(
+                $"Escrow contract execution requires real KoreChain smart contract integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ContractAddress: {contractAddress}, Operation: {operation}");
         }
 
         public async Task<UniversalModuleResult> InvokeUniversalModuleAsync(
