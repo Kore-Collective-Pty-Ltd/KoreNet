@@ -468,7 +468,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
                     },
                     ExecutionProfile = ExecutionProfile.STANDARD
                 },
-                LickSignature = "[LICK_SIGNATURE_PLACEHOLDER]",
+                LickSignature = string.Empty,  // No placeholder - must be signed with real LICK credentials
                 LickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(),
                 SignerId = "koreorchestrator",
                 Priority = 1

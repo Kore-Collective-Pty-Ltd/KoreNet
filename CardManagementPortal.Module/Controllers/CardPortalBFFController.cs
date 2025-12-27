@@ -3276,7 +3276,7 @@ public class CardPortalBFFController : ControllerBase
             {
                 success = true,
                 escrowId = escrowId,
-                escrowAddress = $"0x{Guid.NewGuid().ToString("N").Substring(0, 40)}",
+                escrowAddress = string.Empty,  // No fake address - must come from real escrow contract deployment
                 email = userEmail,
                 status = "Created",
                 multiSigSupport = escrowRequest.requireMultiSig,
