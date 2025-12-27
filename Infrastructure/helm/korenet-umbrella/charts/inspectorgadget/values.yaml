@@ -62,12 +62,14 @@ env:
     value: "7.7.7"
   - name: Azure__KeyVault__VaultUri
     value: "https://koreconfigsa.vault.azure.net/"
-  - name: RabbitMQ__HostName
-    value: "rabbitmq.default.svc.cluster.local"
-  - name: RabbitMQ__Port
-    value: "5672"
+  # Azure Service Bus - replaces RabbitMQ
+  - name: AzureServiceBus__Namespace
+    value: "korenet-servicebus.servicebus.windows.net"
+  - name: AzureServiceBus__Port
+    value: "5671"
+  # Azure Cache for Redis
   - name: Redis__ConnectionString
-    value: "redis-master.default.svc.cluster.local:6379"
+    value: "korenet-redis.redis.cache.windows.net:6380,ssl=true"
   - name: PostgreSQL__ConnectionString
     valueFrom:
       secretKeyRef:

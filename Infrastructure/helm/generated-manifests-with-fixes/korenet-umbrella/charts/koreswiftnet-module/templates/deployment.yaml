@@ -56,10 +56,14 @@ spec:
               value: api.korenet.cloud
             - name: Fabric__GrpcEndpoint
               value: "http://fabric-grpc.default.svc.cluster.local:50051"
-            - name: RabbitMQ__Host
-              value: "rabbitmq.default.svc.cluster.local"
+            # Azure Service Bus - replaces RabbitMQ
+            - name: AzureServiceBus__Namespace
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: AzureServiceBus__Port
+              value: "5671"
+            # Azure Cache for Redis
             - name: Redis__ConnectionString
-              value: "redis.default.svc.cluster.local:6379"
+              value: "korenet-redis.redis.cache.windows.net:6380,ssl=true"
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
@@ -70,11 +74,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret-key
-            - name: MessageBus__Password
+            # Azure Service Bus connection string from Key Vault
+            - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: rabbitmq-password
+                  key: servicebus-connection-string
+                  optional: true
           livenessProbe:
             failureThreshold: 3
             httpGet:
