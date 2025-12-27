@@ -86,20 +86,23 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
-  - name: RABBITMQ_HOST
-    value: "rabbitmq"
-  - name: RABBITMQ_PORT
-    value: "5672"
-  - name: RABBITMQ_USER
-    value: "korenet"
-  - name: RABBITMQ_PASSWORD
+  - name: AZURE_SERVICEBUS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: RABBITMQ_PASSWORD
+        key: servicebus-connection-string
+  - name: AZURE_SERVICEBUS_NAMESPACE
+    value: "korenet-servicebus"
   - name: REDIS_HOST
-    value: "redis"
+    value: "korenet-redis.redis.cache.windows.net"
   - name: REDIS_PORT
-    value: "6379"
+    value: "6380"
+  - name: REDIS_SSL
+    value: "true"
+  - name: REDIS_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: redis-password
   - name: SENTINEL_TRACE_URL
     value: "sentinel.korenet.cloud:443"
