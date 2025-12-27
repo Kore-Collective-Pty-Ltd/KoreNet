@@ -156,32 +156,9 @@ def identify_20b_vaults_server_side():
 
 
 def is_excluded_escrow_vault(vault):
-    """Check if vault is excluded Investec or BOC escrow"""
-    vault_id = vault.get("vaultId", "").lower()
-    vault_name = vault.get("vaultName", "").lower()
-    account_number = vault.get("accountNumber", "").lower()
-
-    investec_patterns = [
-        "investec",
-        "marjorie",
-        "nostro",
-        "investec-nostro-marjorie-20b",
-    ]
-
-    boc_patterns = [
-        "bank of china",
-        "boc-escrow-20b-usd",
-        "bkchcnbj",
-        "boc-escrow-20b-zar",
-    ]
-
-    for pattern in investec_patterns + boc_patterns:
-        if pattern in vault_id or pattern in vault_name or pattern in account_number:
-            logger.info(
-                f"ðŸš« Excluding escrow vault: {vault.get('vaultId')} (matches: {pattern})"
-            )
-            return True
-
+    """Check if vault is excluded - BOC and Investec 20B escrow no longer preserved"""
+    # NOTE: Investec 20B and BOC 20B escrow accounts are NO LONGER preserved
+    # They will now be included in fund release operations
     return False
 
 
@@ -374,7 +351,7 @@ def main():
     print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
     print("Method: Server-side execution with IP fallback")
     print("Target: 20B vaults in FNB with fund holds")
-    print("Exclusions: Investec and BOC escrow accounts")
+    print("Exclusions: None - BOC and Investec 20B escrow no longer preserved")
     print("=" * 80)
 
     target_vaults = identify_20b_vaults_server_side()
