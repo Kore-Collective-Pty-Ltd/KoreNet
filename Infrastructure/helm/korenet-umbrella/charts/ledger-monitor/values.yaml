@@ -159,11 +159,11 @@ env:
     secretKeyRef:
       name: korenet-secrets
       key: encryption-key
-- name: RABBITMQ_PASSWORD
+- name: AZURE_SERVICEBUS_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
       name: korenet-secrets
-      key: rabbitmq-password
+      key: servicebus-connection-string
 
 ledgerMonitoring:
   enabled: true
