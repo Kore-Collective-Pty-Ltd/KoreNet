@@ -8,7 +8,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class BlockchainController : ControllerBase
     {
         private readonly IProductionBlockchainService _blockchainService;
