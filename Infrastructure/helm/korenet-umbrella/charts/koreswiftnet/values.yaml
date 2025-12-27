@@ -93,10 +93,13 @@ env:
   value: '6'
 - name: SwiftNet__RetryBackoffSeconds
   value: '1'
-- name: MessageBus__Host
-  value: rabbitmq.default.svc.cluster.local
+# Azure Service Bus - replaces RabbitMQ
+- name: MessageBus__Type
+  value: 'AzureServiceBus'
+- name: MessageBus__Namespace
+  value: 'korenet-servicebus.servicebus.windows.net'
 - name: MessageBus__Port
-  value: '5672'
+  value: '5671'
 - name: MessageBus__Exchange
   value: korenet.swiftnet
 - name: MessageBus__RoutingKey

@@ -63,12 +63,15 @@ spec:
           value: "koreoracle.default.svc.cluster.local:8080"
         - name: KOREBRIDGE_SERVICE
           value: "korenet-korebridge.default.svc.cluster.local:8080"
+        # Azure PostgreSQL Flexible Server
         - name: POSTGRES_SERVICE
-          value: "postgres.default.svc.cluster.local:5432"
+          value: "korenetprog.postgres.database.azure.com:5432"
+        # Azure Cache for Redis
         - name: REDIS_SERVICE
-          value: "redis-master.default.svc.cluster.local:6379"
-        - name: RABBITMQ_SERVICE
-          value: "rabbitmq.default.svc.cluster.local:5672"
+          value: "korenet-redis.redis.cache.windows.net:6380"
+        # Azure Service Bus - replaces RabbitMQ
+        - name: AZURE_SERVICEBUS_NAMESPACE
+          value: "korenet-servicebus.servicebus.windows.net"
         - name: SECURITY_LEVEL
           value: "MAXIMUM"
         - name: ORCHESTRATION_MODE
@@ -118,9 +121,12 @@ data:
     KORECHAIN_API=korechain-api.default.svc.cluster.local:8080
     KOREORACLE=koreoracle.default.svc.cluster.local:8080
     KOREBRIDGE=korenet-korebridge.default.svc.cluster.local:8080
-    POSTGRES=postgres.default.svc.cluster.local:5432
-    REDIS=redis-master.default.svc.cluster.local:6379
-    RABBITMQ=rabbitmq.default.svc.cluster.local:5672
+    # Azure PostgreSQL Flexible Server
+    POSTGRES=korenetprog.postgres.database.azure.com:5432
+    # Azure Cache for Redis
+    REDIS=korenet-redis.redis.cache.windows.net:6380
+    # Azure Service Bus - replaces RabbitMQ
+    AZURE_SERVICEBUS=korenet-servicebus.servicebus.windows.net
     
     # Security Configuration
     SECURITY_LEVEL=MAXIMUM

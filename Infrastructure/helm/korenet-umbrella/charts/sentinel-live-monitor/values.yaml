@@ -118,14 +118,18 @@ env:
     value: "https://sentinelapi.korenet.cloud"
   - name: FABRIC_DATA_GRPC_URL
     value: "http://fabric-data:50051"
-  - name: RABBITMQ_HOST
-    value: "rabbitmq.default.svc.cluster.local"
-  - name: RABBITMQ_PORT
-    value: "5672"
+  # Azure Service Bus - replaces RabbitMQ
+  - name: AZURE_SERVICEBUS_NAMESPACE
+    value: "korenet-servicebus.servicebus.windows.net"
+  - name: AZURE_SERVICEBUS_PORT
+    value: "5671"
+  # Azure Cache for Redis
   - name: REDIS_HOST
-    value: "redis-master.default.svc.cluster.local"
+    value: "korenet-redis.redis.cache.windows.net"
   - name: REDIS_PORT
-    value: "6379"
+    value: "6380"
+  - name: REDIS_SSL
+    value: "true"
 
 envFrom:
   - secretRef:
