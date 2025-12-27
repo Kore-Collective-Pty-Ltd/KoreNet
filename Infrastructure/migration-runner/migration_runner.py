@@ -4,7 +4,7 @@ Enhanced Migration Runner for PostgreSQL - Containerized Version with Orchestrat
 Runs KoreNet migration scripts with monitoring, validation, and cross-module integration
 
 Version: 7.7.7
-Features: Prometheus metrics, health endpoints, RabbitMQ events, Redis caching, rollback support
+Features: Prometheus metrics, health endpoints, Azure Service Bus events, Azure Cache for Redis, rollback support
 """
 
 import os
@@ -35,12 +35,21 @@ except ImportError:
     logging.warning("prometheus_client not available, metrics disabled")
 
 try:
+    from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+    AZURE_SERVICEBUS_AVAILABLE = True
+except ImportError:
+    AZURE_SERVICEBUS_AVAILABLE = False
+    logging.warning("azure-servicebus not available, Azure Service Bus integration disabled")
+
+# Legacy RabbitMQ support (deprecated - use Azure Service Bus)
+try:
     import pika
 
     RABBITMQ_AVAILABLE = True
 except ImportError:
     RABBITMQ_AVAILABLE = False
-    logging.warning("pika not available, RabbitMQ integration disabled")
+    logging.warning("pika not available, legacy RabbitMQ integration disabled")
 
 try:
     import redis
@@ -61,12 +70,18 @@ except ImportError:
 POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING", "")
 SCRIPTS_DIR = "/app/korenet"
 SLACK_WEBHOOK_URL = os.getenv("SLACK_WEBHOOK_URL", "")
-RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "rabbitmq.default.svc.cluster.local")
+# Azure Service Bus configuration (replaces RabbitMQ)
+AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING", "")
+AZURE_SERVICEBUS_NAMESPACE = os.getenv("AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net")
+# Legacy RabbitMQ configuration (deprecated - use Azure Service Bus)
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "")
 RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", "5672"))
 RABBITMQ_USER = os.getenv("RABBITMQ_USER", "korenet")
 RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD", "")
-REDIS_HOST = os.getenv("REDIS_HOST", "redis-master")
-REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
+# Azure Cache for Redis configuration
+REDIS_HOST = os.getenv("REDIS_HOST", "korenet-redis.redis.cache.windows.net")
+REDIS_PORT = int(os.getenv("REDIS_PORT", "6380"))
+REDIS_SSL = os.getenv("REDIS_SSL", "true").lower() == "true"
 METRICS_PORT = int(os.getenv("METRICS_PORT", "9090"))
 HEALTH_PORT = int(os.getenv("HEALTH_PORT", "8080"))
 ENABLE_ROLLBACK = os.getenv("ENABLE_ROLLBACK", "true").lower() == "true"

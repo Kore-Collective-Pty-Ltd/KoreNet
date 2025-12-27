@@ -63,16 +63,20 @@ env:
   value: PRODUCTION
 - name: GrpcServices__FabricData
   value: http://fabric-data.default.svc.cluster.local:50051
-- name: MessageBus__Host
-  value: rabbitmq.default.svc.cluster.local
+# Azure Service Bus - replaces RabbitMQ
+- name: MessageBus__Type
+  value: 'AzureServiceBus'
+- name: MessageBus__Namespace
+  value: 'korenet-servicebus.servicebus.windows.net'
 - name: MessageBus__Port
-  value: '5672'
-- name: MessageBus__Username
-  value: korenet
+  value: '5671'
+# Azure Cache for Redis
 - name: Redis__Host
-  value: redis-master.default.svc.cluster.local
+  value: 'korenet-redis.redis.cache.windows.net'
 - name: Redis__Port
-  value: '6379'
+  value: '6380'
+- name: Redis__Ssl
+  value: 'true'
 - name: PolicyEngine__Enabled
   value: 'true'
 - name: ComplianceCheck__Enabled
@@ -111,8 +115,13 @@ env:
   value: 'true'
 - name: Notifications__MaxRetryAttempts
   value: '3'
-- name: ConnectionStrings__RabbitMQ
-  value: amqp://korenet:korenet-prod-rabbitmq@korenet-rabbitmq.default.svc.cluster.local:5672/
+# Azure Service Bus connection string from Key Vault
+- name: ConnectionStrings__AzureServiceBus
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: servicebus-connection-string
+      optional: true
 livenessProbe:
   httpGet:
     path: /health
