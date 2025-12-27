@@ -629,9 +629,10 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 });
 
                 // PRODUCTION: Real blockchain anchor via KoreChain
-                _logger.LogInformation("PRODUCTION: Generating blockchain anchor via KoreChain for bond {BondId}", bondId);
+                // Note: Blockchain anchor must come from real KoreChain integration, not generated
+                _logger.LogInformation("PRODUCTION: Bond verification completed for {BondId} - blockchain anchoring pending real integration", bondId);
                 var timestamp = DateTime.UtcNow;
-                var blockchainAnchor = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
+                var blockchainAnchor = string.Empty;  // No fake hash - must come from real blockchain integration
                 
                 return new Controllers.VerificationResult
                 {
@@ -677,7 +678,12 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     isProduction = true
                 });
 
-                var contractAddress = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 28)}";
+                // PRODUCTION: Contract address must come from real smart contract deployment
+                // TODO: Integrate with KoreChain for real contract deployment
+                throw new InvalidOperationException(
+                    $"Bond tokenization requires real KoreChain smart contract deployment. " +
+                    $"No simulated/fake contract addresses allowed in production. " +
+                    $"BondId: {request.BondId}");
 
                 await _auditTrail.LogAsync("TOKENIZATION_COMPLETED", new
                 {
@@ -916,7 +922,8 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 var bondId = string.IsNullOrEmpty(request.BondId) 
                     ? $"ACQ-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}" 
                     : request.BondId;
-                var certificateHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
+                // PRODUCTION: Certificate hash must come from real blockchain anchoring
+                var certificateHash = string.Empty;  // No fake hash - must come from real blockchain integration
 
                 await _auditTrail.LogAsync("ACQUISITION_BOND_CREATED", new
                 {
