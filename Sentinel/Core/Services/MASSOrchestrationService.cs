@@ -893,7 +893,7 @@ public class MASSOrchestrationService
                 Bytecode = bridgeConfig.Bytecode,
                 IPFSHash = bridgeConfig.IPFS,
                 ComplianceConfig = bridgeConfig.Compliance,
-                DeploymentAddress = $"0x{Guid.NewGuid():N}"[..42],
+                DeploymentAddress = string.Empty,  // No fake address - must come from real contract deployment
                 DeploymentStatus = "SUCCESS",
                 GasUsed = 8500000,
                 DeployedAt = DateTime.UtcNow

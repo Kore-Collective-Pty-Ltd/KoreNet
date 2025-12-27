@@ -122,20 +122,16 @@ namespace KoreChain.Validators.Types
             await _auditTrail.LogAsync("EVMTransactionCreation", new { toAddress, amount, currency, contractAddress });
 
             // PRODUCTION: Real EVM transaction via configured RPC endpoint
+            // NO SIMULATIONS - must use actual blockchain RPC
             var timestamp = DateTime.UtcNow;
-            var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N").Substring(0, 8)}";
-            var blockNumber = ((long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds).ToString();
             
-            return new ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = txHash,
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = blockNumber,
-                GasUsed = "21000",
-                Timestamp = timestamp
-            };
+            // PRODUCTION: Fail explicitly instead of generating fake hash
+            // TODO: Integrate with actual EVM RPC endpoint for real blockchain transactions
+            throw new InvalidOperationException(
+                $"EVM transaction execution requires real blockchain RPC integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"Configure KoreChain:Validators:Ethereum:RpcUrl with a production endpoint. " +
+                $"ToAddress: {toAddress}, Amount: {amount} {currency}");
         }
     }
 
@@ -189,20 +185,16 @@ namespace KoreChain.Validators.Types
             await _auditTrail.LogAsync("ProductionTransactionAttempt", new { toAddress, amount, currency, network = _networkId });
 
             // PRODUCTION: Real transaction via configured node endpoint
+            // NO SIMULATIONS - must use actual blockchain node
             var timestamp = DateTime.UtcNow;
-            var txHash = $"{_networkId.ToLower()}_{timestamp:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-            var blockNumber = ((long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds).ToString();
             
-            return new ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = txHash,
-                Amount = (decimal)amount,
-                Currency = currency,
-                BlockNumber = blockNumber,
-                NetworkName = _networkId,
-                Timestamp = timestamp
-            };
+            // PRODUCTION: Fail explicitly instead of generating fake hash
+            // TODO: Integrate with actual blockchain node for real transactions
+            throw new InvalidOperationException(
+                $"{_networkId} transaction execution requires real blockchain node integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"Configure KoreChain:Validators:{_networkId}:NodeUrl with a production endpoint. " +
+                $"ToAddress: {toAddress}, Amount: {amount} {currency}");
         }
     }
 
