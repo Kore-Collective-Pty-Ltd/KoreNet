@@ -8,9 +8,9 @@ data:
     {
       "default": {
         "korenet-secrets": {
-          "rabbitmq-connection-string": "amqp://user:password@rabbitmq.default.svc.cluster.local:5672",
-          "redis-connection-string": "redis://redis-master.default.svc.cluster.local:6379",
-          "postgres-connection-string": "postgresql://postgres:postgres@postgresql.default.svc.cluster.local:5432/korenet"
+          "azure-servicebus-connection-string": "Endpoint=sb://korenet-servicebus.servicebus.windows.net/",
+          "redis-connection-string": "korenet-redis.redis.cache.windows.net:6380,ssl=true",
+          "postgres-connection-string": "postgresql://bryanadmin@korenetprog.postgres.database.azure.com:5432/korenet_fabric?sslmode=require"
         }
       },
       "rwx_storage_class": "azurefile"
