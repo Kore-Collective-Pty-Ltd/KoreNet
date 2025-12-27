@@ -624,41 +624,15 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<KoreVaultTracking> CreateKoreVaultTrackingAsync(string vaultId, decimal amount, string currency)
+        private Task<KoreVaultTracking> CreateKoreVaultTrackingAsync(string vaultId, decimal amount, string currency)
         {
-            // PRODUCTION: Real escrow smart contract deployment via KoreChain
-            _logger.LogInformation("PRODUCTION: Creating vault tracking with escrow smart contract for vault {VaultId}", vaultId);
+            // PRODUCTION: Real escrow smart contract deployment required - no simulations
+            _logger.LogError("PRODUCTION: Vault tracking with escrow smart contract requires real KoreChain deployment - no simulations allowed");
             
-            var timestamp = DateTime.UtcNow;
-            var escrowAddress = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 28)}";
-            
-            var tracking = new KoreVaultTracking
-            {
-                TrackingId = _koreIdService.GenerateKoreId(KoreIdType.Standard),
-                VaultId = vaultId,
-                CurrentBalance = amount,
-                Currency = currency,
-                CallableStatus = "active",
-                LastUpdated = timestamp,
-                Transactions = new List<VaultTransaction>(),
-                FundsEscrowed = true,
-                EscrowSmartContractAddress = escrowAddress
-            };
-
-            var initialTransaction = new VaultTransaction
-            {
-                TransactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
-                Timestamp = DateTime.UtcNow,
-                TransactionType = "initial_funding",
-                Amount = amount,
-                Currency = currency,
-                Status = "completed",
-                Description = "Initial bond funding"
-            };
-            tracking.Transactions.Add(initialTransaction);
-
-            await Task.CompletedTask;
-            return tracking;
+            throw new InvalidOperationException(
+                "Vault tracking with escrow smart contract requires real KoreChain deployment. " +
+                "No simulated/fake escrow addresses allowed in production. " +
+                $"VaultId: {vaultId}");
         }
 
         private async Task<PlatformAccessProvisioning> ProvisionPlatformAccessAsync(string bondId, int windowDays)
@@ -1206,32 +1180,13 @@ namespace KoreNet.API.Services
                     return new BondTokenizationResult { Success = false, Error = "Bond is not active" };
                 }
 
-                var tokenId = $"BOND-TOKEN-{Guid.NewGuid():N}";
-                var tokenSymbol = string.IsNullOrEmpty(request.TokenSymbol) ? $"BOND{bond.BondId[^6..]}" : request.TokenSymbol;
-                var tokenAmount = bond.BondAmount * (request.TokenizationPercentage / 100m);
-                var contractAddress = $"0x{Guid.NewGuid():N}";
-
-                await _auditTrail.LogAsync("bond_tokenized", new
-                {
-                    bondId = request.BondId,
-                    tokenId,
-                    tokenSymbol,
-                    tokenAmount,
-                    contractAddress,
-                    requestedBy = request.RequestedBy
-                });
-
-                return new BondTokenizationResult
-                {
-                    Success = true,
-                    BondId = request.BondId,
-                    TokenId = tokenId,
-                    TokenSymbol = tokenSymbol,
-                    TokenAmount = tokenAmount,
-                    ContractAddress = contractAddress,
-                    BlockchainNetwork = "Binance_Smart_Chain",
-                    TokenizationDate = DateTime.UtcNow
-                };
+                // PRODUCTION: Real bond tokenization requires smart contract deployment - no simulations
+                _logger.LogError("PRODUCTION: Bond tokenization requires real smart contract deployment - no simulations allowed");
+                
+                throw new InvalidOperationException(
+                    "Bond tokenization requires real smart contract deployment. " +
+                    "No simulated/fake contract addresses allowed in production. " +
+                    $"BondId: {request.BondId}");
             }
             catch (Exception ex)
             {
@@ -1249,33 +1204,13 @@ namespace KoreNet.API.Services
                     return new BondTokenTradeResult { Success = false, Error = "Bond not found" };
                 }
 
-                var tradeId = $"TRADE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-                var transactionHash = $"0x{Guid.NewGuid():N}";
-                var tradeValue = request.TokenAmount * request.PricePerToken;
-
-                await _auditTrail.LogAsync("bond_tokens_traded", new
-                {
-                    bondId = request.BondId,
-                    tradeId,
-                    tokenAmount = request.TokenAmount,
-                    pricePerToken = request.PricePerToken,
-                    tradeValue,
-                    fromAddress = request.FromAddress,
-                    toAddress = request.ToAddress,
-                    transactionHash
-                });
-
-                return new BondTokenTradeResult
-                {
-                    Success = true,
-                    BondId = request.BondId,
-                    TradeId = tradeId,
-                    TokenAmount = request.TokenAmount,
-                    TradeValue = tradeValue,
-                    Currency = request.Currency,
-                    TransactionHash = transactionHash,
-                    TradeDate = DateTime.UtcNow
-                };
+                // PRODUCTION: Real bond token trading requires blockchain transaction - no simulations
+                _logger.LogError("PRODUCTION: Bond token trading requires real blockchain transaction - no simulations allowed");
+                
+                throw new InvalidOperationException(
+                    "Bond token trading requires real blockchain transaction. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    $"BondId: {request.BondId}");
             }
             catch (Exception ex)
             {
