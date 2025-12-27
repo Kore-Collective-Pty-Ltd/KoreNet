@@ -44,16 +44,25 @@ global:
     subscribeEvents: true
   
   messaging:
-    rabbitmq:
+    # Azure Service Bus - replaces RabbitMQ
+    azureServiceBus:
       enabled: true
-      host: rabbitmq
+      namespace: korenet-servicebus
+      endpoint: korenet-servicebus.servicebus.windows.net
+      # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
+    rabbitmq:
+      enabled: false
+      host: ""
       port: 5672
       vhost: /korenet
+    # Azure Cache for Redis
     redis:
       enabled: true
-      host: redis-master
-      port: 6379
+      host: korenet-redis.redis.cache.windows.net
+      port: 6380
+      ssl: true
       db: 0
+      # Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
   
   grpc:
     enabled: true
@@ -68,11 +77,13 @@ global:
       keyPath: /etc/certs/tls.key
   
   database:
+    # Azure PostgreSQL Flexible Server
     postgresql:
       enabled: true
-      host: postgresql
+      host: korenetprog.postgres.database.azure.com
       port: 5432
       sslMode: require
+      # Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   
   monitoring:
     prometheus:
@@ -119,37 +130,23 @@ sentinel:
     enabled: true
     workers: 4
 
+# Azure PostgreSQL Flexible Server - korenetprog.postgres.database.azure.com
+# No in-cluster PostgreSQL - using Azure managed service
 postgresql:
-  persistence:
-    enabled: true
-    size: 100Gi
-    storageClass: managed-premium
-  metrics:
-    enabled: true
-    serviceMonitor:
-      enabled: true
+  enabled: false
+  # Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
 
+# Azure Cache for Redis - korenet-redis.redis.cache.windows.net
+# No in-cluster Redis - using Azure managed service
 redis:
-  master:
-    persistence:
-      enabled: true
-      size: 20Gi
-  metrics:
-    enabled: true
-    serviceMonitor:
-      enabled: true
+  enabled: false
+  # Connection string sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
 
+# Azure Service Bus - korenet-servicebus.servicebus.windows.net
+# No in-cluster RabbitMQ - using Azure managed service
 rabbitmq:
-  persistence:
-    enabled: true
-    size: 20Gi
-  metrics:
-    enabled: true
-    serviceMonitor:
-      enabled: true
-  clustering:
-    enabled: true
-    replicaCount: 3
+  enabled: false
+  # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
 
 koreid:
   crossIntegration:

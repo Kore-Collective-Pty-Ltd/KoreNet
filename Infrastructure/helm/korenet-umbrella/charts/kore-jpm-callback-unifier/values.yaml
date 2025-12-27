@@ -236,25 +236,25 @@ callbackConfig:
     alertThreshold: 100
     reprocessing: true
   
-  # RabbitMQ Integration
-  rabbitmq:
+  # Azure Service Bus Integration - replaces RabbitMQ
+  azureServiceBus:
     enabled: true
-    host: "rabbitmq.default.svc.cluster.local"
-    port: 5672
-    vhost: "/"
-    exchanges:
+    namespace: "korenet-servicebus.servicebus.windows.net"
+    port: 5671
+    topics:
       - name: "jpm-callbacks"
-        type: "topic"
-        durable: true
+        subscriptions:
+          - name: "callback-processing"
       - name: "jpm-events"
-        type: "fanout"
-        durable: true
+        subscriptions:
+          - name: "event-aggregation"
     queues:
       - name: "callback-processing"
-        durable: true
-        deadLetterExchange: "jpm-dlx"
+        deadLetterQueue: true
       - name: "event-aggregation"
-        durable: true
+  # Legacy RabbitMQ disabled
+  rabbitmq:
+    enabled: false
   
   # Primeval Integration
   primevalIntegration:
