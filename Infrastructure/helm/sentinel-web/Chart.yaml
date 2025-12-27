@@ -2,8 +2,8 @@ apiVersion: v2
 name: sentinel-web
 description: Helm chart for Sentinel Web Application (Blazor WASM PWA)
 type: application
-version: 1.0.0
-appVersion: "1.0.0"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - sentinel
   - blazor
