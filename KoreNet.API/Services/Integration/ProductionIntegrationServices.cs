@@ -461,19 +461,14 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             _logger.LogInformation("Escrow: SkipBlockchain={Skip}, SkipEscrow={SkipEscrow}, AnchoringEnabled={AnchoringEnabled}",
                 shouldSkipBlockchain, skipEscrow, anchoringEnabled);
             
-            // If blockchain anchoring is disabled, return success without actual blockchain transfer
+            // If blockchain anchoring is disabled, fail explicitly - no simulations allowed in production
             if (shouldSkipBlockchain)
             {
-                _logger.LogInformation("Escrow: Skipping blockchain transfer (anchoring disabled), returning simulated success");
-                var simulatedTxHash = "0x" + BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
-                return new EscrowLockResponse
-                {
-                    Status = "LOCKED",
-                    ContractAddress = escrowAddress,
-                    TransactionHash = simulatedTxHash,
-                    Blockchain = request.Blockchain,
-                    ErrorMessage = null
-                };
+                _logger.LogError("Escrow: Blockchain anchoring is disabled but no simulations allowed in production");
+                throw new InvalidOperationException(
+                    "Escrow fund locking requires real blockchain integration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Enable blockchain anchoring or configure real blockchain integration.");
             }
             
             var transferRequest = new BlockchainTransferRequest
