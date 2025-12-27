@@ -105,7 +105,14 @@ namespace Common.Fabric.Services
                 var riskClassification = GetRiskAssessmentClassification(data.BeneficiaryCountry);
                 var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
-                var blockchainAnchor = data.BlockchainAnchor ?? $"0x{Guid.NewGuid().ToString("N")}";
+                // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
+                if (string.IsNullOrEmpty(data.BlockchainAnchor))
+                {
+                    throw new InvalidOperationException(
+                        "BlockchainAnchor must be provided for SWIFT message generation. " +
+                        "No simulated/fake blockchain anchors allowed in production.");
+                }
+                var blockchainAnchor = data.BlockchainAnchor;
 
                 var mt103 = new StringBuilder();
                 
@@ -214,7 +221,14 @@ namespace Common.Fabric.Services
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
                 var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
-                var blockchainAnchor = data.BlockchainAnchor ?? $"0x{Guid.NewGuid().ToString("N")}";
+                // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
+                if (string.IsNullOrEmpty(data.BlockchainAnchor))
+                {
+                    throw new InvalidOperationException(
+                        "BlockchainAnchor must be provided for SWIFT message generation. " +
+                        "No simulated/fake blockchain anchors allowed in production.");
+                }
+                var blockchainAnchor = data.BlockchainAnchor;
 
                 var mt199 = new StringBuilder();
                 
@@ -304,7 +318,14 @@ namespace Common.Fabric.Services
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
                 var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
-                var blockchainAnchor = data.BlockchainAnchor ?? $"0x{Guid.NewGuid().ToString("N")}";
+                // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
+                if (string.IsNullOrEmpty(data.BlockchainAnchor))
+                {
+                    throw new InvalidOperationException(
+                        "BlockchainAnchor must be provided for SWIFT message generation. " +
+                        "No simulated/fake blockchain anchors allowed in production.");
+                }
+                var blockchainAnchor = data.BlockchainAnchor;
 
                 var mt910 = new StringBuilder();
                 
@@ -375,7 +396,14 @@ namespace Common.Fabric.Services
                 var msgId = data.MessageId ?? $"PACS008{DateTime.UtcNow:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
-                var blockchainAnchor = data.BlockchainAnchor ?? $"0x{Guid.NewGuid().ToString("N")}";
+                // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
+                if (string.IsNullOrEmpty(data.BlockchainAnchor))
+                {
+                    throw new InvalidOperationException(
+                        "BlockchainAnchor must be provided for SWIFT message generation. " +
+                        "No simulated/fake blockchain anchors allowed in production.");
+                }
+                var blockchainAnchor = data.BlockchainAnchor;
 
                 var pacs008 = new StringBuilder();
                 pacs008.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
@@ -542,7 +570,14 @@ namespace Common.Fabric.Services
                 var msgId = data.MessageId ?? $"PAIN001{DateTime.UtcNow:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
-                var blockchainAnchor = data.BlockchainAnchor ?? $"0x{Guid.NewGuid().ToString("N")}";
+                // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
+                if (string.IsNullOrEmpty(data.BlockchainAnchor))
+                {
+                    throw new InvalidOperationException(
+                        "BlockchainAnchor must be provided for SWIFT message generation. " +
+                        "No simulated/fake blockchain anchors allowed in production.");
+                }
+                var blockchainAnchor = data.BlockchainAnchor;
 
                 var pain001 = new StringBuilder();
                 pain001.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");

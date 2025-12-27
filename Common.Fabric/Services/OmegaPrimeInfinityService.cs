@@ -603,7 +603,8 @@ namespace Common.Fabric.Services
                 var timestamp = DateTime.UtcNow;
                 var escAddress = $"0x{ComputeSha256Hash($"ESC-ADDR-{transaction.TransactionId}-{timestamp:O}")[..40]}";
                 var escHash = ComputeSha256Hash($"ESC-HASH-{transaction.TransactionId}-{transaction.Amount}-{transaction.Currency}-{timestamp:O}");
-                var koreChainBlockHash = $"0x{ComputeSha256Hash($"KORECHAIN-BLOCK-{timestamp:O}-{Guid.NewGuid()}")[..64]}";
+                // PRODUCTION: KoreChain block hash must come from real blockchain anchoring
+                var koreChainBlockHash = string.Empty;  // No fake hash - must come from real KoreChain integration
 
                 var anchor = new EscAnchor
                 {
@@ -618,10 +619,11 @@ namespace Common.Fabric.Services
                     PostingAuthorityPlaceholder = $"POSTING-AUTH-{transaction.Provider}-{DateTime.UtcNow:yyyyMMdd}",
                     SettlementStatus = "ANCHORED",
                     AnchorType = "OMEGA_PRIME_INFINITY",
+                    // PRODUCTION: Chain references must come from real blockchain anchoring
                     ChainReferences = new Dictionary<string, string>
                     {
-                        ["ethereum"] = $"0x{Guid.NewGuid():N}",
-                        ["polygon"] = $"0x{Guid.NewGuid():N}",
+                        ["ethereum"] = string.Empty,  // No fake hash - must come from real Ethereum anchoring
+                        ["polygon"] = string.Empty,   // No fake hash - must come from real Polygon anchoring
                         ["korechain"] = koreChainBlockHash
                     }
                 };

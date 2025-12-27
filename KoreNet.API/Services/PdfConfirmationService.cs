@@ -442,9 +442,9 @@ namespace KoreNet.API.Services
                             assure.Item().Border(1).BorderColor(Colors.Purple.Lighten3).Padding(8).Column(chain =>
                             {
                                 chain.Item().Text($"Blockchain: Ethereum Mainnet");
-                                chain.Item().Text($"Transaction Hash: 0x{Guid.NewGuid():N}");
-                                chain.Item().Text($"Block Number: {new Random().Next(15000000, 20000000)}");
-                                chain.Item().Text($"ULL Anchor: ULL-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8)}");
+                                chain.Item().Text($"Transaction Hash: [PENDING - Real blockchain anchor required]");
+                                chain.Item().Text($"Block Number: [PENDING - Real blockchain anchor required]");
+                                chain.Item().Text($"ULL Anchor: [PENDING - Real ULL anchor required]");
                                 chain.Item().Text($"Immutable Storage: 2555 days");
                             });
 
