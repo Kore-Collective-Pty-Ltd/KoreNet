@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+LABEL version="7.7.7"
 WORKDIR /src
 COPY ["SentinelWebApp/SentinelWebApp.csproj", "SentinelWebApp/"]
 COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
