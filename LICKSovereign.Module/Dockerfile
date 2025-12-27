@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+LABEL version="7.7.7"
 WORKDIR /src
 COPY ["LICKSovereign.Module/LICKSovereign.Module.csproj", "LICKSovereign.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
