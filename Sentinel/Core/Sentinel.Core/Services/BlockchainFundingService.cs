@@ -48,13 +48,13 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     private async Task<string> ExecuteUSDTTransfer(string toAddress, decimal amount)
     {
-        await Task.Delay(2000);
+        // PRODUCTION: Real USDT transfer required - no simulations
+        _logger.LogError("PRODUCTION: USDT transfer requires real blockchain integration - no simulations allowed");
         
-        var transactionHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")}";
-        _logger.LogInformation("Simulated USDT transfer: {Amount} to {Address}, TxHash: {Hash}", 
-            amount, toAddress, transactionHash);
-        
-        return transactionHash;
+        throw new InvalidOperationException(
+            "USDT transfer requires real blockchain integration. " +
+            "No simulated/fake transaction hashes allowed in production. " +
+            $"Amount: {amount} USDT, To: {toAddress}");
     }
 
     public async Task<BlockchainTransactionStatus> GetTransactionStatus(string transactionHash)

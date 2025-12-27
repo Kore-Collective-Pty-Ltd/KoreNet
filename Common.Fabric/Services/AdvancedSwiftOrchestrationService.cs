@@ -321,11 +321,11 @@ namespace Common.Fabric.Services
             {
                 ModuleName = "Escrow Smart Contract",
                 OrchestrationPhase = "ESCROW_INITIALIZATION",
-                Status = "COMPLETED",
+                Status = "PENDING_DEPLOYMENT",  // Real contract deployment required
                 ExecutionTime = 25,
                 Output = new Dictionary<string, object>
                 {
-                    { "contractAddress", "0x" + Guid.NewGuid().ToString("N") },
+                    { "contractAddress", string.Empty },  // No fake address - must come from real contract deployment
                     { "escrowLayers", 7 },
                     { "atomicGuarantee", true }
                 }
@@ -503,11 +503,11 @@ namespace Common.Fabric.Services
             {
                 LayerNumber = 5,
                 LayerName = "Escrow Smart Contract Validation",
-                Status = "PASSED",
+                Status = "PENDING_DEPLOYMENT",  // Real contract deployment required
                 ExecutionTime = 25,
                 Details = new Dictionary<string, object>
                 {
-                    { "contractAddress", "0x" + Guid.NewGuid().ToString("N") },
+                    { "contractAddress", string.Empty },  // No fake address - must come from real contract deployment
                     { "escrowLayers", 7 },
                     { "atomicGuarantee", true },
                     { "rollbackCapability", true }

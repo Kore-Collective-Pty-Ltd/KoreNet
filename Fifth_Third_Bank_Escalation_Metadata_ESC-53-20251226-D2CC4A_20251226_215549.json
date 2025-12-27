@@ -1,0 +1,57 @@
+{
+  "executionTimestamp": "2025-12-26T21:55:49.404778+00:00",
+  "operation": "FIFTH_THIRD_BANK_PROOF_PACK_ESCALATION",
+  "caseId": "ESC-53-20251226-D2CC4A",
+  "transactionData": {
+    "koreId": "KORE-TXN-6353DE50-6B90",
+    "uetr": "8e4a65f6-b602-492d-9326-0a3ec47d40df",
+    "trn": "PAY-20251226-32BF",
+    "valueDate": "2025-12-26",
+    "status": "PENDING_BENEFICIARY_CONFIRMATION",
+    "settlementStatus": "DISPATCHED_AWAITING_CREDIT",
+    "pacs002Status": "ACSP",
+    "statusReason": "Payment dispatched, awaiting beneficiary bank confirmation"
+  },
+  "sourceAccount": {
+    "accountName": "Kore Collective Pty Ltd",
+    "accountNumber": "000000018957",
+    "bankName": "JP Morgan Chase Bank N.A.",
+    "swiftCode": "CHASUS33",
+    "routingNumber": "021000021",
+    "currency": "USD",
+    "country": "US",
+    "address": "383 Madison Avenue, New York, NY 10179, United States"
+  },
+  "beneficiary": {
+    "accountName": "Evans & Ecton Realty LLC",
+    "accountNumber": "8000243140",
+    "bankName": "Fifth Third Bank, National Association",
+    "swiftCode": "FTBCUS3C",
+    "routingNumber": "042000314",
+    "currency": "USD",
+    "country": "US",
+    "amount": 900000.0,
+    "purpose": "Payment for Services",
+    "address": "21381 McClung Ave, Southfield, MI 48075, United States"
+  },
+  "fifthThirdBank": {
+    "name": "Fifth Third Bank, National Association",
+    "swift_code": "FTBCUS3C",
+    "routing_number": "042000314",
+    "address": "38 Fountain Square Plaza, Cincinnati, OH 45263, United States",
+    "operations_email": "wireoperations@53.com",
+    "investigations_email": "investigations@53.com",
+    "phone": "+1 800 972 3030"
+  },
+  "generatedDocuments": {
+    "proofPack": "/home/ubuntu/repos/KoreNet/Fifth_Third_Bank_Proof_Pack_KORE-TXN-6353DE50-6B90_20251226_215549.pdf",
+    "escalationLetter": "/home/ubuntu/repos/KoreNet/Fifth_Third_Bank_Escalation_Letter_ESC-53-20251226-D2CC4A_20251226_215549.pdf"
+  },
+  "escalationStatus": "INITIATED",
+  "requestedActions": [
+    "GPI status update",
+    "Confirmation of posting",
+    "Reason for hold if applicable",
+    "Investigation case if payment not located"
+  ]
+}
