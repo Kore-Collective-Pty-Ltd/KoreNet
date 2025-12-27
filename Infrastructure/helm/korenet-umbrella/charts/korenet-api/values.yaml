@@ -218,10 +218,13 @@ env:
   value: flash-20250830-230121
 - name: GrpcServices__FabricData
   value: http://fabric-data.default.svc.cluster.local:50051
-- name: MessageBus__Host
-  value: rabbitmq.default.svc.cluster.local
+# Azure Service Bus - replaces RabbitMQ
+- name: MessageBus__Type
+  value: 'AzureServiceBus'
+- name: MessageBus__Namespace
+  value: 'korenet-servicebus.servicebus.windows.net'
 - name: MessageBus__Port
-  value: '5672'
+  value: '5671'
 - name: PolicyEngine__Enabled
   value: 'true'
 - name: ComplianceCheck__Enabled
