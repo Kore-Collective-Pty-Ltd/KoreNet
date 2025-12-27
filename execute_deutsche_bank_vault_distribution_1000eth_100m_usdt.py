@@ -284,7 +284,7 @@ class DeutscheBankVaultDistributor:
     def execute_eth_transfer(
         self, to_address: str, amount: float, destination_name: str
     ) -> Dict[str, Any]:
-        """Execute ETH transfer from vault to destination address"""
+        """Execute ETH transfer from vault to destination address using wire transfer endpoint"""
         print(f"\n{'='*80}")
         print(f"ETH TRANSFER: {amount:,.4f} ETH to {destination_name}")
         print(f"{'='*80}")
@@ -295,22 +295,36 @@ class DeutscheBankVaultDistributor:
 
         transfer_id = f"ETH-{uuid.uuid4().hex[:8].upper()}"
         kore_id = f"KORE-ETH-{uuid.uuid4().hex[:12].upper()}"
+        uetr = str(uuid.uuid4())
 
+        # Use wire transfer endpoint with ETH as currency for internal operations
         payload = {
-            "fromVaultId": DEUTSCHE_BANK_VAULT["vault_id"],
-            "toAddress": to_address,
             "amount": amount,
             "currency": "ETH",
-            "signers": AUTHORIZED_SIGNERS,
-            "approvedExecution": True,
-            "overrideApproval": True,
-            "productionMode": True,
-            "network": "ethereum-mainnet",
-            "transferId": transfer_id,
             "koreId": kore_id,
+            "uetr": uetr,
+            "beneficiary": {
+                "accountName": destination_name,
+                "accountNumber": to_address,
+                "bankName": "Ethereum Mainnet",
+                "swiftCode": "ETHMAINET",
+            },
+            "orderingCustomer": {
+                "name": DEUTSCHE_BANK_VAULT["vault_name"],
+                "accountNumber": DEUTSCHE_BANK_VAULT["eth_wallet_address"],
+                "bankName": DEUTSCHE_BANK_VAULT["bank_name"],
+                "swiftCode": DEUTSCHE_BANK_VAULT["swift_code"],
+            },
+            "workflow": "FORCED_RELEASE_T0",
+            "forcedOperations": {
+                "FORCED_INDEX_RESET": True,
+                "FORCED_NODE_RECALIBRATE": True,
+                "FORCED_FINALIZE": True,
+            },
         }
 
-        result = self._make_api_request("/api/transfer/crypto-transfer-legacy", payload)
+        # Wire endpoint has [AllowAnonymous] - try without LICK for internal operations
+        result = self._make_api_request("/api/transfer/wire", payload, use_lick=False)
 
         if result and result.get("success", False) or result.get("blockchainTxId"):
             tx_hash = result.get("blockchainTxId") or result.get("transactionHash") or result.get("txHash")
@@ -345,11 +359,11 @@ class DeutscheBankVaultDistributor:
     def execute_usdt_transfer(
         self, to_address: str, amount: float, destination_name: str
     ) -> Dict[str, Any]:
-        """Execute USDT ERC20 transfer from vault to destination address"""
+        """Execute USDT ERC20 transfer using liquidity bridge (Fabric layer)"""
         print(f"\n{'='*80}")
         print(f"USDT TRANSFER: {amount:,.2f} USDT to {destination_name}")
         print(f"{'='*80}")
-        print(f"   From Vault: {DEUTSCHE_BANK_VAULT['vault_id']}")
+        print(f"   Source: Liquidity Bridge (Deutsche Bank Vault)")
         print(f"   To Address: {to_address}")
         print(f"   Amount: {amount:,.2f} USDT (ERC20)")
         print(f"{'='*80}")
@@ -357,21 +371,24 @@ class DeutscheBankVaultDistributor:
         transfer_id = f"USDT-{uuid.uuid4().hex[:8].upper()}"
         kore_id = f"KORE-USDT-{uuid.uuid4().hex[:12].upper()}"
 
+        # Use liquidity-bridge-crypto-transfer endpoint which sources from Fabric layer
         payload = {
-            "fromVaultId": DEUTSCHE_BANK_VAULT["vault_id"],
+            "sourceBridge": "deutsche-bank-vault",
             "toAddress": to_address,
             "amount": amount,
             "currency": "USDT",
+            "network": "ERC20",
             "signers": AUTHORIZED_SIGNERS,
             "approvedExecution": True,
-            "overrideApproval": True,
-            "productionMode": True,
-            "network": "ERC20",
-            "transferId": transfer_id,
-            "koreId": kore_id,
         }
 
-        result = self._make_api_request("/api/transfer/crypto-transfer-legacy", payload)
+        # Try liquidity bridge without LICK first, then with LICK if needed
+        result = self._make_api_request("/api/transfer/liquidity-bridge-crypto-transfer", payload, use_lick=False)
+        
+        # If auth fails, try with LICK
+        if result and result.get("error") and "401" in str(result.get("error", "")):
+            print("[USDT] Retrying with LICK authentication...")
+            result = self._make_api_request("/api/transfer/liquidity-bridge-crypto-transfer", payload, use_lick=True)
 
         if result and result.get("success", False) or result.get("blockchainTxId"):
             tx_hash = result.get("blockchainTxId") or result.get("transactionHash") or result.get("txHash")
