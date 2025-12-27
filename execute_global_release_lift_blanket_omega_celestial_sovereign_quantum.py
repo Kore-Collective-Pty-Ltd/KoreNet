@@ -161,8 +161,8 @@ PRESERVED_ACCOUNTS = {
     },
 }
 
-# Excluded Banks
-EXCLUDED_BANKS = ["HSBC_HK", "HSBC_HONG_KONG", "HSBCHKHH", "HSBCHKHHHKH"]
+# Excluded Banks - REMOVED: No longer excluding HSBC HK
+EXCLUDED_BANKS = []
 
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [
