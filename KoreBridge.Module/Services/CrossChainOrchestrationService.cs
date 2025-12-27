@@ -508,7 +508,8 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     {
         // PRODUCTION: Real escrow via KoreChain smart contracts
         // NO SIMULATIONS - must use actual smart contract deployment
-        _logger.LogError("PRODUCTION: Escrow execution requires real KoreChain smart contract integration - no simulations allowed for {KoreId}", request.KoreId);
+        var sanitizedKoreId = SanitizeForLog(request.KoreId);
+        _logger.LogError("PRODUCTION: Escrow execution requires real KoreChain smart contract integration - no simulations allowed for KoreId: {KoreId}", sanitizedKoreId);
         
         await _auditTrail.LogAsync("Escrow.Failed", new
         {
@@ -521,6 +522,16 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             $"Escrow execution requires real KoreChain smart contract integration. " +
             $"No simulated/fake escrow addresses or transaction hashes allowed in production. " +
             $"KoreId: {request.KoreId}");
+    }
+
+    /// <summary>
+    /// Sanitizes a value for safe logging by removing control characters and limiting length.
+    /// </summary>
+    private static string SanitizeForLog(string? value, int maxLength = 100)
+    {
+        if (string.IsNullOrEmpty(value)) return value ?? string.Empty;
+        var cleaned = System.Text.RegularExpressions.Regex.Replace(value, @"[\p{C}\r\n\t]", string.Empty);
+        return cleaned.Length <= maxLength ? cleaned : cleaned.Substring(0, maxLength);
     }
 
     private async Task<KoreNowResult> ExecuteKoreNowAsync(CrossChainTransferRequest request, string transactionHash, CancellationToken ct)
