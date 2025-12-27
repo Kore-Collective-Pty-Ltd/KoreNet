@@ -268,7 +268,7 @@ namespace KoreNetMobileApp.Services
                     return new
                     {
                         AuditId = Guid.NewGuid().ToString(),
-                        BlockchainAnchor = $"0x{Guid.NewGuid():N}",
+                        BlockchainAnchor = string.Empty,  // No fake anchor - must come from real KoreChain integration
                         Timestamp = DateTime.UtcNow
                     };
                 }));
