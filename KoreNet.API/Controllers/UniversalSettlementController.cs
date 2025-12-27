@@ -103,7 +103,7 @@ namespace KoreNet.API.Controllers
                     KoreId = koreId,
                     Uetr = uetr,
                     EscrowId = escrowId,
-                    EscrowAddress = escrowResult.EscrowAddress ?? $"0x{Guid.NewGuid():N}",
+                    EscrowAddress = escrowResult.EscrowAddress ?? string.Empty,  // No fake address - must come from real escrow contract
                     ContractHash = escrowResult.EscrowContractHash ?? Convert.ToHexString(
                         System.Security.Cryptography.SHA256.HashData(
                             System.Text.Encoding.UTF8.GetBytes($"{escrowId}{DateTime.UtcNow.Ticks}"))),
