@@ -230,9 +230,10 @@ var redisCs = builder.Configuration.GetConnectionString("Redis");
 if (!string.IsNullOrWhiteSpace(redisCs))
     hc.AddRedis(redisCs, name: "redis");
 
-var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
-if (!string.IsNullOrWhiteSpace(rabbitCs))
-    hc.AddRabbitMQ(rabbitCs, name: "rabbitmq");
+// RabbitMQ health check disabled - migrated to Azure Service Bus/Event Hub
+// var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
+// if (!string.IsNullOrWhiteSpace(rabbitCs))
+//     hc.AddRabbitMQ(rabbitCs, name: "rabbitmq");
 
 builder.Services.Configure<BankingOptions>(
     builder.Configuration.GetSection(BankingOptions.SectionName));
