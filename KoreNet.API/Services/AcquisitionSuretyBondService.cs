@@ -624,7 +624,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<KoreVaultTracking> CreateKoreVaultTrackingAsync(string vaultId, decimal amount, string currency)
+        private Task<KoreVaultTracking> CreateKoreVaultTrackingAsync(string vaultId, decimal amount, string currency)
         {
             // PRODUCTION: Real escrow smart contract deployment required - no simulations
             _logger.LogError("PRODUCTION: Vault tracking with escrow smart contract requires real KoreChain deployment - no simulations allowed");
@@ -633,21 +633,6 @@ namespace KoreNet.API.Services
                 "Vault tracking with escrow smart contract requires real KoreChain deployment. " +
                 "No simulated/fake escrow addresses allowed in production. " +
                 $"VaultId: {vaultId}");
-
-            var initialTransaction = new VaultTransaction
-            {
-                TransactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
-                Timestamp = DateTime.UtcNow,
-                TransactionType = "initial_funding",
-                Amount = amount,
-                Currency = currency,
-                Status = "completed",
-                Description = "Initial bond funding"
-            };
-            tracking.Transactions.Add(initialTransaction);
-
-            await Task.CompletedTask;
-            return tracking;
         }
 
         private async Task<PlatformAccessProvisioning> ProvisionPlatformAccessAsync(string bondId, int windowDays)
