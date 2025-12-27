@@ -679,28 +679,11 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 });
 
                 // PRODUCTION: Contract address must come from real smart contract deployment
-                // TODO: Integrate with KoreChain for real contract deployment
+                _logger.LogError("PRODUCTION: Bond tokenization requires real KoreChain smart contract deployment - no simulations allowed");
                 throw new InvalidOperationException(
                     $"Bond tokenization requires real KoreChain smart contract deployment. " +
                     $"No simulated/fake contract addresses allowed in production. " +
                     $"BondId: {request.BondId}");
-
-                await _auditTrail.LogAsync("TOKENIZATION_COMPLETED", new
-                {
-                    bondId = request.BondId,
-                    contractAddress,
-                    tokenSupply = request.TokenSupply,
-                    completedAt = DateTime.UtcNow
-                });
-
-                return new Controllers.TokenizationResult
-                {
-                    Success = true,
-                    TokenSymbol = request.TokenSymbol,
-                    TokenSupply = request.TokenSupply,
-                    ContractAddress = contractAddress,
-                    BlockchainNetwork = request.BlockchainNetwork
-                };
             }
             catch (Exception ex)
             {
