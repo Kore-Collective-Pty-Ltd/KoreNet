@@ -6,13 +6,18 @@ metadata:
   name: korenet-config
   namespace: korenet
 data:
-  database-host: "postgresql"
+  # Azure PostgreSQL Flexible Server
+  database-host: "korenetprog.postgres.database.azure.com"
   database-port: "5432"
-  database-name: "korenet"
-  messagebus-host: "rabbitmq"
-  messagebus-port: "5672"
-  redis-host: "redis-master"
-  redis-port: "6379"
+  database-name: "korenet_fabric"
+  # Azure Service Bus - replaces RabbitMQ
+  messagebus-type: "azureServiceBus"
+  messagebus-host: "korenet-servicebus.servicebus.windows.net"
+  messagebus-port: "5671"
+  # Azure Cache for Redis
+  redis-host: "korenet-redis.redis.cache.windows.net"
+  redis-port: "6380"
+  redis-ssl: "true"
   paylockx-base-url: "https://app-lpbqwbwd.fly.dev"
   paylockx-threading-enabled: "true"
   paylockx-max-threads: "20"
