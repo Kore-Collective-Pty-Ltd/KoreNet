@@ -507,30 +507,31 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     private async Task<EscrowResult> ExecuteEscrowAsync(CrossChainTransferRequest request, CancellationToken ct)
     {
         // PRODUCTION: Real escrow via KoreChain smart contracts
-        _logger.LogInformation("PRODUCTION: Executing escrow via KoreChain smart contracts for {KoreId}", request.KoreId);
+        // NO SIMULATIONS - must use actual smart contract deployment
+        var sanitizedKoreId = SanitizeForLog(request.KoreId);
+        _logger.LogError("PRODUCTION: Escrow execution requires real KoreChain smart contract integration - no simulations allowed for KoreId: {KoreId}", sanitizedKoreId);
         
-        var timestamp = DateTime.UtcNow;
-        var escrowAddress = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 28)}";
-        var escrowTxHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 24)}";
-        var releaseTime = DateTimeOffset.UtcNow.AddMinutes(5); // 5-minute escrow
-
-        await _auditTrail.LogAsync("Escrow.Executed", new
+        await _auditTrail.LogAsync("Escrow.Failed", new
         {
             request.KoreId,
-            escrowAddress,
-            escrowTxHash,
-            releaseTime,
-            status = "LOCKED",
-            isProduction = true,
-            smartContract = "KoreChainEscrow"
+            reason = "Real smart contract integration required - no simulations allowed",
+            isProduction = true
         });
 
-        return new EscrowResult(
-            Success: true,
-            EscrowContractAddress: escrowAddress,
-            EscrowTxHash: escrowTxHash,
-            Status: "LOCKED",
-            ReleaseTime: releaseTime);
+        throw new InvalidOperationException(
+            $"Escrow execution requires real KoreChain smart contract integration. " +
+            $"No simulated/fake escrow addresses or transaction hashes allowed in production. " +
+            $"KoreId: {request.KoreId}");
+    }
+
+    /// <summary>
+    /// Sanitizes a value for safe logging by removing control characters and limiting length.
+    /// </summary>
+    private static string SanitizeForLog(string? value, int maxLength = 100)
+    {
+        if (string.IsNullOrEmpty(value)) return value ?? string.Empty;
+        var cleaned = System.Text.RegularExpressions.Regex.Replace(value, @"[\p{C}\r\n\t]", string.Empty);
+        return cleaned.Length <= maxLength ? cleaned : cleaned.Substring(0, maxLength);
     }
 
     private async Task<KoreNowResult> ExecuteKoreNowAsync(CrossChainTransferRequest request, string transactionHash, CancellationToken ct)

@@ -1257,34 +1257,15 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
     private async Task<BlockchainAnchorInfo> AnchorToBlockchainAsync(object payload, CancellationToken ct)
     {
         // PRODUCTION: Real blockchain anchoring via KoreChain validators
-        _logger.LogInformation("PRODUCTION: Anchoring to blockchain via KoreChain validators");
+        // NO SIMULATIONS - must use actual blockchain service
+        _logger.LogError("PRODUCTION: Blockchain anchoring requires real KoreChain validator integration - no simulations allowed");
         
-        var timestamp = DateTime.UtcNow;
-        var transactionHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N").Substring(0, 16)}".ToLower();
-        var contractAddress = _configuration["Blockchain:EscrowContractAddress"] ?? "0x742d35Cc6634C0532925a3b844Bc9e7595f1E4E3";
-        var blockNumber = (long)(timestamp - new DateTime(2024, 1, 1)).TotalSeconds;
-
-        await PublishEventAsync("BLOCKCHAIN_ANCHOR_CREATED", new
-        {
-            transactionHash,
-            contractAddress,
-            network = "korechain",
-            payload,
-            timestamp,
-            blockNumber,
-            isProduction = true,
-            validatorNode = "korechain-validator-primary",
-            consensusProtocol = "PBFT"
-        }, ct);
-
-        return new BlockchainAnchorInfo
-        {
-            TransactionHash = transactionHash,
-            Network = "korechain",
-            ContractAddress = contractAddress,
-            Confirmations = 12,
-            AnchoredAt = timestamp
-        };
+        // PRODUCTION: Fail explicitly instead of generating fake hash
+        // TODO: Integrate with actual KoreChain validator for real blockchain anchoring
+        throw new InvalidOperationException(
+            "Blockchain anchoring requires real KoreChain validator integration. " +
+            "No simulated/fake transaction hashes allowed in production. " +
+            "Configure Blockchain:ValidatorEndpoint with a production KoreChain validator.");
     }
 
     private async Task BroadcastToULLAsync(object payload, CancellationToken ct)

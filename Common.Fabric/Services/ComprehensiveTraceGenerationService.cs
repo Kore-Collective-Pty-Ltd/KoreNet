@@ -589,7 +589,7 @@ namespace Common.Fabric.Services
                     AMLScore = 0.02,
                     SanctionsClear = true,
                     QuantumVerified = true,
-                    BlockchainAnchor = $"0x{Guid.NewGuid().ToString("N").Substring(0, 16)}",
+                    BlockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
                     ULLSyncStatus = "SYNCHRONIZED"
                 },
                 new HummingbirdHop
@@ -612,7 +612,7 @@ namespace Common.Fabric.Services
                     AMLScore = 0.00,
                     SanctionsClear = true,
                     QuantumVerified = true,
-                    BlockchainAnchor = $"0x{Guid.NewGuid().ToString("N").Substring(0, 16)}",
+                    BlockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
                     ULLSyncStatus = "SYNCHRONIZED"
                 },
                 new HummingbirdHop
@@ -635,7 +635,7 @@ namespace Common.Fabric.Services
                     AMLScore = 0.03,
                     SanctionsClear = true,
                     QuantumVerified = true,
-                    BlockchainAnchor = $"0x{Guid.NewGuid().ToString("N").Substring(0, 16)}",
+                    BlockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
                     ULLSyncStatus = "SYNCHRONIZED"
                 }
             };
@@ -662,12 +662,12 @@ namespace Common.Fabric.Services
                     GLCode = "GL-1001-PAYMENTS",
                     IsReconciled = true,
                     ReconciliationRef = $"RECON-{DateTime.UtcNow:yyyyMMdd}-001",
-                    AuditHash = $"0x{Guid.NewGuid().ToString("N").Substring(0, 32)}",
+                    AuditHash = string.Empty,  // No fake hash - must come from real audit anchoring
                     IsImmutable = true,
                     ComplianceTag = "AML-CLEARED",
                     RegulatoryReference = "SARB-2024-001",
                     Jurisdiction = "ZA",
-                    BlockchainTxHash = $"0x{Guid.NewGuid().ToString("N")}",
+                    BlockchainTxHash = string.Empty,  // No fake hash - must come from real blockchain transaction
                     ULLAnchor = $"ULL-{Guid.NewGuid().ToString("N").Substring(0, 16)}",
                     QuantumSeal = $"QS-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
                 },
@@ -686,12 +686,12 @@ namespace Common.Fabric.Services
                     GLCode = "GL-2001-RECEIPTS",
                     IsReconciled = true,
                     ReconciliationRef = $"RECON-{DateTime.UtcNow:yyyyMMdd}-002",
-                    AuditHash = $"0x{Guid.NewGuid().ToString("N").Substring(0, 32)}",
+                    AuditHash = string.Empty,  // No fake hash - must come from real audit anchoring
                     IsImmutable = true,
                     ComplianceTag = "AML-CLEARED",
                     RegulatoryReference = "SARB-2024-002",
                     Jurisdiction = "ZA",
-                    BlockchainTxHash = $"0x{Guid.NewGuid().ToString("N")}",
+                    BlockchainTxHash = string.Empty,  // No fake hash - must come from real blockchain transaction
                     ULLAnchor = $"ULL-{Guid.NewGuid().ToString("N").Substring(0, 16)}",
                     QuantumSeal = $"QS-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
                 }
