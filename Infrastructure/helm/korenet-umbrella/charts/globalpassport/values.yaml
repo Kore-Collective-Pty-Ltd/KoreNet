@@ -1,0 +1,233 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/globalpassport
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: globalpassport.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - globalpassport.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+
+crossIntegration:
+  enabled: true
+  koreRouter:
+    enabled: true
+    endpoint: "http://korerouter.korenet.svc.cluster.local:8080"
+  koreOracle:
+    enabled: true
+    endpoint: "http://koreoracle.korenet.svc.cluster.local:8080"
+  koreBridge:
+    enabled: true
+    endpoint: "http://korebridge.korenet.svc.cluster.local:8080"
+  koreGuard:
+    enabled: true
+    endpoint: "http://koreguard.korenet.svc.cluster.local:8080"
+  sentinel:
+    enabled: true
+    endpoint: "http://sentinel.korenet.svc.cluster.local:8080"
+  escrow:
+    enabled: true
+    endpoint: "http://escrow.korenet.svc.cluster.local:8080"
+
+# Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Configuration
+omegaUltraSovereign:
+  enabled: true
+  tier: "Omega Ultra Prime Infinity+++"
+  edition: "Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster"
+  features:
+    militaryAudit: true
+    globalPassport: true
+    omnivision: true
+    omniversal: true
+    universalPassport: true
+    symbolicAiMl: true
+    quantumHandshake: true
+    sentinel: true
+    oneKore: true
+    koreHQ: true
+    koreNow: true
+    koreNation: true
+    koreSociety: true
+
+# LICK Authentication Configuration (All Forms)
+lick:
+  enabled: true
+  variants:
+    - "any"
+    - "uv"
+    - "omniView"
+    - "omegaCelestial"
+    - "omegaUltraPrimeInfinity"
+    - "omegaCelestialSovereign0"
+    - "universal"
+    - "sovereign"
+
+# UV Authentication (All Forms)
+uvAuth:
+  enabled: true
+  modes:
+    - "standard"
+    - "enhanced"
+    - "military"
+    - "sovereign"
+
+# Enhanced Cross-Integration
+enhancedCrossIntegration:
+  # All Ledgers
+  ledgers:
+    ull:
+      enabled: true
+      endpoint: "http://ull.default.svc.cluster.local:8080"
+    ubl:
+      enabled: true
+      endpoint: "http://ubl.default.svc.cluster.local:8080"
+    ual:
+      enabled: true
+      endpoint: "http://ual.default.svc.cluster.local:8080"
+    ufg:
+      enabled: true
+      endpoint: "http://ufg.default.svc.cluster.local:8080"
+  # Payment Processor
+  paymentProcessor:
+    enabled: true
+    creditReconciler:
+      enabled: true
+      endpoint: "http://credit-reconciler.default.svc.cluster.local:8080"
+  # Kore Services
+  koreServices:
+    koreRouter:
+      enabled: true
+      endpoint: "http://korerouter.default.svc.cluster.local:8080"
+    koreOracle:
+      enabled: true
+      endpoint: "http://koreoracle.default.svc.cluster.local:8080"
+    koreBridge:
+      enabled: true
+      endpoint: "http://korebridge.default.svc.cluster.local:8080"
+    koreMesh:
+      enabled: true
+      endpoint: "http://koremesh.default.svc.cluster.local:8080"
+    koreGuard:
+      enabled: true
+      endpoint: "http://koreguard.default.svc.cluster.local:8080"
+    koreSettlement:
+      enabled: true
+      endpoint: "http://koresettlement.default.svc.cluster.local:8080"
+    koreTreasury:
+      enabled: true
+      endpoint: "http://treasury.default.svc.cluster.local:8080"
+  # AI/ML Personas
+  aiMlPersonas:
+    sentinel:
+      enabled: true
+      endpoint: "http://sentinel.default.svc.cluster.local:8080"
+    generalBenjii:
+      enabled: true
+      endpoint: "http://benjii.default.svc.cluster.local:8080"
+    sniffSniff:
+      enabled: true
+      endpoint: "http://sniffsniff.default.svc.cluster.local:8080"
+    hummingbird:
+      enabled: true
+      endpoint: "http://hummingbird.default.svc.cluster.local:8080"
+    frontliners:
+      enabled: true
+      endpoint: "http://frontliners.default.svc.cluster.local:8080"
+    jurist:
+      enabled: true
+      endpoint: "http://jurist.default.svc.cluster.local:8080"
+  # Blockchain Integration
+  blockchain:
+    atomicSwap:
+      enabled: true
+      endpoint: "http://atomicswap.default.svc.cluster.local:8080"
+    escrowSmartContract:
+      enabled: true
+      endpoint: "http://escrow.default.svc.cluster.local:8080"
+  # Bridges
+  bridges:
+    fiatBridge:
+      enabled: true
+      endpoint: "http://fiatbridge.default.svc.cluster.local:8080"
+    sovereignBridge:
+      enabled: true
+      endpoint: "http://sovereignbridge.default.svc.cluster.local:8080"
+    digitalBridge:
+      enabled: true
+      endpoint: "http://digitalbridge.default.svc.cluster.local:8080"
+    blockchainSwiftBridge:
+      enabled: true
+      endpoint: "http://blockchainswiftbridge.default.svc.cluster.local:8080"
+  # Global Passport & Quantum
+  globalPassport:
+    enabled: true
+    endpoint: "http://globalpassport.default.svc.cluster.local:8080"
+  quantumHandshake:
+    enabled: true
+    endpoint: "http://quantum-handshake.default.svc.cluster.local:8080"
+  # NVIDIA AI Foundry
+  nvidiaAiFoundry:
+    enabled: true
+    endpoint: "http://azureaifoundry.default.svc.cluster.local:8080"
+  # Orchestrators
+  orchestrators:
+    koreOrchestrator:
+      enabled: true
+      endpoint: "http://koreorchestrator.default.svc.cluster.local:8080"
+    accountsOrchestrator:
+      enabled: true
+      endpoint: "http://accounts-orchestrator.default.svc.cluster.local:8080"
