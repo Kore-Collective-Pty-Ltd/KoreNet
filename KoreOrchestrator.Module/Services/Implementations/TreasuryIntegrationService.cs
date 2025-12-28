@@ -10,12 +10,15 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
 {
     private readonly new ILogger<TreasuryIntegrationService> _logger;
 
+    // NOTE: Preservation released and escrow dissolved on 2025-12-28 per Bryan Maiden authorization
+    // Session ID: REL-DISS-20251228014119-6E9CC0FD
+    // These accounts are NO LONGER preserved and should NOT be excluded from fund release operations
     private static readonly Dictionary<string, TreasuryAccountInfo> TreasuryAccounts = new()
     {
-        ["INVESTEC-NOSTRO-MARJORIE-20B"] = new TreasuryAccountInfo("INVESTEC-NOSTRO-MARJORIE-20B", "IVESZAJJ", 20000000000.00m, "USD", "NOSTRO", true),
-        ["INVESTEC-NOSTRO-MARJORIE-ESCROW-20B"] = new TreasuryAccountInfo("INVESTEC-NOSTRO-MARJORIE-ESCROW-20B", "IVESZAJJ", 20000000000.00m, "USD", "ESCROW", true),
-        ["BOC-ESCROW-MARJORIE-20B-USD"] = new TreasuryAccountInfo("BOC-ESCROW-MARJORIE-20B-USD", "BKCHCNBJ", 20000000000.00m, "USD", "ESCROW", true),
-        ["BOC-ESCROW-20B-USD"] = new TreasuryAccountInfo("BOC-ESCROW-20B-USD", "BKCHCNBJ", 20000000000.00m, "USD", "ESCROW", true),
+        ["INVESTEC-NOSTRO-MARJORIE-20B"] = new TreasuryAccountInfo("INVESTEC-NOSTRO-MARJORIE-20B", "IVESZAJJ", 20000000000.00m, "USD", "NOSTRO", false),
+        ["INVESTEC-NOSTRO-MARJORIE-ESCROW-20B"] = new TreasuryAccountInfo("INVESTEC-NOSTRO-MARJORIE-ESCROW-20B", "IVESZAJJ", 20000000000.00m, "USD", "ESCROW", false),
+        ["BOC-ESCROW-MARJORIE-20B-USD"] = new TreasuryAccountInfo("BOC-ESCROW-MARJORIE-20B-USD", "BKCHCNBJ", 20000000000.00m, "USD", "ESCROW", false),
+        ["BOC-ESCROW-20B-USD"] = new TreasuryAccountInfo("BOC-ESCROW-20B-USD", "BKCHCNBJ", 20000000000.00m, "USD", "ESCROW", false),
         ["Vault_BOC_CBDC_Reserve"] = new TreasuryAccountInfo("Vault_BOC_CBDC_Reserve", "BKCHCNBJ", 700000000.00m, "DCCNY", "CBDC_RESERVE", true),
         ["BOC_VALE_LIQUIDITY_BRIDGE"] = new TreasuryAccountInfo("BOC_VALE_LIQUIDITY_BRIDGE", "BKCHCNBJ", 700000000.00m, "DCCNY", "LIQUIDITY_BRIDGE", false),
         ["Vault_BOC_Institutional"] = new TreasuryAccountInfo("Vault_BOC_Institutional", "BKCHCNBJ", 100000000000.00m, "CNY", "INSTITUTIONAL", true),
