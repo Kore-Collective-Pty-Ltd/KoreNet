@@ -395,6 +395,164 @@ treasury:
   enabled: true
 sentinel:
   enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/sentinel
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: security.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - sentinel.korenet.cloud
+      - security.korenet.cloud
+      secretName: korenetcloud
+  liveMonitor:
+    enabled: true
+    alertThreshold: 0.8
+  triggerHandling:
+    enabled: true
+    maxRetries: 3
+  omniview:
+    enabled: true
+  krptApi:
+    enabled: true
+
+# Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
+superadmin-dashboard:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/superadmin-dashboard
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: admin.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: one.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: superadmin.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: portal.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: unified.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - admin.korenet.cloud
+      - one.korenet.cloud
+      - superadmin.korenet.cloud
+      - portal.korenet.cloud
+      - unified.korenet.cloud
+      secretName: korenetcloud
+  omegaUltraSovereign:
+    enabled: true
+    tier: "Omega Ultra Prime Infinity+++"
+    edition: "Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster"
+    features:
+      militaryAudit: true
+      globalPassport: true
+      omnivision: true
+      omniversal: true
+      universalPassport: true
+      symbolicAiMl: true
+      personas: true
+      sentinel: true
+      oneKore: true
+      koreHQ: true
+      koreNow: true
+      koreNation: true
+      koreSociety: true
+      koreUp: true
+      koreISO: true
+      kesf: true
+      quest: true
+      vale: true
+      bigGame: true
+      omegaOmega: true
+      afriCommodityNexus: true
+
+# Benjii Frontend- General Benjii AI/ML Dashboard
+benjii-frontend:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/benjii-frontend
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: benjii.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - benjii.korenet.cloud
+      secretName: korenetcloud
+  aiMl:
+    enabled: true
+    personas:
+      generalBenjii: true
+      sniffSniff: true
+      hummingbird: true
+      frontliners: true
+      jurist: true
+
 monitoring:
   enabled: true
   replicaCount: 2
