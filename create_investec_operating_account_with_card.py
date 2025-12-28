@@ -140,17 +140,17 @@ CARD_CONFIG = {
     },
     "spendLimits": {
         "daily": {
-            "amount": None,  # To be specified by user
+            "amount": 1000000000000.00,  # R1 trillion daily limit
             "currency": "ZAR",
-            "placeholder": "[INSERT DAILY LIMIT]",
+            "formatted": "ZAR 1,000,000,000,000.00 (R1 Trillion)",
         },
         "monthly": {
-            "amount": None,  # To be specified by user
+            "amount": 100000000000000.00,  # R100 trillion monthly limit
             "currency": "ZAR",
-            "placeholder": "[INSERT MONTHLY LIMIT]",
+            "formatted": "ZAR 100,000,000,000,000.00 (R100 Trillion)",
         },
         "perTransaction": {
-            "amount": 500000.00,  # Default 500K ZAR per transaction
+            "amount": 500000000000.00,  # R500 billion per transaction
             "currency": "ZAR",
         },
     },
@@ -218,11 +218,11 @@ ALERTS_CONFIG = {
     "channels": {
         "sms": {
             "enabled": True,
-            "phoneNumber": "To be confirmed",
+            "phoneNumber": "+27738555959",
         },
         "email": {
             "enabled": True,
-            "emailAddress": "bryan@korechain.cloud",
+            "emailAddress": "Bryan@korecollective.co.za",
         },
         "pushNotification": {
             "enabled": True,
@@ -272,12 +272,14 @@ SWEEP_CONFIG = {
     "destinationAccount": "7778979940",  # Treasury account
     "sweepRules": {
         "minimumBalance": {
-            "amount": 50000.00,  # Keep minimum 50K in operating account
+            "amount": 1000000000.00,  # Keep minimum R1 billion in operating account
             "currency": "ZAR",
+            "formatted": "ZAR 1,000,000,000.00 (R1 Billion)",
         },
         "sweepThreshold": {
-            "amount": 100000.00,  # Sweep when balance exceeds 100K
+            "amount": 10000000000.00,  # Sweep when balance exceeds R10 billion
             "currency": "ZAR",
+            "formatted": "ZAR 10,000,000,000.00 (R10 Billion)",
         },
         "sweepFrequency": "DAILY",
         "sweepTime": "17:00",  # 5 PM SAST
@@ -287,7 +289,7 @@ SWEEP_CONFIG = {
     "notifications": {
         "onSweep": True,
         "onFailure": True,
-        "recipients": ["bryan@korechain.cloud"],
+        "recipients": ["Bryan@korecollective.co.za"],
     },
 }
 
