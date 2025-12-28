@@ -215,6 +215,13 @@ builder.Services.AddHttpClient("SwiftGpi", client =>
     }
 });
 
+builder.Services.AddHttpClient<KoreNet.API.Services.ISwiftCorrespondentBankingService, KoreNet.API.Services.SwiftCorrespondentBankingService>(client =>
+{
+    var allianceUrl = builder.Configuration["SwiftAlliance:Endpoint"] ?? "https://swift.korenet.cloud/alliance/v1";
+    client.BaseAddress = new Uri(allianceUrl);
+    client.Timeout = TimeSpan.FromMinutes(5);
+});
+
 // builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
