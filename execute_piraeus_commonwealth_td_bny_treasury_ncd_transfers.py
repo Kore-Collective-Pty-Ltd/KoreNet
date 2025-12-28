@@ -13,6 +13,7 @@ Banks and Amounts:
 - 104B EUR at Bank of Commonwealth (Montserrat, British West Indies)
 - 104B USD at TD Bank
 - 104B USD at BNY Mellon
+- 260B USD at Sohar International Bank (Oman)
 
 NCD Terms:
 - Term: 5 Years
@@ -225,6 +226,24 @@ BANK_CONFIGS = {
             "primary": (0.0, 0.2, 0.4),  # BNY Blue
             "secondary": (0.9, 0.9, 0.9),
             "accent": (0.0, 0.4, 0.6),
+        },
+    },
+    "sohar_bank": {
+        "bank_name": "Sohar International Bank",
+        "swift_code": "SOHAOMRX",
+        "country": "Oman",
+        "country_code": "OM",
+        "lei": "SOHA2007OMAN001",
+        "address": "PO Box 44, Postal Code 114, Hai Al Mina, Muscat, Sultanate of Oman",
+        "transfer_type": "TREASURY_FUNDING",
+        "amount": 260_000_000_000.00,  # 260B USD
+        "currency": "USD",
+        "risk_classification": "INTERNATIONAL",
+        "vault_id": "sohar-bank-oman-reserve-vault",
+        "colors": {
+            "primary": (0.0, 0.4, 0.2),  # Sohar Green
+            "secondary": (0.95, 0.95, 0.95),
+            "accent": (0.0, 0.5, 0.3),
         },
     },
 }
