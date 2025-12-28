@@ -5814,6 +5814,277 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        /// <summary>
+        /// Execute SWIFT correspondent banking transfer with all forms of LICK and UV authentication
+        /// Supports T+0 settlement via correspondent banking network with comprehensive documentation
+        /// </summary>
+        [HttpPost("swift-correspondent-transfer")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SwiftCorrespondentTransfer([FromBody] SwiftCorrespondentTransferApiRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("[SWIFT-CORRESPONDENT] Processing transfer: {Amount} {Currency} to {BeneficiaryBic}",
+                    request.Amount, request.Currency, request.BeneficiaryBic);
+
+                if (request.Amount <= 0)
+                {
+                    return BadRequest(new { success = false, error = "Amount must be greater than zero" });
+                }
+
+                var swiftService = HttpContext.RequestServices.GetService<ISwiftCorrespondentBankingService>();
+                if (swiftService == null)
+                {
+                    return BadRequest(new { success = false, error = "SWIFT Correspondent Banking Service not available" });
+                }
+
+                var transferRequest = new SwiftCorrespondentTransferRequest
+                {
+                    OrderingBic = request.OrderingBic ?? "BKCHHKHH",
+                    OrderingAccount = request.OrderingAccount ?? "MSTAR-BOC-HK",
+                    OrderingName = request.OrderingName ?? "KoreNet INF-01-SOV Vault Custody",
+                    BeneficiaryBic = request.BeneficiaryBic,
+                    BeneficiaryAccount = request.BeneficiaryAccount,
+                    BeneficiaryName = request.BeneficiaryName,
+                    Amount = request.Amount,
+                    Currency = request.Currency ?? "EUR",
+                    RemittanceInfo = request.RemittanceInfo ?? $"KoreNet T+0 Settlement - {DateTime.UtcNow:yyyyMMdd}",
+                    SettlementType = request.SettlementType ?? "T0"
+                };
+
+                var result = await swiftService.ExecuteCorrespondentTransferAsync(transferRequest, HttpContext.RequestAborted);
+
+                if (result.Success)
+                {
+                    var pdfEnqueued = false;
+                    try
+                    {
+                        var regen = await _pdfService.EnqueueRegenerationAsync(result.KoreId);
+                        if (regen.enqueued)
+                        {
+                            _pdfQueue.Enqueue(result.KoreId);
+                            pdfEnqueued = true;
+                        }
+                    }
+                    catch (Exception pdfEx)
+                    {
+                        _logger.LogWarning(pdfEx, "Failed to enqueue PDF generation for SWIFT correspondent transfer {KoreId}", result.KoreId);
+                    }
+
+                    return Ok(new
+                    {
+                        success = true,
+                        method = "swift_correspondent_transfer",
+                        koreId = result.KoreId,
+                        uetr = result.Uetr,
+                        transactionReference = result.TransactionReference,
+                        correspondentBic = result.CorrespondentBic,
+                        swiftNetworkAck = result.SwiftNetworkAck,
+                        status = result.Status,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiaryBic = request.BeneficiaryBic,
+                        beneficiaryAccount = request.BeneficiaryAccount,
+                        beneficiaryName = request.BeneficiaryName,
+                        lickAuthentication = new
+                        {
+                            level = result.LickAuthentication?.LevelDisplayName,
+                            allVariantsAuthenticated = result.LickAuthentication?.AllVariantsAuthenticated,
+                            variantCount = result.LickAuthentication?.AuthenticatedVariants?.Count,
+                            variants = result.LickAuthentication?.AuthenticatedVariants?.Select(v => new { v.Variant, v.Success }),
+                            universalVisibility = result.LickAuthentication?.UniversalVisibilityAuth?.Success,
+                            omniView = result.LickAuthentication?.OmniViewAuth?.Success,
+                            primevalGrandmaster = result.LickAuthentication?.PrimevalGrandmasterAuth?.Success,
+                            celestialSovereignQuantum = result.LickAuthentication?.CelestialSovereignQuantumAuth?.Success,
+                            totalityImaxGlobalAudit = result.LickAuthentication?.TotalityImaxGlobalAuditAuth?.Success
+                        },
+                        allianceSubmission = new
+                        {
+                            success = result.AllianceSubmissionResult?.Success,
+                            submissionId = result.AllianceSubmissionResult?.SubmissionId,
+                            networkAck = result.AllianceSubmissionResult?.NetworkAck,
+                            status = result.AllianceSubmissionResult?.Status
+                        },
+                        mt103Message = result.Mt103Message,
+                        pacs008Message = result.Pacs008Message,
+                        pdfEnqueued,
+                        timestamp = result.Timestamp
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error, status = result.Status });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[SWIFT-CORRESPONDENT] Error processing transfer");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Track SWIFT GPI payment status by UETR
+        /// </summary>
+        [HttpGet("swift-gpi-track/{uetr}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TrackSwiftGpiPayment(string uetr)
+        {
+            try
+            {
+                var swiftService = HttpContext.RequestServices.GetService<ISwiftCorrespondentBankingService>();
+                if (swiftService == null)
+                {
+                    return BadRequest(new { success = false, error = "SWIFT Correspondent Banking Service not available" });
+                }
+
+                var result = await swiftService.TrackPaymentAsync(uetr, HttpContext.RequestAborted);
+
+                return Ok(new
+                {
+                    success = result.Success,
+                    uetr = result.Uetr,
+                    status = result.Status,
+                    statusDescription = result.StatusDescription,
+                    timestamp = result.Timestamp
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[SWIFT-GPI-TRACK] Error tracking payment {UETR}", uetr);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Get SWIFT Alliance connectivity status
+        /// </summary>
+        [HttpGet("swift-alliance-status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetSwiftAllianceStatus()
+        {
+            try
+            {
+                var swiftService = HttpContext.RequestServices.GetService<ISwiftCorrespondentBankingService>();
+                if (swiftService == null)
+                {
+                    return BadRequest(new { success = false, error = "SWIFT Correspondent Banking Service not available" });
+                }
+
+                var status = await swiftService.GetAllianceStatusAsync(HttpContext.RequestAborted);
+
+                return Ok(new
+                {
+                    success = true,
+                    isConnected = status.IsConnected,
+                    allianceVersion = status.AllianceVersion,
+                    gpiEnabled = status.GpiEnabled,
+                    lastHeartbeat = status.LastHeartbeat,
+                    supportedMessageTypes = status.SupportedMessageTypes
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[SWIFT-ALLIANCE-STATUS] Error getting status");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Authenticate with all LICK and UV variants for a payload
+        /// </summary>
+        [HttpPost("authenticate-all-lick-uv")]
+        [AllowAnonymous]
+        public async Task<IActionResult> AuthenticateAllLickUv([FromBody] AllLickUvAuthRequest request)
+        {
+            try
+            {
+                var swiftService = HttpContext.RequestServices.GetService<ISwiftCorrespondentBankingService>();
+                if (swiftService == null)
+                {
+                    return BadRequest(new { success = false, error = "SWIFT Correspondent Banking Service not available" });
+                }
+
+                var result = await swiftService.AuthenticateWithAllLickVariantsAsync(
+                    request.Payload,
+                    request.Amount,
+                    request.Currency ?? "EUR",
+                    HttpContext.RequestAborted);
+
+                return Ok(new
+                {
+                    success = result.Success,
+                    allVariantsAuthenticated = result.AllVariantsAuthenticated,
+                    determinedLevel = result.DeterminedLevel.ToString(),
+                    levelDisplayName = result.LevelDisplayName,
+                    variants = result.AuthenticatedVariants?.Select(v => new
+                    {
+                        v.Variant,
+                        level = v.Level.ToString(),
+                        v.Signature,
+                        v.TimestampHeader,
+                        v.Success,
+                        v.ExpiresAt
+                    }),
+                    universalVisibility = result.UniversalVisibilityAuth != null ? new
+                    {
+                        result.UniversalVisibilityAuth.Success,
+                        result.UniversalVisibilityAuth.Signature,
+                        result.UniversalVisibilityAuth.Domains
+                    } : null,
+                    omniView = result.OmniViewAuth != null ? new
+                    {
+                        result.OmniViewAuth.Success,
+                        result.OmniViewAuth.Signature,
+                        result.OmniViewAuth.VisibilityLevel
+                    } : null,
+                    primevalGrandmaster = result.PrimevalGrandmasterAuth != null ? new
+                    {
+                        result.PrimevalGrandmasterAuth.Success,
+                        result.PrimevalGrandmasterAuth.Signature,
+                        result.PrimevalGrandmasterAuth.AuthorityLevel
+                    } : null,
+                    celestialSovereignQuantum = result.CelestialSovereignQuantumAuth != null ? new
+                    {
+                        result.CelestialSovereignQuantumAuth.Success,
+                        result.CelestialSovereignQuantumAuth.Signature,
+                        result.CelestialSovereignQuantumAuth.QuantumLevel
+                    } : null,
+                    totalityImaxGlobalAudit = result.TotalityImaxGlobalAuditAuth != null ? new
+                    {
+                        result.TotalityImaxGlobalAuditAuth.Success,
+                        result.TotalityImaxGlobalAuditAuth.Signature,
+                        result.TotalityImaxGlobalAuditAuth.AuditScope
+                    } : null,
+                    timestamp = result.Timestamp
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[ALL-LICK-UV-AUTH] Error authenticating");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+    }
+
+    public class SwiftCorrespondentTransferApiRequest
+    {
+        public string? OrderingBic { get; set; }
+        public string? OrderingAccount { get; set; }
+        public string? OrderingName { get; set; }
+        public string BeneficiaryBic { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? RemittanceInfo { get; set; }
+        public string? SettlementType { get; set; }
+    }
+
+    public class AllLickUvAuthRequest
+    {
+        public string Payload { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
     }
 
     public class S2SIbanTransferRequest
