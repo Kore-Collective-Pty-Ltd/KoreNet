@@ -188,6 +188,16 @@ BANK_CONFIGS = {
         "risk_classification": "INTERNATIONAL",
         "kore_id": "250125a1/b231f4e5-840c-0a1b-03e8-001540009abc",
         "vault_id": "KOREVAULT-MT-13",
+        # Correspondent Banking Routing - Deliver via Piraeus
+        "intermediary_bank": {
+            "bank_name": "Piraeus Bank S.A.",
+            "swift_code": "PIRBGRAA",
+            "country": "Greece",
+            "address": "4 Amerikis Street, 105 64 Athens, Greece",
+            "lei": "213800OYHR4QSQKJWJ61",
+        },
+        "routing_instruction": "FOR FURTHER CREDIT TO COMMONWEALTH RESERVE",
+        "delivery_method": "VIA_CORRESPONDENT",
         "colors": {
             "primary": (0.0, 0.2, 0.5),  # Bank of Commonwealth Blue
             "secondary": (0.9, 0.85, 0.0),
@@ -849,6 +859,16 @@ def generate_treasury_account_confirmation_pdf(
         ("Status:", "ACTIVE"),
     ]
     
+    # Add correspondent banking routing if present
+    if "intermediary_bank" in bank_config:
+        account_details.extend([
+            ("", ""),  # Spacer
+            ("CORRESPONDENT ROUTING:", ""),
+            ("Intermediary Bank:", bank_config["intermediary_bank"]["bank_name"]),
+            ("Intermediary SWIFT:", bank_config["intermediary_bank"]["swift_code"]),
+            ("Routing Instruction:", bank_config.get("routing_instruction", "")),
+        ])
+    
     line_y = y - 35
     for label, value in account_details:
         c.setFont("Helvetica-Bold", 9)
@@ -1014,15 +1034,30 @@ def generate_deep_route_trace_pdf(
     c.drawString(30, y - 15, "FUND LOCATION INSTRUCTIONS")
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 9)
-    c.drawString(30, y - 35, f"The funds are now located on {bank_config['bank_name']}'s balance sheet as follows:")
-    c.drawString(30, y - 50, f"1. Bank: {bank_config['bank_name']}")
-    c.drawString(30, y - 62, f"2. SWIFT: {bank_config['swift_code']}")
-    c.drawString(30, y - 74, f"3. LEI: {bank_config['lei']}")
-    c.drawString(30, y - 86, f"4. Amount: {format_amount(bank_config['amount'], bank_config['currency'])}")
-    c.drawString(30, y - 98, f"5. Status: ON BALANCE SHEET - FULL CONTROL")
-    c.drawString(30, y - 110, f"6. NCD Reference: {ncd_data['ncdNumber']}")
-    c.drawString(30, y - 122, f"7. Clearstream: {ncd_data['clearstreamId']}")
-    c.drawString(30, y - 134, f"8. APO Visibility: GLOBALLY VISIBLE & SPENDABLE")
+    
+    # Check for correspondent banking routing
+    if "intermediary_bank" in bank_config:
+        c.drawString(30, y - 35, f"CORRESPONDENT BANKING ROUTE:")
+        c.drawString(30, y - 50, f"1. Intermediary Bank: {bank_config['intermediary_bank']['bank_name']}")
+        c.drawString(30, y - 62, f"2. Intermediary SWIFT: {bank_config['intermediary_bank']['swift_code']}")
+        c.drawString(30, y - 74, f"3. Routing: {bank_config.get('routing_instruction', '')}")
+        c.drawString(30, y - 86, f"4. Final Beneficiary: {bank_config['bank_name']}")
+        c.drawString(30, y - 98, f"5. Beneficiary SWIFT: {bank_config['swift_code']}")
+        c.drawString(30, y - 110, f"6. Amount: {format_amount(bank_config['amount'], bank_config['currency'])}")
+        c.drawString(30, y - 122, f"7. Status: DELIVERED VIA CORRESPONDENT - FOR FURTHER CREDIT")
+        c.drawString(30, y - 134, f"8. NCD Reference: {ncd_data['ncdNumber']}")
+        c.drawString(30, y - 146, f"9. Clearstream: {ncd_data['clearstreamId']}")
+        c.drawString(30, y - 158, f"10. APO Visibility: GLOBALLY VISIBLE & SPENDABLE")
+    else:
+        c.drawString(30, y - 35, f"The funds are now located on {bank_config['bank_name']}'s balance sheet as follows:")
+        c.drawString(30, y - 50, f"1. Bank: {bank_config['bank_name']}")
+        c.drawString(30, y - 62, f"2. SWIFT: {bank_config['swift_code']}")
+        c.drawString(30, y - 74, f"3. LEI: {bank_config['lei']}")
+        c.drawString(30, y - 86, f"4. Amount: {format_amount(bank_config['amount'], bank_config['currency'])}")
+        c.drawString(30, y - 98, f"5. Status: ON BALANCE SHEET - FULL CONTROL")
+        c.drawString(30, y - 110, f"6. NCD Reference: {ncd_data['ncdNumber']}")
+        c.drawString(30, y - 122, f"7. Clearstream: {ncd_data['clearstreamId']}")
+        c.drawString(30, y - 134, f"8. APO Visibility: GLOBALLY VISIBLE & SPENDABLE")
     
     # Footer
     c.setFillColorRGB(0.5, 0.5, 0.5)
