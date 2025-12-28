@@ -494,35 +494,30 @@ superadmin-dashboard:
     enabled: true
     tier: "Omega Ultra Prime Infinity+++"
     edition: "Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster"
-  crossIntegration:
-    enabled: true
-    ledgers:
-      ull: true
-      ubl: true
-      ual: true
-      ufg: true
-    koreServices:
-      koreRouter: true
-      koreOracle: true
-      koreBridge: true
-      koreMesh: true
-      koreGuard: true
-      koreSettlement: true
-      koreTreasury: true
-      koreSwiftNet: true
-      koreCard: true
-    blockchain:
-      atomicSwap: true
-      fiatBridge: true
-      sovereignBridge: true
-      digitalBridge: true
-      blockchainSwiftBridge: true
-    orchestrators:
-      koreOrchestrator: true
-      enterpriseOrchestration: true
-      accountsOrchestrator: true
+    features:
+      militaryAudit: true
+      globalPassport: true
+      omnivision: true
+      omniversal: true
+      universalPassport: true
+      symbolicAiMl: true
+      personas: true
+      sentinel: true
+      oneKore: true
+      koreHQ: true
+      koreNow: true
+      koreNation: true
+      koreSociety: true
+      koreUp: true
+      koreISO: true
+      kesf: true
+      quest: true
+      vale: true
+      bigGame: true
+      omegaOmega: true
+      afriCommodityNexus: true
 
-# Benjii Frontend - General Benjii AI/ML Dashboard
+# Benjii Frontend- General Benjii AI/ML Dashboard
 benjii-frontend:
   enabled: true
   replicaCount: 2
