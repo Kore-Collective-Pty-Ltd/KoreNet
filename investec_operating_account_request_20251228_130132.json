@@ -1,0 +1,525 @@
+{
+  "requestId": "OPS-1766926892",
+  "requestType": "OPERATING_ACCOUNT_WITH_CARD",
+  "requestDate": "2025-12-28T13:01:32.958052+00:00",
+  "accountHolder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "existingTreasuryAccount": "7778979940",
+    "treasuryKoreId": "KORE-ENT-058F062B-0E5A"
+  },
+  "operatingAccountRequest": {
+    "accountType": "OPERATING_DISBURSEMENT",
+    "linkedTreasuryAccount": "7778979940",
+    "currencies": [
+      "ZAR",
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "features": {
+      "cardEnabled": true,
+      "internetBanking": true,
+      "mobileBanking": true,
+      "internalTransfers": true,
+      "sweepControls": true,
+      "transactionAlerts": true
+    }
+  },
+  "cardRequest": {
+    "cardType": "BUSINESS_DEBIT",
+    "cardNetwork": "VISA",
+    "cardholderName": "BRYAN WAYNE MAIDEN",
+    "issuance": {
+      "virtual": {
+        "enabled": true,
+        "sameDay": true,
+        "deliveryMethod": "INSTANT_DIGITAL"
+      },
+      "physical": {
+        "enabled": true,
+        "deliveryMethod": "COURIER",
+        "deliveryAddress": "To be confirmed with Investec"
+      }
+    },
+    "channelControls": {
+      "pos": {
+        "enabled": true,
+        "description": "Point of Sale transactions"
+      },
+      "online": {
+        "enabled": true,
+        "description": "Online/e-commerce transactions"
+      },
+      "atm": {
+        "enabled": false,
+        "description": "ATM withdrawals - disabled unless expressly approved",
+        "requiresApproval": true
+      },
+      "contactless": {
+        "enabled": true,
+        "description": "Contactless/tap payments"
+      }
+    },
+    "spendLimits": {
+      "daily": {
+        "amount": null,
+        "currency": "ZAR",
+        "placeholder": "[INSERT DAILY LIMIT]"
+      },
+      "monthly": {
+        "amount": null,
+        "currency": "ZAR",
+        "placeholder": "[INSERT MONTHLY LIMIT]"
+      },
+      "perTransaction": {
+        "amount": 500000.0,
+        "currency": "ZAR"
+      }
+    }
+  },
+  "onlineAccessRequest": {
+    "userId": "bryan@korechain.cloud",
+    "userName": "Bryan Wayne Maiden",
+    "userRole": "SOLE_SIGNATORY",
+    "permissions": {
+      "initiateTransactions": true,
+      "approveTransactions": true,
+      "viewAllBalances": true,
+      "manageBeneficiaries": true,
+      "internalTransfers": true,
+      "viewTreasuryAccount": true,
+      "viewOperatingAccount": true,
+      "cardManagement": true,
+      "statementDownload": true,
+      "alertConfiguration": true
+    },
+    "accountAccess": [
+      {
+        "accountNumber": "7778979940",
+        "accountType": "TREASURY",
+        "accessLevel": "FULL_VIEW_AND_TRANSFER"
+      },
+      {
+        "accountNumber": "NEW_OPERATING_ACCOUNT",
+        "accountType": "OPERATING",
+        "accessLevel": "FULL_CONTROL"
+      }
+    ],
+    "signatorySetup": {
+      "type": "SOLE_SIGNATORY",
+      "threshold": 1,
+      "signatories": [
+        {
+          "name": "Bryan Wayne Maiden",
+          "title": "Governor",
+          "idNumber": "On file",
+          "signatureLevel": "A",
+          "canApproveAll": true
+        }
+      ]
+    }
+  },
+  "alertsConfiguration": {
+    "channels": {
+      "sms": {
+        "enabled": true,
+        "phoneNumber": "To be confirmed"
+      },
+      "email": {
+        "enabled": true,
+        "emailAddress": "bryan@korechain.cloud"
+      },
+      "pushNotification": {
+        "enabled": true,
+        "app": "Investec App"
+      }
+    },
+    "alertTypes": {
+      "cardTransactions": {
+        "enabled": true,
+        "threshold": 0,
+        "description": "All card transactions"
+      },
+      "onlineBanking": {
+        "enabled": true,
+        "threshold": 0,
+        "description": "All online banking activity"
+      },
+      "internalTransfers": {
+        "enabled": true,
+        "threshold": 0,
+        "description": "All internal transfers"
+      },
+      "balanceAlerts": {
+        "enabled": true,
+        "lowBalanceThreshold": 100000.0,
+        "description": "Low balance warnings"
+      },
+      "loginAlerts": {
+        "enabled": true,
+        "description": "Login notifications"
+      },
+      "beneficiaryChanges": {
+        "enabled": true,
+        "description": "Beneficiary additions/modifications"
+      }
+    }
+  },
+  "sweepConfiguration": {
+    "enabled": true,
+    "sweepType": "END_OF_DAY",
+    "sourceAccount": "NEW_OPERATING_ACCOUNT",
+    "destinationAccount": "7778979940",
+    "sweepRules": {
+      "minimumBalance": {
+        "amount": 50000.0,
+        "currency": "ZAR"
+      },
+      "sweepThreshold": {
+        "amount": 100000.0,
+        "currency": "ZAR"
+      },
+      "sweepFrequency": "DAILY",
+      "sweepTime": "17:00",
+      "excludeWeekends": true,
+      "excludePublicHolidays": true
+    },
+    "notifications": {
+      "onSweep": true,
+      "onFailure": true,
+      "recipients": [
+        "bryan@korechain.cloud"
+      ]
+    }
+  },
+  "bankOfficer": {
+    "name": "Jarret Geldenhuys",
+    "email": "jarrett.geldenhuys@investec.com",
+    "phone": "+27 11 286 9481",
+    "title": "Vice President - Business Banking Central District",
+    "department": "Commercial Banking",
+    "address": "Investec Bank Limited, 100 Grayston Drive, Sandown, Sandton, 2196"
+  },
+  "operationsLog": [
+    {
+      "timestamp": "2025-12-28T13:01:32.691710+00:00",
+      "operation": "Create Operating Account",
+      "status": "SUCCESS",
+      "details": {
+        "account_number": "771228130132",
+        "mode": "DOCUMENTATION"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T13:01:32.909105+00:00",
+      "operation": "Issue Business Debit Card",
+      "status": "SUCCESS",
+      "details": {
+        "card_id": "CARD-C76619824CB8",
+        "mode": "DOCUMENTATION"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T13:01:32.911001+00:00",
+      "operation": "Configure Online Access",
+      "status": "SUCCESS",
+      "details": {
+        "user": "bryan@korechain.cloud"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T13:01:32.911875+00:00",
+      "operation": "Setup Transaction Alerts",
+      "status": "SUCCESS",
+      "details": {
+        "config_id": "2b370d49-55ac-4524-b8b1-1a7d1143f27d"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T13:01:32.912490+00:00",
+      "operation": "Configure Sweep Controls",
+      "status": "SUCCESS",
+      "details": {
+        "config_id": "94a590d7-ad20-4da8-a94f-8f3f06a47137"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T13:01:32.912869+00:00",
+      "operation": "Sync with Master Vault",
+      "status": "SUCCESS",
+      "details": {
+        "sync_id": "f2f15455-f66d-466d-b4b2-d55b3cc89c16"
+      }
+    },
+    {
+      "timestamp": "2025-12-28T13:01:32.957931+00:00",
+      "operation": "Generate Documentation PDF",
+      "status": "SUCCESS",
+      "details": {
+        "filename": "investec_operating_account_request_20251228_130132.pdf"
+      }
+    }
+  ],
+  "results": {
+    "operating_account": {
+      "accountId": "7ee18c59-b212-4494-90e6-6712c1473760",
+      "accountNumber": "771228130132",
+      "accountName": "Kore Collective Operating Account",
+      "accountType": "OPERATING_DISBURSEMENT",
+      "koreId": "28122501/01140001-710c-0a1b-03e8-00010da5edbca",
+      "owner": {
+        "name": "Kore Collective Pty Ltd",
+        "registration": "2020/118214/07",
+        "type": "Private Company"
+      },
+      "linkedTreasuryAccount": {
+        "accountNumber": "7778979940",
+        "koreId": "KORE-ENT-058F062B-0E5A",
+        "linkType": "TREASURY_TO_OPERATING"
+      },
+      "bankDetails": {
+        "bankName": "Investec Bank Limited",
+        "swiftCode": "IVESZAJJ",
+        "branchCode": "580105",
+        "accountNumber": "771228130132",
+        "accountType": "Operating/Disbursement"
+      },
+      "currencies": [
+        "ZAR",
+        "USD",
+        "EUR",
+        "GBP"
+      ],
+      "primaryCurrency": "ZAR",
+      "features": {
+        "cardEnabled": true,
+        "internetBanking": true,
+        "mobileBanking": true,
+        "internalTransfers": true,
+        "sweepControls": true,
+        "transactionAlerts": true
+      },
+      "status": "PENDING_ACTIVATION",
+      "createdAt": "2025-12-28T13:01:32.441069+00:00",
+      "uetr": "c2b765b2-1029-46e4-922b-5ec700264504"
+    },
+    "card": {
+      "cardId": "CARD-C76619824CB8",
+      "cardNumberMasked": "4***-****-****-360F",
+      "cardType": "BUSINESS_DEBIT",
+      "cardNetwork": "VISA",
+      "cardholder": {
+        "name": "BRYAN WAYNE MAIDEN",
+        "title": "Governor",
+        "organization": "Kore Collective Pty Ltd"
+      },
+      "linkedAccount": {
+        "accountNumber": "771228130132",
+        "accountType": "OPERATING"
+      },
+      "issuance": {
+        "virtual": {
+          "status": "ISSUED",
+          "issuedAt": "2025-12-28T13:01:32.692625+00:00",
+          "deliveryMethod": "INSTANT_DIGITAL",
+          "activationStatus": "PENDING_ACTIVATION"
+        },
+        "physical": {
+          "status": "ORDERED",
+          "orderedAt": "2025-12-28T13:01:32.692633+00:00",
+          "deliveryMethod": "COURIER",
+          "estimatedDelivery": "2026-01-02"
+        }
+      },
+      "channelControls": {
+        "pos": {
+          "enabled": true,
+          "description": "Point of Sale transactions"
+        },
+        "online": {
+          "enabled": true,
+          "description": "Online/e-commerce transactions"
+        },
+        "atm": {
+          "enabled": false,
+          "description": "ATM withdrawals - disabled unless expressly approved",
+          "requiresApproval": true
+        },
+        "contactless": {
+          "enabled": true,
+          "description": "Contactless/tap payments"
+        }
+      },
+      "spendLimits": {
+        "daily": {
+          "amount": null,
+          "currency": "ZAR",
+          "placeholder": "[INSERT DAILY LIMIT]"
+        },
+        "monthly": {
+          "amount": null,
+          "currency": "ZAR",
+          "placeholder": "[INSERT MONTHLY LIMIT]"
+        },
+        "perTransaction": {
+          "amount": 500000.0,
+          "currency": "ZAR"
+        }
+      },
+      "securityFeatures": {
+        "3dSecure": true,
+        "smsOtp": true,
+        "transactionNotifications": true,
+        "fraudMonitoring": true,
+        "velocityChecks": true
+      },
+      "status": "ACTIVE",
+      "createdAt": "2025-12-28T13:01:32.692650+00:00"
+    },
+    "online_access": {
+      "accessId": "1fe75eb5-a65b-4083-b0db-43f672a138b4",
+      "user": {
+        "userId": "bryan@korechain.cloud",
+        "userName": "Bryan Wayne Maiden",
+        "role": "SOLE_SIGNATORY"
+      },
+      "permissions": {
+        "initiateTransactions": true,
+        "approveTransactions": true,
+        "viewAllBalances": true,
+        "manageBeneficiaries": true,
+        "internalTransfers": true,
+        "viewTreasuryAccount": true,
+        "viewOperatingAccount": true,
+        "cardManagement": true,
+        "statementDownload": true,
+        "alertConfiguration": true
+      },
+      "accountAccess": [
+        {
+          "accountNumber": "7778979940",
+          "accountType": "TREASURY",
+          "accessLevel": "FULL_VIEW_AND_TRANSFER"
+        },
+        {
+          "accountNumber": "771228130132",
+          "accountType": "OPERATING",
+          "accessLevel": "FULL_CONTROL"
+        }
+      ],
+      "signatorySetup": {
+        "type": "SOLE_SIGNATORY",
+        "threshold": 1,
+        "signatories": [
+          {
+            "name": "Bryan Wayne Maiden",
+            "title": "Governor",
+            "idNumber": "On file",
+            "signatureLevel": "A",
+            "canApproveAll": true
+          }
+        ]
+      },
+      "status": "ACTIVE",
+      "configuredAt": "2025-12-28T13:01:32.910027+00:00"
+    },
+    "alerts": {
+      "alertConfigId": "2b370d49-55ac-4524-b8b1-1a7d1143f27d",
+      "accountNumber": "771228130132",
+      "channels": {
+        "sms": {
+          "enabled": true,
+          "phoneNumber": "To be confirmed"
+        },
+        "email": {
+          "enabled": true,
+          "emailAddress": "bryan@korechain.cloud"
+        },
+        "pushNotification": {
+          "enabled": true,
+          "app": "Investec App"
+        }
+      },
+      "alertTypes": {
+        "cardTransactions": {
+          "enabled": true,
+          "threshold": 0,
+          "description": "All card transactions"
+        },
+        "onlineBanking": {
+          "enabled": true,
+          "threshold": 0,
+          "description": "All online banking activity"
+        },
+        "internalTransfers": {
+          "enabled": true,
+          "threshold": 0,
+          "description": "All internal transfers"
+        },
+        "balanceAlerts": {
+          "enabled": true,
+          "lowBalanceThreshold": 100000.0,
+          "description": "Low balance warnings"
+        },
+        "loginAlerts": {
+          "enabled": true,
+          "description": "Login notifications"
+        },
+        "beneficiaryChanges": {
+          "enabled": true,
+          "description": "Beneficiary additions/modifications"
+        }
+      },
+      "status": "ACTIVE",
+      "configuredAt": "2025-12-28T13:01:32.911234+00:00"
+    },
+    "sweep": {
+      "sweepConfigId": "94a590d7-ad20-4da8-a94f-8f3f06a47137",
+      "sourceAccount": "771228130132",
+      "destinationAccount": "7778979940",
+      "sweepType": "END_OF_DAY",
+      "sweepRules": {
+        "minimumBalance": {
+          "amount": 50000.0,
+          "currency": "ZAR"
+        },
+        "sweepThreshold": {
+          "amount": 100000.0,
+          "currency": "ZAR"
+        },
+        "sweepFrequency": "DAILY",
+        "sweepTime": "17:00",
+        "excludeWeekends": true,
+        "excludePublicHolidays": true
+      },
+      "notifications": {
+        "onSweep": true,
+        "onFailure": true,
+        "recipients": [
+          "bryan@korechain.cloud"
+        ]
+      },
+      "status": "ACTIVE",
+      "configuredAt": "2025-12-28T13:01:32.912105+00:00"
+    },
+    "sync": {
+      "syncId": "f2f15455-f66d-466d-b4b2-d55b3cc89c16",
+      "operatingAccount": "771228130132",
+      "treasuryAccount": "7778979940",
+      "masterVaultId": "KV-MASTER-EUR-500B",
+      "syncType": "FULL_ACCOUNT_SYNC",
+      "broadcastTargets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "ULL"
+      ],
+      "syncedAt": "2025-12-28T13:01:32.912740+00:00"
+    }
+  }
+}
