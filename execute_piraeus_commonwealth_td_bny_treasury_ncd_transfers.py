@@ -175,7 +175,7 @@ BANK_CONFIGS = {
         },
     },
     "commonwealth": {
-        "bank_name": "Bank of Commonwealth",
+        "bank_name": "Commonwealth Reserve",
         "swift_code": "BKMOMSMS",
         "country": "Montserrat, British West Indies",
         "country_code": "MS",
@@ -199,7 +199,7 @@ BANK_CONFIGS = {
         "routing_instruction": "FOR FURTHER CREDIT TO COMMONWEALTH RESERVE",
         "delivery_method": "VIA_CORRESPONDENT",
         "colors": {
-            "primary": (0.0, 0.2, 0.5),  # Bank of Commonwealth Blue
+            "primary": (0.0, 0.2, 0.5),  # Commonwealth Reserve Blue
             "secondary": (0.9, 0.85, 0.0),
             "accent": (0.0, 0.35, 0.65),
         },
