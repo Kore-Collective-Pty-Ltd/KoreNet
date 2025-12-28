@@ -1,0 +1,170 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/sentinel
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+
+podLabels:
+  app.kubernetes.io/component: sentinel
+  korenet.cloud/tier: "omega-ultra-sovereign"
+  korenet.cloud/security: "true"
+
+podSecurityContext:
+  fsGroup: 101
+  runAsNonRoot: true
+  runAsUser: 101
+
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: sentinel.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: security.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - sentinel.korenet.cloud
+        - security.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: sentinel-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - sentinel-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Sentinel Configuration
+sentinel:
+  enabled: true
+  liveMonitor:
+    enabled: true
+    alertThreshold: 0.8
+    monitoringInterval: 5000
+  triggerHandling:
+    enabled: true
+    maxRetries: 3
+    retryDelay: 1000
+  omniview:
+    enabled: true
+    dashboardEnabled: true
+  krptApi:
+    enabled: true
+    endpoint: "http://sentinel-krpt-api.default.svc.cluster.local:8080"
+
+# Cross-Integration
+crossIntegration:
+  enabled: true
+  koreGuard:
+    enabled: true
+    endpoint: "http://koreguard.default.svc.cluster.local:8080"
+  korePulse:
+    enabled: true
+    endpoint: "http://korepulse.default.svc.cluster.local:8080"
+  koreOracle:
+    enabled: true
+    endpoint: "http://koreoracle.default.svc.cluster.local:8080"
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: SENTINEL_ENABLED
+    value: "true"
+  - name: OMEGA_ULTRA_SOVEREIGN_ENABLED
+    value: "true"
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: JWT__Issuer
+    value: "korenet.cloud"
+  - name: JWT__Audience
+    value: "sentinel.korenet.cloud"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
