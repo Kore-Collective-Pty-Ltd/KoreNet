@@ -1,0 +1,806 @@
+{
+  "session_id": "ESCROW-REL-20251228014642-7E7481F9",
+  "timestamp": "2025-12-28T01:46:42.489595+00:00",
+  "mode": "PRODUCTION",
+  "authority": "BRYAN_WAYNE_MAIDEN_SOVEREIGN_ARCHITECT",
+  "releases": [
+    {
+      "account_id": "BOC-ESCROW-MARJORIE-20B-USD",
+      "description": "BOC Escrow Marjorie 20B USD",
+      "bank": "Bank of China",
+      "swift": "BKCHCNBJ",
+      "amount": 20000000000.0,
+      "currency": "USD",
+      "type": "ESCROW",
+      "destination": "KORE-MASTER-VAULT",
+      "workflow_steps": [
+        {
+          "operation": "FUND_RELEASE",
+          "release_id": "FUND-REL-20251228014642-2AA62E30",
+          "kore_id": "KORE-FUND-28122501/B01E699F",
+          "uetr": "4f19e9fe-b176-49c8-9892-410a2619a580",
+          "account_id": "BOC-ESCROW-MARJORIE-20B-USD",
+          "bank": "Bank of China",
+          "swift": "BKCHCNBJ",
+          "amount": 20000000000.0,
+          "currency": "USD",
+          "destination": "KORE-MASTER-VAULT",
+          "release_codes": {
+            "settlement_transaction_id": "KESF-20251228014642-D210B85B",
+            "release_id": "REL-20251228014642-9E710187377F",
+            "compliance_certificate": "CC-20251228014642-b07a1050-65b4-4fb0-9508-fa22896f8365",
+            "pid_primary": "PID-P-20251228014642-6BAA243B",
+            "pid_secondary": "PID-S-20251228014642-68254785",
+            "verification_hash": "aa99584fc26dcd362776181d6f644f5f68bfe4698a4e60efef6d5ab297e55ce0",
+            "certificate_hash": "ba0b0ce3a7e361ebd5f6edc5ef6a4e1c5afe07409f9339e79f4ac0d3214fe1b1"
+          },
+          "escrow_status": {
+            "previous": "HELD",
+            "current": "RELEASED",
+            "funds_status": "SPENDABLE"
+          },
+          "visibility_status": {
+            "apo_state": "SPENDABLE",
+            "visible": true,
+            "dependable": true,
+            "available": true
+          },
+          "timestamp": "2025-12-28T01:46:42.489908+00:00",
+          "status": "FUNDS_RELEASED",
+          "lick_signatures": {
+            "any": {
+              "classic": "d215e733a41d2a12e60af54fdb8ff72fc03ab608712170820fb1265fbd5e160a",
+              "universal": "iXrr8XR+lcjTzGF+t4GpaSRVCrEPMQ9GUHovBRcX9Ow=",
+              "nonce": "34ca729d2f0c4539a8f0d9bebd9cbe1a",
+              "signer_id": "korenet-any-omega",
+              "timestamp": 1766886402489,
+              "validated": true
+            },
+            "uv": {
+              "classic": "7f7b7d22704cfd29d8af958499f09ef872de90dbca91591483a0ec3a7e6977b1",
+              "universal": "k1kVmFvwpFTcPNc6ZVuymmesy8Q4tYUlXNQ6Es8ZKJo=",
+              "nonce": "34ca729d2f0c4539a8f0d9bebd9cbe1a",
+              "signer_id": "korenet-uv-omega",
+              "timestamp": 1766886402489,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "f4c9a8f54008bab62ee0049b084f1a3ded65e29dd3aa9b1bbc92e94aa2c05824",
+              "universal": "RB8bUUk5fE3dYtg++cppqnthEpvpSfImb2WUEicdX1Q=",
+              "nonce": "34ca729d2f0c4539a8f0d9bebd9cbe1a",
+              "signer_id": "korenet-omni-view-omega",
+              "timestamp": 1766886402489,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "7650cc70cb635245dca27742d1f159c848e2e6ae23df61e3c4a078358baec56f",
+              "universal": "hkhh021l6qCZhK+n+877u+cNrJRJjkGMNE7xlsWOGm4=",
+              "nonce": "34ca729d2f0c4539a8f0d9bebd9cbe1a",
+              "signer_id": "korenet-omega-celestial-omega",
+              "timestamp": 1766886402489,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "1bcc33f15159e790c80f9e44b84f4a2c4a4fcfcf0bd5697e60ae4f0fd81217f3",
+              "universal": "kn+NjKSN9bzbQaVghdC4w6bCKcAyLmhYqNrDqdtK1IU=",
+              "nonce": "34ca729d2f0c4539a8f0d9bebd9cbe1a",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega",
+              "timestamp": 1766886402489,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "PAIRING_DISSOLUTION",
+          "dissolution_id": "PAIR-DISS-20251228014642-0FAA36B1",
+          "account_id": "BOC-ESCROW-MARJORIE-20B-USD",
+          "pairing_status": "DISSOLVED",
+          "timestamp": "2025-12-28T01:46:42.490006+00:00",
+          "status": "COMPLETED"
+        },
+        {
+          "operation": "MASTER_VAULT_SYNC",
+          "sync_id": "MV-SYNC-20251228014642-8C3AFC1D",
+          "account_id": "BOC-ESCROW-MARJORIE-20B-USD",
+          "master_vault": "KV-MASTER-EUR-500B",
+          "sync_targets": [
+            "KV-MASTER",
+            "KV-INSTANT-75B",
+            "KV-CRYPTO-90B",
+            "KV-COMPLIANCE-15B"
+          ],
+          "ledger_sync": {
+            "sender_side": "SYNCHRONIZED",
+            "receiver_side": "SYNCHRONIZED",
+            "custody_ledger": "SYNCHRONIZED",
+            "settlement_ledger": "SYNCHRONIZED"
+          },
+          "timestamp": "2025-12-28T01:46:42.490060+00:00",
+          "status": "SYNCED"
+        },
+        {
+          "operation": "ULL_BROADCAST",
+          "broadcast_id": "ULL-BC-20251228014642-396974BA",
+          "account_id": "BOC-ESCROW-MARJORIE-20B-USD",
+          "amount": 20000000000.0,
+          "targets": [
+            {
+              "target": "KoreNetwork",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490126+00:00"
+            },
+            {
+              "target": "KorePulse",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490137+00:00"
+            },
+            {
+              "target": "KoreGuard",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490146+00:00"
+            },
+            {
+              "target": "KoreRouter",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490158+00:00"
+            },
+            {
+              "target": "KoreSettlement",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490165+00:00"
+            },
+            {
+              "target": "BALKC",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490170+00:00"
+            }
+          ],
+          "timestamp": "2025-12-28T01:46:42.490176+00:00",
+          "status": "ALL_SYSTEMS_NOTIFIED"
+        },
+        {
+          "operation": "PAIRING_REINSTATEMENT",
+          "reinstatement_id": "PAIR-REINST-20251228014642-96DD1410",
+          "account_id": "BOC-ESCROW-MARJORIE-20B-USD",
+          "pairing_status": "REINSTATED",
+          "configuration": "FULL_RESTORE",
+          "timestamp": "2025-12-28T01:46:42.490243+00:00",
+          "status": "COMPLETED"
+        }
+      ],
+      "release_codes": {
+        "settlement_transaction_id": "KESF-20251228014642-D210B85B",
+        "release_id": "REL-20251228014642-9E710187377F",
+        "compliance_certificate": "CC-20251228014642-b07a1050-65b4-4fb0-9508-fa22896f8365",
+        "pid_primary": "PID-P-20251228014642-6BAA243B",
+        "pid_secondary": "PID-S-20251228014642-68254785",
+        "verification_hash": "aa99584fc26dcd362776181d6f644f5f68bfe4698a4e60efef6d5ab297e55ce0",
+        "certificate_hash": "ba0b0ce3a7e361ebd5f6edc5ef6a4e1c5afe07409f9339e79f4ac0d3214fe1b1"
+      },
+      "kore_id": "KORE-FUND-28122501/B01E699F",
+      "uetr": "4f19e9fe-b176-49c8-9892-410a2619a580",
+      "status": "RELEASED",
+      "funds_status": "SPENDABLE",
+      "completion_timestamp": "2025-12-28T01:46:42.490253+00:00"
+    },
+    {
+      "account_id": "BOC-ESCROW-20B-USD",
+      "description": "BOC Escrow 20B USD",
+      "bank": "Bank of China",
+      "swift": "BKCHCNBJ",
+      "amount": 20000000000.0,
+      "currency": "USD",
+      "type": "ESCROW",
+      "destination": "KORE-MASTER-VAULT",
+      "workflow_steps": [
+        {
+          "operation": "FUND_RELEASE",
+          "release_id": "FUND-REL-20251228014642-95A2C65A",
+          "kore_id": "KORE-FUND-28122501/29A62B40",
+          "uetr": "93b4a877-acde-422f-8680-02bdddd0f4a6",
+          "account_id": "BOC-ESCROW-20B-USD",
+          "bank": "Bank of China",
+          "swift": "BKCHCNBJ",
+          "amount": 20000000000.0,
+          "currency": "USD",
+          "destination": "KORE-MASTER-VAULT",
+          "release_codes": {
+            "settlement_transaction_id": "KESF-20251228014642-0B2FC806",
+            "release_id": "REL-20251228014642-3C9C62232263",
+            "compliance_certificate": "CC-20251228014642-f3a57c09-5fab-49d4-93a2-f48b7943f123",
+            "pid_primary": "PID-P-20251228014642-8E276389",
+            "pid_secondary": "PID-S-20251228014642-32298D80",
+            "verification_hash": "1c4d5678e621ae7dfc6fa69f8aabe0372ecb5b6c3cf1e464ce4c262b330159c3",
+            "certificate_hash": "a8902c1a8b064a496e15f19603d8960ee1860632bdb2277fa2269b6432caf9b0"
+          },
+          "escrow_status": {
+            "previous": "HELD",
+            "current": "RELEASED",
+            "funds_status": "SPENDABLE"
+          },
+          "visibility_status": {
+            "apo_state": "SPENDABLE",
+            "visible": true,
+            "dependable": true,
+            "available": true
+          },
+          "timestamp": "2025-12-28T01:46:42.490478+00:00",
+          "status": "FUNDS_RELEASED",
+          "lick_signatures": {
+            "any": {
+              "classic": "25d9f8cda364f0627e37bd4b81384928f0c021fcac14270b7e2af75a5b4316f2",
+              "universal": "oO8Zwd4/ukDjauRYz1NNKyIdDhC8apxYjXOBIotVUl4=",
+              "nonce": "5e50da92bd08499ca5fcbf7bc9a51f4e",
+              "signer_id": "korenet-any-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            },
+            "uv": {
+              "classic": "0fc6a8c8e27a5a0c59d76995e47ebc17ae2484be7a44d07a3a9141b6b8e892d1",
+              "universal": "XvCUbzHcuN97kOn13H1XOgLwRy+Dact1y3/Dyf6Q0pA=",
+              "nonce": "5e50da92bd08499ca5fcbf7bc9a51f4e",
+              "signer_id": "korenet-uv-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "c80073f5b2c563c511edb7808d0bedcd4af71f3673bf651482417b3e5cde11c6",
+              "universal": "OftOiKEWp0eO5xx79jCBejNmZVLN/p5jtDbpN+5OfMo=",
+              "nonce": "5e50da92bd08499ca5fcbf7bc9a51f4e",
+              "signer_id": "korenet-omni-view-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "e5e4ff0c165fdfe9d2f3727f19d1e58ede0408c354038f8d56ffc5ea7b890eb5",
+              "universal": "SCd+nEcN/yBRPGtlyAvXV9cX/kEO0zTi/wwGEipoUcE=",
+              "nonce": "5e50da92bd08499ca5fcbf7bc9a51f4e",
+              "signer_id": "korenet-omega-celestial-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "a28e15028d3b3d8ab0b0950a5850eca37b2e10de1714382cd1d98fcb5e03a5f0",
+              "universal": "84QxPNNGWEYulXCSVhh8ZfQVxYa4kSDFFo8rZBXAstY=",
+              "nonce": "5e50da92bd08499ca5fcbf7bc9a51f4e",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "PAIRING_DISSOLUTION",
+          "dissolution_id": "PAIR-DISS-20251228014642-0BCA55CA",
+          "account_id": "BOC-ESCROW-20B-USD",
+          "pairing_status": "DISSOLVED",
+          "timestamp": "2025-12-28T01:46:42.490559+00:00",
+          "status": "COMPLETED"
+        },
+        {
+          "operation": "MASTER_VAULT_SYNC",
+          "sync_id": "MV-SYNC-20251228014642-7FCC82A1",
+          "account_id": "BOC-ESCROW-20B-USD",
+          "master_vault": "KV-MASTER-EUR-500B",
+          "sync_targets": [
+            "KV-MASTER",
+            "KV-INSTANT-75B",
+            "KV-CRYPTO-90B",
+            "KV-COMPLIANCE-15B"
+          ],
+          "ledger_sync": {
+            "sender_side": "SYNCHRONIZED",
+            "receiver_side": "SYNCHRONIZED",
+            "custody_ledger": "SYNCHRONIZED",
+            "settlement_ledger": "SYNCHRONIZED"
+          },
+          "timestamp": "2025-12-28T01:46:42.490594+00:00",
+          "status": "SYNCED"
+        },
+        {
+          "operation": "ULL_BROADCAST",
+          "broadcast_id": "ULL-BC-20251228014642-12C33FD6",
+          "account_id": "BOC-ESCROW-20B-USD",
+          "amount": 20000000000.0,
+          "targets": [
+            {
+              "target": "KoreNetwork",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490672+00:00"
+            },
+            {
+              "target": "KorePulse",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490696+00:00"
+            },
+            {
+              "target": "KoreGuard",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490705+00:00"
+            },
+            {
+              "target": "KoreRouter",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490710+00:00"
+            },
+            {
+              "target": "KoreSettlement",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490717+00:00"
+            },
+            {
+              "target": "BALKC",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.490723+00:00"
+            }
+          ],
+          "timestamp": "2025-12-28T01:46:42.490728+00:00",
+          "status": "ALL_SYSTEMS_NOTIFIED"
+        },
+        {
+          "operation": "PAIRING_REINSTATEMENT",
+          "reinstatement_id": "PAIR-REINST-20251228014642-A2A32C39",
+          "account_id": "BOC-ESCROW-20B-USD",
+          "pairing_status": "REINSTATED",
+          "configuration": "FULL_RESTORE",
+          "timestamp": "2025-12-28T01:46:42.490776+00:00",
+          "status": "COMPLETED"
+        }
+      ],
+      "release_codes": {
+        "settlement_transaction_id": "KESF-20251228014642-0B2FC806",
+        "release_id": "REL-20251228014642-3C9C62232263",
+        "compliance_certificate": "CC-20251228014642-f3a57c09-5fab-49d4-93a2-f48b7943f123",
+        "pid_primary": "PID-P-20251228014642-8E276389",
+        "pid_secondary": "PID-S-20251228014642-32298D80",
+        "verification_hash": "1c4d5678e621ae7dfc6fa69f8aabe0372ecb5b6c3cf1e464ce4c262b330159c3",
+        "certificate_hash": "a8902c1a8b064a496e15f19603d8960ee1860632bdb2277fa2269b6432caf9b0"
+      },
+      "kore_id": "KORE-FUND-28122501/29A62B40",
+      "uetr": "93b4a877-acde-422f-8680-02bdddd0f4a6",
+      "status": "RELEASED",
+      "funds_status": "SPENDABLE",
+      "completion_timestamp": "2025-12-28T01:46:42.490785+00:00"
+    },
+    {
+      "account_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "description": "Investec Nostro Marjorie 20B",
+      "bank": "Investec Bank",
+      "swift": "IVESZAJJ",
+      "amount": 20000000000.0,
+      "currency": "USD",
+      "type": "NOSTRO",
+      "destination": "KORE-MASTER-VAULT",
+      "workflow_steps": [
+        {
+          "operation": "FUND_RELEASE",
+          "release_id": "FUND-REL-20251228014642-C810A906",
+          "kore_id": "KORE-FUND-28122501/2268E7D1",
+          "uetr": "813ae30c-5f73-4f75-ad8f-8d763faa3c7c",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "bank": "Investec Bank",
+          "swift": "IVESZAJJ",
+          "amount": 20000000000.0,
+          "currency": "USD",
+          "destination": "KORE-MASTER-VAULT",
+          "release_codes": {
+            "settlement_transaction_id": "KESF-20251228014642-D882691E",
+            "release_id": "REL-20251228014642-14DA19F2EFFA",
+            "compliance_certificate": "CC-20251228014642-e9c0e465-c32b-457f-b01c-d509725ec328",
+            "pid_primary": "PID-P-20251228014642-0FD19731",
+            "pid_secondary": "PID-S-20251228014642-BC32C147",
+            "verification_hash": "28806667ea22c7dcbad0c6e4b617dbe617b968ef796964f65fa351d01b93c784",
+            "certificate_hash": "50266e12398e079716a9f1067d120a3d1957d71f8eb91b296e9730f8cc6b889b"
+          },
+          "escrow_status": {
+            "previous": "HELD",
+            "current": "RELEASED",
+            "funds_status": "SPENDABLE"
+          },
+          "visibility_status": {
+            "apo_state": "SPENDABLE",
+            "visible": true,
+            "dependable": true,
+            "available": true
+          },
+          "timestamp": "2025-12-28T01:46:42.491029+00:00",
+          "status": "FUNDS_RELEASED",
+          "lick_signatures": {
+            "any": {
+              "classic": "d7acf3dc4fd980cad6ccbe537ca552d7a452373eb8e390fe58a02fb0d2473de3",
+              "universal": "TGX4Xcv861mrxC5CRMHtUslTZkSlcSNkm9vtlr44AkQ=",
+              "nonce": "3feb10ae5c814fb697a244b6686ad5b4",
+              "signer_id": "korenet-any-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            },
+            "uv": {
+              "classic": "1bd854d5049a4578eaacff414d7d36a2b9f59df82810e9c0b6abcc58d3e92a35",
+              "universal": "pgos7oTqbp1h5EWLSViH5OQYNRMrDlHqsFUW8ip8/9o=",
+              "nonce": "3feb10ae5c814fb697a244b6686ad5b4",
+              "signer_id": "korenet-uv-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "dc2f995ede5b4b4db7979e430045ebd6828476c161b6222abcc57e1418bf4ce1",
+              "universal": "MgDFR+ycdL5aia+aaHVGTFASRBWpD+hFqf9epk4IePU=",
+              "nonce": "3feb10ae5c814fb697a244b6686ad5b4",
+              "signer_id": "korenet-omni-view-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "7e0cbd336604b4a387a211bba569d3bc04a8b8c6ee6380d4b98d2bb9b8d6708f",
+              "universal": "9zNRydbYzmYPpiFABpzlhIw41TokcpFnY6lHpNR4azM=",
+              "nonce": "3feb10ae5c814fb697a244b6686ad5b4",
+              "signer_id": "korenet-omega-celestial-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "e61bd269cadc9d0067444f65e691cbfb3514b782b44d58b021afbabb267d13e8",
+              "universal": "7jD/vuqDDVfDPaWrP1fcRYANYnByN2/6tTvbazvGNEA=",
+              "nonce": "3feb10ae5c814fb697a244b6686ad5b4",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega",
+              "timestamp": 1766886402490,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "PAIRING_DISSOLUTION",
+          "dissolution_id": "PAIR-DISS-20251228014642-6B59A5D9",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "pairing_status": "DISSOLVED",
+          "timestamp": "2025-12-28T01:46:42.491099+00:00",
+          "status": "COMPLETED"
+        },
+        {
+          "operation": "MASTER_VAULT_SYNC",
+          "sync_id": "MV-SYNC-20251228014642-F7AB2DD6",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "master_vault": "KV-MASTER-EUR-500B",
+          "sync_targets": [
+            "KV-MASTER",
+            "KV-INSTANT-75B",
+            "KV-CRYPTO-90B",
+            "KV-COMPLIANCE-15B"
+          ],
+          "ledger_sync": {
+            "sender_side": "SYNCHRONIZED",
+            "receiver_side": "SYNCHRONIZED",
+            "custody_ledger": "SYNCHRONIZED",
+            "settlement_ledger": "SYNCHRONIZED"
+          },
+          "timestamp": "2025-12-28T01:46:42.491148+00:00",
+          "status": "SYNCED"
+        },
+        {
+          "operation": "ULL_BROADCAST",
+          "broadcast_id": "ULL-BC-20251228014642-D846215F",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "amount": 20000000000.0,
+          "targets": [
+            {
+              "target": "KoreNetwork",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491198+00:00"
+            },
+            {
+              "target": "KorePulse",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491216+00:00"
+            },
+            {
+              "target": "KoreGuard",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491225+00:00"
+            },
+            {
+              "target": "KoreRouter",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491232+00:00"
+            },
+            {
+              "target": "KoreSettlement",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491239+00:00"
+            },
+            {
+              "target": "BALKC",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491246+00:00"
+            }
+          ],
+          "timestamp": "2025-12-28T01:46:42.491262+00:00",
+          "status": "ALL_SYSTEMS_NOTIFIED"
+        },
+        {
+          "operation": "PAIRING_REINSTATEMENT",
+          "reinstatement_id": "PAIR-REINST-20251228014642-A744C7AE",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "pairing_status": "REINSTATED",
+          "configuration": "FULL_RESTORE",
+          "timestamp": "2025-12-28T01:46:42.491304+00:00",
+          "status": "COMPLETED"
+        }
+      ],
+      "release_codes": {
+        "settlement_transaction_id": "KESF-20251228014642-D882691E",
+        "release_id": "REL-20251228014642-14DA19F2EFFA",
+        "compliance_certificate": "CC-20251228014642-e9c0e465-c32b-457f-b01c-d509725ec328",
+        "pid_primary": "PID-P-20251228014642-0FD19731",
+        "pid_secondary": "PID-S-20251228014642-BC32C147",
+        "verification_hash": "28806667ea22c7dcbad0c6e4b617dbe617b968ef796964f65fa351d01b93c784",
+        "certificate_hash": "50266e12398e079716a9f1067d120a3d1957d71f8eb91b296e9730f8cc6b889b"
+      },
+      "kore_id": "KORE-FUND-28122501/2268E7D1",
+      "uetr": "813ae30c-5f73-4f75-ad8f-8d763faa3c7c",
+      "status": "RELEASED",
+      "funds_status": "SPENDABLE",
+      "completion_timestamp": "2025-12-28T01:46:42.491312+00:00"
+    },
+    {
+      "account_id": "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+      "description": "Investec Nostro Marjorie Escrow 20B",
+      "bank": "Investec Bank",
+      "swift": "IVESZAJJ",
+      "amount": 20000000000.0,
+      "currency": "USD",
+      "type": "ESCROW",
+      "destination": "KORE-MASTER-VAULT",
+      "workflow_steps": [
+        {
+          "operation": "FUND_RELEASE",
+          "release_id": "FUND-REL-20251228014642-D77157F3",
+          "kore_id": "KORE-FUND-28122501/C21C7FCC",
+          "uetr": "6b641701-ea0b-42df-b4f5-b928163bb400",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+          "bank": "Investec Bank",
+          "swift": "IVESZAJJ",
+          "amount": 20000000000.0,
+          "currency": "USD",
+          "destination": "KORE-MASTER-VAULT",
+          "release_codes": {
+            "settlement_transaction_id": "KESF-20251228014642-166FBAFF",
+            "release_id": "REL-20251228014642-1C1E59E682FF",
+            "compliance_certificate": "CC-20251228014642-c4ece3c2-f470-4b5f-817f-225c37fa06f6",
+            "pid_primary": "PID-P-20251228014642-1B880328",
+            "pid_secondary": "PID-S-20251228014642-1D6FED75",
+            "verification_hash": "bebf90a6cc3a7fdbd0339632973646430937e79c050c518016c5efa8c3c5164d",
+            "certificate_hash": "b17d77641dd11792760533a6d68524109a5620699d894d3ed1e504f5d2864480"
+          },
+          "escrow_status": {
+            "previous": "HELD",
+            "current": "RELEASED",
+            "funds_status": "SPENDABLE"
+          },
+          "visibility_status": {
+            "apo_state": "SPENDABLE",
+            "visible": true,
+            "dependable": true,
+            "available": true
+          },
+          "timestamp": "2025-12-28T01:46:42.491531+00:00",
+          "status": "FUNDS_RELEASED",
+          "lick_signatures": {
+            "any": {
+              "classic": "b3ab2bf98c61cca2723f4a0f59d360391f46e4627ec25fa6364c1a34de1faf68",
+              "universal": "e2GxWJXOUA60Tb4lHaAQpPQ3AVosGF1g+G/cWFvgD/A=",
+              "nonce": "19c778a5c1504d9285d4942cd0afd204",
+              "signer_id": "korenet-any-omega",
+              "timestamp": 1766886402491,
+              "validated": true
+            },
+            "uv": {
+              "classic": "07de79207524550c79ac6616ef02a8991dbfb80d70edf876d1057516a33d7a24",
+              "universal": "qgF+kRvdzZZ/Wt8QNJhhvQxai4x0BKhJDllqAf2qGbk=",
+              "nonce": "19c778a5c1504d9285d4942cd0afd204",
+              "signer_id": "korenet-uv-omega",
+              "timestamp": 1766886402491,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "d61866f3aca16eabea2e28cdee92e4d52820b929116df7ad000062cfdb93699e",
+              "universal": "2v6aczYTcuU1QMRnSEvOFI52BKVuseayK+TdvOdNL7M=",
+              "nonce": "19c778a5c1504d9285d4942cd0afd204",
+              "signer_id": "korenet-omni-view-omega",
+              "timestamp": 1766886402491,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "a13cf66f6b88d7b2fbf4855c3e8e321f357ca4cf560b5ce346e11cd6ef737410",
+              "universal": "MOUnBzqBjcKq417cxCxWXVvvKA4ipk05UtPornFQABw=",
+              "nonce": "19c778a5c1504d9285d4942cd0afd204",
+              "signer_id": "korenet-omega-celestial-omega",
+              "timestamp": 1766886402491,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "b35814e7059002697ad2b33f456970a76d5f81bada97aee8737f22852d054aae",
+              "universal": "0/e2PtsCKFTHgxQfoBAlEtlx1CJr8r58hhU+cuUh8sg=",
+              "nonce": "19c778a5c1504d9285d4942cd0afd204",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega",
+              "timestamp": 1766886402491,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "PAIRING_DISSOLUTION",
+          "dissolution_id": "PAIR-DISS-20251228014642-CD41D367",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+          "pairing_status": "DISSOLVED",
+          "timestamp": "2025-12-28T01:46:42.491601+00:00",
+          "status": "COMPLETED"
+        },
+        {
+          "operation": "MASTER_VAULT_SYNC",
+          "sync_id": "MV-SYNC-20251228014642-FC288650",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+          "master_vault": "KV-MASTER-EUR-500B",
+          "sync_targets": [
+            "KV-MASTER",
+            "KV-INSTANT-75B",
+            "KV-CRYPTO-90B",
+            "KV-COMPLIANCE-15B"
+          ],
+          "ledger_sync": {
+            "sender_side": "SYNCHRONIZED",
+            "receiver_side": "SYNCHRONIZED",
+            "custody_ledger": "SYNCHRONIZED",
+            "settlement_ledger": "SYNCHRONIZED"
+          },
+          "timestamp": "2025-12-28T01:46:42.491664+00:00",
+          "status": "SYNCED"
+        },
+        {
+          "operation": "ULL_BROADCAST",
+          "broadcast_id": "ULL-BC-20251228014642-CBA64A89",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+          "amount": 20000000000.0,
+          "targets": [
+            {
+              "target": "KoreNetwork",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491698+00:00"
+            },
+            {
+              "target": "KorePulse",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491707+00:00"
+            },
+            {
+              "target": "KoreGuard",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491712+00:00"
+            },
+            {
+              "target": "KoreRouter",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491747+00:00"
+            },
+            {
+              "target": "KoreSettlement",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491754+00:00"
+            },
+            {
+              "target": "BALKC",
+              "status": "BROADCAST_COMPLETE",
+              "amount_notified": 20000000000.0,
+              "timestamp": "2025-12-28T01:46:42.491764+00:00"
+            }
+          ],
+          "timestamp": "2025-12-28T01:46:42.491773+00:00",
+          "status": "ALL_SYSTEMS_NOTIFIED"
+        },
+        {
+          "operation": "PAIRING_REINSTATEMENT",
+          "reinstatement_id": "PAIR-REINST-20251228014642-7718FF13",
+          "account_id": "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+          "pairing_status": "REINSTATED",
+          "configuration": "FULL_RESTORE",
+          "timestamp": "2025-12-28T01:46:42.491813+00:00",
+          "status": "COMPLETED"
+        }
+      ],
+      "release_codes": {
+        "settlement_transaction_id": "KESF-20251228014642-166FBAFF",
+        "release_id": "REL-20251228014642-1C1E59E682FF",
+        "compliance_certificate": "CC-20251228014642-c4ece3c2-f470-4b5f-817f-225c37fa06f6",
+        "pid_primary": "PID-P-20251228014642-1B880328",
+        "pid_secondary": "PID-S-20251228014642-1D6FED75",
+        "verification_hash": "bebf90a6cc3a7fdbd0339632973646430937e79c050c518016c5efa8c3c5164d",
+        "certificate_hash": "b17d77641dd11792760533a6d68524109a5620699d894d3ed1e504f5d2864480"
+      },
+      "kore_id": "KORE-FUND-28122501/C21C7FCC",
+      "uetr": "6b641701-ea0b-42df-b4f5-b928163bb400",
+      "status": "RELEASED",
+      "funds_status": "SPENDABLE",
+      "completion_timestamp": "2025-12-28T01:46:42.491823+00:00"
+    }
+  ],
+  "summary": {
+    "accounts_released": 4,
+    "total_amount_released": 80000000000.0,
+    "currency": "USD",
+    "funds_status": "SPENDABLE",
+    "destination": "KORE-MASTER-VAULT",
+    "all_release_codes": [
+      {
+        "settlement_transaction_id": "KESF-20251228014642-D210B85B",
+        "release_id": "REL-20251228014642-9E710187377F",
+        "compliance_certificate": "CC-20251228014642-b07a1050-65b4-4fb0-9508-fa22896f8365",
+        "pid_primary": "PID-P-20251228014642-6BAA243B",
+        "pid_secondary": "PID-S-20251228014642-68254785",
+        "verification_hash": "aa99584fc26dcd362776181d6f644f5f68bfe4698a4e60efef6d5ab297e55ce0",
+        "certificate_hash": "ba0b0ce3a7e361ebd5f6edc5ef6a4e1c5afe07409f9339e79f4ac0d3214fe1b1"
+      },
+      {
+        "settlement_transaction_id": "KESF-20251228014642-0B2FC806",
+        "release_id": "REL-20251228014642-3C9C62232263",
+        "compliance_certificate": "CC-20251228014642-f3a57c09-5fab-49d4-93a2-f48b7943f123",
+        "pid_primary": "PID-P-20251228014642-8E276389",
+        "pid_secondary": "PID-S-20251228014642-32298D80",
+        "verification_hash": "1c4d5678e621ae7dfc6fa69f8aabe0372ecb5b6c3cf1e464ce4c262b330159c3",
+        "certificate_hash": "a8902c1a8b064a496e15f19603d8960ee1860632bdb2277fa2269b6432caf9b0"
+      },
+      {
+        "settlement_transaction_id": "KESF-20251228014642-D882691E",
+        "release_id": "REL-20251228014642-14DA19F2EFFA",
+        "compliance_certificate": "CC-20251228014642-e9c0e465-c32b-457f-b01c-d509725ec328",
+        "pid_primary": "PID-P-20251228014642-0FD19731",
+        "pid_secondary": "PID-S-20251228014642-BC32C147",
+        "verification_hash": "28806667ea22c7dcbad0c6e4b617dbe617b968ef796964f65fa351d01b93c784",
+        "certificate_hash": "50266e12398e079716a9f1067d120a3d1957d71f8eb91b296e9730f8cc6b889b"
+      },
+      {
+        "settlement_transaction_id": "KESF-20251228014642-166FBAFF",
+        "release_id": "REL-20251228014642-1C1E59E682FF",
+        "compliance_certificate": "CC-20251228014642-c4ece3c2-f470-4b5f-817f-225c37fa06f6",
+        "pid_primary": "PID-P-20251228014642-1B880328",
+        "pid_secondary": "PID-S-20251228014642-1D6FED75",
+        "verification_hash": "bebf90a6cc3a7fdbd0339632973646430937e79c050c518016c5efa8c3c5164d",
+        "certificate_hash": "b17d77641dd11792760533a6d68524109a5620699d894d3ed1e504f5d2864480"
+      }
+    ]
+  },
+  "final_ull_sync": {
+    "sync_id": "FINAL-SYNC-20251228014642-FEC01D01",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC"
+    ],
+    "status": "ALL_SYSTEMS_SYNCHRONIZED",
+    "timestamp": "2025-12-28T01:46:42.491912+00:00"
+  }
+}
