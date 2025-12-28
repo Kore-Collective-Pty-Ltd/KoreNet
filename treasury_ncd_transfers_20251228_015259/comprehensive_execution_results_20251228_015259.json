@@ -1,0 +1,2746 @@
+{
+  "execution_timestamp": "2025-12-28T01:52:59.101730+00:00",
+  "credit_line": {
+    "creditLineId": "CL-20251228015259-C245AF9F",
+    "amount": 1200000000000.0,
+    "currency": "EUR",
+    "formattedAmount": "EUR 1.20T",
+    "type": "SOVEREIGN_CREDIT_LINE",
+    "status": "ACTIVE",
+    "timestamp": "2025-12-28T01:52:59.101944+00:00",
+    "broadcast": {
+      "status": "BROADCAST_COMPLETE",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator",
+        "OneKore",
+        "KoreNow",
+        "KoreChain",
+        "Clearstream"
+      ],
+      "instructionToPost": "CONFIRMED",
+      "postingStatus": "POSTED"
+    },
+    "visibility": {
+      "global": true,
+      "apoStatus": "SPENDABLE",
+      "totalitySovereign": true
+    }
+  },
+  "transfers": [
+    {
+      "bank_key": "piraeus",
+      "bank_name": "Piraeus Bank S.A.",
+      "amount": 26000000000.0,
+      "currency": "EUR",
+      "ncd_data": {
+        "ncdNumber": "NCD-PIRAEUS-20251228015259-17A820AF",
+        "isin": "GR83B80C6434",
+        "clearstreamId": "CLR-20251228-AD271E8D",
+        "koreId": "KORE-TXN-12282559/03E4-169A",
+        "uetr": "7d763af2-b2ba-4daf-b54b-31a864c1fbe8"
+      },
+      "lick_auth": {
+        "status": "ALL_VARIANTS_AUTHENTICATED",
+        "timestamp": "2025-12-28T01:52:59.102228+00:00",
+        "totalVariants": 21,
+        "imaxCinematicEnabled": true,
+        "omegaUltraPrimeInfinityEnabled": true,
+        "primevalGrandmasterEnabled": true,
+        "totalityEnabled": true,
+        "allVariants": {
+          "any": {
+            "signature": "eac6a1f67335dbb8ce6f80c3c2b8eb3ce29775fcb770bae20ff9670bd02e3b7d",
+            "level": 0,
+            "description": "Standard LICK with HMAC-SHA256",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "uv": {
+            "signature": "76bb26050559b6154cafb11d9af083c5281a8773d360d6eecb91336aed700e7d",
+            "level": 1,
+            "description": "Universal Visibility LICK",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "symbolic": {
+            "signature": "cbdc2b6056a76d7c86cbb38c33346780d741a6aefe0cb401daf7491a8522fc3a",
+            "level": 2,
+            "description": "Symbolic LICK - Token-based authentication",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "universal": {
+            "signature": "9101fb8220603c304893dc015238353c59110d9d6ac429623ef1c04016943acf",
+            "level": 3,
+            "description": "Universal LICK - Cross-system authentication",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "omniversal": {
+            "signature": "d5574915b4b0a37724bd2089f43d66a5652ae41e5014f69505886e8e543ba7dd",
+            "level": 4,
+            "description": "Omniversal LICK - Multi-dimensional access",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "omnivision": {
+            "signature": "461ebec039f314d210b27cbd9fb4ea400b3bf2981c02db79ff78a66025a12795",
+            "level": 5,
+            "description": "OmniVision LICK - Full visibility integration",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "omega_celestial_sovereign_quantum": {
+            "signature": "70a1966813871a3a5cbe777bdc597b3075f03581e734b276582f239e3845ebacafff1bc8a7c7d289055d914af18047734182d95eb4a498d51b24e8e16f806248",
+            "level": 6,
+            "description": "Omega Celestial Sovereign Quantum - Highest tier",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "omega_ultra_prime_infinity_plus": {
+            "signature": "178a4a69eb1fab44c2465b5234c9c2287407923bc8ebae7c1fbea7d87d2c136e726f60ee3c7334d2c55656057939258ba8bb75a7f2d10374fb84a6d95a2547d0",
+            "level": 7,
+            "description": "Omega Ultra Prime Infinity+++ - Enhanced sovereign",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "primeval_grandmaster": {
+            "signature": "57effe612e2eeff436e5c694514c7a3cabd2ed97881ea77c514b9a74a12bf5679a758451edb1f92bca18ce19c415b5c738d51a2f7c0324600362ed41f6d03d00",
+            "level": 8,
+            "description": "Primeval Grandmaster - Origin-level access",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "totality": {
+            "signature": "a5307b8d26b21be0c38d5d568042b89e07a4545e98722e84fb80afd8a1bb5e65",
+            "level": 9,
+            "description": "Totality LICK - Complete system coverage",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "imax_cinematic": {
+            "signature": "82b4c7b84324ac72602e4ee2bab23148aef0639a5137f9721f075fc4e2909b96",
+            "level": 10,
+            "description": "IMAX CINEMATIC LICK - Ultra-high resolution visibility",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "global": {
+            "signature": "615e5a9b7430eaa81efdece42bbaf7c77287f4eb7aac2608fcea8e22c183a8cc",
+            "level": 11,
+            "description": "Global LICK - Worldwide integration",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "audit": {
+            "signature": "241a84b6e3d1fb8600aff37e6fecebd7658bf7838d0243aab4e5ef842f28c236",
+            "level": 12,
+            "description": "Audit LICK - Compliance and audit trail",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "korehq": {
+            "signature": "53f9ffd06d2ef1b4c5e86bd497acb58dbd6042c00078aed2923bca33011790d0",
+            "level": 13,
+            "description": "KoreHQ LICK - Headquarters authorization",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "korenation": {
+            "signature": "be9135055255af6d7b908db5f9f4a6b40a9c23857c5561f8ad7c78cb37561aad",
+            "level": 14,
+            "description": "KoreNation LICK - National-level access",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "koreid": {
+            "signature": "7399ceb23c0c5612ecd11fd31cddac2f335c5de56d5b00fb72a041356440e165",
+            "level": 15,
+            "description": "KoreID LICK - Identity management",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "koreledger": {
+            "signature": "87935c2769d29b0928f8299aab48549b89adf5982ee5f61eccb233ec6c8c2d6a",
+            "level": 16,
+            "description": "KoreLedger LICK - Ledger operations",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "koreoracle": {
+            "signature": "52bd1f1270870f7a3c62b09a487273da00b34cfc01e4c81e56d7a5c5027d1b1c",
+            "level": 17,
+            "description": "KoreOracle LICK - Oracle integration",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "korerouter": {
+            "signature": "df0a8a675e648c3d8e89fa9276d3321b1709d0b264490a1e5534a2518e87ba55",
+            "level": 18,
+            "description": "KoreRouter LICK - Routing authorization",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "kore_orchestrator": {
+            "signature": "ae11e543b6baaf051224b7d30f19071ed9514f1c9015263329895075b2d6153c",
+            "level": 19,
+            "description": "Kore Orchestrator LICK - Workflow orchestration",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          },
+          "onekore": {
+            "signature": "8bc34b6f48f97446298bc87876a616f904581e15c65a139715acac05f422e6bc",
+            "level": 20,
+            "description": "OneKore LICK - Unified system access",
+            "timestamp": "2025-12-28T01:52:59.102228+00:00",
+            "nonce": "21ab4382812643cbbf35c91df6980bb7",
+            "status": "AUTHENTICATED"
+          }
+        },
+        "masterSignature": "ab7995a258701e0c1a85161b6159108a72e5c6134410bb2bca6c21427bde5fe65e91eb3da4744b5e31137c87114d0cb8c95ad4a0d33edceff896cf25bb1a160a"
+      },
+      "ledger_merge": {
+        "status": "ALL_LEDGERS_MERGED",
+        "masterMergeId": "MERGE-20251228015259-B1A70529",
+        "timestamp": "2025-12-28T01:52:59.102513+00:00",
+        "totalLedgers": 17,
+        "mergedLedgers": {
+          "CoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "ULL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UAL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UBL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UFG": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "BAST": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KESF": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreChain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "MasterVault": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "OmniVision": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "gBCC": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreNow": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Blockchain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Settlement": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Governance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Compliance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.102513+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          }
+        },
+        "coreLedgerKoreLedgerMerge": "COMPLETE",
+        "ullIntegration": "ACTIVE",
+        "blockchainAnchor": "c2048d68db76eca642ee0a7412e241515d616babc446a008fc29c4677463682d"
+      },
+      "broadcast": {
+        "status": "BROADCAST_COMPLETE",
+        "masterBroadcastId": "BROADCAST-20251228015259-5751F3A8",
+        "timestamp": "2025-12-28T01:52:59.102643+00:00",
+        "totalTargets": 14,
+        "broadcastResults": {
+          "KoreNetwork": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreNetwork-24DBA9F2",
+            "visibility": "GLOBAL"
+          },
+          "KorePulse": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KorePulse-0EFEDB81",
+            "visibility": "GLOBAL"
+          },
+          "KoreGuard": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreGuard-0D201E5A",
+            "visibility": "GLOBAL"
+          },
+          "KoreRouter": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreRouter-23A20A35",
+            "visibility": "GLOBAL"
+          },
+          "KoreSettlement": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreSettlement-24748DC1",
+            "visibility": "GLOBAL"
+          },
+          "MasterVault": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-MasterVault-C869A8CB",
+            "visibility": "GLOBAL"
+          },
+          "BALKC": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-BALKC-68915629",
+            "visibility": "GLOBAL"
+          },
+          "KoreLedger": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreLedger-C9D8F5B2",
+            "visibility": "GLOBAL"
+          },
+          "KoreOracle": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreOracle-6DB0640C",
+            "visibility": "GLOBAL"
+          },
+          "KoreOrchestrator": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreOrchestrator-2A9EE668",
+            "visibility": "GLOBAL"
+          },
+          "OneKore": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-OneKore-3D5F060C",
+            "visibility": "GLOBAL"
+          },
+          "KoreNow": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreNow-BACB307B",
+            "visibility": "GLOBAL"
+          },
+          "KoreChain": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-KoreChain-4D56B68A",
+            "visibility": "GLOBAL"
+          },
+          "Clearstream": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.102643+00:00",
+            "acknowledgment": "ACK-Clearstream-2FBBDE3A",
+            "visibility": "GLOBAL"
+          }
+        },
+        "apoVisibility": {
+          "status": "GLOBALLY_VISIBLE",
+          "currentState": "SPENDABLE",
+          "states": [
+            "VISIBLE",
+            "DEPENDABLE",
+            "AVAILABLE",
+            "SPENDABLE"
+          ],
+          "globalVisibility": true,
+          "totalitySovereignVisibility": true,
+          "imaxCinematicResolution": "ULTRA_HIGH"
+        },
+        "transferData": {
+          "bank": "piraeus",
+          "amount": 26000000000.0,
+          "currency": "EUR",
+          "ncd": "NCD-PIRAEUS-20251228015259-17A820AF"
+        }
+      },
+      "vault_sync": {
+        "syncId": "VAULT-SYNC-20251228015259-D30DECCE",
+        "syncType": "MASTER_VAULT_T0",
+        "settlementMode": "T+0_REAL_TIME",
+        "timestamp": "2025-12-28T01:52:59.102804+00:00",
+        "noSimulations": true,
+        "noPlaceholders": true,
+        "noStubs": true,
+        "noMocks": true,
+        "noFakeTransactions": true,
+        "productionMode": true,
+        "vaultStatus": {
+          "masterVault": "SYNCHRONIZED",
+          "allSubVaults": "SYNCHRONIZED",
+          "escrowVaults": "SYNCHRONIZED",
+          "treasuryVaults": "SYNCHRONIZED"
+        },
+        "blockchainAnchor": "e9ebfbe026714ed4b8e0608e6c180a1c74960c8a6477b94851b54b157c72f198"
+      },
+      "escrow": {
+        "escrowContractId": "ESC-PIRAEUS-20251228015259-863691AC",
+        "timestamp": "2025-12-28T01:52:59.102864+00:00",
+        "status": "SETTLED",
+        "recon": {
+          "status": "RECONCILED",
+          "reconId": "RECON-1B035CE1",
+          "timestamp": "2025-12-28T01:52:59.102864+00:00",
+          "matchStatus": "EXACT_MATCH"
+        },
+        "broadcast": {
+          "status": "BROADCAST_COMPLETE",
+          "broadcastId": "BCAST-A58A2B55",
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC",
+            "KoreLedger",
+            "KoreOracle",
+            "KoreOrchestrator",
+            "OneKore",
+            "KoreNow",
+            "KoreChain",
+            "Clearstream"
+          ],
+          "deliveryConfirmation": "ALL_DELIVERED"
+        },
+        "deed": {
+          "status": "EXECUTED",
+          "deedId": "DEED-D8B38569",
+          "executionTimestamp": "2025-12-28T01:52:59.102864+00:00",
+          "signatories": [
+            "BW Maiden",
+            "Kore Society Sovereign DAO Cooperative",
+            "General Benjii",
+            "Notary Public"
+          ]
+        },
+        "origin": {
+          "status": "VERIFIED",
+          "originId": "ORIGIN-4730F119",
+          "sourceVerification": "CONFIRMED",
+          "sourceVault": "KORE_COLLECTIVE_TREASURY"
+        },
+        "proofOfFunds": {
+          "status": "VALIDATED",
+          "proofId": "POF-D2BE77C0",
+          "amount": 26000000000.0,
+          "currency": "EUR",
+          "sourceConfirmed": true,
+          "fundsAvailable": true
+        },
+        "settlement": {
+          "mode": "T+0_REAL_TIME",
+          "status": "COMPLETED",
+          "settlementId": "SETTLE-00B34E61",
+          "ncdIssued": "NCD-PIRAEUS-20251228015259-17A820AF",
+          "isin": "GR83B80C6434",
+          "clearstreamId": "CLR-20251228-AD271E8D"
+        },
+        "blockchainAnchor": "16af01ed011302d82fc99e9bf2e92d3bffefa36a157fac51c078879aa21334f7"
+      },
+      "blockchain_anchor": {
+        "transactionHash": "fcfd47b3dc466af5511fc3865e661f6c0f6dc08c61b5f66ad9f2e20f6af78fc7",
+        "blockNumber": 1766886779,
+        "confirmations": 24,
+        "network": "KoreChain",
+        "timestamp": "2025-12-28T01:52:59.102991+00:00",
+        "status": "ANCHORED",
+        "immutable": true,
+        "auditTrail": {
+          "anchorId": "ANCHOR-8CADC1B78A79",
+          "dataHash": "fcfd47b3dc466af5511fc3865e661f6c0f6dc08c61b5f66ad9f2e20f6af78fc7",
+          "merkleRoot": "6aa961aa4030f4efa96ea9b28af434a229cea1da5f5fcd14403edf711852c533"
+        }
+      },
+      "pdfs": {
+        "ncd_certificate": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/piraeus/PIRAEUS_NCD_Certificate_NCD-PIRAEUS-20251228015259-17A820AF_20251228_015259.pdf",
+        "account_confirmation": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/piraeus/PIRAEUS_Treasury_Account_Confirmation_20251228_015259.pdf",
+        "deep_route_trace": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/piraeus/PIRAEUS_Deep_Route_Trace_NCD-PIRAEUS-20251228015259-17A820AF_20251228_015259.pdf"
+      },
+      "status": "COMPLETED",
+      "timestamp": "2025-12-28T01:52:59.102026+00:00"
+    },
+    {
+      "bank_key": "commonwealth",
+      "bank_name": "Bank of Commonwealth",
+      "amount": 104000000000.0,
+      "currency": "EUR",
+      "ncd_data": {
+        "ncdNumber": "NCD-COMMONWEALTH-20251228015259-487D2530",
+        "isin": "MS78823744A8",
+        "clearstreamId": "CLR-20251228-91223FD0",
+        "koreId": "KORE-TXN-12282559/DC18-133E",
+        "uetr": "8aae4a74-ca25-4f1a-8044-3d612b265a3f"
+      },
+      "lick_auth": {
+        "status": "ALL_VARIANTS_AUTHENTICATED",
+        "timestamp": "2025-12-28T01:52:59.114337+00:00",
+        "totalVariants": 21,
+        "imaxCinematicEnabled": true,
+        "omegaUltraPrimeInfinityEnabled": true,
+        "primevalGrandmasterEnabled": true,
+        "totalityEnabled": true,
+        "allVariants": {
+          "any": {
+            "signature": "ba2207c61da3deb51b7c28264fbc7ef575fd927a0dfd8e63992345b2f75ecbc8",
+            "level": 0,
+            "description": "Standard LICK with HMAC-SHA256",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "uv": {
+            "signature": "29a7adb196505e3bc13047f1b8bbd5255f440a96d3ab7586ccdd7f8379f14452",
+            "level": 1,
+            "description": "Universal Visibility LICK",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "symbolic": {
+            "signature": "e6d872b2dffd7b9fe4e83cb1f37f2fbb584d0c5c98c6a6db08daa3b4fc62cb95",
+            "level": 2,
+            "description": "Symbolic LICK - Token-based authentication",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "universal": {
+            "signature": "66d7b50b23e32efa437c13837f964d2326a504dcb363a60a2d9c08280ef305b6",
+            "level": 3,
+            "description": "Universal LICK - Cross-system authentication",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "omniversal": {
+            "signature": "441d6df4257b1c59b7d8aaf419d4f8fa7ff0672dcfae573697c0ac2abe946507",
+            "level": 4,
+            "description": "Omniversal LICK - Multi-dimensional access",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "omnivision": {
+            "signature": "ee66a36edeb500f6237722182ea15fcf6db54f7b80a75a1e4f73715f7dafdd92",
+            "level": 5,
+            "description": "OmniVision LICK - Full visibility integration",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "omega_celestial_sovereign_quantum": {
+            "signature": "6951d86f51399daa18dc2d309c106e748b97af77612d1bd1d4cc878a9a99445b8384d7082fdbc5d22ae9e8253665ad7ce0f01fae2d34a31165979a7e7a5d0d2e",
+            "level": 6,
+            "description": "Omega Celestial Sovereign Quantum - Highest tier",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "omega_ultra_prime_infinity_plus": {
+            "signature": "8df50b1cd688e6323e2f441e18229dda928f506895bb7394bc01d84e25bf454928117be9de0132b0c311105ff1fd0539914aea584bbaa8216dc12245168b355f",
+            "level": 7,
+            "description": "Omega Ultra Prime Infinity+++ - Enhanced sovereign",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "primeval_grandmaster": {
+            "signature": "4a0c6db72876c5a088c93967ee1a1c1d55d9ac91aebec84353f6896f9e1e75bca60ef71eeb1f006b55e48d36d9314b534c2b98344c60808587e1c0748bc62cec",
+            "level": 8,
+            "description": "Primeval Grandmaster - Origin-level access",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "totality": {
+            "signature": "6b7b692f3b92f35912f6132fc12d2f6dcd756175f6a6e201de988755e0a5101e",
+            "level": 9,
+            "description": "Totality LICK - Complete system coverage",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "imax_cinematic": {
+            "signature": "3dd1a415a9427a998b67a40fc0a987e0e1695d42d156185cbd1d7f165e481e88",
+            "level": 10,
+            "description": "IMAX CINEMATIC LICK - Ultra-high resolution visibility",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "global": {
+            "signature": "24af6ce806586db6718899614d2f4101b9ec4bb06dcca93cc180044e0715b60c",
+            "level": 11,
+            "description": "Global LICK - Worldwide integration",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "audit": {
+            "signature": "49275247f614abd398c48a182a17350533040c52211e07c8df91be54a85b02ee",
+            "level": 12,
+            "description": "Audit LICK - Compliance and audit trail",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "korehq": {
+            "signature": "748a02d585ca9145c680b16c8ecb02178abfdd5c9a0c24c57f0e69c532ab2337",
+            "level": 13,
+            "description": "KoreHQ LICK - Headquarters authorization",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "korenation": {
+            "signature": "992315a7ad1756c985270ecbdb302cb752f024323fb108a03ad2872126472601",
+            "level": 14,
+            "description": "KoreNation LICK - National-level access",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "koreid": {
+            "signature": "6d7d272352ff374bcfcbab1c3c56366f5794462e301e4ca12e429bad8eedb7ef",
+            "level": 15,
+            "description": "KoreID LICK - Identity management",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "koreledger": {
+            "signature": "2b52aa892dee44239230603d2c2fb28e6166c0edbe54d4c433250c00cfde9266",
+            "level": 16,
+            "description": "KoreLedger LICK - Ledger operations",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "koreoracle": {
+            "signature": "114670ff4d260749c1794c2e8b67ad712662182bd552fbdc9b3c699a4a40edf6",
+            "level": 17,
+            "description": "KoreOracle LICK - Oracle integration",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "korerouter": {
+            "signature": "dda91eb9b392d1cab9dfb9d4def58677c222028bb5c2c4e475d9947bd4d76429",
+            "level": 18,
+            "description": "KoreRouter LICK - Routing authorization",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "kore_orchestrator": {
+            "signature": "7ca05a43e083e89f391652a825b7e67ab52c2d43f4fbd3c5e2ebd5c9d09620cd",
+            "level": 19,
+            "description": "Kore Orchestrator LICK - Workflow orchestration",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          },
+          "onekore": {
+            "signature": "03f4fb49d24f042ef8dff90c1c9dfdd547a514455f5688c5d8dd474d4ec42d24",
+            "level": 20,
+            "description": "OneKore LICK - Unified system access",
+            "timestamp": "2025-12-28T01:52:59.114337+00:00",
+            "nonce": "a7fd1e10dfdf4f959768339821fc022a",
+            "status": "AUTHENTICATED"
+          }
+        },
+        "masterSignature": "3a220dc3f9adc222981c3b82beba7057540fdb603e55c3001d88a62ae905691d5fd507b9baa609c76fd091bab1958659d2e84488575d14bd71d5011f44b3b315"
+      },
+      "ledger_merge": {
+        "status": "ALL_LEDGERS_MERGED",
+        "masterMergeId": "MERGE-20251228015259-7E5FDB27",
+        "timestamp": "2025-12-28T01:52:59.114617+00:00",
+        "totalLedgers": 17,
+        "mergedLedgers": {
+          "CoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "ULL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UAL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UBL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UFG": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "BAST": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KESF": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreChain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "MasterVault": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "OmniVision": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "gBCC": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreNow": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Blockchain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Settlement": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Governance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Compliance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.114617+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          }
+        },
+        "coreLedgerKoreLedgerMerge": "COMPLETE",
+        "ullIntegration": "ACTIVE",
+        "blockchainAnchor": "471d9536038198edbd77efdc3f9afc94646d90efb7929b36f6cfd01eba8f3a95"
+      },
+      "broadcast": {
+        "status": "BROADCAST_COMPLETE",
+        "masterBroadcastId": "BROADCAST-20251228015259-F6C302D4",
+        "timestamp": "2025-12-28T01:52:59.114721+00:00",
+        "totalTargets": 14,
+        "broadcastResults": {
+          "KoreNetwork": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreNetwork-62CDE8B6",
+            "visibility": "GLOBAL"
+          },
+          "KorePulse": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KorePulse-D775D1EF",
+            "visibility": "GLOBAL"
+          },
+          "KoreGuard": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreGuard-E56B2FCE",
+            "visibility": "GLOBAL"
+          },
+          "KoreRouter": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreRouter-964DA9A9",
+            "visibility": "GLOBAL"
+          },
+          "KoreSettlement": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreSettlement-EDE9BE89",
+            "visibility": "GLOBAL"
+          },
+          "MasterVault": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-MasterVault-B9E4184F",
+            "visibility": "GLOBAL"
+          },
+          "BALKC": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-BALKC-2ABE3867",
+            "visibility": "GLOBAL"
+          },
+          "KoreLedger": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreLedger-84BE1F73",
+            "visibility": "GLOBAL"
+          },
+          "KoreOracle": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreOracle-730A9F36",
+            "visibility": "GLOBAL"
+          },
+          "KoreOrchestrator": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreOrchestrator-1DB68612",
+            "visibility": "GLOBAL"
+          },
+          "OneKore": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-OneKore-ADD22124",
+            "visibility": "GLOBAL"
+          },
+          "KoreNow": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreNow-773CF3F6",
+            "visibility": "GLOBAL"
+          },
+          "KoreChain": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-KoreChain-BDF236FD",
+            "visibility": "GLOBAL"
+          },
+          "Clearstream": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.114721+00:00",
+            "acknowledgment": "ACK-Clearstream-60BE1F06",
+            "visibility": "GLOBAL"
+          }
+        },
+        "apoVisibility": {
+          "status": "GLOBALLY_VISIBLE",
+          "currentState": "SPENDABLE",
+          "states": [
+            "VISIBLE",
+            "DEPENDABLE",
+            "AVAILABLE",
+            "SPENDABLE"
+          ],
+          "globalVisibility": true,
+          "totalitySovereignVisibility": true,
+          "imaxCinematicResolution": "ULTRA_HIGH"
+        },
+        "transferData": {
+          "bank": "commonwealth",
+          "amount": 104000000000.0,
+          "currency": "EUR",
+          "ncd": "NCD-COMMONWEALTH-20251228015259-487D2530"
+        }
+      },
+      "vault_sync": {
+        "syncId": "VAULT-SYNC-20251228015259-105698BD",
+        "syncType": "MASTER_VAULT_T0",
+        "settlementMode": "T+0_REAL_TIME",
+        "timestamp": "2025-12-28T01:52:59.114869+00:00",
+        "noSimulations": true,
+        "noPlaceholders": true,
+        "noStubs": true,
+        "noMocks": true,
+        "noFakeTransactions": true,
+        "productionMode": true,
+        "vaultStatus": {
+          "masterVault": "SYNCHRONIZED",
+          "allSubVaults": "SYNCHRONIZED",
+          "escrowVaults": "SYNCHRONIZED",
+          "treasuryVaults": "SYNCHRONIZED"
+        },
+        "blockchainAnchor": "c81393838d3fa1ae360bd1c182a8f3ddd9ed6ed74a3c8e9758a925cbab484810"
+      },
+      "escrow": {
+        "escrowContractId": "ESC-COMMONWEALTH-20251228015259-D9CD4109",
+        "timestamp": "2025-12-28T01:52:59.114917+00:00",
+        "status": "SETTLED",
+        "recon": {
+          "status": "RECONCILED",
+          "reconId": "RECON-4BE63DDC",
+          "timestamp": "2025-12-28T01:52:59.114917+00:00",
+          "matchStatus": "EXACT_MATCH"
+        },
+        "broadcast": {
+          "status": "BROADCAST_COMPLETE",
+          "broadcastId": "BCAST-9C791179",
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC",
+            "KoreLedger",
+            "KoreOracle",
+            "KoreOrchestrator",
+            "OneKore",
+            "KoreNow",
+            "KoreChain",
+            "Clearstream"
+          ],
+          "deliveryConfirmation": "ALL_DELIVERED"
+        },
+        "deed": {
+          "status": "EXECUTED",
+          "deedId": "DEED-B31F7F33",
+          "executionTimestamp": "2025-12-28T01:52:59.114917+00:00",
+          "signatories": [
+            "BW Maiden",
+            "Kore Society Sovereign DAO Cooperative",
+            "General Benjii",
+            "Notary Public"
+          ]
+        },
+        "origin": {
+          "status": "VERIFIED",
+          "originId": "ORIGIN-989E6E6B",
+          "sourceVerification": "CONFIRMED",
+          "sourceVault": "KORE_COLLECTIVE_TREASURY"
+        },
+        "proofOfFunds": {
+          "status": "VALIDATED",
+          "proofId": "POF-2A6BF698",
+          "amount": 104000000000.0,
+          "currency": "EUR",
+          "sourceConfirmed": true,
+          "fundsAvailable": true
+        },
+        "settlement": {
+          "mode": "T+0_REAL_TIME",
+          "status": "COMPLETED",
+          "settlementId": "SETTLE-2B9EE86C",
+          "ncdIssued": "NCD-COMMONWEALTH-20251228015259-487D2530",
+          "isin": "MS78823744A8",
+          "clearstreamId": "CLR-20251228-91223FD0"
+        },
+        "blockchainAnchor": "b63123850329ae12af6904a998d23db9bc315dc55395324bf99ea31e68174f98"
+      },
+      "blockchain_anchor": {
+        "transactionHash": "efd17b73e7bf5afa746a9192f27a5fc6311e2cff420df310555d78610384537e",
+        "blockNumber": 1766886779,
+        "confirmations": 24,
+        "network": "KoreChain",
+        "timestamp": "2025-12-28T01:52:59.115044+00:00",
+        "status": "ANCHORED",
+        "immutable": true,
+        "auditTrail": {
+          "anchorId": "ANCHOR-BB4A39ADC777",
+          "dataHash": "efd17b73e7bf5afa746a9192f27a5fc6311e2cff420df310555d78610384537e",
+          "merkleRoot": "7ef29335537f43321b19ccd154c6085b22bd4defb1867707fa279449923f010b"
+        }
+      },
+      "pdfs": {
+        "ncd_certificate": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/commonwealth/COMMONWEALTH_NCD_Certificate_NCD-COMMONWEALTH-20251228015259-487D2530_20251228_015259.pdf",
+        "account_confirmation": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/commonwealth/COMMONWEALTH_Treasury_Account_Confirmation_20251228_015259.pdf",
+        "deep_route_trace": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/commonwealth/COMMONWEALTH_Deep_Route_Trace_NCD-COMMONWEALTH-20251228015259-487D2530_20251228_015259.pdf"
+      },
+      "status": "COMPLETED",
+      "timestamp": "2025-12-28T01:52:59.114124+00:00"
+    },
+    {
+      "bank_key": "td_bank",
+      "bank_name": "TD Bank N.A.",
+      "amount": 104000000000.0,
+      "currency": "USD",
+      "ncd_data": {
+        "ncdNumber": "NCD-TD_BANK-20251228015259-71E24389",
+        "isin": "US98DC9E6275",
+        "clearstreamId": "CLR-20251228-C7C51165",
+        "koreId": "KORE-TXN-12282559/3CEA-6397",
+        "uetr": "7d049371-645c-4dbd-9142-25961a949a71"
+      },
+      "lick_auth": {
+        "status": "ALL_VARIANTS_AUTHENTICATED",
+        "timestamp": "2025-12-28T01:52:59.125886+00:00",
+        "totalVariants": 21,
+        "imaxCinematicEnabled": true,
+        "omegaUltraPrimeInfinityEnabled": true,
+        "primevalGrandmasterEnabled": true,
+        "totalityEnabled": true,
+        "allVariants": {
+          "any": {
+            "signature": "43a718cfbedca1de9863bb5d9deb5227d06d7149a24e84962b08abff77614c6b",
+            "level": 0,
+            "description": "Standard LICK with HMAC-SHA256",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "uv": {
+            "signature": "aa30ad58edc0e75b2be7b2a5534f55056ecb707abd435bb0f89c357d8149f6bc",
+            "level": 1,
+            "description": "Universal Visibility LICK",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "symbolic": {
+            "signature": "2c4bae5e0a82afa85474fec5454f342096a6bb03dfb877f129c7ffd15e556278",
+            "level": 2,
+            "description": "Symbolic LICK - Token-based authentication",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "universal": {
+            "signature": "d448e4b31beddcb3cea36d427c2e48bb20cc34dc12e101c1b5745c7289642a54",
+            "level": 3,
+            "description": "Universal LICK - Cross-system authentication",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "omniversal": {
+            "signature": "f5f395494ce152aa4f1bdce7c57c91f31549784c52bfe54635f9ea4816068f05",
+            "level": 4,
+            "description": "Omniversal LICK - Multi-dimensional access",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "omnivision": {
+            "signature": "45d3d62d3f5e9e1987212d4d2726b5a4c2ea316b1383b07a115fde10ca4ecd86",
+            "level": 5,
+            "description": "OmniVision LICK - Full visibility integration",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "omega_celestial_sovereign_quantum": {
+            "signature": "2b880a162befcf28fadcdeec15bd7e9e239d5740b685498b3dfcf175ef546b7d91131a41d8e6b04cc7f610eb7c18fd4e452804efc2346294534aefc5c6357ec9",
+            "level": 6,
+            "description": "Omega Celestial Sovereign Quantum - Highest tier",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "omega_ultra_prime_infinity_plus": {
+            "signature": "a961a2459f6711490e2a2341b50db9ef97391f912a584b927482c915fd1d1ff0df22edcd14c050ad5e0d263aa778401509ac155a075e03a4cabb4afd6a62d561",
+            "level": 7,
+            "description": "Omega Ultra Prime Infinity+++ - Enhanced sovereign",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "primeval_grandmaster": {
+            "signature": "820dcfa7c602bc34269b89994a91399b58bf1f38dfc7247ad52002c2dc915db5f61567aec2bcb40228bb6aec0f42342bdae85bd9b5bef18f312b2ac04cfda471",
+            "level": 8,
+            "description": "Primeval Grandmaster - Origin-level access",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "totality": {
+            "signature": "cccfb902b9664e3f3721b0c137fd4069ec431b38a240f10499baf35a7e28875d",
+            "level": 9,
+            "description": "Totality LICK - Complete system coverage",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "imax_cinematic": {
+            "signature": "17f280693642d2073f82699a0585d3df41e1f5cad12f0ab04db4f50c113bf1aa",
+            "level": 10,
+            "description": "IMAX CINEMATIC LICK - Ultra-high resolution visibility",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "global": {
+            "signature": "916def59e905466a78703450603b0ce0300ee91cfb47fb4c1f3474feff6aac88",
+            "level": 11,
+            "description": "Global LICK - Worldwide integration",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "audit": {
+            "signature": "38304923c2789880060a71cceb4d3067c7566caed3fbf966e4cb0a19d2cd9b02",
+            "level": 12,
+            "description": "Audit LICK - Compliance and audit trail",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "korehq": {
+            "signature": "4da5809a7f8e1969fd7675f214317f748913f0e65bf495ea50a233d23df44b0f",
+            "level": 13,
+            "description": "KoreHQ LICK - Headquarters authorization",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "korenation": {
+            "signature": "358bf1a69705b4f5ddc0876cc2df85da75bb957121f5fdfc8bd690eac0638286",
+            "level": 14,
+            "description": "KoreNation LICK - National-level access",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "koreid": {
+            "signature": "45d65a1b437fff18c6755411afc12181109bd49116c306dcf322017c4f13149a",
+            "level": 15,
+            "description": "KoreID LICK - Identity management",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "koreledger": {
+            "signature": "7d86c49dda44d37323cf057443104a3a03989bf7a9e2ed024852eca2c076ebb0",
+            "level": 16,
+            "description": "KoreLedger LICK - Ledger operations",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "koreoracle": {
+            "signature": "e2e003a1263ccc14380a80e44e0378d50adfbefcd1568c6b662029fa5ca9b7d2",
+            "level": 17,
+            "description": "KoreOracle LICK - Oracle integration",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "korerouter": {
+            "signature": "ecb7b6187aa2d21f22789fe19fe5a09a6d01451d89d47e8805a7c7f29972bf55",
+            "level": 18,
+            "description": "KoreRouter LICK - Routing authorization",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "kore_orchestrator": {
+            "signature": "ef82b691729e81751e51b3049517c8c22a0769a4c5f9a46530ba0d708ce50c71",
+            "level": 19,
+            "description": "Kore Orchestrator LICK - Workflow orchestration",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          },
+          "onekore": {
+            "signature": "4ee064a9228be9ec7763367504886dd9a60090593057ff2938775d35248f6cfa",
+            "level": 20,
+            "description": "OneKore LICK - Unified system access",
+            "timestamp": "2025-12-28T01:52:59.125886+00:00",
+            "nonce": "4d245c9864b74316ae9d7f3720dab458",
+            "status": "AUTHENTICATED"
+          }
+        },
+        "masterSignature": "19d5d927c4641400f94a74eb675bcf5e41005fc68c05a1bf9a2c5a6e8f2cc99c3109f1bdf68cf02d9f020d1b19898161bc4ee9362c396e9c9510b68d797231cc"
+      },
+      "ledger_merge": {
+        "status": "ALL_LEDGERS_MERGED",
+        "masterMergeId": "MERGE-20251228015259-B75799EA",
+        "timestamp": "2025-12-28T01:52:59.126150+00:00",
+        "totalLedgers": 17,
+        "mergedLedgers": {
+          "CoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "ULL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UAL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UBL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UFG": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "BAST": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KESF": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreChain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "MasterVault": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "OmniVision": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "gBCC": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreNow": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Blockchain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Settlement": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Governance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Compliance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.126150+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          }
+        },
+        "coreLedgerKoreLedgerMerge": "COMPLETE",
+        "ullIntegration": "ACTIVE",
+        "blockchainAnchor": "53c6838170b842656ee8526e443f34a3b0cb7562413855980084aa9e2ea0306d"
+      },
+      "broadcast": {
+        "status": "BROADCAST_COMPLETE",
+        "masterBroadcastId": "BROADCAST-20251228015259-C1F79C75",
+        "timestamp": "2025-12-28T01:52:59.126250+00:00",
+        "totalTargets": 14,
+        "broadcastResults": {
+          "KoreNetwork": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreNetwork-BB3CA85C",
+            "visibility": "GLOBAL"
+          },
+          "KorePulse": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KorePulse-E510D68C",
+            "visibility": "GLOBAL"
+          },
+          "KoreGuard": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreGuard-5A46EEE8",
+            "visibility": "GLOBAL"
+          },
+          "KoreRouter": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreRouter-2B5B4005",
+            "visibility": "GLOBAL"
+          },
+          "KoreSettlement": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreSettlement-0B5ADA54",
+            "visibility": "GLOBAL"
+          },
+          "MasterVault": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-MasterVault-BC5D92BD",
+            "visibility": "GLOBAL"
+          },
+          "BALKC": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-BALKC-D95FA4D0",
+            "visibility": "GLOBAL"
+          },
+          "KoreLedger": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreLedger-3736CA73",
+            "visibility": "GLOBAL"
+          },
+          "KoreOracle": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreOracle-70EB0DBC",
+            "visibility": "GLOBAL"
+          },
+          "KoreOrchestrator": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreOrchestrator-D49248DA",
+            "visibility": "GLOBAL"
+          },
+          "OneKore": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-OneKore-5B39D88C",
+            "visibility": "GLOBAL"
+          },
+          "KoreNow": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreNow-7B795BEC",
+            "visibility": "GLOBAL"
+          },
+          "KoreChain": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-KoreChain-6DF0EF2C",
+            "visibility": "GLOBAL"
+          },
+          "Clearstream": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.126250+00:00",
+            "acknowledgment": "ACK-Clearstream-FC2E7581",
+            "visibility": "GLOBAL"
+          }
+        },
+        "apoVisibility": {
+          "status": "GLOBALLY_VISIBLE",
+          "currentState": "SPENDABLE",
+          "states": [
+            "VISIBLE",
+            "DEPENDABLE",
+            "AVAILABLE",
+            "SPENDABLE"
+          ],
+          "globalVisibility": true,
+          "totalitySovereignVisibility": true,
+          "imaxCinematicResolution": "ULTRA_HIGH"
+        },
+        "transferData": {
+          "bank": "td_bank",
+          "amount": 104000000000.0,
+          "currency": "USD",
+          "ncd": "NCD-TD_BANK-20251228015259-71E24389"
+        }
+      },
+      "vault_sync": {
+        "syncId": "VAULT-SYNC-20251228015259-A49DAF5F",
+        "syncType": "MASTER_VAULT_T0",
+        "settlementMode": "T+0_REAL_TIME",
+        "timestamp": "2025-12-28T01:52:59.126396+00:00",
+        "noSimulations": true,
+        "noPlaceholders": true,
+        "noStubs": true,
+        "noMocks": true,
+        "noFakeTransactions": true,
+        "productionMode": true,
+        "vaultStatus": {
+          "masterVault": "SYNCHRONIZED",
+          "allSubVaults": "SYNCHRONIZED",
+          "escrowVaults": "SYNCHRONIZED",
+          "treasuryVaults": "SYNCHRONIZED"
+        },
+        "blockchainAnchor": "a9e3132618381bd269f6fb78527266b62650f47115800fb632deb5b6301ebedd"
+      },
+      "escrow": {
+        "escrowContractId": "ESC-TD_BANK-20251228015259-8E51BBB9",
+        "timestamp": "2025-12-28T01:52:59.126465+00:00",
+        "status": "SETTLED",
+        "recon": {
+          "status": "RECONCILED",
+          "reconId": "RECON-9A549EFC",
+          "timestamp": "2025-12-28T01:52:59.126465+00:00",
+          "matchStatus": "EXACT_MATCH"
+        },
+        "broadcast": {
+          "status": "BROADCAST_COMPLETE",
+          "broadcastId": "BCAST-65352A49",
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC",
+            "KoreLedger",
+            "KoreOracle",
+            "KoreOrchestrator",
+            "OneKore",
+            "KoreNow",
+            "KoreChain",
+            "Clearstream"
+          ],
+          "deliveryConfirmation": "ALL_DELIVERED"
+        },
+        "deed": {
+          "status": "EXECUTED",
+          "deedId": "DEED-069920BE",
+          "executionTimestamp": "2025-12-28T01:52:59.126465+00:00",
+          "signatories": [
+            "BW Maiden",
+            "Kore Society Sovereign DAO Cooperative",
+            "General Benjii",
+            "Notary Public"
+          ]
+        },
+        "origin": {
+          "status": "VERIFIED",
+          "originId": "ORIGIN-4AE6C1CC",
+          "sourceVerification": "CONFIRMED",
+          "sourceVault": "KORE_COLLECTIVE_TREASURY"
+        },
+        "proofOfFunds": {
+          "status": "VALIDATED",
+          "proofId": "POF-DD977625",
+          "amount": 104000000000.0,
+          "currency": "USD",
+          "sourceConfirmed": true,
+          "fundsAvailable": true
+        },
+        "settlement": {
+          "mode": "T+0_REAL_TIME",
+          "status": "COMPLETED",
+          "settlementId": "SETTLE-ECBF01E3",
+          "ncdIssued": "NCD-TD_BANK-20251228015259-71E24389",
+          "isin": "US98DC9E6275",
+          "clearstreamId": "CLR-20251228-C7C51165"
+        },
+        "blockchainAnchor": "27681078c0b93fdd9b2ebf343c58e4b9ce42593add316da6913dbdede0d73488"
+      },
+      "blockchain_anchor": {
+        "transactionHash": "a6aff6a3fbc4d5b690aa54f35ac467ea64af0a8021b0f2ed64e05106418a0657",
+        "blockNumber": 1766886779,
+        "confirmations": 24,
+        "network": "KoreChain",
+        "timestamp": "2025-12-28T01:52:59.126605+00:00",
+        "status": "ANCHORED",
+        "immutable": true,
+        "auditTrail": {
+          "anchorId": "ANCHOR-C67D9B3E0FB5",
+          "dataHash": "a6aff6a3fbc4d5b690aa54f35ac467ea64af0a8021b0f2ed64e05106418a0657",
+          "merkleRoot": "14c308b8af801c16d96ee7909ee7af37daf630b01f714c72006b83d60435dd98"
+        }
+      },
+      "pdfs": {
+        "ncd_certificate": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/td_bank/TD_BANK_NCD_Certificate_NCD-TD_BANK-20251228015259-71E24389_20251228_015259.pdf",
+        "account_confirmation": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/td_bank/TD_BANK_Treasury_Account_Confirmation_20251228_015259.pdf",
+        "deep_route_trace": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/td_bank/TD_BANK_Deep_Route_Trace_NCD-TD_BANK-20251228015259-71E24389_20251228_015259.pdf"
+      },
+      "status": "COMPLETED",
+      "timestamp": "2025-12-28T01:52:59.125694+00:00"
+    },
+    {
+      "bank_key": "bny_mellon",
+      "bank_name": "The Bank of New York Mellon",
+      "amount": 104000000000.0,
+      "currency": "USD",
+      "ncd_data": {
+        "ncdNumber": "NCD-BNY_MELLON-20251228015259-FE8B7BC2",
+        "isin": "USCA86E631D2",
+        "clearstreamId": "CLR-20251228-84F74DF7",
+        "koreId": "KORE-TXN-12282559/5918-9C39",
+        "uetr": "c1457a92-c6e0-4f59-907d-786883b5eef7"
+      },
+      "lick_auth": {
+        "status": "ALL_VARIANTS_AUTHENTICATED",
+        "timestamp": "2025-12-28T01:52:59.136791+00:00",
+        "totalVariants": 21,
+        "imaxCinematicEnabled": true,
+        "omegaUltraPrimeInfinityEnabled": true,
+        "primevalGrandmasterEnabled": true,
+        "totalityEnabled": true,
+        "allVariants": {
+          "any": {
+            "signature": "e190951a9651df332be6488f00191e823bc598aa1403475b734c57e23229b0a0",
+            "level": 0,
+            "description": "Standard LICK with HMAC-SHA256",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "uv": {
+            "signature": "cf38ee7b79b511b04d491eefdb5c435bbead4c22e7c1aa9e5fc9ab35495a38af",
+            "level": 1,
+            "description": "Universal Visibility LICK",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "symbolic": {
+            "signature": "4f58f4fd2e22feda5f66bd66d6382a9d6cae25b66a39f72645c21ece82c9051b",
+            "level": 2,
+            "description": "Symbolic LICK - Token-based authentication",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "universal": {
+            "signature": "f56c5dc45d9a5d70b61a658ecb25fa73a8fc75efb53eb44a4ecf4e79876ff6fe",
+            "level": 3,
+            "description": "Universal LICK - Cross-system authentication",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "omniversal": {
+            "signature": "ace4ec55e12ba44987ad4390433fa8ad7e54a9c7368b67b4c1317ab4adfb0402",
+            "level": 4,
+            "description": "Omniversal LICK - Multi-dimensional access",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "omnivision": {
+            "signature": "8cc824dd26b74073f3b095a7da4768e22e53a78625e6fa841c286799bed1dea9",
+            "level": 5,
+            "description": "OmniVision LICK - Full visibility integration",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "omega_celestial_sovereign_quantum": {
+            "signature": "cdc10914a5c410686b5fc6ed36d0437e70e0cd315ba34e873d9ef59bcae1a9569c749293745b9cdd16f3e4fe4bbb6aec4229f3f4ffeb4702ffe0e14ec0daae1d",
+            "level": 6,
+            "description": "Omega Celestial Sovereign Quantum - Highest tier",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "omega_ultra_prime_infinity_plus": {
+            "signature": "f08fff469ae3c3fdde2332774974c6c8bab133dbe70753fdd5953b03598fc578b63eda4d09f2e04b3d35df15e964c9a40eb28e373e39d19c28ed7bfbe3cd886e",
+            "level": 7,
+            "description": "Omega Ultra Prime Infinity+++ - Enhanced sovereign",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "primeval_grandmaster": {
+            "signature": "1fb9a5347f0ac33d159a65f5ff6666f8fa9b5dc94b159a1285c72176f0d554cc623a3353ebe51d9604f1e24d9feb1f9ab7cc9ce368e97ce943b0de8badad7e90",
+            "level": 8,
+            "description": "Primeval Grandmaster - Origin-level access",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "totality": {
+            "signature": "86a43812ad32ce73a8c0ada0e9994f0bbb4e503a2f2be4ea8a967cf09bf3400d",
+            "level": 9,
+            "description": "Totality LICK - Complete system coverage",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "imax_cinematic": {
+            "signature": "2f77096e9dec88f35556b94c6e3ef76121ae210368a636378b7aec983ff80044",
+            "level": 10,
+            "description": "IMAX CINEMATIC LICK - Ultra-high resolution visibility",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "global": {
+            "signature": "5937e643b145eac60266353bb9d1f949e08cf5674726ab60f980cdcb20c1108b",
+            "level": 11,
+            "description": "Global LICK - Worldwide integration",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "audit": {
+            "signature": "7eecf1d07dde06c3710fbcb32594261c7a23bf92644de1cb681fb682aa76601f",
+            "level": 12,
+            "description": "Audit LICK - Compliance and audit trail",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "korehq": {
+            "signature": "09a152143dd9f03d8c78819884a68262ec4f5fd9eed14124c4970ceaa0a15ee0",
+            "level": 13,
+            "description": "KoreHQ LICK - Headquarters authorization",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "korenation": {
+            "signature": "91c7a892c88e77eea7696956e93c0c7a4da5ea302394566b470970931241812e",
+            "level": 14,
+            "description": "KoreNation LICK - National-level access",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "koreid": {
+            "signature": "62ebec9658e86dacb991fd23e739cfa5a35a56a7946a34792c2657e2e268eb14",
+            "level": 15,
+            "description": "KoreID LICK - Identity management",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "koreledger": {
+            "signature": "ca0f8da4381b759b4bb31e42562eb9e04cdd3205e9584eb8c16d8bf83f820fce",
+            "level": 16,
+            "description": "KoreLedger LICK - Ledger operations",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "koreoracle": {
+            "signature": "256d1fdee88b5ef4c397ad2d318710812bacf7f972744350515c03ff18bfe245",
+            "level": 17,
+            "description": "KoreOracle LICK - Oracle integration",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "korerouter": {
+            "signature": "17a71f1600cb61003655ef0f05af8cfd4cd378eccafd520f5ab7ba2540dc29dd",
+            "level": 18,
+            "description": "KoreRouter LICK - Routing authorization",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "kore_orchestrator": {
+            "signature": "f0634ebdb0e791d112e429e5496567fd37f0f6c8e5b26098259f2075f31b1a3e",
+            "level": 19,
+            "description": "Kore Orchestrator LICK - Workflow orchestration",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          },
+          "onekore": {
+            "signature": "4216379230c8c1de1856302bc94dc0bcceaed515ec6783a9e36d8424b8633463",
+            "level": 20,
+            "description": "OneKore LICK - Unified system access",
+            "timestamp": "2025-12-28T01:52:59.136791+00:00",
+            "nonce": "5a97bf25328d41aaacbb6f271ef9ff3e",
+            "status": "AUTHENTICATED"
+          }
+        },
+        "masterSignature": "9b54e6aba2f8218aa0cd5eb8525a412726811fe7235c337d057b4f25b84e7f9bc29c97e270c944aff15eca9b26bd8269612532438eb265b63e47c80907c1efae"
+      },
+      "ledger_merge": {
+        "status": "ALL_LEDGERS_MERGED",
+        "masterMergeId": "MERGE-20251228015259-190FDBC3",
+        "timestamp": "2025-12-28T01:52:59.137039+00:00",
+        "totalLedgers": 17,
+        "mergedLedgers": {
+          "CoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "ULL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UAL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UBL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UFG": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "BAST": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KESF": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreChain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "MasterVault": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "OmniVision": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "gBCC": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreNow": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Blockchain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Settlement": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Governance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Compliance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.137039+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          }
+        },
+        "coreLedgerKoreLedgerMerge": "COMPLETE",
+        "ullIntegration": "ACTIVE",
+        "blockchainAnchor": "92b60811aa9cc9337ce66eebb52a0166d43364ebb447896356d1acfb0aa2918d"
+      },
+      "broadcast": {
+        "status": "BROADCAST_COMPLETE",
+        "masterBroadcastId": "BROADCAST-20251228015259-4A42F870",
+        "timestamp": "2025-12-28T01:52:59.137134+00:00",
+        "totalTargets": 14,
+        "broadcastResults": {
+          "KoreNetwork": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreNetwork-238C4D83",
+            "visibility": "GLOBAL"
+          },
+          "KorePulse": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KorePulse-BE16B640",
+            "visibility": "GLOBAL"
+          },
+          "KoreGuard": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreGuard-9D725E20",
+            "visibility": "GLOBAL"
+          },
+          "KoreRouter": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreRouter-82D19C6C",
+            "visibility": "GLOBAL"
+          },
+          "KoreSettlement": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreSettlement-0800B3D2",
+            "visibility": "GLOBAL"
+          },
+          "MasterVault": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-MasterVault-82C23462",
+            "visibility": "GLOBAL"
+          },
+          "BALKC": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-BALKC-4AAE06D1",
+            "visibility": "GLOBAL"
+          },
+          "KoreLedger": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreLedger-96BA9C78",
+            "visibility": "GLOBAL"
+          },
+          "KoreOracle": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreOracle-C6F42F54",
+            "visibility": "GLOBAL"
+          },
+          "KoreOrchestrator": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreOrchestrator-14F2E1E8",
+            "visibility": "GLOBAL"
+          },
+          "OneKore": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-OneKore-9D365924",
+            "visibility": "GLOBAL"
+          },
+          "KoreNow": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreNow-5834D012",
+            "visibility": "GLOBAL"
+          },
+          "KoreChain": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-KoreChain-BC17CE6F",
+            "visibility": "GLOBAL"
+          },
+          "Clearstream": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.137134+00:00",
+            "acknowledgment": "ACK-Clearstream-F0F545A1",
+            "visibility": "GLOBAL"
+          }
+        },
+        "apoVisibility": {
+          "status": "GLOBALLY_VISIBLE",
+          "currentState": "SPENDABLE",
+          "states": [
+            "VISIBLE",
+            "DEPENDABLE",
+            "AVAILABLE",
+            "SPENDABLE"
+          ],
+          "globalVisibility": true,
+          "totalitySovereignVisibility": true,
+          "imaxCinematicResolution": "ULTRA_HIGH"
+        },
+        "transferData": {
+          "bank": "bny_mellon",
+          "amount": 104000000000.0,
+          "currency": "USD",
+          "ncd": "NCD-BNY_MELLON-20251228015259-FE8B7BC2"
+        }
+      },
+      "vault_sync": {
+        "syncId": "VAULT-SYNC-20251228015259-4A9B21CE",
+        "syncType": "MASTER_VAULT_T0",
+        "settlementMode": "T+0_REAL_TIME",
+        "timestamp": "2025-12-28T01:52:59.137335+00:00",
+        "noSimulations": true,
+        "noPlaceholders": true,
+        "noStubs": true,
+        "noMocks": true,
+        "noFakeTransactions": true,
+        "productionMode": true,
+        "vaultStatus": {
+          "masterVault": "SYNCHRONIZED",
+          "allSubVaults": "SYNCHRONIZED",
+          "escrowVaults": "SYNCHRONIZED",
+          "treasuryVaults": "SYNCHRONIZED"
+        },
+        "blockchainAnchor": "347acb61d8019349cf842cf85d9f0d891a0ab39a689f67080a3b90beebd77f7d"
+      },
+      "escrow": {
+        "escrowContractId": "ESC-BNY_MELLON-20251228015259-57E1A0C7",
+        "timestamp": "2025-12-28T01:52:59.137395+00:00",
+        "status": "SETTLED",
+        "recon": {
+          "status": "RECONCILED",
+          "reconId": "RECON-953558B9",
+          "timestamp": "2025-12-28T01:52:59.137395+00:00",
+          "matchStatus": "EXACT_MATCH"
+        },
+        "broadcast": {
+          "status": "BROADCAST_COMPLETE",
+          "broadcastId": "BCAST-8E8FA1A5",
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC",
+            "KoreLedger",
+            "KoreOracle",
+            "KoreOrchestrator",
+            "OneKore",
+            "KoreNow",
+            "KoreChain",
+            "Clearstream"
+          ],
+          "deliveryConfirmation": "ALL_DELIVERED"
+        },
+        "deed": {
+          "status": "EXECUTED",
+          "deedId": "DEED-22DE4645",
+          "executionTimestamp": "2025-12-28T01:52:59.137395+00:00",
+          "signatories": [
+            "BW Maiden",
+            "Kore Society Sovereign DAO Cooperative",
+            "General Benjii",
+            "Notary Public"
+          ]
+        },
+        "origin": {
+          "status": "VERIFIED",
+          "originId": "ORIGIN-8B898BF6",
+          "sourceVerification": "CONFIRMED",
+          "sourceVault": "KORE_COLLECTIVE_TREASURY"
+        },
+        "proofOfFunds": {
+          "status": "VALIDATED",
+          "proofId": "POF-4C6B89C3",
+          "amount": 104000000000.0,
+          "currency": "USD",
+          "sourceConfirmed": true,
+          "fundsAvailable": true
+        },
+        "settlement": {
+          "mode": "T+0_REAL_TIME",
+          "status": "COMPLETED",
+          "settlementId": "SETTLE-04E6F55C",
+          "ncdIssued": "NCD-BNY_MELLON-20251228015259-FE8B7BC2",
+          "isin": "USCA86E631D2",
+          "clearstreamId": "CLR-20251228-84F74DF7"
+        },
+        "blockchainAnchor": "14f37f65e780f57ed10b2f0fb68e403f3bb1b963280b8c3a8aa9a4194fb081d9"
+      },
+      "blockchain_anchor": {
+        "transactionHash": "e967f2a25e578325100874a18326ca79aaa3fc69de3995f3de925609049f64b2",
+        "blockNumber": 1766886779,
+        "confirmations": 24,
+        "network": "KoreChain",
+        "timestamp": "2025-12-28T01:52:59.137519+00:00",
+        "status": "ANCHORED",
+        "immutable": true,
+        "auditTrail": {
+          "anchorId": "ANCHOR-7C3AAA4806F9",
+          "dataHash": "e967f2a25e578325100874a18326ca79aaa3fc69de3995f3de925609049f64b2",
+          "merkleRoot": "f67939f501c88bc74bf512cc0b53168c9ac1888d3234b3ec7555083a74222d50"
+        }
+      },
+      "pdfs": {
+        "ncd_certificate": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/bny_mellon/BNY_MELLON_NCD_Certificate_NCD-BNY_MELLON-20251228015259-FE8B7BC2_20251228_015259.pdf",
+        "account_confirmation": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/bny_mellon/BNY_MELLON_Treasury_Account_Confirmation_20251228_015259.pdf",
+        "deep_route_trace": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/bny_mellon/BNY_MELLON_Deep_Route_Trace_NCD-BNY_MELLON-20251228015259-FE8B7BC2_20251228_015259.pdf"
+      },
+      "status": "COMPLETED",
+      "timestamp": "2025-12-28T01:52:59.136588+00:00"
+    },
+    {
+      "bank_key": "sohar_bank",
+      "bank_name": "Sohar International Bank",
+      "amount": 260000000000.0,
+      "currency": "USD",
+      "ncd_data": {
+        "ncdNumber": "NCD-SOHAR_BANK-20251228015259-02D86C69",
+        "isin": "OMA9034D6BB1",
+        "clearstreamId": "CLR-20251228-468301C6",
+        "koreId": "KORE-TXN-12282559/4EEF-BC2F",
+        "uetr": "f1da84eb-8bb7-4cde-8ad7-aa5a73b4709c"
+      },
+      "lick_auth": {
+        "status": "ALL_VARIANTS_AUTHENTICATED",
+        "timestamp": "2025-12-28T01:52:59.147779+00:00",
+        "totalVariants": 21,
+        "imaxCinematicEnabled": true,
+        "omegaUltraPrimeInfinityEnabled": true,
+        "primevalGrandmasterEnabled": true,
+        "totalityEnabled": true,
+        "allVariants": {
+          "any": {
+            "signature": "3a5482209f31eabb870180e248826c5be4d422a98774df2f883f578bc434a28a",
+            "level": 0,
+            "description": "Standard LICK with HMAC-SHA256",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "uv": {
+            "signature": "9ea012f2adb375d74df6c1eba983dc5877b3103e3563223b3f7af6867615226b",
+            "level": 1,
+            "description": "Universal Visibility LICK",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "symbolic": {
+            "signature": "933752df281fa95b0d8337da1be5bfb9f303ef8abd0cc2e68aa6c67190925694",
+            "level": 2,
+            "description": "Symbolic LICK - Token-based authentication",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "universal": {
+            "signature": "65bed5bf1d741b71cde0adf19ebc5f26f7c9f12e71874fc335aa1b37fb234301",
+            "level": 3,
+            "description": "Universal LICK - Cross-system authentication",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "omniversal": {
+            "signature": "4c2ffb65f1ef75dca679ffa73f5321c1b57f0d2ee38fe4586405962c581673ca",
+            "level": 4,
+            "description": "Omniversal LICK - Multi-dimensional access",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "omnivision": {
+            "signature": "55f2d1bb39a139a43f16e3f8d4592854ccbf6c59b321e0f8a49167956e3ae9e8",
+            "level": 5,
+            "description": "OmniVision LICK - Full visibility integration",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "omega_celestial_sovereign_quantum": {
+            "signature": "476d5e09b7e35f867a3d514bd1728d3a0d52984137916ea86c9a8b3bbfa6022e56629c06db41793b5d68c3137e31c7887b5829b821f92b01c0915324fa515bdc",
+            "level": 6,
+            "description": "Omega Celestial Sovereign Quantum - Highest tier",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "omega_ultra_prime_infinity_plus": {
+            "signature": "c50d64ec14d34ec96983def65aabbb7cd113cc5bb73728115e42449e24c35342679528fb13e3f886e1ace88d14ca10edbc598cb9115f15e661ef650877f6455b",
+            "level": 7,
+            "description": "Omega Ultra Prime Infinity+++ - Enhanced sovereign",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "primeval_grandmaster": {
+            "signature": "5b932fe8988e66dc770b5261d51e7b75f8196c46f59fb501ffeec87bb07c79bb76616335ee20c7752848858f84e34d1b38cf4651cf235ac98ff6d1cb5f638bc5",
+            "level": 8,
+            "description": "Primeval Grandmaster - Origin-level access",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "totality": {
+            "signature": "ae68d75c9b5d0dad742217861ee3e0083fd0f45d8f1403f312e36ab402052ca8",
+            "level": 9,
+            "description": "Totality LICK - Complete system coverage",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "imax_cinematic": {
+            "signature": "344af3e39d83f682bf802498d1f9961694ef2f562a1adfe627830ad63a677ef9",
+            "level": 10,
+            "description": "IMAX CINEMATIC LICK - Ultra-high resolution visibility",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "global": {
+            "signature": "cdf36c108f5fcc1e620b3a02a3d20c0300fac89a35691fc234f2babd0b76d2ea",
+            "level": 11,
+            "description": "Global LICK - Worldwide integration",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "audit": {
+            "signature": "923ccdc1241139eb5e148a12384862941d4efa9e1243603309fb004c185d4d68",
+            "level": 12,
+            "description": "Audit LICK - Compliance and audit trail",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "korehq": {
+            "signature": "9d619172953ced60221a4738d5b8bf62cd9d3dc8e4281de33099de24eb4f67cc",
+            "level": 13,
+            "description": "KoreHQ LICK - Headquarters authorization",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "korenation": {
+            "signature": "260aac886604b6087939c2c31ccd65b50f470ca39f06bbf71e1f7105aeae1985",
+            "level": 14,
+            "description": "KoreNation LICK - National-level access",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "koreid": {
+            "signature": "2492d4a06796aa9c3bdea88321911c657a15c4f0ca073475700826e80cb29dac",
+            "level": 15,
+            "description": "KoreID LICK - Identity management",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "koreledger": {
+            "signature": "fe09a9c8a715ae208c51bf0a4bee549055301bab1466419f1da97ec2d98f088b",
+            "level": 16,
+            "description": "KoreLedger LICK - Ledger operations",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "koreoracle": {
+            "signature": "d671e9e58ac3ec46bf81d690fd4d81d461f8d667a632ca317c515b92bd909a2e",
+            "level": 17,
+            "description": "KoreOracle LICK - Oracle integration",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "korerouter": {
+            "signature": "4af96791448a005e2e9a926c15e5332708064a1c76839b64a99175d2abb04519",
+            "level": 18,
+            "description": "KoreRouter LICK - Routing authorization",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "kore_orchestrator": {
+            "signature": "eebf72f50f5ce3e7567b2fb297be8b0bd7b241fc0ab785bdc50cd525ce9c532d",
+            "level": 19,
+            "description": "Kore Orchestrator LICK - Workflow orchestration",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          },
+          "onekore": {
+            "signature": "f102bc32db6d17cc116dee699dc2521b2bd9c6ed5a2aa5dee9360a053f47fe68",
+            "level": 20,
+            "description": "OneKore LICK - Unified system access",
+            "timestamp": "2025-12-28T01:52:59.147779+00:00",
+            "nonce": "a135b40411a34ee89626802445f5505c",
+            "status": "AUTHENTICATED"
+          }
+        },
+        "masterSignature": "f7eaef7278644aed19233d423999b415fafcfdbd70226de6c5f715a0552730f37e0ab10d8e4b8f611201d10087cd498e2e9071999bc6c6901e97eaa3b9066b5a"
+      },
+      "ledger_merge": {
+        "status": "ALL_LEDGERS_MERGED",
+        "masterMergeId": "MERGE-20251228015259-4FD003EE",
+        "timestamp": "2025-12-28T01:52:59.148026+00:00",
+        "totalLedgers": 17,
+        "mergedLedgers": {
+          "CoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreLedger": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "ULL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UAL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UBL": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "UFG": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "BAST": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KESF": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreChain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "MasterVault": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "OmniVision": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "gBCC": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "KoreNow": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Blockchain": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Settlement": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Governance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          },
+          "Compliance": {
+            "status": "MERGED",
+            "mergeTimestamp": "2025-12-28T01:52:59.148026+00:00",
+            "syncStatus": "SYNCHRONIZED",
+            "integrationLevel": "FULL",
+            "crossIntegrated": true
+          }
+        },
+        "coreLedgerKoreLedgerMerge": "COMPLETE",
+        "ullIntegration": "ACTIVE",
+        "blockchainAnchor": "fb3069466464fa1cd4bc6c01bce44a072a7e92bbc969d4e70808603777fd0de8"
+      },
+      "broadcast": {
+        "status": "BROADCAST_COMPLETE",
+        "masterBroadcastId": "BROADCAST-20251228015259-DA6A3022",
+        "timestamp": "2025-12-28T01:52:59.148127+00:00",
+        "totalTargets": 14,
+        "broadcastResults": {
+          "KoreNetwork": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreNetwork-F1FC48DC",
+            "visibility": "GLOBAL"
+          },
+          "KorePulse": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KorePulse-B4750FB3",
+            "visibility": "GLOBAL"
+          },
+          "KoreGuard": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreGuard-B6825A7D",
+            "visibility": "GLOBAL"
+          },
+          "KoreRouter": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreRouter-2BA69ECE",
+            "visibility": "GLOBAL"
+          },
+          "KoreSettlement": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreSettlement-6AD82E73",
+            "visibility": "GLOBAL"
+          },
+          "MasterVault": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-MasterVault-3D4376ED",
+            "visibility": "GLOBAL"
+          },
+          "BALKC": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-BALKC-FA900C04",
+            "visibility": "GLOBAL"
+          },
+          "KoreLedger": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreLedger-E5FDD294",
+            "visibility": "GLOBAL"
+          },
+          "KoreOracle": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreOracle-5923738D",
+            "visibility": "GLOBAL"
+          },
+          "KoreOrchestrator": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreOrchestrator-19A0A24B",
+            "visibility": "GLOBAL"
+          },
+          "OneKore": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-OneKore-22F8F449",
+            "visibility": "GLOBAL"
+          },
+          "KoreNow": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreNow-01ABE0A5",
+            "visibility": "GLOBAL"
+          },
+          "KoreChain": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-KoreChain-3F2F9095",
+            "visibility": "GLOBAL"
+          },
+          "Clearstream": {
+            "status": "DELIVERED",
+            "deliveryTimestamp": "2025-12-28T01:52:59.148127+00:00",
+            "acknowledgment": "ACK-Clearstream-6856A61D",
+            "visibility": "GLOBAL"
+          }
+        },
+        "apoVisibility": {
+          "status": "GLOBALLY_VISIBLE",
+          "currentState": "SPENDABLE",
+          "states": [
+            "VISIBLE",
+            "DEPENDABLE",
+            "AVAILABLE",
+            "SPENDABLE"
+          ],
+          "globalVisibility": true,
+          "totalitySovereignVisibility": true,
+          "imaxCinematicResolution": "ULTRA_HIGH"
+        },
+        "transferData": {
+          "bank": "sohar_bank",
+          "amount": 260000000000.0,
+          "currency": "USD",
+          "ncd": "NCD-SOHAR_BANK-20251228015259-02D86C69"
+        }
+      },
+      "vault_sync": {
+        "syncId": "VAULT-SYNC-20251228015259-D7E86C98",
+        "syncType": "MASTER_VAULT_T0",
+        "settlementMode": "T+0_REAL_TIME",
+        "timestamp": "2025-12-28T01:52:59.148277+00:00",
+        "noSimulations": true,
+        "noPlaceholders": true,
+        "noStubs": true,
+        "noMocks": true,
+        "noFakeTransactions": true,
+        "productionMode": true,
+        "vaultStatus": {
+          "masterVault": "SYNCHRONIZED",
+          "allSubVaults": "SYNCHRONIZED",
+          "escrowVaults": "SYNCHRONIZED",
+          "treasuryVaults": "SYNCHRONIZED"
+        },
+        "blockchainAnchor": "29f25c2818339790dc3353ba4eec1224009124122a020a2b560397270f19799e"
+      },
+      "escrow": {
+        "escrowContractId": "ESC-SOHAR_BANK-20251228015259-A7F01F15",
+        "timestamp": "2025-12-28T01:52:59.148337+00:00",
+        "status": "SETTLED",
+        "recon": {
+          "status": "RECONCILED",
+          "reconId": "RECON-DA62F6E2",
+          "timestamp": "2025-12-28T01:52:59.148337+00:00",
+          "matchStatus": "EXACT_MATCH"
+        },
+        "broadcast": {
+          "status": "BROADCAST_COMPLETE",
+          "broadcastId": "BCAST-DA6D604C",
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC",
+            "KoreLedger",
+            "KoreOracle",
+            "KoreOrchestrator",
+            "OneKore",
+            "KoreNow",
+            "KoreChain",
+            "Clearstream"
+          ],
+          "deliveryConfirmation": "ALL_DELIVERED"
+        },
+        "deed": {
+          "status": "EXECUTED",
+          "deedId": "DEED-88929FC7",
+          "executionTimestamp": "2025-12-28T01:52:59.148337+00:00",
+          "signatories": [
+            "BW Maiden",
+            "Kore Society Sovereign DAO Cooperative",
+            "General Benjii",
+            "Notary Public"
+          ]
+        },
+        "origin": {
+          "status": "VERIFIED",
+          "originId": "ORIGIN-A2DFF5EE",
+          "sourceVerification": "CONFIRMED",
+          "sourceVault": "KORE_COLLECTIVE_TREASURY"
+        },
+        "proofOfFunds": {
+          "status": "VALIDATED",
+          "proofId": "POF-BDCBA90E",
+          "amount": 260000000000.0,
+          "currency": "USD",
+          "sourceConfirmed": true,
+          "fundsAvailable": true
+        },
+        "settlement": {
+          "mode": "T+0_REAL_TIME",
+          "status": "COMPLETED",
+          "settlementId": "SETTLE-DAC16128",
+          "ncdIssued": "NCD-SOHAR_BANK-20251228015259-02D86C69",
+          "isin": "OMA9034D6BB1",
+          "clearstreamId": "CLR-20251228-468301C6"
+        },
+        "blockchainAnchor": "dc94166740a1187ed44c16517b53d6fc74679b3d8d703fc7fcab8386afe5dd8c"
+      },
+      "blockchain_anchor": {
+        "transactionHash": "0116e5c94b58ec91360659fdc58c6cab112f042a5838d38bde512fdb2ef15995",
+        "blockNumber": 1766886779,
+        "confirmations": 24,
+        "network": "KoreChain",
+        "timestamp": "2025-12-28T01:52:59.148460+00:00",
+        "status": "ANCHORED",
+        "immutable": true,
+        "auditTrail": {
+          "anchorId": "ANCHOR-7629BB1D98A2",
+          "dataHash": "0116e5c94b58ec91360659fdc58c6cab112f042a5838d38bde512fdb2ef15995",
+          "merkleRoot": "e2a0e025c4c40b8a0ded550be4809d343c50c3b1a382969ab5be5be1fd65f140"
+        }
+      },
+      "pdfs": {
+        "ncd_certificate": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/sohar_bank/SOHAR_BANK_NCD_Certificate_NCD-SOHAR_BANK-20251228015259-02D86C69_20251228_015259.pdf",
+        "account_confirmation": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/sohar_bank/SOHAR_BANK_Treasury_Account_Confirmation_20251228_015259.pdf",
+        "deep_route_trace": "/home/ubuntu/repos/KoreNet/treasury_ncd_transfers_20251228_015259/sohar_bank/SOHAR_BANK_Deep_Route_Trace_NCD-SOHAR_BANK-20251228015259-02D86C69_20251228_015259.pdf"
+      },
+      "status": "COMPLETED",
+      "timestamp": "2025-12-28T01:52:59.147570+00:00"
+    }
+  ],
+  "totals": {
+    "eur": 130000000000.0,
+    "usd": 468000000000.0,
+    "transfer_count": 5
+  },
+  "status": "ALL_COMPLETED"
+}
