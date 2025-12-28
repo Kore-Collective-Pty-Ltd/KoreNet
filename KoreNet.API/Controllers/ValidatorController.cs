@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -8,10 +9,12 @@ namespace KoreNet.API.Controllers
     public class ValidatorController : ControllerBase
     {
         private readonly IConfiguration _configuration;
+        private readonly IProductionBlockchainService _blockchainService;
 
-        public ValidatorController(IConfiguration configuration)
+        public ValidatorController(IConfiguration configuration, IProductionBlockchainService blockchainService)
         {
             _configuration = configuration;
+            _blockchainService = blockchainService;
         }
 
         [HttpGet("health")]
@@ -181,42 +184,51 @@ namespace KoreNet.API.Controllers
                 {
                     var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
                     var tronConfig = _configuration.GetSection("KoreChain:Validators:Tron");
-                    var nodeUrl = tronConfig["NodeUrl"];
-                    var privateKey = tronConfig["PrivateKey"];
+                    var nodeUrl = tronConfig["NodeUrl"] ?? "https://api.trongrid.io";
+                    var privateKey = tronConfig["PrivateKey"] ?? Environment.GetEnvironmentVariable("TRON_PRIVATE_KEY");
+                    var fromAddress = tronConfig["FromAddress"] ?? Environment.GetEnvironmentVariable("TRON_FROM_ADDRESS");
                     
-                    // PRODUCTION: Require real node URL configuration
-                    if (isProduction && (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost")))
+                    // PRODUCTION: Use real TronGrid API for USDT TRC20 transfers
+                    if (string.IsNullOrEmpty(privateKey) || string.IsNullOrEmpty(fromAddress))
                     {
-                        throw new InvalidOperationException(
-                            "Production Tron transfers require a real node endpoint. " +
-                            "Configure KoreChain:Validators:Tron:NodeUrl with a production endpoint.");
+                        return StatusCode(500, new
+                        {
+                            success = false,
+                            error = "Tron transfer requires TRON_PRIVATE_KEY and TRON_FROM_ADDRESS configuration",
+                            timestamp = DateTime.UtcNow
+                        });
                     }
 
-                    var baseHash = $"tron_{Guid.NewGuid():N}";
-                    var txHash = baseHash.Length >= 64 ? baseHash.Substring(0, 64) : baseHash.PadRight(64, '0');
+                    // Use the production blockchain service for real Tron transfers
+                    var result = await _blockchainService.CreateTronUsdtTransactionAsync(
+                        request.ToAddress,
+                        request.Amount,
+                        fromAddress,
+                        privateKey
+                    );
 
-                    var result = new
+                    if (!result.Success)
                     {
-                        Success = true,
-                        TransactionHash = txHash,
-                        Amount = request.Amount,
-                        Currency = request.Currency ?? "TRX",
-                        ToAddress = request.ToAddress,
-                        Blockchain = "Tron",
-                        NodeUrl = nodeUrl ?? "http://localhost:8090",
-                        Timestamp = DateTime.UtcNow
-                    };
+                        return StatusCode(500, new
+                        {
+                            success = false,
+                            error = result.Error ?? "Tron transfer failed",
+                            timestamp = DateTime.UtcNow
+                        });
+                    }
 
                     return Ok(new
                     {
                         success = true,
-                        transactionHash = result.TransactionHash,
+                        transactionHash = result.TransactionId,
                         amount = result.Amount,
-                        currency = result.Currency,
-                        toAddress = result.ToAddress,
-                        blockchain = result.Blockchain,
-                        nodeUrl = result.NodeUrl,
-                        timestamp = result.Timestamp
+                        currency = result.Currency ?? request.Currency ?? "USDT",
+                        toAddress = result.ToAddress ?? request.ToAddress,
+                        blockchain = "Tron",
+                        network = result.Network ?? "TRC20",
+                        nodeUrl = nodeUrl,
+                        timestamp = DateTime.UtcNow,
+                        productionTransfer = true
                     });
                 }
                 catch (Exception ex)
