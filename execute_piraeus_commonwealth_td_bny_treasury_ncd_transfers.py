@@ -10,7 +10,7 @@ and comprehensive documentation.
 
 Banks and Amounts:
 - 26B EUR at Piraeus Bank (Greece) - Treasury to Balance Sheet NCD Swap
-- 104B EUR at Commonwealth Reserve
+- 104B EUR at Bank of Commonwealth (Montserrat, British West Indies)
 - 104B USD at TD Bank
 - 104B USD at BNY Mellon
 
@@ -174,20 +174,23 @@ BANK_CONFIGS = {
         },
     },
     "commonwealth": {
-        "bank_name": "Commonwealth Reserve",
-        "swift_code": "COMRAUSY",
-        "country": "Australia",
-        "country_code": "AU",
-        "lei": "COMR2024RESERVE001",
-        "address": "Sydney, Australia",
+        "bank_name": "Bank of Commonwealth",
+        "swift_code": "BKMOMSMS",
+        "country": "Montserrat, British West Indies",
+        "country_code": "MS",
+        "lei": "BKCOM2018L0004MS001",
+        "address": "Brades Main Road, PO Box 10, Brades MSR1310, Montserrat",
+        "registration": "L0004/2018",
         "transfer_type": "TREASURY_FUNDING",
         "amount": 104_000_000_000.00,  # 104B EUR
         "currency": "EUR",
         "risk_classification": "INTERNATIONAL",
+        "kore_id": "250125a1/b231f4e5-840c-0a1b-03e8-001540009abc",
+        "vault_id": "KOREVAULT-MT-13",
         "colors": {
-            "primary": (0.0, 0.0, 0.5),  # Commonwealth Blue
-            "secondary": (1.0, 0.84, 0.0),
-            "accent": (0.0, 0.3, 0.6),
+            "primary": (0.0, 0.2, 0.5),  # Bank of Commonwealth Blue
+            "secondary": (0.9, 0.85, 0.0),
+            "accent": (0.0, 0.35, 0.65),
         },
     },
     "td_bank": {
