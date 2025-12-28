@@ -1,7 +1,7 @@
 {
-  "requestId": "OPS-1766926892",
+  "requestId": "OPS-1766928958",
   "requestType": "OPERATING_ACCOUNT_WITH_CARD",
-  "requestDate": "2025-12-28T13:01:32.958052+00:00",
+  "requestDate": "2025-12-28T13:35:59.009552+00:00",
   "accountHolder": {
     "name": "Kore Collective Pty Ltd",
     "registration": "2020/118214/07",
@@ -63,17 +63,17 @@
     },
     "spendLimits": {
       "daily": {
-        "amount": null,
+        "amount": 1000000000000.0,
         "currency": "ZAR",
-        "placeholder": "[INSERT DAILY LIMIT]"
+        "formatted": "ZAR 1,000,000,000,000.00 (R1 Trillion)"
       },
       "monthly": {
-        "amount": null,
+        "amount": 100000000000000.0,
         "currency": "ZAR",
-        "placeholder": "[INSERT MONTHLY LIMIT]"
+        "formatted": "ZAR 100,000,000,000,000.00 (R100 Trillion)"
       },
       "perTransaction": {
-        "amount": 500000.0,
+        "amount": 500000000000.0,
         "currency": "ZAR"
       }
     }
@@ -124,11 +124,11 @@
     "channels": {
       "sms": {
         "enabled": true,
-        "phoneNumber": "To be confirmed"
+        "phoneNumber": "+27738555959"
       },
       "email": {
         "enabled": true,
-        "emailAddress": "bryan@korechain.cloud"
+        "emailAddress": "Bryan@korecollective.co.za"
       },
       "pushNotification": {
         "enabled": true,
@@ -173,12 +173,14 @@
     "destinationAccount": "7778979940",
     "sweepRules": {
       "minimumBalance": {
-        "amount": 50000.0,
-        "currency": "ZAR"
+        "amount": 1000000000.0,
+        "currency": "ZAR",
+        "formatted": "ZAR 1,000,000,000.00 (R1 Billion)"
       },
       "sweepThreshold": {
-        "amount": 100000.0,
-        "currency": "ZAR"
+        "amount": 10000000000.0,
+        "currency": "ZAR",
+        "formatted": "ZAR 10,000,000,000.00 (R10 Billion)"
       },
       "sweepFrequency": "DAILY",
       "sweepTime": "17:00",
@@ -189,7 +191,7 @@
       "onSweep": true,
       "onFailure": true,
       "recipients": [
-        "bryan@korechain.cloud"
+        "Bryan@korecollective.co.za"
       ]
     }
   },
@@ -203,25 +205,25 @@
   },
   "operationsLog": [
     {
-      "timestamp": "2025-12-28T13:01:32.691710+00:00",
+      "timestamp": "2025-12-28T13:35:58.730167+00:00",
       "operation": "Create Operating Account",
       "status": "SUCCESS",
       "details": {
-        "account_number": "771228130132",
+        "account_number": "771228133558",
         "mode": "DOCUMENTATION"
       }
     },
     {
-      "timestamp": "2025-12-28T13:01:32.909105+00:00",
+      "timestamp": "2025-12-28T13:35:58.965184+00:00",
       "operation": "Issue Business Debit Card",
       "status": "SUCCESS",
       "details": {
-        "card_id": "CARD-C76619824CB8",
+        "card_id": "CARD-9DF8A81A4054",
         "mode": "DOCUMENTATION"
       }
     },
     {
-      "timestamp": "2025-12-28T13:01:32.911001+00:00",
+      "timestamp": "2025-12-28T13:35:58.967180+00:00",
       "operation": "Configure Online Access",
       "status": "SUCCESS",
       "details": {
@@ -229,45 +231,45 @@
       }
     },
     {
-      "timestamp": "2025-12-28T13:01:32.911875+00:00",
+      "timestamp": "2025-12-28T13:35:58.968062+00:00",
       "operation": "Setup Transaction Alerts",
       "status": "SUCCESS",
       "details": {
-        "config_id": "2b370d49-55ac-4524-b8b1-1a7d1143f27d"
+        "config_id": "e9df6b6a-e1bb-438a-a7a0-84620de31709"
       }
     },
     {
-      "timestamp": "2025-12-28T13:01:32.912490+00:00",
+      "timestamp": "2025-12-28T13:35:58.968708+00:00",
       "operation": "Configure Sweep Controls",
       "status": "SUCCESS",
       "details": {
-        "config_id": "94a590d7-ad20-4da8-a94f-8f3f06a47137"
+        "config_id": "fb400885-deca-4e17-abf0-59e71ac046b4"
       }
     },
     {
-      "timestamp": "2025-12-28T13:01:32.912869+00:00",
+      "timestamp": "2025-12-28T13:35:58.969056+00:00",
       "operation": "Sync with Master Vault",
       "status": "SUCCESS",
       "details": {
-        "sync_id": "f2f15455-f66d-466d-b4b2-d55b3cc89c16"
+        "sync_id": "6b43e9a6-3524-4c9f-a613-c38e9c84c409"
       }
     },
     {
-      "timestamp": "2025-12-28T13:01:32.957931+00:00",
+      "timestamp": "2025-12-28T13:35:59.009400+00:00",
       "operation": "Generate Documentation PDF",
       "status": "SUCCESS",
       "details": {
-        "filename": "investec_operating_account_request_20251228_130132.pdf"
+        "filename": "investec_operating_account_request_20251228_133558.pdf"
       }
     }
   ],
   "results": {
     "operating_account": {
-      "accountId": "7ee18c59-b212-4494-90e6-6712c1473760",
-      "accountNumber": "771228130132",
+      "accountId": "87adcfae-f039-47fd-a2f9-a0fe1476ba74",
+      "accountNumber": "771228133558",
       "accountName": "Kore Collective Operating Account",
       "accountType": "OPERATING_DISBURSEMENT",
-      "koreId": "28122501/01140001-710c-0a1b-03e8-00010da5edbca",
+      "koreId": "28122501/01140001-710c-0a1b-03e8-00010daf1f439",
       "owner": {
         "name": "Kore Collective Pty Ltd",
         "registration": "2020/118214/07",
@@ -282,7 +284,7 @@
         "bankName": "Investec Bank Limited",
         "swiftCode": "IVESZAJJ",
         "branchCode": "580105",
-        "accountNumber": "771228130132",
+        "accountNumber": "771228133558",
         "accountType": "Operating/Disbursement"
       },
       "currencies": [
@@ -301,12 +303,12 @@
         "transactionAlerts": true
       },
       "status": "PENDING_ACTIVATION",
-      "createdAt": "2025-12-28T13:01:32.441069+00:00",
-      "uetr": "c2b765b2-1029-46e4-922b-5ec700264504"
+      "createdAt": "2025-12-28T13:35:58.474154+00:00",
+      "uetr": "dea76a37-54a0-44fc-aea1-9da1c9f7ff67"
     },
     "card": {
-      "cardId": "CARD-C76619824CB8",
-      "cardNumberMasked": "4***-****-****-360F",
+      "cardId": "CARD-9DF8A81A4054",
+      "cardNumberMasked": "4***-****-****-3390",
       "cardType": "BUSINESS_DEBIT",
       "cardNetwork": "VISA",
       "cardholder": {
@@ -315,19 +317,19 @@
         "organization": "Kore Collective Pty Ltd"
       },
       "linkedAccount": {
-        "accountNumber": "771228130132",
+        "accountNumber": "771228133558",
         "accountType": "OPERATING"
       },
       "issuance": {
         "virtual": {
           "status": "ISSUED",
-          "issuedAt": "2025-12-28T13:01:32.692625+00:00",
+          "issuedAt": "2025-12-28T13:35:58.731224+00:00",
           "deliveryMethod": "INSTANT_DIGITAL",
           "activationStatus": "PENDING_ACTIVATION"
         },
         "physical": {
           "status": "ORDERED",
-          "orderedAt": "2025-12-28T13:01:32.692633+00:00",
+          "orderedAt": "2025-12-28T13:35:58.731232+00:00",
           "deliveryMethod": "COURIER",
           "estimatedDelivery": "2026-01-02"
         }
@@ -353,17 +355,17 @@
       },
       "spendLimits": {
         "daily": {
-          "amount": null,
+          "amount": 1000000000000.0,
           "currency": "ZAR",
-          "placeholder": "[INSERT DAILY LIMIT]"
+          "formatted": "ZAR 1,000,000,000,000.00 (R1 Trillion)"
         },
         "monthly": {
-          "amount": null,
+          "amount": 100000000000000.0,
           "currency": "ZAR",
-          "placeholder": "[INSERT MONTHLY LIMIT]"
+          "formatted": "ZAR 100,000,000,000,000.00 (R100 Trillion)"
         },
         "perTransaction": {
-          "amount": 500000.0,
+          "amount": 500000000000.0,
           "currency": "ZAR"
         }
       },
@@ -375,10 +377,10 @@
         "velocityChecks": true
       },
       "status": "ACTIVE",
-      "createdAt": "2025-12-28T13:01:32.692650+00:00"
+      "createdAt": "2025-12-28T13:35:58.731250+00:00"
     },
     "online_access": {
-      "accessId": "1fe75eb5-a65b-4083-b0db-43f672a138b4",
+      "accessId": "bf8cf59b-1250-4457-87e9-fd586dff4761",
       "user": {
         "userId": "bryan@korechain.cloud",
         "userName": "Bryan Wayne Maiden",
@@ -403,7 +405,7 @@
           "accessLevel": "FULL_VIEW_AND_TRANSFER"
         },
         {
-          "accountNumber": "771228130132",
+          "accountNumber": "771228133558",
           "accountType": "OPERATING",
           "accessLevel": "FULL_CONTROL"
         }
@@ -422,19 +424,19 @@
         ]
       },
       "status": "ACTIVE",
-      "configuredAt": "2025-12-28T13:01:32.910027+00:00"
+      "configuredAt": "2025-12-28T13:35:58.966150+00:00"
     },
     "alerts": {
-      "alertConfigId": "2b370d49-55ac-4524-b8b1-1a7d1143f27d",
-      "accountNumber": "771228130132",
+      "alertConfigId": "e9df6b6a-e1bb-438a-a7a0-84620de31709",
+      "accountNumber": "771228133558",
       "channels": {
         "sms": {
           "enabled": true,
-          "phoneNumber": "To be confirmed"
+          "phoneNumber": "+27738555959"
         },
         "email": {
           "enabled": true,
-          "emailAddress": "bryan@korechain.cloud"
+          "emailAddress": "Bryan@korecollective.co.za"
         },
         "pushNotification": {
           "enabled": true,
@@ -472,21 +474,23 @@
         }
       },
       "status": "ACTIVE",
-      "configuredAt": "2025-12-28T13:01:32.911234+00:00"
+      "configuredAt": "2025-12-28T13:35:58.967445+00:00"
     },
     "sweep": {
-      "sweepConfigId": "94a590d7-ad20-4da8-a94f-8f3f06a47137",
-      "sourceAccount": "771228130132",
+      "sweepConfigId": "fb400885-deca-4e17-abf0-59e71ac046b4",
+      "sourceAccount": "771228133558",
       "destinationAccount": "7778979940",
       "sweepType": "END_OF_DAY",
       "sweepRules": {
         "minimumBalance": {
-          "amount": 50000.0,
-          "currency": "ZAR"
+          "amount": 1000000000.0,
+          "currency": "ZAR",
+          "formatted": "ZAR 1,000,000,000.00 (R1 Billion)"
         },
         "sweepThreshold": {
-          "amount": 100000.0,
-          "currency": "ZAR"
+          "amount": 10000000000.0,
+          "currency": "ZAR",
+          "formatted": "ZAR 10,000,000,000.00 (R10 Billion)"
         },
         "sweepFrequency": "DAILY",
         "sweepTime": "17:00",
@@ -497,15 +501,15 @@
         "onSweep": true,
         "onFailure": true,
         "recipients": [
-          "bryan@korechain.cloud"
+          "Bryan@korecollective.co.za"
         ]
       },
       "status": "ACTIVE",
-      "configuredAt": "2025-12-28T13:01:32.912105+00:00"
+      "configuredAt": "2025-12-28T13:35:58.968318+00:00"
     },
     "sync": {
-      "syncId": "f2f15455-f66d-466d-b4b2-d55b3cc89c16",
-      "operatingAccount": "771228130132",
+      "syncId": "6b43e9a6-3524-4c9f-a613-c38e9c84c409",
+      "operatingAccount": "771228133558",
       "treasuryAccount": "7778979940",
       "masterVaultId": "KV-MASTER-EUR-500B",
       "syncType": "FULL_ACCOUNT_SYNC",
@@ -519,7 +523,7 @@
         "BALKC",
         "ULL"
       ],
-      "syncedAt": "2025-12-28T13:01:32.912740+00:00"
+      "syncedAt": "2025-12-28T13:35:58.968937+00:00"
     }
   }
 }
