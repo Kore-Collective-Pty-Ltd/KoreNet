@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2025-12-28T00:00:52.517220+00:00",
-    "total_isins": 60
+    "last_updated": "2025-12-28T06:30:07.451766+00:00",
+    "total_isins": 63
   },
   "isins": {
     "GB9BAFA78579": {
@@ -2000,6 +2000,99 @@
         "interest_rate": 5.0,
         "day_count": "365",
         "payment_frequency": "ANNUAL"
+      }
+    },
+    "UG545DF88923": {
+      "isin": "UG545DF88923",
+      "coreledger_isin": "CLBK20251228A802CD",
+      "registration_id": "ISIN-REG-ED920DF2D49C",
+      "instrument_type": "NCD",
+      "issuer": "Stanbic Bank Uganda Limited",
+      "holder": "Stanbic Bank Uganda Limited (Balance Sheet)",
+      "principal": 26000000000.0,
+      "currency": "EUR",
+      "issue_date": "2025-12-28T06:30:07.426445+00:00",
+      "maturity_date": "2030-12-27T06:30:07.426453+00:00",
+      "ncd_id": "STANBIC_UGANDA-NCD-20251228",
+      "coreledger_ref": "CLBK20251228A802CD",
+      "deposit_reference": "CLEARSTREAM-STANBIC_UGANDA-56326ABF",
+      "registration_timestamp": "2025-12-28T06:30:07.426533+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "UG"
+      },
+      "blockchain_anchor": "57dba6a067078f4c4169bf6aaa091d126010916511a8806d8f5ccac7d03805d1",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "term_years": 5,
+        "interest_rate": 5.0
+      }
+    },
+    "UG7D31C31E72": {
+      "isin": "UG7D31C31E72",
+      "coreledger_isin": "CLBK20251228539C48",
+      "registration_id": "ISIN-REG-507BFA2D91D0",
+      "instrument_type": "NCD",
+      "issuer": "Diamond Trust Bank Uganda Limited",
+      "holder": "Diamond Trust Bank Uganda Limited (Balance Sheet)",
+      "principal": 26000000000.0,
+      "currency": "EUR",
+      "issue_date": "2025-12-28T06:30:07.439524+00:00",
+      "maturity_date": "2030-12-27T06:30:07.439562+00:00",
+      "ncd_id": "DIAMOND_TRUST_UGANDA-NCD-20251228",
+      "coreledger_ref": "CLBK20251228539C48",
+      "deposit_reference": "CLEARSTREAM-DIAMOND_TRUST_UGANDA-27D239E1",
+      "registration_timestamp": "2025-12-28T06:30:07.439628+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "UG"
+      },
+      "blockchain_anchor": "79b973fc82c83d5c6bd7789b0420d262bbd2b248349018fb4758cd248e793148",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "term_years": 5,
+        "interest_rate": 5.0
+      }
+    },
+    "UGDA6AD9E996": {
+      "isin": "UGDA6AD9E996",
+      "coreledger_isin": "CLBK20251228EE37FB",
+      "registration_id": "ISIN-REG-E49FB444D3CE",
+      "instrument_type": "NCD",
+      "issuer": "ABSA Bank Uganda Limited",
+      "holder": "ABSA Bank Uganda Limited (Balance Sheet)",
+      "principal": 26000000000.0,
+      "currency": "EUR",
+      "issue_date": "2025-12-28T06:30:07.451675+00:00",
+      "maturity_date": "2030-12-27T06:30:07.451682+00:00",
+      "ncd_id": "ABSA_UGANDA-NCD-20251228",
+      "coreledger_ref": "CLBK20251228EE37FB",
+      "deposit_reference": "CLEARSTREAM-ABSA_UGANDA-69D8F605",
+      "registration_timestamp": "2025-12-28T06:30:07.451745+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "UG"
+      },
+      "blockchain_anchor": "1ea6bc52fd3f1eb0f97d257ec73349894d712ec29fee6b004c858fdd525ebbea",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "term_years": 5,
+        "interest_rate": 5.0
       }
     }
   }
