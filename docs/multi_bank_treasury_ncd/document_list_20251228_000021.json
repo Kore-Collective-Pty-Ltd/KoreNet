@@ -1,0 +1,122 @@
+[
+  {
+    "bank": "HSBC UK",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/HSBC_UK_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Barclays Plc",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Barclays_Plc_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Wells Fargo",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Wells_Fargo_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Fifth Third Bank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Fifth_Third_Bank_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Truist",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Truist_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Philippine National Bank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Philippine_National_Bank_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Emirates Islamic Bank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Emirates_Islamic_Bank_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Banco Reservo",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Banco_Reservo_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Philippine Bank of Commerce",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Philippine_Bank_of_Commerce_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Metrobank Philippines",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Metrobank_Philippines_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Capitec Business",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Capitec_Business_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Nedbank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Nedbank_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Standard Bank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Standard_Bank_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Tyme Bank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Tyme_Bank_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Investec",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Investec_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Bank Negara Malaysia",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Bank_Negara_Malaysia_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "DBS Singapore",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/DBS_Singapore_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "UOB Singapore",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/UOB_Singapore_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Bank Negara Indonesia",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Bank_Negara_Indonesia_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Kasikorn Bank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Kasikorn_Bank_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Zurich Cantonal Bank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Zurich_Cantonal_Bank_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "UBS",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/UBS_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "ING",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/ING_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Revolut",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Revolut_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Wise",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Wise_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "BNP Paribas",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/BNP_Paribas_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Societe Generale",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Societe_Generale_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Bank of Montreal",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Bank_of_Montreal_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Royal Bank of Canada",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Royal_Bank_of_Canada_NCD_5Y_5PCT_20251228_000021.pdf"
+  },
+  {
+    "bank": "Fidelity USA",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Fidelity_USA_NCD_5Y_5PCT_20251228_000021.pdf"
+  }
+]
