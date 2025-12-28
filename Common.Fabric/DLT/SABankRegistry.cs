@@ -213,7 +213,7 @@ namespace Common.Fabric.DLT
                 {
                     BankId = "RMB",
                     BankName = "Rand Merchant Bank",
-                    SwiftCode = "FIRNZAJJ",
+                    SwiftCode = "RMBKZAJJ",
                     BranchCode = "261251",
                     BranchName = "RMB Corporate Banking",
                     BranchAddress = "Sandton, Johannesburg, South Africa",
