@@ -115,8 +115,9 @@ CARD_CONFIG = {
         },
         "physical": {
             "enabled": True,
-            "deliveryMethod": "COURIER",
-            "deliveryAddress": "To be confirmed with Investec",
+            "deliveryMethod": "BRANCH_COLLECTION",
+            "deliveryAddress": "Collect at Investec Branch",
+            "physicalAddress": "169 Truchards Street, Parkrand, Boksburg",
         },
     },
     "channelControls": {
@@ -140,9 +141,9 @@ CARD_CONFIG = {
     },
     "spendLimits": {
         "daily": {
-            "amount": 1000000000000.00,  # R1 trillion daily limit
+            "amount": 10000000000000.00,  # R10 trillion daily limit
             "currency": "ZAR",
-            "formatted": "ZAR 1,000,000,000,000.00 (R1 Trillion)",
+            "formatted": "ZAR 10,000,000,000,000.00 (R10 Trillion)",
         },
         "monthly": {
             "amount": 100000000000000.00,  # R100 trillion monthly limit
@@ -222,7 +223,7 @@ ALERTS_CONFIG = {
         },
         "email": {
             "enabled": True,
-            "emailAddress": "Bryan@korecollective.co.za",
+            "emailAddress": "bryan@korecollective.co.za",
         },
         "pushNotification": {
             "enabled": True,
@@ -289,7 +290,7 @@ SWEEP_CONFIG = {
     "notifications": {
         "onSweep": True,
         "onFailure": True,
-        "recipients": ["Bryan@korecollective.co.za"],
+        "recipients": ["bryan@korecollective.co.za"],
     },
 }
 
