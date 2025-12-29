@@ -1,0 +1,31 @@
+{
+  "webhookId": "c7dc519c-1405-4fba-9b57-5be07c177382",
+  "webhookSecret": "",
+  "timestamp": "2025-12-29T18:21:49.677690+00:00",
+  "request": {
+    "environment": "prod",
+    "targetScope": {
+      "type": "ALL"
+    },
+    "timeWindow": null,
+    "minAmount": 1,
+    "currencyFilter": [
+      "ZAR",
+      "USD",
+      "EUR"
+    ],
+    "mode": "EXECUTE",
+    "requireHumanAck": true,
+    "notifyOps": true,
+    "opsDestinations": {
+      "emails": [
+        "ops@korenet.cloud"
+      ],
+      "teamsChannel": "",
+      "webhookUrls": []
+    },
+    "maxBatchSize": 250,
+    "correlationId": "KRPT-GENESIS-20251229182149-28337ffba6c1"
+  },
+  "callbackUrl": null
+}
