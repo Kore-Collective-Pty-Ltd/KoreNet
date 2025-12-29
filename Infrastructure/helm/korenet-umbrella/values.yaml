@@ -2,8 +2,8 @@ global:
   registry: korenetsacr.azurecr.io
   version: 7.7.7
   namespace: korenet
-  tlsSecret: wildcardcloudcert
-  tlsVipSecret: wildcardvipcert
+  tlsSecret: korenetcloud
+  tlsVipSecret: korenetvip
   # Omega Ultra Sovereign Edition - GLOBALLY ACTIVATED
   omegaUltra: true
   omega777Enabled: true
