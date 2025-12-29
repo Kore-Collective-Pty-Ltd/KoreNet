@@ -1,0 +1,30 @@
+================================================================================
+                    ABN AMRO BANK N.V.
+                  INBOUND CREDIT ADVISORY
+================================================================================
+DATE: 2025-12-29 09:46:15 UTC
+REF: ICA-7A407329608C
+
+BENEFICIARY: Wieglia Beheer B.V.
+ACCOUNT: NL12ABNA0555670082
+
+CREDIT DETAILS:
+  Amount: EUR 50,000,000.00
+  Value Date: 20251229
+  Status: CREDITED | AVAILABLE | SPENDABLE
+
+REMITTER: Kore Collective Pty Ltd
+REMITTER BANK: Barclays Bank PLC (BARCGB22)
+
+PAYMENT DETAILS:
+  Reference: KORE COLLECTIVE - TREASURY REALLOCATION - T+0
+  UETR: 48f9691f-f9bd-46ea-bbad-2b6fd39af665
+  Message Type: MT202 COV
+
+SWIFT gpi CONFIRMATION:
+  UETR: 48f9691f-f9bd-46ea-bbad-2b6fd39af665
+  gpi Status: ACCC (Accepted Settlement Completed)
+  Credit Applied: 2025-12-29T09:46:15.207699+00:00
+
+ABN AMRO Bank N.V. | Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands | SWIFT: ABNANL2A
+================================================================================
