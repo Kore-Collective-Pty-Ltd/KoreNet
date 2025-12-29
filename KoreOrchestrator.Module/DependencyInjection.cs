@@ -11,6 +11,8 @@ public static class DependencyInjection
         services.AddSingleton<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
         
         services.AddSingleton<IOmegaOmegaPrimeInfinityOrchestrationService, OmegaOmegaPrimeInfinityOrchestrationService>();
+        
+        services.AddSingleton<IGenesisOrchestrationService, GenesisOrchestrationService>();
 
         services.AddSingleton<IGlobalPassportIntegrationService, GlobalPassportIntegrationService>();
         services.AddSingleton<ISymbolicIntegrationService, SymbolicIntegrationService>();
