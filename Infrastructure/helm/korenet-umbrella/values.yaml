@@ -395,6 +395,164 @@ treasury:
   enabled: true
 sentinel:
   enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/sentinel
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: security.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - sentinel.korenet.cloud
+      - security.korenet.cloud
+      secretName: korenetcloud
+  liveMonitor:
+    enabled: true
+    alertThreshold: 0.8
+  triggerHandling:
+    enabled: true
+    maxRetries: 3
+  omniview:
+    enabled: true
+  krptApi:
+    enabled: true
+
+# Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
+superadmin-dashboard:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/superadmin-dashboard
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: admin.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: one.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: superadmin.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: portal.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: unified.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - admin.korenet.cloud
+      - one.korenet.cloud
+      - superadmin.korenet.cloud
+      - portal.korenet.cloud
+      - unified.korenet.cloud
+      secretName: korenetcloud
+  omegaUltraSovereign:
+    enabled: true
+    tier: "Omega Ultra Prime Infinity+++"
+    edition: "Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster"
+    features:
+      militaryAudit: true
+      globalPassport: true
+      omnivision: true
+      omniversal: true
+      universalPassport: true
+      symbolicAiMl: true
+      personas: true
+      sentinel: true
+      oneKore: true
+      koreHQ: true
+      koreNow: true
+      koreNation: true
+      koreSociety: true
+      koreUp: true
+      koreISO: true
+      kesf: true
+      quest: true
+      vale: true
+      bigGame: true
+      omegaOmega: true
+      afriCommodityNexus: true
+
+# Benjii Frontend- General Benjii AI/ML Dashboard
+benjii-frontend:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/benjii-frontend
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: benjii.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - benjii.korenet.cloud
+      secretName: korenetcloud
+  aiMl:
+    enabled: true
+    personas:
+      generalBenjii: true
+      sniffSniff: true
+      hummingbird: true
+      frontliners: true
+      jurist: true
+
 monitoring:
   enabled: true
   replicaCount: 2
@@ -1404,3 +1562,263 @@ swiftDashboard:
     tlsSecret: korenetcloud
 
 # Deployment trigger: 2025-12-17T06:29:17Z - Clearstream and CoreLedger API endpoints
+
+# ============================================
+# NEW CHARTS - Cross-Integrated Services
+# ============================================
+
+# Authentication Service
+auth:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/auth
+    tag: "7.7.7"
+
+# Banking Service
+banking:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/banking
+    tag: "7.7.7"
+
+# Blockchain SWIFT Bridge
+blockchainswiftbridge:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/blockchainswiftbridge
+    tag: "7.7.7"
+
+# Bonds Service
+bonds:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/bonds
+    tag: "7.7.7"
+
+# Certifications Service
+certifications:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/certifications
+    tag: "7.7.7"
+
+# Crypto Service
+crypto:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/crypto
+    tag: "7.7.7"
+
+# Digital Bridge
+digitalbridge:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/digitalbridge
+    tag: "7.7.7"
+
+# Fiat Bridge
+fiatbridge:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/fiatbridge
+    tag: "7.7.7"
+
+# Frontliners AI/ML Persona
+frontliners:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/frontliners
+    tag: "7.7.7"
+
+# GlobalMesh Dashboard
+globalmesh-dashboard:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "7.7.7"
+
+# Global Passport
+globalpassport:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalpassport
+    tag: "7.7.7"
+
+# ITT Service
+itt:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/itt
+    tag: "7.7.7"
+
+# Jurist AI/ML Persona
+jurist:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/jurist
+    tag: "7.7.7"
+
+# Key Management Service
+keymanagement:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/keymanagement
+    tag: "7.7.7"
+
+# KIP Service
+kip:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/kip
+    tag: "7.7.7"
+
+# KoreDex Exchange
+koredex:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/koredex
+    tag: "7.7.7"
+
+# KoreExchange
+koreexchange:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/koreexchange
+    tag: "7.7.7"
+
+# KoreFleet
+korefleet:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/korefleet
+    tag: "7.7.7"
+
+# KorePayX
+korepayx:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/korepayx
+    tag: "7.7.7"
+
+# Omnibridge ISO20022 GPI SWIFT
+omnibridge:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/omnibridge
+    tag: "7.7.7"
+
+# PayBlockX
+payblockx:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/payblockx
+    tag: "7.7.7"
+
+# Payments Service
+payments:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/payments
+    tag: "7.7.7"
+
+# Paystack Integration
+paystack:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/paystack
+    tag: "7.7.7"
+
+# RememberMe Service
+rememberme:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/rememberme
+    tag: "7.7.7"
+
+# Revolut Integration
+revolut:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/revolut
+    tag: "7.7.7"
+
+# RRR Service
+rrr:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/rrr
+    tag: "7.7.7"
+
+# Sahara Sanda Service
+sahara:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/sahara
+    tag: "7.7.7"
+
+# Smart City Service
+smartcity:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/smartcity
+    tag: "7.7.7"
+
+# Sovereign Bridge
+sovereignbridge:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/sovereignbridge
+    tag: "7.7.7"
+
+# UV Service (All Forms)
+uv:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/uv
+    tag: "7.7.7"
+
+# Verify Service
+verify:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/verify
+    tag: "7.7.7"
+
+# Wise Integration
+wise:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/wise
+    tag: "7.7.7"
