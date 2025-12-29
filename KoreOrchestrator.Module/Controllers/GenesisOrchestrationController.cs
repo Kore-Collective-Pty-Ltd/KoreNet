@@ -265,6 +265,107 @@ public class GenesisOrchestrationController : ControllerBase
     }
 
     /// <summary>
+    /// Execute enhanced genesis with warmup runs followed by parallel execution
+    /// Pattern: 3 sequential warmup runs, then 100 parallel runs with 15 concurrency
+    /// </summary>
+    [HttpPost("enhanced-execute")]
+    public async Task<ActionResult<EnhancedGenesisExecutionResult>> ExecuteEnhancedGenesis(
+        [FromBody] EnhancedGenesisRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Enhanced Genesis Execution Request: RequestId={RequestId}, WarmupRuns={WarmupRuns}, ParallelRuns={ParallelRuns}, Concurrency={Concurrency}",
+            request.RequestId, request.WarmupRuns, request.ParallelRuns, request.Concurrency);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteEnhancedGenesisAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Enhanced genesis execution failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    /// <summary>
+    /// Execute sequential warmup runs for ecosystem preparation
+    /// </summary>
+    [HttpPost("warmup")]
+    public async Task<ActionResult<GenesisWarmupResult>> ExecuteWarmupRuns(
+        [FromQuery] int warmupCount = 3,
+        [FromQuery] string? correlationId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        _logger.LogInformation(
+            "Executing warmup runs: CorrelationId={CorrelationId}, WarmupCount={WarmupCount}",
+            corrId, warmupCount);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteWarmupRunsAsync(warmupCount, corrId, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Warmup runs failed: CorrelationId={CorrelationId}", corrId);
+            return StatusCode(500, new { error = ex.Message, correlationId = corrId });
+        }
+    }
+
+    /// <summary>
+    /// Execute parallel genesis runs with specified concurrency
+    /// </summary>
+    [HttpPost("parallel")]
+    public async Task<ActionResult<GenesisParallelExecutionResult>> ExecuteParallelGenesisRuns(
+        [FromQuery] int runCount = 100,
+        [FromQuery] int concurrency = 15,
+        [FromQuery] string? correlationId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        _logger.LogInformation(
+            "Executing parallel genesis runs: CorrelationId={CorrelationId}, RunCount={RunCount}, Concurrency={Concurrency}",
+            corrId, runCount, concurrency);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteParallelGenesisRunsAsync(runCount, concurrency, corrId, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Parallel genesis runs failed: CorrelationId={CorrelationId}", corrId);
+            return StatusCode(500, new { error = ex.Message, correlationId = corrId });
+        }
+    }
+
+    /// <summary>
+    /// Execute final ecosystem completion and sovereignty establishment
+    /// </summary>
+    [HttpPost("final-complete")]
+    public async Task<ActionResult<GenesisFinalCompletionResult>> ExecuteFinalCompletion(
+        [FromQuery] string? correlationId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        _logger.LogInformation("Executing final ecosystem completion: CorrelationId={CorrelationId}", corrId);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteFinalCompletionAsync(corrId, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Final completion failed: CorrelationId={CorrelationId}", corrId);
+            return StatusCode(500, new { error = ex.Message, correlationId = corrId });
+        }
+    }
+
+    /// <summary>
     /// Health check endpoint for Genesis orchestration service
     /// </summary>
     [HttpGet("health")]
@@ -276,7 +377,7 @@ public class GenesisOrchestrationController : ControllerBase
             status = "healthy",
             service = "GenesisOrchestration",
             version = "7.7.7",
-            tier = "Genesis-Final-Omega-Prime-Infinity+++",
+            tier = "Enhanced-Genesis-Final-Omega-Prime-Infinity+++",
             timestamp = DateTime.UtcNow,
             capabilities = new
             {
@@ -288,7 +389,18 @@ public class GenesisOrchestrationController : ControllerBase
                 korenationSovereignty = true,
                 genesisAudit = true,
                 genesisBroadcast = true,
-                completeWorkflow = true
+                completeWorkflow = true,
+                enhancedExecution = true,
+                warmupRuns = true,
+                parallelExecution = true,
+                finalCompletion = true
+            },
+            enhancedExecution = new
+            {
+                defaultWarmupRuns = 3,
+                defaultParallelRuns = 100,
+                defaultConcurrency = 15,
+                pattern = "3 sequential warmup + 100 parallel with 15 concurrency"
             },
             infrastructure = new
             {
