@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2025-12-28T06:30:07.451766+00:00",
-    "total_isins": 63
+    "last_updated": "2025-12-29T02:35:49.132696+00:00",
+    "total_isins": 68
   },
   "isins": {
     "GB9BAFA78579": {
@@ -2094,6 +2094,179 @@
         "term_years": 5,
         "interest_rate": 5.0
       }
+    },
+    "USBAF5F23C90": {
+      "isin": "USBAF5F23C90",
+      "coreledger_isin": "CLBK20251229697681",
+      "registration_id": "ISIN-REG-B4D0A8603C60",
+      "instrument_type": "NCD",
+      "issuer": "JP Morgan Chase",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 2600000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "ncd_id": "NCD-JP-MORGAN-CHASE-20251229",
+      "coreledger_ref": "CLBK20251229697681",
+      "deposit_reference": "CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229",
+      "registration_timestamp": "2025-12-29T02:35:21.529905+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "10c8d35be71bb178d483a625e66ad4314f0724cde30ef137341da3789d7ce392",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    },
+    "USD52A575953": {
+      "isin": "USD52A575953",
+      "coreledger_isin": "CLBK20251229192F79",
+      "registration_id": "ISIN-REG-D2C6FFD70CA6",
+      "instrument_type": "NCD",
+      "issuer": "Citibank",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 2600000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "ncd_id": "NCD-CITIBANK-20251229",
+      "coreledger_ref": "CLBK20251229192F79",
+      "deposit_reference": "CLEARSTREAM-NCD-CITIBANK-20251229",
+      "registration_timestamp": "2025-12-29T02:35:21.534070+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "9b5b7c794a9db06a57692aeb2427629096acd5f418c67f84ca5e797437ba48a3",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    },
+    "AE8B783FB5D7": {
+      "isin": "AE8B783FB5D7",
+      "coreledger_isin": "CLBK202512299F35C4",
+      "registration_id": "ISIN-REG-A8A10909FDD6",
+      "instrument_type": "NCD",
+      "issuer": "Mashreq Bank",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "ncd_id": "NCD-MASHREQ-BANK-20251229",
+      "coreledger_ref": "CLBK202512299F35C4",
+      "deposit_reference": "CLEARSTREAM-NCD-MASHREQ-BANK-20251229",
+      "registration_timestamp": "2025-12-29T02:35:21.540956+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "AE"
+      },
+      "blockchain_anchor": "97131793abc693765062b65296ce828eaec5be2cb5202e84e12caf7bba17b9a0",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    },
+    "AEDF3DF55D70": {
+      "isin": "AEDF3DF55D70",
+      "coreledger_isin": "CLBK20251229A0F880",
+      "registration_id": "ISIN-REG-595CCB0BE3FD",
+      "instrument_type": "NCD",
+      "issuer": "First Abu Dhabi Bank",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:21.523556+00:00",
+      "maturity_date": "2030-12-28T02:35:21.523556+00:00",
+      "ncd_id": "NCD-FIRST-ABU-DHABI-BANK-20251229",
+      "coreledger_ref": "CLBK20251229A0F880",
+      "deposit_reference": "CLEARSTREAM-NCD-FIRST-ABU-DHABI-BANK-20251229",
+      "registration_timestamp": "2025-12-29T02:35:21.547334+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "AE"
+      },
+      "blockchain_anchor": "0148b5650d6036306adf88a66e5c4d2cdfd3e27ce65119f52fb49c70f9b0a3de",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    },
+    "AEDD7D433056": {
+      "isin": "AEDD7D433056",
+      "coreledger_isin": "CLBK20251229F95CFC",
+      "registration_id": "ISIN-REG-588F1D031F57",
+      "instrument_type": "NCD",
+      "issuer": "Emirates NBD",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 260000000000.0,
+      "currency": "USD",
+      "issue_date": "2025-12-29T02:35:49.127891+00:00",
+      "maturity_date": "2030-12-28T02:35:49.127891+00:00",
+      "ncd_id": "NCD-EMIRATES-NBD-20251229",
+      "coreledger_ref": "CLBK20251229F95CFC",
+      "deposit_reference": "CLEARSTREAM-NCD-EMIRATES-NBD-20251229",
+      "registration_timestamp": "2025-12-29T02:35:49.132663+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "AE"
+      },
+      "blockchain_anchor": "ca9a33d4dab6f8d00d25f6215f61678d11ff8bb4167e0599d5e62a65ac90b4cb",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 5.0,
+        "day_count": "365",
+        "payment_frequency": "ANNUAL"
+      }
+    }
+  }
+}     }
     }
   }
 }
