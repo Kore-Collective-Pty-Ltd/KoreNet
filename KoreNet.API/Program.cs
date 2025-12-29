@@ -6,6 +6,7 @@ using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
 using Common.Fabric;
 using Common.Fabric.Services.TreasuryTransfer;
+using Common.Fabric.Genesis.Reconcile;
 using Microsoft.EntityFrameworkCore;
 
 using KoreNet.API.Handlers;
@@ -155,31 +156,8 @@ builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
 
 // Genesis Reconcile Services - KRPT_SENTINEL_GENESIS_RECONCILE trigger handling
-builder.Services.Configure<Common.Fabric.Genesis.Reconcile.GenesisReconcileConfig>(options =>
-{
-    options.GenesisMode = Environment.GetEnvironmentVariable("GENESIS_MODE") ?? "RECONCILE";
-    options.ResendPolicy = Environment.GetEnvironmentVariable("RESEND_POLICY") ?? "INCOMPLETE_ONLY";
-    options.NoRecredit = bool.Parse(Environment.GetEnvironmentVariable("NO_RECREDIT") ?? "true");
-    options.PreserveRefs = bool.Parse(Environment.GetEnvironmentVariable("PRESERVE_REFS") ?? "true");
-    options.OpsNotify = bool.Parse(Environment.GetEnvironmentVariable("OPS_NOTIFY") ?? "true");
-    options.IdempotencyRequired = bool.Parse(Environment.GetEnvironmentVariable("IDEMPOTENCY_REQUIRED") ?? "true");
-    options.HumanAckRequired = bool.Parse(Environment.GetEnvironmentVariable("HUMAN_ACK_REQUIRED") ?? "false");
-    options.MaxBatchSize = int.Parse(Environment.GetEnvironmentVariable("MAX_BATCH_SIZE") ?? "250");
-    options.MaxRetries = int.Parse(Environment.GetEnvironmentVariable("MAX_RETRIES") ?? "5");
-    options.InitialBackoffMs = int.Parse(Environment.GetEnvironmentVariable("INITIAL_BACKOFF_MS") ?? "1000");
-    options.BackoffMultiplier = double.Parse(Environment.GetEnvironmentVariable("BACKOFF_MULTIPLIER") ?? "2.0");
-    options.ServiceBusTopic = Environment.GetEnvironmentVariable("SERVICE_BUS_TOPIC") ?? "korenet.genesis.reconcile";
-    options.ServiceBusSubscription = Environment.GetEnvironmentVariable("SERVICE_BUS_SUBSCRIPTION") ?? "sentinel.genesis.reconcile.worker";
-    options.AuditStoragePath = Environment.GetEnvironmentVariable("AUDIT_STORAGE_PATH") ?? "gbcc_audit/genesis_runs";
-});
-builder.Services.AddSingleton<Common.Fabric.Genesis.Reconcile.IGenesisApiClient, Common.Fabric.Genesis.Reconcile.GenesisApiClient>();
-builder.Services.AddSingleton<Common.Fabric.Genesis.Reconcile.IGenesisReconcileJobEnqueuer, Common.Fabric.Genesis.Reconcile.ServiceBusGenesisReconcileJobEnqueuer>();
-builder.Services.AddSingleton<Common.Fabric.Genesis.Reconcile.IGenesisReconcileAuditService, Common.Fabric.Genesis.Reconcile.FileBasedGenesisReconcileAuditService>();
-builder.Services.AddSingleton<Common.Fabric.Genesis.Reconcile.IKillSwitchService, Common.Fabric.Genesis.Reconcile.KillSwitchService>();
-builder.Services.AddSingleton<Common.Fabric.Genesis.Reconcile.IGenesisReconcilePlanner, Common.Fabric.Genesis.Reconcile.GenesisReconcilePlanner>();
-builder.Services.AddSingleton<Common.Fabric.Genesis.Reconcile.IGenesisReconcileOpsNotifier, Common.Fabric.Genesis.Reconcile.GenesisReconcileOpsNotifier>();
-builder.Services.AddSingleton<Common.Fabric.Genesis.Reconcile.IUniversalLickService, Common.Fabric.Genesis.Reconcile.UniversalLickService>();
-builder.Services.AddSingleton<Common.Fabric.Genesis.Reconcile.ISentinelGenesisReconcileTrigger, Common.Fabric.Genesis.Reconcile.SentinelGenesisReconcileTrigger>();
+// Uses the extension method from Common.Fabric.Genesis.Reconcile which registers all required services
+builder.Services.AddGenesisReconcileServices(builder.Configuration);
 
 // Microsoft 365 SMTP OAuth2 Email Service- ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud mailboxes
 // Using SMTP with OAuth2 instead of Graph API due to Application Access Policy propagation issues
