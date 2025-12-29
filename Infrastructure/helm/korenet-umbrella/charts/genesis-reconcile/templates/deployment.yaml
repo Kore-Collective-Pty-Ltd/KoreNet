@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "genesis-reconcile.fullname" . }}
+  labels:
+    {{- include "genesis-reconcile.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "genesis-reconcile.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- toYaml .Values.podAnnotations | nindent 8 }}
+      labels:
+        {{- include "genesis-reconcile.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "genesis-reconcile.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ include "genesis-reconcile.fullname" . }}-config
+          env:
+            - name: GENESIS_ENDPOINT_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: genesis-endpoint-url
+            - name: GENESIS_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: genesis-auth-token
+            - name: CORELEDGER_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: coreledger-endpoint
+            - name: KORELEDGER_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: koreledger-endpoint
+            - name: GENESIS_SERVICEBUS_CONNECTION
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: servicebus-connection
+            - name: GENESIS_STORAGE_CONNECTION
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: storage-connection
+            - name: GENESIS_KILL_SWITCH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: kill-switch-key
+            - name: OPS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: ops-webhook-url
+                  optional: true
+            - name: GENESIS_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "genesis-reconcile.fullname" . }}-secrets
+                  key: webhook-secret
+                  optional: true
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
