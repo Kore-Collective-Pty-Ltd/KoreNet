@@ -284,3 +284,543 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/accounts-orchestrator"
     condition: accounts-orchestrator.enabled
+  # Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
+  - name: superadmin-dashboard
+    version: 7.7.7
+    repository: "file://./charts/superadmin-dashboard"
+    condition: superadmin-dashboard.enabled
+  # Benjii Frontend - General Benjii AI/ML Dashboard
+  - name: benjii-frontend
+    version: 7.7.7
+    repository: "file://./charts/benjii-frontend"
+    condition: benjii-frontend.enabled
+  # Cards Portal - KoreCard Management Dashboard
+  - name: cardportal
+    version: 7.7.7
+    repository: "file://./charts/cardportal"
+    condition: cardportal.enabled
+  # VIP Portal - VIP Client Dashboard
+  - name: vip-portal
+    version: 7.7.7
+    repository: "file://./charts/vip-portal"
+    condition: vip-portal.enabled
+  # Control Center - Unified Operations Dashboard
+  - name: controlcenter
+    version: 7.7.7
+    repository: "file://./charts/controlcenter"
+    condition: controlcenter.enabled
+  # One KoreNet - Unified KoreNet Portal
+  - name: one-korenet
+    version: 7.7.7
+    repository: "file://./charts/one-korenet"
+    condition: one-korenet.enabled
+  # OneKore - OneKore Integration Service
+  - name: onekore
+    version: 7.7.7
+    repository: "file://./charts/onekore"
+    condition: onekore.enabled
+  # Quest - Quest Integration Service
+  - name: quest
+    version: 7.7.7
+    repository: "file://./charts/quest"
+    condition: quest.enabled
+  # Treasury - KoreTreasury Service
+  - name: treasury
+    version: 7.7.7
+    repository: "file://./charts/treasury"
+    condition: treasury.enabled
+  # Sahara - Sahara Sanda RRR Integration
+  - name: sahara
+    version: 7.7.7
+    repository: "file://./charts/sahara"
+    condition: sahara.enabled
+  # RRR - RRR Payment Integration
+  - name: rrr
+    version: 7.7.7
+    repository: "file://./charts/rrr"
+    condition: rrr.enabled
+  # ITT - International Trade Transfer
+  - name: itt
+    version: 7.7.7
+    repository: "file://./charts/itt"
+    condition: itt.enabled
+  # KIP - KoreNet Integration Protocol
+  - name: kip
+    version: 7.7.7
+    repository: "file://./charts/kip"
+    condition: kip.enabled
+  # Crypto Portal - Cryptocurrency Management
+  - name: crypto
+    version: 7.7.7
+    repository: "file://./charts/crypto"
+    condition: crypto.enabled
+  # Bonds Portal - Bond Management Dashboard
+  - name: bonds
+    version: 7.7.7
+    repository: "file://./charts/bonds"
+    condition: bonds.enabled
+  # Certifications - Certificate Management
+  - name: certifications
+    version: 7.7.7
+    repository: "file://./charts/certifications"
+    condition: certifications.enabled
+  # Security Portal - Security Management Dashboard
+  - name: security
+    version: 7.7.7
+    repository: "file://./charts/security"
+    condition: security.enabled
+  # Key Management - Key Management Service
+  - name: keymanagement
+    version: 7.7.7
+    repository: "file://./charts/keymanagement"
+    condition: keymanagement.enabled
+  # Auth Service - Authentication Service
+  - name: auth
+    version: 7.7.7
+    repository: "file://./charts/auth"
+    condition: auth.enabled
+  # RememberMe - Session Management Service
+  - name: rememberme
+    version: 7.7.7
+    repository: "file://./charts/rememberme"
+    condition: rememberme.enabled
+  # KorePayX - Payment Processing Service
+  - name: korepayx
+    version: 7.7.7
+    repository: "file://./charts/korepayx"
+    condition: korepayx.enabled
+  # Payments - Payment Gateway Service
+  - name: payments
+    version: 7.7.7
+    repository: "file://./charts/payments"
+    condition: payments.enabled
+  # PayBlockX - Blockchain Payment Service
+  - name: payblockx
+    version: 7.7.7
+    repository: "file://./charts/payblockx"
+    condition: payblockx.enabled
+  # Verify - Verification Service
+  - name: verify
+    version: 7.7.7
+    repository: "file://./charts/verify"
+    condition: verify.enabled
+  # GlobalMesh Dashboard - Global Mesh Network Dashboard
+  - name: globalmesh-dashboard
+    version: 7.7.7
+    repository: "file://./charts/globalmesh-dashboard"
+    condition: globalmesh-dashboard.enabled
+  # KoreHQ - KoreNet Headquarters Dashboard
+  - name: korehq
+    version: 7.7.7
+    repository: "file://./charts/korehq"
+    condition: korehq.enabled
+  # KoreNow - Real-time KoreNet Dashboard
+  - name: korenow
+    version: 7.7.7
+    repository: "file://./charts/korenow"
+    condition: korenow.enabled
+  # Hummingbird - High-frequency Trading Service
+  - name: hummingbird
+    version: 7.7.7
+    repository: "file://./charts/hummingbird"
+    condition: hummingbird.enabled
+  # KoreNation - KoreNet Nation Service
+  - name: korenation
+    version: 7.7.7
+    repository: "file://./charts/korenation"
+    condition: korenation.enabled
+  # Watchdog - System Monitoring Service
+  - name: watchdog
+    version: 7.7.7
+    repository: "file://./charts/watchdog"
+    condition: watchdog.enabled
+  # Sentinel - Sentinel Core Service
+  - name: sentinel
+    version: 7.7.7
+    repository: "file://./charts/sentinel"
+    condition: sentinel.enabled
+  # API KoreMesh - KoreMesh API Gateway
+  - name: apikoremesh
+    version: 7.7.7
+    repository: "file://./charts/apikoremesh"
+    condition: apikoremesh.enabled
+  # Quantum Handshake - Quantum Security Service
+  - name: quantum-handshake
+    version: 7.7.7
+    repository: "file://./charts/quantum-handshake"
+    condition: quantum-handshake.enabled
+  # Stripehook - Stripe Webhook Handler
+  - name: stripehook
+    version: 7.7.7
+    repository: "file://./charts/stripehook"
+    condition: stripehook.enabled
+  # Wise - Wise Integration Service
+  - name: wise
+    version: 7.7.7
+    repository: "file://./charts/wise"
+    condition: wise.enabled
+  # Revolut - Revolut Integration Service
+  - name: revolut
+    version: 7.7.7
+    repository: "file://./charts/revolut"
+    condition: revolut.enabled
+  # Paystack - Paystack Integration Service
+  - name: paystack
+    version: 7.7.7
+    repository: "file://./charts/paystack"
+    condition: paystack.enabled
+  # KoreDex - KoreNet DEX Service
+  - name: koredex
+    version: 7.7.7
+    repository: "file://./charts/koredex"
+    condition: koredex.enabled
+  # KoreExchange - KoreNet Exchange Service
+  - name: koreexchange
+    version: 7.7.7
+    repository: "file://./charts/koreexchange"
+    condition: koreexchange.enabled
+  # Omnibridge - ISO20022 GPI SWIFT Alliance Bridge
+  - name: omnibridge
+    version: 7.7.7
+    repository: "file://./charts/omnibridge"
+    condition: omnibridge.enabled
+  # Governance - Governance Service
+  - name: governance
+    version: 7.7.7
+    repository: "file://./charts/governance"
+    condition: governance.enabled
+  # Compliance - Compliance Service
+  - name: compliance
+    version: 7.7.7
+    repository: "file://./charts/compliance"
+    condition: compliance.enabled
+  # Smart City - Smart City Integration
+  - name: smartcity
+    version: 7.7.7
+    repository: "file://./charts/smartcity"
+    condition: smartcity.enabled
+  # KoreFleet - Fleet Management Service
+  - name: korefleet
+    version: 7.7.7
+    repository: "file://./charts/korefleet"
+    condition: korefleet.enabled
+  # Atomic Swap - Blockchain Atomic Swap Service
+  - name: atomicswap
+    version: 7.7.7
+    repository: "file://./charts/atomicswap"
+    condition: atomicswap.enabled
+  # Fiat Bridge - Fiat Currency Bridge
+  - name: fiatbridge
+    version: 7.7.7
+    repository: "file://./charts/fiatbridge"
+    condition: fiatbridge.enabled
+  # Sovereign Bridge - Sovereign Currency Bridge
+  - name: sovereignbridge
+    version: 7.7.7
+    repository: "file://./charts/sovereignbridge"
+    condition: sovereignbridge.enabled
+  # Digital Bridge - Digital Currency Bridge
+  - name: digitalbridge
+    version: 7.7.7
+    repository: "file://./charts/digitalbridge"
+    condition: digitalbridge.enabled
+  # Blockchain SWIFT Bridge - Blockchain to SWIFT Bridge
+  - name: blockchainswiftbridge
+    version: 7.7.7
+    repository: "file://./charts/blockchainswiftbridge"
+    condition: blockchainswiftbridge.enabled
+  # Global Passport - Global Passport Service
+  - name: globalpassport
+    version: 7.7.7
+    repository: "file://./charts/globalpassport"
+    condition: globalpassport.enabled
+  # Banking - Banking Integration Service
+  - name: banking
+    version: 7.7.7
+    repository: "file://./charts/banking"
+    condition: banking.enabled
+  # KoreSwiftNet - SWIFT Network Integration
+  - name: koreswiftnet
+    version: 7.7.7
+    repository: "file://./charts/koreswiftnet"
+    condition: koreswiftnet.enabled
+  # KoreCard - Card Management Service
+  - name: korecard
+    version: 7.7.7
+    repository: "file://./charts/korecard"
+    condition: korecard.enabled
+  # Enterprise Orchestration - Enterprise Orchestration Service
+  - name: enterprise-orchestration
+    version: 7.7.7
+    repository: "file://./charts/enterprise-orchestration"
+    condition: enterprise-orchestration.enabled
+  # UV - Universal Visibility Service
+  - name: uv
+    version: 7.7.7
+    repository: "file://./charts/uv"
+    condition: uv.enabled
+  # Frontliners - Frontliners Service
+  - name: frontliners
+    version: 7.7.7
+    repository: "file://./charts/frontliners"
+    condition: frontliners.enabled
+  # Jurist - Legal Compliance Service
+  - name: jurist
+    version: 7.7.7
+    repository: "file://./charts/jurist"
+    condition: jurist.enabled
+  # SniffSniff - Transaction Monitoring Service
+  - name: sniffsniff
+    version: 7.7.7
+    repository: "file://./charts/sniffsniff"
+    condition: sniffsniff.enabled
+  # Frontend Server - Frontend Server Service
+  - name: frontend-server
+    version: 7.7.7
+    repository: "file://./charts/frontend-server"
+    condition: frontend-server.enabled
+  # KoreVault - Vault Management Service
+  - name: korevault
+    version: 7.7.7
+    repository: "file://./charts/korevault"
+    condition: korevault.enabled
+  # KoreVirtualCardManager - Virtual Card Manager
+  - name: korevirtualcardmanager
+    version: 7.7.7
+    repository: "file://./charts/korevirtualcardmanager"
+    condition: korevirtualcardmanager.enabled
+  # Bitcoin Service - Bitcoin Integration Service
+  - name: bitcoin-service
+    version: 7.7.7
+    repository: "file://./charts/bitcoin-service"
+    condition: bitcoin-service.enabled
+  # DevinAI Integration - Devin AI Integration Service
+  - name: devinai-integration
+    version: 7.7.7
+    repository: "file://./charts/devinai-integration"
+    condition: devinai-integration.enabled
+  # FlashMint - Flash Mint Service
+  - name: flashmint
+    version: 7.7.7
+    repository: "file://./charts/flashmint"
+    condition: flashmint.enabled
+  # KoreCardOrchestrator - Card Orchestrator Service
+  - name: korecardorchestrator
+    version: 7.7.7
+    repository: "file://./charts/korecardorchestrator"
+    condition: korecardorchestrator.enabled
+  # Payment Reconciliation - Payment Reconciliation Service
+  - name: paymentreconciliation
+    version: 7.7.7
+    repository: "file://./charts/paymentreconciliation"
+    condition: paymentreconciliation.enabled
+  # KoreVault Ledger - Vault Ledger Service
+  - name: korevault-ledger
+    version: 7.7.7
+    repository: "file://./charts/korevault-ledger"
+    condition: korevault-ledger.enabled
+  # Blockchain Monitor - Blockchain Monitoring Service
+  - name: blockchain-monitor
+    version: 7.7.7
+    repository: "file://./charts/blockchain-monitor"
+    condition: blockchain-monitor.enabled
+  # Mesh - Mesh Network Service
+  - name: mesh
+    version: 7.7.7
+    repository: "file://./charts/mesh"
+    condition: mesh.enabled
+  # KoreChain API - KoreChain API Service
+  - name: korechain-api
+    version: 7.7.7
+    repository: "file://./charts/korechain-api"
+    condition: korechain-api.enabled
+  # Azure Event Grid Integration - Event Grid Integration
+  - name: azureeventgrid-integration
+    version: 7.7.7
+    repository: "file://./charts/azureeventgrid-integration"
+    condition: azureeventgrid-integration.enabled
+  # ISDO - ISDO Service
+  - name: isdo
+    version: 7.7.7
+    repository: "file://./charts/isdo"
+    condition: isdo.enabled
+  # Reconciliation Cron - Reconciliation Cron Job
+  - name: reconciliation-cron
+    version: 7.7.7
+    repository: "file://./charts/reconciliation-cron"
+    condition: reconciliation-cron.enabled
+  # KoreChain Listener - KoreChain Event Listener
+  - name: korechain-listener
+    version: 7.7.7
+    repository: "file://./charts/korechain-listener"
+    condition: korechain-listener.enabled
+  # Admin - Admin Service
+  - name: admin
+    version: 7.7.7
+    repository: "file://./charts/admin"
+    condition: admin.enabled
+  # KoreNet API - KoreNet API Gateway
+  - name: korenet-api
+    version: 7.7.7
+    repository: "file://./charts/korenet-api"
+    condition: korenet-api.enabled
+  # GlobalMesh - Global Mesh Service
+  - name: globalmesh
+    version: 7.7.7
+    repository: "file://./charts/globalmesh"
+    condition: globalmesh.enabled
+  # FlashLoan - Flash Loan Service
+  - name: flashloan
+    version: 7.7.7
+    repository: "file://./charts/flashloan"
+    condition: flashloan.enabled
+  # NVIDIA AI Foundry Integration - AI Foundry Integration
+  - name: nvidiaaifoundry-integration
+    version: 7.7.7
+    repository: "file://./charts/nvidiaaifoundry-integration"
+    condition: nvidiaaifoundry-integration.enabled
+  # CryptoHost Service - Crypto Host Service
+  - name: cryptohostservice
+    version: 7.7.7
+    repository: "file://./charts/cryptohostservice"
+    condition: cryptohostservice.enabled
+  # KoreISO20022 Module - ISO20022 Module
+  - name: koreiso20022-module
+    version: 7.7.7
+    repository: "file://./charts/koreiso20022-module"
+    condition: koreiso20022-module.enabled
+  # KoreLedger - Ledger Service
+  - name: koreledger
+    version: 7.7.7
+    repository: "file://./charts/koreledger"
+    condition: koreledger.enabled
+  # Blockchain Monitor (alt) - Blockchain Monitor Service
+  - name: blockchainmonitor
+    version: 7.7.7
+    repository: "file://./charts/blockchainmonitor"
+    condition: blockchainmonitor.enabled
+  # Payment Reconciliation (alt) - Payment Reconciliation Service
+  - name: payment-reconciliation
+    version: 7.7.7
+    repository: "file://./charts/payment-reconciliation"
+    condition: payment-reconciliation.enabled
+  # Orchestration - Orchestration Service
+  - name: orchestration
+    version: 7.7.7
+    repository: "file://./charts/orchestration"
+    condition: orchestration.enabled
+  # Key Manager - Key Management Service
+  - name: keymanager
+    version: 7.7.7
+    repository: "file://./charts/keymanager"
+    condition: keymanager.enabled
+  # Charts - Charts Service
+  - name: charts
+    version: 7.7.7
+    repository: "file://./charts/charts"
+    condition: charts.enabled
+  # Unify - Unify Service
+  - name: unify
+    version: 7.7.7
+    repository: "file://./charts/unify"
+    condition: unify.enabled
+  # Bitcoin Node - Bitcoin Node Service
+  - name: bitcoin-node
+    version: 7.7.7
+    repository: "file://./charts/bitcoin-node"
+    condition: bitcoin-node.enabled
+  # Card Correspondence - Card Correspondence Service
+  - name: cardcorrespondence
+    version: 7.7.7
+    repository: "file://./charts/cardcorrespondence"
+    condition: cardcorrespondence.enabled
+  # Microsoft Fabric Integration - Fabric Integration
+  - name: microsoftfabric-integration
+    version: 7.7.7
+    repository: "file://./charts/microsoftfabric-integration"
+    condition: microsoftfabric-integration.enabled
+  # Stripe Webhook Injector - Stripe Webhook Service
+  - name: stripe-webhook-injector
+    version: 7.7.7
+    repository: "file://./charts/stripe-webhook-injector"
+    condition: stripe-webhook-injector.enabled
+  # JPM Genesis - JPM Genesis Service
+  - name: jpm-genesis
+    version: 7.7.7
+    repository: "file://./charts/jpm-genesis"
+    condition: jpm-genesis.enabled
+  # Sentinel Persona - Sentinel Persona Service
+  - name: sentinel-persona
+    version: 7.7.7
+    repository: "file://./charts/sentinel-persona"
+    condition: sentinel-persona.enabled
+  # SignalR Integration - SignalR Integration Service
+  - name: signalr-integration
+    version: 7.7.7
+    repository: "file://./charts/signalr-integration"
+    condition: signalr-integration.enabled
+  # PayLockX Monitor - PayLockX Monitor Service
+  - name: paylockx-monitor
+    version: 7.7.7
+    repository: "file://./charts/paylockx-monitor"
+    condition: paylockx-monitor.enabled
+  # KorePay - KorePay Service
+  - name: korepay
+    version: 7.7.7
+    repository: "file://./charts/korepay"
+    condition: korepay.enabled
+  # Bitcoin Service (alt) - Bitcoin Service
+  - name: bitcoinservice
+    version: 7.7.7
+    repository: "file://./charts/bitcoinservice"
+    condition: bitcoinservice.enabled
+  # Docs - Documentation Service
+  - name: docs
+    version: 7.7.7
+    repository: "file://./charts/docs"
+    condition: docs.enabled
+  # KoreNet V13 API - KoreNet V13 API
+  - name: korenet-v13-api
+    version: 7.7.7
+    repository: "file://./charts/korenet-v13-api"
+    condition: korenet-v13-api.enabled
+  # CryptoHost - CryptoHost Service
+  - name: cryptohost
+    version: 7.7.7
+    repository: "file://./charts/cryptohost"
+    condition: cryptohost.enabled
+  # ITT Dashboard - ITT Dashboard Service
+  - name: itt-dashboard
+    version: 7.7.7
+    repository: "file://./charts/itt-dashboard"
+    condition: itt-dashboard.enabled
+  # Payment Diagnostics - Payment Diagnostics Service
+  - name: payment-diagnostics
+    version: 7.7.7
+    repository: "file://./charts/payment-diagnostics"
+    condition: payment-diagnostics.enabled
+  # Smart Contract - Smart Contract Service
+  - name: smartcontract
+    version: 7.7.7
+    repository: "file://./charts/smartcontract"
+    condition: smartcontract.enabled
+  # KoreVault Credit Reconciliation - Credit Reconciliation
+  - name: korevault-credit-reconciliation
+    version: 7.7.7
+    repository: "file://./charts/korevault-credit-reconciliation"
+    condition: korevault-credit-reconciliation.enabled
+  # KoreCard Gateway - Card Gateway Service
+  - name: korecardgateway
+    version: 7.7.7
+    repository: "file://./charts/korecardgateway"
+    condition: korecardgateway.enabled
+  # KoreAI Integration - AI Integration Service
+  - name: koreai-integration
+    version: 7.7.7
+    repository: "file://./charts/koreai-integration"
+    condition: koreai-integration.enabled
+  # OmegaOmega KoreNet Portal - OmegaOmega Portal
+  - name: omegaomega-korenet-portal
+    version: 7.7.7
+    repository: "file://./charts/omegaomega-korenet-portal"
+    condition: omegaomega-korenet-portal.enabled
