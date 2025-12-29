@@ -1,0 +1,30 @@
+================================================================================
+KRPT_SENTINEL_GENESIS_RECONCILE EXECUTION REPORT
+================================================================================
+
+Generated: 2025-12-29T18:10:19.873732+00:00
+Correlation ID: KRPT-GENESIS-20251229181019-160c5cac2b3e
+
+----------------------------------------
+REQUEST CONFIGURATION
+----------------------------------------
+Environment: prod
+Target Scope: ALL
+Mode: EXECUTE
+Currency Filter: ZAR, USD, EUR
+Min Amount: 1
+Max Batch Size: 250
+Require Human ACK: True
+Notify Ops: True
+
+----------------------------------------
+WEBHOOK SUBMISSION RESULT
+----------------------------------------
+Status: FAILED
+Error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/genesis/reconcile/webhook (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))
+Status Code: 0
+
+
+================================================================================
+END OF REPORT
+================================================================================
