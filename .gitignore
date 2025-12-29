@@ -120,3 +120,4 @@ jpmorgan_chase_post_settlement_*/
 apk-builds/
 *.apk
 wwwroot/mobile/*.apk
+*.tgz
