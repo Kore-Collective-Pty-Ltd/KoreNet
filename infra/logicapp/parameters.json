@@ -26,6 +26,12 @@
     "keyVaultName": {
       "value": "koreconfigsa"
     },
+    "testAmount": {
+      "value": 5,
+      "metadata": {
+        "description": "Test amount in ZAR for GENESIS mode controlled test transactions"
+      }
+    },
     "serviceBusQueues": {
       "value": [
         "treasury-journals",
