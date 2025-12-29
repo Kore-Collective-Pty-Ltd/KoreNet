@@ -1,0 +1,178 @@
+{
+  "traceMetadata": {
+    "traceType": "DEEP_ROOT_TRACE_DOWNSTREAM_AND_LEVEL_4",
+    "generationTimestamp": "2025-12-29T16:08:41.106595+00:00",
+    "source": "KoreNet Internal Ledger Orchestration Record",
+    "classification": "CONFIDENTIAL - INTERNAL USE ONLY"
+  },
+  "transactionIdentity": {
+    "transferId": "BOFA-ITJ-20251229155359-284D88E5",
+    "confirmationId": "BOFA-ITJ-CONF-20251229155359-701B0181C1C7",
+    "koreId": "29122502/01140001-840c-0a1b-03e8-00010dadfb5ca",
+    "uetr": "FA24111D-EFE8-40D7-B6A4-8E7637650980",
+    "trn": "TRN-BOFA-ITJ-20251229155359-4C6B566B",
+    "pidPrimary": "PID-284D88E5F9AC",
+    "pidSecondary": "PID-701B0181C1C7",
+    "verificationHash": "f9ac31ee28a3073d8c8ca6abbe9e766b9d075d133c92750b78b1768024fc2d51"
+  },
+  "transferDetails": {
+    "amount": "500,000,000.00",
+    "amountNumeric": "500000000.00",
+    "currency": "USD",
+    "valueDate": "2025-12-29",
+    "settlementMethod": "Internal Treasury Journal",
+    "settlementCycle": "T+0",
+    "reference": "KORE-COLLECTIVE-BOFA-TREASURY-REALLOC-001"
+  },
+  "routingPatch": {
+    "from_rail": "PAYMENTS_RAIL",
+    "to_rail": "INTERNAL_TREASURY_JOURNAL",
+    "swift_disabled": true,
+    "fedwire_disabled": true,
+    "external_connectivity_disabled": true,
+    "force_internal_gl_posting": true,
+    "routing_mode": "INTERNAL_TREASURY_JOURNAL",
+    "network_dependency": "NONE",
+    "connectivity_requirement": "NOT_REQUIRED"
+  },
+  "debitAccount": {
+    "account_holder": "Kore Collective Pty Ltd",
+    "account_number": "BOFA-TREASURY-001",
+    "bank": "Bank of America",
+    "swift": "BOFAUS3N",
+    "aba": "026009593",
+    "ledger": "BoA Treasury Ledger"
+  },
+  "creditAccount": {
+    "beneficiary": "Bank of America (Internal Treasury)",
+    "account_number": "BOFA-INTERNAL-TREASURY-GL",
+    "bank": "Bank of America",
+    "aba": "026009593",
+    "swift": "BOFAUS3N",
+    "ledger": "BoA Internal Treasury / GL"
+  },
+  "escrowContract": {
+    "escrow_id": "ESC-BOFA-ITJ-20251229-8FDC859E",
+    "status": "RELEASED",
+    "anchor_hash": "12b52ae01157c2dda7d54b73fbb0c18fc21278011a934077d3ca3208c4eb1a02"
+  },
+  "glPosting": {
+    "posting_id": "GL-ITJ-3F6FD4D8A955",
+    "debit_entry_id": "DEB-ITJ-FBF9F599",
+    "credit_entry_id": "CRE-ITJ-5D9072F9",
+    "gl_status": "POSTED",
+    "reconciliation_status": "RECONCILED"
+  },
+  "ullBroadcast": {
+    "master_broadcast_id": "BROADCAST-ITJ-2540F56400A1",
+    "total_systems": 11,
+    "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
+    "apo_visibility": "SPENDABLE"
+  },
+  "ledgerMerge": {
+    "master_merge_id": "MASTER-MERGE-ITJ-C18FB56A1299",
+    "total_ledgers": 18,
+    "status": "ALL_LEDGERS_SYNCHRONIZED"
+  },
+  "deepLedgerTraceLevel4": {
+    "level3_ledgerPostingTrace": {
+      "debitEntry": {
+        "entryId": "DEB-ITJ-FBF9F599",
+        "account": "Kore Collective Pty Ltd - BOFA-TREASURY-001",
+        "entryType": "DEBIT",
+        "amount": "USD -500,000,000.00",
+        "status": "POSTED",
+        "ledger": "KoreNet CoreLedger - BoA Treasury GL"
+      },
+      "creditEntry": {
+        "entryId": "CRE-ITJ-5D9072F9",
+        "account": "Bank of America (Internal Treasury) - BOFA-INTERNAL-TREASURY-GL",
+        "entryType": "CREDIT",
+        "amount": "USD +500,000,000.00",
+        "status": "POSTED",
+        "ledger": "KoreNet CoreLedger - BoA Internal Treasury GL"
+      }
+    },
+    "level4_finalityReconciliation": {
+      "debitLedgerBalance": "RECONCILED",
+      "creditLedgerBalance": "RECONCILED",
+      "postingConfirmation": "MATCHED",
+      "messageAcknowledgment": "INTERNAL JOURNAL - NO SWIFT DISPATCH",
+      "finalityStatus": "FINAL - IRREVOCABLE",
+      "settlementFinalityTime": "2025-12-29T15:53:59.710566+00:00",
+      "reconciliationEvidence": {
+        "debitEntryHash": "9a9e82dbba9e3f3d9a7b162c291a5caf",
+        "creditEntryHash": "ad81276e0b3250af6fafd9f67cdae7cf",
+        "reconciliationHash": "f23e243ec396cd298a2e9cd15b5b18d8"
+      }
+    }
+  },
+  "hummingbirdTraces": {
+    "level1_instructionReceipt": {
+      "status": "RECEIVED"
+    },
+    "level2_intakeValidation": {
+      "status": "VALIDATED",
+      "signatories": 4
+    },
+    "level3_postingDispatch": {
+      "status": "DISPATCHED",
+      "swiftRequired": false
+    },
+    "level4_confirmationCapture": {
+      "status": "CAPTURED"
+    },
+    "level5_downstreamMonitoring": {
+      "status": "COMPLETED - FUNDS CLEARED"
+    }
+  },
+  "sniffSniffTraces": {
+    "level1_initialScreening": {
+      "status": "TRIGGERED",
+      "mode": "INTERNAL_OPERATION_EXEMPT"
+    },
+    "level2_sanctionsPepScreening": {
+      "status": "EXEMPT - Same Legal Entity"
+    },
+    "level3_amlRuleEvaluation": {
+      "status": "EXEMPT - Internal Operation"
+    },
+    "level4_complianceCertificate": {
+      "status": "ISSUED"
+    },
+    "level5_ongoingMonitoring": {
+      "status": "ACTIVE",
+      "alerts": "NONE"
+    }
+  },
+  "fundLocation": {
+    "currentLocation": "Bank of America Internal Treasury GL",
+    "accountAttribution": "BOFA-INTERNAL-TREASURY-GL",
+    "finalBeneficiary": "Bank of America (Internal Treasury)",
+    "stateOfFunds": "CLEARED - AVAILABLE",
+    "visibilityStatus": "VISIBLE - SPENDABLE",
+    "apoState": "SPENDABLE"
+  },
+  "digitalSignatures": {
+    "signatories": [
+      {
+        "name": "BW Maiden Governor",
+        "role": "Primary Authorizer"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "Sovereign Authority"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Secondary Authorizer"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Legal Notarization"
+      }
+    ],
+    "documentHash": "46e878747d709a0a236363491364207b204df72c284871c04bc363de256b6732",
+    "notarizationStatus": "DIGITALLY NOTARIZED"
+  }
+}
