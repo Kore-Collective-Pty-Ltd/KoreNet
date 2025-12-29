@@ -122,18 +122,20 @@ public class TreasuryGenesisEnforcementHandler
         // Send alert to escalation target
         if (!string.IsNullOrEmpty(eventPayload.EscalationTarget))
         {
-            await _alertService.SendAlertAsync(new PersonaAlert
-            {
-                AlertType = "TREASURY_GENESIS_BLOCKED",
-                Severity = "HIGH",
-                Title = $"Treasury Genesis BLOCKED for {eventPayload.Bank}",
-                Message = $"Treasury Genesis enforcement blocked for bank {eventPayload.Bank}. " +
-                          $"Reason codes: {string.Join(", ", eventPayload.ReasonCodes ?? Array.Empty<string>())}. " +
-                          $"Required actions: {string.Join(", ", eventPayload.RequiredBankActions ?? Array.Empty<string>())}",
-                Target = eventPayload.EscalationTarget,
-                CorrelationId = eventPayload.CorrelationId,
-                Timestamp = DateTime.UtcNow
-            }, ct);
+            await _alertService.TriggerPersonaAlert(
+                personaName: eventPayload.EscalationTarget,
+                alertType: "TREASURY_GENESIS_BLOCKED",
+                message: $"Treasury Genesis enforcement blocked for bank {eventPayload.Bank}. " +
+                         $"Reason codes: {string.Join(", ", eventPayload.ReasonCodes ?? Array.Empty<string>())}. " +
+                         $"Required actions: {string.Join(", ", eventPayload.RequiredBankActions ?? Array.Empty<string>())}",
+                context: new
+                {
+                    Bank = eventPayload.Bank,
+                    Status = eventPayload.Status.ToString(),
+                    ReasonCodes = eventPayload.ReasonCodes,
+                    RequiredBankActions = eventPayload.RequiredBankActions,
+                    CorrelationId = eventPayload.CorrelationId
+                });
         }
 
         result.HumanAckRequired = true;
@@ -157,17 +159,17 @@ public class TreasuryGenesisEnforcementHandler
             eventPayload.Bank);
 
         // Send success notification
-        await _alertService.SendAlertAsync(new PersonaAlert
-        {
-            AlertType = "TREASURY_GENESIS_COMPLETE",
-            Severity = "INFO",
-            Title = $"Treasury Genesis COMPLETE for {eventPayload.Bank}",
-            Message = $"Treasury Genesis enforcement completed successfully for bank {eventPayload.Bank}. " +
-                      $"The treasury relationship is now fully operationally enabled.",
-            Target = "treasury-office",
-            CorrelationId = eventPayload.CorrelationId,
-            Timestamp = DateTime.UtcNow
-        }, ct);
+        await _alertService.TriggerPersonaAlert(
+            personaName: "treasury-office",
+            alertType: "TREASURY_GENESIS_COMPLETE",
+            message: $"Treasury Genesis enforcement completed successfully for bank {eventPayload.Bank}. " +
+                     $"The treasury relationship is now fully operationally enabled.",
+            context: new
+            {
+                Bank = eventPayload.Bank,
+                Status = eventPayload.Status.ToString(),
+                CorrelationId = eventPayload.CorrelationId
+            });
 
         result.HumanAckRequired = false;
 
@@ -209,27 +211,28 @@ public class TreasuryGenesisEnforcementHandler
             }
 
             // Write audit record for ACK
-            await _auditLogService.WriteAuditRecordAsync(new AuditRecord
+            await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
-                Id = Guid.NewGuid(),
-                EventType = "TREASURY_GENESIS_HUMAN_ACK",
-                TriggerId = TreasuryGenesisEnforcementTrigger.TriggerId,
+                Id = Guid.NewGuid().ToString(),
+                Type = "TREASURY_GENESIS_HUMAN_ACK",
+                Action = "HumanAcknowledgment",
+                ResourceId = ackRequestId.ToString(),
+                UserId = acknowledgedBy,
                 Timestamp = DateTime.UtcNow,
-                CorrelationId = result.CorrelationId,
-                Payload = JsonSerializer.Serialize(new
-                {
-                    AckRequestId = ackRequestId,
-                    AcknowledgedBy = acknowledgedBy,
-                    Approved = approved,
-                    Comments = comments
-                }),
-                Metadata = new Dictionary<string, string>
+                Success = approved,
+                Component = "Sentinel.Core.Handlers",
+                Description = $"Human ACK for Treasury Genesis enforcement: {(approved ? "Approved" : "Rejected")}",
+                CorrelationId = result.CorrelationId.ToString(),
+                AuditCategory = "TreasuryGenesis",
+                RiskLevel = approved ? "Low" : "High",
+                AuditMetadata = new Dictionary<string, object>
                 {
                     { "AckRequestId", ackRequestId.ToString() },
                     { "AcknowledgedBy", acknowledgedBy },
-                    { "Approved", approved.ToString() }
+                    { "Approved", approved },
+                    { "Comments", comments ?? string.Empty }
                 }
-            }, ct);
+            });
 
             result.Success = true;
             result.Message = approved
