@@ -81,4 +81,36 @@ public interface IGenesisOrchestrationService
     Task<GenesisCompleteResult> ExecuteCompleteGenesisWorkflowAsync(
         GenesisOrchestrationRequest request,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute enhanced genesis with warmup runs followed by parallel execution
+    /// Pattern: 3 sequential warmup runs, then 100 parallel runs with 15 concurrency
+    /// </summary>
+    Task<EnhancedGenesisExecutionResult> ExecuteEnhancedGenesisAsync(
+        EnhancedGenesisRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute sequential warmup runs for ecosystem preparation
+    /// </summary>
+    Task<GenesisWarmupResult> ExecuteWarmupRunsAsync(
+        int warmupCount,
+        string correlationId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute parallel genesis runs with specified concurrency
+    /// </summary>
+    Task<GenesisParallelExecutionResult> ExecuteParallelGenesisRunsAsync(
+        int runCount,
+        int concurrency,
+        string correlationId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute final ecosystem completion and sovereignty establishment
+    /// </summary>
+    Task<GenesisFinalCompletionResult> ExecuteFinalCompletionAsync(
+        string correlationId,
+        CancellationToken cancellationToken = default);
 }

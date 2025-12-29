@@ -427,3 +427,179 @@ public class GenesisWorkflowStep
 }
 
 #endregion
+
+#region Enhanced Genesis Execution Models
+
+/// <summary>
+/// Request for enhanced genesis execution with warmup and parallel runs
+/// Pattern: 3 sequential warmup runs, then 100 parallel runs with 15 concurrency
+/// </summary>
+public class EnhancedGenesisRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    public string KoreId { get; set; } = $"KORE-ENHANCED-GENESIS-{DateTime.UtcNow:yyyyMMddHHmmss}";
+    public string Tier { get; set; } = "Enhanced-Genesis-Final-Omega-Prime-Infinity+++";
+    public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
+    public string RequestedBy { get; set; } = "KoreNet-Enhanced-Genesis-Orchestrator";
+    
+    public int WarmupRuns { get; set; } = 3;
+    public int ParallelRuns { get; set; } = 100;
+    public int Concurrency { get; set; } = 15;
+    
+    public bool EnableFullIntegration { get; set; } = true;
+    public bool EnableCrossIntegration { get; set; } = true;
+    public bool EnableValidation { get; set; } = true;
+    public bool EnableMonitoring { get; set; } = true;
+    public bool EnableDeployment { get; set; } = true;
+    public bool EnableSovereignty { get; set; } = true;
+    public bool EnableAudit { get; set; } = true;
+    public bool EnableBroadcast { get; set; } = true;
+    public bool EnableFinalCompletion { get; set; } = true;
+}
+
+/// <summary>
+/// Result of enhanced genesis execution
+/// </summary>
+public class EnhancedGenesisExecutionResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public string KoreId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime StartedAt { get; set; }
+    public DateTime CompletedAt { get; set; }
+    public TimeSpan TotalDuration => CompletedAt - StartedAt;
+    
+    public int WarmupRunsRequested { get; set; }
+    public int ParallelRunsRequested { get; set; }
+    public int ConcurrencyUsed { get; set; }
+    
+    public GenesisWarmupResult? WarmupResult { get; set; }
+    public GenesisParallelExecutionResult? ParallelExecutionResult { get; set; }
+    public GenesisFinalCompletionResult? FinalCompletionResult { get; set; }
+    
+    public int TotalRunsExecuted { get; set; }
+    public int SuccessfulRuns { get; set; }
+    public int FailedRuns { get; set; }
+    
+    public string GenesisHash { get; set; } = string.Empty;
+    public string BlockchainAnchor { get; set; } = string.Empty;
+    public string SovereigntyProof { get; set; } = string.Empty;
+    public string LICKSignature { get; set; } = string.Empty;
+    
+    public List<string> ExecutionMessages { get; set; } = new();
+    public List<string> ExecutionWarnings { get; set; } = new();
+    public List<string> ExecutionErrors { get; set; } = new();
+}
+
+/// <summary>
+/// Result of warmup runs
+/// </summary>
+public class GenesisWarmupResult
+{
+    public string WarmupId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime StartedAt { get; set; }
+    public DateTime CompletedAt { get; set; }
+    public TimeSpan Duration => CompletedAt - StartedAt;
+    
+    public int WarmupRunsRequested { get; set; }
+    public int WarmupRunsCompleted { get; set; }
+    public int WarmupRunsFailed { get; set; }
+    
+    public List<GenesisRunResult> WarmupRunResults { get; set; } = new();
+    public List<string> WarmupMessages { get; set; } = new();
+    public List<string> WarmupErrors { get; set; } = new();
+}
+
+/// <summary>
+/// Result of parallel genesis execution
+/// </summary>
+public class GenesisParallelExecutionResult
+{
+    public string ExecutionId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime StartedAt { get; set; }
+    public DateTime CompletedAt { get; set; }
+    public TimeSpan Duration => CompletedAt - StartedAt;
+    
+    public int ParallelRunsRequested { get; set; }
+    public int ConcurrencyUsed { get; set; }
+    public int ParallelRunsCompleted { get; set; }
+    public int ParallelRunsFailed { get; set; }
+    
+    public double AverageRunDurationMs { get; set; }
+    public double MinRunDurationMs { get; set; }
+    public double MaxRunDurationMs { get; set; }
+    
+    public List<GenesisRunResult> ParallelRunResults { get; set; } = new();
+    public List<string> ParallelMessages { get; set; } = new();
+    public List<string> ParallelErrors { get; set; } = new();
+}
+
+/// <summary>
+/// Result of a single genesis run
+/// </summary>
+public class GenesisRunResult
+{
+    public string RunId { get; set; } = Guid.NewGuid().ToString();
+    public int RunNumber { get; set; }
+    public string RunType { get; set; } = "Unknown"; // "Warmup" or "Parallel"
+    public string CorrelationId { get; set; } = string.Empty;
+    public string KoreId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime StartedAt { get; set; }
+    public DateTime CompletedAt { get; set; }
+    public TimeSpan Duration => CompletedAt - StartedAt;
+    
+    public int ModulesIntegrated { get; set; }
+    public int BlockchainsConnected { get; set; }
+    public int ServicesValidated { get; set; }
+    public int IntegrationLinksEstablished { get; set; }
+    public int BroadcastsDelivered { get; set; }
+    
+    public string RunHash { get; set; } = string.Empty;
+    public Dictionary<string, object> Metadata { get; set; } = new();
+}
+
+/// <summary>
+/// Result of final ecosystem completion
+/// </summary>
+public class GenesisFinalCompletionResult
+{
+    public string CompletionId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
+    
+    public bool EcosystemIntegrated { get; set; }
+    public bool CrossIntegrationComplete { get; set; }
+    public bool ValidationComplete { get; set; }
+    public bool MonitoringActive { get; set; }
+    public bool DeploymentComplete { get; set; }
+    public bool SovereigntyEstablished { get; set; }
+    public bool AuditComplete { get; set; }
+    public bool BroadcastComplete { get; set; }
+    
+    public string FinalGenesisHash { get; set; } = string.Empty;
+    public string FinalBlockchainAnchor { get; set; } = string.Empty;
+    public string FinalSovereigntyProof { get; set; } = string.Empty;
+    public string FinalLICKSignature { get; set; } = string.Empty;
+    
+    public KorenationSovereigntyResult? SovereigntyResult { get; set; }
+    public GenesisAuditResult? AuditResult { get; set; }
+    public GenesisBroadcastResult? BroadcastResult { get; set; }
+    
+    public List<string> CompletionMessages { get; set; } = new();
+    public List<string> CompletionErrors { get; set; } = new();
+}
+
+#endregion
