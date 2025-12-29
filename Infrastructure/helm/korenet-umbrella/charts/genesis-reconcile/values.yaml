@@ -1,0 +1,141 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/genesis-reconcile
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations:
+    azure.workload.identity/client-id: ""
+  name: "genesis-reconcile-sa"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: genesis-reconcile.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - genesis-reconcile.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - genesis-reconcile
+          topologyKey: kubernetes.io/hostname
+
+config:
+  genesisMode: "RECONCILE"
+  resendPolicy: "INCOMPLETE_ONLY"
+  noRecredit: "true"
+  preserveRefs: "true"
+  opsNotify: "true"
+  idempotencyRequired: "true"
+  humanAckRequired: "true"
+  maxBatchSize: "250"
+  maxRetries: "5"
+  initialBackoffMs: "1000"
+  backoffMultiplier: "2.0"
+  serviceBusTopic: "korenet.genesis.reconcile"
+  serviceBusSubscription: "sentinel.genesis.reconcile.worker"
+  auditStoragePath: "gbcc_audit/genesis_runs"
+
+secrets:
+  keyVaultName: "koreconfigsa"
+  genesisEndpointUrl: "genesis-endpoint-url"
+  genesisAuthToken: "genesis-auth-token"
+  coreLedgerEndpoint: "coreledger-endpoint"
+  koreLedgerEndpoint: "koreledger-endpoint"
+  opsWebhookUrl: "ops-webhook-url"
+  killSwitchKey: "genesis-kill-switch-key"
+  serviceBusConnection: "genesis-servicebus-connection"
+  storageConnection: "genesis-storage-connection"
+
+serviceMonitor:
+  enabled: true
+  interval: 30s
+  scrapeTimeout: 10s
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
