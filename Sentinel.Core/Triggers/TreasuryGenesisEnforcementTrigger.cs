@@ -113,27 +113,33 @@ public class TreasuryGenesisEnforcementTrigger
     /// </summary>
     private async Task WriteAuditRecordAsync(TreasuryGenesisEnforcementEvent eventPayload, CancellationToken ct)
     {
-        var auditRecord = new AuditRecord
+        var auditEntry = new ActivityLogEntry
         {
-            Id = Guid.NewGuid(),
-            EventType = EventType,
-            TriggerId = TriggerId,
+            Id = Guid.NewGuid().ToString(),
+            Type = EventType,
+            Action = "TreasuryGenesisEnforcement",
+            ResourceId = eventPayload.Bank,
+            UserId = "system",
             Timestamp = DateTime.UtcNow,
-            CorrelationId = eventPayload.CorrelationId,
-            Payload = JsonSerializer.Serialize(eventPayload),
-            Metadata = new Dictionary<string, string>
+            Success = eventPayload.Status != TreasuryGenesisStatus.Blocked,
+            Component = "Sentinel.Core.Triggers",
+            Description = $"Treasury Genesis Enforcement for bank {eventPayload.Bank} with status {eventPayload.Status}",
+            CorrelationId = eventPayload.CorrelationId.ToString(),
+            AuditCategory = "TreasuryGenesis",
+            RiskLevel = eventPayload.Status == TreasuryGenesisStatus.Blocked ? "High" : "Low",
+            AuditMetadata = new Dictionary<string, object>
             {
                 { "Bank", eventPayload.Bank },
                 { "Status", eventPayload.Status.ToString() },
-                { "ReasonCodes", string.Join(",", eventPayload.ReasonCodes ?? Array.Empty<string>()) }
+                { "ReasonCodes", eventPayload.ReasonCodes ?? Array.Empty<string>() }
             }
         };
 
-        await _auditLogService.WriteAuditRecordAsync(auditRecord, ct);
+        await _auditLogService.LogActivityAsync(auditEntry);
         
         _logger.LogInformation(
             "Audit record written for Treasury Genesis Enforcement: Id={AuditId}, Bank={Bank}",
-            auditRecord.Id, eventPayload.Bank);
+            auditEntry.Id, eventPayload.Bank);
     }
 
     /// <summary>
