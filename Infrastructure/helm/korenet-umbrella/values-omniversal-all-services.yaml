@@ -3,8 +3,8 @@ global:
   registry: korenetsacr.azurecr.io
   version: 7.7.7
   namespace: korenet
-  tlsSecret: wildcardcloudcert
-  tlsVipSecret: wildcardvipcert
+  tlsSecret: korenetcloud
+  tlsVipSecret: korenetvip
   
   productionMode: true
   allowMocks: false
