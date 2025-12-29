@@ -168,7 +168,7 @@ namespace KoreNet.API.Controllers
             });
         }
 
-        [HttpGet("health")]
+        [HttpGet("healthcheck")]
         [AllowAnonymous]
         public IActionResult Health()
         {
