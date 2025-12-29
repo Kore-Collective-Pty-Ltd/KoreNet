@@ -18,7 +18,7 @@ spec:
   - hosts:
     - {{ .Values.global.domains.sahara }}
     - {{ .Values.global.domains.rrr }}
-    secretName: korenet-api-tls
+    secretName: korenetcloud
   rules:
   - host: {{ .Values.global.domains.sahara }}
     http:
