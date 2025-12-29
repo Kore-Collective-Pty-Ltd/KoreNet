@@ -38,7 +38,8 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/api/transfer/execute") ||
                 context.Request.Path.StartsWithSegments("/api/settlement/broadcast") ||
                 context.Request.Path.StartsWithSegments("/api/settlement/verify") ||
-                context.Request.Path.StartsWithSegments("/api/vault/"))
+                context.Request.Path.StartsWithSegments("/api/vault/") ||
+                context.Request.Path.StartsWithSegments("/api/genesis/reconcile"))
             {
                 return true;
             }
@@ -117,7 +118,8 @@ namespace Common.Fabric.Security
                 context.Request.Path.StartsWithSegments("/api/transfer/execute") ||
                 context.Request.Path.StartsWithSegments("/api/settlement/broadcast") ||
                 context.Request.Path.StartsWithSegments("/api/settlement/verify") ||
-                context.Request.Path.StartsWithSegments("/api/vault/"))
+                context.Request.Path.StartsWithSegments("/api/vault/") ||
+                context.Request.Path.StartsWithSegments("/api/genesis/reconcile"))
             {
                 return true;
             }
