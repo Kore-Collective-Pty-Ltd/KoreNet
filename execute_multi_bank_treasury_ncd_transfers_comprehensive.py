@@ -41,6 +41,12 @@ Banks and Amounts:
 - 52B EUR at Royal Bank of Canada
 - 52B EUR at Bank of Montreal
 - 52B USD at Fidelity USA
+- 2.6T USD at JP Morgan Chase
+- 2.6T USD at Citibank
+- 260B USD at Dubai Islamic Bank
+- 260B USD at Emirates NBD
+- 260B USD at Mashreq Bank
+- 260B USD at First Abu Dhabi Bank (FAB)
 
 NCD Terms:
 - Term: 5 Years
@@ -595,6 +601,74 @@ BANK_CONFIGURATIONS = [
         "regulator": "SEC/FINRA",
         "address": "245 Summer Street, Boston, MA 02210, USA",
         "lei": "549300FIDELITYUS001",
+    },
+    # US Major Banks - New Additions
+    {
+        "bank_name": "JP Morgan Chase",
+        "swift_code": "CHASUS33",
+        "country_code": "US",
+        "currency": "USD",
+        "amount": Decimal("2600000000000"),  # 2.6T USD
+        "jurisdiction": "United States",
+        "regulator": "OCC/Federal Reserve",
+        "address": "383 Madison Avenue, New York, NY 10179, USA",
+        "lei": "8I5DZWZKVSZI1NUHU748",
+    },
+    {
+        "bank_name": "Citibank",
+        "swift_code": "CITIUS33",
+        "country_code": "US",
+        "currency": "USD",
+        "amount": Decimal("2600000000000"),  # 2.6T USD
+        "jurisdiction": "United States",
+        "regulator": "OCC/Federal Reserve",
+        "address": "388 Greenwich Street, New York, NY 10013, USA",
+        "lei": "6SHGI4ZSSLCXXQSBB395",
+    },
+    # UAE Banks - New Additions
+    {
+        "bank_name": "Dubai Islamic Bank",
+        "swift_code": "DUIBAEAD",
+        "country_code": "AE",
+        "currency": "USD",
+        "amount": Decimal("260000000000"),  # 260B USD
+        "jurisdiction": "United Arab Emirates",
+        "regulator": "Central Bank of UAE",
+        "address": "P.O. Box 1080, Dubai, UAE",
+        "lei": "5493006DQHPZN1GVHX52",
+    },
+    {
+        "bank_name": "Emirates NBD",
+        "swift_code": "EMIRAEADXXX",
+        "country_code": "AE",
+        "currency": "USD",
+        "amount": Decimal("260000000000"),  # 260B USD
+        "jurisdiction": "United Arab Emirates",
+        "regulator": "Central Bank of UAE",
+        "address": "Baniyas Road, Deira, Dubai, UAE",
+        "lei": "549300THQQA93GNIJH42",
+    },
+    {
+        "bank_name": "Mashreq Bank",
+        "swift_code": "BOMLAEAD",
+        "country_code": "AE",
+        "currency": "USD",
+        "amount": Decimal("260000000000"),  # 260B USD
+        "jurisdiction": "United Arab Emirates",
+        "regulator": "Central Bank of UAE",
+        "address": "P.O. Box 1250, Dubai, UAE",
+        "lei": "549300K7CC3KKQXVZK53",
+    },
+    {
+        "bank_name": "First Abu Dhabi Bank",
+        "swift_code": "NBABORKENX",
+        "country_code": "AE",
+        "currency": "USD",
+        "amount": Decimal("260000000000"),  # 260B USD
+        "jurisdiction": "United Arab Emirates",
+        "regulator": "Central Bank of UAE",
+        "address": "FAB Building, Khalifa Business Park, Abu Dhabi, UAE",
+        "lei": "549300UQQPZ2FKHWLD85",
     },
 ]
 
