@@ -9,6 +9,10 @@ public static class DependencyInjection
     public static IServiceCollection AddKoreOrchestratorServices(this IServiceCollection services)
     {
         services.AddSingleton<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
+        
+        services.AddSingleton<IOmegaOmegaPrimeInfinityOrchestrationService, OmegaOmegaPrimeInfinityOrchestrationService>();
+        
+        services.AddSingleton<IGenesisOrchestrationService, GenesisOrchestrationService>();
 
         services.AddSingleton<IGlobalPassportIntegrationService, GlobalPassportIntegrationService>();
         services.AddSingleton<ISymbolicIntegrationService, SymbolicIntegrationService>();
