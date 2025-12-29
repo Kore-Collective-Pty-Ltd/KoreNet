@@ -51,7 +51,7 @@ namespace KoreNet.API.Controllers
                             runId = result.AckRequest.RunId,
                             requiredPhrase = result.AckRequest.RequiredAckPhrase,
                             expiresAt = result.AckRequest.ExpiresAt,
-                            actionCount = result.AckRequest.ActionCount
+                            totalActions = result.AckRequest.TotalActions
                         } : null,
                         plan = result.Plan != null ? new
                         {
