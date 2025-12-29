@@ -1,13 +1,15 @@
 {
   "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
   "contentVersion": "1.0.0.0",
-  "metadata": {
-    "runId": "GENESIS-PREPREP-20251229-001",
-    "createdBy": "Benjii Ops Engineer",
-    "createdAt": "2025-12-29T15:37:00Z",
-    "mode": "DRAFT_ONLY",
-    "status": "ARMED_SAFE"
-  },
+    "metadata": {
+      "runId": "GENESIS-EXECUTE-20251229-001",
+      "createdBy": "Benjii Ops Engineer",
+      "createdAt": "2025-12-29T16:38:00Z",
+      "mode": "EXECUTE",
+      "status": "APPROVED",
+      "approvedBy": "bryan@korenet.cloud",
+      "approvalPhrase": "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+    },
   "parameters": {
     "$connections": {
       "defaultValue": {},
@@ -17,26 +19,26 @@
       "defaultValue": "https://lick.korenet.cloud",
       "type": "String"
     },
-    "serviceBusNamespace": {
-      "defaultValue": "korenet",
-      "type": "String"
-    },
+        "serviceBusNamespace": {
+          "defaultValue": "korenet-servicebus",
+          "type": "String"
+        },
     "keyVaultName": {
       "defaultValue": "koreconfigsa",
       "type": "String"
     },
-    "runId": {
-      "defaultValue": "GENESIS-PREPREP-20251229-001",
-      "type": "String"
-    },
-    "dryRun": {
-      "defaultValue": true,
-      "type": "Bool"
-    },
-    "execute": {
-      "defaultValue": false,
-      "type": "Bool"
-    },
+        "runId": {
+          "defaultValue": "GENESIS-EXECUTE-20251229-001",
+          "type": "String"
+        },
+        "dryRun": {
+          "defaultValue": false,
+          "type": "Bool"
+        },
+        "execute": {
+          "defaultValue": true,
+          "type": "Bool"
+        },
     "humanAckRequired": {
       "defaultValue": true,
       "type": "Bool"
