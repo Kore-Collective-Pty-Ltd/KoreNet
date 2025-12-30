@@ -2,7 +2,7 @@ using System.Text.Json;
 using Common.Fabric.Services;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
-using RabbitMQ.Client;
+using Azure.Messaging.ServiceBus;
 
 namespace KoreSwiftNet.Module.Services;
 
