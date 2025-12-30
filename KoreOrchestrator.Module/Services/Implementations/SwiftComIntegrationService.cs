@@ -12,7 +12,7 @@ public class SwiftComIntegrationService : FabricIntegrationBase, ISwiftComIntegr
         : base(
             serviceName: "SwiftCom",
             fabricGrpcEndpoint: configuration["Fabric:GrpcEndpoint"] ?? "http://fabric-grpc.korenet-prod.svc.cluster.local:50051",
-            rabbitMqHost: configuration["RabbitMQ:Host"] ?? "rabbitmq",
+            rabbitMqHost: configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
             redisConnectionString: configuration["Redis:ConnectionString"] ?? "redis.korenet-prod.svc.cluster.local:6379",
             logger: logger)
     {

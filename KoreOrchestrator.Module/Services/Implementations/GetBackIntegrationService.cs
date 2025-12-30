@@ -11,7 +11,7 @@ public class GetBackIntegrationService : FabricIntegrationBase, IGetBackIntegrat
         : base(
             "GetBack",
             configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.com:443",
-            configuration["RabbitMQ:Host"] ?? "rabbitmq",
+            configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
             configuration["Redis:ConnectionString"] ?? "redis:6379",
             logger)
     {
