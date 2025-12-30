@@ -46,7 +46,7 @@ korenet-api:
     - name: GrpcServices__FabricData
       value: "http://fabric-data.default.svc.cluster.local:5001"
     - name: MessageBus__Host
-      value: "rabbitmq.default.svc.cluster.local"
+      value: "korenet-servicebus.servicebus.windows.net"
     - name: MessageBus__Port
       value: "5672"
     - name: MessageBus__Username
@@ -128,7 +128,7 @@ fabric-data:
     - name: GRPC_PORT
       value: "50051"
     - name: MessageBus__Host
-      value: "rabbitmq.default.svc.cluster.local"
+      value: "korenet-servicebus.servicebus.windows.net"
     - name: MessageBus__Port
       value: "5672"
     - name: MessageBus__Username
