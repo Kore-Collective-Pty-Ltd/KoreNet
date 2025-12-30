@@ -92,7 +92,7 @@ builder.Services.AddHostedService<BitcoinFiatBridgeRelayService>();
 builder.Services.AddScoped<IBitcoinFiatBridgeRelayService>(sp => 
     sp.GetServices<IHostedService>().OfType<BitcoinFiatBridgeRelayService>().First());
 
-var rabbitMqHost = builder.Configuration["MessageBus:RabbitMQ:Host"] ?? "rabbitmq.korenet.svc.cluster.local";
+var rabbitMqHost = builder.Configuration["MessageBus:ServiceBus:Endpoint"] ?? "rabbitmq.korenet.svc.cluster.local";
 var rabbitMqPort = builder.Configuration.GetValue<int>("MessageBus:RabbitMQ:Port", 5672);
 builder.Services.AddSingleton<Common.Fabric.Messaging.IMessageBus>(sp =>
 {
