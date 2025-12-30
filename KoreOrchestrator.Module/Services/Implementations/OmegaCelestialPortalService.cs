@@ -996,7 +996,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         var checks = new[]
         {
             ("Database", "FabricDb connectivity"),
-            ("MessageBus", "RabbitMQ connectivity"),
+            ("MessageBus", "Azure Service Bus connectivity"),
             ("Cache", "Redis connectivity"),
             ("Treasury", "Treasury Hub status"),
             ("Escrow", "Escrow contracts status"),

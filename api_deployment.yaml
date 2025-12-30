@@ -98,12 +98,12 @@ spec:
         - name: MessageBus__Password
           valueFrom:
             secretKeyRef:
-              key: rabbitmq-password
+              key: servicebus-connection-string
               name: korenet-secrets
-        - name: ConnectionStrings__RabbitMQ
+        - name: ConnectionStrings__ServiceBus
           valueFrom:
             secretKeyRef:
-              key: rabbitmq-connection-string
+              key: servicebus-connection-string
               name: korenet-secrets
         - name: WiseBusiness__ApiToken
           valueFrom:
