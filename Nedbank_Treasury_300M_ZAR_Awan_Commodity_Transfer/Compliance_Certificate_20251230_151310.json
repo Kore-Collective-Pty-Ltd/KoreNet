@@ -1,0 +1,23 @@
+{
+  "certificate_number": "CC-20251230-3C168AB7",
+  "issue_date": "2025-12-30T15:13:10.697521+00:00",
+  "transaction_reference": "KORE-TXN-30122515/ECFC48DB",
+  "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+  "amount": {
+    "currency": "ZAR",
+    "value": 300000000.0
+  },
+  "compliance_checks": {
+    "kyc_verification": "PASSED",
+    "aml_screening": "CLEARED",
+    "sanctions_check": "PASSED",
+    "pep_screening": "CLEARED",
+    "source_of_funds": "VERIFIED",
+    "sarb_compliance": "COMPLIANT"
+  },
+  "risk_rating": "LOW",
+  "jurisdiction": "South Africa",
+  "regulatory_framework": "SARB, FICA, POCA",
+  "certifying_officer": "BW Maiden",
+  "digital_signature": "538297638c1c5c341667f343dce62e8c73b104991ca150f26cd55213b0f3402c"
+}
