@@ -263,7 +263,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
         {
             new("Azure SQL Database", "Database", "Healthy", 5, DateTime.UtcNow, null),
             new("Azure Redis Cache", "Cache", "Healthy", 2, DateTime.UtcNow, null),
-            new("RabbitMQ", "MessageQueue", "Healthy", 3, DateTime.UtcNow, null),
+            new("ServiceBus", "MessageQueue", "Healthy", 3, DateTime.UtcNow, null),
             new("Azure Key Vault", "Security", "Healthy", 15, DateTime.UtcNow, null),
             new("Azure Blob Storage", "Storage", "Healthy", 25, DateTime.UtcNow, null),
             new("SWIFT Alliance", "External", "Healthy", 120, DateTime.UtcNow, null),
