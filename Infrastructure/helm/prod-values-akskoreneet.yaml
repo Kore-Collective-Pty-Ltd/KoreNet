@@ -12,7 +12,7 @@ global:
     port: "5432"
     name: "korenet"
   messageBus:
-    host: "korenet-rabbitmq"
+    host: "korenet-servicebus.servicebus.windows.net"
     port: "5672"
   redis:
     host: "korenet-redis-master"
@@ -451,12 +451,10 @@ redis:
       enabled: true
       size: 8Gi
 
-rabbitmq:
+servicebus:
   enabled: true
-  auth:
-    username: korenet
-    password: korenet-prod-rabbitmq
-    erlangCookie: KoreNetProdRabbitMQErlangCookie2024SecureProduction
+  connectionString: "${SERVICEBUS_CONNECTION_STRING}"
+  namespace: "korenet-servicebus.servicebus.windows.net"
 
 cert-manager:
   enabled: true
