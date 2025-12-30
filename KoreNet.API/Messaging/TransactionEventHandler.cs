@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace KoreNet.API.Messaging
 {
     /// <summary>
-    /// Message handler for transaction-related events from RabbitMQ/Redis
+    /// Message handler for transaction-related events from Azure Service Bus/Redis
     /// </summary>
     public class TransactionEventHandler : IMessageHandler
     {

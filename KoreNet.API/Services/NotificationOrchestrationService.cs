@@ -158,12 +158,12 @@ namespace KoreNet.API.Services
                             Timestamp = DateTime.UtcNow 
                         });
                         success = true;
-                        channel = "rabbitmq";
-                        _logger.LogDebug("Notification sent via RabbitMQ: {NotificationType}", notificationType);
+                        channel = "servicebus";
+                        _logger.LogDebug("Notification sent via Azure Service Bus: {NotificationType}", notificationType);
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "RabbitMQ notification failed, trying Redis fallback");
+                        _logger.LogWarning(ex, "Service Bus notification failed, trying Redis fallback");
 
                         try
                         {
