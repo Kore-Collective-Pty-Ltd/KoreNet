@@ -1,0 +1,40 @@
+{
+  "ZA8E4F2C1B09": {
+    "isin": "ZA8E4F2C1B09",
+    "coreledger_isin": "CLBK20251230A7B3C2",
+    "registration_id": "ISIN-REG-RANDWATER5B2025",
+    "instrument_type": "NCD",
+    "issuer": "Rand Water",
+    "holder": "Kore Collective Pty Ltd",
+    "principal": 5000000000.0,
+    "currency": "ZAR",
+    "issue_date": "2025-12-30T10:12:00+00:00",
+    "maturity_date": "2026-12-30T10:12:00+00:00",
+    "ncd_id": "RANDWATER-NCD-20251230-5BZAR",
+    "coreledger_ref": "CLBK20251230A7B3C2",
+    "deposit_reference": "CLR-5B-ZAR-RANDWATER-20251230",
+    "registration_timestamp": "2025-12-30T10:12:00+00:00",
+    "status": "REGISTERED",
+    "registry": "KoreNet ISIN Registry",
+    "registry_bank": "CoreLedger Bank AG",
+    "registry_swift": "CLBKCHZZ",
+    "validation": {
+      "isin_valid": true,
+      "check_digit": "9",
+      "country_code": "ZA"
+    },
+    "blockchain_anchor": "a7b3c2d4e5f6789012345678901234567890abcdef1234567890abcdef123456",
+    "additional_data": {
+      "listing": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "term_years": 1,
+      "interest_rate": 0.0,
+      "day_count": "365",
+      "payment_frequency": "IMMEDIATELY_CALLABLE",
+      "clearstream_reference": "CLR-5B-ZAR-RANDWATER-20251230",
+      "issuer_type": "UTILITY",
+      "issuer_sector": "WATER_UTILITY",
+      "issuer_country": "ZA"
+    }
+  }
+}
