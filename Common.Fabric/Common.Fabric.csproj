@@ -17,7 +17,6 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.*" />
     <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.8.0" />
     <PackageReference Include="HashiCorp.Vault" Version="0.*" />
-    <PackageReference Include="RabbitMQ.Client" Version="6.*" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="JsonSchema.Net" Version="5.*" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
