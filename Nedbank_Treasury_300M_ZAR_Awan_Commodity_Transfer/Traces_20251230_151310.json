@@ -1,0 +1,438 @@
+{
+  "hummingbird_traces": {
+    "level_1": {
+      "trace_id": "HB-L1-BD841B7B",
+      "level": 1,
+      "timestamp": "2025-12-30T15:13:10.699212+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+      "hops": [
+        {
+          "hop": 1,
+          "node": "Nedbank Treasury",
+          "account": "NEDBANK-TREASURY-ZAR",
+          "status": "DEBITED",
+          "timestamp": "2025-12-30T15:13:10.697521+00:00"
+        },
+        {
+          "hop": 2,
+          "node": "KoreNet Settlement Engine",
+          "status": "PROCESSED",
+          "timestamp": "2025-12-30T15:13:10.699222+00:00"
+        },
+        {
+          "hop": 3,
+          "node": "Nedbank Clearing",
+          "status": "CLEARED",
+          "timestamp": "2025-12-30T15:13:10.699225+00:00"
+        },
+        {
+          "hop": 4,
+          "node": "Awan Commodity Group",
+          "account": "1323987592",
+          "status": "CREDITED",
+          "timestamp": "2025-12-30T15:13:10.699227+00:00"
+        }
+      ],
+      "behavioral_analysis": {
+        "pattern": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomalies_detected": 0
+      }
+    },
+    "level_2": {
+      "trace_id": "HB-L2-1E4C3F0D",
+      "level": 2,
+      "timestamp": "2025-12-30T15:13:10.699239+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+      "hops": [
+        {
+          "hop": 1,
+          "node": "Nedbank Treasury",
+          "account": "NEDBANK-TREASURY-ZAR",
+          "status": "DEBITED",
+          "timestamp": "2025-12-30T15:13:10.697521+00:00"
+        },
+        {
+          "hop": 2,
+          "node": "KoreNet Settlement Engine",
+          "status": "PROCESSED",
+          "timestamp": "2025-12-30T15:13:10.699245+00:00"
+        },
+        {
+          "hop": 3,
+          "node": "Nedbank Clearing",
+          "status": "CLEARED",
+          "timestamp": "2025-12-30T15:13:10.699247+00:00"
+        },
+        {
+          "hop": 4,
+          "node": "Awan Commodity Group",
+          "account": "1323987592",
+          "status": "CREDITED",
+          "timestamp": "2025-12-30T15:13:10.699250+00:00"
+        }
+      ],
+      "behavioral_analysis": {
+        "pattern": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomalies_detected": 0
+      }
+    },
+    "level_3": {
+      "trace_id": "HB-L3-1E770CD9",
+      "level": 3,
+      "timestamp": "2025-12-30T15:13:10.699258+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+      "hops": [
+        {
+          "hop": 1,
+          "node": "Nedbank Treasury",
+          "account": "NEDBANK-TREASURY-ZAR",
+          "status": "DEBITED",
+          "timestamp": "2025-12-30T15:13:10.697521+00:00"
+        },
+        {
+          "hop": 2,
+          "node": "KoreNet Settlement Engine",
+          "status": "PROCESSED",
+          "timestamp": "2025-12-30T15:13:10.699263+00:00"
+        },
+        {
+          "hop": 3,
+          "node": "Nedbank Clearing",
+          "status": "CLEARED",
+          "timestamp": "2025-12-30T15:13:10.699265+00:00"
+        },
+        {
+          "hop": 4,
+          "node": "Awan Commodity Group",
+          "account": "1323987592",
+          "status": "CREDITED",
+          "timestamp": "2025-12-30T15:13:10.699267+00:00"
+        }
+      ],
+      "behavioral_analysis": {
+        "pattern": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomalies_detected": 0
+      }
+    },
+    "level_4": {
+      "trace_id": "HB-L4-2D640993",
+      "level": 4,
+      "timestamp": "2025-12-30T15:13:10.699275+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+      "hops": [
+        {
+          "hop": 1,
+          "node": "Nedbank Treasury",
+          "account": "NEDBANK-TREASURY-ZAR",
+          "status": "DEBITED",
+          "timestamp": "2025-12-30T15:13:10.697521+00:00"
+        },
+        {
+          "hop": 2,
+          "node": "KoreNet Settlement Engine",
+          "status": "PROCESSED",
+          "timestamp": "2025-12-30T15:13:10.699279+00:00"
+        },
+        {
+          "hop": 3,
+          "node": "Nedbank Clearing",
+          "status": "CLEARED",
+          "timestamp": "2025-12-30T15:13:10.699281+00:00"
+        },
+        {
+          "hop": 4,
+          "node": "Awan Commodity Group",
+          "account": "1323987592",
+          "status": "CREDITED",
+          "timestamp": "2025-12-30T15:13:10.699283+00:00"
+        }
+      ],
+      "behavioral_analysis": {
+        "pattern": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomalies_detected": 0
+      }
+    },
+    "level_5": {
+      "trace_id": "HB-L5-CC86FF1F",
+      "level": 5,
+      "timestamp": "2025-12-30T15:13:10.699291+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+      "hops": [
+        {
+          "hop": 1,
+          "node": "Nedbank Treasury",
+          "account": "NEDBANK-TREASURY-ZAR",
+          "status": "DEBITED",
+          "timestamp": "2025-12-30T15:13:10.697521+00:00"
+        },
+        {
+          "hop": 2,
+          "node": "KoreNet Settlement Engine",
+          "status": "PROCESSED",
+          "timestamp": "2025-12-30T15:13:10.699295+00:00"
+        },
+        {
+          "hop": 3,
+          "node": "Nedbank Clearing",
+          "status": "CLEARED",
+          "timestamp": "2025-12-30T15:13:10.699297+00:00"
+        },
+        {
+          "hop": 4,
+          "node": "Awan Commodity Group",
+          "account": "1323987592",
+          "status": "CREDITED",
+          "timestamp": "2025-12-30T15:13:10.699299+00:00"
+        }
+      ],
+      "behavioral_analysis": {
+        "pattern": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.05,
+        "anomalies_detected": 0
+      }
+    }
+  },
+  "sniffsniff_traces": {
+    "level_1": {
+      "trace_id": "SS-L1-7FDCB0AC",
+      "level": 1,
+      "timestamp": "2025-12-30T15:13:10.699313+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "monitoring_points": [
+        {
+          "point": "ORIGIN",
+          "location": "Nedbank Treasury Vault",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "TRANSIT",
+          "location": "KoreNet Settlement Layer",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "DESTINATION",
+          "location": "Awan Commodity Group Account",
+          "status": "MONITORED",
+          "data_captured": true
+        }
+      ],
+      "compliance_flags": [],
+      "alert_level": "NONE"
+    },
+    "level_2": {
+      "trace_id": "SS-L2-6F996542",
+      "level": 2,
+      "timestamp": "2025-12-30T15:13:10.699324+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "monitoring_points": [
+        {
+          "point": "ORIGIN",
+          "location": "Nedbank Treasury Vault",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "TRANSIT",
+          "location": "KoreNet Settlement Layer",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "DESTINATION",
+          "location": "Awan Commodity Group Account",
+          "status": "MONITORED",
+          "data_captured": true
+        }
+      ],
+      "compliance_flags": [],
+      "alert_level": "NONE"
+    },
+    "level_3": {
+      "trace_id": "SS-L3-E4D30114",
+      "level": 3,
+      "timestamp": "2025-12-30T15:13:10.699333+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "monitoring_points": [
+        {
+          "point": "ORIGIN",
+          "location": "Nedbank Treasury Vault",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "TRANSIT",
+          "location": "KoreNet Settlement Layer",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "DESTINATION",
+          "location": "Awan Commodity Group Account",
+          "status": "MONITORED",
+          "data_captured": true
+        }
+      ],
+      "compliance_flags": [],
+      "alert_level": "NONE"
+    },
+    "level_4": {
+      "trace_id": "SS-L4-6CD8BCE5",
+      "level": 4,
+      "timestamp": "2025-12-30T15:13:10.699341+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "monitoring_points": [
+        {
+          "point": "ORIGIN",
+          "location": "Nedbank Treasury Vault",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "TRANSIT",
+          "location": "KoreNet Settlement Layer",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "DESTINATION",
+          "location": "Awan Commodity Group Account",
+          "status": "MONITORED",
+          "data_captured": true
+        }
+      ],
+      "compliance_flags": [],
+      "alert_level": "NONE"
+    },
+    "level_5": {
+      "trace_id": "SS-L5-B1D02967",
+      "level": 5,
+      "timestamp": "2025-12-30T15:13:10.699348+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "monitoring_points": [
+        {
+          "point": "ORIGIN",
+          "location": "Nedbank Treasury Vault",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "TRANSIT",
+          "location": "KoreNet Settlement Layer",
+          "status": "MONITORED",
+          "data_captured": true
+        },
+        {
+          "point": "DESTINATION",
+          "location": "Awan Commodity Group Account",
+          "status": "MONITORED",
+          "data_captured": true
+        }
+      ],
+      "compliance_flags": [],
+      "alert_level": "NONE"
+    }
+  },
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DL-L3-269ED585",
+      "level": 3,
+      "timestamp": "2025-12-30T15:13:10.699357+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "ledger_entries": [
+        {
+          "ledger": "KoreLedger",
+          "entry_id": "KL-3B097C5BD7A2",
+          "type": "DEBIT",
+          "account": "NEDBANK-TREASURY-ZAR",
+          "amount": 300000000.0,
+          "currency": "ZAR",
+          "status": "POSTED"
+        },
+        {
+          "ledger": "KoreLedger",
+          "entry_id": "KL-1436F702314D",
+          "type": "CREDIT",
+          "account": "1323987592",
+          "amount": 300000000.0,
+          "currency": "ZAR",
+          "status": "POSTED"
+        }
+      ],
+      "reconciliation_status": "BALANCED",
+      "hash_verification": "fb8d2c62b952dcacb72503590b40be32e936945c0c03b2a48032534b3ba3f25c"
+    },
+    "level_4": {
+      "trace_id": "DL-L4-8CDE8C7F",
+      "level": 4,
+      "timestamp": "2025-12-30T15:13:10.699386+00:00",
+      "kore_id": "KORE-TXN-30122515/ECFC48DB",
+      "ledger_entries": [
+        {
+          "ledger": "KoreLedger",
+          "entry_id": "KL-058E05E026B4",
+          "type": "DEBIT",
+          "account": "NEDBANK-TREASURY-ZAR",
+          "amount": 300000000.0,
+          "currency": "ZAR",
+          "status": "POSTED"
+        },
+        {
+          "ledger": "KoreLedger",
+          "entry_id": "KL-E44BB1B19F64",
+          "type": "CREDIT",
+          "account": "1323987592",
+          "amount": 300000000.0,
+          "currency": "ZAR",
+          "status": "POSTED"
+        }
+      ],
+      "reconciliation_status": "BALANCED",
+      "hash_verification": "ac7234345c30df6dba04fe09abe8f2627f44a8fae021088c5ce776bf3d24a4be"
+    }
+  },
+  "deep_downstream_trace": {
+    "trace_id": "DD-18560B0D",
+    "timestamp": "2025-12-30T15:13:10.699410+00:00",
+    "kore_id": "KORE-TXN-30122515/ECFC48DB",
+    "uetr": "26F052A8-6814-492D-BA8A-B386D6233866",
+    "downstream_systems": [
+      {
+        "system": "Nedbank Core Banking",
+        "status": "NOTIFIED",
+        "response": "ACK"
+      },
+      {
+        "system": "SARB Settlement",
+        "status": "REPORTED",
+        "response": "ACK"
+      },
+      {
+        "system": "KoreNet ULL",
+        "status": "SYNCHRONIZED",
+        "response": "ACK"
+      },
+      {
+        "system": "Compliance Engine",
+        "status": "LOGGED",
+        "response": "ACK"
+      }
+    ],
+    "verbose_detail": {
+      "total_systems_notified": 4,
+      "successful_notifications": 4,
+      "failed_notifications": 0,
+      "average_response_time_ms": 45
+    }
+  }
+}
