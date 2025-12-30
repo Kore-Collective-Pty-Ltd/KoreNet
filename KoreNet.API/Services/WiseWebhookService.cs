@@ -306,11 +306,11 @@ namespace KoreNet.API.Services
                 try
                 {
                     await _messageBus.PublishAsync(eventName, eventData);
-                    _logger.LogDebug("Published {EventName} to RabbitMQ", eventName);
+                    _logger.LogDebug("Published {EventName} to message bus", eventName);
                 }
-                catch (Exception rabbitEx)
+                catch (Exception publishEx)
                 {
-                    _logger.LogWarning(rabbitEx, "RabbitMQ publish failed, trying Redis failover");
+                    _logger.LogWarning(publishEx, "Message bus publish failed, trying Redis failover");
                     
                     try
                     {
