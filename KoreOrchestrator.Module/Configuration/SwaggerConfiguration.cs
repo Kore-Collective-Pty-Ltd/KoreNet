@@ -22,7 +22,7 @@ Complete orchestration platform integrating 28+ modules with advanced cross-modu
 
 ## Features
 - **28 Module Integrations**: GlobalPassport, Symbolic, Quest, SWIFT, swift.com, and 23 more
-- **Three-Tier Failover**: RabbitMQ → Redis → gRPC for maximum reliability
+- **Three-Tier Failover**: Azure Service Bus → Redis → gRPC for maximum reliability
 - **Real-time Dashboards**: Comprehensive monitoring and analytics
 - **OpenBanking API**: Full v3.1 compliance (AISP, PISP, CBPII)
 - **Advanced Reporting**: PDF, CSV, and interactive reports
@@ -34,7 +34,7 @@ All endpoints require JWT Bearer token authentication. Some endpoints also requi
 ## Module Categories
 - **Financial**: Treasury, Escrow, Settlement, SWIFT
 - **Compliance**: AML, KYC, Governance, Regulatory
-- **Infrastructure**: Fabric, RabbitMQ, Redis, gRPC
+- **Infrastructure**: Fabric, Azure Service Bus, Redis, gRPC
 - **Monitoring**: KorePulse, KoreGuard, Watchdog, KoreDoctor
 - **Integration**: GlobalMesh, ApiKoreMesh, Portal
 ",

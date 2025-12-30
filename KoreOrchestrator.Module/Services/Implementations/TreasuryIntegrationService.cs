@@ -34,7 +34,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         : base(
             "Treasury",
             configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
-            configuration["RabbitMQ:Host"] ?? "rabbitmq",
+            configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
             configuration["Redis:ConnectionString"] ?? "redis:6379",
             logger)
     {
