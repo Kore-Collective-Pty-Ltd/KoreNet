@@ -603,3 +603,461 @@ public class GenesisFinalCompletionResult
 }
 
 #endregion
+
+#region Enhanced Ecosystem Integration Models
+
+/// <summary>
+/// Request for escrow smart contract integration
+/// 8-step workflow: validation, contract, reserve, instruction, sign-off, UETR, monitor, release
+/// </summary>
+public class EscrowIntegrationRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    public string KoreId { get; set; } = $"KORE-ESCROW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+    
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = "USD";
+    public string DebtorSSI { get; set; } = string.Empty;
+    public string CreditorSSI { get; set; } = string.Empty;
+    public string BeneficiaryName { get; set; } = string.Empty;
+    public string BeneficiaryAccount { get; set; } = string.Empty;
+    public string OriginatorName { get; set; } = string.Empty;
+    public string OriginatorAccount { get; set; } = string.Empty;
+    public string ValueDate { get; set; } = DateTime.UtcNow.ToString("yyyy-MM-dd");
+    public string PaymentRail { get; set; } = "SWIFT"; // SWIFT, RTGS, ACH, Blockchain
+    
+    public List<string> RequiredSigners { get; set; } = new() { "Treasury_Signer", "Legal_Signer" };
+    public int DisputeWindowHours { get; set; } = 24;
+    public int BankConfirmationTimeoutMinutes { get; set; } = 120;
+    
+    public bool EnableOnChainAnchor { get; set; } = true;
+    public string AnchorBlockchain { get; set; } = "KoreChain";
+}
+
+/// <summary>
+/// Result of escrow smart contract integration
+/// </summary>
+public class EscrowIntegrationResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public string KoreId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
+    
+    public string EscrowId { get; set; } = string.Empty;
+    public string EscrowAddress { get; set; } = string.Empty;
+    public string ContractHash { get; set; } = string.Empty;
+    public string OnChainAnchorTx { get; set; } = string.Empty;
+    public string TreasuryHoldId { get; set; } = string.Empty;
+    public string UETR { get; set; } = string.Empty;
+    public string BankInstructionRef { get; set; } = string.Empty;
+    public string MultisigReleaseTx { get; set; } = string.Empty;
+    
+    public bool ValidationComplete { get; set; }
+    public bool ContractCreated { get; set; }
+    public bool FundsReserved { get; set; }
+    public bool InstructionSent { get; set; }
+    public bool DualSignOffComplete { get; set; }
+    public bool UETRAttached { get; set; }
+    public bool BankConfirmationReceived { get; set; }
+    public bool MultisigReleaseComplete { get; set; }
+    
+    public List<EscrowWorkflowStep> WorkflowSteps { get; set; } = new();
+    public List<string> Messages { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+public class EscrowWorkflowStep
+{
+    public int StepNumber { get; set; }
+    public string StepName { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; }
+    public string ResultHash { get; set; } = string.Empty;
+    public Dictionary<string, object> Metadata { get; set; } = new();
+}
+
+/// <summary>
+/// Request for KoreRouter integration
+/// </summary>
+public class KoreRouterIntegrationRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = "USD";
+    public string SourceCorridor { get; set; } = string.Empty;
+    public string DestinationCorridor { get; set; } = string.Empty;
+    public List<string> PreferredRails { get; set; } = new() { "SWIFT", "RTGS", "Blockchain" };
+    public decimal MaxFeePercent { get; set; } = 1.0m;
+    public int MaxSettlementTimeMinutes { get; set; } = 60;
+    public bool RequireComplianceCheck { get; set; } = true;
+}
+
+/// <summary>
+/// Result of KoreRouter integration
+/// </summary>
+public class KoreRouterIntegrationResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
+    
+    public string SelectedRoute { get; set; } = string.Empty;
+    public string SelectedRail { get; set; } = string.Empty;
+    public decimal EstimatedFee { get; set; }
+    public decimal FeePercent { get; set; }
+    public int EstimatedSettlementMinutes { get; set; }
+    public List<string> AlternativeRoutes { get; set; } = new();
+    public bool ComplianceCheckPassed { get; set; }
+    public string RoutingPolicyVersion { get; set; } = string.Empty;
+    
+    public List<string> Messages { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+/// <summary>
+/// Request for KoreOracle integration
+/// </summary>
+public class KoreOracleIntegrationRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    
+    public List<string> FeedPairs { get; set; } = new() { "BTC/USD", "ETH/USD", "EUR/USD", "ZAR/USD" };
+    public bool SyncAllFeeds { get; set; } = true;
+    public bool ValidateIntegrity { get; set; } = true;
+    public int MaxStalenessSeconds { get; set; } = 300;
+}
+
+/// <summary>
+/// Result of KoreOracle integration
+/// </summary>
+public class KoreOracleIntegrationResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
+    
+    public int FeedsSynced { get; set; }
+    public int FeedsFailed { get; set; }
+    public bool IntegrityValid { get; set; }
+    public List<OracleFeedStatus> FeedStatuses { get; set; } = new();
+    
+    public List<string> Messages { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+public class OracleFeedStatus
+{
+    public string Pair { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public DateTime LastUpdated { get; set; }
+    public bool IsStale { get; set; }
+    public string Provider { get; set; } = string.Empty;
+    public string SignatureValid { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Request for AI/ML persona integration
+/// Personas: inspector_gadget, bryan_fury, hard_kore, sentinel_sniff, hummingbird
+/// </summary>
+public class PersonaIntegrationRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    
+    public List<string> PersonaIds { get; set; } = new() 
+    { 
+        "inspector_gadget", 
+        "bryan_fury", 
+        "hard_kore", 
+        "sentinel_sniff", 
+        "hummingbird",
+        "acribe"
+    };
+    public string AssessmentContext { get; set; } = "genesis_orchestration";
+    public bool RunFraudRiskAssessment { get; set; } = true;
+    public bool RunOperationalReadiness { get; set; } = true;
+    public Dictionary<string, object> InputData { get; set; } = new();
+}
+
+/// <summary>
+/// Result of AI/ML persona integration
+/// </summary>
+public class PersonaIntegrationResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
+    
+    public int PersonasActivated { get; set; }
+    public int PersonasFailed { get; set; }
+    public List<PersonaAssessmentResult> PersonaResults { get; set; } = new();
+    public FraudRiskResult? FraudRiskAssessment { get; set; }
+    public OperationalReadinessResult? OperationalReadiness { get; set; }
+    
+    public List<string> Messages { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+public class PersonaAssessmentResult
+{
+    public string PersonaId { get; set; } = string.Empty;
+    public string PersonaName { get; set; } = string.Empty;
+    public bool Activated { get; set; }
+    public string Status { get; set; } = "Pending";
+    public List<string> Findings { get; set; } = new();
+    public List<string> RecommendedActions { get; set; } = new();
+    public double ConfidenceScore { get; set; }
+    public string ModelVersion { get; set; } = string.Empty;
+}
+
+public class FraudRiskResult
+{
+    public string RiskLevel { get; set; } = "Low"; // Low, Medium, High, Critical
+    public double RiskScore { get; set; }
+    public List<string> Signals { get; set; } = new();
+    public string Decision { get; set; } = "Approve";
+    public string Rationale { get; set; } = string.Empty;
+}
+
+public class OperationalReadinessResult
+{
+    public bool Ready { get; set; }
+    public double ReadinessScore { get; set; }
+    public List<string> SLOChecks { get; set; } = new();
+    public List<string> Gaps { get; set; } = new();
+    public int MonitoringCoverage { get; set; }
+}
+
+/// <summary>
+/// Request for Sentinel and Hummingbird integration
+/// </summary>
+public class SentinelIntegrationRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    
+    public bool ActivateSentinel { get; set; } = true;
+    public bool ActivateHummingbird { get; set; } = true;
+    public bool ActivateWatchdog { get; set; } = true;
+    public bool ActivateKorePulse { get; set; } = true;
+    public bool ActivateKoreDoctor { get; set; } = true;
+    
+    public List<string> MonitoringTargets { get; set; } = new();
+    public int AlertThresholdMs { get; set; } = 5000;
+    public bool EnableRealTimeAlerts { get; set; } = true;
+}
+
+/// <summary>
+/// Result of Sentinel and Hummingbird integration
+/// </summary>
+public class SentinelIntegrationResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
+    
+    public bool SentinelActive { get; set; }
+    public bool HummingbirdActive { get; set; }
+    public bool WatchdogActive { get; set; }
+    public bool KorePulseActive { get; set; }
+    public bool KoreDoctorActive { get; set; }
+    
+    public int TargetsMonitored { get; set; }
+    public int AlertsConfigured { get; set; }
+    public string SentinelEndpoint { get; set; } = string.Empty;
+    public string HummingbirdEndpoint { get; set; } = string.Empty;
+    
+    public List<string> Messages { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+/// <summary>
+/// Request for deep blockchain integration
+/// Chains: Bitcoin, Ethereum, Tron, Polygon, BSC, Avalanche, Arbitrum, Solana, KoreChain, Stellar
+/// </summary>
+public class BlockchainDeepIntegrationRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    
+    public List<string> TargetChains { get; set; } = new()
+    {
+        "Bitcoin", "Ethereum", "Tron", "Polygon", "BSC",
+        "Avalanche", "Arbitrum", "Solana", "KoreChain", "Stellar"
+    };
+    public bool ValidateConnectivity { get; set; } = true;
+    public bool SyncBridges { get; set; } = true;
+    public bool EnableAnchoring { get; set; } = true;
+    public bool EnableBroadcast { get; set; } = true;
+}
+
+/// <summary>
+/// Result of deep blockchain integration
+/// </summary>
+public class BlockchainDeepIntegrationResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
+    
+    public int ChainsConnected { get; set; }
+    public int ChainsFailed { get; set; }
+    public int BridgesSynced { get; set; }
+    public List<ChainConnectivityStatus> ChainStatuses { get; set; } = new();
+    
+    public List<string> Messages { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+public class ChainConnectivityStatus
+{
+    public string ChainName { get; set; } = string.Empty;
+    public int ChainId { get; set; }
+    public bool Connected { get; set; }
+    public bool RPCReachable { get; set; }
+    public bool SignerAvailable { get; set; }
+    public bool BridgeActive { get; set; }
+    public string Endpoint { get; set; } = string.Empty;
+    public int LatencyMs { get; set; }
+    public string LastBlockHash { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Request for global audit integration
+/// </summary>
+public class GlobalAuditIntegrationRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    
+    public bool ExecuteQuantumVerification { get; set; } = true;
+    public bool ExecuteMultiverseValidation { get; set; } = true;
+    public bool GenerateLICKSignature { get; set; } = true;
+    public bool AnchorToBlockchain { get; set; } = true;
+    public string AnchorChain { get; set; } = "KoreChain";
+    
+    public List<string> AuditTargets { get; set; } = new()
+    {
+        "Escrow", "Router", "Oracle", "Personas", "Sentinel",
+        "Blockchain", "Treasury", "Compliance", "Governance"
+    };
+}
+
+/// <summary>
+/// Result of global audit integration
+/// </summary>
+public class GlobalAuditIntegrationResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
+    
+    public bool QuantumVerificationPassed { get; set; }
+    public bool MultiverseValidationPassed { get; set; }
+    public string LICKSignature { get; set; } = string.Empty;
+    public string BlockchainAnchorTx { get; set; } = string.Empty;
+    public string AuditHash { get; set; } = string.Empty;
+    
+    public int TargetsAudited { get; set; }
+    public int TargetsPassed { get; set; }
+    public int TargetsFailed { get; set; }
+    public List<AuditTargetResult> TargetResults { get; set; } = new();
+    
+    public List<string> Messages { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+public class AuditTargetResult
+{
+    public string TargetName { get; set; } = string.Empty;
+    public bool Passed { get; set; }
+    public string Status { get; set; } = "Pending";
+    public List<string> Findings { get; set; } = new();
+    public string AuditHash { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Request for omega-prime-infinity+++ orchestration
+/// Pattern: 2 warmup runs, then 100 parallel runs with 10 concurrency
+/// </summary>
+public class OmegaPrimeInfinityOrchestrationRequest
+{
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    public string KoreId { get; set; } = $"KORE-OMEGA-PRIME-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+    public string Tier { get; set; } = "Omega-Omega-Prime-Infinity+++";
+    
+    public int WarmupRuns { get; set; } = 2;
+    public int ParallelRuns { get; set; } = 100;
+    public int Concurrency { get; set; } = 10;
+    
+    public bool EnableEscrowIntegration { get; set; } = true;
+    public bool EnableRouterIntegration { get; set; } = true;
+    public bool EnableOracleIntegration { get; set; } = true;
+    public bool EnablePersonaIntegration { get; set; } = true;
+    public bool EnableSentinelIntegration { get; set; } = true;
+    public bool EnableBlockchainIntegration { get; set; } = true;
+    public bool EnableGlobalAudit { get; set; } = true;
+    public bool EnableKorenationSovereignty { get; set; } = true;
+}
+
+/// <summary>
+/// Result of omega-prime-infinity+++ orchestration
+/// </summary>
+public class OmegaPrimeInfinityOrchestrationResult
+{
+    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    public string CorrelationId { get; set; } = string.Empty;
+    public string KoreId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime StartedAt { get; set; }
+    public DateTime CompletedAt { get; set; }
+    public TimeSpan TotalDuration => CompletedAt - StartedAt;
+    
+    public int WarmupRunsCompleted { get; set; }
+    public int ParallelRunsCompleted { get; set; }
+    public int TotalRunsExecuted { get; set; }
+    public int SuccessfulRuns { get; set; }
+    public int FailedRuns { get; set; }
+    
+    public EscrowIntegrationResult? EscrowResult { get; set; }
+    public KoreRouterIntegrationResult? RouterResult { get; set; }
+    public KoreOracleIntegrationResult? OracleResult { get; set; }
+    public PersonaIntegrationResult? PersonaResult { get; set; }
+    public SentinelIntegrationResult? SentinelResult { get; set; }
+    public BlockchainDeepIntegrationResult? BlockchainResult { get; set; }
+    public GlobalAuditIntegrationResult? AuditResult { get; set; }
+    public KorenationSovereigntyResult? SovereigntyResult { get; set; }
+    
+    public string OmegaHash { get; set; } = string.Empty;
+    public string BlockchainAnchor { get; set; } = string.Empty;
+    public string SovereigntyProof { get; set; } = string.Empty;
+    public string LICKSignature { get; set; } = string.Empty;
+    
+    public List<string> ExecutionMessages { get; set; } = new();
+    public List<string> ExecutionWarnings { get; set; } = new();
+    public List<string> ExecutionErrors { get; set; } = new();
+}
+
+#endregion

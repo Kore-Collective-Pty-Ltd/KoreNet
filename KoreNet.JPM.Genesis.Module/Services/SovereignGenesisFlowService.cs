@@ -244,7 +244,7 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
             (4, "Create Genesis Session", "Create a new Genesis session"),
             (5, "Initialize Cryptographic Keys", "Generate and store cryptographic keys"),
             (6, "Setup Genesis Namespace", "Configure Kubernetes namespace"),
-            (7, "Initialize Message Bus", "Setup RabbitMQ connections"),
+            (7, "Initialize Message Bus", "Setup Azure Service Bus connections"),
             (8, "Configure Redis Cache", "Initialize Redis caching layer"),
             (9, "Setup PostgreSQL Connection", "Establish database connections"),
             (10, "Initialize gRPC Channels", "Setup gRPC communication channels"),
