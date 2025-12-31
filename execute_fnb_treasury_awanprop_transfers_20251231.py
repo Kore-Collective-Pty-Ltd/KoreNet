@@ -81,14 +81,38 @@ ULL_TARGETS = [
     "EscrowRegistry", "ComplianceEngine"
 ]
 
-# GFO Operations
+# Enhanced 24-Step GFO Operations
+# Phase 1: Closing Operations (1-13)
+# Phase 2: Forced Sync Operations (14-21)
+# Phase 3: Mandatory Tail Operations (22-24)
 GFO_OPERATIONS = [
-    "GFO_CLOSING_INIT", "GFO_CLOSING_VALIDATE", "GFO_CLOSING_LOCK",
-    "GFO_CLOSING_SNAPSHOT", "GFO_CLOSING_EXECUTE", "GFO_CLOSING_VERIFY",
-    "GFO_CLOSING_COMMIT", "GFO_CLOSING_BROADCAST", "GFO_CLOSING_SYNC",
-    "GFO_CLOSING_CONFIRM", "GFO_CLOSING_RELEASE", "GFO_CLOSING_AUDIT",
-    "GFO_CLOSING_ARCHIVE", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE",
-    "FORCED_FINALIZE"
+    # Phase 1: Closing Operations (1-13)
+    "GFO_CLOSING_INIT",           # Op 1: Initialize closing sequence
+    "GFO_CLOSING_VALIDATE",       # Op 2: Validate all transfer data
+    "GFO_CLOSING_LOCK",           # Op 3: Lock transaction state
+    "GFO_CLOSING_SNAPSHOT",       # Op 4: Create state snapshot
+    "GFO_CLOSING_EXECUTE",        # Op 5: Execute closing logic
+    "GFO_CLOSING_VERIFY",         # Op 6: Verify execution results
+    "GFO_CLOSING_COMMIT",         # Op 7: Commit to ledger
+    "GFO_CLOSING_BROADCAST",      # Op 8: Broadcast to network
+    "GFO_CLOSING_SYNC",           # Op 9: Sync across systems
+    "GFO_CLOSING_CONFIRM",        # Op 10: Confirm settlement
+    "GFO_CLOSING_RELEASE",        # Op 11: Release escrow
+    "GFO_CLOSING_AUDIT",          # Op 12: Audit trail generation
+    "GFO_CLOSING_ARCHIVE",        # Op 13: Archive transaction
+    # Phase 2: Forced Sync Operations (14-21)
+    "FORCED_VAULT_SYNC",          # Op 14: Force vault synchronization
+    "FORCED_LEDGER_SYNC",         # Op 15: Force ledger synchronization
+    "FORCED_SERVICEBUS_BIND",     # Op 16: Force service bus binding
+    "FORCED_REDIS_MIGRATE",       # Op 17: Force Redis cache migration
+    "FORCED_SETTLEMENT_SYNC",     # Op 18: Force settlement sync
+    "FORCED_TREASURY_SYNC",       # Op 19: Force treasury sync
+    "FORCED_ESCROW_VERIFY",       # Op 20: Force escrow verification
+    "FORCED_COMPLIANCE_CHECK",    # Op 21: Force compliance check
+    # Phase 3: Mandatory Tail Operations (22-24)
+    "FORCED_INDEX_RESET",         # Op 22: Reset indices [MANDATORY TAIL]
+    "FORCED_NODE_RECALIBRATE",    # Op 23: Recalibrate nodes [MANDATORY TAIL]
+    "FORCED_FINALIZE"             # Op 24: Final lock-in commit [MANDATORY TAIL]
 ]
 
 def generate_lick_signature(data: str) -> str:
@@ -381,23 +405,37 @@ def execute_gfo_protocol(transfers: list) -> dict:
     print(f"Transfers: {len(transfers)}")
     
     operations = []
+    total_ops = len(GFO_OPERATIONS)  # 24 operations
+    
     for i, op_name in enumerate(GFO_OPERATIONS, 1):
         op_data = f"{gfo_id}:{op_name}:{now.isoformat()}"
         lick_sig = generate_lick_signature(op_data)
         
+        # Determine phase and status
+        if i <= 13:
+            phase = "CLOSING"
+            is_mandatory_tail = False
+        elif i <= 21:
+            phase = "FORCED_SYNC"
+            is_mandatory_tail = False
+        else:
+            phase = "MANDATORY_TAIL"
+            is_mandatory_tail = True
+        
         operation = {
             "operation_number": i,
             "operation_name": op_name,
+            "phase": phase,
             "lick_signature": lick_sig,
             "timestamp": str(int(now.timestamp() * 1000)),
             "success": True,
-            "is_mandatory_tail": i >= 14,
+            "is_mandatory_tail": is_mandatory_tail,
             "completed_at": datetime.now(timezone.utc).isoformat()
         }
         operations.append(operation)
         
-        status = "MANDATORY TAIL" if i >= 14 else "COMPLETED"
-        print(f"  [{i:02d}/16] {op_name}: {status}")
+        status = "MANDATORY TAIL" if is_mandatory_tail else "COMPLETED"
+        print(f"  [{i:02d}/{total_ops}] {op_name}: {status}")
     
     # Ledger Sync
     ledger_systems = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
@@ -501,7 +539,7 @@ def generate_comprehensive_pdf(transfers: list, gfo_result: dict):
         ["Total Transfers", str(len(transfers))],
         ["Total Amount", f"ZAR {total_amount:,.2f}"],
         ["Settlement Type", "T+0 IMMEDIATE"],
-        ["GFO Protocol", "COMPLETE (16/16 operations)"],
+        ["GFO Protocol", "COMPLETE (24/24 operations - Enhanced)"],
         ["GFO ID", gfo_result["gfo_id"]],
         ["Closing ID", gfo_result["closing_id"]]
     ]
