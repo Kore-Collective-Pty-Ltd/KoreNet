@@ -27,6 +27,7 @@ namespace Common.Fabric.Services
     {
         Task<NvidiaAIResponse> ProcessWithNvidiaAIAsync(NvidiaAIRequest request, CancellationToken ct = default);
         Task<NvidiaAIResponse> RunInferenceAsync(string modelName, Dictionary<string, object> inputs, CancellationToken ct = default);
+        Task IntegrateModuleAsync(string moduleName);
     }
 
     public class FraudScoringRequest
