@@ -113,4 +113,69 @@ public interface IGenesisOrchestrationService
     Task<GenesisFinalCompletionResult> ExecuteFinalCompletionAsync(
         string correlationId,
         CancellationToken cancellationToken = default);
+
+    #region Enhanced Ecosystem Integration Methods
+
+    /// <summary>
+    /// Execute comprehensive escrow smart contract integration
+    /// 8-step workflow: validation, contract, reserve, instruction, sign-off, UETR, monitor, release
+    /// </summary>
+    Task<EscrowIntegrationResult> ExecuteEscrowSmartContractIntegrationAsync(
+        EscrowIntegrationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute KoreRouter optimal routing integration
+    /// </summary>
+    Task<KoreRouterIntegrationResult> ExecuteKoreRouterIntegrationAsync(
+        KoreRouterIntegrationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute KoreOracle price feeds and data integration
+    /// </summary>
+    Task<KoreOracleIntegrationResult> ExecuteKoreOracleIntegrationAsync(
+        KoreOracleIntegrationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute AI/ML personas integration
+    /// Personas: inspector_gadget, bryan_fury, hard_kore, sentinel_sniff, hummingbird
+    /// </summary>
+    Task<PersonaIntegrationResult> ExecutePersonaIntegrationAsync(
+        PersonaIntegrationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute Sentinel and Hummingbird monitoring integration
+    /// </summary>
+    Task<SentinelIntegrationResult> ExecuteSentinelIntegrationAsync(
+        SentinelIntegrationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute deep blockchain connectivity and anchoring integration
+    /// Chains: Bitcoin, Ethereum, Tron, Polygon, BSC, Avalanche, Arbitrum, Solana, KoreChain, Stellar
+    /// </summary>
+    Task<BlockchainDeepIntegrationResult> ExecuteBlockchainDeepIntegrationAsync(
+        BlockchainDeepIntegrationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute global audit with quantum multiverse verification
+    /// </summary>
+    Task<GlobalAuditIntegrationResult> ExecuteGlobalAuditIntegrationAsync(
+        GlobalAuditIntegrationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Execute complete omega-prime-infinity+++ orchestration
+    /// Integrates all components: escrow, router, oracle, personas, sentinel, blockchain, audit
+    /// Pattern: 2 warmup runs, then 100 parallel runs with 10 concurrency
+    /// </summary>
+    Task<OmegaPrimeInfinityOrchestrationResult> ExecuteOmegaPrimeInfinityOrchestrationAsync(
+        OmegaPrimeInfinityOrchestrationRequest request,
+        CancellationToken cancellationToken = default);
+
+    #endregion
 }
