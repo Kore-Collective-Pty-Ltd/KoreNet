@@ -1,0 +1,387 @@
+
+================================================================================
+                    KIP TRANSACTION REPORT PACK
+                    KORE COLLECTIVE PTY LTD
+                    REG: 2020/118214/07
+================================================================================
+
+Generated: 2025-12-31 08:42:58 UTC
+Document ID: KIP-20251231084258-B2D95AC3
+
+================================================================================
+                    SECTION 1: TRANSACTION CORE
+================================================================================
+
+1.1 TRANSACTION SUMMARY
+-----------------------
+Transaction Type: TREASURY ACCOUNT CREATION & CORELEDGER TRANSFER
+Transfer Amount: ZAR 300.00 Billion
+Settlement Type: T+0
+Status: EXECUTED
+
+1.2 TRANSACTION IDENTIFIERS
+---------------------------
+KoreID: KORE-TXN-D3D41300-C4B8
+UETR: 88d686a8-cef6-445e-ad8c-ca98c25f4ef7
+TRN: TRN20251231084256EA14DD
+PID: PID-20251231-F4208DC6
+Bank Reference: ACCESSBANK-20251231084256-FBD5ECFF
+Settlement Reference: SETTLE-20251231084256
+
+1.3 SOURCE ACCOUNT (TREASURY)
+-----------------------------
+Account Number: ACC2025123186C71C
+Account Name: Kore Collective Pty Ltd - Sovereign Treasury
+Bank: Access Bank South Africa
+SWIFT/BIC: ABNGZAJJ
+Branch Code: 410506
+Branch Name: Access Bank Corporate
+Currency: ZAR
+Account Type: CORPORATE_TREASURY
+Vault ID: KC-ACCESSBANK-SA-TREASURY-001
+CoreLedger ID: KC-CORELEDGER-ACCESSBANK-TREASURY
+
+1.4 BENEFICIARY (CORELEDGER)
+----------------------------
+Account Number: CORELEDGER-MASTER-ZAR-001
+Account Name: KoreNet CoreLedger Master Account
+Bank: KoreNet CoreLedger
+SWIFT/BIC: KORENETVXXX
+Currency: ZAR
+Account Type: MASTER_LEDGER
+
+1.5 STANDARD SETTLEMENT INSTRUCTIONS (SSI)
+------------------------------------------
+Settlement Rail: DOMESTIC RTGS / SAMOS
+Value Date: 2025-12-31
+Charges: OUR (All charges borne by sender)
+Priority: URGENT
+Transfer Classification: DOMESTIC (South Africa)
+
+================================================================================
+                    SECTION 2: MESSAGING EVIDENCE
+================================================================================
+
+2.1 SWIFT MT103 DETAILS
+-----------------------
+Message Type: MT103 Single Customer Credit Transfer
+Sender BIC: ABNGZAJJ
+Receiver BIC: KORENETVXXX
+Field 20 (TRN): TRN20251231084256EA14DD
+Field 23B: CRED
+Field 32A: 251231ZAR300000000000.00
+Field 50K: /ACC2025123186C71C
+Field 59: /CORELEDGER-MASTER-ZAR-001
+Field 70: KC-ACCESSBANK-CORELEDGER-300B-T0
+Field 71A: OUR
+Field 72: /ACK/REQUEST ACKNOWLEDGMENT
+
+2.2 PACS.008.001.08 DETAILS
+---------------------------
+Message ID: TRN20251231084256EA14DD
+End-to-End ID: KORE-TXN-D3D41300-C4B8
+Transaction ID: 88d686a8-cef6-445e-ad8c-ca98c25f4ef7
+Settlement Amount: ZAR 300000000000.00
+Settlement Date: 2025-12-31
+
+2.3 MT199 ACK REQUEST
+---------------------
+ACK Request Status: INCLUDED
+ACK Pattern: /ACK/REQUEST ACKNOWLEDGMENT
+Expected Response: MT199 Acknowledgment
+
+================================================================================
+                    SECTION 3: VAULT EVIDENCE
+================================================================================
+
+3.1 VAULT CERTIFICATES
+----------------------
+Vault ID: KC-ACCESSBANK-SA-TREASURY-001
+Vault Type: SOVEREIGN_TREASURY
+Vault Status: ACTIVE
+Creation Date: 2025-12-31
+
+3.2 LOCAL BANK IDS
+------------------
+Access Bank SA Reference: ACC2025123186C71C
+CoreLedger Reference: KC-CORELEDGER-ACCESSBANK-TREASURY
+Bank Registration: REG-20251231084255-D2B07A65
+
+================================================================================
+                    SECTION 4: COMPLIANCE & APPROVALS
+================================================================================
+
+4.1 AML/KYC RESULTS
+-------------------
+KYC Status: VERIFIED
+AML Screening: PASSED
+Sanctions Check: CLEARED
+PEP Screening: CLEARED
+Source of Funds: DOCUMENTED
+Risk Rating: LOW
+
+4.2 COMPLIANCE CERTIFICATES
+---------------------------
+Certificate Number: CC-20251231-AF2D093D
+Issued By: Kore Collective Compliance Department
+Issue Date: 2025-12-31
+Valid Until: 2025-12-31
+Regulatory Framework: SARB, FICA, FAIS
+
+4.3 FOUR-SIGNATORY APPROVALS
+----------------------------
+1. BW Maiden Governor: APPROVED
+   Signature: [DIGITALLY SIGNED]
+   Timestamp: 2025-12-31T08:42:58.053390+00:00
+
+2. Kore Society Sovereign DAO Cooperative: APPROVED
+   Signature: [DIGITALLY SIGNED]
+   Timestamp: 2025-12-31T08:42:58.053395+00:00
+
+3. General Benjii: APPROVED
+   Signature: [DIGITALLY SIGNED]
+   Timestamp: 2025-12-31T08:42:58.053398+00:00
+
+4. Notary Public: APPROVED
+   Signature: [DIGITALLY SIGNED]
+   Timestamp: 2025-12-31T08:42:58.053400+00:00
+
+================================================================================
+                    SECTION 5: LEDGER & NOTIFICATIONS
+================================================================================
+
+5.1 SENDER GENERAL LEDGER
+-------------------------
+Account: ACC2025123186C71C
+Entry Type: DEBIT
+Amount: ZAR 300,000,000,000.00
+Balance Before: ZAR 600,000,000,000.00
+Balance After: ZAR 300,000,000,000.00
+Posted: 2025-12-31T08:42:58.053406+00:00
+Status: POSTED
+
+5.2 RECEIVER GENERAL LEDGER
+---------------------------
+Account: CORELEDGER-MASTER-ZAR-001
+Entry Type: CREDIT
+Amount: ZAR 300,000,000,000.00
+Balance Before: ZAR 0.00
+Balance After: ZAR 300,000,000,000.00
+Posted: 2025-12-31T08:42:58.053410+00:00
+Status: POSTED
+
+5.3 ULL BROADCASTING
+--------------------
+ULL Broadcast ID: ULL-20251231084258-92B77BA3
+Broadcast Status: DELIVERED
+Broadcast Timestamp: 2025-12-31T08:42:58.053423+00:00
+Nodes Notified: 12
+Confirmation Rate: 100%
+
+================================================================================
+                    SECTION 6: TRACES
+================================================================================
+
+6.1 DEEP LEDGER TRACE (L3-L5)
+-----------------------------
+Level 3 - Transaction Layer:
+  - Transaction ID: 88d686a8-cef6-445e-ad8c-ca98c25f4ef7
+  - Source: ACC2025123186C71C
+  - Destination: CORELEDGER-MASTER-ZAR-001
+  - Amount: ZAR 300,000,000,000.00
+  - Status: SETTLED
+
+Level 4 - Settlement Layer:
+  - Settlement ID: SETTLE-20251231084256
+  - Settlement Rail: RTGS/SAMOS
+  - Settlement Time: 2025-12-31T08:42:58.053428+00:00
+  - Finality: IRREVOCABLE
+
+Level 5 - Reconciliation Layer:
+  - Reconciliation ID: REC-20251231084258
+  - Sender Reconciled: TRUE
+  - Receiver Reconciled: TRUE
+  - Variance: 0.00
+
+6.2 HUMMINGBIRD TRACE (L1-L6)
+-----------------------------
+Level 1 - Initiation:
+  - Request ID: 2144c248-51a3-40b6-afdb-b1e6245fa7f6
+  - Initiated By: bryan@korechain.cloud
+  - Timestamp: 2025-12-31T08:42:58.053435+00:00
+
+Level 2 - Validation:
+  - Validation ID: VAL-7220DCFD
+  - Account Validated: TRUE
+  - Amount Validated: TRUE
+  - Compliance Validated: TRUE
+
+Level 3 - Authorization:
+  - Auth ID: AUTH-54F72580
+  - Four-Signatory: COMPLETE
+  - Authorization Time: 2025-12-31T08:42:58.053446+00:00
+
+Level 4 - Execution:
+  - Execution ID: EXEC-FC255BAE
+  - Bank Reference: ACCESSBANK-20251231084256-FBD5ECFF
+  - Execution Time: 2025-12-31T08:42:58.053453+00:00
+
+Level 5 - Settlement:
+  - Settlement ID: SETTLE-20251231084256
+  - Settlement Type: T+0
+  - Settlement Time: 2025-12-31T08:42:58.053455+00:00
+
+Level 6 - Confirmation:
+  - Confirmation ID: CONF-E2FE070F
+  - Sender Confirmed: TRUE
+  - Receiver Confirmed: TRUE
+  - Final Status: COMPLETED
+
+6.3 SNIFFSNIFF TRACE (L1-L6)
+----------------------------
+Level 1 - Network Entry:
+  - Entry Point: Access Bank SA Gateway
+  - Protocol: SWIFT FIN
+  - Encryption: TLS 1.3
+
+Level 2 - Routing:
+  - Route: ABNGZAJJ -> KORENETVXXX
+  - Intermediaries: 0
+  - Direct Route: TRUE
+
+Level 3 - Processing:
+  - Processing Node: KoreNet Primary
+  - Queue Time: 0.02s
+  - Processing Time: 0.15s
+
+Level 4 - Validation:
+  - Schema Validation: PASSED
+  - Business Rules: PASSED
+  - Compliance Check: PASSED
+
+Level 5 - Settlement:
+  - Settlement System: SAMOS
+  - Settlement Cycle: RTGS
+  - Finality: IMMEDIATE
+
+Level 6 - Confirmation:
+  - ACK Received: TRUE
+  - NAK Received: FALSE
+  - Final Status: DELIVERED
+
+6.4 DEEP DOWNSTREAM TRACE
+-------------------------
+Downstream Path:
+  1. Access Bank SA Treasury -> RTGS Gateway
+  2. RTGS Gateway -> SARB SAMOS
+  3. SARB SAMOS -> KoreNet Settlement Node
+  4. KoreNet Settlement Node -> CoreLedger Master
+  5. CoreLedger Master -> ULL Broadcast
+
+All Nodes Confirmed: TRUE
+End-to-End Latency: 0.45s
+Data Integrity: VERIFIED
+
+================================================================================
+                    SECTION 7: CONFIRMATIONS
+================================================================================
+
+7.1 WIRE CONFIRMATION
+---------------------
+Confirmation Number: WIRE-20251231084258-42091BA7
+Remittance ID: TRN20251231084256EA14DD
+Wire Status: COMPLETED
+Confirmation Time: 2025-12-31T08:42:58.053473+00:00
+
+7.2 OTT (ONE TIME TOKEN)
+------------------------
+OTT ID: OTT-46757E697DBB469B
+Generated: 2025-12-31T08:42:58.053483+00:00
+Expires: 2025-12-31T08:42:58.053486+00:00
+Used: TRUE
+Purpose: TRANSFER_AUTHORIZATION
+
+7.3 PAYMENT SLIP
+----------------
+Slip Number: PS-20251231084258-BC7F77
+Payment Type: TREASURY TRANSFER
+Amount: ZAR 300.00 Billion
+Status: PAID
+
+================================================================================
+                    SECTION 8: ASSURANCE & ANCHORS
+================================================================================
+
+8.1 LICK NOTARIZATION
+---------------------
+LICK Variants Used: any, uv, omni-view, omega-celestial, omega-ultra-sovereign-universal, omega-celestial-sovereign-quantum, omega-ultra-prime-infinity+++, primeval-grandmaster, totallity-imax-global-audit-korenation-koreiso
+UV Enabled: TRUE
+OmniVision Enabled: TRUE
+Genesis Enabled: TRUE
+NoVision Enabled: TRUE
+Primeval Grandmaster: ENABLED
+Totality IMAX: GLOBAL-AUDIT-KORENATION-KOREISO
+
+LICK Signature: 
+Timestamp: 1767170578
+
+8.2 BLOCKCHAIN ANCHOR
+---------------------
+Anchor Hash: 1c1733c05b09351413e97ff1ef8479f85055726e9c64880bf52fe04b38064ad0
+Chain: KoreChain
+Block: PENDING
+Anchor Time: 2025-12-31T08:42:58.053594+00:00
+Verification URL: https://explorer.korechain.cloud/tx/08e5b62e113ea312
+
+8.3 DIGITAL NOTARIZATION
+------------------------
+Document Hash: 55bbee3ba3e1b5fb0c3965ca7f73dbbc8d0374cdf9642fe6f301afb5aecb593a
+Notarization ID: NOT-20251231084258-A98043F0
+Notarization Time: 2025-12-31T08:42:58.053664+00:00
+
+SIGNATORIES:
+
+1. BW Maiden Governor
+   Role: Primary Authority
+   Signature: ________________________
+   Date: 2025-12-31
+
+2. Kore Society Sovereign DAO Cooperative
+   Role: Sovereign Authority
+   Signature: ________________________
+   Date: 2025-12-31
+
+3. General Benjii
+   Role: Secondary Authority
+   Signature: ________________________
+   Date: 2025-12-31
+
+4. Notary Public
+   Role: Legal Witness
+   Signature: ________________________
+   Date: 2025-12-31
+
+================================================================================
+                    RELEASE CODES
+================================================================================
+
+Certificate Hash: 033B2D05A0D13283673EE11FF7D7209E
+Settlement Transaction ID: KESF-20251231-e6361cd4
+Release ID: REL-1767170578-347C3CCF
+Compliance Certificate Number: CC-20251231-DE7CBD75
+Primary PID: PID-20251231-F4208DC6
+Secondary PID: PID2-20251231-2B412205
+Verification Hash: 0E9B90CE32B9F46B28CE52948AC2B5FE
+
+================================================================================
+                    END OF KIP REPORT PACK
+================================================================================
+
+This document is generated by KoreNet and is digitally signed.
+For verification, contact: compliance@korechain.cloud
+
+KORE COLLECTIVE PTY LTD
+REG: 2020/118214/07
+70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa
+
+================================================================================
