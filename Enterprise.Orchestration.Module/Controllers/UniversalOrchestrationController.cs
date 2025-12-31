@@ -7,7 +7,7 @@ namespace Enterprise.Orchestration.Module.Controllers;
 
 [ApiController]
 [Route("api/orchestration")]
-[Authorize]
+// [Authorize] - Removed to allow LICK HMAC authentication instead of JWT
 public class UniversalOrchestrationController : ControllerBase
 {
     private readonly UniversalAIOrchestrationService _orchestrationService;
