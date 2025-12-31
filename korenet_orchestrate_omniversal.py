@@ -69,7 +69,7 @@ class OrchestratorConfig:
     version: str = "7.7.7"
     edition: str = "Omega Ultra Prime Infinity+++"
     parallel_workers: int = 10
-    timeout_seconds: int = 60
+    timeout_seconds: int = 5
     retry_attempts: int = 3
     supported_currencies: List[str] = field(default_factory=lambda: [
         "EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL"
