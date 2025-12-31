@@ -989,15 +989,6 @@
           "Polly": "7.1.0"
         }
       },
-      "RabbitMQ.Client": {
-        "type": "Transitive",
-        "resolved": "6.8.1",
-        "contentHash": "jNsmGgmCNw2S/NzskeN2ijtGywtH4Sk/G6jWUTD5sY9SrC27Xz6BsLIiB8hdsfjeyWCa4j4GvCIGkpE8wrjU1Q==",
-        "dependencies": {
-          "System.Memory": "4.5.5",
-          "System.Threading.Channels": "7.0.0"
-        }
-      },
       "runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl": {
         "type": "Transitive",
         "resolved": "4.3.2",
@@ -1624,7 +1615,6 @@
           "OpenTelemetry.Extensions.Hosting": "[1.9.0, )",
           "Polly": "[8.2.0, )",
           "Polly.Extensions": "[8.2.0, )",
-          "RabbitMQ.Client": "[6.*, )",
           "Serilog.Extensions.Hosting": "[7.*, )",
           "Serilog.Sinks.Console": "[4.*, )",
           "Serilog.Sinks.File": "[5.*, )",
