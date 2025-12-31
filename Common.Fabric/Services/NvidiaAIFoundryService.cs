@@ -142,5 +142,15 @@ namespace Common.Fabric.Services
 
             return await ProcessWithNvidiaAIAsync(request, ct);
         }
+
+        public async Task IntegrateModuleAsync(string moduleName)
+        {
+            _logger.LogInformation("Integrating module {ModuleName} with NVIDIA AI Foundry", moduleName);
+            await _auditTrail.LogAsync("NvidiaAIFoundry_IntegrateModule", new
+            {
+                moduleName,
+                timestamp = DateTime.UtcNow
+            });
+        }
     }
 }
