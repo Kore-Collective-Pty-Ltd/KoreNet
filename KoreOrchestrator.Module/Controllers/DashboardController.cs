@@ -46,7 +46,7 @@ public class DashboardController : ControllerBase
                 ServiceEndpoints = new Dictionary<string, string>
                 {
                     ["Fabric"] = "fabric-grpc.korenet-prod.svc.cluster.local:50051",
-                    ["RabbitMQ"] = "rabbitmq:5672",
+                    ["ServiceBus"] = "korenet-servicebus.servicebus.windows.net",
                     ["Redis"] = "redis.korenet-prod.svc.cluster.local:6379"
                 }
             },
@@ -96,11 +96,11 @@ public class DashboardController : ControllerBase
             {
                 Status = "HEALTHY",
                 IsOperational = true,
-                Dependencies = new List<string> { "Fabric", "RabbitMQ", "Redis" },
+                Dependencies = new List<string> { "Fabric", "ServiceBus", "Redis" },
                 DependencyStatus = new Dictionary<string, bool>
                 {
                     ["Fabric"] = true,
-                    ["RabbitMQ"] = true,
+                    ["ServiceBus"] = true,
                     ["Redis"] = true
                 }
             },
