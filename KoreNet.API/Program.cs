@@ -1081,7 +1081,8 @@ if (!string.IsNullOrEmpty(urls))
 }
 else
 {
-    builder.WebHost.UseUrls("http://0.0.0.0:80");
+    // Use port 8080 for non-root container compatibility
+    builder.WebHost.UseUrls("http://0.0.0.0:8080");
 }
 
 var app = builder.Build();
