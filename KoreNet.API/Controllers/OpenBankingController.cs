@@ -364,7 +364,8 @@ namespace KoreNet.API.Controllers
                     new { bank = "FNB", swift = "FIRNZAJJ", currency = "ZAR", type = "NOSTRO", account = "62890547123", relationship_manager = "Willem Pretorius", bank_officer = "Lerato Mokoena" },
                     new { bank = "ABSA", swift = "ABSAZAJJ", currency = "ZAR", type = "NOSTRO", account = "4110296083", relationship_manager = "Francois Venter", bank_officer = "Zanele Khumalo" },
                     new { bank = "Emirates NBD", swift = "EABORAED", currency = "AED", type = "NOSTRO", account = "1017889456", relationship_manager = "Ahmed Al-Rashid", bank_officer = "Fatima Hassan" },
-                    new { bank = "BPER Banca", swift = "BPMOIT22", currency = "EUR", type = "NOSTRO", account = "IT60X0538712900000000123456", relationship_manager = "Marco Rossi", bank_officer = "Giulia Bianchi" }
+                    new { bank = "BPER Banca", swift = "BPMOIT22", currency = "EUR", type = "NOSTRO", account = "IT60X0538712900000000123456", relationship_manager = "Marco Rossi", bank_officer = "Giulia Bianchi" },
+                    new { bank = "Access Bank South Africa", swift = "ABNGZAJJ", currency = "ZAR", type = "CORPORATE_TREASURY", account = "4105060001", relationship_manager = "Thabo Mokoena", bank_officer = "Lindiwe Ndlovu" }
                 };
 
                 return Ok(new
@@ -419,8 +420,9 @@ namespace KoreNet.API.Controllers
                 ["FIRNZAJJ"] = new object[] { new { account = "62890547123", currency = "ZAR", type = "NOSTRO", relationship_manager = "Willem Pretorius", bank_officer = "Lerato Mokoena" } },
                 ["ABSAZAJJ"] = new object[] { new { account = "4110296083", currency = "ZAR", type = "NOSTRO", relationship_manager = "Francois Venter", bank_officer = "Zanele Khumalo" } },
                 ["EABORAED"] = new object[] { new { account = "1017889456", currency = "AED", type = "NOSTRO", relationship_manager = "Ahmed Al-Rashid", bank_officer = "Fatima Hassan" } },
-                ["BPMOIT22"] = new object[] { new { account = "IT60X0538712900000000123456", currency = "EUR", type = "NOSTRO", relationship_manager = "Marco Rossi", bank_officer = "Giulia Bianchi" } }
-            };
+                            ["BPMOIT22"] = new object[] { new { account = "IT60X0538712900000000123456", currency = "EUR", type = "NOSTRO", relationship_manager = "Marco Rossi", bank_officer = "Giulia Bianchi" } },
+                            ["ABNGZAJJ"] = new object[] { new { account = "4105060001", currency = "ZAR", type = "CORPORATE_TREASURY", relationship_manager = "Thabo Mokoena", bank_officer = "Lindiwe Ndlovu" } }
+                        };
 
             return allAccounts.TryGetValue(bankSwift?.ToUpperInvariant() ?? "", out var accounts) ? accounts : Array.Empty<object>();
         }
