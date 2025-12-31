@@ -7,43 +7,39 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddGrpc();
 
-builder.WebHost.ConfigureKestrel(options =>
+// Only configure Kestrel explicitly if ASPNETCORE_URLS is not set (to avoid port conflicts)
+var aspnetCoreUrls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+if (string.IsNullOrEmpty(aspnetCoreUrls))
 {
-    options.ListenAnyIP(8080, listenOptions =>
+    builder.WebHost.ConfigureKestrel(options =>
     {
-        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-    });
-    
-    options.ListenAnyIP(50051, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http2;
-    });
-    
-    // HTTPS is optional - only configure if certificate is available
-    var certPath = Environment.GetEnvironmentVariable("ASPNETCORE_Kestrel__Certificates__Default__Path");
-    var disableHttps = Environment.GetEnvironmentVariable("DISABLE_HTTPS");
-    if (!string.IsNullOrEmpty(certPath) && File.Exists(certPath) && string.IsNullOrEmpty(disableHttps))
-    {
-        try
+        options.ListenAnyIP(8080, listenOptions =>
         {
-            options.ListenAnyIP(8443, listenOptions =>
-            {
-                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-                listenOptions.UseHttps();
-            });
-        }
-        catch (Exception)
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+        });
+        
+        options.ListenAnyIP(50051, listenOptions =>
         {
-            // HTTPS configuration failed, continue without HTTPS
-            Console.WriteLine("HTTPS configuration skipped - certificate not available");
-        }
-    }
-    
-    options.ListenAnyIP(9090, listenOptions =>
-    {
-        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+            listenOptions.Protocols = HttpProtocols.Http2;
+        });
+        
+        options.ListenAnyIP(9090, listenOptions =>
+        {
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+        });
     });
-});
+}
+else
+{
+    // When ASPNETCORE_URLS is set, only configure gRPC port
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.ListenAnyIP(50051, listenOptions =>
+        {
+            listenOptions.Protocols = HttpProtocols.Http2;
+        });
+    });
+}
 
 var app = builder.Build();
 
