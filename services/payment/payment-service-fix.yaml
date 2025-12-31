@@ -94,12 +94,12 @@ spec:
                   key: password
             - name: AUTH_SERVICE_URL
               value: "http://auth-service:8081"
-            - name: RABBITMQ_URL
-              value: "amqp://korenet:$(RABBITMQ_PASSWORD)@rabbitmq:5672"
-            - name: RABBITMQ_PASSWORD
+            - name: SERVICEBUS_CONNECTION_STRING
+              value: "${SERVICEBUS_CONNECTION_STRING}"
+            - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: rabbitmq
+                  name: koreconfigsa
                   key: rabbitmq-password
           resources:
             limits:
