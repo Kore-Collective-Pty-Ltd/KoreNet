@@ -15,7 +15,7 @@ spec:
   tls:
     - hosts:
         - {{ .Values.ingress.host }}
-      secretName: {{ .Values.global.tlsSecret | default "wildcardcloudcert" }}
+      secretName: {{ .Values.global.tlsSecret | default "korenetcloud" }}
   rules:
     - host: {{ .Values.ingress.host }}
       http:
