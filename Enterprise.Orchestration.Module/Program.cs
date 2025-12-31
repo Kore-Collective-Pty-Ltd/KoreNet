@@ -19,7 +19,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Add module services
-builder.Services.AddScoped<IEnterpriseOrchestrationService, EnterpriseOrchestrationService>();
+builder.Services.AddScoped<IEnterpriseOrchestrationService, EnterpriseOrchestrationServiceImpl>();
 builder.Services.AddScoped<IEnterpriseOrchestrationEngine, EnterpriseOrchestrationEngine>();
 
 // Add OpenTelemetry
