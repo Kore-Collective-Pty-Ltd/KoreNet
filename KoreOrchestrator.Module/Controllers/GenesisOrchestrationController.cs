@@ -365,6 +365,206 @@ public class GenesisOrchestrationController : ControllerBase
         }
     }
 
+    #region Enhanced Ecosystem Integration Endpoints
+
+    /// <summary>
+    /// Execute comprehensive escrow smart contract integration
+    /// 8-step workflow: validation, contract, reserve, instruction, sign-off, UETR, monitor, release
+    /// </summary>
+    [HttpPost("escrow-integration")]
+    public async Task<ActionResult<EscrowIntegrationResult>> ExecuteEscrowIntegration(
+        [FromBody] EscrowIntegrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Escrow Integration Request: RequestId={RequestId}, Amount={Amount} {Currency}",
+            request.RequestId, request.Amount, request.Currency);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteEscrowSmartContractIntegrationAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Escrow integration failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    /// <summary>
+    /// Execute KoreRouter optimal routing integration
+    /// </summary>
+    [HttpPost("router-integration")]
+    public async Task<ActionResult<KoreRouterIntegrationResult>> ExecuteRouterIntegration(
+        [FromBody] KoreRouterIntegrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Router Integration Request: RequestId={RequestId}, Amount={Amount} {Currency}",
+            request.RequestId, request.Amount, request.Currency);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteKoreRouterIntegrationAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Router integration failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    /// <summary>
+    /// Execute KoreOracle price feeds and data integration
+    /// </summary>
+    [HttpPost("oracle-integration")]
+    public async Task<ActionResult<KoreOracleIntegrationResult>> ExecuteOracleIntegration(
+        [FromBody] KoreOracleIntegrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Oracle Integration Request: RequestId={RequestId}, Feeds={FeedCount}",
+            request.RequestId, request.FeedPairs.Count);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteKoreOracleIntegrationAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Oracle integration failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    /// <summary>
+    /// Execute AI/ML personas integration
+    /// Personas: inspector_gadget, bryan_fury, hard_kore, sentinel_sniff, hummingbird
+    /// </summary>
+    [HttpPost("persona-integration")]
+    public async Task<ActionResult<PersonaIntegrationResult>> ExecutePersonaIntegration(
+        [FromBody] PersonaIntegrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Persona Integration Request: RequestId={RequestId}, Personas={PersonaCount}",
+            request.RequestId, request.PersonaIds.Count);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecutePersonaIntegrationAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Persona integration failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    /// <summary>
+    /// Execute Sentinel and Hummingbird monitoring integration
+    /// </summary>
+    [HttpPost("sentinel-integration")]
+    public async Task<ActionResult<SentinelIntegrationResult>> ExecuteSentinelIntegration(
+        [FromBody] SentinelIntegrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Sentinel Integration Request: RequestId={RequestId}, Sentinel={Sentinel}, Hummingbird={Hummingbird}",
+            request.RequestId, request.ActivateSentinel, request.ActivateHummingbird);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteSentinelIntegrationAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Sentinel integration failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    /// <summary>
+    /// Execute deep blockchain connectivity and anchoring integration
+    /// Chains: Bitcoin, Ethereum, Tron, Polygon, BSC, Avalanche, Arbitrum, Solana, KoreChain, Stellar
+    /// </summary>
+    [HttpPost("blockchain-integration")]
+    public async Task<ActionResult<BlockchainDeepIntegrationResult>> ExecuteBlockchainIntegration(
+        [FromBody] BlockchainDeepIntegrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Blockchain Integration Request: RequestId={RequestId}, Chains={ChainCount}",
+            request.RequestId, request.TargetChains.Count);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteBlockchainDeepIntegrationAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Blockchain integration failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    /// <summary>
+    /// Execute global audit with quantum multiverse verification
+    /// </summary>
+    [HttpPost("global-audit")]
+    public async Task<ActionResult<GlobalAuditIntegrationResult>> ExecuteGlobalAudit(
+        [FromBody] GlobalAuditIntegrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Global Audit Request: RequestId={RequestId}, Targets={TargetCount}",
+            request.RequestId, request.AuditTargets.Count);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteGlobalAuditIntegrationAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Global audit failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    /// <summary>
+    /// Execute complete omega-prime-infinity+++ orchestration
+    /// Pattern: 2 warmup runs, then 100 parallel runs with 10 concurrency
+    /// </summary>
+    [HttpPost("omega-prime-infinity")]
+    public async Task<ActionResult<OmegaPrimeInfinityOrchestrationResult>> ExecuteOmegaPrimeInfinity(
+        [FromBody] OmegaPrimeInfinityOrchestrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Omega-Prime-Infinity Request: RequestId={RequestId}, WarmupRuns={WarmupRuns}, ParallelRuns={ParallelRuns}, Concurrency={Concurrency}",
+            request.RequestId, request.WarmupRuns, request.ParallelRuns, request.Concurrency);
+
+        try
+        {
+            var result = await _genesisOrchestrator.ExecuteOmegaPrimeInfinityOrchestrationAsync(request, cancellationToken);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Omega-Prime-Infinity orchestration failed: RequestId={RequestId}", request.RequestId);
+            return StatusCode(500, new { error = ex.Message, requestId = request.RequestId });
+        }
+    }
+
+    #endregion
+
     /// <summary>
     /// Health check endpoint for Genesis orchestration service
     /// </summary>
