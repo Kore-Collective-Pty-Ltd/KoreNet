@@ -110,7 +110,7 @@ PAYMENTS = [
     {
         "index": 1,
         "beneficiary_name": "ACE Global B.V.",
-        "iban": "NL71REVO698041293O",
+        "iban": "NL71REVO6980412930",
         "swift_bic": "REVONL22",
         "amount": 42000000.00,
         "currency": "EUR",
@@ -134,7 +134,7 @@ PAYMENTS = [
     {
         "index": 3,
         "beneficiary_name": "ACE R&D B.V.",
-        "iban": "NL23REVO999822337",
+        "iban": "NL23REVO9998223377",
         "swift_bic": "REVONL22",
         "amount": 2000000.00,
         "currency": "EUR",
@@ -146,7 +146,7 @@ PAYMENTS = [
     {
         "index": 4,
         "beneficiary_name": "JW de Boer Beheer B.V.",
-        "iban": "NL69REVO829202572",
+        "iban": "NL69REVO8292025723",
         "swift_bic": "REVONL22",
         "amount": 2000000.00,
         "currency": "EUR",
