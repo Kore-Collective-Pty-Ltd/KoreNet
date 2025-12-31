@@ -19,14 +19,24 @@ builder.WebHost.ConfigureKestrel(options =>
         listenOptions.Protocols = HttpProtocols.Http2;
     });
     
+    // HTTPS is optional - only configure if certificate is available
     var certPath = Environment.GetEnvironmentVariable("ASPNETCORE_Kestrel__Certificates__Default__Path");
-    if (!string.IsNullOrEmpty(certPath) && File.Exists(certPath))
+    var disableHttps = Environment.GetEnvironmentVariable("DISABLE_HTTPS");
+    if (!string.IsNullOrEmpty(certPath) && File.Exists(certPath) && string.IsNullOrEmpty(disableHttps))
     {
-        options.ListenAnyIP(8443, listenOptions =>
+        try
         {
-            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-            listenOptions.UseHttps();
-        });
+            options.ListenAnyIP(8443, listenOptions =>
+            {
+                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                listenOptions.UseHttps();
+            });
+        }
+        catch (Exception)
+        {
+            // HTTPS configuration failed, continue without HTTPS
+            Console.WriteLine("HTTPS configuration skipped - certificate not available");
+        }
     }
     
     options.ListenAnyIP(9090, listenOptions =>
