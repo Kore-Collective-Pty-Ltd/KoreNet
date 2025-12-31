@@ -376,16 +376,6 @@
         "resolved": "2024.12.3",
         "contentHash": "gdIoEC9cTnySnDdbwcguUfSS2+444rGEeecQH5n0IKUA9Tm4473eRrFjPk5HoD5I2BxjuyDW+WCGnwKa+OIXsw=="
       },
-      "RabbitMQ.Client": {
-        "type": "Direct",
-        "requested": "[6.8.1, )",
-        "resolved": "6.8.1",
-        "contentHash": "jNsmGgmCNw2S/NzskeN2ijtGywtH4Sk/G6jWUTD5sY9SrC27Xz6BsLIiB8hdsfjeyWCa4j4GvCIGkpE8wrjU1Q==",
-        "dependencies": {
-          "System.Memory": "4.5.5",
-          "System.Threading.Channels": "7.0.0"
-        }
-      },
       "Serilog.AspNetCore": {
         "type": "Direct",
         "requested": "[8.*, )",
@@ -2009,6 +1999,15 @@
           "Microsoft.Extensions.ObjectPool": "7.0.0"
         }
       },
+      "RabbitMQ.Client": {
+        "type": "Transitive",
+        "resolved": "6.8.1",
+        "contentHash": "jNsmGgmCNw2S/NzskeN2ijtGywtH4Sk/G6jWUTD5sY9SrC27Xz6BsLIiB8hdsfjeyWCa4j4GvCIGkpE8wrjU1Q==",
+        "dependencies": {
+          "System.Memory": "4.5.5",
+          "System.Threading.Channels": "7.0.0"
+        }
+      },
       "runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl": {
         "type": "Transitive",
         "resolved": "4.3.2",
@@ -2752,7 +2751,6 @@
           "OpenTelemetry.Extensions.Hosting": "[1.9.0, )",
           "Polly": "[8.2.0, )",
           "Polly.Extensions": "[8.2.0, )",
-          "RabbitMQ.Client": "[6.*, )",
           "Serilog.Extensions.Hosting": "[7.*, )",
           "Serilog.Sinks.Console": "[4.*, )",
           "Serilog.Sinks.File": "[5.*, )",
@@ -2781,7 +2779,6 @@
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2856,7 +2853,6 @@
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2879,7 +2875,6 @@
           "Microsoft.Extensions.Hosting": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
       },
@@ -2904,7 +2899,6 @@
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2930,7 +2924,6 @@
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2974,7 +2967,6 @@
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2998,7 +2990,6 @@
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -3020,7 +3011,6 @@
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -3042,7 +3032,6 @@
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -3064,7 +3053,6 @@
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -3086,7 +3074,6 @@
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.10.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.10.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.10.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
           "Swashbuckle.AspNetCore": "[7.2.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
