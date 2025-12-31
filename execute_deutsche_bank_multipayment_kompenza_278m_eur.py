@@ -277,26 +277,40 @@ def generate_transfer_id(payment_index: int):
 
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
-    """Generate LICK HMAC-SHA256 signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    """Generate LICK HMAC-SHA256 signature - requires KORE_LICK_HMAC_KEY environment variable.
     
-    if lick_key:
-        canonical = f"{body_json}\n{timestamp}"
-        signature = hmac.new(
-            lick_key.encode(),
-            canonical.encode(),
-            hashlib.sha256
-        ).hexdigest()
-        return signature
-    else:
-        # Fallback signature generation
-        canonical = f"{body_json}\n{timestamp}"
-        return hashlib.sha256(canonical.encode()).hexdigest()
+    Retrieve from Azure Key Vault (koreconfigsa) before executing payments.
+    """
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    
+    if not lick_key:
+        raise ValueError(
+            "KORE_LICK_HMAC_KEY environment variable is required for LICK authentication. "
+            "Retrieve from Azure Key Vault (koreconfigsa) before executing payments."
+        )
+    
+    canonical = f"{body_json}\n{timestamp}"
+    signature = hmac.new(
+        lick_key.encode(),
+        canonical.encode(),
+        hashlib.sha256
+    ).hexdigest()
+    return signature
 
 
 def generate_jwt_token() -> str:
-    """Generate superadmin JWT token for transfer authorization"""
-    jwt_secret = os.getenv("JWT_SECRET") or os.getenv("JWT_BEARER", "")
+    """Generate superadmin JWT token for transfer authorization.
+    
+    Requires JWT_SECRET, JWT_BEARER, or JWT_API_KEY environment variable.
+    Retrieve from Azure Key Vault (koreconfigsa) secret 'JWT-API-KEY' before executing.
+    """
+    jwt_secret = os.getenv("JWT_SECRET") or os.getenv("JWT_BEARER") or os.getenv("JWT_API_KEY")
+    
+    if not jwt_secret:
+        raise ValueError(
+            "JWT secret environment variable is required (JWT_SECRET, JWT_BEARER, or JWT_API_KEY). "
+            "Retrieve from Azure Key Vault (koreconfigsa) secret 'JWT-API-KEY' before executing payments."
+        )
     
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
@@ -324,9 +338,8 @@ def generate_jwt_token() -> str:
     header_b64 = b64_encode(header)
     payload_b64 = b64_encode(payload)
     
-    secret = jwt_secret if jwt_secret else "korenet-multipayment-key"
     signature = hmac.new(
-        secret.encode(),
+        jwt_secret.encode(),
         f"{header_b64}.{payload_b64}".encode(),
         hashlib.sha256
     ).digest()
