@@ -1,0 +1,104 @@
+{
+  "executionId": "2a08505d-a7ea-4f3e-b489-f35a08d44b22",
+  "reference": "TREAS-EN-INVESTEC-20251229_112629",
+  "entity": "Kore Collective Pty Ltd",
+  "bank": "Investec Bank Limited",
+  "account": "7778979940",
+  "executedAt": "2025-12-29T13:47:43.837500+00:00",
+  "completedAt": "2025-12-29T13:47:45.099905+00:00",
+  "status": "OPS_ROUTED",
+  "humanAuthorization": {
+    "authorized": true,
+    "authorizedBy": "Bryan Wayne Maiden",
+    "authorizedAt": "2025-12-29T13:47:43.837500+00:00"
+  },
+  "actions": [
+    {
+      "timestamp": "2025-12-29T13:47:44.029858+00:00",
+      "action": "Send Ops Email",
+      "status": "PREPARED_FOR_MANUAL_SEND",
+      "details": {
+        "recipient": "treasury.ops@investec.co.za",
+        "cc": "jarrett.geldenhuys@investec.com",
+        "subject": "Treasury Account Enablement - Ops Action Required - Sole Signatory - Kore Collective Pty Ltd"
+      }
+    },
+    {
+      "timestamp": "2025-12-29T13:47:44.203389+00:00",
+      "action": "Activate KRPT_TREASURY_ENABLEMENT_REQUESTED",
+      "status": "LOCAL_ACTIVATION",
+      "details": {
+        "slaDeadline": "2025-12-29T17:47:43.837500+00:00",
+        "owner": "Bank Ops"
+      }
+    },
+    {
+      "timestamp": "2025-12-29T13:47:44.386269+00:00",
+      "action": "Activate KRPT_OPS_ACK_RECEIVED",
+      "status": "LOCAL_ACTIVATION",
+      "details": {
+        "slaDeadline": "2025-12-30T13:47:43.837500+00:00",
+        "owner": "Bank Ops"
+      }
+    },
+    {
+      "timestamp": "2025-12-29T13:47:44.572553+00:00",
+      "action": "Activate KRPT_FUNDS_RECLASSIFIED",
+      "status": "LOCAL_ACTIVATION",
+      "details": {
+        "slaDeadline": "2025-12-31T13:47:43.837500+00:00",
+        "owner": "Bank Ops / Treasury"
+      }
+    },
+    {
+      "timestamp": "2025-12-29T13:47:44.741073+00:00",
+      "action": "Activate KRPT_DIGITAL_BANKING_ENABLED",
+      "status": "LOCAL_ACTIVATION",
+      "details": {
+        "slaDeadline": "2025-12-30T13:47:43.837500+00:00",
+        "owner": "Digital Banking / IT"
+      }
+    },
+    {
+      "timestamp": "2025-12-29T13:47:44.925258+00:00",
+      "action": "Activate KRPT_CARD_ISSUED",
+      "status": "LOCAL_ACTIVATION",
+      "details": {
+        "slaDeadline": "2025-12-31T13:47:43.837500+00:00",
+        "owner": "Card Operations"
+      }
+    },
+    {
+      "timestamp": "2025-12-29T13:47:45.099285+00:00",
+      "action": "Activate KRPT_TREASURY_OPERATIONAL",
+      "status": "LOCAL_ACTIVATION",
+      "details": {
+        "slaDeadline": "2026-01-01T13:47:43.837500+00:00",
+        "owner": "Bank Ops"
+      }
+    },
+    {
+      "timestamp": "2025-12-29T13:47:45.099720+00:00",
+      "action": "Update Status",
+      "status": "SUCCESS",
+      "details": {
+        "newStatus": "OPS_ROUTED"
+      }
+    }
+  ],
+  "digitalSignatures": {
+    "required": [
+      "BW Maiden, Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ],
+    "status": "PENDING"
+  },
+  "nextSteps": [
+    "Monitor for Ops acknowledgement within 4 hours",
+    "If no ACK, execute escalation workflow",
+    "Track KRPT triggers for SLA compliance",
+    "Await TREASURY_OPERATIONAL confirmation"
+  ]
+}
