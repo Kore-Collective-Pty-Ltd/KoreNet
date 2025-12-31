@@ -29,7 +29,6 @@
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
     
     <!-- Messaging -->
-    <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
     <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
     
     <!-- Logging & Monitoring -->

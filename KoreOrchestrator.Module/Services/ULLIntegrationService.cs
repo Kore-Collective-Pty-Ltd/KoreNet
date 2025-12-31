@@ -1,5 +1,5 @@
 using Fabric.Data.Protos.Omniversal;
-using RabbitMQ.Client;
+using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Text;

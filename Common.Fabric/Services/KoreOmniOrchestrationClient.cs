@@ -5,28 +5,31 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using RabbitMQ.Client;
+using Azure.Messaging.ServiceBus;
 using StackExchange.Redis;
 using Grpc.Net.Client;
 
 namespace Common.Fabric.Services
 {
+    /// <summary>
+    /// KoreOmni Orchestration Client - Migrated from RabbitMQ to Azure Service Bus
+    /// </summary>
     public class KoreOmniOrchestrationClient : IKoreOmniOrchestrationClient
     {
         private readonly ILogger<KoreOmniOrchestrationClient> _logger;
         private readonly IConnectionMultiplexer? _redis;
-        private readonly IConnection? _rabbitMqConnection;
+        private readonly ServiceBusClient? _serviceBusClient;
         private readonly string _grpcEndpoint;
 
         public KoreOmniOrchestrationClient(
             ILogger<KoreOmniOrchestrationClient> logger,
             IConnectionMultiplexer? redis = null,
-            IConnection? rabbitMqConnection = null,
+            ServiceBusClient? serviceBusClient = null,
             string? grpcEndpoint = null)
         {
             _logger = logger;
             _redis = redis;
-            _rabbitMqConnection = rabbitMqConnection;
+            _serviceBusClient = serviceBusClient;
             _grpcEndpoint = grpcEndpoint ?? "https://fabric.korenet.cloud:443";
         }
 
@@ -38,16 +41,19 @@ namespace Common.Fabric.Services
 
             var tasks = new List<Task>();
 
-            if (_rabbitMqConnection != null && !_rabbitMqConnection.IsOpen == false)
+            // Primary: Azure Service Bus
+            if (_serviceBusClient != null)
             {
-                tasks.Add(PublishToRabbitMqAsync(omniEvent, ct));
+                tasks.Add(PublishToServiceBusAsync(omniEvent, ct));
             }
 
+            // Secondary: Redis
             if (_redis != null && _redis.IsConnected)
             {
                 tasks.Add(PublishToRedisAsync(omniEvent, ct));
             }
 
+            // Tertiary: gRPC
             tasks.Add(PublishViaGrpcAsync(omniEvent, ct));
 
             try
@@ -120,37 +126,34 @@ namespace Common.Fabric.Services
             return healthStatus;
         }
 
-        private async Task PublishToRabbitMqAsync(KoreOmniEvent omniEvent, CancellationToken ct)
+        private async Task PublishToServiceBusAsync(KoreOmniEvent omniEvent, CancellationToken ct)
         {
             try
             {
-                if (_rabbitMqConnection == null) return;
+                if (_serviceBusClient == null) return;
 
-                using var channel = _rabbitMqConnection.CreateModel();
-                
-                channel.ExchangeDeclare(exchange: "korenet.omniversal", type: ExchangeType.Topic, durable: true);
+                var topicName = $"korenet-omniversal-{omniEvent.ServiceName}".ToLowerInvariant();
+                await using var sender = _serviceBusClient.CreateSender(topicName);
 
-                var routingKey = $"omniversal.{omniEvent.ServiceName}.{omniEvent.OperationType}";
-                var body = System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(omniEvent));
+                var messageBody = JsonSerializer.Serialize(omniEvent);
+                var message = new ServiceBusMessage(messageBody)
+                {
+                    ContentType = "application/json",
+                    MessageId = omniEvent.EventId,
+                    CorrelationId = omniEvent.CorrelationId,
+                    Subject = $"omniversal.{omniEvent.ServiceName}.{omniEvent.OperationType}"
+                };
 
-                var properties = channel.CreateBasicProperties();
-                properties.Persistent = true;
-                properties.ContentType = "application/json";
-                properties.MessageId = omniEvent.EventId;
-                properties.CorrelationId = omniEvent.CorrelationId;
-                properties.Timestamp = new AmqpTimestamp(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                message.ApplicationProperties["ServiceName"] = omniEvent.ServiceName;
+                message.ApplicationProperties["OperationType"] = omniEvent.OperationType;
+                message.ApplicationProperties["Status"] = omniEvent.Status;
 
-                channel.BasicPublish(
-                    exchange: "korenet.omniversal",
-                    routingKey: routingKey,
-                    basicProperties: properties,
-                    body: body);
-
-                await Task.CompletedTask;
+                await sender.SendMessageAsync(message, ct);
+                _logger.LogDebug("Published event {EventId} to Azure Service Bus topic {TopicName}", omniEvent.EventId, topicName);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to publish to RabbitMQ");
+                _logger.LogError(ex, "Failed to publish to Azure Service Bus");
                 throw;
             }
         }
