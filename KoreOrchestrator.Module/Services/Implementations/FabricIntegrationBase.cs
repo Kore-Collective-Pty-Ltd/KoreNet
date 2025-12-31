@@ -1,5 +1,5 @@
 using Grpc.Net.Client;
-using RabbitMQ.Client;
+using Azure.Messaging.ServiceBus;
 using StackExchange.Redis;
 using Microsoft.Extensions.Logging;
 using System.Text;
@@ -8,85 +8,98 @@ using System.Text.Json;
 namespace KoreOrchestrator.Module.Services.Implementations;
 
 /// <summary>
+/// Base class for Fabric integration services using Azure Service Bus (primary), Redis (fallback), and gRPC (tertiary)
+/// Migrated from RabbitMQ to Azure Service Bus for production reliability
 /// </summary>
 public abstract class FabricIntegrationBase
 {
     protected readonly ILogger _logger;
     protected readonly GrpcChannel _grpcChannel;
-    protected readonly IConnection _rabbitConnection;
-    protected readonly IModel _rabbitChannel;
+    protected readonly ServiceBusClient? _serviceBusClient;
     protected readonly IConnectionMultiplexer _redis;
     protected readonly string _serviceName;
+    protected readonly string _serviceBusNamespace;
 
     protected FabricIntegrationBase(
         string serviceName,
         string fabricGrpcEndpoint,
-        string rabbitMqHost,
+        string serviceBusConnectionString,
         string redisConnectionString,
         ILogger logger)
     {
         _serviceName = serviceName;
         _logger = logger;
+        _serviceBusNamespace = "korenet-servicebus.servicebus.windows.net";
 
         _grpcChannel = GrpcChannel.ForAddress(fabricGrpcEndpoint);
 
-        var factory = new ConnectionFactory
+        // Initialize Azure Service Bus client
+        if (!string.IsNullOrWhiteSpace(serviceBusConnectionString) && 
+            !serviceBusConnectionString.StartsWith("amqp://"))
         {
-            HostName = rabbitMqHost,
-            Port = 5672,
-            UserName = "korenet",
-            Password = Environment.GetEnvironmentVariable("RABBITMQ_PASSWORD") ?? "korenet-prod-rabbitmq",
-            VirtualHost = "/",
-            AutomaticRecoveryEnabled = true,
-            NetworkRecoveryInterval = TimeSpan.FromSeconds(10)
-        };
-        _rabbitConnection = factory.CreateConnection();
-        _rabbitChannel = _rabbitConnection.CreateModel();
+            try
+            {
+                _serviceBusClient = new ServiceBusClient(serviceBusConnectionString);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to initialize Azure Service Bus client, will use Redis/gRPC fallback");
+                _serviceBusClient = null;
+            }
+        }
 
         _redis = ConnectionMultiplexer.Connect(redisConnectionString);
     }
 
     /// <summary>
+    /// Publish event with failover: Azure Service Bus -> Redis -> gRPC
     /// </summary>
     protected async Task<bool> PublishEventAsync<T>(string eventType, T payload, CancellationToken ct = default)
     {
         var correlationId = Guid.NewGuid().ToString();
         
+        // Try Azure Service Bus first
+        if (_serviceBusClient != null)
+        {
+            try
+            {
+                return await PublishToServiceBusAsync(eventType, payload, correlationId, ct);
+            }
+            catch (Exception sbEx)
+            {
+                _logger.LogWarning(sbEx, "Azure Service Bus publish failed for {ServiceName}, falling back to Redis", _serviceName);
+            }
+        }
+        
+        // Fallback to Redis
         try
         {
-            return await PublishToRabbitMQAsync(eventType, payload, correlationId, ct);
+            return await PublishToRedisAsync(eventType, payload, correlationId, ct);
         }
-        catch (Exception rabbitEx)
+        catch (Exception redisEx)
         {
-            _logger.LogWarning(rabbitEx, "RabbitMQ publish failed for {ServiceName}, falling back to Redis", _serviceName);
+            _logger.LogWarning(redisEx, "Redis publish failed for {ServiceName}, falling back to gRPC", _serviceName);
             
             try
             {
-                return await PublishToRedisAsync(eventType, payload, correlationId, ct);
+                return await PublishViaGrpcAsync(eventType, payload, correlationId, ct);
             }
-            catch (Exception redisEx)
+            catch (Exception grpcEx)
             {
-                _logger.LogWarning(redisEx, "Redis publish failed for {ServiceName}, falling back to gRPC", _serviceName);
-                
-                try
-                {
-                    return await PublishViaGrpcAsync(eventType, payload, correlationId, ct);
-                }
-                catch (Exception grpcEx)
-                {
-                    _logger.LogError(grpcEx, "All publish methods failed for {ServiceName}", _serviceName);
-                    return false;
-                }
+                _logger.LogError(grpcEx, "All publish methods failed for {ServiceName}", _serviceName);
+                return false;
             }
         }
     }
 
-    private async Task<bool> PublishToRabbitMQAsync<T>(string eventType, T payload, string correlationId, CancellationToken ct)
+    private async Task<bool> PublishToServiceBusAsync<T>(string eventType, T payload, string correlationId, CancellationToken ct)
     {
-        var exchangeName = $"korenet.{_serviceName.ToLower()}";
-        var routingKey = $"{_serviceName.ToLower()}.{eventType.ToLower()}";
+        if (_serviceBusClient == null)
+            throw new InvalidOperationException("Azure Service Bus client not initialized");
 
-        _rabbitChannel.ExchangeDeclare(exchangeName, ExchangeType.Topic, durable: true);
+        var topicName = $"korenet-{_serviceName.ToLower()}";
+        
+        await using var sender = _serviceBusClient.CreateSender(topicName);
 
         var message = JsonSerializer.Serialize(new
         {
@@ -97,25 +110,22 @@ public abstract class FabricIntegrationBase
             payload
         });
 
-        var body = Encoding.UTF8.GetBytes(message);
-        var properties = _rabbitChannel.CreateBasicProperties();
-        properties.Persistent = true;
-        properties.CorrelationId = correlationId;
-        properties.ContentType = "application/json";
-        properties.Headers = new Dictionary<string, object>
+        var serviceBusMessage = new ServiceBusMessage(Encoding.UTF8.GetBytes(message))
         {
-            ["x-event-type"] = eventType,
-            ["x-service-name"] = _serviceName,
-            ["x-timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            CorrelationId = correlationId,
+            ContentType = "application/json",
+            Subject = eventType,
+            ApplicationProperties =
+            {
+                ["x-event-type"] = eventType,
+                ["x-service-name"] = _serviceName,
+                ["x-timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            }
         };
 
-        _rabbitChannel.BasicPublish(
-            exchange: exchangeName,
-            routingKey: routingKey,
-            basicProperties: properties,
-            body: body);
+        await sender.SendMessageAsync(serviceBusMessage, ct);
 
-        _logger.LogInformation("Published event to RabbitMQ: {EventType} from {ServiceName}", eventType, _serviceName);
+        _logger.LogInformation("Published event to Azure Service Bus: {EventType} from {ServiceName}", eventType, _serviceName);
         return true;
     }
 
@@ -146,77 +156,65 @@ public abstract class FabricIntegrationBase
     }
 
     /// <summary>
+    /// Subscribe to event with failover: Azure Service Bus -> Redis -> gRPC
     /// </summary>
     protected async Task<T?> SubscribeToEventAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct = default)
     {
+        // Try Azure Service Bus first
+        if (_serviceBusClient != null)
+        {
+            try
+            {
+                return await SubscribeFromServiceBusAsync<T>(eventType, timeout, ct);
+            }
+            catch (Exception sbEx)
+            {
+                _logger.LogWarning(sbEx, "Azure Service Bus subscribe failed for {ServiceName}, falling back to Redis", _serviceName);
+            }
+        }
+        
+        // Fallback to Redis
         try
         {
-            return await SubscribeFromRabbitMQAsync<T>(eventType, timeout, ct);
+            return await SubscribeFromRedisAsync<T>(eventType, timeout, ct);
         }
-        catch (Exception rabbitEx)
+        catch (Exception redisEx)
         {
-            _logger.LogWarning(rabbitEx, "RabbitMQ subscribe failed for {ServiceName}, falling back to Redis", _serviceName);
+            _logger.LogWarning(redisEx, "Redis subscribe failed for {ServiceName}, falling back to gRPC", _serviceName);
             
             try
             {
-                return await SubscribeFromRedisAsync<T>(eventType, timeout, ct);
+                return await SubscribeViaGrpcAsync<T>(eventType, timeout, ct);
             }
-            catch (Exception redisEx)
+            catch (Exception grpcEx)
             {
-                _logger.LogWarning(redisEx, "Redis subscribe failed for {ServiceName}, falling back to gRPC", _serviceName);
-                
-                try
-                {
-                    return await SubscribeViaGrpcAsync<T>(eventType, timeout, ct);
-                }
-                catch (Exception grpcEx)
-                {
-                    _logger.LogError(grpcEx, "All subscribe methods failed for {ServiceName}", _serviceName);
-                    return default;
-                }
+                _logger.LogError(grpcEx, "All subscribe methods failed for {ServiceName}", _serviceName);
+                return default;
             }
         }
     }
 
-    private async Task<T?> SubscribeFromRabbitMQAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
+    private async Task<T?> SubscribeFromServiceBusAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
     {
-        var queueName = $"{_serviceName.ToLower()}.{eventType.ToLower()}.{Guid.NewGuid()}";
-        var exchangeName = $"korenet.{_serviceName.ToLower()}";
-        var routingKey = $"{_serviceName.ToLower()}.{eventType.ToLower()}";
+        if (_serviceBusClient == null)
+            throw new InvalidOperationException("Azure Service Bus client not initialized");
 
-        _rabbitChannel.QueueDeclare(queueName, durable: false, exclusive: true, autoDelete: true);
-        _rabbitChannel.QueueBind(queueName, exchangeName, routingKey);
+        var topicName = $"korenet-{_serviceName.ToLower()}";
+        var subscriptionName = $"{_serviceName.ToLower()}-{eventType.ToLower()}";
 
-        var tcs = new TaskCompletionSource<T?>();
-        var consumer = new EventingBasicConsumer(_rabbitChannel);
+        await using var receiver = _serviceBusClient.CreateReceiver(topicName, subscriptionName);
+
+        var message = await receiver.ReceiveMessageAsync(timeout, ct);
         
-        consumer.Received += (model, ea) =>
+        if (message != null)
         {
-            try
-            {
-                var body = ea.Body.ToArray();
-                var message = Encoding.UTF8.GetString(body);
-                var envelope = JsonSerializer.Deserialize<EventEnvelope<T>>(message);
-                tcs.TrySetResult(envelope?.Payload);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing RabbitMQ message");
-                tcs.TrySetException(ex);
-            }
-        };
+            var body = message.Body.ToString();
+            var envelope = JsonSerializer.Deserialize<EventEnvelope<T>>(body);
+            await receiver.CompleteMessageAsync(message, ct);
+            return envelope?.Payload;
+        }
 
-        var consumerTag = _rabbitChannel.BasicConsume(queueName, autoAck: true, consumer);
-
-        using var timeoutCts = new CancellationTokenSource(timeout);
-        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
-        
-        linkedCts.Token.Register(() => tcs.TrySetCanceled());
-
-        var result = await tcs.Task;
-        _rabbitChannel.BasicCancel(consumerTag);
-        
-        return result;
+        return default;
     }
 
     private async Task<T?> SubscribeFromRedisAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
@@ -260,8 +258,7 @@ public abstract class FabricIntegrationBase
     {
         if (disposing)
         {
-            _rabbitChannel?.Dispose();
-            _rabbitConnection?.Dispose();
+            _serviceBusClient?.DisposeAsync().AsTask().Wait();
             _redis?.Dispose();
             _grpcChannel?.Dispose();
         }
@@ -280,14 +277,5 @@ public abstract class FabricIntegrationBase
         public string ServiceName { get; set; } = string.Empty;
         public long Timestamp { get; set; }
         public T? Payload { get; set; }
-    }
-}
-
-/// <summary>
-/// </summary>
-public class EventingBasicConsumer : RabbitMQ.Client.Events.EventingBasicConsumer
-{
-    public EventingBasicConsumer(IModel model) : base(model)
-    {
     }
 }
