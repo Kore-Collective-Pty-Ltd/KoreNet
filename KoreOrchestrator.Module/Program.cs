@@ -6,7 +6,7 @@ using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
-using RabbitMQ.Client;
+using Azure.Messaging.ServiceBus;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -66,12 +66,13 @@ builder.Services.AddScoped<IValidationService, ValidationService>();
 
 builder.Services.AddKoreOrchestratorServices();
 
-builder.Services.AddSingleton<IConnectionFactory>(sp =>
+// Azure Service Bus client for messaging (replaces RabbitMQ)
+builder.Services.AddSingleton<ServiceBusClient>(sp =>
 {
-    return new ConnectionFactory
-    {
-        Uri = new Uri(builder.Configuration.GetConnectionString("RabbitMQ") ?? "amqp://rabbitmq.korenet.svc.cluster.local:5672")
-    };
+    var connectionString = builder.Configuration.GetConnectionString("ServiceBus") 
+        ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
+        ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/";
+    return new ServiceBusClient(connectionString);
 });
 
 builder.Services.AddStackExchangeRedisCache(options =>
