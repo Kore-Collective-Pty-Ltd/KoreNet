@@ -4,14 +4,15 @@ using Microsoft.Extensions.Logging;
 
 namespace Enterprise.Orchestration.Module.Services;
 
-public class EnterpriseOrchestrationService : IEnterpriseOrchestrationService
+// Renamed to avoid conflict with proto-generated EnterpriseOrchestrationService class
+public class EnterpriseOrchestrationServiceImpl : IEnterpriseOrchestrationService
 {
-    private readonly ILogger<EnterpriseOrchestrationService> _logger;
+    private readonly ILogger<EnterpriseOrchestrationServiceImpl> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public EnterpriseOrchestrationService(
-        ILogger<EnterpriseOrchestrationService> logger,
+    public EnterpriseOrchestrationServiceImpl(
+        ILogger<EnterpriseOrchestrationServiceImpl> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {
