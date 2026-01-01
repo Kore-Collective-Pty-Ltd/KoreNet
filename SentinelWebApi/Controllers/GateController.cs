@@ -22,9 +22,38 @@ public class GateController : ControllerBase
     private readonly ITierPolicyService _tierPolicyService;
     private readonly IConfiguration _configuration;
 
-    // JWT signing key - in production, this should come from Azure Key Vault
-    private static readonly string JwtSigningKey = Environment.GetEnvironmentVariable("GATE_JWT_SIGNING_KEY") 
-        ?? "KoreNet-Gate-JWT-Signing-Key-2024-Production-Sentinel";
+    // JWT signing key - in production, this MUST come from Azure Key Vault
+    private static readonly string JwtSigningKey;
+    
+    static GateController()
+    {
+        var key = Environment.GetEnvironmentVariable("GATE_JWT_SIGNING_KEY");
+        if (string.IsNullOrEmpty(key))
+        {
+            throw new InvalidOperationException(
+                "GATE_JWT_SIGNING_KEY environment variable is required. " +
+                "This key must be configured in Azure Key Vault for production deployments.");
+        }
+        JwtSigningKey = key;
+    }
+    
+    /// <summary>
+    /// Sanitizes user input for safe logging by removing newlines and control characters
+    /// to prevent log injection/forging attacks.
+    /// </summary>
+    private static string SanitizeForLog(string? input)
+    {
+        if (string.IsNullOrEmpty(input))
+            return "unknown";
+        
+        // Remove newlines and carriage returns to prevent log forging
+        // Also remove other control characters that could affect log parsing
+        return input
+            .Replace("\r", "")
+            .Replace("\n", "")
+            .Replace("\t", " ")
+            .Replace("\0", "");
+    }
 
     public GateController(
         ILogger<GateController> logger,
@@ -46,8 +75,8 @@ public class GateController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Gate authorization request for action {ActionType} from {Service}",
-                request.ActionType, request.Context?.Service ?? "unknown");
+                        _logger.LogInformation("Gate authorization request for action {ActionType} from {Service}",
+                            SanitizeForLog(request.ActionType), SanitizeForLog(request.Context?.Service));
 
             // Validate request
             if (string.IsNullOrEmpty(request.ActionType))
@@ -115,7 +144,7 @@ public class GateController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing gate authorization");
-            return StatusCode(500, new { error = "Gate authorization failed", details = ex.Message });
+            return StatusCode(500, new { error = "Gate authorization failed" });
         }
     }
 
@@ -127,8 +156,8 @@ public class GateController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Gate ACK request for action {ActionId} by {Approver}",
-                request.ActionId, request.HumanApprover);
+                        _logger.LogInformation("Gate ACK request for action {ActionId} by {Approver}",
+                            SanitizeForLog(request.ActionId), SanitizeForLog(request.HumanApprover));
 
             // Validate request
             if (string.IsNullOrEmpty(request.ActionId))
@@ -150,7 +179,7 @@ public class GateController : ControllerBase
             var tokenValidation = ValidateDecisionToken(request.DecisionToken);
             if (!tokenValidation.IsValid)
             {
-                _logger.LogWarning("Invalid decision token for ACK: {Error}", tokenValidation.Error);
+                _logger.LogWarning("Invalid decision token for ACK: {Error}", SanitizeForLog(tokenValidation.Error));
                 return BadRequest(new { error = "Invalid decision token", details = tokenValidation.Error });
             }
 
@@ -171,7 +200,7 @@ public class GateController : ControllerBase
             var validApprovers = new[] { requiredApprover, "Bryan Maiden", "GeneralBenjii", "Lara", "Luke" };
             if (!validApprovers.Contains(request.HumanApprover))
             {
-                _logger.LogWarning("Unauthorized approver: {Approver}", request.HumanApprover);
+                _logger.LogWarning("Unauthorized approver: {Approver}", SanitizeForLog(request.HumanApprover));
                 return StatusCode(403, new { error = "Unauthorized approver", approver = request.HumanApprover });
             }
 
@@ -195,8 +224,8 @@ public class GateController : ControllerBase
 
             await _decisionStore.StoreAckAsync(gateAck);
 
-            _logger.LogInformation("Gate ACK granted for {ActionId} by {Approver}, AuditRef: {AuditRef}",
-                request.ActionId, request.HumanApprover, auditRef);
+                        _logger.LogInformation("Gate ACK granted for {ActionId} by {Approver}, AuditRef: {AuditRef}",
+                            SanitizeForLog(request.ActionId), SanitizeForLog(request.HumanApprover), auditRef);
 
             return Ok(new GateAckResponse
             {
@@ -209,7 +238,7 @@ public class GateController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing gate ACK");
-            return StatusCode(500, new { error = "Gate ACK failed", details = ex.Message });
+            return StatusCode(500, new { error = "Gate ACK failed" });
         }
     }
 
@@ -221,7 +250,7 @@ public class GateController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Gate status request for action {ActionId}", actionId);
+            _logger.LogInformation("Gate status request for action {ActionId}", SanitizeForLog(actionId));
 
             var decision = await _decisionStore.GetDecisionAsync(actionId);
             if (decision == null)
@@ -253,7 +282,7 @@ public class GateController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting gate status");
-            return StatusCode(500, new { error = "Failed to get gate status", details = ex.Message });
+            return StatusCode(500, new { error = "Failed to get gate status" });
         }
     }
 
@@ -281,7 +310,7 @@ public class GateController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error validating token");
-            return StatusCode(500, new { error = "Token validation failed", details = ex.Message });
+            return StatusCode(500, new { error = "Token validation failed" });
         }
     }
 
