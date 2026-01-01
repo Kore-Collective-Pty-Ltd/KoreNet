@@ -98,9 +98,6 @@ def generate_mt910_message():
 -}}"""
 
 def main():
-    import urllib3
-    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
     execution_id = f"MT910-KHADIJA-{timestamp}-{uuid4().hex[:8].upper()}"
     output_dir = f"/home/ubuntu/repos/KoreNet/khadija_mt910_force_live_{timestamp}"
@@ -210,8 +207,16 @@ def main():
         "X-Celestial-Sovereign-Quantum": "AUTHORIZED"
     }
     
+    # Use proper TLS verification by default; allow override via env var for debugging only
+    ca_bundle = os.getenv("KORENET_CA_BUNDLE")
+    verify_tls = ca_bundle if ca_bundle else True
+    if os.getenv("KORENET_INSECURE_SKIP_TLS_VERIFY") == "1":
+        import urllib3
+        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+        verify_tls = False
+    
     try:
-        response = requests.post(api_url, json=payload, headers=headers, timeout=15, verify=False)
+        response = requests.post(api_url, json=payload, headers=headers, timeout=15, verify=verify_tls)
         api_result = response.json() if response.status_code == 200 else {"error": response.text, "status_code": response.status_code}
         print(f"  API Response: {response.status_code}")
     except Exception as e:
