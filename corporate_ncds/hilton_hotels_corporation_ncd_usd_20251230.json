@@ -1,0 +1,54 @@
+{
+  "ncd_id": "NCD-HILTON-HOTELS-CORP-20251230",
+  "isin": "US4E7A9C3B15",
+  "coreledger_isin": "CLBK202512304E7A9C",
+  "instrument_type": "NCD",
+  "ncd_type": "COUPON_BEARING",
+  "issuer": {
+    "legal_name": "Hilton Hotels Corporation",
+    "registration_number": "CORP-US-4E7A9C3B",
+    "address": "7930 Jones Branch Drive, McLean, Virginia 22102, United States",
+    "swift_bic": "HLTNUS33",
+    "lei": "549300HILTONHOTELS1",
+    "sector": "Hospitality",
+    "country": "US",
+    "issuer_type": "CORPORATE"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "principal": {
+    "amount": 5000000000,
+    "currency": "USD",
+    "amount_in_words": "Five Billion United States Dollars"
+  },
+  "dates": {
+    "issue_date": "2025-12-30",
+    "maturity_date": "2030-12-30",
+    "term_years": 5,
+    "term_days": 1825
+  },
+  "interest": {
+    "rate": 5.0,
+    "type": "COUPON_BEARING",
+    "day_count_convention": "ACT/360",
+    "payment_frequency": "ANNUAL"
+  },
+  "call_provisions": {
+    "immediately_callable": true,
+    "call_notice_period_days": 0,
+    "call_premium": 0.0
+  },
+  "clearstream": {
+    "registration": true,
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-HILTON-HOTELS-20251230"
+  },
+  "governing_law": "England and Wales",
+  "status": "ISSUED",
+  "created_at": "2025-12-30T00:00:00Z",
+  "blockchain_anchor": "4e7a9c3b15d8f2a6b0c4e8f1a3b5c7d9e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b1"
+}
