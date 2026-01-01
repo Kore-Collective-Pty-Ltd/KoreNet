@@ -207,13 +207,9 @@ def main():
         "X-Celestial-Sovereign-Quantum": "AUTHORIZED"
     }
     
-    # Use proper TLS verification by default; allow override via env var for debugging only
-    ca_bundle = os.getenv("KORENET_CA_BUNDLE")
+    # Use proper TLS verification - supports custom CA bundle via environment variable
+    ca_bundle = os.getenv("KORENET_CA_BUNDLE") or os.getenv("REQUESTS_CA_BUNDLE") or os.getenv("SSL_CERT_FILE")
     verify_tls = ca_bundle if ca_bundle else True
-    if os.getenv("KORENET_INSECURE_SKIP_TLS_VERIFY") == "1":
-        import urllib3
-        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-        verify_tls = False
     
     try:
         response = requests.post(api_url, json=payload, headers=headers, timeout=15, verify=verify_tls)
