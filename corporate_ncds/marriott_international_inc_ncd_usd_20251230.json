@@ -1,0 +1,54 @@
+{
+  "ncd_id": "NCD-MARRIOTT-INTL-INC-20251230",
+  "isin": "US5F8B2D4E26",
+  "coreledger_isin": "CLBK202512305F8B2D",
+  "instrument_type": "NCD",
+  "ncd_type": "COUPON_BEARING",
+  "issuer": {
+    "legal_name": "Marriott International, Inc.",
+    "registration_number": "CORP-US-5F8B2D4E",
+    "address": "10400 Fernwood Road, Bethesda, Maryland 20817, United States",
+    "swift_bic": "MARRUS33",
+    "lei": "549300MARRIOTTINTL1",
+    "sector": "Hospitality",
+    "country": "US",
+    "issuer_type": "CORPORATE"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "principal": {
+    "amount": 5000000000,
+    "currency": "USD",
+    "amount_in_words": "Five Billion United States Dollars"
+  },
+  "dates": {
+    "issue_date": "2025-12-30",
+    "maturity_date": "2030-12-30",
+    "term_years": 5,
+    "term_days": 1825
+  },
+  "interest": {
+    "rate": 5.0,
+    "type": "COUPON_BEARING",
+    "day_count_convention": "ACT/360",
+    "payment_frequency": "ANNUAL"
+  },
+  "call_provisions": {
+    "immediately_callable": true,
+    "call_notice_period_days": 0,
+    "call_premium": 0.0
+  },
+  "clearstream": {
+    "registration": true,
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-MARRIOTT-INTL-20251230"
+  },
+  "governing_law": "England and Wales",
+  "status": "ISSUED",
+  "created_at": "2025-12-30T00:00:00Z",
+  "blockchain_anchor": "5f8b2d4e26a9c3f7b1d5e9f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2"
+}
