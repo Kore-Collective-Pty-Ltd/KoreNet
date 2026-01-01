@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Fabric", "Common.Fab
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fabric.Data", "Fabric.Data\Fabric.Data.csproj", "{F30FE7C7-514F-4863-BE99-6117E6A02D18}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreCardGateway.Module", "KoreCardGateway.Module\KoreCardGateway.Module.csproj", "{1849A6AB-1D89-4056-A79A-E3C35C11BF4A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,6 +40,10 @@ Global
 		{F30FE7C7-514F-4863-BE99-6117E6A02D18}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F30FE7C7-514F-4863-BE99-6117E6A02D18}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F30FE7C7-514F-4863-BE99-6117E6A02D18}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1849A6AB-1D89-4056-A79A-E3C35C11BF4A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1849A6AB-1D89-4056-A79A-E3C35C11BF4A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1849A6AB-1D89-4056-A79A-E3C35C11BF4A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1849A6AB-1D89-4056-A79A-E3C35C11BF4A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
