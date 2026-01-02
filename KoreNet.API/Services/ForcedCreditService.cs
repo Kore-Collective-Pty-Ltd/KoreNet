@@ -122,7 +122,7 @@ namespace KoreNet.API.Services
                 Currency = request.Currency,
                 Reason = request.Reason,
                 RegulatoryAuthCode = request.RegulatoryAuthorizationCode,
-                ExecutionReference = $"EMERGENCY_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
+                ExecutionReference = "PRODUCTION_KOREID_REQUIRED",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
@@ -293,7 +293,7 @@ namespace KoreNet.API.Services
                 // Record in settlement transaction repository
                 var settlementReference = !string.IsNullOrEmpty(settlementResult.TransactionHash) 
                     ? settlementResult.TransactionHash 
-                    : $"FC_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}";
+                    : "PRODUCTION_KOREID_REQUIRED";
                     
                 var settlementEntity = new SettlementTransactionEntity
                 {

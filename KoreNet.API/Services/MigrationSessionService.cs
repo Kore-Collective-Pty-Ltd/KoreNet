@@ -43,7 +43,9 @@ namespace KoreNet.API.Services
             MfaMethod mfaMethod,
             CancellationToken ct = default)
         {
-            var sessionId = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var mfaCode = GenerateMfaCode();
 
             _logger.LogInformation("Creating migration session {SessionId} for user {UserId} with MFA method {MfaMethod}",

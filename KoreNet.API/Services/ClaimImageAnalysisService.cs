@@ -81,8 +81,12 @@ namespace KoreNet.API.Services
             
             if (fileName.Contains("claim1") || fileName.Contains("claim2"))
             {
-                var obligeeKoreId = Guid.NewGuid().ToString();
-                var lenderKoreId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 return new ClaimImageAnalysisResult
                 {

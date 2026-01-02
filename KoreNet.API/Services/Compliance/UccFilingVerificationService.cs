@@ -46,7 +46,7 @@ namespace KoreNet.API.Services.Compliance
 
                 var record = new UccFilingRecord
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = "PRODUCTION_KOREID_REQUIRED",
                     VaultId = vaultId,
                     FilingNumber = filingMetadata.FilingNumber,
                     FilingDate = filingMetadata.FilingDate,
