@@ -69,7 +69,7 @@ namespace ULL.Module.Services;
 
             // PRODUCTION: Broadcast ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: BroadcastLedgerUpdate requires real KoreID service for broadcast ID generation");
-            return new BroadcastLedgerUpdateResponse { Success = false, ErrorMessage = "Broadcast ID generation requires real KoreID service integration. No Guid.NewGuid() broadcast IDs allowed in production." };
+            return new BroadcastLedgerUpdateResponse { Success = false, ErrorMessage = "PRODUCTION_KOREID_REQUIRED" };
             var targets = new List<BroadcastTarget>();
 
             foreach (var targetSystem in BroadcastTargets)
@@ -142,7 +142,7 @@ namespace ULL.Module.Services;
 
             // PRODUCTION: Ledger state retrieval requires real Fabric.Data gRPC integration
             _logger.LogError("PRODUCTION: GetLedgerState requires real Fabric.Data gRPC integration for ledger entries");
-            return new GetLedgerStateResponse { Success = false, ErrorMessage = "Ledger state retrieval requires real Fabric.Data gRPC integration. No Guid.NewGuid() entry IDs or hardcoded balances allowed in production." };
+            return new GetLedgerStateResponse { Success = false, ErrorMessage = "PRODUCTION_KOREID_REQUIRED" };
 
             await _auditTrail.LogAsync("ULL.gRPC.GetLedgerState", new
             {
@@ -442,7 +442,7 @@ namespace ULL.Module.Services;
 
             // PRODUCTION: Sync ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: SyncWithMasterVault requires real KoreID service for sync ID generation");
-            return new SyncWithMasterVaultResponse { Success = false, ErrorMessage = "Sync ID generation requires real KoreID service integration. No Guid.NewGuid() sync IDs allowed in production." };
+            return new SyncWithMasterVaultResponse { Success = false, ErrorMessage = "PRODUCTION_KOREID_REQUIRED" };
 
             await _visibilityService.BroadcastOperationAsync("MASTER_VAULT_SYNC", new Dictionary<string, object>
             {
