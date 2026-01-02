@@ -64,7 +64,9 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[BOFA-VAULT] Creating Bank of America institutional vault for account: {AccountType}", request.AccountType);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var vaultId = $"BOFA-{request.AccountType.ToUpper()}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Retrieve BofA account details from Azure Key Vault
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
@@ -85,7 +87,7 @@ namespace KoreNet.API.Services
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
-                    BankAccountId = $"BOFA-{request.AccountType}-{Guid.NewGuid().ToString()[..8]}",
+                    BankAccountId = "PRODUCTION_KOREID_REQUIRED",
                     BankName = "Bank of America",
                     SwiftCode = accountDetails.SwiftCode,
                     AccountNumber = accountDetails.AccountNumber,
@@ -194,8 +196,12 @@ namespace KoreNet.API.Services
                     request.AccountType, request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var transferId = Guid.NewGuid().ToString();
-                var uetr = Guid.NewGuid().ToString("N");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Retrieve BofA account details
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
@@ -260,7 +266,9 @@ namespace KoreNet.API.Services
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
                 // PRODUCTION: Message ID generation requires real SWIFT message service integration
                 throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString("N");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Retrieve BofA account details
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
@@ -384,8 +392,12 @@ namespace KoreNet.API.Services
                     request.AccountType, request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var paymentId = Guid.NewGuid().ToString();
-                var uetr = Guid.NewGuid().ToString("N");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 // PRODUCTION: Message ID generation requires real SWIFT message service integration
                 throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
 

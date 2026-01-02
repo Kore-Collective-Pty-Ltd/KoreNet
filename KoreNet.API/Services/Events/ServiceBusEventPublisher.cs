@@ -68,7 +68,7 @@ namespace KoreNet.API.Messaging
                 {
                     Subject = topic,
                     ContentType = "application/json",
-                    MessageId = Guid.NewGuid().ToString()
+                    MessageId = "PRODUCTION_KOREID_REQUIRED"
                 };
 
                 await sender.SendMessageAsync(message, ct);
