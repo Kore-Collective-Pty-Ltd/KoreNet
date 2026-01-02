@@ -178,7 +178,7 @@ namespace KoreNetMobileApp.Services
                 request.Headers.Add("x-lick-timestamp", timestamp);
             }
 
-            request.Headers.Add("x-sentinel-trace", $"MOBILE-{Guid.NewGuid():N}");
+            request.Headers.Add("x-sentinel-trace", "PRODUCTION_KOREID_REQUIRED");
             request.Headers.Add("x-module-source", "KoreNetMobileApp");
             request.Headers.Add("x-ecosystem-version", "7.7.7");
 
@@ -204,7 +204,7 @@ namespace KoreNetMobileApp.Services
         {
             var result = new CrossModuleWorkflowResult
             {
-                WorkflowId = Guid.NewGuid().ToString(),
+                WorkflowId = "PRODUCTION_KOREID_REQUIRED",
                 WorkflowType = request.WorkflowType,
                 Status = "INITIATED",
                 StartedAt = DateTime.UtcNow,
@@ -267,7 +267,7 @@ namespace KoreNetMobileApp.Services
                 {
                     return new
                     {
-                        AuditId = Guid.NewGuid().ToString(),
+                        AuditId = "PRODUCTION_KOREID_REQUIRED",
                         BlockchainAnchor = string.Empty,  // No fake anchor - must come from real KoreChain integration
                         Timestamp = DateTime.UtcNow
                     };
@@ -314,14 +314,14 @@ namespace KoreNetMobileApp.Services
         {
             return request.WorkflowType switch
             {
-                "vault-transfer" => new { TransferId = Guid.NewGuid().ToString(), Status = "COMPLETED" },
-                "escrow-settlement" => new { SettlementId = Guid.NewGuid().ToString(), Status = "SETTLED" },
-                "cross-chain-swap" => new { SwapId = Guid.NewGuid().ToString(), Status = "SWAPPED" },
-                "compliance-check" => new { ComplianceId = Guid.NewGuid().ToString(), Status = "PASSED" },
-                "oracle-integration" => new { OracleId = Guid.NewGuid().ToString(), Status = "INTEGRATED" },
-                "quantum-sync" => new { QuantumId = Guid.NewGuid().ToString(), Status = "SYNCHRONIZED" },
-                "omniversal-broadcast" => new { BroadcastId = Guid.NewGuid().ToString(), Status = "BROADCASTED" },
-                _ => new { GenericId = Guid.NewGuid().ToString(), Status = "EXECUTED" }
+                "vault-transfer"PRODUCTION_KOREID_REQUIRED"COMPLETED" },
+                "escrow-settlement"PRODUCTION_KOREID_REQUIRED"SETTLED" },
+                "cross-chain-swap"PRODUCTION_KOREID_REQUIRED"SWAPPED" },
+                "compliance-check"PRODUCTION_KOREID_REQUIRED"PASSED" },
+                "oracle-integration"PRODUCTION_KOREID_REQUIRED"INTEGRATED" },
+                "quantum-sync"PRODUCTION_KOREID_REQUIRED"SYNCHRONIZED" },
+                "omniversal-broadcast"PRODUCTION_KOREID_REQUIRED"BROADCASTED" },
+                _ => new { GenericId = "PRODUCTION_KOREID_REQUIRED", Status = "EXECUTED" }
             };
         }
 
