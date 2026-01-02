@@ -161,7 +161,9 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class ReconcileAction
     {
-        public string ActionId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string TransactionId { get; set; } = string.Empty;
         public string ActionType { get; set; } = string.Empty;
         public string IdempotencyKey { get; set; } = string.Empty;
@@ -278,7 +280,9 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class GenesisReconcileJobMessage
     {
-        public string JobId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string RunId { get; set; } = string.Empty;
         public string Environment { get; set; } = string.Empty;
         public List<ReconcileAction> Actions { get; set; } = new();
@@ -327,7 +331,9 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class GenesisReconcileCompletionCertificate
     {
-        public string CertificateId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string RunId { get; set; } = string.Empty;
         public string ConfigHash { get; set; } = string.Empty;
         public string Environment { get; set; } = string.Empty;
@@ -387,7 +393,9 @@ namespace Common.Fabric.Genesis.Reconcile
         public const string TriggerId = "KRPT_SENTINEL_GENESIS_RECONCILE";
 
         public string TriggerTypeValue { get; set; } = TriggerType;
-        public string TriggerIdValue { get; set; } = $"KRPT-GENESIS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..48];
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public GenesisReconcileRequest Request { get; set; } = new();
         public string LickSignature { get; set; } = string.Empty;
@@ -402,7 +410,9 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class LogicAppWebhookPayload
     {
-        public string WebhookId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string WebhookSecret { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public GenesisReconcileRequest Request { get; set; } = new();
@@ -414,7 +424,9 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class OpsNotificationMessage
     {
-        public string NotificationId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string RunId { get; set; } = string.Empty;
         public string NotificationType { get; set; } = string.Empty;
         public string Subject { get; set; } = string.Empty;
