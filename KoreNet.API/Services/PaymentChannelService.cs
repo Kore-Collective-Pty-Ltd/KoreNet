@@ -363,17 +363,11 @@ namespace KoreNet.API.Services
                 $"Amount: {request.Amount} {request.Currency}");
         }
 
-        private async Task<FedNowCreditResult> ProcessFedNowCreditAsync(UsdcToFedNowRequest request)
+        private Task<FedNowCreditResult> ProcessFedNowCreditAsync(UsdcToFedNowRequest request)
         {
-            // PRODUCTION: Real payment channel operation via service
-            await Task.CompletedTask;
-            return new FedNowCreditResult
-            {
-                Reference = $"FN{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(1000, 9999)}",
-                Amount = request.UsdcAmount,
-                Account = request.FedNowAccount,
-                ProcessingTime = 0.4
-            };
+            // PRODUCTION: FedNow credit processing requires real FedNow API integration
+            _logger.LogError("PRODUCTION: ProcessFedNowCreditAsync requires real FedNow API integration");
+            throw new InvalidOperationException($"FedNow credit processing requires real FedNow API integration. No Random() reference generation allowed in production. Amount: {request.UsdcAmount}, Account: {request.FedNowAccount}");
         }
 
         private async Task<SkrXMintingResult> MintSkrXTokensAsync(VisaToSkrXRequest request)
