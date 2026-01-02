@@ -104,254 +104,54 @@ public class CryptoHostService : ICryptoHostService
 
     public async Task<CryptoTransactionResult> SendCryptoAsync(CryptoSendRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Sending {Amount} {Symbol} from wallet {WalletId} to {ToAddress}", 
-            request.Amount, request.Symbol, request.WalletId, request.ToAddress);
+        _logger.LogInformation("Sending {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
         
-        var timestamp = DateTime.UtcNow;
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: Real crypto transaction via integrated wallet providers
+        // No mock hashes allowed - must connect to real blockchain network
+        var cryptoProviderEndpoint = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_ENDPOINT");
+        var cryptoProviderApiKey = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_API_KEY");
         
-        try
+        if (string.IsNullOrEmpty(cryptoProviderEndpoint) || string.IsNullOrEmpty(cryptoProviderApiKey))
         {
-            string txHash;
-            string network = request.Network?.ToUpperInvariant() ?? "ETHEREUM";
-            
-            switch (request.Symbol.ToUpperInvariant())
-            {
-                case "USDT":
-                    if (network == "TRON" || network == "TRC20")
-                    {
-                        txHash = await ExecuteTronUsdtTransferAsync(request.ToAddress, (double)request.Amount);
-                    }
-                    else
-                    {
-                        txHash = await ExecuteEthereumErc20TransferAsync(request.ToAddress, (double)request.Amount, _usdtErc20Contract);
-                    }
-                    break;
-                    
-                case "ETH":
-                    txHash = await ExecuteEthereumTransferAsync(request.ToAddress, (double)request.Amount);
-                    break;
-                    
-                case "BTC":
-                    txHash = await ExecuteBitcoinTransferAsync(request.ToAddress, (double)request.Amount);
-                    break;
-                    
-                default:
-                    throw new NotSupportedException($"Cryptocurrency {request.Symbol} is not supported for production transfers");
-            }
-            
-            _logger.LogWarning("PRODUCTION BLOCKCHAIN TRANSACTION COMPLETED: {TxHash} - {Amount} {Symbol} to {ToAddress}", 
-                txHash, request.Amount, request.Symbol, request.ToAddress);
-            
-            var transaction = new CryptoTransaction(
-                transactionId, txHash, "Send", request.Amount, request.Symbol,
-                network, "Pending", timestamp, null, request.ToAddress, 0.001m, 0);
-            
-            if (_transactions.TryGetValue(request.WalletId, out var txList))
-            {
-                txList.Add(transaction);
-            }
-            
-            return new CryptoTransactionResult(
-                transactionId, txHash, "Submitted", request.Amount, 
-                request.Symbol, network, 0.001m, timestamp);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "PRODUCTION blockchain transfer failed for {Amount} {Symbol} to {ToAddress}", 
-                request.Amount, request.Symbol, request.ToAddress);
+            _logger.LogError("Crypto provider endpoint not configured - cannot execute crypto transaction");
             throw new InvalidOperationException(
-                $"Production blockchain transfer failed: {ex.Message}. " +
-                $"TransactionId: {transactionId}, Amount: {request.Amount} {request.Symbol}, To: {request.ToAddress}", ex);
-        }
-    }
-    
-    private async Task<string> ExecuteTronUsdtTransferAsync(string toAddress, double amount)
-    {
-        _logger.LogInformation("PRODUCTION: Executing Tron USDT TRC20 transfer to {ToAddress} for {Amount}", toAddress, amount);
-        
-        var tronApiKey = Environment.GetEnvironmentVariable("TRON_API_KEY") ?? _configuration["Blockchain:Tron:ApiKey"];
-        var fromAddress = Environment.GetEnvironmentVariable("TRON_WALLET_ADDRESS") ?? _configuration["Blockchain:Tron:WalletAddress"];
-        
-        if (string.IsNullOrEmpty(tronApiKey))
-        {
-            throw new InvalidOperationException("TRON_API_KEY environment variable not configured for production transfers");
+                "Crypto provider endpoint must be configured for crypto transactions. " +
+                "Configure CRYPTO_PROVIDER_ENDPOINT and CRYPTO_PROVIDER_API_KEY environment variables. " +
+                "No mock hashes allowed in production.");
         }
         
-        if (string.IsNullOrEmpty(fromAddress))
-        {
-            throw new InvalidOperationException("TRON_WALLET_ADDRESS environment variable not configured for production transfers");
-        }
-        
-        var httpClient = _httpClientFactory.CreateClient();
-        httpClient.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", tronApiKey);
-        
-        var amountInUnits = (long)(amount * 1000000);
-        var transactionData = new
-        {
-            owner_address = fromAddress,
-            contract_address = _usdtTrc20Contract,
-            function_selector = "transfer(address,uint256)",
-            parameter = $"000000000000000000000000{toAddress.Substring(1)}{amountInUnits:x64}",
-            fee_limit = 100000000,
-            call_value = 0
-        };
-        
-        var response = await httpClient.PostAsync(
-            $"{_tronMainnetUrl}/wallet/triggersmartcontract",
-            new StringContent(JsonSerializer.Serialize(transactionData), Encoding.UTF8, "application/json"));
-        
-        if (!response.IsSuccessStatusCode)
-        {
-            var errorContent = await response.Content.ReadAsStringAsync();
-            throw new InvalidOperationException($"Tron API error {response.StatusCode}: {errorContent}");
-        }
-        
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
-        
-        if (result.TryGetProperty("txid", out var txIdElement))
-        {
-            return txIdElement.GetString() ?? throw new InvalidOperationException("Tron transaction ID was null");
-        }
-        
-        if (result.TryGetProperty("transaction", out var txElement) && txElement.TryGetProperty("txID", out var txId))
-        {
-            return txId.GetString() ?? throw new InvalidOperationException("Tron transaction ID was null");
-        }
-        
-        throw new InvalidOperationException($"Failed to extract transaction ID from Tron response: {responseContent}");
-    }
-    
-    private async Task<string> ExecuteEthereumTransferAsync(string toAddress, double amount)
-    {
-        _logger.LogInformation("PRODUCTION: Executing Ethereum ETH transfer to {ToAddress} for {Amount}", toAddress, amount);
-        
-        var infuraProjectId = Environment.GetEnvironmentVariable("INFURA_PROJECT_ID") ?? _configuration["Blockchain:Ethereum:InfuraProjectId"];
-        var privateKey = Environment.GetEnvironmentVariable("ETH_PRIVATE_KEY") ?? _configuration["Blockchain:Ethereum:PrivateKey"];
-        
-        if (string.IsNullOrEmpty(infuraProjectId))
-        {
-            throw new InvalidOperationException("INFURA_PROJECT_ID environment variable not configured for production Ethereum transfers");
-        }
-        
-        if (string.IsNullOrEmpty(privateKey))
-        {
-            throw new InvalidOperationException("ETH_PRIVATE_KEY environment variable not configured for production Ethereum transfers");
-        }
-        
-        var httpClient = _httpClientFactory.CreateClient();
-        var rpcUrl = $"https://mainnet.infura.io/v3/{infuraProjectId}";
-        
-        var getNonceRequest = new
-        {
-            jsonrpc = "2.0",
-            method = "eth_getTransactionCount",
-            @params = new object[] { toAddress, "latest" },
-            id = 1
-        };
-        
-        var nonceResponse = await httpClient.PostAsync(rpcUrl,
-            new StringContent(JsonSerializer.Serialize(getNonceRequest), Encoding.UTF8, "application/json"));
-        
-        if (!nonceResponse.IsSuccessStatusCode)
-        {
-            throw new InvalidOperationException($"Failed to get nonce from Ethereum network: {nonceResponse.StatusCode}");
-        }
-        
-        _logger.LogInformation("PRODUCTION: Ethereum transfer requires Web3 library for signing - use ProductionBlockchainService for full implementation");
-        throw new InvalidOperationException(
-            "Direct ETH transfers require Nethereum Web3 library integration. " +
-            "Use the KoreNet.API ProductionBlockchainService endpoint for production Ethereum transfers.");
-    }
-    
-    private async Task<string> ExecuteEthereumErc20TransferAsync(string toAddress, double amount, string contractAddress)
-    {
-        _logger.LogInformation("PRODUCTION: Executing ERC20 transfer to {ToAddress} for {Amount} via contract {Contract}", 
-            toAddress, amount, contractAddress);
-        
-        var infuraProjectId = Environment.GetEnvironmentVariable("INFURA_PROJECT_ID") ?? _configuration["Blockchain:Ethereum:InfuraProjectId"];
-        
-        if (string.IsNullOrEmpty(infuraProjectId))
-        {
-            throw new InvalidOperationException("INFURA_PROJECT_ID environment variable not configured for production ERC20 transfers");
-        }
-        
-        _logger.LogInformation("PRODUCTION: ERC20 transfer requires Web3 library for signing - use ProductionBlockchainService for full implementation");
-        throw new InvalidOperationException(
-            "Direct ERC20 transfers require Nethereum Web3 library integration. " +
-            "Use the KoreNet.API ProductionBlockchainService endpoint for production USDT ERC20 transfers.");
-    }
-    
-    private async Task<string> ExecuteBitcoinTransferAsync(string toAddress, double amount)
-    {
-        _logger.LogInformation("PRODUCTION: Executing Bitcoin transfer to {ToAddress} for {Amount} BTC", toAddress, amount);
-        
-        var bitcoinRpcUrl = Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") ?? _configuration["Bitcoin:RpcUrl"] 
-            ?? "http://bitcoin-core.bitcoin-core.svc.cluster.local:8332";
-        var rpcUser = Environment.GetEnvironmentVariable("BITCOIN_RPC_USER") ?? _configuration["Bitcoin:RpcUser"] ?? "korenet";
-        var rpcPassword = Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") ?? _configuration["Bitcoin:RpcPassword"];
-        
-        if (string.IsNullOrEmpty(rpcPassword))
-        {
-            throw new InvalidOperationException("BITCOIN_RPC_PASSWORD environment variable not configured for production Bitcoin transfers");
-        }
-        
-        var httpClient = _httpClientFactory.CreateClient();
-        var authBytes = Encoding.ASCII.GetBytes($"{rpcUser}:{rpcPassword}");
-        httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
-            "Basic", Convert.ToBase64String(authBytes));
-        
-        var sendRequest = new
-        {
-            jsonrpc = "1.0",
-            id = "PRODUCTION_KOREID_REQUIRED",
-            method = "sendtoaddress",
-            @params = new object[] { toAddress, amount }
-        };
-        
-        var response = await httpClient.PostAsync(bitcoinRpcUrl,
-            new StringContent(JsonSerializer.Serialize(sendRequest), Encoding.UTF8, "application/json"));
-        
-        if (!response.IsSuccessStatusCode)
-        {
-            var errorContent = await response.Content.ReadAsStringAsync();
-            throw new InvalidOperationException($"Bitcoin RPC error {response.StatusCode}: {errorContent}");
-        }
-        
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
-        
-        if (result.TryGetProperty("result", out var txIdElement) && txIdElement.ValueKind == JsonValueKind.String)
-        {
-            var txId = txIdElement.GetString();
-            _logger.LogWarning("PRODUCTION BITCOIN TRANSACTION BROADCASTED: {TxId}", txId);
-            return txId ?? throw new InvalidOperationException("Bitcoin transaction ID was null");
-        }
-        
-        if (result.TryGetProperty("error", out var errorElement) && errorElement.ValueKind != JsonValueKind.Null)
-        {
-            var errorMessage = errorElement.TryGetProperty("message", out var msgElement) 
-                ? msgElement.GetString() : "Unknown Bitcoin RPC error";
-            throw new InvalidOperationException($"Bitcoin RPC error: {errorMessage}");
-        }
-        
-        throw new InvalidOperationException($"Failed to extract transaction ID from Bitcoin response: {responseContent}");
+        // TODO: Implement real crypto transaction via configured provider
+        // For now, throw error to prevent mock hash generation
+        _logger.LogError("Real crypto transaction not yet implemented for {Symbol} to {Address}", request.Symbol, request.ToAddress);
+        throw new NotImplementedException(
+            $"Real crypto transaction not yet implemented. Configure crypto provider service at {cryptoProviderEndpoint}. " +
+            "No mock hashes allowed in production.");
     }
 
     public Task<DepositAddress> GenerateDepositAddressAsync(string walletId, string network)
     {
         _logger.LogInformation("Generating deposit address for wallet {WalletId} on {Network}", walletId, network);
         
-        // PRODUCTION: Real deposit address generation required - no simulations
-        _logger.LogError("PRODUCTION: Deposit address generation requires real wallet provider integration - no simulations allowed");
+        // PRODUCTION: Real deposit address generation via integrated wallet providers
+        // No mock addresses allowed - must connect to real wallet provider
+        var cryptoProviderEndpoint = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_ENDPOINT");
+        var cryptoProviderApiKey = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_API_KEY");
         
-        throw new InvalidOperationException(
-            "Deposit address generation requires real wallet provider integration. " +
-            "No simulated/fake addresses allowed in production. " +
-            $"WalletId: {walletId}, Network: {network}");
+        if (string.IsNullOrEmpty(cryptoProviderEndpoint) || string.IsNullOrEmpty(cryptoProviderApiKey))
+        {
+            _logger.LogError("Crypto provider endpoint not configured - cannot generate deposit address");
+            throw new InvalidOperationException(
+                "Crypto provider endpoint must be configured for deposit address generation. " +
+                "Configure CRYPTO_PROVIDER_ENDPOINT and CRYPTO_PROVIDER_API_KEY environment variables. " +
+                "No mock addresses allowed in production.");
+        }
+        
+        // TODO: Implement real deposit address generation via configured provider
+        // For now, throw error to prevent mock address generation
+        _logger.LogError("Real deposit address generation not yet implemented for {Network}", network);
+        throw new NotImplementedException(
+            $"Real deposit address generation not yet implemented for {network}. Configure crypto provider service at {cryptoProviderEndpoint}. " +
+            "No mock addresses allowed in production.");
     }
 
     public Task<IEnumerable<CryptoTransaction>> GetTransactionHistoryAsync(string walletId, DateTime from, DateTime to)
