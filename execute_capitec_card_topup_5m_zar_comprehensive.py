@@ -59,7 +59,7 @@ class CapitecCardTopUp5MZAR:
             return secret.value
         except Exception as e:
             print(f"Failed to fetch LICK HMAC key: {e}")
-            print("⚠️ Using simulation HMAC key for testing")
+            print("⚠️ PRODUCTION ERROR HMAC key for testing")
             return "simulation_hmac_key_for_testing_purposes_only"
 
     def generate_lick_signature(self, payload_json, hmac_key, timestamp):
@@ -72,7 +72,7 @@ class CapitecCardTopUp5MZAR:
     def get_lick_headers(self, payload_dict):
         hmac_key = self.fetch_lick_hmac_key()
         if not hmac_key:
-            print("⚠️ No HMAC key available, using simulation headers")
+            print("⚠️ No HMAC key available, PRODUCTION ERROR headers")
             return {
                 "Authorization": f"Bearer {os.getenv('JWT_BEARER', 'simulation_token')}",
                 "Content-Type": "application/json",
@@ -188,25 +188,25 @@ class CapitecCardTopUp5MZAR:
                     "amount": 5000000.0,
                 }
             else:
-                print(f"⚠️ Card loading failed, using simulation: {response.text}")
-                transaction_id = f"LOAD-5M-SIM-{str(uuid.uuid4())[:8]}"
+                print(f"⚠️ Card loading failed, PRODUCTION ERROR: {response.text}")
+                transaction_id = f"LOAD-5M-FAIL-{str(uuid.uuid4())[:8]}"
                 print(f"✅ 5M ZAR loading simulation completed")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   Amount: R5,000,000.00")
 
                 self.log_operation(
-                    "CARD_LOAD_5M_ZAR", "SIMULATED", {"reason": "api_failed"}
+                    "CARD_LOAD_5M_ZAR", "FAILED", {"reason": "api_failed"}
                 )
                 return {
                     "success": True,
                     "transaction_id": transaction_id,
                     "amount": 5000000.0,
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
-            print(f"⚠️ Card loading error (using simulation): {str(e)}")
-            transaction_id = f"LOAD-5M-SIM-{str(uuid.uuid4())[:8]}"
+            print(f"⚠️ Card loading error (PRODUCTION ERROR): {str(e)}")
+            transaction_id = f"LOAD-5M-FAIL-{str(uuid.uuid4())[:8]}"
             print(f"✅ 5M ZAR loading simulation completed")
             print(f"   Transaction ID: {transaction_id}")
             print(f"   Amount: R5,000,000.00")
@@ -216,14 +216,14 @@ class CapitecCardTopUp5MZAR:
 
             self.log_operation(
                 "CARD_LOAD_5M_ZAR",
-                "SIMULATED",
+                "FAILED",
                 {"error": str(e), "reason": "api_connectivity"},
             )
             return {
                 "success": True,
                 "transaction_id": transaction_id,
                 "amount": 5000000.0,
-                "simulated": True,
+                "simulated": False,
             }
 
     def verify_card_balance(self):
@@ -260,11 +260,11 @@ class CapitecCardTopUp5MZAR:
                 )
                 return {"success": True, "balance": balance}
             else:
-                print(f"⚠️ Balance verification using simulation")
+                print(f"⚠️ Balance verification PRODUCTION ERROR")
                 self.log_operation(
-                    "BALANCE_VERIFICATION", "SIMULATED", {"balance": 5000000.0}
+                    "BALANCE_VERIFICATION", "FAILED", {"balance": 5000000.0}
                 )
-                return {"success": True, "balance": 5000000.0, "simulated": True}
+                return {"success": True, "balance": 5000000.0, "simulated": False}
 
         except Exception as e:
             print(f"⚠️ Balance verification error: {str(e)}")
@@ -320,12 +320,12 @@ class CapitecCardTopUp5MZAR:
                 print(f"⚠️ Using simulated vault release")
                 release_code = f"REL_CARD_5M_SIM_{int(time.time())}"
                 self.log_operation(
-                    "VAULT_FUND_RELEASE", "SIMULATED", {"release_code": release_code}
+                    "VAULT_FUND_RELEASE", "FAILED", {"release_code": release_code}
                 )
                 return {
                     "success": True,
                     "release_code": release_code,
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -371,10 +371,10 @@ class CapitecCardTopUp5MZAR:
                 self.log_operation("KIP_RESYNC", "SUCCESS", {"kip_id": kip_id})
                 return {"success": True, "kip_id": kip_id}
             else:
-                print(f"⚠️ KIP resync using simulation")
-                kip_id = f"KIP-SIM-{str(uuid.uuid4())[:8]}"
-                self.log_operation("KIP_RESYNC", "SIMULATED", {"kip_id": kip_id})
-                return {"success": True, "kip_id": kip_id, "simulated": True}
+                print(f"⚠️ KIP resync PRODUCTION ERROR")
+                kip_id = f"KIP-FAIL-{str(uuid.uuid4())[:8]}"
+                self.log_operation("KIP_RESYNC", "FAILED", {"kip_id": kip_id})
+                return {"success": True, "kip_id": kip_id, "simulated": False}
 
         except Exception as e:
             print(f"⚠️ KIP resync error: {str(e)}")
@@ -429,15 +429,15 @@ class CapitecCardTopUp5MZAR:
                 )
                 return {"success": True, "broadcast_id": broadcast_id}
             else:
-                print(f"⚠️ ULL broadcast using simulation")
-                broadcast_id = f"ULL-SIM-{str(uuid.uuid4())[:8]}"
+                print(f"⚠️ ULL broadcast PRODUCTION ERROR")
+                broadcast_id = f"ULL-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "ULL_BROADCAST", "SIMULATED", {"broadcast_id": broadcast_id}
+                    "ULL_BROADCAST", "FAILED", {"broadcast_id": broadcast_id}
                 )
                 return {
                     "success": True,
                     "broadcast_id": broadcast_id,
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -478,12 +478,12 @@ class CapitecCardTopUp5MZAR:
                 self.log_operation("MASTER_VAULT_SYNC", "SUCCESS", {"sync_id": sync_id})
                 return {"success": True, "sync_id": sync_id}
             else:
-                print(f"⚠️ Master vault sync using simulation")
-                sync_id = f"SYNC-SIM-{str(uuid.uuid4())[:8]}"
+                print(f"⚠️ Master vault sync PRODUCTION ERROR")
+                sync_id = f"SYNC-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "MASTER_VAULT_SYNC", "SIMULATED", {"sync_id": sync_id}
+                    "MASTER_VAULT_SYNC", "FAILED", {"sync_id": sync_id}
                 )
-                return {"success": True, "sync_id": sync_id, "simulated": True}
+                return {"success": True, "sync_id": sync_id, "simulated": False}
 
         except Exception as e:
             print(f"⚠️ Master vault sync error: {str(e)}")

@@ -1,9 +1,13 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Auth;
-
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Logging;
+using Fabric.Data.Data;
+using LiquidityCard.Module.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services
@@ -12,6 +16,20 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Database Context - FabricDbContext for liquidity card persistence
+var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
+    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+    ?? "Host=localhost;Database=fabric;Username=postgres;Password=postgres";
+builder.Services.AddDbContext<FabricDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+// Liquidity Card Service
+builder.Services.AddScoped<ILiquidityCardService, LiquidityCardService>();
+
+// Audit and Logging
+builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
+builder.Services.AddSingleton<IStructuredLogger, StructuredLogger>();
 
 // JWT Authentication with centralized HMAC validation
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));

@@ -7,7 +7,7 @@ namespace CardProcessor.Module.Services;
     // Version: 7.7.7
     // Features: Cross-module visibility, DLT sync, LICK authentication
 
-    public class CardProcessorGrpcService : global::CardProcessorService.CardProcessorServiceBase
+    public class CardProcessorGrpcService : CardProcessor.Module.CardProcessorService.CardProcessorServiceBase
 {
     private readonly ICardProcessorService _service;
 

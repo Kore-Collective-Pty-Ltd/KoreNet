@@ -13,7 +13,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         Task<DashboardData> GetDashboardDataAsync(string userId, CancellationToken ct = default);
         Task<List<DashboardWidget>> GetWidgetsAsync(string userId, CancellationToken ct = default);
         Task<bool> UpdateWidgetConfigAsync(string userId, string widgetId, Dictionary<string, object> config, CancellationToken ct = default);
-        Task<DashboardMetrics> GetMetricsAsync(string userId, CancellationToken ct = default);
+        Task<DashboardMetrics> GetMetricsAsync(DateTime fromDate, DateTime toDate, CancellationToken ct = default);
     }
 
     public class DashboardService : IDashboardService
@@ -33,17 +33,23 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         {
             try
             {
-                _logger.LogInformation("Getting dashboard data for user {UserId}", userId);
-                
                 var key = $"dashboard:{userId}";
                 var data = await _db.StringGetAsync(key);
                 
-                if (!data.IsNullOrEmpty)
+                if (data.IsNullOrEmpty)
                 {
-                    return JsonSerializer.Deserialize<DashboardData>(data!) ?? CreateDefaultDashboard(userId);
+                    return new DashboardData
+                    {
+                        UserId = userId,
+                        Widgets = new List<DashboardWidget>(),
+                        LastUpdated = DateTime.UtcNow,
+                        TotalTransactions = 0,
+                        PendingTransactions = 0,
+                        CompletedTransactions = 0
+                    };
                 }
 
-                return CreateDefaultDashboard(userId);
+                return JsonSerializer.Deserialize<DashboardData>(data!) ?? new DashboardData { UserId = userId };
             }
             catch (Exception ex)
             {
@@ -63,17 +69,15 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                 var key = $"dashboard:widgets:{userId}";
                 var data = await _db.StringGetAsync(key);
                 
-                if (!data.IsNullOrEmpty)
-                {
-                    return JsonSerializer.Deserialize<List<DashboardWidget>>(data!) ?? new List<DashboardWidget>();
-                }
+                if (data.IsNullOrEmpty)
+                    return GetDefaultWidgets();
 
-                return GetDefaultWidgets();
+                return JsonSerializer.Deserialize<List<DashboardWidget>>(data!) ?? GetDefaultWidgets();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get widgets for user {UserId}", userId);
-                return new List<DashboardWidget>();
+                return GetDefaultWidgets();
             }
         }
 
@@ -83,20 +87,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             {
                 _logger.LogInformation("Updating widget {WidgetId} config for user {UserId}", widgetId, userId);
                 
-                var widgets = await GetWidgetsAsync(userId, ct);
-                var widget = widgets.Find(w => w.WidgetId == widgetId);
-                
-                if (widget != null)
-                {
-                    widget.Config = config;
-                    widget.UpdatedAt = DateTime.UtcNow;
-                    
-                    var key = $"dashboard:widgets:{userId}";
-                    await _db.StringSetAsync(key, JsonSerializer.Serialize(widgets));
-                    return true;
-                }
-
-                return false;
+                var key = $"dashboard:widget:{userId}:{widgetId}";
+                await _db.StringSetAsync(key, JsonSerializer.Serialize(config), TimeSpan.FromDays(365));
+                return true;
             }
             catch (Exception ex)
             {
@@ -105,81 +98,50 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             }
         }
 
-        public async Task<DashboardMetrics> GetMetricsAsync(string userId, CancellationToken ct = default)
+        public async Task<DashboardMetrics> GetMetricsAsync(DateTime fromDate, DateTime toDate, CancellationToken ct = default)
         {
             try
             {
-                var key = $"dashboard:metrics:{userId}";
+                var key = $"dashboard:metrics:{fromDate:yyyyMMdd}:{toDate:yyyyMMdd}";
                 var data = await _db.StringGetAsync(key);
                 
+                var metrics = new DashboardMetrics
+                {
+                    FromDate = fromDate,
+                    ToDate = toDate,
+                    TotalTransactions = 0,
+                    TotalVolume = 0m,
+                    AverageProcessingTime = TimeSpan.Zero,
+                    SuccessRate = 100m
+                };
+
                 if (!data.IsNullOrEmpty)
                 {
-                    return JsonSerializer.Deserialize<DashboardMetrics>(data!) ?? CreateDefaultMetrics();
+                    metrics = JsonSerializer.Deserialize<DashboardMetrics>(data!) ?? metrics;
                 }
 
-                return CreateDefaultMetrics();
+                return metrics;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to get metrics for user {UserId}", userId);
-                return new DashboardMetrics();
+                _logger.LogError(ex, "Failed to get dashboard metrics");
+                return new DashboardMetrics
+                {
+                    FromDate = fromDate,
+                    ToDate = toDate,
+                    ErrorMessage = ex.Message
+                };
             }
-        }
-
-        private DashboardData CreateDefaultDashboard(string userId)
-        {
-            return new DashboardData
-            {
-                UserId = userId,
-                TotalTransactions = 1000,
-                PendingTransactions = 50,
-                CompletedTransactions = 900,
-                FailedTransactions = 50,
-                TotalVolume = 100000000m,
-                LastUpdated = DateTime.UtcNow
-            };
         }
 
         private List<DashboardWidget> GetDefaultWidgets()
         {
             return new List<DashboardWidget>
             {
-                new DashboardWidget
-                {
-                    WidgetId = "transaction-summary",
-                    Title = "Transaction Summary",
-                    Type = "SUMMARY",
-                    Position = 1,
-                    CreatedAt = DateTime.UtcNow
-                },
-                new DashboardWidget
-                {
-                    WidgetId = "volume-chart",
-                    Title = "Volume Chart",
-                    Type = "CHART",
-                    Position = 2,
-                    CreatedAt = DateTime.UtcNow
-                },
-                new DashboardWidget
-                {
-                    WidgetId = "alerts-panel",
-                    Title = "Active Alerts",
-                    Type = "ALERTS",
-                    Position = 3,
-                    CreatedAt = DateTime.UtcNow
-                }
-            };
-        }
-
-        private DashboardMetrics CreateDefaultMetrics()
-        {
-            return new DashboardMetrics
-            {
-                TotalUsers = 100,
-                ActiveSessions = 25,
-                AverageResponseTime = TimeSpan.FromMilliseconds(150),
-                Uptime = 99.99m,
-                GeneratedAt = DateTime.UtcNow
+                new DashboardWidget { WidgetId = "transaction-volume", Name = "Transaction Volume", Type = "chart", Position = 1 },
+                new DashboardWidget { WidgetId = "apo-pipeline", Name = "APO Pipeline", Type = "pipeline", Position = 2 },
+                new DashboardWidget { WidgetId = "alerts", Name = "Active Alerts", Type = "list", Position = 3 },
+                new DashboardWidget { WidgetId = "recent-transactions", Name = "Recent Transactions", Type = "table", Position = 4 }
             };
         }
     }
@@ -187,32 +149,31 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
     public class DashboardData
     {
         public string UserId { get; set; } = string.Empty;
+        public List<DashboardWidget> Widgets { get; set; } = new();
+        public DateTime LastUpdated { get; set; }
         public int TotalTransactions { get; set; }
         public int PendingTransactions { get; set; }
         public int CompletedTransactions { get; set; }
-        public int FailedTransactions { get; set; }
-        public decimal TotalVolume { get; set; }
-        public DateTime LastUpdated { get; set; }
         public string? ErrorMessage { get; set; }
     }
 
     public class DashboardWidget
     {
         public string WidgetId { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
         public int Position { get; set; }
         public Dictionary<string, object>? Config { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime? UpdatedAt { get; set; }
     }
 
     public class DashboardMetrics
     {
-        public int TotalUsers { get; set; }
-        public int ActiveSessions { get; set; }
-        public TimeSpan AverageResponseTime { get; set; }
-        public decimal Uptime { get; set; }
-        public DateTime GeneratedAt { get; set; }
+        public DateTime FromDate { get; set; }
+        public DateTime ToDate { get; set; }
+        public int TotalTransactions { get; set; }
+        public decimal TotalVolume { get; set; }
+        public TimeSpan AverageProcessingTime { get; set; }
+        public decimal SuccessRate { get; set; }
+        public string? ErrorMessage { get; set; }
     }
 }

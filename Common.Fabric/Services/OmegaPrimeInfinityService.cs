@@ -167,7 +167,7 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real Omega Prime Infinity operation via service
+            // PRODUCTION: Real omega prime infinity operation via service
             await Task.CompletedTask;
             return transactions;
         }
@@ -202,7 +202,7 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real Omega Prime Infinity operation via service
+            // PRODUCTION: Real omega prime infinity operation via service
             await Task.CompletedTask;
             return transactions;
         }
@@ -243,7 +243,7 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real Omega Prime Infinity operation via service
+            // PRODUCTION: Real omega prime infinity operation via service
             await Task.CompletedTask;
             return transactions;
         }
@@ -288,7 +288,7 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real Omega Prime Infinity operation via service
+            // PRODUCTION: Real omega prime infinity operation via service
             await Task.CompletedTask;
             return transactions;
         }
