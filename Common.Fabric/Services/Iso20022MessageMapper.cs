@@ -46,12 +46,16 @@ namespace Common.Fabric.Services
                 receiverAccount = request.ReceiverAccount
             });
 
-            var uetr = string.IsNullOrEmpty(request.Uetr) 
-                ? Guid.NewGuid().ToString() 
-                : request.Uetr;
+            // PRODUCTION: UETR generation requires real SWIFT message service integration
+            if (string.IsNullOrEmpty(request.Uetr))
+            {
+                throw new InvalidOperationException("UETR generation requires real SWIFT message service integration. No Guid.NewGuid() UETR generation allowed in production.");
+            }
+            var uetr = request.Uetr;
 
             var endToEndId = EmbedBitcoinTxidInEndToEndId(request.BitcoinTxId);
-            var instructionId = $"INSTR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Random().Next(1000, 9999)}";
+            // PRODUCTION: Instruction ID generation requires real SWIFT message service integration
+            throw new InvalidOperationException("Instruction ID generation requires real SWIFT message service integration. No Random() instruction ID generation allowed in production.");
             var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
 
             var message = new Iso20022Message
