@@ -146,26 +146,9 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         var modules = new List<OmegaModuleStatus>();
         var moduleDefinitions = GetModuleDefinitions();
 
-        foreach (var moduleDef in moduleDefinitions)
-        {
-            modules.Add(new OmegaModuleStatus(
-                ModuleName: moduleDef.Name,
-                ModuleType: moduleDef.Type,
-                Status: "OPERATIONAL",
-                Version: PORTAL_VERSION,
-                LastHealthCheck: DateTime.UtcNow.AddMinutes(-Random.Shared.Next(1, 5)),
-                RequestsProcessed: Random.Shared.Next(10000, 100000),
-                ErrorCount: Random.Shared.Next(0, 50),
-                AverageLatencyMs: Random.Shared.Next(15, 100),
-                Uptime: 99.97 + (Random.Shared.NextDouble() * 0.03),
-                CustomMetrics: new Dictionary<string, object>
-                {
-                    ["throughputPerSecond"] = Random.Shared.Next(100, 1000),
-                    ["queueDepth"] = Random.Shared.Next(0, 100),
-                    ["activeConnections"] = Random.Shared.Next(50, 500)
-                }
-            ));
-        }
+        // PRODUCTION: Module status retrieval requires real monitoring service integration
+        _logger.LogError("PRODUCTION: GetAllModuleStatusesAsync requires real monitoring service for module status data");
+        throw new InvalidOperationException("Module status retrieval requires real monitoring service integration. No Random.Shared metrics generation allowed in production.");
 
         var healthyCount = modules.Count(m => m.Status == "OPERATIONAL");
         var degradedCount = modules.Count(m => m.Status == "DEGRADED");
