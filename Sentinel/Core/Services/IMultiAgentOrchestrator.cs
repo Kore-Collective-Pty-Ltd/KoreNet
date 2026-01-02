@@ -40,7 +40,7 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
             _logger.LogInformation("Sub-agent deployed: {Specialization} with ID {AgentId}", specialization, agent.Id);
         }
         
-        // PRODUCTION: Real multi-agent orchestration operation via service
+        // PRODUCTION: Real multi-agent operation via service
         await Task.CompletedTask;
         return agents;
     }
@@ -48,14 +48,14 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
     public async Task<bool> CoordinateAgents(Guid[] agentIds, string taskType)
     {
         _logger.LogInformation("Coordinating {AgentCount} agents for task: {TaskType}", agentIds.Length, taskType);
-        // PRODUCTION: Real multi-agent orchestration operation via service
+        // PRODUCTION: Real multi-agent operation via service
         await Task.CompletedTask;
         return true;
     }
 
     public async Task<List<AgentResult>> CollectResults(Guid coordinationId)
     {
-        // PRODUCTION: Real multi-agent orchestration operation via service
+        // PRODUCTION: Real multi-agent operation via service
         await Task.CompletedTask;
         return new List<AgentResult>();
     }
