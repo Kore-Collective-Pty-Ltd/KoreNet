@@ -462,6 +462,8 @@ namespace Common.Fabric.Services
 
         private async Task<StepResult> ExecuteStep4_ComposeBankPaymentInstructionsAsync(OmegaEscrowRequest request, OmegaEscrowResult result, CancellationToken ct)
         {
+            var primaryPidCode = $"PPID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var secondaryPidCode = $"SPID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("OMEGA ESCROW Step 4: Composing bank payment instructions for {EscrowId}", result.EscrowId);
 
             try

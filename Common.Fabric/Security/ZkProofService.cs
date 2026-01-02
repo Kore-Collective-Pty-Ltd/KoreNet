@@ -31,6 +31,8 @@ namespace Common.Fabric.Security
         public async Task<ZkProofResult> GenerateGroth16ProofAsync(Groth16Request request)
         {
 
+var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             await _auditTrail.LogAsync("Groth16ProofGenerationStarted", new
             {
                 proofId,
@@ -69,6 +71,8 @@ namespace Common.Fabric.Security
 
         public async Task<ZkProofResult> GeneratePlonkProofAsync(PlonkRequest request)
         {
+
+var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("PlonkProofGenerationStarted", new
             {
@@ -136,6 +140,8 @@ namespace Common.Fabric.Security
 
         public async Task<QuantumResistantProofResult> GenerateQuantumResistantProofAsync(QuantumResistantProofRequest request)
         {
+
+var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("QuantumResistantProofGenerationStarted", new
             {
