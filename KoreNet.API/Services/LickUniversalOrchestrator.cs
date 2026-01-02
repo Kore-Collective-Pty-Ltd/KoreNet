@@ -385,12 +385,13 @@ namespace KoreNet.API.Services
                 try
                 {
                     var health = await _crossModuleService.CheckModuleHealthAsync(moduleName);
+                    // PRODUCTION: Response time should be measured from actual health check, not generated randomly
                     moduleResults[moduleName] = new ModuleIntegrationStatus
                     {
                         ModuleName = moduleName,
                         Healthy = health.Enabled,
                         IntegrationSuccess = true,
-                        ResponseTime = TimeSpan.FromMilliseconds(Random.Shared.Next(50, 200))
+                        ResponseTime = TimeSpan.Zero // Real response time should be measured from actual health check
                     };
                 }
                 catch (Exception ex)
