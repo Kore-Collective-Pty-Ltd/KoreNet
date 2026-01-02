@@ -17,72 +17,21 @@ public class QuestIntegrationService : FabricIntegrationBase, IQuestIntegrationS
     {
     }
 
-    public async Task<QuestResponse> InitiateQuestAsync(QuestRequest request, CancellationToken ct = default)
+    public Task<QuestResponse> InitiateQuestAsync(QuestRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Quest: Initiating quest for KoreId={KoreId}, Type={QuestType}", 
-            request.KoreId, request.QuestType);
-
-        await PublishEventAsync("QUEST_INITIATED", request, ct);
-
-        var response = new QuestResponse
-        {
-            QuestId = $"QUEST-{Guid.NewGuid():N}",
-            Status = "INITIATED",
-            Progress = 0.0m,
-            Results = new Dictionary<string, object>
-            {
-                ["quest_type"] = request.QuestType,
-                ["initiated_at"] = DateTime.UtcNow,
-                ["estimated_completion"] = DateTime.UtcNow.AddHours(1)
-            }
-        };
-
-        await PublishEventAsync("QUEST_INITIATED_CONFIRMED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: InitiateQuestAsync requires real Quest service integration");
+        throw new InvalidOperationException($"Quest initiation requires real Quest service integration. No Guid.NewGuid() quest ID generation or hardcoded progress allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<QuestResponse> CompleteQuestAsync(QuestRequest request, CancellationToken ct = default)
+    public Task<QuestResponse> CompleteQuestAsync(QuestRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Quest: Completing quest for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("QUEST_COMPLETION_REQUESTED", request, ct);
-
-        var response = new QuestResponse
-        {
-            QuestId = request.CorrelationId,
-            Status = "COMPLETED",
-            Progress = 100.0m,
-            Results = new Dictionary<string, object>
-            {
-                ["completed_at"] = DateTime.UtcNow,
-                ["success"] = true,
-                ["rewards_distributed"] = true
-            }
-        };
-
-        await PublishEventAsync("QUEST_COMPLETED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: CompleteQuestAsync requires real Quest service integration");
+        throw new InvalidOperationException($"Quest completion requires real Quest service integration. No hardcoded completion status allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<QuestResponse> GetQuestStatusAsync(QuestRequest request, CancellationToken ct = default)
+    public Task<QuestResponse> GetQuestStatusAsync(QuestRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Quest: Getting status for quest {CorrelationId}", request.CorrelationId);
-
-        var response = new QuestResponse
-        {
-            QuestId = request.CorrelationId,
-            Status = "IN_PROGRESS",
-            Progress = 65.5m,
-            Results = new Dictionary<string, object>
-            {
-                ["current_stage"] = "VALIDATION",
-                ["stages_completed"] = 3,
-                ["total_stages"] = 5
-            }
-        };
-
-        return response;
+        _logger.LogError("PRODUCTION: GetQuestStatusAsync requires real Quest service integration");
+        throw new InvalidOperationException($"Quest status retrieval requires real Quest service integration. No hardcoded progress or status allowed in production. CorrelationId: {request.CorrelationId}");
     }
 }
