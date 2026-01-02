@@ -210,30 +210,48 @@ namespace Common.Fabric.Services
         {
             try
             {
-                _logger.LogInformation("Verifying escrow for payment {PaymentId}", paymentId);
+                _logger.LogInformation("PRODUCTION: Verifying escrow for payment {PaymentId}", paymentId);
 
-                await Task.Delay(100, ct);
+                // PRODUCTION: Query real escrow status from escrow service
+                var escrowId = $"ESC-PAYMENT-{paymentId}";
+                var escrowDetails = await _escrowService.GetEscrowDetailsAsync(escrowId, ct);
+                
+                if (!escrowDetails.EscrowId.Equals(escrowId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new EscrowVerificationResult
+                    {
+                        Success = false,
+                        PaymentId = paymentId,
+                        ErrorMessage = $"Escrow not found for payment {paymentId}"
+                    };
+                }
+                
+                await _auditTrail.LogAsync("EscrowVerificationCompleted", new
+                {
+                    paymentId,
+                    escrowId,
+                    state = escrowDetails.State,
+                    conditionsMet = escrowDetails.ConditionsMet,
+                    totalConditions = escrowDetails.TotalConditions
+                });
 
                 return new EscrowVerificationResult
                 {
                     Success = true,
                     PaymentId = paymentId,
-                    IsEscrowActive = true,
-                    IsFullyFunded = true,
-                    AllConditionsMet = true,
-                    ComplianceVerified = true,
+                    IsEscrowActive = escrowDetails.State != "RELEASED" && escrowDetails.State != "CANCELLED",
+                    IsFullyFunded = escrowDetails.State == "FUNDED" || escrowDetails.State == "IN_PROGRESS" || escrowDetails.State == "RELEASED",
+                    AllConditionsMet = escrowDetails.ConditionsMet >= escrowDetails.TotalConditions,
+                    ComplianceVerified = escrowDetails.IsRegulatory,
                     VerifiedAt = DateTime.UtcNow
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Escrow verification failed for payment {PaymentId}", paymentId);
-                return new EscrowVerificationResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "PRODUCTION: Escrow verification failed for payment {PaymentId}", paymentId);
+                throw new InvalidOperationException(
+                    $"Failed to verify escrow for payment {paymentId}. " +
+                    "Real escrow verification required - no simulated data allowed in production.", ex);
             }
         }
 
@@ -456,11 +474,32 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct)
         {
-            await Task.Delay(30, ct);
-            _logger.LogInformation(
-                "Broadcasted payment {PaymentId} with escrow {EscrowId} to {Target}", 
+            // PRODUCTION: Broadcast to real target system via settlement service
+            _logger.LogInformation("PRODUCTION: Broadcasting payment {PaymentId} with escrow {EscrowId} to {Target}", 
                 paymentId, escrowId, target);
-            return true;
+            
+            try
+            {
+                var broadcastResult = await _settlementService.BroadcastToULLAsync($"{paymentId}-{escrowId}", ct);
+                
+                await _auditTrail.LogAsync("PaymentBroadcastedToTarget", new
+                {
+                    paymentId,
+                    escrowId,
+                    target,
+                    success = broadcastResult.Success,
+                    broadcastId = broadcastResult.BroadcastId
+                });
+                
+                return broadcastResult.Success;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to broadcast payment {PaymentId} to {Target}", paymentId, target);
+                throw new InvalidOperationException(
+                    $"Failed to broadcast payment to {target}. PaymentId: {paymentId}, EscrowId: {escrowId}. " +
+                    "Real ULL broadcast required - no simulated broadcasts allowed in production.", ex);
+            }
         }
 
         // REMOVED: RetrieveSimulationDetailsAsync - simulation mode not supported in production

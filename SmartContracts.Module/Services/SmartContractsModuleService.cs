@@ -13,14 +13,24 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 {
     private readonly ILogger<SmartContractsModuleService> _logger;
 
-    private static readonly Dictionary<string, string> ContractAddresses = new()
+    // PRODUCTION: Contract addresses must be loaded from configuration - no hardcoded addresses allowed
+    // Configure via appsettings.json or environment variables:
+    // SmartContracts:ContractAddresses:ethereum, SmartContracts:ContractAddresses:polygon, etc.
+    private readonly Dictionary<string, string> _contractAddresses = new();
+    
+    private string GetContractAddress(string chain)
     {
-        ["ethereum"] = "0x1234567890ABCDEF1234567890ABCDEF12345678",
-        ["polygon"] = "0xABCDEF1234567890ABCDEF1234567890ABCDEF12",
-        ["bsc"] = "0x567890ABCDEF1234567890ABCDEF1234567890AB",
-        ["avalanche"] = "0xDEF1234567890ABCDEF1234567890ABCDEF123456",
-        ["arbitrum"] = "0x890ABCDEF1234567890ABCDEF1234567890ABCDE"
-    };
+        if (_contractAddresses.TryGetValue(chain.ToLower(), out var address) && !string.IsNullOrEmpty(address))
+        {
+            return address;
+        }
+        
+        _logger.LogError("PRODUCTION: No contract address configured for chain {Chain}", chain);
+        throw new InvalidOperationException(
+            $"No contract address configured for chain {chain}. " +
+            "Configure SmartContracts:ContractAddresses:{chain} in appsettings.json or environment variables. " +
+            "No hardcoded/fake contract addresses allowed in production.");
+    }
 
     public SmartContractsModuleService(ILogger<SmartContractsModuleService> logger)
     {
@@ -117,26 +127,12 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     public Task<EscrowDetailsResult> GetEscrowDetailsAsync(string escrowId, CancellationToken ct = default)
     {
-        var chain = ExtractChainFromEscrowId(escrowId);
-        return Task.FromResult(new EscrowDetailsResult
-        {
-            Success = true,
-            EscrowId = escrowId,
-            Depositor = "0x1234...5678",
-            Beneficiary = "0xABCD...EFGH",
-            Agent = "0x9876...5432",
-            Amount = 1000000m,
-            Currency = "USD",
-            TokenAddress = "0x0000000000000000000000000000000000000000",
-            State = "FUNDED",
-            CreatedAt = DateTime.UtcNow.AddDays(-7),
-            Purpose = "Cross-border transaction escrow",
-            IsRegulatory = true,
-            ConditionsMet = 2,
-            TotalConditions = 3,
-            ContractAddress = ContractAddresses.GetValueOrDefault(chain, "0x0"),
-            Chain = chain
-        });
+        // PRODUCTION: Escrow details must be retrieved from real blockchain/database - no hardcoded data allowed
+        _logger.LogError("PRODUCTION: GetEscrowDetailsAsync requires real blockchain/database integration for escrow {EscrowId}", escrowId);
+        throw new InvalidOperationException(
+            $"Escrow details retrieval requires real blockchain/database integration. " +
+            $"EscrowId: {escrowId}. " +
+            "No simulated/fake escrow data allowed in production.");
     }
 
     #endregion
@@ -307,19 +303,12 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     public Task<TimeLockStatusResult> GetTimeLockStatusAsync(string timelockId, CancellationToken ct = default)
     {
-        var unlockTime = DateTime.UtcNow.AddDays(30);
-        return Task.FromResult(new TimeLockStatusResult
-        {
-            Success = true,
-            TimelockId = timelockId,
-            State = "LOCKED",
-            Amount = 1000000m,
-            Currency = "USD",
-            Beneficiary = "0xABCD...EFGH",
-            UnlockTime = unlockTime,
-            IsUnlocked = DateTime.UtcNow >= unlockTime,
-            CreatedAt = DateTime.UtcNow.AddDays(-7)
-        });
+        // PRODUCTION: TimeLock status must be retrieved from real blockchain - no hardcoded data allowed
+        _logger.LogError("PRODUCTION: GetTimeLockStatusAsync requires real blockchain integration for timelock {TimelockId}", timelockId);
+        throw new InvalidOperationException(
+            $"TimeLock status retrieval requires real blockchain integration. " +
+            $"TimelockId: {timelockId}. " +
+            "No simulated/fake timelock data allowed in production.");
     }
 
     #endregion
@@ -387,22 +376,12 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     public Task<VestingStatusResult> GetVestingStatusAsync(string vestingId, CancellationToken ct = default)
     {
-        var startTime = DateTime.UtcNow.AddMonths(-6);
-        return Task.FromResult(new VestingStatusResult
-        {
-            Success = true,
-            VestingId = vestingId,
-            Beneficiary = "0xABCD...EFGH",
-            TotalAmount = 1000000m,
-            VestedAmount = 500000m,
-            ClaimedAmount = 250000m,
-            ClaimableAmount = 250000m,
-            Currency = "USD",
-            StartTime = startTime,
-            CliffEndTime = startTime.AddMonths(3),
-            VestingEndTime = startTime.AddYears(2),
-            IsRevoked = false
-        });
+        // PRODUCTION: Vesting status must be retrieved from real blockchain - no hardcoded data allowed
+        _logger.LogError("PRODUCTION: GetVestingStatusAsync requires real blockchain integration for vesting {VestingId}", vestingId);
+        throw new InvalidOperationException(
+            $"Vesting status retrieval requires real blockchain integration. " +
+            $"VestingId: {vestingId}. " +
+            "No simulated/fake vesting data allowed in production.");
     }
 
     #endregion
@@ -491,23 +470,12 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     public Task<AtomicSwapStatusResult> GetAtomicSwapStatusAsync(string swapId, CancellationToken ct = default)
     {
-        var timelockExpiry = DateTime.UtcNow.AddHours(24);
-        return Task.FromResult(new AtomicSwapStatusResult
-        {
-            Success = true,
-            SwapId = swapId,
-            State = "INITIATED",
-            SourceChain = "ethereum",
-            TargetChain = "polygon",
-            SourceAmount = 1m,
-            SourceCurrency = "ETH",
-            TargetAmount = 2000m,
-            TargetCurrency = "MATIC",
-            Initiator = "0x1234...5678",
-            Participant = "0xABCD...EFGH",
-            TimelockExpiry = timelockExpiry,
-            IsExpired = DateTime.UtcNow >= timelockExpiry
-        });
+        // PRODUCTION: Atomic swap status must be retrieved from real blockchain - no hardcoded data allowed
+        _logger.LogError("PRODUCTION: GetAtomicSwapStatusAsync requires real blockchain integration for swap {SwapId}", swapId);
+        throw new InvalidOperationException(
+            $"Atomic swap status retrieval requires real blockchain integration. " +
+            $"SwapId: {swapId}. " +
+            "No simulated/fake swap data allowed in production.");
     }
 
     #endregion
@@ -557,20 +525,11 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     public Task<SystemStatisticsResult> GetSystemStatisticsAsync(CancellationToken ct = default)
     {
-        return Task.FromResult(new SystemStatisticsResult
-        {
-            Success = true,
-            TotalEscrows = 450,
-            ActiveEscrows = 245,
-            CompletedEscrows = 205,
-            TotalEscrowValue = 125000000m,
-            TotalMultiSigWallets = 89,
-            TotalTimeLocks = 156,
-            TotalVestingSchedules = 78,
-            TotalAtomicSwaps = 234,
-            TotalContractsDeployed = 567,
-            LastUpdated = DateTime.UtcNow
-        });
+        // PRODUCTION: System statistics must be retrieved from real database - no hardcoded data allowed
+        _logger.LogError("PRODUCTION: GetSystemStatisticsAsync requires real database integration");
+        throw new InvalidOperationException(
+            "System statistics retrieval requires real database integration. " +
+            "No simulated/fake statistics allowed in production.");
     }
 
     #endregion
