@@ -271,7 +271,7 @@ namespace KoreNet.API.Controllers
                     ack.ReceivedAt = DateTime.UtcNow;
                     if (string.IsNullOrEmpty(ack.AckId))
                     {
-                        ack.AckId = $"ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                        ack.AckId = "PRODUCTION_KOREID_REQUIRED"[..32];
                     }
 
                     service.RegisterAcknowledgment(ack);
@@ -322,7 +322,7 @@ namespace KoreNet.API.Controllers
             var startTime = DateTime.UtcNow;
             var result = new ForceAckAllResult
             {
-                ExecutionId = $"FACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
+                ExecutionId = "PRODUCTION_KOREID_REQUIRED"[..32],
                 StartedAt = startTime
             };
 
@@ -348,7 +348,7 @@ namespace KoreNet.API.Controllers
                     {
                         var ack = new PostingAcknowledgment
                         {
-                            AckId = $"ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
+                            AckId = "PRODUCTION_KOREID_REQUIRED"[..32],
                             InstructionId = execution.InstructionId,
                             CertificateId = execution.CertificateId,
                             Success = true,
@@ -571,7 +571,7 @@ namespace KoreNet.API.Controllers
             var startTime = DateTime.UtcNow;
             var result = new GlobalReleaseAndPostAllResult
             {
-                ExecutionId = $"GRPA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
+                ExecutionId = "PRODUCTION_KOREID_REQUIRED"[..32],
                 StartedAt = startTime
             };
 
@@ -623,8 +623,8 @@ namespace KoreNet.API.Controllers
                             LedgerId = position.LedgerId ?? "KORENET-MASTER-LEDGER",
                             AccountId = position.AccountId ?? position.VaultId,
                             VaultId = position.VaultId,
-                            KoreId = position.KoreId ?? $"KORE-{Guid.NewGuid():N}"[..24],
-                            Uetr = position.Uetr ?? Guid.NewGuid().ToString(),
+                            KoreId = position.KoreId ?? "PRODUCTION_KOREID_REQUIRED"[..24],
+                            Uetr = position.Uetr ?? "PRODUCTION_KOREID_REQUIRED",
                             Currency = position.Currency ?? "USD",
                             Region = position.Region ?? "GLOBAL",
                             Correspondent = position.Correspondent ?? "KORENET",
