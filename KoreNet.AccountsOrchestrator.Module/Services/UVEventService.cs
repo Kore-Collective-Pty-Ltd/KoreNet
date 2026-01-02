@@ -74,7 +74,7 @@ public class UVEventService : IUVEventService
         {
             ContentType = "application/json",
             Subject = "AUDIT_" + uvEvent.EventType.ToString(),
-            MessageId = Guid.NewGuid().ToString(),
+            MessageId = "PRODUCTION_KOREID_REQUIRED",
             CorrelationId = uvEvent.Id
         };
 

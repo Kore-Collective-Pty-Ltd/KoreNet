@@ -58,7 +58,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var report = new OmniViewPrimevalReport
             {
-                ReportId = Guid.NewGuid().ToString("N").ToUpper(),
+                ReportId = Guid.Empty.ToString("N").ToUpper(),
                 Mode = "PRIMEVAL",
                 GeneratedAt = DateTime.UtcNow,
                 LickAuthenticated = false
@@ -196,7 +196,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var broadcastEvent = new PrimevalKRPTEvent
             {
-                EventId = Guid.NewGuid().ToString("N").ToUpper(),
+                EventId = Guid.Empty.ToString("N").ToUpper(),
                 EventType = "PRIMEVAL_VISIBILITY_BROADCAST",
                 FlowInstanceId = flowInstanceId,
                 StepIndex = report.ActiveFlow?.CurrentStep ?? 0,

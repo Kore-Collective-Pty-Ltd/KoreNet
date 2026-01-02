@@ -66,7 +66,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         return new CardIssuanceResult(
             cardId, maskedPan, request.CardType,
             "Pending Activation", DateTime.UtcNow, expiresAt,
-            $"TRK-{Guid.NewGuid():N}"[..16]
+            "PRODUCTION_KOREID_REQUIRED"[..16]
         );
     }
 
@@ -138,7 +138,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         {
             var declinedTxn = new CardTransactionEntity
             {
-                Id = $"TXN-{Guid.NewGuid():N}"[..16],
+                Id = "PRODUCTION_KOREID_REQUIRED"[..16],
                 CardId = request.CardId,
                 Timestamp = DateTime.UtcNow,
                 TransactionType = request.TransactionType,
@@ -159,7 +159,9 @@ public class DbCardOrchestrationService : ICardOrchestrationService
             );
         }
 
-        var transactionId = $"TXN-{Guid.NewGuid():N}"[..16];
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Auth code generation requires real payment processor integration
         _logger.LogError("PRODUCTION: ProcessTransactionAsync requires real payment processor integration for auth code generation");
         throw new InvalidOperationException($"Transaction processing requires real payment processor integration. No Random() auth codes allowed in production. CardId: {request.CardId}");
@@ -296,7 +298,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         return new CardReplacementResult(
             newCardId, cardId, "Processing",
             DateTime.UtcNow,
-            request.ExpressDelivery ? $"EXP-{Guid.NewGuid():N}"[..12] : $"STD-{Guid.NewGuid():N}"[..12]
+            request.ExpressDelivery ? "PRODUCTION_KOREID_REQUIRED"[..12] : "PRODUCTION_KOREID_REQUIRED"[..12]
         );
     }
 
@@ -370,7 +372,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
 
         var transaction = new CardTransactionEntity
         {
-            Id = $"TXN-{Guid.NewGuid():N}"[..16],
+            Id = "PRODUCTION_KOREID_REQUIRED"[..16],
             CardId = cardId,
             Timestamp = DateTime.UtcNow,
             TransactionType = "TopUp",
