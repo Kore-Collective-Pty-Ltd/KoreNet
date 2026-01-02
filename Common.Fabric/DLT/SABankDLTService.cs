@@ -337,9 +337,6 @@ namespace Common.Fabric.DLT
         {
             var bank = _bankRegistry.GetBankBySwiftCode(bankSwiftCode);
             var timestamp = DateTimeOffset.UtcNow;
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var certificate = new
             {
@@ -353,8 +350,8 @@ namespace Common.Fabric.DLT
                 validUntil = timestamp.AddDays(30),
                 compliance = new
                 {
-                    sarbApproval = "PRODUCTION_KOREID_REQUIRED"N")[..6].ToUpper()}",
-                    ficCompliance = "PRODUCTION_KOREID_REQUIRED"N")[..6].ToUpper()}",
+                    sarbApproval = "PENDING-ID",
+                    ficCompliance = "PENDING-ID",
                     amlScreening = "PASSED",
                     kycVerification = "VERIFIED",
                     sanctionsCheck = "CLEARED",

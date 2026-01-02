@@ -67,9 +67,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Creating SkR token for {IpType} owned by {Owner}", 
                     request.IpType, request.Owner);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateVaultKoreId();
 
                 var legalReviewResult = await PerformLegalReviewAsync(request, ct);
@@ -158,9 +155,6 @@ namespace Common.Fabric.Services
                     ("custody", $"custody://{skrId}", assetModifiers.Custody.CustodyAgreementHash)
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-SKR-{DateTime.UtcNow:yyyyMMddHHmmss}-{skrId[^6..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -213,9 +207,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Collateralizing SkR {SkrId} for loan of {Amount} {Currency}", 
                     request.SkrId, request.LoanAmount, request.Currency);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var verificationResult = await VerifySkrAsync(request.SkrId, ct);
@@ -267,9 +258,6 @@ namespace Common.Fabric.Services
                     ("skr_reference", $"skr://{request.SkrId}", verificationResult.TokenHash)
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-COL-{DateTime.UtcNow:yyyyMMddHHmmss}-{collateralId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -321,9 +309,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Transferring {Percentage}% of SkR {SkrId} from {From} to {To}", 
                     request.TransferPercentage * 100, request.SkrId, request.FromOwner, request.ToOwner);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var verificationResult = await VerifySkrAsync(request.SkrId, ct);
@@ -370,9 +355,6 @@ namespace Common.Fabric.Services
                     ("ownership_change", $"ownership://{transferId}", ComputeHash($"{request.FromOwner}:{request.ToOwner}:{request.TransferPercentage}"))
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{transferId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -474,9 +456,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Distributing royalties of {Amount} {Currency} for SkR {SkrId}", 
                     request.TotalRoyaltyAmount, request.Currency, request.SkrId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var verificationResult = await VerifySkrAsync(request.SkrId, ct);
@@ -511,9 +490,6 @@ namespace Common.Fabric.Services
                     ("skr_reference", $"skr://{request.SkrId}", verificationResult.TokenHash)
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-ROY-{DateTime.UtcNow:yyyyMMddHHmmss}-{distributionId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -566,9 +542,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Liquidating SkR {SkrId} due to {Reason}", request.SkrId, request.LiquidationReason);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var verificationResult = await VerifySkrAsync(request.SkrId, ct);
@@ -627,9 +600,6 @@ namespace Common.Fabric.Services
                     ("skr_reference", $"skr://{request.SkrId}", verificationResult.TokenHash)
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{liquidationId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -747,9 +717,6 @@ namespace Common.Fabric.Services
                     };
                 }
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var auditChecks = new List<AuditCheck>
                 {
