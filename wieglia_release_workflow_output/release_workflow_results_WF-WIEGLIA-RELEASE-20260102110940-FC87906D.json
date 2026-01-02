@@ -1,0 +1,310 @@
+[
+  {
+    "workflow_id": "WF-WIEGLIA-RELEASE-20260102110940-FC87906D",
+    "account_holder": "Wieglia Beheer B.V.",
+    "iban": "NL12ABNA0555670082",
+    "reference": "REF-Project-MA906",
+    "status": "COMPLETED",
+    "kore_id": "02012601/28AD22D2--8D9-4-40-F7-B",
+    "uetr": "536a5ec8-963b-4527-8ac1-b5170a827ebd",
+    "release_reference": "REL-WIEGLIA-20260102110940",
+    "free_resync_completed": true,
+    "lick_authenticated": true,
+    "uv_visibility_enabled": true,
+    "celestial_sovereign_genesis": true,
+    "grandfather_global_gemais": true,
+    "ull_broadcasted": true,
+    "ledgers_synced": true,
+    "timestamp": "2026-01-02T11:09:40.027878+00:00",
+    "phases_completed": [
+      "ORCHESTRATOR_INIT",
+      "LICK_AUTHENTICATION",
+      "UV_VISIBILITY",
+      "CELESTIAL_SOVEREIGN_GENESIS",
+      "GRANDFATHER_GLOBAL_GEMAIS",
+      "FREE_RESYNC",
+      "ACCOUNT_ORCHESTRATOR",
+      "ULL_BROADCAST",
+      "LEDGER_SYNC",
+      "DOCUMENTATION"
+    ],
+    "lick_signatures": [
+      {
+        "variant": "standard",
+        "classic": "7ea1a28eaf76a55d04fdd3d5ec4503b64100cf7cb9dac37ede0cb9c20c23a65d",
+        "universal": "8mmz2vMMXe/BOkIWeBcia64VPjbvQoGcB5GB7d10mDo=",
+        "nonce": "7afd4b2d62f24294b15673a1fe6291e6",
+        "signer_id": "korenet-standard-orchestrator-init",
+        "timestamp": 1767352180028,
+        "validated": true
+      },
+      {
+        "variant": "uv",
+        "classic": "7ea1a28eaf76a55d04fdd3d5ec4503b64100cf7cb9dac37ede0cb9c20c23a65d",
+        "universal": "nykKglaz6/b1Yth0qFGco+jvaGy84jaLZkIO2GpUUo0=",
+        "nonce": "15809b7be2ab451da5cc043ca68adbbf",
+        "signer_id": "korenet-uv-orchestrator-init",
+        "timestamp": 1767352180028,
+        "validated": true
+      },
+      {
+        "variant": "omni-view",
+        "classic": "7ea1a28eaf76a55d04fdd3d5ec4503b64100cf7cb9dac37ede0cb9c20c23a65d",
+        "universal": "gYoaIflKlKfJw6lOINyVg12F3EnzG7mTM/O4freaHUo=",
+        "nonce": "4a302bf52e1d41e4b57aa3c8113a8ccc",
+        "signer_id": "korenet-omni-view-orchestrator-init",
+        "timestamp": 1767352180028,
+        "validated": true
+      },
+      {
+        "variant": "omega-celestial",
+        "classic": "7ea1a28eaf76a55d04fdd3d5ec4503b64100cf7cb9dac37ede0cb9c20c23a65d",
+        "universal": "rHXPFtKTU5rWN/12Z7RsftS3X9pz5cN+8C1iM/L08p0=",
+        "nonce": "727bf579e998450c897355da27fbd7a1",
+        "signer_id": "korenet-omega-celestial-orchestrator-init",
+        "timestamp": 1767352180028,
+        "validated": true
+      },
+      {
+        "variant": "omega-ultra-sovereign-universal",
+        "classic": "7ea1a28eaf76a55d04fdd3d5ec4503b64100cf7cb9dac37ede0cb9c20c23a65d",
+        "universal": "FlgekiLIRyGE4azxSpUw6dDQ91o0Q9bQs4b5SSHxbXU=",
+        "nonce": "6433538747444b6ba1cdcd6ed3c72a2b",
+        "signer_id": "korenet-omega-ultra-sovereign-universal-orchestrator-init",
+        "timestamp": 1767352180028,
+        "validated": true
+      },
+      {
+        "variant": "omega-celestial-sovereign-quantum",
+        "classic": "7ea1a28eaf76a55d04fdd3d5ec4503b64100cf7cb9dac37ede0cb9c20c23a65d",
+        "universal": "FqWQ7mN3NtYFvAdtwlPm7OseN+FNxdeSm2+LsHBhvv0=",
+        "nonce": "7ee1c6a6ce974a779989e77d89174ab5",
+        "signer_id": "korenet-omega-celestial-sovereign-quantum-orchestrator-init",
+        "timestamp": 1767352180028,
+        "validated": true
+      },
+      {
+        "variant": "omega-ultra-prime-infinity+++",
+        "classic": "79f6dc692d68e550e93e7442adcf47172c85f85d96b04b5699f50dc9e65383a7",
+        "universal": "Z0NP2AefwjpdRiSvuYdVE4BMjqvZOPwEvNVMrKsbv0o=",
+        "nonce": "53a795c1d89e41fa87ba8fb354ec29b5",
+        "signer_id": "korenet-omega-ultra-prime-infinity+++-orchestrator-init",
+        "timestamp": 1767352180029,
+        "validated": true
+      },
+      {
+        "variant": "primeval-grandmaster",
+        "classic": "79f6dc692d68e550e93e7442adcf47172c85f85d96b04b5699f50dc9e65383a7",
+        "universal": "7512LxvSjPhGTxmemNhjCpSp0oIbZNgSusJBolSSP+8=",
+        "nonce": "7e55ec49069e4d09a84b5d4314f4b34d",
+        "signer_id": "korenet-primeval-grandmaster-orchestrator-init",
+        "timestamp": 1767352180029,
+        "validated": true
+      },
+      {
+        "variant": "totality-imax-global-audit-korenation-koreiso",
+        "classic": "79f6dc692d68e550e93e7442adcf47172c85f85d96b04b5699f50dc9e65383a7",
+        "universal": "vj9cGwxJp3bClXGIL71achSqX8D9DcSXIhpxPxgZ/Qc=",
+        "nonce": "668ad0f0f5b549c28c83a4c685f40d7c",
+        "signer_id": "korenet-totality-imax-global-audit-korenation-koreiso-orchestrator-init",
+        "timestamp": 1767352180029,
+        "validated": true
+      },
+      {
+        "variant": "celestial-sovereign-genesis",
+        "classic": "79f6dc692d68e550e93e7442adcf47172c85f85d96b04b5699f50dc9e65383a7",
+        "universal": "Mw+I/BMPwmRaxmrxWfhCH9BOuZ6RoaLIJJvTUAAIvCE=",
+        "nonce": "f3322a45eb5d4c83ae41f49b80d2b088",
+        "signer_id": "korenet-celestial-sovereign-genesis-orchestrator-init",
+        "timestamp": 1767352180029,
+        "validated": true
+      },
+      {
+        "variant": "grandfather-global-gemais",
+        "classic": "79f6dc692d68e550e93e7442adcf47172c85f85d96b04b5699f50dc9e65383a7",
+        "universal": "j0BVL2etr57Frqv+hr0giOcY4wnLQNVs0pM9PiM5DsA=",
+        "nonce": "b631c6f64e4a424fa43a2ad70ae40e32",
+        "signer_id": "korenet-grandfather-global-gemais-orchestrator-init",
+        "timestamp": 1767352180029,
+        "validated": true
+      },
+      {
+        "variant": "novision",
+        "classic": "79f6dc692d68e550e93e7442adcf47172c85f85d96b04b5699f50dc9e65383a7",
+        "universal": "zZoMs1H2+8jBylIpurGsrYWilVeuEWdKPv4/LCiuQ+Y=",
+        "nonce": "e31a77a2e7a84d69995075af0da5755e",
+        "signer_id": "korenet-novision-orchestrator-init",
+        "timestamp": 1767352180029,
+        "validated": true
+      },
+      {
+        "variant": "standard",
+        "classic": "a8290d88d646ff95512544ecac49ba43566f0aa35c8dc9f103c554d7eb8ac90f",
+        "universal": "1mOCg2lFjL555Is89/HxzxAqv30rBcyr42vh9Slqrnk=",
+        "nonce": "13d4ac8c02354f09bea0ac8772a5a2d5",
+        "signer_id": "korenet-standard-lick-auth",
+        "timestamp": 1767352180295,
+        "validated": true
+      },
+      {
+        "variant": "uv",
+        "classic": "deafaeb9e11086057165c234e7cb38d28568049dff627805fc0f65868a81e4a4",
+        "universal": "hPxA5sGlzY6dRTu9+yHaPzXYSowbowYWsvv8dm7kNxQ=",
+        "nonce": "aa694df9b3314e17b03e28db6f550c97",
+        "signer_id": "korenet-uv-lick-auth",
+        "timestamp": 1767352180296,
+        "validated": true
+      },
+      {
+        "variant": "omni-view",
+        "classic": "bd4b46bd29a3414cffac8cf32757e77cf2d8d0df7d8f4a9f4c16f18bf2a04629",
+        "universal": "vWI1H3gHDmKB7fWbmsRhQxqox3GIq78R2rClQM/X5B8=",
+        "nonce": "4979a98ba6394a12b1483a5527c9204e",
+        "signer_id": "korenet-omni-view-lick-auth",
+        "timestamp": 1767352180296,
+        "validated": true
+      },
+      {
+        "variant": "omega-celestial",
+        "classic": "738e9e90b47b4d2e86be900c74218ca7036d803dbd948f9c2edeee575127af6c",
+        "universal": "hrC4vTPwzHTRRqEVS1Crnk6sJXdvVyJQC2FB6tI55mc=",
+        "nonce": "6c36ec2b49a6424f8e380cc7b335ea17",
+        "signer_id": "korenet-omega-celestial-lick-auth",
+        "timestamp": 1767352180296,
+        "validated": true
+      },
+      {
+        "variant": "omega-ultra-sovereign-universal",
+        "classic": "0e5161f2a6c576fed77732921a64678e3d12f8327787ed4c25788fd6dc1e86e3",
+        "universal": "rGTnNyzta1cZbvAq+V605qVFSLdvSkpOWWATUaK3SmQ=",
+        "nonce": "00746fb5c98244f0827274fa06abbcea",
+        "signer_id": "korenet-omega-ultra-sovereign-universal-lick-auth",
+        "timestamp": 1767352180296,
+        "validated": true
+      },
+      {
+        "variant": "omega-celestial-sovereign-quantum",
+        "classic": "32a4345f26ba51ff45fcd1073f3ce24f8ae0d311d0631bbc56bf47fe2d30eb84",
+        "universal": "8P1YtKZn66oMfjsxZ2vpwQO0iWiPiRQmIO639RazQuI=",
+        "nonce": "01be5a7c5b1c4f1082d3738843c55903",
+        "signer_id": "korenet-omega-celestial-sovereign-quantum-lick-auth",
+        "timestamp": 1767352180297,
+        "validated": true
+      },
+      {
+        "variant": "omega-ultra-prime-infinity+++",
+        "classic": "564d30f0ef1c8c7b8cc2a92eb21608e36d86aedee6bb814476870553845eeb3d",
+        "universal": "shC489q91qvgyBON6kGEt4XQpIVsSHV1nGug2QDv7xk=",
+        "nonce": "9dde57f651a94ca49e628608ce087921",
+        "signer_id": "korenet-omega-ultra-prime-infinity+++-lick-auth",
+        "timestamp": 1767352180297,
+        "validated": true
+      },
+      {
+        "variant": "primeval-grandmaster",
+        "classic": "317d4d2b3f59cae356e5b388e42e8d660728f3f341e128cfb74dc2cacd0c5af1",
+        "universal": "/ReknoNIV4cEYPlbaMOpnlw/Ko5y9QWVxOrW8C2YUUk=",
+        "nonce": "d441311cb7f24c5cbbe9d84b0ddc0b58",
+        "signer_id": "korenet-primeval-grandmaster-lick-auth",
+        "timestamp": 1767352180297,
+        "validated": true
+      },
+      {
+        "variant": "totality-imax-global-audit-korenation-koreiso",
+        "classic": "3bbad13143e414c789317284f999d5958872251439f3c814d5029f65d29d4798",
+        "universal": "BSKssM817s7qCJNYMzcYq82M/HNhaCfAv5Y3qblE+8U=",
+        "nonce": "7b18ebd48333465aba9994b1878c4b95",
+        "signer_id": "korenet-totality-imax-global-audit-korenation-koreiso-lick-auth",
+        "timestamp": 1767352180297,
+        "validated": true
+      },
+      {
+        "variant": "celestial-sovereign-genesis",
+        "classic": "f12c6f7fe388bcf3300dce6761a774162857c3a79f28df96b7222fc5fd84fb91",
+        "universal": "Bny5JzpTN92SWlMp+CyY7nrOlUt06zIdlPziXqvxXCU=",
+        "nonce": "d94db1a41cf54c708c548369765b50e2",
+        "signer_id": "korenet-celestial-sovereign-genesis-lick-auth",
+        "timestamp": 1767352180298,
+        "validated": true
+      },
+      {
+        "variant": "grandfather-global-gemais",
+        "classic": "e49e187eea44f17d8f2fa1d126f0eaf14b019eb1a8e2a3664fa520414569b0a5",
+        "universal": "Wt/SUgKEzkpGEs4/rTae0e/qZYIdnKE4EvsQdceoGNs=",
+        "nonce": "ae07f70ff06e43dda5f538d3b1753080",
+        "signer_id": "korenet-grandfather-global-gemais-lick-auth",
+        "timestamp": 1767352180298,
+        "validated": true
+      },
+      {
+        "variant": "novision",
+        "classic": "21facede50ad0b480b36c07c9e2ef2b00452f811c25675011b6069747f8e7409",
+        "universal": "a5aP3MO6jzPdp0Hhyki9Orpo/7ZbSr0fOPGlx3+fi2Y=",
+        "nonce": "efe9e7654b2e4a11b5eeb05d2f9cc86e",
+        "signer_id": "korenet-novision-lick-auth",
+        "timestamp": 1767352180298,
+        "validated": true
+      },
+      {
+        "variant": "celestial-sovereign-genesis",
+        "classic": "8d515da8b30ec44a354d1908c76d7a27708ca34250c7f92702a4617527c75495",
+        "universal": "DeGl054HTlWVZ/yzejsEuLOnRFWAtNWcm+caneqzOE8=",
+        "nonce": "d99bfcd0b766478ba24fb6af350a1aaa",
+        "signer_id": "korenet-celestial-sovereign-genesis-csg-auth",
+        "timestamp": 1767352180299,
+        "validated": true
+      },
+      {
+        "variant": "grandfather-global-gemais",
+        "classic": "ec528fe22ca68aaa40aae74ba269f004cac85849fceeeb44da29e209ad436ab7",
+        "universal": "jz+ONHFL7TR1qufYTG6dK85CuVsZHrmYsSVVPXno7+0=",
+        "nonce": "1b08c00e64104a278fe3767a6dea4d78",
+        "signer_id": "korenet-grandfather-global-gemais-ggg-auth",
+        "timestamp": 1767352180300,
+        "validated": true
+      }
+    ],
+    "uv_events": [
+      {
+        "eventId": "f0023bee-4b25-4504-9e50-d0abd020509f",
+        "variant": "uv-standard",
+        "level": 1,
+        "account": "NL12ABNA0555670082",
+        "visibility": "OMNISCIENT",
+        "timestamp": "2026-01-02T11:09:40.027878+00:00"
+      },
+      {
+        "eventId": "3eb4e76f-0f2d-4755-92c4-6de0c57d9747",
+        "variant": "uv-omnivision",
+        "level": 2,
+        "account": "NL12ABNA0555670082",
+        "visibility": "OMNISCIENT",
+        "timestamp": "2026-01-02T11:09:40.027878+00:00"
+      },
+      {
+        "eventId": "81e8419d-1504-44fc-b3b6-ba0798cef668",
+        "variant": "uv-godmode",
+        "level": 3,
+        "account": "NL12ABNA0555670082",
+        "visibility": "OMNISCIENT",
+        "timestamp": "2026-01-02T11:09:40.027878+00:00"
+      },
+      {
+        "eventId": "63458cbb-d212-4ca6-bb89-f2e3aa595e9b",
+        "variant": "uv-celestial-sovereign-quantum",
+        "level": 4,
+        "account": "NL12ABNA0555670082",
+        "visibility": "OMNISCIENT",
+        "timestamp": "2026-01-02T11:09:40.027878+00:00"
+      },
+      {
+        "eventId": "46e7c1a7-d050-4000-a423-d21cd8f182b4",
+        "variant": "uv-primeval-grandmaster",
+        "level": 5,
+        "account": "NL12ABNA0555670082",
+        "visibility": "OMNISCIENT",
+        "timestamp": "2026-01-02T11:09:40.027878+00:00"
+      }
+    ]
+  }
+]
