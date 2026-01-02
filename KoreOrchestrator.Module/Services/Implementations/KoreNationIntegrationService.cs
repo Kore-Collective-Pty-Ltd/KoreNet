@@ -17,42 +17,15 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
     {
     }
 
-    public async Task<KoreNationResponse> ValidateCitizenshipAsync(KoreNationRequest request, CancellationToken ct = default)
+    public Task<KoreNationResponse> ValidateCitizenshipAsync(KoreNationRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreNation: Validating citizenship for KoreId={KoreId}, Type={CitizenType}", 
-            request.KoreId, request.CitizenType);
-
-        await PublishEventAsync("KORENATION_CITIZENSHIP_VALIDATION_REQUESTED", request, ct);
-
-        var response = new KoreNationResponse
-        {
-            CitizenshipId = $"KORENATION-{Guid.NewGuid():N}",
-            Status = "VALIDATED",
-            IsValid = true,
-            CitizenshipLevel = "FULL_CITIZEN"
-        };
-
-        await PublishEventAsync("KORENATION_CITIZENSHIP_VALIDATED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ValidateCitizenshipAsync requires real KoreNation citizenship validation service");
+        throw new InvalidOperationException($"Citizenship validation requires real KoreNation citizenship validation service. No Guid.NewGuid() citizenship ID generation or hardcoded citizenship status allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<KoreNationResponse> RegisterCitizenAsync(KoreNationRequest request, CancellationToken ct = default)
+    public Task<KoreNationResponse> RegisterCitizenAsync(KoreNationRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreNation: Registering citizen for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("KORENATION_REGISTRATION_REQUESTED", request, ct);
-
-        var response = new KoreNationResponse
-        {
-            CitizenshipId = $"KORENATION-REG-{Guid.NewGuid():N}",
-            Status = "REGISTERED",
-            IsValid = true,
-            CitizenshipLevel = "FULL_CITIZEN"
-        };
-
-        await PublishEventAsync("KORENATION_CITIZEN_REGISTERED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: RegisterCitizenAsync requires real KoreNation citizen registration service");
+        throw new InvalidOperationException($"Citizen registration requires real KoreNation citizen registration service. No Guid.NewGuid() citizenship ID generation or hardcoded citizenship status allowed in production. KoreId: {request.KoreId}");
     }
 }
