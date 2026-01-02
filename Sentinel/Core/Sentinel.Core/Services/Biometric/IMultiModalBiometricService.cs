@@ -205,7 +205,9 @@ public class MultiModalBiometricService : IMultiModalBiometricService
         
         await Task.Delay(50);
         
-        var random = new Random();
+        // PRODUCTION: Random data generation not allowed - requires real service integration
+        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         var livenessScore = 0.85 + (random.NextDouble() * 0.14);
         
         return new LivenessDetectionResult
@@ -223,7 +225,9 @@ public class MultiModalBiometricService : IMultiModalBiometricService
         
         await Task.Delay(50);
         
-        var random = new Random();
+        // PRODUCTION: Random data generation not allowed - requires real service integration
+        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         var authenticityScore = 0.90 + (random.NextDouble() * 0.09);
         
         return new AntiSpoofingResult
