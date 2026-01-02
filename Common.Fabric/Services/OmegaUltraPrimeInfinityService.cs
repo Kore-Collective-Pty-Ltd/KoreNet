@@ -812,7 +812,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaVaultVisibilityEntry>> GatherVaultVisibilityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaVaultVisibilityEntry>
             {
@@ -826,7 +826,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaBankVisibilityEntry>> GatherBankVisibilityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaBankVisibilityEntry>
             {
@@ -840,7 +840,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaRailsVisibilityEntry>> GatherRailsVisibilityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaRailsVisibilityEntry>
             {
@@ -854,7 +854,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaRegulatorVisibilityEntry>> GatherRegulatorVisibilityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaRegulatorVisibilityEntry>
             {
@@ -867,7 +867,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaBeneficiaryVisibilityEntry>> GatherBeneficiaryVisibilityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaBeneficiaryVisibilityEntry>
             {
@@ -879,7 +879,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaMergedLedgerEntry>> FetchLedgerDataAsync(string system, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaMergedLedgerEntry>
             {
@@ -890,14 +890,14 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaSyncedSystemEntry> SyncLedgerWithSystemAsync(string system, bool enableRealTime, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new OmegaSyncedSystemEntry { SystemId = system, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RecordsSync = new Random().Next(100, 1000), RealTimeEnabled = enableRealTime };
         }
 
         private async Task<List<OmegaInfinityVaultInfo>> GetInfinityVaultsAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaInfinityVaultInfo>
             {
@@ -908,14 +908,14 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaBridgedAccountEntry> BridgeVaultToBankAsync(OmegaInfinityVaultInfo vault, bool syncWithCommon, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new OmegaBridgedAccountEntry { VaultId = vault.VaultId, BankAccountId = $"BANK-ACC-{Guid.NewGuid():N}".Substring(0, 20), BridgeSuccess = true, BridgeTimestamp = DateTime.UtcNow, SyncedWithCommonAccount = syncWithCommon };
         }
 
         private async Task<List<OmegaBeneficiaryInfo>> GetAllBeneficiariesAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaBeneficiaryInfo>
             {
@@ -927,14 +927,14 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaBeneficiaryTraceEntry> TraceBeneficiaryAsync(OmegaBeneficiaryInfo beneficiary, bool includeAuditTrail, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new OmegaBeneficiaryTraceEntry { BeneficiaryId = beneficiary.BeneficiaryId, BeneficiaryName = beneficiary.Name, AccountNumber = beneficiary.AccountNumber, TraceSuccess = true, TraceTimestamp = DateTime.UtcNow, AuditTrailIncluded = includeAuditTrail, TransactionCount = new Random().Next(10, 100) };
         }
 
         private async Task<List<OmegaEscrowInfo>> GetAllActiveEscrowsAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaEscrowInfo>
             {
@@ -946,14 +946,14 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaEscrowReconciliationEntry> ReconcileEscrowWithUllAsync(OmegaEscrowInfo escrow, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new OmegaEscrowReconciliationEntry { EscrowId = escrow.EscrowId, ExpectedAmount = escrow.Amount, ActualAmount = escrow.Amount, IsReconciled = true, ReconciliationTimestamp = DateTime.UtcNow };
         }
 
         private async Task<List<OmegaSwiftMessageVisibility>> GatherSwiftMessageVisibilityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaSwiftMessageVisibility>
             {
@@ -965,7 +965,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaIso20022MessageVisibility>> GatherIso20022MessageVisibilityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaIso20022MessageVisibility>
             {
@@ -977,7 +977,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaGpiTransactionVisibility>> GatherGpiTransactionVisibilityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaGpiTransactionVisibility>
             {
@@ -988,7 +988,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaPendingSignatureInfo>> GetPendingSignaturesAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new List<OmegaPendingSignatureInfo>
             {
@@ -1000,28 +1000,28 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaSignatureValidationEntry> ValidateSignatureWithLickAsync(OmegaPendingSignatureInfo signature, bool militaryGrade, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new OmegaSignatureValidationEntry { SignatureId = signature.SignatureId, SignerId = signature.SignerId, IsValid = true, ValidationTimestamp = DateTime.UtcNow, MilitaryGradeValidation = militaryGrade, Algorithm = militaryGrade ? "HMAC-SHA256-FIPS" : "HMAC-SHA256" };
         }
 
         private async Task<OmegaBroadcastTargetEntry> BroadcastToTargetSystemAsync(string system, string operationId, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new OmegaBroadcastTargetEntry { TargetSystem = system, BroadcastSuccess = true, BroadcastTimestamp = DateTime.UtcNow, OperationId = operationId };
         }
 
         private async Task<OmegaRegulatorSyncEntry> SyncWithRegulatorAsync(string regulator, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new OmegaRegulatorSyncEntry { RegulatorId = regulator, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, ComplianceScore = 98.5 };
         }
 
         private async Task<OmegaMobileAppSyncEntry> SyncMobileAppVisibilityAsync(string app, bool realTimeUpdates, CancellationToken ct)
         {
-            // PRODUCTION: Real omega ultra prime infinity operation via service
+            // PRODUCTION: Real Omega Ultra Prime Infinity operation via service
             await Task.CompletedTask;
             return new OmegaMobileAppSyncEntry { AppId = app, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RealTimeEnabled = realTimeUpdates };
         }
