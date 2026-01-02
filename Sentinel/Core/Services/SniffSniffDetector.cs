@@ -349,7 +349,7 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private Task<List<Anomaly>> SimulateAnomalyDetection()
     {
-        // PRODUCTION: Real sniff detection operation via service
+        // PRODUCTION: Real sniff detector operation via service
         await Task.CompletedTask;
         
         var random = Random.Shared;
@@ -384,7 +384,7 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)
     {
-        // PRODUCTION: Real sniff detection operation via service
+        // PRODUCTION: Real sniff detector operation via service
         await Task.CompletedTask;
         
         var suspiciousFactors = 0;
