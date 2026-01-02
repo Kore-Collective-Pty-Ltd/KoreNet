@@ -326,9 +326,9 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<NodeSyncResult> SynchronizeNodeAsync(string node, LedgerSyncRequest request)
         {
-            await Task.Delay(100);
-            var blockHeight = new Random().Next(1000000, 2000000);
-            var syncHash = await _encryption.GenerateHashAsync($"{node}_{blockHeight}_{DateTime.UtcNow.Ticks}");
+            // PRODUCTION: Node synchronization requires real blockchain node integration
+            _logger.LogError("PRODUCTION: SynchronizeNodeAsync requires real blockchain node integration");
+            throw new InvalidOperationException($"Node synchronization requires real blockchain node integration. No Random() block heights allowed in production. Node: {node}");
 
             return new NodeSyncResult
             {
