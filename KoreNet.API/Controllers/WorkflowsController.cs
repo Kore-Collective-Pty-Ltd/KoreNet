@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = $"REL-{Guid.NewGuid():N}";
+                opId = "PRODUCTION_KOREID_REQUIRED";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = $"GREL-{Guid.NewGuid():N}";
+                opId = "PRODUCTION_KOREID_REQUIRED";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -196,7 +196,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = $"KIPR-{Guid.NewGuid():N}";
+                opId = "PRODUCTION_KOREID_REQUIRED";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -210,8 +210,12 @@ namespace KoreNet.API.Controllers
             [FromBody] AbsaSovereignEscrowWorkflowRequest req, 
             CancellationToken ct)
         {
-            var operationId = $"ABSA-ESCROW-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid():N}";
-            var idempotencyKey = req.IdempotencyKey ?? Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
