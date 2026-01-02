@@ -103,7 +103,9 @@ namespace Fabric.Data.Entities
     {
         [Key]
         [Column("id")]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [Required]
         [MaxLength(50)]
@@ -182,7 +184,9 @@ namespace Fabric.Data.Entities
     {
         [Key]
         [Column("id")]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [Required]
         [MaxLength(50)]
@@ -236,7 +240,9 @@ namespace Fabric.Data.Entities
     {
         [Key]
         [Column("id")]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [Required]
         [MaxLength(50)]

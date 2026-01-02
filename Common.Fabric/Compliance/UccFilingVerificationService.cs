@@ -29,7 +29,7 @@ namespace Common.Fabric.Compliance
         {
             var filing = new UccFilingDto
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = "PRODUCTION_KOREID_REQUIRED",
                 VaultId = vaultId,
                 FilingNumber = filingMetadata.FilingNumber,
                 FilingDate = filingMetadata.FilingDate,

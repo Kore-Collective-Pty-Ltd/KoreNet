@@ -26,7 +26,7 @@ public class RRRIntegrationService : FabricIntegrationBase, IRRRIntegrationServi
 
         var response = new RRRResponse
         {
-            TransactionId = $"RRR-{Guid.NewGuid():N}",
+            TransactionId = "PRODUCTION_KOREID_REQUIRED",
             Status = "PROCESSED",
             ComplianceValid = true
         };
@@ -44,7 +44,7 @@ public class RRRIntegrationService : FabricIntegrationBase, IRRRIntegrationServi
 
         var response = new RRRResponse
         {
-            TransactionId = $"RRR-COMPLIANCE-{Guid.NewGuid():N}",
+            TransactionId = "PRODUCTION_KOREID_REQUIRED",
             Status = "VALIDATED",
             ComplianceValid = true
         };

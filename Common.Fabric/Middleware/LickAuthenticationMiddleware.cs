@@ -29,7 +29,9 @@ namespace Common.Fabric.Middleware
         public async Task InvokeAsync(HttpContext context, ILickSigner lickSigner, IAuditTrail auditTrail)
         {
             var path = context.Request.Path.Value ?? "";
-            var traceId = context.Request.Headers["x-sentinel-trace"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             // Set trace ID for visibility throughout the request
             context.Items["SentinelTraceId"] = traceId;

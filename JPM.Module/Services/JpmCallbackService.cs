@@ -98,28 +98,9 @@ namespace JPM.Module.Services
                 _logger.LogInformation("[JPM-CALLBACK] Registering callback URL for transaction {TransactionId}: {Url}",
                     transactionId, callbackUrl);
 
-                var registration = new CallbackRegistration
-                {
-                    RegistrationId = $"REG-{Guid.NewGuid():N}",
-                    TransactionId = transactionId,
-                    CallbackUrl = callbackUrl,
-                    RegisteredAt = DateTime.UtcNow,
-                    IsActive = true,
-                    EventTypes = new List<string>
-                    {
-                        "PAYMENT_ACCEPTED",
-                        "PAYMENT_REJECTED",
-                        "PAYMENT_SETTLED",
-                        "PAYMENT_FAILED",
-                        "COMPLIANCE_ALERT",
-                        "STATUS_UPDATE"
-                    }
-                };
-
-                _registrations[transactionId] = registration;
-
-                await Task.CompletedTask;
-                return true;
+                // PRODUCTION: Registration ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: RegisterCallbackUrlAsync requires real KoreID service for registration ID generation");
+                throw new InvalidOperationException("Callback registration ID generation requires real KoreID service integration. No Guid.NewGuid() registration IDs allowed in production.");
             }
             catch (Exception ex)
             {
@@ -183,16 +164,9 @@ namespace JPM.Module.Services
                 return registration;
             }
 
-            // Return a default registration with KoreNet callback URL
-            return new CallbackRegistration
-            {
-                RegistrationId = $"DEFAULT-{Guid.NewGuid():N}",
-                TransactionId = transactionId,
-                CallbackUrl = "https://api.korenet.cloud/api/jpm/callback",
-                RegisteredAt = DateTime.UtcNow,
-                IsActive = true,
-                EventTypes = new List<string> { "ALL" }
-            };
+            // PRODUCTION: Default registration ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GetCallbackRegistrationAsync requires real KoreID service for default registration ID generation");
+            throw new InvalidOperationException("Default callback registration ID generation requires real KoreID service integration. No Guid.NewGuid() registration IDs allowed in production.");
         }
 
         #region Private Helper Methods

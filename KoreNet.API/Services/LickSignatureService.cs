@@ -36,7 +36,9 @@ namespace KoreNet.API.Services
 
         public async Task<bool> VerifyLickSignature(string signature, string authorizedBy)
         {
-            var operationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             try
             {
                 if (string.IsNullOrEmpty(signature) || string.IsNullOrEmpty(authorizedBy))
@@ -89,7 +91,9 @@ namespace KoreNet.API.Services
 
         public async Task<string> GenerateLickSignature(string data, string authorizedBy)
         {
-            var operationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             try
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

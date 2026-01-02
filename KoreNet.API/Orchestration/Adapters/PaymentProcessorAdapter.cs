@@ -35,7 +35,9 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> ValidateAsync(PaymentValidationRequest request)
         {
-            var orchestrationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -86,7 +88,9 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> AssignAsync(PaymentAssignmentRequest request)
         {
-            var orchestrationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -135,7 +139,9 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> CommitAsync(PaymentCommitRequest request)
         {
-            var orchestrationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -190,7 +196,9 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> GenerateConsolidatedPDFAsync(string paymentId)
         {
-            var orchestrationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {

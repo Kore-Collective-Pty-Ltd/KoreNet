@@ -213,13 +213,8 @@ namespace Common.Fabric.Services
             var s4 = currentNetwork.Substring(0, 4);
             var s5 = currentNetwork.Substring(4, 4);
 
-            var treasury = "0";
-            var parentSequence = 1;
-            var currentSequence = new Random().Next(1, 0xFFFF);
-            var nonce = new Random().Next(0, 0xFFF);
-            var s6 = $"{parentSequence:x4}{treasury}{currentSequence:x4}{nonce:x3}";
-
-            return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
+            // PRODUCTION: Sequence generation requires real KoreID sequence service integration
+            throw new InvalidOperationException("KoreID display generation requires real KoreID sequence service integration. No Random() sequence generation allowed in production.");
         }
 
         private string GetCurrencyHex(string currency)
@@ -292,10 +287,8 @@ namespace Common.Fabric.Services
 
         private string GenerateRandomAlphanumeric(int length)
         {
-            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            var random = new Random();
-            return new string(Enumerable.Repeat(chars, length)
-                .Select(s => s[random.Next(s.Length)]).ToArray());
+            // PRODUCTION: Random alphanumeric generation requires cryptographically secure random number generator
+            throw new InvalidOperationException($"Random alphanumeric generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() generation allowed in production. Length: {length}");
         }
 
         public string GenerateCardKoreId()
@@ -352,15 +345,8 @@ namespace Common.Fabric.Services
             var checksum = CalculateXorChecksum(currencyHex);
             var s3 = $"{currencyHex}{checksum:x}";
 
-            var currentNetwork = Guid.NewGuid().ToString("N").Substring(0, 8);
-            var s4 = currentNetwork.Substring(0, 4);
-            var s5 = currentNetwork.Substring(4, 4);
-
-            var parentSequence = new Random().Next(1, 0xFFFF);
-            var treasury = "0";
-            var currentSequence = new Random().Next(1, 0xFFFF);
-            var nonce = new Random().Next(0, 0xFFF);
-            var s6 = $"{parentSequence:x4}{treasury}{currentSequence:x4}{nonce:x3}";
+            // PRODUCTION: Network ID and sequence generation requires real KoreID service integration
+            throw new InvalidOperationException("KoreID PDF specification generation requires real KoreID service integration. No Guid.NewGuid() network IDs or Random() sequences allowed in production.");
 
             return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
         }

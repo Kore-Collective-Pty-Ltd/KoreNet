@@ -22,7 +22,9 @@ namespace OmniView.Core.Configuration
     public class JobMetadata
     {
         public string JobName { get; set; } = "OmniViewUniversalVisibility";
-        public string JobRunId { get; set; } = Guid.NewGuid().ToString("N").ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     }
 
     public class DateRangeConfig

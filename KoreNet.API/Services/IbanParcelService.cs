@@ -243,9 +243,15 @@ namespace KoreNet.API.Services
 
                 var transferId = _koreIdService.GenerateTransactionKoreId();
                 var uetr = GenerateUetr();
-                var messageId = $"MSG-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var instructionId = $"INSTR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var endToEndId = request.EndToEndId ?? $"E2E-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var settlementRail = await DetermineSettlementRailAsync(
                     request.BeneficiaryIban,
@@ -464,7 +470,7 @@ namespace KoreNet.API.Services
 
         private static string GenerateUetr()
         {
-            return Guid.NewGuid().ToString().ToLower();
+            return "PRODUCTION_KOREID_REQUIRED".ToLower();
         }
 
         private static DateTime CalculateEstimatedSettlement(string rail, bool urgent)

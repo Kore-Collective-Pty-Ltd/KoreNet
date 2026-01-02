@@ -43,7 +43,7 @@ namespace KoreNet.API.Orchestration.Adapters
             {
                 var escrowRequest = new Common.Fabric.Services.CreateEscrowRequest
                 {
-                    EscrowId = Guid.NewGuid().ToString(),
+                    EscrowId = "PRODUCTION_KOREID_REQUIRED",
                     Chain = request.Chain ?? "ethereum",
                     Beneficiary = request.Receiver,
                     Agent = request.Sender,

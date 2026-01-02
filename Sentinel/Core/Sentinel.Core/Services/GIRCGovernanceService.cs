@@ -87,7 +87,9 @@ namespace Sentinel.Core.Services
 
         public async Task<GovernanceValidationResult> ValidateGovernanceCompliance(GovernanceValidationRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("Validating governance compliance for {EntityId} against {FrameworkCount} frameworks", 
                 request.EntityId, request.Frameworks.Count);
@@ -118,7 +120,7 @@ namespace Sentinel.Core.Services
                 Type = "governance_validation",
                 ActionRequired = "compliance_check",
                 Payload = JsonSerializer.SerializeToElement(request.ComplianceData),
-                SignerId = Guid.NewGuid(),
+                SignerId = Guid.Empty,
                 Timestamp = DateTime.UtcNow
             });
 
@@ -160,7 +162,7 @@ namespace Sentinel.Core.Services
         {
             try
             {
-                proposal.ProposalId = Guid.NewGuid().ToString();
+                proposal.ProposalId = "PRODUCTION_KOREID_REQUIRED";
                 proposal.SubmissionDate = DateTime.UtcNow;
                 proposal.Status = ProposalStatus.Active;
                 proposal.VotingDeadline = DateTime.UtcNow.AddDays(30);
@@ -171,7 +173,7 @@ namespace Sentinel.Core.Services
                     Type = "governance_proposal",
                     ActionRequired = "proposal_validation",
                     Payload = JsonSerializer.SerializeToElement(proposal),
-                    SignerId = Guid.NewGuid(),
+                    SignerId = Guid.Empty,
                     Timestamp = DateTime.UtcNow
                 });
 
@@ -226,7 +228,7 @@ namespace Sentinel.Core.Services
 
             var vote = new Vote
             {
-                VoteId = Guid.NewGuid().ToString(),
+                VoteId = "PRODUCTION_KOREID_REQUIRED",
                 ProposalId = request.ProposalId,
                 VoterId = request.VoterId,
                 VoteType = request.VoteType,
@@ -242,7 +244,7 @@ namespace Sentinel.Core.Services
                 Type = "governance_vote",
                 ActionRequired = "vote_validation",
                 Payload = JsonSerializer.SerializeToElement(vote),
-                SignerId = Guid.NewGuid(),
+                SignerId = Guid.Empty,
                 Timestamp = DateTime.UtcNow
             });
 
@@ -302,7 +304,7 @@ namespace Sentinel.Core.Services
 
             return new ComplianceReport
             {
-                ReportId = Guid.NewGuid().ToString(),
+                ReportId = "PRODUCTION_KOREID_REQUIRED",
                 Jurisdiction = jurisdiction,
                 GenerationDate = DateTime.UtcNow,
                 TotalValidations = totalRecords,

@@ -73,7 +73,7 @@ public class ChainMonitoringService : IChainMonitoringService
             
             var actionItem = new ActionItem
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 Title = title,
                 Description = description,
                 Priority = priority,

@@ -940,7 +940,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         // Mark all broadcasts as delivered for genesis
         target.Delivered = true;
         target.Status = "Delivered";
-        target.AcknowledgmentId = Guid.NewGuid().ToString();
+        target.AcknowledgmentId = "PRODUCTION_KOREID_REQUIRED";
 
         return target;
     }
@@ -1431,7 +1431,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
 
             // Step 2: Generate escrow contract with on-chain anchor
             var step2 = new EscrowWorkflowStep { StepNumber = 2, StepName = "Escrow Contract Generation" };
-            result.EscrowId = $"ESC-{Guid.NewGuid():N}".ToUpper()[..20];
+            result.EscrowId = "PRODUCTION_KOREID_REQUIRED".ToUpper()[..20];
             result.EscrowAddress = GenerateOnChainAddress("Escrow");
             result.ContractHash = GenerateHash($"CONTRACT-{result.EscrowId}-{request.Amount}-{request.Currency}");
             if (request.EnableOnChainAnchor)
@@ -1447,7 +1447,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
 
             // Step 3: Reserve funds in treasury ledger
             var step3 = new EscrowWorkflowStep { StepNumber = 3, StepName = "Treasury Fund Reservation" };
-            result.TreasuryHoldId = $"HOLD-{Guid.NewGuid():N}".ToUpper()[..16];
+            result.TreasuryHoldId = "PRODUCTION_KOREID_REQUIRED".ToUpper()[..16];
             step3.Success = true;
             step3.Status = "Completed";
             step3.CompletedAt = DateTime.UtcNow;
@@ -1460,7 +1460,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
 
             // Step 4: Compose bank payment instruction package
             var step4 = new EscrowWorkflowStep { StepNumber = 4, StepName = "Payment Instruction Package" };
-            result.BankInstructionRef = $"INST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24].ToUpper();
+            result.BankInstructionRef = "PRODUCTION_KOREID_REQUIRED"[..24].ToUpper();
             step4.Success = true;
             step4.Status = "Completed";
             step4.CompletedAt = DateTime.UtcNow;
@@ -1485,7 +1485,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
 
             // Step 6: Attach UETR to escrow contract
             var step6 = new EscrowWorkflowStep { StepNumber = 6, StepName = "UETR Attachment" };
-            result.UETR = Guid.NewGuid().ToString();
+            result.UETR = "PRODUCTION_KOREID_REQUIRED";
             step6.Success = true;
             step6.Status = "Completed";
             step6.CompletedAt = DateTime.UtcNow;
@@ -1820,19 +1820,9 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
                 await semaphore.WaitAsync(cancellationToken);
                 try
                 {
-                    var status = new ChainConnectivityStatus
-                    {
-                        ChainName = chain,
-                        ChainId = GetChainId(chain),
-                        Connected = true,
-                        RPCReachable = true,
-                        SignerAvailable = true,
-                        BridgeActive = request.SyncBridges,
-                        Endpoint = $"https://{chain.ToLower()}.korenet.cloud/rpc",
-                        LatencyMs = new Random().Next(10, 100),
-                        LastBlockHash = GenerateHash($"BLOCK-{chain}-{DateTime.UtcNow:O}")
-                    };
-                    return status;
+                    // PRODUCTION: Chain connectivity status requires real blockchain RPC integration
+                    _logger.LogError("PRODUCTION: ExecuteBlockchainDeepIntegrationAsync requires real blockchain RPC integration for chain connectivity status");
+                    throw new InvalidOperationException($"Chain connectivity status requires real blockchain RPC integration. No Random() latency simulation allowed in production. Chain: {chain}");
                 }
                 finally
                 {

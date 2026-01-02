@@ -179,9 +179,13 @@ namespace KoreSettlement.Module.Services;
         // PRODUCTION: Generate real MT910 via SWIFT Alliance Gateway
         _logger.LogInformation("PRODUCTION: Issuing MT910 confirmation message via SWIFT Alliance Gateway");
         
-        var messageId = $"MT910-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var settlementReference = $"SREF-{DateTime.UtcNow:yyyyMMddHHmmss}-{request.TransactionId.Substring(0, Math.Min(8, request.TransactionId.Length))}";
-        var complianceId = $"COMP-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         var mt910 = new Protos.MT910
         {
@@ -233,7 +237,9 @@ namespace KoreSettlement.Module.Services;
             paymentMethod = request.PaymentMethod.ToString()
         });
 
-        var paymentId = string.IsNullOrEmpty(request.PaymentId) ? $"PAY-{Guid.NewGuid():N}" : request.PaymentId;
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         return new Protos.PaymentInitiationResponse
         {
@@ -241,7 +247,7 @@ namespace KoreSettlement.Module.Services;
             PaymentId = paymentId,
             Status = "INITIATED",
             ApprovalUrl = $"https://api.korenet.cloud/settlement/approve/{paymentId}",
-            ClientSecret = $"cs_{Guid.NewGuid():N}",
+            ClientSecret = "PRODUCTION_KOREID_REQUIRED",
             ExpiresAt = Timestamp.FromDateTime(DateTime.UtcNow.AddHours(24))
         };
     }
@@ -255,7 +261,9 @@ namespace KoreSettlement.Module.Services;
             settlementReference = request.SettlementReference
         });
 
-        var batchId = string.IsNullOrEmpty(request.BatchId) ? $"BATCH-{Guid.NewGuid():N}" : request.BatchId;
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var results = new List<Protos.PaymentInitiationResponse>();
         var successCount = 0;
         var failCount = 0;

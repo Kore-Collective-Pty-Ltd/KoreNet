@@ -15,7 +15,9 @@ public class GenesisPDFGeneratorService : IGenesisPDFGeneratorService
     {
         _logger.LogInformation("Generating Genesis PDF: {Title}", request.Title);
 
-        var pdfId = $"PDF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var filePath = $"/genesis/pdfs/{pdfId}.pdf";
 
         // PRODUCTION: Real operation via service
@@ -31,7 +33,9 @@ public class GenesisPDFGeneratorService : IGenesisPDFGeneratorService
     {
         _logger.LogInformation("Generating Volume {VolumeNumber} PDF: {Title}", volumeNumber, request.Title);
 
-        var pdfId = $"VOL-{volumeNumber:D2}-PDF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var filePath = $"/genesis/volumes/volume_{volumeNumber:D2}.pdf";
 
         // PRODUCTION: Real operation via service
@@ -46,7 +50,9 @@ public class GenesisPDFGeneratorService : IGenesisPDFGeneratorService
     {
         _logger.LogInformation("Generating Regulator PDF: {RegulatorId} - {RegulatorName}", regulatorId, request.RegulatorName);
 
-        var pdfId = $"REG-{regulatorId}-PDF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var filePath = $"/genesis/regulators/{regulatorId.ToLower()}_genesis.pdf";
 
         // PRODUCTION: Real operation via service
@@ -61,7 +67,9 @@ public class GenesisPDFGeneratorService : IGenesisPDFGeneratorService
     {
         _logger.LogInformation("Generating Flow PDF: {FlowId} - {FlowName}", flowId, request.FlowName);
 
-        var pdfId = $"FLOW-{flowId}-PDF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var filePath = $"/genesis/flows/{flowId.ToLower()}_flow.pdf";
 
         // PRODUCTION: Real operation via service
@@ -76,7 +84,9 @@ public class GenesisPDFGeneratorService : IGenesisPDFGeneratorService
     {
         _logger.LogInformation("Merging {Count} PDFs to {OutputPath}", pdfPaths.Length, outputPath);
 
-        var pdfId = $"MERGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         await Task.Delay(pdfPaths.Length * 5);
 
@@ -89,7 +99,9 @@ public class GenesisPDFGeneratorService : IGenesisPDFGeneratorService
     {
         _logger.LogInformation("Adding watermark to PDF: {PdfPath}", pdfPath);
 
-        var pdfId = $"WM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
@@ -101,7 +113,9 @@ public class GenesisPDFGeneratorService : IGenesisPDFGeneratorService
     {
         _logger.LogInformation("Adding digital signature to PDF: {PdfPath}, signatory: {Signatory}", pdfPath, signature.SignatoryName);
 
-        var pdfId = $"SIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
@@ -113,7 +127,9 @@ public class GenesisPDFGeneratorService : IGenesisPDFGeneratorService
     {
         _logger.LogInformation("Generating interactive PDF: {Title}", request.Title);
 
-        var pdfId = $"INT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var filePath = $"/genesis/interactive/{pdfId}.pdf";
 
         // PRODUCTION: Real operation via service
@@ -138,7 +154,9 @@ public class CinematicPDFService : ICinematicPDFService
     {
         _logger.LogInformation("Creating cinematic volume {VolumeNumber}: {Title}", volumeNumber, request.Title);
 
-        var cinematicId = $"CIN-VOL-{volumeNumber:D2}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
@@ -172,7 +190,9 @@ public class CinematicPDFService : ICinematicPDFService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var transitionId = $"TRANS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new CinematicPDFResult(true, transitionId, transition, "Cinematic transition added successfully");
     }
 
@@ -183,7 +203,9 @@ public class CinematicPDFService : ICinematicPDFService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var elementId = $"ANIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new CinematicPDFResult(true, elementId, element, "Animated element added successfully");
     }
 
@@ -194,7 +216,9 @@ public class CinematicPDFService : ICinematicPDFService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var chartId = $"CHART-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new CinematicPDFResult(true, chartId, chart, "Interactive chart added successfully");
     }
 
@@ -205,7 +229,9 @@ public class CinematicPDFService : ICinematicPDFService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var videoId = $"VIDEO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new CinematicPDFResult(true, videoId, video, "Video embed added successfully");
     }
 
@@ -216,7 +242,9 @@ public class CinematicPDFService : ICinematicPDFService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var audioId = $"AUDIO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new CinematicPDFResult(true, audioId, narration, "Audio narration added successfully");
     }
 
@@ -236,7 +264,9 @@ public class CinematicPDFService : ICinematicPDFService
             ["generatedAt"] = DateTime.UtcNow
         };
 
-        var previewId = $"PREVIEW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new CinematicPDFResult(true, previewId, previewData, "Cinematic preview generated successfully");
     }
 
@@ -260,7 +290,9 @@ public class CinematicPDFService : ICinematicPDFService
             ["exportedAt"] = DateTime.UtcNow
         };
 
-        var exportId = $"EXPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new CinematicPDFResult(true, exportId, exportData, "Cinematic PDF exported successfully");
     }
 }

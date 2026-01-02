@@ -41,7 +41,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         public async Task<SimulationResult> CreateSimulationAsync(SimulationRequest request, CancellationToken ct = default)
         {
-            var simulationId = $"SIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Creating simulation {SimulationId}: {Name}", simulationId, request.Name);
 
             try
@@ -370,9 +372,11 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
             try
             {
-                await Task.Delay(Random.Shared.Next(50, 200), ct);
+                await Task.Delay(0, ct);
 
-                var success = Random.Shared.NextDouble() > (config.FailureRate ?? 0.05);
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
                 return new SimulationStepResult
                 {

@@ -47,13 +47,9 @@ public class AiEnhancedCardGateway : IAiEnhancedCardGateway
         
         if (riskAssessment.RiskLevel == "CRITICAL")
         {
-            _logger.LogWarning("Critical risk detected for transaction, blocking");
-            return new CardNetworkResponse
-            {
-                Success = false,
-                Message = "Transaction blocked due to high risk",
-                TransactionId = Guid.NewGuid().ToString()
-            };
+            // PRODUCTION: Transaction ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ProcessWithAiAsync requires real KoreID service for transaction ID generation");
+            throw new InvalidOperationException("Transaction ID generation requires real KoreID service integration. No Guid.NewGuid() transaction IDs allowed in production.");
         }
 
         var response = await _coordinator.RouteTransactionAsync(network, request, cancellationToken);

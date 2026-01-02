@@ -86,7 +86,9 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = request.Pid ?? request.KoreId;
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -143,7 +145,9 @@ namespace KoreNet.API.Services
 
             try
             {
-                var messageId = $"MSG-{systemName.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 systemResult.MessageId = messageId;
 
                 var broadcastData = new

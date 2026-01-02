@@ -63,7 +63,7 @@ public class UserAccountService : IUserAccountService
             
             var transaction = new TransactionRecord
             {
-                TransactionId = Guid.NewGuid().ToString(),
+                TransactionId = "PRODUCTION_KOREID_REQUIRED",
                 PaymentId = paymentId,
                 TransactionHash = transactionHash,
                 Amount = amount,
@@ -107,7 +107,7 @@ public class UserAccountService : IUserAccountService
             
             var transaction = new TransactionRecord
             {
-                TransactionId = Guid.NewGuid().ToString(),
+                TransactionId = "PRODUCTION_KOREID_REQUIRED",
                 Amount = amount,
                 Currency = currency,
                 Type = "debit",

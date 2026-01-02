@@ -20,7 +20,9 @@ public interface ITreasuryHubOrchestrationService
 
 public record TreasuryHubOrchestrationRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TreasuryId { get; init; } = string.Empty;
     public string OperationType { get; init; } = string.Empty;
     public string SourceVaultId { get; init; } = string.Empty;
@@ -38,7 +40,9 @@ public record TreasuryHubOrchestrationRequest
 
 public record TreasuryAllocationRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TreasuryId { get; init; } = string.Empty;
     public string DestinationVaultId { get; init; } = string.Empty;
     public decimal Amount { get; init; }
@@ -53,7 +57,9 @@ public record TreasuryAllocationRequest
 
 public record MultiVaultTransferRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string SourceTreasuryId { get; init; } = string.Empty;
     public VaultTransferInstruction[] TransferInstructions { get; init; } = Array.Empty<VaultTransferInstruction>();
     public string[] AuthorizedSigners { get; init; } = Array.Empty<string>();
@@ -75,7 +81,9 @@ public record VaultTransferInstruction
 
 public record LiquidityPoolManagementRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TreasuryId { get; init; } = string.Empty;
     public string PoolId { get; init; } = string.Empty;
     public string Operation { get; init; } = string.Empty;
@@ -89,7 +97,9 @@ public record LiquidityPoolManagementRequest
 
 public record EscrowSettlementRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string EscrowId { get; init; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string SettlementType { get; init; } = "RELEASE";
@@ -105,7 +115,9 @@ public record EscrowSettlementRequest
 
 public record ReserveOperationRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TreasuryId { get; init; } = string.Empty;
     public string ReserveType { get; init; } = string.Empty;
     public string Operation { get; init; } = string.Empty;
@@ -119,7 +131,9 @@ public record ReserveOperationRequest
 
 public record TreasuryReportGenerationRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TreasuryId { get; init; } = string.Empty;
     public string ReportType { get; init; } = "COMPREHENSIVE";
     public DateTime StartDate { get; init; } = DateTime.UtcNow.AddDays(-30);
@@ -135,7 +149,9 @@ public record TreasuryReportGenerationRequest
 
 public record TreasuryComplianceValidationRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TreasuryId { get; init; } = string.Empty;
     public string[] ComplianceChecks { get; init; } = new[] { "BASEL_III", "AML", "KYC", "SANCTIONS", "FATF" };
     public bool ValidateReserveRatios { get; init; } = true;
@@ -145,7 +161,9 @@ public record TreasuryComplianceValidationRequest
 
 public record TreasurySyncRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TreasuryId { get; init; } = string.Empty;
     public string MasterVaultId { get; init; } = "KV-MASTER";
     public bool SyncBalances { get; init; } = true;
@@ -158,7 +176,9 @@ public record TreasurySyncRequest
 
 public record ULLBroadcastRequest
 {
-    public string RequestId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TreasuryId { get; init; } = string.Empty;
     public string OperationId { get; init; } = string.Empty;
     public string OperationType { get; init; } = string.Empty;
@@ -187,7 +207,9 @@ public record TreasuryHubOrchestrationResponse
 
 public record TreasuryOperationAuditTrail
 {
-    public string AuditId { get; init; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string OperationId { get; init; } = string.Empty;
     public string OperationType { get; init; } = string.Empty;
     public string InitiatedBy { get; init; } = string.Empty;

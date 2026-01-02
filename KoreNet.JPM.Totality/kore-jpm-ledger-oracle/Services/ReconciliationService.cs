@@ -31,7 +31,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<ReconciliationResult> ReconcileTransactionAsync(string transactionId, CancellationToken ct = default)
         {
-            var reconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Reconciling transaction {TransactionId}, reconciliation ID {ReconciliationId}", 
                 transactionId, reconciliationId);
 
@@ -70,7 +72,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<ReconciliationResult> ReconcileAccountAsync(string accountId, DateTime fromDate, DateTime toDate, CancellationToken ct = default)
         {
-            var reconciliationId = $"RECON-ACCT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Reconciling account {AccountId} from {FromDate} to {ToDate}", 
                 accountId, fromDate, toDate);
 

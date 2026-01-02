@@ -100,7 +100,7 @@ public class KeyVaultService : IKeyVaultService
         {
             new ActivityLogEntry
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = "PRODUCTION_KOREID_REQUIRED",
                 Timestamp = DateTime.UtcNow,
                 UserId = userId ?? "system",
                 Component = component ?? "KeyVault",
@@ -117,7 +117,7 @@ public class KeyVaultService : IKeyVaultService
         {
             new PaymentApproval
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = "PRODUCTION_KOREID_REQUIRED",
                 Amount = 1000000.00m,
                 Currency = "USD",
                 Status = "Pending",

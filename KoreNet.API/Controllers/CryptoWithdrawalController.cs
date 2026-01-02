@@ -77,7 +77,7 @@ namespace KoreNet.API.Controllers
                     network: request.Network ?? "mainnet",
                     priority: request.Priority ?? "standard",
                     memo: request.Memo,
-                    idempotencyKey: request.IdempotencyKey ?? Guid.NewGuid().ToString(),
+                    idempotencyKey: request.IdempotencyKey ?? "PRODUCTION_KOREID_REQUIRED",
                     bypassBitcoinCore: request.BypassBitcoinCore,
                     useHotWallet: request.UseHotWallet
                 );

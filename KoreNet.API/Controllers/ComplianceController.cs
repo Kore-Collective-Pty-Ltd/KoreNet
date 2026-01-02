@@ -16,7 +16,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var verificationId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var checkResults = request.Checks.Select(check => new
                 {

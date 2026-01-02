@@ -35,7 +35,9 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<TwoPhaseCommitResult> ExecuteTwoPhaseCommitAsync(TwoPhaseCommitRequest request)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("TwoPhaseCommitStarted", new
@@ -98,7 +100,9 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<DistributedLedgerSyncResult> SynchronizeLedgerAsync(LedgerSyncRequest request)
         {
-            var syncId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("DistributedLedgerSyncStarted", new
@@ -142,7 +146,9 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<ConflictResolutionResult> ResolveConflictAsync(ConflictResolutionRequest request)
         {
-            var resolutionId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("ConflictResolutionStarted", new
@@ -187,7 +193,9 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<RoleBasedAccessResult> ValidateRoleBasedAccessAsync(RoleBasedAccessRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("RoleBasedAccessValidationStarted", new
             {
@@ -237,7 +245,9 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<Web3VaultNetworkResult> InitializeWeb3VaultNetworkAsync(Web3VaultNetworkRequest request)
         {
-            var networkId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("Web3VaultNetworkInitializationStarted", new

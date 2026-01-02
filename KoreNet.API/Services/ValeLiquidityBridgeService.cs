@@ -106,7 +106,7 @@ namespace KoreNet.API.Services
                         Success = true,
                         Route = route,
                         LiquidityProvider = liquidityProvider,
-                        TransactionId = result.GetProperty("transactionId").GetString() ?? Guid.NewGuid().ToString()
+                        TransactionId = result.GetProperty("transactionId"PRODUCTION_KOREID_REQUIRED"
                     };
                 }
                 else
@@ -198,7 +198,7 @@ namespace KoreNet.API.Services
                         VaultId = vaultId,
                         Route = route,
                         ExchangeRate = exchangeRate,
-                        TransactionId = result.GetProperty("transactionId").GetString() ?? Guid.NewGuid().ToString()
+                        TransactionId = result.GetProperty("transactionId"PRODUCTION_KOREID_REQUIRED"
                     };
                 }
                 else

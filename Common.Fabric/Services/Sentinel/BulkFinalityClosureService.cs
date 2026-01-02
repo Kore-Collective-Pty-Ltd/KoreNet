@@ -503,7 +503,7 @@ namespace Common.Fabric.Services.Sentinel
                     Amount = 1000000m + (i * 10000),
                     Currency = "USD",
                     CreatedAt = DateTime.UtcNow.AddDays(-30 + i),
-                    UETR = Guid.NewGuid().ToString()
+                    UETR = "PRODUCTION_KOREID_REQUIRED"
                 });
             }
 
@@ -530,7 +530,7 @@ namespace Common.Fabric.Services.Sentinel
 
             var report = new BulkFinalityReport
             {
-                ReportId = $"BFR-{Guid.NewGuid():N}"[..24].ToUpper(),
+                ReportId = "PRODUCTION_KOREID_REQUIRED"[..24].ToUpper(),
                 GlobalOperationId = result.GlobalOperationId,
                 GeneratedAt = DateTime.UtcNow,
                 TotalEnumerated = result.TotalEnumerated,
@@ -592,7 +592,9 @@ namespace Common.Fabric.Services.Sentinel
                 "BULK_FINALITY_CLOSURE: Generating finality certificate for operation {GlobalOperationId}",
                 result.GlobalOperationId);
 
-            var certificateId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var issuedAt = DateTime.UtcNow;
 
             var certificateData = JsonSerializer.Serialize(new
@@ -890,7 +892,7 @@ END OF TREASURY OPERATIONS NOTE
 
         private string GenerateExecutionId()
         {
-            return $"BFC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32].ToUpper();
+            return "PRODUCTION_KOREID_REQUIRED"[..32].ToUpper();
         }
 
         private string ComputeIdempotencyKey(BulkFinalityClosureRequest request)

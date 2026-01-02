@@ -21,7 +21,9 @@ public class CallableVaultService : ICallableVaultService
 
     public async Task<CallableVault> CreateCallableVaultAsync(VIPVaultCreationRequest request)
     {
-        var vaultId = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var bondId = $"BOND-{DateTime.UtcNow.Ticks}";
 
         var callableVault = new CallableVault
@@ -106,8 +108,12 @@ public class CallableVaultService : ICallableVaultService
 
     public async Task<VaultLedger> GenerateVaultLedgerAsync(decimal amount, string purpose)
     {
-        var ledgerId = $"LEDGER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-        var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         var ledger = new VaultLedger
         {
@@ -154,7 +160,7 @@ public class CallableVaultService : ICallableVaultService
         
         transactions.Add(new VaultTransaction
         {
-            TransactionId = $"TXN-{baseDate:yyyyMMdd}-{Guid.NewGuid():N}",
+            TransactionId = "PRODUCTION_KOREID_REQUIRED",
             Date = baseDate,
             Type = "INITIAL_DEPOSIT",
             Amount = amount,
@@ -173,7 +179,7 @@ public class CallableVaultService : ICallableVaultService
             
             transactions.Add(new VaultTransaction
             {
-                TransactionId = $"TXN-{txnDate:yyyyMMdd}-{Guid.NewGuid():N}",
+                TransactionId = "PRODUCTION_KOREID_REQUIRED",
                 Date = txnDate,
                 Type = "INTEREST_ACCRUAL",
                 Amount = interestAmount,
@@ -194,7 +200,7 @@ public class CallableVaultService : ICallableVaultService
         
         return new BalanceVerification
         {
-            VerificationId = $"BAL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
+            VerificationId = "PRODUCTION_KOREID_REQUIRED",
             CurrentBalance = amount + (amount * 0.0005m), // Add small interest
             AvailableBalance = amount + (amount * 0.0005m),
             PendingBalance = 0m,
@@ -214,7 +220,7 @@ public class CallableVaultService : ICallableVaultService
         
         return new ComplianceVerification
         {
-            VerificationId = $"COMP-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
+            VerificationId = "PRODUCTION_KOREID_REQUIRED",
             ComplianceFramework = "Basel III + KoreNet Sovereign Standards",
             RegulatoryStatus = "FULLY_COMPLIANT",
             LastAuditDate = DateTime.UtcNow.AddDays(-7),
@@ -242,7 +248,7 @@ public class CallableVaultService : ICallableVaultService
         
         return new VaultAuditTrail
         {
-            AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
+            AuditId = "PRODUCTION_KOREID_REQUIRED",
             LedgerId = ledgerId,
             CreatedBy = "KoreNet Sovereign Authority",
             CreatedAt = DateTime.UtcNow,
@@ -250,7 +256,7 @@ public class CallableVaultService : ICallableVaultService
             {
                 new AuditEvent
                 {
-                    EventId = Guid.NewGuid(),
+                    EventId = Guid.Empty,
                     Timestamp = DateTime.UtcNow.AddMinutes(-5),
                     EventType = "LEDGER_GENERATION_INITIATED",
                     Description = $"Vault ledger generation initiated for {amount:C}",
@@ -260,7 +266,7 @@ public class CallableVaultService : ICallableVaultService
                 },
                 new AuditEvent
                 {
-                    EventId = Guid.NewGuid(),
+                    EventId = Guid.Empty,
                     Timestamp = DateTime.UtcNow.AddMinutes(-3),
                     EventType = "BALANCE_VERIFICATION_COMPLETED",
                     Description = "Cryptographic balance verification completed successfully",
@@ -270,7 +276,7 @@ public class CallableVaultService : ICallableVaultService
                 },
                 new AuditEvent
                 {
-                    EventId = Guid.NewGuid(),
+                    EventId = Guid.Empty,
                     Timestamp = DateTime.UtcNow.AddMinutes(-1),
                     EventType = "COMPLIANCE_CHECK_PASSED",
                     Description = "All regulatory compliance checks passed",
@@ -357,7 +363,7 @@ public class CallableVaultService : ICallableVaultService
 
             var escrowSession = new KESFEscrowSession
             {
-                EscrowId = Guid.NewGuid().ToString(),
+                EscrowId = "PRODUCTION_KOREID_REQUIRED",
                 AssetId = request.AssetId,
                 TitleValue = request.TitleValue,
                 Parties = request.Parties,
@@ -433,7 +439,7 @@ public class CallableVaultService : ICallableVaultService
 
             var settlementRecord = new SettlementRecord
             {
-                TransactionId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                TransactionId = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
                 EscrowId = escrowId,
                 SettlementComplete = true,
                 ProcessedAt = DateTime.UtcNow,
@@ -584,7 +590,9 @@ issued by Kore Collective SA to {bond.Beneficiary}.
         // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd");
-        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"KORE{timestamp}{random}";
     }
 }

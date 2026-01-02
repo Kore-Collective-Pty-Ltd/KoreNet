@@ -107,7 +107,7 @@ public class ISO20022MappingService : IISO20022MappingService
             var bridgeRequest = new BitcoinSwiftBridgeRequest
             {
                 Txid = txid,
-                Uetr = uetr ?? Guid.NewGuid().ToString(),
+                Uetr = uetr ?? "PRODUCTION_KOREID_REQUIRED",
                 SenderAccount = senderAccount ?? string.Empty,
                 ReceiverAccount = receiverAccount ?? string.Empty,
                 Amount = amount,

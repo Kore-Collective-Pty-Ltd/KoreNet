@@ -220,7 +220,9 @@ namespace Common.Fabric.Services
         public async Task<GlobalClearingVisibilityReport> GetGlobalVisibilityReportAsync(
             CancellationToken ct = default)
         {
-            var reportId = $"GCR-VIS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Generating global visibility report {ReportId}",
@@ -267,7 +269,9 @@ namespace Common.Fabric.Services
             string resolutionId,
             CancellationToken ct = default)
         {
-            var syncId = $"GCR-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Syncing all ledgers for resolution {ResolutionId}, SyncId: {SyncId}",
@@ -341,7 +345,9 @@ namespace Common.Fabric.Services
             GlobalClearingResolutionResult result,
             CancellationToken ct = default)
         {
-            var broadcastId = $"GCR-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Broadcasting to all ULL targets for resolution {ResolutionId}, BroadcastId: {BroadcastId}",
@@ -422,7 +428,9 @@ namespace Common.Fabric.Services
             string resolutionId,
             CancellationToken ct = default)
         {
-            var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Executing GFO protocol for resolution {ResolutionId}, GFO_ID: {GfoId}",
@@ -795,7 +803,7 @@ namespace Common.Fabric.Services
 
         private string GenerateGlobalResolutionId()
         {
-            return $"GCR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}";
         }
     }
 

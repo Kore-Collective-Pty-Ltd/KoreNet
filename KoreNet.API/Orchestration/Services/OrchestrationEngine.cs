@@ -73,7 +73,9 @@ namespace KoreNet.API.Orchestration.Services
             _logger.LogInformation("Executing orchestration command: {CommandType} at security level: {SecurityLevel}", 
                 sanitizedCommandType, command.SecurityLevel);
             
-            var orchestrationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             // Apply security level policies
             ApplySecurityLevel(command.SecurityLevel);
