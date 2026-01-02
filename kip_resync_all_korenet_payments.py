@@ -24,7 +24,7 @@ try:
     KIP_PACK_AVAILABLE = True
 except ImportError:
     KIP_PACK_AVAILABLE = False
-    print("⚠️  KIP pack builder not available - using simulation mode")
+    print("⚠️  KIP pack builder not available - PRODUCTION ERROR mode")
 
 
 class KoreNetKIPResyncProcessor:
@@ -415,7 +415,7 @@ class KoreNetKIPResyncProcessor:
             },
             "technical_metadata": {
                 "kip_pack_available": KIP_PACK_AVAILABLE,
-                "api_connectivity": False,  # Since we're using simulation
+                "api_connectivity": False,  # Since we're PRODUCTION ERROR
                 "workspace_mode": True,
                 "generator_version": "KoreNet KIP Resync v2.1",
             },

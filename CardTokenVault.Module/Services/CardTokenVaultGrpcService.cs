@@ -7,7 +7,7 @@ namespace CardTokenVault.Module.Services;
     // Version: 7.7.7
     // Features: Cross-module visibility, DLT sync, LICK authentication
 
-    public class CardTokenVaultGrpcService : global::CardTokenVaultService.CardTokenVaultServiceBase
+    public class CardTokenVaultGrpcService : CardTokenVault.Module.CardTokenVaultService.CardTokenVaultServiceBase
 {
     private readonly ICardTokenVaultService _service;
 

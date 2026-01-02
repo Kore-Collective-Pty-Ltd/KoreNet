@@ -155,13 +155,10 @@ builder.Services.AddScoped<Common.Fabric.Services.IComprehensiveTraceGenerationS
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
 
-// Genesis Reconcile Services - KRPT_SENTINEL_GENESIS_RECONCILE trigger handling
-// Uses the extension method from Common.Fabric.Genesis.Reconcile which registers all required services
-builder.Services.AddGenesisReconcileServices(builder.Configuration);
-
-// Microsoft 365 SMTP OAuth2 Email Service- ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud mailboxes
-// Using SMTP with OAuth2 instead of Graph API due to Application Access Policy propagation issues
-builder.Services.AddSingleton<Common.Fabric.Services.IEmailService, KoreNet.API.Services.SmtpOAuth2EmailService>();
+// Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
+// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
+builder.Services.AddScoped<Common.Fabric.Services.IUniversalAbstractionLayer, Common.Fabric.Services.UniversalAbstractionLayerService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
@@ -512,6 +509,7 @@ builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptio
     builder.Configuration.GetSection("CardNetworks"));
 
 builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkService, KoreCardGateway.Module.Services.Production.VisaDirectService>();
+builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkLickAuthenticationService, KoreCardGateway.Module.Services.CardNetworkLickAuthenticationService>();
 builder.Services.AddScoped<KoreRouter.Module.Services.IKoreRouterService, KoreRouter.Module.Services.KoreRouterService>();
 builder.Services.AddScoped<KoreLedger.Module.Services.IKoreLedgerService, KoreLedger.Module.Services.KoreLedgerService>();
 
@@ -600,8 +598,9 @@ builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseWebhookService, KoreNet.API.Services.WiseWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
-builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
-builder.Services.AddScoped<KoreNet.API.Services.ICurrencyCloudService, KoreNet.API.Services.CurrencyCloudService>();
+// TEMPORARILY USING STUB - WiseBusinessService requires Wise__BusinessEuroAccountId configuration
+// Original: builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessServiceStub>();
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
 builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
@@ -637,8 +636,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IQuantumIntegrationService, Kore
 
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.CurrencyCloudService>();
+// builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>(); // TEMPORARILY COMMENTED OUT
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
@@ -832,7 +830,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IKorePayXService, KoreNet.API.Se
 
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
+// builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>(); // TEMPORARILY COMMENTED OUT
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();

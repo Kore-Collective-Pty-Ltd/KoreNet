@@ -9,6 +9,38 @@ using OmegaOmega.KoreNet.Core.Services;
 namespace OmegaOmega.KoreNet.Infrastructure.Services;
 
 /// <summary>
+/// In-memory vault summary service for testing and development.
+/// </summary>
+public sealed class InMemoryVaultSummaryService : IVaultSummaryService
+{
+    private readonly List<VaultSummary> _vaults = new()
+    {
+        new VaultSummary { Name = "Primary Treasury", Institution = "KoreVault", NominalValue = 1000000.00m, Currency = "USD", ActiveRails = 5, Jurisdictions = 3 },
+        new VaultSummary { Name = "Settlement Pool", Institution = "KoreVault", NominalValue = 500000.00m, Currency = "EUR", ActiveRails = 3, Jurisdictions = 2 },
+        new VaultSummary { Name = "Reserve Fund", Institution = "KoreVault", NominalValue = 250000.00m, Currency = "GBP", ActiveRails = 2, Jurisdictions = 1 }
+    };
+
+    public Task<IReadOnlyList<VaultSummary>> GetAllAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<VaultSummary>>(_vaults.AsReadOnly());
+}
+
+/// <summary>
+/// In-memory rail summary service for testing and development.
+/// </summary>
+public sealed class InMemoryRailSummaryService : IRailSummaryService
+{
+    private readonly List<RailSummary> _rails = new()
+    {
+        new RailSummary { Name = "SWIFT", Type = "International", Institution = "SWIFT Network", Active = true },
+        new RailSummary { Name = "SEPA", Type = "European", Institution = "EBA Clearing", Active = true },
+        new RailSummary { Name = "ACH", Type = "Domestic", Institution = "Federal Reserve", Active = true }
+    };
+
+    public Task<IReadOnlyList<RailSummary>> GetAllAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<RailSummary>>(_rails.AsReadOnly());
+}
+
+/// <summary>
 /// Production vault summary service that fetches data from KoreNet API.
 /// </summary>
 public sealed class ApiVaultSummaryService : IVaultSummaryService

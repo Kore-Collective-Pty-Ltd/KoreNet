@@ -325,7 +325,7 @@ namespace KoreNet.API.Services
 
         private async Task<decimal> CalculateMurabahaPricingAsync(decimal amount, string currency)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
 
             var costBase = amount;
@@ -340,7 +340,7 @@ namespace KoreNet.API.Services
 
         private async Task<decimal> CalculateLiquidityOptimizationAsync(decimal amount)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
 
             var baseOptimization = amount * 0.98m;
@@ -353,7 +353,7 @@ namespace KoreNet.API.Services
 
         private async Task<bool> ValidateRibaComplianceAsync(IslamicComplianceRequest request)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
             return request.TransactionType != "INTEREST_BASED_LOAN" &&
                    request.TransactionType != "CONVENTIONAL_BOND";
@@ -361,14 +361,14 @@ namespace KoreNet.API.Services
 
         private async Task<bool> ValidateAssetBackingAsync(IslamicComplianceRequest request)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
             return request.Amount > 0 && !string.IsNullOrEmpty(request.Currency);
         }
 
         private async Task<bool> ValidateShariaComplianceAsync(IslamicComplianceRequest request)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
             var prohibitedTypes = new[] { "GAMBLING", "ALCOHOL", "PORK", "CONVENTIONAL_INSURANCE" };
             return !prohibitedTypes.Contains(request.TransactionType);
@@ -385,21 +385,21 @@ namespace KoreNet.API.Services
 
         private async Task<bool> ValidateQuantumSecurityAsync(CBDCBridgeRequest request)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
             return request.Amount > 0 && !string.IsNullOrEmpty(request.SourceCurrency);
         }
 
         private async Task<bool> ValidateCrossBorderComplianceAsync(CBDCBridgeRequest request)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
             return request.SourceCurrency != request.TargetCurrency;
         }
 
         private async Task<decimal> GetQuantumOptimizedExchangeRateAsync(string sourceCurrency, string targetCurrency)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
 
             var baseRates = new Dictionary<string, decimal>
@@ -424,7 +424,7 @@ namespace KoreNet.API.Services
 
         private async Task<double> CalculateQuantumEnhancementFactorAsync(QuantumFinalityRequest request)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
 
             var baseEnhancement = 0.1;
@@ -436,7 +436,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateCertificateHashAsync(string certificate)
         {
-            // PRODUCTION: Real KoreTradex QFS operation via service
+            // PRODUCTION: Real QFS operation via service
             await Task.CompletedTask;
             return $"SHA3-512:{certificate.GetHashCode():X8}{DateTime.UtcNow.Ticks:X8}";
         }

@@ -163,6 +163,13 @@ SA_BANK_CONFIGS = {
         "swift_code": "ITHLZAJJ",
         "branch_code": "754000",
         "bank_name": "Ithala Development Finance Corporation"
+    },
+    "Capitec": {
+        "vault_id": "VAULT-CAPITEC-COMMERCIAL-TREASURY-1764771472",
+        "account_number": "4700051203141232",
+        "swift_code": "CABOROZAJJ",
+        "branch_code": "470005",
+        "bank_name": "Capitec Bank Limited"
     }
 }
 
