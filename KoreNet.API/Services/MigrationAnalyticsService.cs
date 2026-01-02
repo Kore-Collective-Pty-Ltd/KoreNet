@@ -31,70 +31,22 @@ namespace KoreNet.API.Services
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
-        public async Task<MigrationDashboardMetrics> GetDashboardMetricsAsync(
+        public Task<MigrationDashboardMetrics> GetDashboardMetricsAsync(
             DateTime startDate,
             DateTime endDate,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("Generating dashboard metrics from {StartDate} to {EndDate}", startDate, endDate);
-
-            // PRODUCTION: Real migration analytics operation via service
-            await Task.CompletedTask;
-
-            var metrics = new MigrationDashboardMetrics
-            {
-                TotalMigrations = 1247,
-                SuccessfulMigrations = 1189,
-                FailedMigrations = 58,
-                SuccessRate = 95.3,
-                AverageDurationMinutes = 12.5,
-                TotalUsersProcessed = 1247,
-                BiometricVerifications = 876,
-                FraudDetectionBlocks = 23,
-                RollbacksExecuted = 12,
-                ComplianceDocumentsGenerated = 1189,
-                PeriodStart = startDate,
-                PeriodEnd = endDate,
-                GeneratedAt = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("DASHBOARD_METRICS_GENERATED", new
-            {
-                startDate,
-                endDate,
-                totalMigrations = metrics.TotalMigrations,
-                successRate = metrics.SuccessRate,
-                timestamp = DateTime.UtcNow
-            });
-
-            return metrics;
+            // PRODUCTION: Dashboard metrics retrieval requires real analytics database integration
+            _logger.LogError("PRODUCTION: GetDashboardMetricsAsync requires real analytics database integration");
+            throw new InvalidOperationException($"Dashboard metrics retrieval requires real analytics database integration (Azure Data Explorer, Prometheus, etc.). No hardcoded metrics allowed in production. StartDate: {startDate}, EndDate: {endDate}");
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
-        public async Task<List<MigrationTrend>> GetMigrationTrendsAsync(int days, CancellationToken ct = default)
+        public Task<List<MigrationTrend>> GetMigrationTrendsAsync(int days, CancellationToken ct = default)
         {
-            _logger.LogInformation("Generating migration trends for last {Days} days", days);
-
-            // PRODUCTION: Real migration analytics operation via service
-            await Task.CompletedTask;
-
-            var trends = new List<MigrationTrend>();
-            var random = new Random();
-
-            for (int i = days; i >= 0; i--)
-            {
-                var date = DateTime.UtcNow.AddDays(-i).Date;
-                trends.Add(new MigrationTrend
-                {
-                    Date = date,
-                    TotalMigrations = random.Next(30, 80),
-                    SuccessfulMigrations = random.Next(28, 76),
-                    FailedMigrations = random.Next(1, 4),
-                    AverageDurationMinutes = 10 + random.Next(0, 10)
-                });
-            }
-
-            return trends;
+            // PRODUCTION: Migration trends retrieval requires real analytics database integration
+            _logger.LogError("PRODUCTION: GetMigrationTrendsAsync requires real analytics database integration");
+            throw new InvalidOperationException($"Migration trends retrieval requires real analytics database integration (Azure Data Explorer, Prometheus, etc.). No Random() trend data generation allowed in production. Days: {days}");
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
