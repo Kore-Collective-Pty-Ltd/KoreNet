@@ -228,7 +228,9 @@ public class CardIssuanceRequest
 
 public class IssuedCard
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CardNumber { get; set; } = string.Empty;
     public string CardType { get; set; } = string.Empty;
     public string VaultId { get; set; } = string.Empty;
@@ -803,7 +805,9 @@ public class ProductionUSDTTransferRequest
 
 public class HamiltonMReserveAccount
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string AccountName { get; set; } = "HamiltonM Reserve";
     public string BarclaysAccountId { get; set; } = "GB29BARC20031234567890";
     public string SepaAccountNumber { get; set; } = "GB29BARC20031234567890";
@@ -829,7 +833,9 @@ public class SepaVaultPairingRequest
 
 public class CapitecBankAccount
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string AccountName { get; set; } = "BW Maiden";
     public string AccountNumber { get; set; } = "1560706447";
     public string BankCode { get; set; } = "470010";
@@ -991,7 +997,9 @@ public class PaymentApprovalRequest
 
 public class UserIdentity
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string Username { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public List<string> Roles { get; set; } = new();
@@ -1002,7 +1010,9 @@ public class UserIdentity
 
 public class AccessPermission
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string Resource { get; set; } = string.Empty;
     public string Action { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
@@ -1011,7 +1021,9 @@ public class AccessPermission
 
 public class KCSASasginIntegration
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string FilePath { get; set; } = string.Empty;
     public decimal AvailableBalance { get; set; }
     public DateTime LastSync { get; set; }
@@ -1073,7 +1085,9 @@ public class BridgeNodeRequest
 
 public class EmergencyPaymentRequest
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "USD";
     public string Destination { get; set; } = string.Empty;
@@ -1116,7 +1130,9 @@ public class TraceStep
 
 public class ProductionTraceRecord
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string TraceId { get; set; } = string.Empty;
     public string MT103Reference { get; set; } = string.Empty;
     public string TransactionId { get; set; } = string.Empty;
@@ -1156,7 +1172,9 @@ public class ServiceResult<T>
 
 public class KrptApprovalRequest
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public Guid TriggerId { get; set; }
     public string TriggerType { get; set; } = string.Empty;
     public string ActionRequired { get; set; } = string.Empty;

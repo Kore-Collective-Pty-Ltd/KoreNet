@@ -239,7 +239,9 @@ public class KoreConXService : IKoreConXService
             _logger.LogWarning("Executing KoreSafe Emergency Override - Type: {OverrideType}, Asset: {AssetId}", 
                 request.OverrideType, request.AssetId);
             
-            var overrideId = $"KORESAFE_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await Task.Delay(200);
             
@@ -261,7 +263,7 @@ public class KoreConXService : IKoreConXService
 
             var defenseTrigger = new ActiveDefenseTrigger
             {
-                TriggerId = Guid.NewGuid(),
+                TriggerId = Guid.Empty,
                 TriggerType = "EMERGENCY_OVERRIDE",
                 ThreatLevel = "CRITICAL",
                 DetectedAt = DateTime.UtcNow,
@@ -309,7 +311,7 @@ public class KoreConXService : IKoreConXService
 
             if (string.IsNullOrEmpty(request.FilingNumber))
             {
-                validation.FilingNumber = $"UCC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                validation.FilingNumber = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
             }
             else
             {
@@ -426,12 +428,24 @@ public class KoreConXService : IKoreConXService
                     NodeId = $"{region.Replace(" ", "").ToUpper()}_{i:D6}",
                     Region = region,
                     Country = country,
-                    Latitude = lat + (Random.Shared.NextDouble() - 0.5) * 10,
-                    Longitude = lng + (Random.Shared.NextDouble() - 0.5) * 10,
-                    IsActive = Random.Shared.NextDouble() > 0.05,
-                    LastHeartbeat = DateTime.UtcNow.AddSeconds(-Random.Shared.Next(0, 300)),
-                    ThreatDetections = Random.Shared.Next(0, 5),
-                    ResponseTime = Random.Shared.NextDouble() * 0.1
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                 });
             }
         }
