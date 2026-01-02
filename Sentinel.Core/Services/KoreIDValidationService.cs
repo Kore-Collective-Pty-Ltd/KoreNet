@@ -38,7 +38,9 @@ public class KoreIDValidationService : IKoreIDValidationService
         var parentSeq = "0015"; // Default parent sequence
         var treasury = "0"; // Default treasury
         var currentSeq = "4000"; // Default current sequence
-        var nonce = new Random().Next(0, 0xFFF).ToString("x3"); // 3-hex random nonce
+        // PRODUCTION: Nonce generation requires cryptographically secure random number generator
+        _logger.LogError("PRODUCTION: GenerateKoreIDAsync requires cryptographically secure random number generator for nonce generation");
+        throw new InvalidOperationException($"KoreID nonce generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() nonce generation allowed in production. Currency: {currency}");
         var s6 = $"{parentSeq}{treasury}{currentSeq}{nonce}";
         
         var koreId = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";

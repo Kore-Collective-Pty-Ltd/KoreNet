@@ -350,36 +350,9 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<List<Anomaly>> SimulateAnomalyDetection()
     {
-        await Task.Delay(500);
-        
-        var random = Random.Shared;
-        var anomalies = new List<Anomaly>();
-
-        if (random.NextDouble() < 0.3) // 30% chance of anomaly
-        {
-            anomalies.Add(new Anomaly
-            {
-                Type = "PerformanceAnomaly",
-                Description = "Unusual CPU spike detected in GPU cluster",
-                Severity = random.NextDouble() * 0.5 + 0.5, // 0.5 to 1.0
-                DetectedAt = DateTime.UtcNow,
-                Data = JsonSerializer.SerializeToElement(new { CpuUsage = 95.2, NodeId = "gpu-node-3" })
-            });
-        }
-
-        if (random.NextDouble() < 0.2) // 20% chance of security anomaly
-        {
-            anomalies.Add(new Anomaly
-            {
-                Type = "SecurityAnomaly",
-                Description = "Suspicious authentication pattern detected",
-                Severity = random.NextDouble() * 0.4 + 0.6, // 0.6 to 1.0
-                DetectedAt = DateTime.UtcNow,
-                Data = JsonSerializer.SerializeToElement(new { FailedAttempts = 15, SourceIP = "192.168.1.100" })
-            });
-        }
-
-        return anomalies;
+        // PRODUCTION: Anomaly detection requires real SniffSniff service integration
+        _logger.LogError("PRODUCTION: SimulateAnomalyDetection requires real SniffSniff service for anomaly detection");
+        throw new InvalidOperationException("Anomaly detection requires real SniffSniff service integration. No Random.Shared anomaly simulation allowed in production.");
     }
 
     private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)
@@ -413,21 +386,9 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private TelemetryReport GenerateSimulatedReport(TimeSpan period)
     {
-        return new TelemetryReport
-        {
-            Period = period,
-            GeneratedAt = DateTime.UtcNow,
-            TotalTriggers = Random.Shared.Next(100, 1000),
-            AnomaliesDetected = _detectedAnomalies.Count,
-            ActiveAlerts = _activeAlerts.Count(a => a.IsActive),
-            SystemHealth = Random.Shared.NextDouble() * 0.2 + 0.8, // 80-100%
-            Metrics = new Dictionary<string, object>
-            {
-                ["AvgResponseTime"] = Random.Shared.Next(50, 200),
-                ["ThroughputPerSecond"] = Random.Shared.Next(10, 100),
-                ["ErrorRate"] = Random.Shared.NextDouble() * 0.05 // 0-5%
-            }
-        };
+        // PRODUCTION: Telemetry report generation requires real SniffSniff service integration
+        _logger.LogError("PRODUCTION: GenerateSimulatedReport requires real SniffSniff service for telemetry data");
+        throw new InvalidOperationException($"Telemetry report generation requires real SniffSniff service integration. No Random.Shared metrics allowed in production. Period: {period}");
     }
 }
 
