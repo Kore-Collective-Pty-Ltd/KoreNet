@@ -518,11 +518,11 @@ class FNBDynamicsCaseOrchestrator:
                 result = response.json()
                 case.beneficiary_ledger_id = result.get('ledgerId', f"LED-{uuid.uuid4().hex[:8].upper()}")
                 case.status = CaseStatus.BENEFICIARY_POSTED
-                logger.info(f"Beneficiary ledger release via API: {beneficiary_case_id}")
+                logger.info(f"Beneficiary ledger release via API: CASE-BENEFICIARY-***")
             else:
                 case.beneficiary_ledger_id = f"LED-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
                 case.status = CaseStatus.BENEFICIARY_POSTED
-                logger.info(f"Beneficiary ledger release created locally: {beneficiary_case_id}")
+                logger.info(f"Beneficiary ledger release created locally: CASE-BENEFICIARY-***")
                 
         except requests.RequestException as e:
             logger.warning(f"API call failed, creating beneficiary release locally: {e}")
