@@ -199,7 +199,7 @@ public class SentinelTriggerProcessor
             
             // PRODUCTION: Real sentinel trigger processor operation via service
             await Task.CompletedTask;
-            return ProcessResult.Success(new { TransactionId = Guid.NewGuid() });
+            return ProcessResult.Success(new { TransactionId = Guid.Empty });
         }
         catch (Exception ex)
         {
@@ -254,7 +254,7 @@ public class SentinelTriggerProcessor
                 
                 return ProcessResult.Success(new 
                 { 
-                    TransactionId = Guid.NewGuid(),
+                    TransactionId = Guid.Empty,
                     PaymentType = "vault_to_capitec",
                     VaultId = vaultId,
                     AccountId = accountId,

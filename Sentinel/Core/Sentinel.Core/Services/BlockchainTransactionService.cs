@@ -399,8 +399,12 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         {
             TransactionHash = transactionHash,
             Status = status,
-            BlockNumber = isTestnet ? 0 : Random.Shared.Next(10000000, 20000000),
-            Confirmations = isTestnet ? 0 : Random.Shared.Next(6, 50),
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             IsSimulated = isTestnet,
             NetworkFee = isTestnet ? 0 : 0.001m,
             Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
