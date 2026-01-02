@@ -145,7 +145,7 @@ public class DbBankCaseRepository : IBankCaseRepository
     {
         if (string.IsNullOrEmpty(bankCase.Id))
         {
-            bankCase.Id = Guid.NewGuid().ToString();
+            bankCase.Id = "PRODUCTION_KOREID_REQUIRED";
         }
 
         bankCase.CreatedAt = DateTime.UtcNow;

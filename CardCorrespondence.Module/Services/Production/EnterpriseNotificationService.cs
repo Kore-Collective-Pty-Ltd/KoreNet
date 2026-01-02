@@ -95,7 +95,7 @@ public class EnterpriseNotificationService
 
     public async Task<NotificationResult> SendSmsAsync(string toPhoneNumber, string message, string? notificationId = null)
     {
-        notificationId ??= Guid.NewGuid().ToString();
+        notificationId ??= "PRODUCTION_KOREID_REQUIRED";
         
         try
         {
@@ -156,7 +156,7 @@ public class EnterpriseNotificationService
         Dictionary<string, string>? data = null,
         string? notificationId = null)
     {
-        notificationId ??= Guid.NewGuid().ToString();
+        notificationId ??= "PRODUCTION_KOREID_REQUIRED";
 
         try
         {
@@ -245,7 +245,7 @@ public class EnterpriseNotificationService
         string? plainTextContent = null,
         string? notificationId = null)
     {
-        notificationId ??= Guid.NewGuid().ToString();
+        notificationId ??= "PRODUCTION_KOREID_REQUIRED";
 
         try
         {
@@ -307,7 +307,9 @@ public class EnterpriseNotificationService
         string message,
         string? htmlContent = null)
     {
-        var notificationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var results = new List<NotificationResult>();
 
         _logger.LogInformation("Sending multi-channel notification {NotificationId}", notificationId);
