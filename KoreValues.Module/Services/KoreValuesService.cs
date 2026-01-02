@@ -23,90 +23,246 @@ public class KoreValuesService : IKoreValuesService
     public Task<HealthCheckResult> GetHealthAsync()
         => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
-    // Value Management
+    // Value Management - PRODUCTION: All methods require real Fabric.Data gRPC integration
     public Task<Value> CreateValueAsync(CreateValueRequest request)
-        => Task.FromResult(new Value(Guid.NewGuid().ToString(), request.Name, request.Type, request.Amount, request.Currency, DateTime.UtcNow, DateTime.UtcNow, request.Metadata));
+    {
+        _logger.LogError("PRODUCTION: CreateValueAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Value creation requires real Fabric.Data gRPC integration. " +
+            $"Name: {request.Name}, Type: {request.Type}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<Value> GetValueAsync(string valueId)
-        => Task.FromResult(new Value(valueId, "Value", "asset", 0m, "USD", DateTime.UtcNow, DateTime.UtcNow, null));
+    {
+        _logger.LogError("PRODUCTION: GetValueAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Value retrieval requires real Fabric.Data gRPC integration. " +
+            $"ValueId: {valueId}. " +
+            "No hardcoded values allowed in production.");
+    }
 
     public Task<IEnumerable<Value>> ListValuesAsync(ValueQuery query)
-        => Task.FromResult<IEnumerable<Value>>(Array.Empty<Value>());
+    {
+        _logger.LogError("PRODUCTION: ListValuesAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Value listing requires real Fabric.Data gRPC integration. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> UpdateValueAsync(string valueId, ValueUpdate update)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UpdateValueAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Value update requires real Fabric.Data gRPC integration. " +
+            $"ValueId: {valueId}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> DeleteValueAsync(string valueId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: DeleteValueAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Value deletion requires real Fabric.Data gRPC integration. " +
+            $"ValueId: {valueId}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<ValueHistory> GetValueHistoryAsync(string valueId, DateTime from, DateTime to)
-        => Task.FromResult(new ValueHistory(valueId, Array.Empty<ValueSnapshot>(), from, to));
+    {
+        _logger.LogError("PRODUCTION: GetValueHistoryAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Value history retrieval requires real Fabric.Data gRPC integration. " +
+            $"ValueId: {valueId}. " +
+            "No stub implementations allowed in production.");
+    }
 
-    // Valuation
+    // Valuation - PRODUCTION: All methods require real valuation provider integration
     public Task<Valuation> GetValuationAsync(string assetId, string currency)
-        => Task.FromResult(new Valuation(assetId, "asset", 0m, currency, DateTime.UtcNow, "KoreOracle"));
+    {
+        _logger.LogError("PRODUCTION: GetValuationAsync requires real valuation provider integration");
+        throw new InvalidOperationException(
+            $"Valuation retrieval requires real valuation provider integration. " +
+            $"AssetId: {assetId}, Currency: {currency}. " +
+            "No hardcoded valuations allowed in production.");
+    }
 
     public Task<IEnumerable<Valuation>> GetBatchValuationsAsync(IEnumerable<string> assetIds, string currency)
-        => Task.FromResult<IEnumerable<Valuation>>(Array.Empty<Valuation>());
+    {
+        _logger.LogError("PRODUCTION: GetBatchValuationsAsync requires real valuation provider integration");
+        throw new InvalidOperationException(
+            $"Batch valuation retrieval requires real valuation provider integration. " +
+            $"Currency: {currency}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> RecordValuationAsync(ValuationRecord record)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: RecordValuationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Valuation recording requires real Fabric.Data gRPC integration. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<ValuationTrend> GetValuationTrendAsync(string assetId, string currency, DateTime from, DateTime to)
-        => Task.FromResult(new ValuationTrend(assetId, currency, Array.Empty<ValuationPoint>(), 0m, from, to));
+    {
+        _logger.LogError("PRODUCTION: GetValuationTrendAsync requires real valuation provider integration");
+        throw new InvalidOperationException(
+            $"Valuation trend retrieval requires real valuation provider integration. " +
+            $"AssetId: {assetId}, Currency: {currency}. " +
+            "No stub implementations allowed in production.");
+    }
 
-    // Exchange Rates
+    // Exchange Rates - PRODUCTION: All methods require real FX provider integration
     public Task<ExchangeRate> GetExchangeRateAsync(string fromCurrency, string toCurrency)
-        => Task.FromResult(new ExchangeRate(fromCurrency, toCurrency, 1m, DateTime.UtcNow, "KoreOracle"));
+    {
+        _logger.LogError("PRODUCTION: GetExchangeRateAsync requires real FX provider integration");
+        throw new InvalidOperationException(
+            $"Exchange rate retrieval requires real FX provider integration. " +
+            $"FromCurrency: {fromCurrency}, ToCurrency: {toCurrency}. " +
+            "No hardcoded exchange rates allowed in production.");
+    }
 
     public Task<IEnumerable<ExchangeRate>> GetAllExchangeRatesAsync(string baseCurrency)
-        => Task.FromResult<IEnumerable<ExchangeRate>>(Array.Empty<ExchangeRate>());
+    {
+        _logger.LogError("PRODUCTION: GetAllExchangeRatesAsync requires real FX provider integration");
+        throw new InvalidOperationException(
+            $"Exchange rates retrieval requires real FX provider integration. " +
+            $"BaseCurrency: {baseCurrency}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> UpdateExchangeRateAsync(ExchangeRateUpdate update)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UpdateExchangeRateAsync requires real FX provider integration");
+        throw new InvalidOperationException(
+            "Exchange rate update requires real FX provider integration. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<ExchangeRateHistory> GetExchangeRateHistoryAsync(string fromCurrency, string toCurrency, DateTime from, DateTime to)
-        => Task.FromResult(new ExchangeRateHistory(fromCurrency, toCurrency, Array.Empty<ExchangeRatePoint>(), from, to));
+    {
+        _logger.LogError("PRODUCTION: GetExchangeRateHistoryAsync requires real FX provider integration");
+        throw new InvalidOperationException(
+            $"Exchange rate history retrieval requires real FX provider integration. " +
+            $"FromCurrency: {fromCurrency}, ToCurrency: {toCurrency}. " +
+            "No stub implementations allowed in production.");
+    }
 
-    // Price Feeds
+    // Price Feeds - PRODUCTION: All methods require real price feed provider integration
     public Task<PriceFeed> GetPriceFeedAsync(string feedId)
-        => Task.FromResult(new PriceFeed(feedId, "Feed", "Provider", "crypto", true, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetPriceFeedAsync requires real price feed provider integration");
+        throw new InvalidOperationException(
+            $"Price feed retrieval requires real price feed provider integration. " +
+            $"FeedId: {feedId}. " +
+            "No hardcoded price feeds allowed in production.");
+    }
 
     public Task<IEnumerable<PriceFeed>> ListPriceFeedsAsync()
-        => Task.FromResult<IEnumerable<PriceFeed>>(Array.Empty<PriceFeed>());
+    {
+        _logger.LogError("PRODUCTION: ListPriceFeedsAsync requires real price feed provider integration");
+        throw new InvalidOperationException(
+            "Price feed listing requires real price feed provider integration. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> ConfigurePriceFeedAsync(PriceFeedConfig config)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigurePriceFeedAsync requires real price feed provider integration");
+        throw new InvalidOperationException(
+            "Price feed configuration requires real price feed provider integration. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> EnablePriceFeedAsync(string feedId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: EnablePriceFeedAsync requires real price feed provider integration");
+        throw new InvalidOperationException(
+            $"Price feed enabling requires real price feed provider integration. " +
+            $"FeedId: {feedId}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> DisablePriceFeedAsync(string feedId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: DisablePriceFeedAsync requires real price feed provider integration");
+        throw new InvalidOperationException(
+            $"Price feed disabling requires real price feed provider integration. " +
+            $"FeedId: {feedId}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<PriceFeedStatus> GetPriceFeedStatusAsync(string feedId)
-        => Task.FromResult(new PriceFeedStatus(feedId, true, DateTime.UtcNow, 0, null));
+    {
+        _logger.LogError("PRODUCTION: GetPriceFeedStatusAsync requires real price feed provider integration");
+        throw new InvalidOperationException(
+            $"Price feed status retrieval requires real price feed provider integration. " +
+            $"FeedId: {feedId}. " +
+            "No hardcoded status allowed in production.");
+    }
 
-    // Portfolio Valuation
+    // Portfolio Valuation - PRODUCTION: All methods require real portfolio service integration
     public Task<PortfolioValuation> GetPortfolioValuationAsync(string portfolioId, string currency)
-        => Task.FromResult(new PortfolioValuation(portfolioId, 0m, currency, 0, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetPortfolioValuationAsync requires real portfolio service integration");
+        throw new InvalidOperationException(
+            $"Portfolio valuation requires real portfolio service integration. " +
+            $"PortfolioId: {portfolioId}, Currency: {currency}. " +
+            "No hardcoded valuations allowed in production.");
+    }
 
     public Task<IEnumerable<AssetValuation>> GetPortfolioBreakdownAsync(string portfolioId, string currency)
-        => Task.FromResult<IEnumerable<AssetValuation>>(Array.Empty<AssetValuation>());
+    {
+        _logger.LogError("PRODUCTION: GetPortfolioBreakdownAsync requires real portfolio service integration");
+        throw new InvalidOperationException(
+            $"Portfolio breakdown requires real portfolio service integration. " +
+            $"PortfolioId: {portfolioId}, Currency: {currency}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<PortfolioPerformance> GetPortfolioPerformanceAsync(string portfolioId, DateTime from, DateTime to)
-        => Task.FromResult(new PortfolioPerformance(portfolioId, 0m, 0m, 0m, 0m, from, to));
+    {
+        _logger.LogError("PRODUCTION: GetPortfolioPerformanceAsync requires real portfolio service integration");
+        throw new InvalidOperationException(
+            $"Portfolio performance requires real portfolio service integration. " +
+            $"PortfolioId: {portfolioId}. " +
+            "No hardcoded performance data allowed in production.");
+    }
 
-    // Market Data
+    // Market Data - PRODUCTION: All methods require real market data provider integration
     public Task<MarketData> GetMarketDataAsync(string symbol)
-        => Task.FromResult(new MarketData(symbol, 0m, 0m, 0m, 0m, 0m, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetMarketDataAsync requires real market data provider integration");
+        throw new InvalidOperationException(
+            $"Market data retrieval requires real market data provider integration. " +
+            $"Symbol: {symbol}. " +
+            "No hardcoded market data allowed in production.");
+    }
 
     public Task<IEnumerable<MarketData>> GetMarketDataBatchAsync(IEnumerable<string> symbols)
-        => Task.FromResult<IEnumerable<MarketData>>(Array.Empty<MarketData>());
+    {
+        _logger.LogError("PRODUCTION: GetMarketDataBatchAsync requires real market data provider integration");
+        throw new InvalidOperationException(
+            "Batch market data retrieval requires real market data provider integration. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> SubscribeToMarketDataAsync(string symbol, MarketDataCallback callback)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: SubscribeToMarketDataAsync requires real market data provider integration");
+        throw new InvalidOperationException(
+            $"Market data subscription requires real market data provider integration. " +
+            $"Symbol: {symbol}. " +
+            "No stub implementations allowed in production.");
+    }
 
     public Task<bool> UnsubscribeFromMarketDataAsync(string symbol)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UnsubscribeFromMarketDataAsync requires real market data provider integration");
+        throw new InvalidOperationException(
+            $"Market data unsubscription requires real market data provider integration. " +
+            $"Symbol: {symbol}. " +
+            "No stub implementations allowed in production.");
+    }
 }
