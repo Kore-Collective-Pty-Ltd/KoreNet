@@ -1,6 +1,7 @@
 using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Auth;
+using Common.Fabric.ULL;
 using KoreSwiftNet.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -9,7 +10,8 @@ using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddXmlSerializerFormatters();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -22,6 +24,7 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddMilitaryGradeSecurity();
+builder.Services.AddUniversalLiquidityLedger(builder.Configuration);
 
 builder.Services.AddScoped<ISwiftNetGatewayService, SwiftNetGatewayService>();
 builder.Services.AddScoped<IUniversalOrchestrationService, UniversalOrchestrationService>();

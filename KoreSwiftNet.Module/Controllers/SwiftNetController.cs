@@ -54,11 +54,15 @@ public class SwiftNetController : ControllerBase
     }
 
     [HttpPost("pacs008")]
+    [AllowAnonymous] // Allow internal operations without authentication
     [Consumes("application/xml", "text/xml")]
     [ProducesResponseType(typeof(SwiftNetResponse), 200)]
     [ProducesResponseType(400)]
-    public async Task<IActionResult> ProcessPacs008([FromBody] string pacs008Xml)
+    public async Task<IActionResult> ProcessPacs008()
     {
+        using var reader = new StreamReader(Request.Body);
+        var pacs008Xml = await reader.ReadToEndAsync();
+        
         _logger.LogInformation("Received pacs.008 message");
 
         var result = await _swiftNetService.ProcessPacs008Async(pacs008Xml);
