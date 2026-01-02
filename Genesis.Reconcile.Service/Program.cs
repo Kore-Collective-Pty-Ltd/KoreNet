@@ -1,6 +1,7 @@
 using Common.Fabric.Genesis.Reconcile;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.Gating;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,16 @@ builder.Services.Configure<GenesisReconcileConfig>(options =>
     options.ServiceBusSubscription = Environment.GetEnvironmentVariable("SERVICE_BUS_SUBSCRIPTION") ?? "sentinel.genesis.reconcile.worker";
     options.AuditStoragePath = Environment.GetEnvironmentVariable("AUDIT_STORAGE_PATH") ?? "gbcc_audit/genesis_runs";
 });
+
+// Register Gating services for defense-in-depth enforcement
+builder.Services.AddSingleton<IKeyVaultLickKeyProvider, KeyVaultLickKeyProvider>();
+builder.Services.AddSingleton<IGateClient>(sp =>
+{
+    var httpClient = sp.GetRequiredService<IHttpClientFactory>().CreateClient("GateClient");
+    var logger = sp.GetRequiredService<ILogger<GateClient>>();
+    return new GateClient(httpClient, logger, callerService: "genesis-reconcile-service");
+});
+builder.Services.AddSingleton<IModeEnforcer, ModeEnforcer>();
 
 // Register encryption service (required by AuditTrail)
 builder.Services.AddSingleton<IEncryptionService, EncryptionService>();
