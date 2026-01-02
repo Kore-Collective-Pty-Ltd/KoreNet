@@ -231,7 +231,9 @@ namespace KoreNet.API.Services
                 await AddExecutionStep(result, 4, "Compose Bank Payment Instruction", "IN_PROGRESS", 
                     "Generating SWIFT payment instruction with UETR");
 
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 result.Uetr = uetr;
 
                 var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
@@ -536,11 +538,11 @@ namespace KoreNet.API.Services
                     request.PreExecutionChecks = new PreExecutionChecks();
                 }
                 
-                request.PreExecutionChecks.KycDocId ??= $"KYC-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                request.PreExecutionChecks.KycDocId ??= "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
                 request.PreExecutionChecks.SanctionsScreeningResult ??= "CLEARED-AUTO";
-                request.PreExecutionChecks.SourceOfFundsDocId ??= $"SOF-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                request.PreExecutionChecks.TreasuryBalanceProofId ??= $"TBP-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                request.PreExecutionChecks.BoardApprovalDocId ??= $"BOARD-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                request.PreExecutionChecks.SourceOfFundsDocId ??= "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+                request.PreExecutionChecks.TreasuryBalanceProofId ??= "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+                request.PreExecutionChecks.BoardApprovalDocId ??= "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
                 request.PreExecutionChecks.CorrespondentBankConfirmed = true;
                 request.PreExecutionChecks.AutoApproved = true;
                 

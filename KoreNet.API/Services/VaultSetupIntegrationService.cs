@@ -205,7 +205,9 @@ namespace KoreNet.API.Services
 
         public async Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config)
         {
-            var krptId = $"KRPT-{Guid.NewGuid().ToString()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var krptPayload = new
             {
@@ -356,4 +358,5 @@ namespace KoreNet.API.Services
         public string Action { get; set; } = string.Empty;
         public object Payload { get; set; }
     }
-}
+}
+
