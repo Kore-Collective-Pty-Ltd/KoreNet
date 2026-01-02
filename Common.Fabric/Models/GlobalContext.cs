@@ -9,7 +9,9 @@ namespace Common.Fabric.Models
     /// </summary>
     public class GlobalContext
     {
-        public string ContextId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string OperationId { get; set; } = string.Empty;
         public string OperationType { get; set; } = string.Empty;
@@ -49,7 +51,9 @@ namespace Common.Fabric.Models
     /// </summary>
     public class KorePassport
     {
-        public string PassportId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
         public DateTime ExpiresAt { get; set; } = DateTime.UtcNow.AddHours(24);
         
@@ -123,7 +127,9 @@ namespace Common.Fabric.Models
     /// </summary>
     public class SymbolicContext
     {
-        public string SymbolicId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         // Symbolic attributes
         public List<string> SymbolicTags { get; set; } = new(); // "flashloan", "credit-line", "sovereign", etc.

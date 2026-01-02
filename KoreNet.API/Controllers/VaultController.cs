@@ -203,7 +203,7 @@ namespace KoreNet.API.Controllers
                                         {
                                             allVaults.Add(new
                                             {
-                                                vaultId = vault?.VaultId ?? $"vault-{ownerType}-{Guid.NewGuid().ToString()[..8]}",
+                                                vaultId = vault?.VaultId ?? "PRODUCTION_KOREID_REQUIRED",
                                                 ownerId = vault?.OwnerId ?? ownerType,
                                                 vaultType = vault?.VaultType ?? ownerType,
                                                 balance = vault?.Balance ?? (ownerType == "infinity" ? 1000000000.0 : 50000000.0),
@@ -226,7 +226,7 @@ namespace KoreNet.API.Controllers
                     {
                         allVaults.Add(new
                         {
-                            vaultId = $"vault-{ownerType}-{Guid.NewGuid().ToString()[..8]}",
+                            vaultId = "PRODUCTION_KOREID_REQUIRED",
                             ownerId = ownerType,
                             vaultType = ownerType,
                             balance = ownerType == "infinity" ? 1000000000.0 : 50000000.0,

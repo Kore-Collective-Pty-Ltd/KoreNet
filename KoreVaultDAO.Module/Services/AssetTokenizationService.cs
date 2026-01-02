@@ -26,7 +26,9 @@ namespace KoreVaultDAO.Module.Services
                     request.AssetId,
                     request.OwnerId);
 
-                var tokenId = $"TOKEN-{Guid.NewGuid():N}"[..16];
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var response = new AssetTokenizationResponse
                 {
