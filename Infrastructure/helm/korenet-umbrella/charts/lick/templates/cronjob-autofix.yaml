@@ -72,6 +72,21 @@ spec:
                   name: {{ .Values.autoRecovery.auditDb.connectionStringSecretName }}
                   key: {{ .Values.autoRecovery.auditDb.connectionStringSecretKey }}
                   optional: true
+            # LICK HMAC Key for signature regeneration
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.autoRecovery.lickHmac.secretName | default "lick-hmac-credentials" }}
+                  key: {{ .Values.autoRecovery.lickHmac.secretKey | default "hmac-key" }}
+                  optional: true
+            - name: LICK_API_URL
+              value: {{ .Values.autoRecovery.lickApi.url | default "http://lick.korenet.svc.cluster.local:8080" | quote }}
+            - name: KORENET_API_URL
+              value: {{ .Values.autoRecovery.korenetApi.url | default "https://api.korenet.cloud" | quote }}
+            - name: AZURE_KEY_VAULT_URI
+              value: {{ .Values.autoRecovery.azureKeyVault.uri | default "https://koreconfigsa.vault.azure.net" | quote }}
+            - name: LICK_HMAC_SECRET_NAME
+              value: {{ .Values.autoRecovery.azureKeyVault.lickHmacSecretName | default "KORE-LICK-HMAC-KEY" | quote }}
             volumeMounts:
             - name: scripts
               mountPath: /scripts
