@@ -5,7 +5,9 @@ namespace OmniView.Core.Models;
 /// </summary>
 public sealed class VisibilityRepairAction
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public Guid VisibilityRecordId { get; set; }
     public string ActionType { get; set; } = string.Empty; // e.g. "Reconcile", "RaiseInvestigation", "AnchorToKoreChain"
     public string Description { get; set; } = string.Empty;
