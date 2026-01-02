@@ -564,6 +564,7 @@ namespace Common.Fabric.GBCC
                 "GBCCOperationalDashboardService: Creating escalation trigger for {TriggerType} affecting {Bank}",
                 triggerType, affectedBank);
 
+            var triggerId = $"TRIG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var rule = _escalationConfig.Rules.Find(r => r.TriggerType == triggerType);
             var severity = rule?.DefaultSeverity ?? KRPTEscalationSeverity.WARNING;

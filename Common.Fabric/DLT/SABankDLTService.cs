@@ -337,6 +337,7 @@ namespace Common.Fabric.DLT
         {
             var bank = _bankRegistry.GetBankBySwiftCode(bankSwiftCode);
             var timestamp = DateTimeOffset.UtcNow;
+            var certId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var certificate = new
             {
