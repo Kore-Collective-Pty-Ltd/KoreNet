@@ -31,7 +31,7 @@ namespace KoreNet.Tools.LickSigner
 
             var nonceOption = new Option<string>(
                 aliases: new[] { "--nonce", "-n" },
-                getDefaultValue: () => Guid.NewGuid().ToString("N"),
+                getDefaultValue: () => Guid.Empty.ToString("N"),
                 description: "Nonce for universal LICK mode");
 
             var rootCommand = new RootCommand("KoreNet LICK Signature Generator")
