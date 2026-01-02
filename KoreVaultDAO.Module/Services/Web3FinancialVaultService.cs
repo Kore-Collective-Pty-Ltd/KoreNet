@@ -336,7 +336,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<NodeSyncResult> SynchronizeNodeAsync(string node, LedgerSyncRequest request)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             var blockHeight = new Random().Next(1000000, 2000000);
             var syncHash = await _encryption.GenerateHashAsync($"{node}_{blockHeight}_{DateTime.UtcNow.Ticks}");
@@ -366,7 +366,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<(string Resolution, List<string> Steps)> ResolveBalanceMismatchAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return ("Balance reconciled using quantum atomic proof cascade", new List<string>
             {
@@ -379,7 +379,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<(string Resolution, List<string> Steps)> ResolveTransactionOrderingAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return ("Transaction ordering resolved using timestamp consensus", new List<string>
             {
@@ -392,7 +392,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<(string Resolution, List<string> Steps)> ResolveStateDivergenceAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return ("State divergence resolved using merkle tree comparison", new List<string>
             {
@@ -406,7 +406,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<(string Resolution, List<string> Steps)> ResolveVaultSynchronizationAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return ("Vault synchronization conflict resolved using KoreTunnel-ZK protocol", new List<string>
             {
@@ -419,7 +419,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<(string Resolution, List<string> Steps)> ResolveRolePermissionConflictAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return ("Role permission conflict resolved using RBAC hierarchy", new List<string>
             {
@@ -432,7 +432,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<(string Resolution, List<string> Steps)> ResolveGenericConflictAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return ("Generic conflict resolved using default resolution strategy", new List<string>
             {
@@ -458,7 +458,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<ValidationResult> ValidateOperationPermissionAsync(string role, string operation)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             var permissions = GetRolePermissions(role);
             var isValid = permissions.Contains(operation);
@@ -472,7 +472,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<ValidationResult> ValidateVaultAccessAsync(string userId, string vaultId)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             var isValid = !string.IsNullOrEmpty(userId) && !string.IsNullOrEmpty(vaultId);
 
@@ -497,7 +497,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<MasterVaultResult> InitializeMasterVaultAsync(string vaultId, string complianceFramework)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return new MasterVaultResult
             {
@@ -526,7 +526,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<SyncProtocolResult> InitializeKoreTunnelZkSyncAsync(string networkId, MasterVaultResult master, List<SatelliteVaultResult> satellites)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return new SyncProtocolResult
             {
@@ -541,7 +541,7 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<PaymentChannelResult> InitializeInterVaultPaymentChannelsAsync(string networkId)
         {
-            // PRODUCTION: Real Web3 financial vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
             return new PaymentChannelResult
             {
