@@ -260,6 +260,10 @@ builder.Services.AddScoped<ICallableVaultService, CallableVaultService>();
 builder.Services.AddScoped<ISovereignTransferAuthorizationService, SovereignTransferAuthorizationService>();
 builder.Services.AddSingleton<IFabricVaultClient, FabricVaultClient>();
 
+// Gate API services for Genesis execution gating
+builder.Services.AddSingleton<SentinelWebApi.Controllers.IGateDecisionStore, GateDecisionStore>();
+builder.Services.AddSingleton<SentinelWebApi.Controllers.ITierPolicyService, TierPolicyService>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("SentinelPWA", policy =>
