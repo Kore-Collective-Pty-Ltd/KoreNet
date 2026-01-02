@@ -165,71 +165,23 @@ public class ComplianceMonitor : BackgroundService
 
     private void CheckPciDssCompliance()
     {
-        try
-        {
-            _logger.LogInformation("Performing PCI-DSS compliance check");
-            
-            var complianceScore = Random.Shared.Next(95, 100);
-            
-            if (complianceScore < 98)
-            {
-                _logger.LogWarning("PCI-DSS compliance score below threshold: {Score}%", complianceScore);
-            }
-            else
-            {
-                _logger.LogInformation("PCI-DSS compliance check passed: {Score}%", complianceScore);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error checking PCI-DSS compliance");
-        }
+        // PRODUCTION: PCI-DSS compliance score must come from real compliance monitoring service - no Random.Shared scores allowed
+        _logger.LogError("PRODUCTION: CheckPciDssCompliance requires real compliance monitoring service integration");
+        throw new InvalidOperationException("PCI-DSS compliance check requires real compliance monitoring service integration. No Random.Shared compliance scores allowed in production.");
     }
 
     private void CheckGdprCompliance()
     {
-        try
-        {
-            _logger.LogInformation("Performing GDPR compliance check");
-            
-            var complianceScore = Random.Shared.Next(94, 100);
-            
-            if (complianceScore < 96)
-            {
-                _logger.LogWarning("GDPR compliance score below threshold: {Score}%", complianceScore);
-            }
-            else
-            {
-                _logger.LogInformation("GDPR compliance check passed: {Score}%", complianceScore);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error checking GDPR compliance");
-        }
+        // PRODUCTION: GDPR compliance score must come from real compliance monitoring service - no Random.Shared scores allowed
+        _logger.LogError("PRODUCTION: CheckGdprCompliance requires real compliance monitoring service integration");
+        throw new InvalidOperationException("GDPR compliance check requires real compliance monitoring service integration. No Random.Shared compliance scores allowed in production.");
     }
 
     private void CheckBankingCompliance()
     {
-        try
-        {
-            _logger.LogInformation("Performing banking security compliance check");
-            
-            var complianceScore = Random.Shared.Next(96, 100);
-            
-            if (complianceScore < 97)
-            {
-                _logger.LogWarning("Banking compliance score below threshold: {Score}%", complianceScore);
-            }
-            else
-            {
-                _logger.LogInformation("Banking compliance check passed: {Score}%", complianceScore);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error checking banking compliance");
-        }
+        // PRODUCTION: Banking compliance score must come from real compliance monitoring service - no Random.Shared scores allowed
+        _logger.LogError("PRODUCTION: CheckBankingCompliance requires real compliance monitoring service integration");
+        throw new InvalidOperationException("Banking compliance check requires real compliance monitoring service integration. No Random.Shared compliance scores allowed in production.");
     }
 }
 
@@ -272,71 +224,23 @@ public class TelemetryCollector : BackgroundService
 
     private async Task CollectSystemMetrics()
     {
-        var systemMetrics = new TelemetryMetric
-        {
-            Category = "System",
-            Timestamp = DateTime.UtcNow,
-            Metrics = new Dictionary<string, object>
-            {
-                ["CpuUsage"] = Random.Shared.Next(10, 90),
-                ["MemoryUsage"] = Random.Shared.Next(30, 85),
-                ["DiskUsage"] = Random.Shared.Next(20, 70),
-                ["NetworkThroughput"] = Random.Shared.Next(100, 1000),
-                ["ActiveConnections"] = Random.Shared.Next(50, 500)
-            }
-        };
-
-        _metrics.Add(systemMetrics);
-        _logger.LogDebug("System metrics collected: CPU={CpuUsage}%, Memory={MemoryUsage}%", 
-            systemMetrics.Metrics["CpuUsage"], systemMetrics.Metrics["MemoryUsage"]);
-        
-        await Task.CompletedTask;
+        // PRODUCTION: System metrics must come from real monitoring service - no Random.Shared values allowed
+        _logger.LogError("PRODUCTION: CollectSystemMetrics requires real system monitoring integration");
+        throw new InvalidOperationException("System metrics collection requires real monitoring service integration. No Random.Shared metric values allowed in production.");
     }
 
     private async Task CollectApplicationMetrics()
     {
-        var appMetrics = new TelemetryMetric
-        {
-            Category = "Application",
-            Timestamp = DateTime.UtcNow,
-            Metrics = new Dictionary<string, object>
-            {
-                ["RequestsPerSecond"] = Random.Shared.Next(10, 100),
-                ["AverageResponseTime"] = Random.Shared.Next(50, 300),
-                ["ErrorRate"] = Random.Shared.NextDouble() * 0.05,
-                ["ActiveSessions"] = Random.Shared.Next(20, 200),
-                ["DatabaseConnections"] = Random.Shared.Next(5, 50)
-            }
-        };
-
-        _metrics.Add(appMetrics);
-        _logger.LogDebug("Application metrics collected: RPS={RequestsPerSecond}, ResponseTime={AverageResponseTime}ms", 
-            appMetrics.Metrics["RequestsPerSecond"], appMetrics.Metrics["AverageResponseTime"]);
-        
-        await Task.CompletedTask;
+        // PRODUCTION: Application metrics must come from real monitoring service - no Random.Shared values allowed
+        _logger.LogError("PRODUCTION: CollectApplicationMetrics requires real application monitoring integration");
+        throw new InvalidOperationException("Application metrics collection requires real monitoring service integration. No Random.Shared metric values allowed in production.");
     }
 
     private async Task CollectSecurityMetrics()
     {
-        var securityMetrics = new TelemetryMetric
-        {
-            Category = "Security",
-            Timestamp = DateTime.UtcNow,
-            Metrics = new Dictionary<string, object>
-            {
-                ["FailedLoginAttempts"] = Random.Shared.Next(0, 10),
-                ["SecurityAlerts"] = Random.Shared.Next(0, 5),
-                ["SuspiciousActivities"] = Random.Shared.Next(0, 3),
-                ["ComplianceScore"] = Random.Shared.Next(95, 100),
-                ["VulnerabilitiesDetected"] = Random.Shared.Next(0, 2)
-            }
-        };
-
-        _metrics.Add(securityMetrics);
-        _logger.LogDebug("Security metrics collected: FailedLogins={FailedLoginAttempts}, Alerts={SecurityAlerts}", 
-            securityMetrics.Metrics["FailedLoginAttempts"], securityMetrics.Metrics["SecurityAlerts"]);
-        
-        await Task.CompletedTask;
+        // PRODUCTION: Security metrics must come from real security monitoring service - no Random.Shared values allowed
+        _logger.LogError("PRODUCTION: CollectSecurityMetrics requires real security monitoring integration");
+        throw new InvalidOperationException("Security metrics collection requires real security monitoring service integration. No Random.Shared metric values allowed in production.");
     }
 
     public List<TelemetryMetric> GetRecentMetrics(TimeSpan period)

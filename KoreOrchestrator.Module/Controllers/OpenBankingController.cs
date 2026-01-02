@@ -84,28 +84,9 @@ public class OpenBankingController : ControllerBase
     {
         _logger.LogInformation("OpenBanking: Get transactions for account {AccountId}", accountId);
 
-        var transactions = Enumerable.Range(1, 10).Select(i => new OpenBankingTransaction
-        {
-            AccountId = accountId,
-            TransactionId = $"TXN-{Guid.NewGuid().ToString()[..8]}",
-            CreditDebitIndicator = i % 2 == 0 ? "Credit" : "Debit",
-            Status = "Booked",
-            BookingDateTime = DateTime.UtcNow.AddDays(-i),
-            ValueDateTime = DateTime.UtcNow.AddDays(-i),
-            Amount = new Amount
-            {
-                Amount = Random.Shared.Next(1000, 100000).ToString("F2"),
-                Currency = "USD"
-            },
-            TransactionInformation = $"Transaction {i}",
-            BankTransactionCode = new BankTransactionCode
-            {
-                Code = "ReceivedCreditTransfer",
-                SubCode = "DomesticCreditTransfer"
-            }
-        }).ToList();
-
-        return Ok(new { Data = new { Transaction = transactions } });
+        // PRODUCTION: Transaction data must be retrieved from real banking integration - no Random.Shared amounts allowed
+        _logger.LogError("PRODUCTION: GetAccountTransactions requires real Open Banking API integration");
+        throw new InvalidOperationException("Transaction retrieval requires real Open Banking API integration. No Random.Shared transaction amounts or Guid.NewGuid() transaction IDs allowed in production.");
     }
 
     /// <summary>
@@ -117,17 +98,9 @@ public class OpenBankingController : ControllerBase
     {
         _logger.LogInformation("OpenBanking: Initiate domestic payment");
 
-        var response = new OpenBankingPaymentResponse
-        {
-            DomesticPaymentId = Guid.NewGuid().ToString(),
-            ConsentId = request.Data.ConsentId,
-            Status = "AcceptedSettlementInProcess",
-            CreationDateTime = DateTime.UtcNow,
-            StatusUpdateDateTime = DateTime.UtcNow,
-            Initiation = request.Data.Initiation
-        };
-
-        return CreatedAtAction(nameof(GetPaymentStatus), new { paymentId = response.DomesticPaymentId }, new { Data = response });
+        // PRODUCTION: Payment initiation must use real Open Banking API - no Guid.NewGuid() payment IDs allowed
+        _logger.LogError("PRODUCTION: InitiateDomesticPayment requires real Open Banking API integration");
+        throw new InvalidOperationException("Payment initiation requires real Open Banking API integration. No Guid.NewGuid() payment IDs allowed in production.");
     }
 
     /// <summary>
@@ -157,15 +130,9 @@ public class OpenBankingController : ControllerBase
     {
         _logger.LogInformation("OpenBanking: Funds confirmation check");
 
-        var response = new OpenBankingFundsConfirmation
-        {
-            FundsConfirmationId = Guid.NewGuid().ToString(),
-            ConsentId = request.Data.ConsentId,
-            FundsAvailable = true,
-            Reference = request.Data.Reference
-        };
-
-        return Ok(new { Data = response });
+        // PRODUCTION: Funds confirmation must use real Open Banking API - no Guid.NewGuid() confirmation IDs allowed
+        _logger.LogError("PRODUCTION: GetFundsConfirmation requires real Open Banking API integration");
+        throw new InvalidOperationException("Funds confirmation requires real Open Banking API integration. No Guid.NewGuid() confirmation IDs allowed in production.");
     }
 }
 
