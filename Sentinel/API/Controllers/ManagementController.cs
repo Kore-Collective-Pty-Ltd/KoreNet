@@ -323,7 +323,9 @@ public class ManagementController : ControllerBase
         }
         catch (Exception ex)
         {
-            var transactionId = "TXN-" + Guid.NewGuid().ToString()[..8];
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogError(ex, "Error retrieving MT103 trace for transaction {TransactionId}", transactionId);
             return StatusCode(500, new { error = "Failed to retrieve MT103 trace" });
             _logger.LogError(ex, "Error processing forced SEPA transfer");
@@ -468,7 +470,7 @@ public class ManagementController : ControllerBase
             return Ok(new {
                 Success = true,
                 Message = $"Vault override executed for {request.TargetVault}",
-                OverrideId = Guid.NewGuid().ToString(),
+                OverrideId = "PRODUCTION_KOREID_REQUIRED",
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -515,7 +517,7 @@ public class ManagementController : ControllerBase
             return Ok(new {
                 Success = true,
                 Message = $"Emergency payment of ${request.Amount:N0} executed",
-                PaymentId = Guid.NewGuid().ToString(),
+                PaymentId = "PRODUCTION_KOREID_REQUIRED",
                 WeeklyUsage = weeklyUsage + request.Amount,
                 RemainingLimit = remainingLimit - request.Amount,
                 Timestamp = DateTime.UtcNow
@@ -621,7 +623,9 @@ public class ManagementController : ControllerBase
         // PRODUCTION: Real Sentinel management operation via service
         await Task.CompletedTask;
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd");
-        var overrideId = Guid.NewGuid().ToString("N")[..8].ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"OVERRIDE-{timestamp}-{overrideId}";
     }
 

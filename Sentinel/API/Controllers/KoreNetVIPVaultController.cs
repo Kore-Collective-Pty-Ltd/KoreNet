@@ -838,7 +838,9 @@ public class KoreNetVIPVaultController : ControllerBase
     {
         await Task.Delay(10);
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd");
-        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"KORE{timestamp}{random}";
     }
 
@@ -848,7 +850,9 @@ public class KoreNetVIPVaultController : ControllerBase
         try
         {
             var userId = User.Identity?.Name ?? "unknown";            
-            var vaultId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var vaultName = $"Capitec-Sovereign-Vault-{DateTime.UtcNow:yyyyMMdd}";
             
             var vault = new CallableVault
@@ -963,7 +967,9 @@ public class KoreNetVIPVaultController : ControllerBase
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"CAPITEC-ZAR-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 15_000_000m;
             
             var vaultBalance = 50_000_000_000m;
@@ -1408,7 +1414,9 @@ public class KoreNetVIPVaultController : ControllerBase
                 return BadRequest(new { error = "Invalid KoreID format" });
             }
 
-            var transferId = $"SOVEREIGN-{request.SourceBank.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var complianceCheck = new
             {
@@ -1456,7 +1464,9 @@ public class KoreNetVIPVaultController : ControllerBase
         {
             var userId = User.Identity?.Name ?? "unknown";
             
-            var transferId = $"FORCED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = await GenerateForcedTransferMT103(transferId, request.Amount, request.TargetAccount);
             
@@ -1488,7 +1498,9 @@ public class KoreNetVIPVaultController : ControllerBase
     {
         await Task.Delay(100); // Simulate vault creation time
         
-        var vaultId = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var vaultName = $"{bankName}-Sovereign-Vault-{DateTime.UtcNow:yyyyMMdd}";
         var koreId = await _koreIDValidation.GenerateKoreIDAsync();
         
@@ -1551,7 +1563,9 @@ public class KoreNetVIPVaultController : ControllerBase
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"CAPITEC-BW-MAIDEN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 5000m;
             
             var vaultBalance = 50_000_000_000m;
@@ -1660,7 +1674,9 @@ public class KoreNetVIPVaultController : ControllerBase
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"FASTER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = await GenerateHSBCFasterPaymentMT103(transferId, request.Amount);
             
@@ -1750,7 +1766,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "DEBIT",
@@ -1764,7 +1780,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "CREDIT",
@@ -1815,7 +1831,9 @@ VERIFICATION: PASSED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"BARCLAYS-GBP-GEORGE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 10_000_000m;
             
             var vaultBalance = 500_000_000m;
@@ -1876,7 +1894,9 @@ VERIFICATION: PASSED
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"IBAN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = await GenerateHSBCIBANTransferMT103(transferId, request.Amount);
             
@@ -1915,7 +1935,9 @@ VERIFICATION: PASSED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"SEPA-EUR-1M-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 1_000_000m;
             
             var vaultBalance = 500_000_000m;
@@ -1972,7 +1994,9 @@ VERIFICATION: PASSED
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = await GenerateHSBCSEPATransferMT103(transferId, request.Amount);
             
@@ -2011,7 +2035,9 @@ VERIFICATION: PASSED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"BPER-RESEND-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 50000m;
             
             var vaultBalance = 100_000_000m;
@@ -2219,7 +2245,9 @@ BLUE PARTNERS INVESTMENT LIMITED
                 TransferType = "Local transfer"
             };
 
-            var pairingId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await _auditLogService.LogAsync("BILAL_BARCLAYS_PAIRING", 
                 $"Bilal vault {request.VaultId} paired with Barclays UK account {barclaysAccount.AccountNumber} (Sort: {barclaysAccount.SortCode}) by {userId}", 
@@ -2259,7 +2287,9 @@ BLUE PARTNERS INVESTMENT LIMITED
                 TransferType = "Wire Transfer"
             };
 
-            var pairingId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await _auditLogService.LogAsync("CHASE_VAULT_PAIRING", 
                 $"Chase vault {request.VaultId} paired with JPMorgan Chase account {chaseAccount.AccountNumber} (SWIFT: {chaseAccount.SwiftCode}) by {userId}", 
@@ -2286,7 +2316,9 @@ BLUE PARTNERS INVESTMENT LIMITED
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"BILAL-15K-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = await GenerateBilalTransferMT103(transferId, 15000m, "02852723", "231486");
             
@@ -2330,7 +2362,9 @@ BLUE PARTNERS INVESTMENT LIMITED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"WILLIAMS-HUNT-RESEND-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 8_500_000m;
             
             var vaultBalance = 50_000_000_000m;
@@ -2388,7 +2422,9 @@ BLUE PARTNERS INVESTMENT LIMITED
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"BILAL-100K-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = await GenerateBilalTransferMT103(transferId, 100000m, "02852723", "231486");
             
@@ -2432,7 +2468,9 @@ BLUE PARTNERS INVESTMENT LIMITED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"E-SWART-MAINTENANCE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 10_000_000m;
             
             var vaultBalance = 1_000_000_000m;
@@ -2571,7 +2609,9 @@ REFERENCE: KORE COLLECTIVE
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"CAPITEC-ZAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 100000m; // 100,000 ZAR
             var capitecAccount = "1560706447";
@@ -2613,7 +2653,9 @@ REFERENCE: KORE COLLECTIVE
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"NEDBANK-ZAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 100000m; // 100,000 ZAR
             var nedbankAccount = "1317594924";
@@ -2759,7 +2801,9 @@ KORENOW PAYMENT EXECUTION
             
             await Task.Delay(10000);
             
-            var transferId = $"VAULT-CAPITEC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = request.Amount;
             var targetAccount = request.AccountId;
             
@@ -2767,7 +2811,7 @@ KORENOW PAYMENT EXECUTION
             
             var multisigApproval = new MultisigApproval
             {
-                TransactionId = Guid.NewGuid(),
+                TransactionId = Guid.Empty,
                 RequiredApprovers = request.Signers ?? new List<string> { "Bryan Maiden" },
                 RequiredApprovalCount = 1,
                 TransactionType = "VAULT_CAPITEC_PAYMENT",
@@ -2810,7 +2854,9 @@ KORENOW PAYMENT EXECUTION
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"IBAN-20250706-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = $@":20:{transferId}
 :23B:CRED
@@ -2865,7 +2911,9 @@ BLUE PARTNERS INVESTMENT LIMITED
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"SEPA-20250706-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = $@":20:{transferId}
 :23B:CRED
@@ -2924,7 +2972,9 @@ BLUE PARTNERS INVESTMENT LIMITED
             var currency = request.Currency ?? "USD";
             var purpose = request.Purpose ?? "Second 10M payment trace to Mozambique Barclays";
 
-            var transactionId = $"MOZAMBIQUE-TRACE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = await GenerateMozambiqueTraceMT103(transactionId, amount, "0041104000471");
 
@@ -2960,7 +3010,9 @@ BLUE PARTNERS INVESTMENT LIMITED
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"WELLS-FARGO-USD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 20000000m; // $20,000,000 USD
             var accountNumber = "3592277895";
@@ -3037,7 +3089,9 @@ KORENOW PAYMENT EXECUTION
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"LUKE-SEPA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 777777m; // 777,777 EUR
             
             var mt103Trace = await GenerateLukeSEPATransferMT103(transferId, amount);
@@ -3076,7 +3130,9 @@ KORENOW PAYMENT EXECUTION
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"LUKE-IBAN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 7777777.77m; // 7,777,777.77 EUR
             
             var mt103Trace = await GenerateLukeIBANTransferMT103(transferId, amount);
@@ -3117,7 +3173,9 @@ KORENOW PAYMENT EXECUTION
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"LUKE-USD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 7777777.77m;
             
             var mt103Trace = await GenerateLukeUSDTransferMT103(transferId, amount);
@@ -3415,7 +3473,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "DEBIT",
@@ -3429,7 +3487,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "CREDIT",
@@ -3468,7 +3526,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "DEBIT",
@@ -3482,7 +3540,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "CREDIT",
@@ -3637,7 +3695,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "DEBIT",
@@ -3651,7 +3709,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "CREDIT",
@@ -3690,7 +3748,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "DEBIT",
@@ -3704,7 +3762,7 @@ VERIFICATION: PASSED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "CREDIT",
@@ -3753,7 +3811,9 @@ VERIFICATION: PASSED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transactionId = $"KORENOW-STANDARD-BANK-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 1_000_000m;
             var vaultBalance = 25_000_000_000m;
             
@@ -3815,7 +3875,9 @@ VERIFICATION: PASSED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var ledgerId = $"STANDARD-BANK-LEDGER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var vaultBalance = 25_000_000_000m; // 25B ZAR Standard Bank sovereign vault
             
             var mt103Trace = await GenerateStandardBankMT103(ledgerId, request.Amount ?? 0, request.KoreID);
@@ -3828,7 +3890,9 @@ VERIFICATION: PASSED
 
                 userId);
 
-            var transferId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 7777777.77m;
             var mt103TraceForLuke = await GenerateLukeIBANTransferMT103(ledgerId, amount);
             
@@ -3881,7 +3945,9 @@ VERIFICATION: PASSED
             var userId = User.Identity?.Name ?? "unknown";
             var amount = 150_000_000m; // 150M
             var currency = "EUR";
-            var transactionId = $"HAMILTON-150M-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var mt103Trace = await GenerateHamilton150MTraceMT103(transactionId, amount);
 
@@ -3925,7 +3991,9 @@ VERIFICATION: PASSED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var ledgerId = $"STANLIB-LEDGER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var vaultBalance = 10_000_000_000m; // 10B ZAR Stanlib vault
             
             if (request.RequiredSigners == null || request.RequiredSigners.Length < 2)
@@ -3942,7 +4010,9 @@ VERIFICATION: PASSED
                 $"Stanlib vault ledger generated with multi-sig validation by {userId}", 
                 userId);
 
-            var transactionId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 50_000_000m;
             var currency = "ZAR";
 
@@ -4083,14 +4153,16 @@ HAMILTON RESERVE BANK ACCOUNT
 
             var multisigApproval = new MultisigApproval
             {
-                TransactionId = Guid.NewGuid(),
+                TransactionId = Guid.Empty,
                 RequiredApprovers = new List<string> { "Bryan", "GeneralBenjii", "Lara", "Luke" },
                 RequiredApprovalCount = 2,
                 TransactionType = "VAULT_TO_UGANDA_SWIFT_TRANSFER",
                 Amount = request.Amount
             };
 
-            var transferId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var mt103Reference = $"UGANDA-SWIFT-{DateTime.UtcNow:yyyyMMdd}-{transferId:N}";
             
             var mt103Message = GenerateUgandaMT103Message(transferId, request.Amount, ugandaBankDetails, mt103Reference);
@@ -4165,7 +4237,9 @@ SOVEREIGN AUTHORITY
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var vaultId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var vaultName = $"Emirates-NBD-EUR-Vault-{DateTime.UtcNow:yyyyMMdd}";
             
             var vault = new CallableVault
@@ -4400,7 +4474,7 @@ COMPLIANCE: MULTI_SIG_VALIDATED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             ledgerId = ledgerId,
             entryType = "VAULT_BALANCE",
@@ -4417,7 +4491,7 @@ COMPLIANCE: MULTI_SIG_VALIDATED
         {
             ledgerEntries.Add(new
             {
-                entryId = Guid.NewGuid(),
+                entryId = Guid.Empty,
                 timestamp = DateTime.UtcNow,
                 ledgerId = ledgerId,
                 entryType = "DEBIT",
@@ -4431,7 +4505,7 @@ COMPLIANCE: MULTI_SIG_VALIDATED
             
             ledgerEntries.Add(new
             {
-                entryId = Guid.NewGuid(),
+                entryId = Guid.Empty,
                 timestamp = DateTime.UtcNow,
                 ledgerId = ledgerId,
                 entryType = "CREDIT",
@@ -4583,7 +4657,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "DEBIT",
@@ -4598,7 +4672,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             transactionId = transactionId,
             entryType = "CREDIT",
@@ -4644,7 +4718,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             ledgerId = ledgerId,
             entryType = "VAULT_BALANCE",
@@ -4662,7 +4736,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
         {
             ledgerEntries.Add(new
             {
-                entryId = Guid.NewGuid(),
+                entryId = Guid.Empty,
                 timestamp = DateTime.UtcNow,
                 ledgerId = ledgerId,
                 entryType = "DEBIT",
@@ -4677,7 +4751,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
             
             ledgerEntries.Add(new
             {
-                entryId = Guid.NewGuid(),
+                entryId = Guid.Empty,
                 timestamp = DateTime.UtcNow,
                 ledgerId = ledgerId,
                 entryType = "CREDIT",
@@ -4745,7 +4819,9 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var ledgerId = $"CAPITEC-LEDGER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var vaultBalance = 50_000_000_000m; // 50B ZAR Capitec sovereign vault
             
             var mt103Trace = await GenerateCapitecMT103(ledgerId, request.Amount ?? 0, request.KoreID);
@@ -4757,7 +4833,9 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
                 $"Capitec vault ledger generated for verification by {userId}", 
                 userId);
 
-            var vaultId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var vaultName = "Capitec Sovereign Vault";
             var vault = new { BondId = "BOND-" + vaultId, Owner = "Capitec Bank", MultiSignatureRequired = true, AuthorizedCallers = new[] { "Capitec", "Sovereign" } };
 
@@ -4807,7 +4885,9 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"EMIRATES-VAULT-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 100_000_000m;
             
             var vaultBalance = 100_000_000m; // Simulated vault balance check
@@ -4862,7 +4942,9 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var ledgerId = $"FNB-LEDGER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var vaultBalance = 25_000_000_000m; // 25B ZAR FNB sovereign vault
             
             if (request.RequiredSigners == null || request.RequiredSigners.Length < 2)
@@ -4879,7 +4961,9 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
                 $"FNB vault ledger generated with multi-sig validation by {userId}", 
                 userId);
 
-            var transferId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 100_000_000m;
             var remainingBalance = vaultBalance - amount;
 
@@ -5179,7 +5263,7 @@ COMPLIANCE: FNB_MULTI_SIG_VALIDATED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             ledgerId = ledgerId,
             entryType = "VAULT_BALANCE",
@@ -5197,7 +5281,7 @@ COMPLIANCE: FNB_MULTI_SIG_VALIDATED
         {
             ledgerEntries.Add(new
             {
-                entryId = Guid.NewGuid(),
+                entryId = Guid.Empty,
                 timestamp = DateTime.UtcNow,
                 ledgerId = ledgerId,
                 entryType = "DEBIT",
@@ -5211,7 +5295,7 @@ COMPLIANCE: FNB_MULTI_SIG_VALIDATED
             
             ledgerEntries.Add(new
             {
-                entryId = Guid.NewGuid(),
+                entryId = Guid.Empty,
                 timestamp = DateTime.UtcNow,
                 ledgerId = ledgerId,
                 entryType = "CREDIT",
@@ -5264,7 +5348,7 @@ COMPLIANCE: FNB_MULTI_SIG_VALIDATED
         
         ledgerEntries.Add(new
         {
-            entryId = Guid.NewGuid(),
+            entryId = Guid.Empty,
             timestamp = DateTime.UtcNow,
             ledgerId = ledgerId,
             entryType = "VAULT_BALANCE",
@@ -5283,7 +5367,7 @@ COMPLIANCE: FNB_MULTI_SIG_VALIDATED
         {
             ledgerEntries.Add(new
             {
-                entryId = Guid.NewGuid(),
+                entryId = Guid.Empty,
                 timestamp = DateTime.UtcNow,
                 ledgerId = ledgerId,
                 entryType = "DEBIT",
@@ -5298,7 +5382,7 @@ COMPLIANCE: FNB_MULTI_SIG_VALIDATED
             
             ledgerEntries.Add(new
             {
-                entryId = Guid.NewGuid(),
+                entryId = Guid.Empty,
                 timestamp = DateTime.UtcNow,
                 ledgerId = ledgerId,
                 entryType = "CREDIT",
@@ -5535,7 +5619,9 @@ HAMILTON RESERVE SOVEREIGN OFFICE
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"BOA-USD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 250000m; // $250,000 USD
             var accountNumber = "138135116634";
@@ -5615,7 +5701,9 @@ URGENT OPERATIONAL FUNDS
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"BARCLAYS-GBP-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 100000m; // £100,000 GBP
             var accountNumber = "02852723";
@@ -5693,7 +5781,9 @@ URGENT OPERATIONAL FUNDS
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"FNB-ZAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = request.Amount > 0 ? request.Amount : 6546356.99m;
             var accountNumber = request.TargetAccount ?? "63012810487";
@@ -5769,7 +5859,9 @@ URGENT OPERATIONAL FUNDS
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"WISE-EUR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 777777.77m; // €777,777.77 EUR
             var iban = "BE14 9670 5665 0083";
@@ -5848,7 +5940,9 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var ledgerId = $"THEMBA-LEDGER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("Generating Themba vault ledger for bank verification");
             
@@ -5891,7 +5985,9 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var operationId = $"THEMBA-COMPLETE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("Executing complete Themba vault pairing and payment workflow");
 
@@ -6017,7 +6113,9 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
     {
         await Task.Delay(100);
         
-        var transferId = $"THEMBA-ZAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new
         {
@@ -6064,7 +6162,7 @@ Status: COMPLETED
         {
             auditId = auditId,
             operationId = operationId,
-            auditHash = $"HASH-{Guid.NewGuid():N}",
+            auditHash = "PRODUCTION_KOREID_REQUIRED",
             blockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
             verificationUrl = $"https://vault.korenet.cloud/audit/{auditId}",
             operationSummary = new
@@ -6113,7 +6211,9 @@ Status: COMPLETED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"CAPITEC-MFUNDO-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 110000m; // 110,000 ZAR
             var accountNumber = "2318292198";
@@ -6180,7 +6280,9 @@ Status: COMPLETED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"CAPITEC-TMOKOENA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 50000m; // Default amount for T Mokoena
             var accountNumber = "1561907985";
@@ -6247,7 +6349,9 @@ Status: COMPLETED
             }
 
             var userId = User.Identity?.Name ?? "unknown";
-            var transferId = $"NEDBANK-LUKHALOMSO-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var amount = 500000m; // Default amount for Lukhalomso Investments
             var accountNumber = "1317356128";

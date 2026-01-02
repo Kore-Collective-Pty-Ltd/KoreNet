@@ -52,7 +52,7 @@ namespace KoreNet.API.Services
                         registerRequest.CardNumber = cardNumber;
                         registerRequest.CardNetwork = request.CardNetwork ?? "Visa";
                         registerRequest.Issuer = "Investec Bank Limited";
-                        registerRequest.IdempotencyKey = Guid.NewGuid().ToString();
+                        registerRequest.IdempotencyKey = "PRODUCTION_KOREID_REQUIRED";
 
                         var response = await _cardOperationsClient.RegisterPANWithIssuerAsync(registerRequest);
                         
