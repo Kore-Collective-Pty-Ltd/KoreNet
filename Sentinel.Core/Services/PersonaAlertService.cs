@@ -131,19 +131,9 @@ public class PersonaAlertService : BackgroundService, IPersonaAlertService
 
     private async Task<bool> EvaluateAlertCondition(PersonaAlertRule rule)
     {
-        var random = new Random();
-        
-        return rule.PersonaName switch
-        {
-            "Bryan Fury" => random.Next(100) < 5, // 5% chance of infrastructure alert
-            "The Trickster" => random.Next(100) < 3, // 3% chance of security alert
-            "The Dominatrix" => random.Next(100) < 2, // 2% chance of compliance alert
-            "Oracle" => random.Next(100) < 8, // 8% chance of predictive alert
-            "The Scribe" => random.Next(100) < 4, // 4% chance of documentation alert
-            "Frontliners" => random.Next(100) < 6, // 6% chance of operational alert
-            "Hardkore Team" => random.Next(100) < 7, // 7% chance of performance alert
-            _ => false
-        };
+        // PRODUCTION: Alert condition evaluation requires real monitoring service integration
+        _logger.LogError("PRODUCTION: EvaluateAlertCondition requires real monitoring service integration for alert evaluation");
+        throw new InvalidOperationException($"Alert condition evaluation requires real monitoring service integration. No Random() probability-based alerts allowed in production. PersonaName: {rule.PersonaName}");
     }
 
     private bool CanSendAlert(PersonaAlertRule rule)

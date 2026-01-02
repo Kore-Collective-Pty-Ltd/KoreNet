@@ -31,8 +31,9 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Issuing {CardType} card for user {UserId} (database-backed)", request.CardType, request.UserId);
         
-        var cardId = $"CARD-{Guid.NewGuid():N}"[..20];
-        var maskedPan = $"****-****-****-{new Random().Next(1000, 9999)}";
+        // PRODUCTION: Card ID and PAN generation requires real card network integration
+        _logger.LogError("PRODUCTION: IssueCardAsync requires real card network integration for card ID and PAN generation");
+        throw new InvalidOperationException($"Card issuance requires real card network integration (Visa, Mastercard, etc.). No Guid.NewGuid() card IDs or Random() PANs allowed in production. UserId: {request.UserId}");
         var expiresAt = DateTime.UtcNow.AddYears(3);
 
         var entity = new CardEntity
@@ -159,7 +160,9 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         }
 
         var transactionId = $"TXN-{Guid.NewGuid():N}"[..16];
-        var authCode = $"AUTH{new Random().Next(100000, 999999)}";
+        // PRODUCTION: Auth code generation requires real payment processor integration
+        _logger.LogError("PRODUCTION: ProcessTransactionAsync requires real payment processor integration for auth code generation");
+        throw new InvalidOperationException($"Transaction processing requires real payment processor integration. No Random() auth codes allowed in production. CardId: {request.CardId}");
 
         var transaction = new CardTransactionEntity
         {
@@ -258,8 +261,9 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         if (oldCard == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
-        var newCardId = $"CARD-{Guid.NewGuid():N}"[..20];
-        var newMaskedPan = $"****-****-****-{new Random().Next(1000, 9999)}";
+        // PRODUCTION: Replacement card ID and PAN generation requires real card network integration
+        _logger.LogError("PRODUCTION: RequestReplacementAsync requires real card network integration for replacement card ID and PAN generation");
+        throw new InvalidOperationException($"Card replacement requires real card network integration (Visa, Mastercard, etc.). No Guid.NewGuid() card IDs or Random() PANs allowed in production. OldCardId: {cardId}");
 
         var newCard = new CardEntity
         {
