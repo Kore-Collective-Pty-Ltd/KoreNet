@@ -122,6 +122,6 @@ def get_auth_headers():
 
 def execute_force_credit_bper_payment():
     """Execute 25K EUR force credit payment to BPER Bank Italy"""
-    logger.error("API call failed - no simulation fallback in production")
+    logger.error("API call failed - no PRODUCTION ERROR in production")
     if not success:
         exit(1)

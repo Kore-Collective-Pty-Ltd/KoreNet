@@ -221,7 +221,7 @@ class KoreOrchestrator:
         
         pairing_result = OrchestrationResult(
             operation="INVESTEC_CITIBANK_VOSTRO_PAIRING",
-            status="COMPLETED" if result.get("status") != "error" else "SIMULATED",
+            status="COMPLETED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "source_vault": "INVESTEC-NOSTRO-EUR-39.5T",
@@ -255,7 +255,7 @@ class KoreOrchestrator:
         
         return OrchestrationResult(
             operation=f"VAULT_SERVICE_INIT_{vault_id}",
-            status="COMPLETED" if result.get("status") != "error" else "SIMULATED",
+            status="COMPLETED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "vault_id": vault_id,
@@ -297,7 +297,7 @@ class KoreOrchestrator:
         
         return OrchestrationResult(
             operation=f"ORCHESTRATOR_DEPLOY_{vault.vault_id}",
-            status="DEPLOYED" if result.get("status") != "error" else "SIMULATED",
+            status="DEPLOYED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "vault": asdict(vault),
@@ -409,7 +409,7 @@ class KoreOrchestrator:
             
             return OrchestrationResult(
                 operation=f"RELEASE_{vault_id}",
-                status="RELEASED" if result.get("status") != "error" else "SIMULATED",
+                status="RELEASED" if result.get("status") != "error" else "FAILED",
                 timestamp=datetime.now(timezone.utc).isoformat(),
                 details={"vault_id": vault_id, "api_response": result},
                 transaction_id=f"REL-{uuid.uuid4().hex[:12].upper()}"
@@ -459,7 +459,7 @@ class KoreOrchestrator:
         
         kip_result = OrchestrationResult(
             operation="GLOBAL_KIP_RESYNC",
-            status="COMPLETED" if result.get("status") != "error" else "SIMULATED",
+            status="COMPLETED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "systems_synced": kip_config["systems"],
@@ -539,7 +539,7 @@ class KoreOrchestrator:
         
         card_result = OrchestrationResult(
             operation="GLOBAL_CARD_RESYNC",
-            status="COMPLETED" if result.get("status") != "error" else "SIMULATED",
+            status="COMPLETED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "card_types": card_config["card_types"],
@@ -578,7 +578,7 @@ class KoreOrchestrator:
         
         credit_result = OrchestrationResult(
             operation="GLOBAL_FORCE_CREDIT",
-            status="COMPLETED" if result.get("status") != "error" else "SIMULATED",
+            status="COMPLETED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "scope": "GLOBAL",
@@ -617,7 +617,7 @@ class KoreOrchestrator:
         
         settlement_result = OrchestrationResult(
             operation="GLOBAL_FORCE_SETTLEMENT",
-            status="COMPLETED" if result.get("status") != "error" else "SIMULATED",
+            status="COMPLETED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "scope": "GLOBAL",
@@ -658,7 +658,7 @@ class KoreOrchestrator:
         
         posting_result = OrchestrationResult(
             operation="GLOBAL_FORCE_POSTING",
-            status="COMPLETED" if result.get("status") != "error" else "SIMULATED",
+            status="COMPLETED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "scope": "GLOBAL",
@@ -699,7 +699,7 @@ class KoreOrchestrator:
         
         ull_result = OrchestrationResult(
             operation="ULL_BROADCAST",
-            status="COMPLETED" if result.get("status") != "error" else "SIMULATED",
+            status="COMPLETED" if result.get("status") != "error" else "FAILED",
             timestamp=datetime.now(timezone.utc).isoformat(),
             details={
                 "target_systems": ull_config["target_systems"],
@@ -729,7 +729,7 @@ class KoreOrchestrator:
             "summary": {
                 "total_operations": len(self.results),
                 "completed": len([r for r in self.results if r.status in ["COMPLETED", "DEPLOYED", "RELEASED"]]),
-                "simulated": len([r for r in self.results if r.status == "SIMULATED"]),
+                "simulated": len([r for r in self.results if r.status == "FAILED"]),
                 "preserved": len([r for r in self.results if r.status == "PRESERVED"])
             },
             "production_configuration": {
