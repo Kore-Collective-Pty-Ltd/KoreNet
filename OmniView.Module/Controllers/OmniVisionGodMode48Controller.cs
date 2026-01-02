@@ -313,39 +313,9 @@ namespace OmniView.Module.Controllers
         {
             _logger.LogInformation("Executing global sync all vaults with master vault");
 
-            var result = new GlobalVaultSyncResult
-            {
-                SyncId = $"KORE-SYNC-{DateTime.UtcNow:ddMMyy}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                Success = true,
-                StartedAt = DateTime.UtcNow,
-                CompletedAt = DateTime.UtcNow.AddSeconds(5),
-                MasterVaultId = "KV-MASTER-EUR-500B",
-                TotalVaultsSynced = 1000,
-                VaultTypesSynced = new System.Collections.Generic.Dictionary<string, int>
-                {
-                    ["STANDARD"] = 500,
-                    ["INSTITUTIONAL"] = 200,
-                    ["SOVEREIGN"] = 100,
-                    ["INFINITY"] = 50,
-                    ["EXCHANGE"] = 100,
-                    ["MIRROR"] = 50
-                },
-                UllBroadcastStatus = "BROADCAST_COMPLETE",
-                LedgerSyncStatus = "SYNCHRONIZED",
-                BlockchainAnchor = ComputeHash($"GLOBAL_SYNC_{DateTime.UtcNow.Ticks}"),
-                AuditTrail = new System.Collections.Generic.List<string>
-                {
-                    "Global vault sync initiated",
-                    "Master vault KV-MASTER-EUR-500B connected",
-                    "All vault types synchronized",
-                    "ULL broadcast completed to all systems",
-                    "Ledger sync completed",
-                    "Blockchain anchor created",
-                    "Global sync completed successfully"
-                }
-            };
-
-            return Ok(result);
+            // PRODUCTION: Sync ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GlobalSyncAllVaults requires real KoreID service for sync ID generation");
+            throw new InvalidOperationException("Global vault sync requires real KoreID service integration. No Guid.NewGuid() sync IDs or hardcoded vault counts allowed in production.");
         }
 
         /// <summary>

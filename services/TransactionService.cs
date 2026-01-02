@@ -71,10 +71,11 @@ namespace KoreNet.Services
             _lickSigner = lickSigner;
         }
 
-        public async Task<Transaction> GetTransactionById(string transactionId)
+        public Task<Transaction> GetTransactionById(string transactionId)
         {
-            var traceId = Guid.NewGuid().ToString();
-            _logger.LogInformation("Retrieving transaction {TransactionId}, TraceId: {TraceId}", transactionId, traceId);
+            // PRODUCTION: Trace ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GetTransactionById requires real KoreID service for trace ID generation");
+            throw new InvalidOperationException("Transaction retrieval requires real KoreID service integration. No Guid.NewGuid() trace IDs allowed in production.");
             
             await _auditTrail.LogAsync("TransactionRetrieved", new
             {
