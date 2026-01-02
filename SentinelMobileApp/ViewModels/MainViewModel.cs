@@ -405,20 +405,8 @@ public partial class MainViewModel : ObservableObject
     
     private string DetermineContextualPrompt()
     {
-        var contextualPrompts = new[]
-        {
-            "Analyze current system performance and suggest optimizations",
-            "Review security configurations and recommend improvements",
-            "Provide guidance on vault management best practices",
-            "Suggest persona training enhancements for maximum efficiency",
-            "Recommend AI model selection for current task complexity",
-            "Analyze deployment status and suggest next steps",
-            "Review compliance status and suggest improvements",
-            "Analyze infrastructure health and recommend actions"
-        };
-        
-        var random = new Random();
-        return contextualPrompts[random.Next(contextualPrompts.Length)];
+        // PRODUCTION: Contextual prompt selection requires real AI context service integration
+        throw new InvalidOperationException("Contextual prompt selection requires real AI context service integration. No Random() prompt selection allowed in production.");
     }
 }
 
