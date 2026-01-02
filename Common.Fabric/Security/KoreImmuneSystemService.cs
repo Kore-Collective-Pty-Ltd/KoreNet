@@ -48,7 +48,7 @@ namespace Common.Fabric.Security
 
                 var assessment = new ThreatAssessment
                 {
-                    AssessmentId = "PRODUCTION_KOREID_REQUIRED",
+                    AssessmentId = Guid.NewGuid().ToString(),
                     Timestamp = DateTime.UtcNow,
                     OverallThreatLevel = CalculateOverallThreatLevel(threats, complianceDrift),
                     DetectedThreats = threats,
@@ -112,7 +112,7 @@ namespace Common.Fabric.Security
 
                 var report = new ComplianceDriftReport
                 {
-                    ReportId = "PRODUCTION_KOREID_REQUIRED",
+                    ReportId = Guid.NewGuid().ToString(),
                     Timestamp = DateTime.UtcNow,
                     OverallDriftScore = ((dynamic)driftAnalysis).OverallDriftScore,
                     DriftAreas = ((dynamic)driftAnalysis).DriftAreas,
@@ -211,7 +211,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = "PRODUCTION_KOREID_REQUIRED",
+                    ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "ZERO_DAY_EXPLOIT",
                     Severity = "HIGH",
                     Description = $"Potential zero-day exploit detected: {((dynamic)pattern).Description ?? "Unknown"}",
@@ -234,7 +234,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = "PRODUCTION_KOREID_REQUIRED",
+                    ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "QUANTUM_BREACH_ATTEMPT",
                     Severity = "CRITICAL",
                     Description = $"Quantum computing attack detected: {((dynamic)signature).AttackVector ?? "Unknown"}",
@@ -257,7 +257,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = "PRODUCTION_KOREID_REQUIRED",
+                    ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "ANOMALOUS_TRANSACTION_PATTERN",
                     Severity = ((dynamic)anomaly).RiskScore > 0.9 ? "HIGH" : "MEDIUM",
                     Description = $"Suspicious transaction pattern: {((dynamic)anomaly).PatternType ?? "Unknown"}",
@@ -280,7 +280,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = "PRODUCTION_KOREID_REQUIRED",
+                    ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "UNAUTHORIZED_ACCESS_ATTEMPT",
                     Severity = ((dynamic)attempt).SuspicionLevel > 0.8 ? "HIGH" : "MEDIUM",
                     Description = $"Unauthorized access attempt from {((dynamic)attempt).SourceIP ?? "Unknown"}",
@@ -303,7 +303,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = "PRODUCTION_KOREID_REQUIRED",
+                    ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "COMPLIANCE_VIOLATION_PATTERN",
                     Severity = "MEDIUM",
                     Description = $"Compliance violation pattern detected: {((dynamic)violation).ViolationType ?? "Unknown"}",

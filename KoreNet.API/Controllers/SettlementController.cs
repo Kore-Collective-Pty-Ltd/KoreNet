@@ -244,6 +244,116 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Initiate a new settlement for a bank payment.
+        /// This endpoint accepts minimal payload for LICK authentication compatibility.
+        /// </summary>
+        [HttpPost("api/settlement/initiate")]
+        public async Task<IActionResult> InitiateSettlement([FromBody] SettlementInitiateRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Initiating settlement for KoreID: {KoreId}, Amount: {Amount} {Currency}",
+                    request.KoreId, request.Amount, request.Currency);
+
+                // Check for existing settlement
+                var existingSettlement = await _settlementRepo.GetByPaymentIdAsync(request.SettlementId ?? request.KoreId);
+                if (existingSettlement != null)
+                {
+                    _logger.LogInformation("Settlement already exists for {KoreId}, returning existing record", request.KoreId);
+                    return Ok(new
+                    {
+                        settlementId = existingSettlement.Id,
+                        koreId = request.KoreId,
+                        status = existingSettlement.Status,
+                        message = "Settlement already exists",
+                        createdAt = existingSettlement.CreatedAt
+                    });
+                }
+
+                // Create new settlement record
+                var settlement = new SettlementTransactionEntity
+                {
+                    PaymentId = request.SettlementId ?? request.KoreId,
+                    Status = "PENDING_SETTLEMENT",
+                    GlPosted = false,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    AccountNumber = request.SourceAccount,
+                    SettlementReference = request.DestinationAccount,
+                    Description = $"Settlement initiated for {request.KoreId}",
+                    Metadata = JsonSerializer.Serialize(new
+                    {
+                        koreId = request.KoreId,
+                        sourceAccount = request.SourceAccount,
+                        destinationAccount = request.DestinationAccount,
+                        initiatedAt = DateTime.UtcNow
+                    })
+                };
+
+                var created = await _settlementRepo.CreateAsync(settlement);
+
+                _logger.LogInformation("Settlement initiated: {SettlementId} for KoreID: {KoreId}",
+                    created.Id, request.KoreId);
+
+                return Ok(new
+                {
+                    settlementId = created.Id,
+                    koreId = request.KoreId,
+                    status = "PENDING_SETTLEMENT",
+                    message = "Settlement initiated successfully",
+                    createdAt = created.CreatedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error initiating settlement for KoreID: {KoreId}", request.KoreId);
+                return StatusCode(500, new { error = "Settlement initiation failed", details = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Universal settlement initiation endpoint.
+        /// Alias for /api/settlement/initiate with universal settlement workflow.
+        /// </summary>
+        [HttpPost("api/universal-settlement/initiate")]
+        public async Task<IActionResult> InitiateUniversalSettlement([FromBody] SettlementInitiateRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Universal settlement initiation for KoreID: {KoreId}", request.KoreId);
+
+                // Delegate to the standard initiate endpoint
+                return await InitiateSettlement(request);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in universal settlement initiation");
+                return StatusCode(500, new { error = "Universal settlement initiation failed", details = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// V1 settlement creation endpoint.
+        /// Alias for /api/settlement/initiate for backward compatibility.
+        /// </summary>
+        [HttpPost("api/v1/settlement/create")]
+        public async Task<IActionResult> CreateSettlementV1([FromBody] SettlementInitiateRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("V1 settlement creation for KoreID: {KoreId}", request.KoreId);
+
+                // Delegate to the standard initiate endpoint
+                return await InitiateSettlement(request);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in V1 settlement creation");
+                return StatusCode(500, new { error = "V1 settlement creation failed", details = ex.Message });
+            }
+        }
+
         [HttpPost("api/settlement/create")]
         public async Task<IActionResult> CreateSettlement([FromBody] CreateSettlementRequest request)
         {
@@ -331,5 +441,19 @@ namespace KoreNet.API.Controllers
         public string? GlAccount { get; set; }
         public string? Description { get; set; }
         public object? Metadata { get; set; }
+    }
+
+    /// <summary>
+    /// Minimal settlement initiation request for LICK authentication compatibility.
+    /// Uses only essential fields to avoid JSON canonicalization issues.
+    /// </summary>
+    public class SettlementInitiateRequest
+    {
+        public string? SettlementId { get; set; }
+        public string KoreId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string? SourceAccount { get; set; }
+        public string? DestinationAccount { get; set; }
     }
 }
