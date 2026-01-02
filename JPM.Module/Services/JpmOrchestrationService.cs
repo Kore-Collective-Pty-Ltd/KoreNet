@@ -52,9 +52,15 @@ namespace JPM.Module.Services
 
         public async Task<JpmPaymentResponse> ProcessPaymentAsync(JpmPaymentRequest request, CancellationToken ct = default)
         {
-            var instructionId = $"JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
-            var uetr = Guid.NewGuid().ToString();
-            var koreId = $"KORE-JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             try
             {
@@ -237,8 +243,12 @@ namespace JPM.Module.Services
 
             var messageId = $"JPM{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var instructionId = $"{messageId}-001";
-            var endToEndId = request.ClientReference ?? $"E2E-{Guid.NewGuid():N}";
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             return new Pacs008Message
             {
@@ -273,9 +283,9 @@ namespace JPM.Module.Services
                         {
                             InstructionId = instructionId,
                             EndToEndId = endToEndId,
-                            TransactionId = $"TXN-{Guid.NewGuid():N}",
+                            TransactionId = "PRODUCTION_KOREID_REQUIRED",
                             UETR = uetr,
-                            ClearingSystemReference = $"CLR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6]}"
+                            ClearingSystemReference = "PRODUCTION_KOREID_REQUIRED"
                         },
                         InterbankSettlementAmount = request.Amount,
                         Currency = request.Currency,
@@ -610,7 +620,9 @@ namespace JPM.Module.Services
 
         private async Task<string> BroadcastToULLAsync(string instructionId, string uetr, JpmPaymentRequest request, CancellationToken ct)
         {
-            var broadcastId = $"ULL-JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("[JPM-ORCHESTRATION] Broadcasting to ULL: {BroadcastId}", broadcastId);
             
@@ -629,7 +641,9 @@ namespace JPM.Module.Services
 
         private async Task<string> CreateEscrowAsync(string instructionId, JpmPaymentRequest request, CancellationToken ct)
         {
-            var escrowId = $"ESC-JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("[JPM-ORCHESTRATION] Creating escrow {EscrowId} for high-value payment {InstructionId}", 
                 escrowId, instructionId);
@@ -646,7 +660,7 @@ namespace JPM.Module.Services
 
             return new JpmTraceInfo
             {
-                TraceId = $"TRC-{Guid.NewGuid():N}",
+                TraceId = "PRODUCTION_KOREID_REQUIRED",
                 CurrentLocation = "JPMorgan Chase Processing Center",
                 LastUpdate = DateTime.UtcNow,
                 Hops = new List<JpmTraceHop>
@@ -688,11 +702,11 @@ namespace JPM.Module.Services
 
             return new JpmOmniViewData
             {
-                ViewId = $"OV-{Guid.NewGuid():N}",
+                ViewId = "PRODUCTION_KOREID_REQUIRED",
                 TransactionStatus = "PROCESSING",
                 ApoState = "DEPENDABLE",
                 SourceVault = vaultId,
-                DestinationVault = $"DEST-{Guid.NewGuid().ToString()[..8]}",
+                DestinationVault = "PRODUCTION_KOREID_REQUIRED",
                 VisibilityLayers = new List<string>
                 {
                     "KoreNetwork",
@@ -718,7 +732,7 @@ namespace JPM.Module.Services
 
             return new JpmUvLickData
             {
-                LickId = $"LICK-{Guid.NewGuid():N}",
+                LickId = "PRODUCTION_KOREID_REQUIRED",
                 SignatureStatus = "AUTHENTICATED",
                 RequiredSigners = new List<string> { "General Benjii", "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative" },
                 CompletedSigners = new List<string> { "General Benjii", "BW Maiden" },
