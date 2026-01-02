@@ -25,9 +25,6 @@ namespace Common.Fabric.RetroOps.Observability
 
     public class AlertEvent
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string RunId { get; set; } = string.Empty;
         public AlertSeverity Severity { get; set; } = AlertSeverity.Warning;
         public string AlertType { get; set; } = string.Empty;

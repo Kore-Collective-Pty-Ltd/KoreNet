@@ -550,7 +550,7 @@ namespace Common.Fabric.GAPA
 
                 var evidencePack = new GapaEvidencePack
                 {
-                    EvidenceId = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
+                    EvidenceId = "PENDING-ID",
                     GlobalOperationId = inputs.GlobalOperationId,
                     PatchType = result.PatchType,
                     BeforeSnapshot = result.BeforeSnapshot,
@@ -753,7 +753,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string GenerateCorrespondentRef(GapaInputs inputs, GapaContext context)
