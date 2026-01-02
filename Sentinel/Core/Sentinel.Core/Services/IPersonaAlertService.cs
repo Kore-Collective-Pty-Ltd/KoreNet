@@ -12,7 +12,9 @@ public interface IPersonaAlertService
 
 public class PersonaAlert
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string PersonaName { get; set; } = string.Empty;
     public string AlertType { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;

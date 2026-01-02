@@ -144,7 +144,9 @@ public class BondCallService : IBondCallService
 
     private async Task<string> ExecuteBondCall(BondCallRequest request)
     {
-        var callId = $"CALL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         try
         {

@@ -109,7 +109,7 @@ public class KeyVaultService : IKeyVaultService
         {
             new PaymentApproval
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = "PRODUCTION_KOREID_REQUIRED",
                 Amount = 1000000.00m,
                 Currency = "USD",
                 Status = "Pending",

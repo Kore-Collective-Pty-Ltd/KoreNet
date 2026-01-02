@@ -55,7 +55,9 @@ public class KoreIDValidationService : IKoreIDValidationService
         await Task.Delay(50);
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        var uuid = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"{datePrefix}/{uuid}";
     }
 
@@ -64,7 +66,9 @@ public class KoreIDValidationService : IKoreIDValidationService
         await Task.Delay(50);
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        var uuid = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"{datePrefix}/{uuid}";
     }
 

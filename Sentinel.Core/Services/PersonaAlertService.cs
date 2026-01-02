@@ -217,7 +217,7 @@ public class PersonaAlertService : BackgroundService, IPersonaAlertService
     {
         var alert = new PersonaAlert
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             PersonaName = personaName,
             AlertType = alertType,
             Message = message,
