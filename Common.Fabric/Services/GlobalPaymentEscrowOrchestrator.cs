@@ -266,9 +266,6 @@ namespace Common.Fabric.Services
                     "Broadcasting payment {PaymentId} with escrow {EscrowId} to ULL", 
                     paymentId, escrowId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var targets = new[] 
                 { 

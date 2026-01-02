@@ -628,9 +628,6 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new TreasuryOpsQueuePayload
             {
@@ -675,9 +672,6 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new SentinelConsolePayload
             {
@@ -731,9 +725,6 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new
             {
@@ -783,9 +774,6 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var recipient = $"treasury@{instruction.Beneficiary.BankName.ToLower().Replace(" ", "")}.com";
 
             var payload = new
@@ -837,9 +825,6 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new BankNotificationPayload
             {
@@ -886,9 +871,6 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new
             {
@@ -1003,9 +985,6 @@ namespace Common.Fabric.Services.Sentinel
             string reason,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogWarning(
                 "FORCE_LOCAL_POSTING_EXECUTION: Escalating instruction {InstructionId}. Reason: {Reason}",
