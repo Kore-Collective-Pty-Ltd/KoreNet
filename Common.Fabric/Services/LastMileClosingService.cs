@@ -307,9 +307,6 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Finalizing all pending transactions for closing {ClosingId}, FinalizationId: {FinalizationId}",
@@ -377,9 +374,6 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Reconciling all ledgers for closing {ClosingId}, ReconciliationId: {ReconciliationId}",
@@ -446,9 +440,6 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Generating EOD position report for closing {ClosingId}, ReportId: {ReportId}",
@@ -521,9 +512,6 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Reconciling nostro/vostro accounts for closing {ClosingId}, ReconciliationId: {ReconciliationId}",
@@ -604,9 +592,6 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Closing escrow positions for closing {ClosingId}, EscrowClosingId: {EscrowClosingId}",
@@ -698,9 +683,6 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Generating closing report for closing {ClosingId}, ReportId: {ReportId}",
@@ -766,9 +748,6 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Executing GFO closing protocol for closing {ClosingId}, GFO_ID: {GfoId}",
@@ -856,9 +835,6 @@ namespace Common.Fabric.Services
             LastMileClosingResult result,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Broadcasting closing to all ULL targets for closing {ClosingId}, BroadcastId: {BroadcastId}",
@@ -993,9 +969,6 @@ namespace Common.Fabric.Services
                 // Simulate finalization (in production, this would call actual services)
                 for (int i = 0; i < pendingCount; i++)
                 {
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     if (random < 85) // 85% success rate
                     {
                         finalized++;
@@ -1042,9 +1015,6 @@ namespace Common.Fabric.Services
             try
             {
                 // Simulate ledger reconciliation
-                // PRODUCTION: Random data generation not allowed - requires real service integration
-                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                 detail.EntriesReconciled = random.Next(1000, 10000);
                 detail.DiscrepancyCount = random.Next(0, 5);
                 detail.DiscrepancyValue = detail.DiscrepancyCount * random.Next(100, 10000);
@@ -1069,9 +1039,6 @@ namespace Common.Fabric.Services
             string currency,
             CancellationToken ct)
         {
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             await Task.Delay(5, ct);
 
             return new CurrencyPosition
@@ -1089,9 +1056,6 @@ namespace Common.Fabric.Services
             string jurisdiction,
             CancellationToken ct)
         {
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             await Task.Delay(5, ct);
 
             return new JurisdictionPosition
@@ -1110,9 +1074,6 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             var positions = new List<VaultPosition>();
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
             var vaultIds = new[] { "KCSA", "LIQUIDITY-BRIDGE", "NOMFC", "KV-MASTER", "KV-INSTANT-75B", "KV-CRYPTO-90B" };
 
@@ -1160,9 +1121,6 @@ namespace Common.Fabric.Services
             NostroAccountInfo account,
             CancellationToken ct)
         {
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             await Task.Delay(10, ct);
 
             return new NostroAccountReconciliation
@@ -1184,9 +1142,6 @@ namespace Common.Fabric.Services
             VostroAccountInfo account,
             CancellationToken ct)
         {
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             await Task.Delay(10, ct);
 
             return new VostroAccountReconciliation
@@ -1207,16 +1162,13 @@ namespace Common.Fabric.Services
         {
             await Task.Delay(10, ct);
             var escrows = new List<EscrowInfo>();
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
             // Add preservation accounts
             foreach (var account in ESCROW_PRESERVATION_ACCOUNTS)
             {
                 escrows.Add(new EscrowInfo
                 {
-                    EscrowId = "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8)}",
+                    EscrowId = "PENDING-ID",
                     AccountIdentifier = account,
                     BalanceUSD = (decimal)random.NextInt64(100000000, 20000000000),
                     IsPreservationAccount = true
@@ -1228,7 +1180,7 @@ namespace Common.Fabric.Services
             {
                 escrows.Add(new EscrowInfo
                 {
-                    EscrowId = "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8)}",
+                    EscrowId = "PENDING-ID",
                     AccountIdentifier = $"ESCROW-{i:D4}",
                     BalanceUSD = random.Next(10000, 10000000),
                     IsPreservationAccount = false

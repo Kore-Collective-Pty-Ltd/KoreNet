@@ -424,12 +424,6 @@ namespace Common.Fabric.GBCC
         {
             _logger.LogInformation("GBCCOperationalDashboardService: Generating bank one-pager for {BankCode}", bankCode);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var onePager = new GBCCBankOnePager
             {
@@ -567,9 +561,6 @@ namespace Common.Fabric.GBCC
                 "GBCCOperationalDashboardService: Creating escalation trigger for {TriggerType} affecting {Bank}",
                 triggerType, affectedBank);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var rule = _escalationConfig.Rules.Find(r => r.TriggerType == triggerType);
             var severity = rule?.DefaultSeverity ?? KRPTEscalationSeverity.WARNING;

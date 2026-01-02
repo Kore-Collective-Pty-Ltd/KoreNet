@@ -252,9 +252,6 @@ namespace Common.Fabric.Services.TreasuryTransfer
     /// </summary>
     public class TreasuryTransferEvent
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string TransferId { get; set; } = string.Empty;
         public string EventType { get; set; } = string.Empty;
         public string Step { get; set; } = string.Empty;
