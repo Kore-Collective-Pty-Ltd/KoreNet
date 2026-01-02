@@ -14,7 +14,9 @@ public class BaselineReference
 
 public class Delta
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public DeltaType Type { get; set; }
     public DeltaTarget Target { get; set; } = new();
     public Dictionary<string, string> Payload { get; set; } = new();
@@ -38,7 +40,9 @@ public class DeltaTarget
 
 public class DeltaImpactReport
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string DeltaId { get; set; } = string.Empty;
     public DeltaType DeltaType { get; set; }
     public List<string> ImpactedBankCaseIds { get; set; } = new();
