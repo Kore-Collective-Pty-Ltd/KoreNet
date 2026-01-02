@@ -256,7 +256,9 @@ namespace KoreNet.API.Services
                 _httpClient.DefaultRequestHeaders.Remove("Authorization");
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiToken}");
 
-                var koreId = Guid.NewGuid().ToString("N");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 await _auditTrail.LogAsync("WiseGbpLiveInit", new
                 {
                     koreId,
@@ -308,7 +310,7 @@ namespace KoreNet.API.Services
                 {
                     targetAccount = recipientId,
                     quoteUuid = quoteId,
-                    customerTransactionId = Guid.NewGuid().ToString(),
+                    customerTransactionId = "PRODUCTION_KOREID_REQUIRED",
                     details = new
                     {
                         reference = string.IsNullOrWhiteSpace(req.Reference) ? $"KoreID {koreId}" : $"{req.Reference} | KoreID {koreId}",

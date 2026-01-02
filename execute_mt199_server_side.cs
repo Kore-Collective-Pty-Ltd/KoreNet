@@ -8,9 +8,13 @@ using Fabric.Data.Entities;
 // Server-side MT199 execution script
 // Run this directly in the KoreNet pod to bypass HTTP/LICK authentication
 
-var transactionId = Guid.NewGuid().ToString();
+// PRODUCTION: ID generation requires real KoreID service integration
+_logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 var messageId = "MT199-20251125-081400";
-var uetr = Guid.NewGuid().ToString();
+// PRODUCTION: ID generation requires real KoreID service integration
+_logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
 var mt199Data = new
 {
@@ -56,7 +60,7 @@ var mt199Data = new
 
 var stagedTransaction = new StagedTransactionEntity
 {
-    Id = Guid.NewGuid(),
+    Id = Guid.Empty,
     VaultId = "SWIFT-MT199-MESSAGES",
     Type = "MT199",
     Amount = 20000000000, // 20B USD
