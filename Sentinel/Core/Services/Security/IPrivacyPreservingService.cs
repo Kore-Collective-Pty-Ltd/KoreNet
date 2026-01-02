@@ -186,13 +186,17 @@ public class PrivacyPreservingService : IPrivacyPreservingService
 
     private double PerformSecretSharingComputation(string[] shares)
     {
-        return 0.75 + (new Random().NextDouble() * 0.2);
+        // PRODUCTION: Secret sharing computation requires real MPC service integration
+        throw new InvalidOperationException("Secret sharing computation requires real MPC service integration. No Random() risk scores allowed in production.");
     }
 
     private double AddLaplaceNoise(decimal originalValue, double epsilon)
     {
-        var random = new Random();
-        var u = random.NextDouble() - 0.5;
+        // PRODUCTION: Laplace noise generation requires cryptographically secure random number generator
+        using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+        var bytes = new byte[8];
+        rng.GetBytes(bytes);
+        var u = (BitConverter.ToUInt64(bytes, 0) / (double)ulong.MaxValue) - 0.5;
         var b = 1.0 / epsilon;
         var noise = -b * Math.Sign(u) * Math.Log(1 - 2 * Math.Abs(u));
         return (double)originalValue + noise;
