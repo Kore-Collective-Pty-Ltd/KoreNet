@@ -96,7 +96,7 @@ namespace KoreNet.API.Services
             {
                 new MigrationAlert
                 {
-                    AlertId = Guid.NewGuid().ToString("N"),
+                    AlertId = Guid.Empty.ToString("N"),
                     MigrationId = "test-migration-id",
                     AlertType = "SLOW_PROGRESS",
                     Message = "Migration progress slower than expected",
@@ -138,7 +138,9 @@ namespace KoreNet.API.Services
             AlertSeverity severity,
             CancellationToken ct = default)
         {
-            var alertId = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Creating alert {AlertId} for migration {MigrationId} with severity {Severity}",
                 alertId, migrationId, severity);
 
