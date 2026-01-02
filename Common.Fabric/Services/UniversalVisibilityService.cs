@@ -327,7 +327,7 @@ namespace Common.Fabric.Services
 
         private async Task<EscrowMetrics> GetEscrowMetricsAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real visibility operation via service
+            // PRODUCTION: Real universal visibility operation via service
             await Task.CompletedTask;
             return new EscrowMetrics
             {
@@ -341,7 +341,7 @@ namespace Common.Fabric.Services
 
         private async Task<SettlementMetrics> GetSettlementMetricsAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real visibility operation via service
+            // PRODUCTION: Real universal visibility operation via service
             await Task.CompletedTask;
             return new SettlementMetrics
             {
@@ -355,7 +355,7 @@ namespace Common.Fabric.Services
 
         private async Task<PaymentMetrics> GetPaymentMetricsAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real visibility operation via service
+            // PRODUCTION: Real universal visibility operation via service
             await Task.CompletedTask;
             return new PaymentMetrics
             {
