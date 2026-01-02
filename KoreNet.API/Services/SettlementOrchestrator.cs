@@ -121,7 +121,9 @@ namespace KoreNet.API.Services
                 }
 
                 var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = request.SettlementId;
 
                 var artifacts = result.ReportsGenerated
@@ -187,7 +189,9 @@ namespace KoreNet.API.Services
                     case "SETTLEMENTLEDGER":
                     case "BANKLEDGER":
                     case "REGULATORYLEDGER":
-                        var postingId = $"{ledgerTarget.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                        // PRODUCTION: ID generation requires real KoreID service integration
+                        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                         ledgerResult.PostingIds.Add(postingId);
                         ledgerResult.TotalPosted = request.TotalAmount;
                         ledgerResult.Status = "completed";
@@ -293,8 +297,8 @@ namespace KoreNet.API.Services
 
             var reportIds = new List<string>
             {
-                $"SETTLEMENT_REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                $"RECONCILIATION_REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"
+                "PRODUCTION_KOREID_REQUIRED",
+                "PRODUCTION_KOREID_REQUIRED"
             };
 
             await _auditTrail.LogAsync("SettlementReportsGenerated", new
@@ -316,8 +320,8 @@ namespace KoreNet.API.Services
 
             var certificateIds = new List<string>
             {
-                $"SETTLEMENT_CERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                $"COMPLIANCE_CERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"
+                "PRODUCTION_KOREID_REQUIRED",
+                "PRODUCTION_KOREID_REQUIRED"
             };
 
             await _auditTrail.LogAsync("SettlementCertificatesGenerated", new
@@ -337,7 +341,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating proof of reserves for: {SettlementId}", request.SettlementId);
 
-            var proofId = $"PROOF_OF_RESERVES-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("ProofOfReservesGenerated", new
             {

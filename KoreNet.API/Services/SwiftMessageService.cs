@@ -39,11 +39,13 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var transactionId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var stagedTransaction = new StagedTransactionEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Guid.Empty,
                     VaultId = "SWIFT-MT199-MESSAGES",
                     Type = "MT199",
                     Amount = 0,
@@ -165,7 +167,9 @@ namespace KoreNet.API.Services
                 instruction.Uetr, koreId);
 
             var valueDate = DateTime.Parse(instruction.ValueDate);
-            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var pacs008 = $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
