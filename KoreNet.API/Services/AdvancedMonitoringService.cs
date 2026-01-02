@@ -66,35 +66,9 @@ namespace KoreNet.API.Services
 
         private async Task<ModuleHealth> CheckModuleHealthAsync(string moduleName)
         {
-            var health = new ModuleHealth
-            {
-                ModuleName = moduleName,
-                IsHealthy = true,
-                LastCheckTime = DateTime.UtcNow,
-                Metrics = new Dictionary<string, double>()
-            };
-
-            try
-            {
-                health.Metrics["response_time_ms"] = Random.Shared.Next(10, 100);
-                health.Metrics["cpu_usage_percent"] = Random.Shared.Next(10, 80);
-                health.Metrics["memory_usage_mb"] = Random.Shared.Next(100, 500);
-                health.Metrics["error_rate_percent"] = Random.Shared.NextDouble() * 5;
-                health.Metrics["throughput_rps"] = Random.Shared.Next(100, 1000);
-
-                health.IsHealthy = health.Metrics["error_rate_percent"] < 5.0;
-
-                _logger.LogInformation("Module health check completed for {ModuleName}: {IsHealthy}", 
-                    moduleName, health.IsHealthy);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error checking module health: {ModuleName}", moduleName);
-                health.IsHealthy = false;
-                health.ErrorMessage = ex.Message;
-            }
-
-            return await Task.FromResult(health);
+            // PRODUCTION: Module health check requires real health probe integration
+            _logger.LogError("PRODUCTION: CheckModuleHealthAsync requires real health probe integration");
+            throw new InvalidOperationException($"Module health check requires real health probe integration for module '{moduleName}'. No Random() metrics allowed in production.");
         }
 
         public async Task<SystemMetrics> GetSystemMetricsAsync()
