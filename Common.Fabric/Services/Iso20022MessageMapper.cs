@@ -49,42 +49,13 @@ namespace Common.Fabric.Services
             // PRODUCTION: UETR generation requires real SWIFT message service integration
             if (string.IsNullOrEmpty(request.Uetr))
             {
+                _logger.LogError("PRODUCTION: MapBitcoinToIso20022Async requires real SWIFT message service for UETR generation");
                 throw new InvalidOperationException("UETR generation requires real SWIFT message service integration. No Guid.NewGuid() UETR generation allowed in production.");
             }
-            var uetr = request.Uetr;
-
-            var endToEndId = EmbedBitcoinTxidInEndToEndId(request.BitcoinTxId);
+            
             // PRODUCTION: Instruction ID generation requires real SWIFT message service integration
+            _logger.LogError("PRODUCTION: MapBitcoinToIso20022Async requires real SWIFT message service for instruction ID generation");
             throw new InvalidOperationException("Instruction ID generation requires real SWIFT message service integration. No Random() instruction ID generation allowed in production.");
-            var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
-            var message = new Iso20022Message
-            {
-                MessageType = "pacs.008.001.08",
-                MessageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
-                CreationDateTime = DateTime.UtcNow,
-                Uetr = uetr,
-                EndToEndId = endToEndId,
-                InstructionId = instructionId,
-                TransactionId = transactionId,
-                Amount = request.Amount,
-                Currency = request.Currency,
-                BitcoinTxId = request.BitcoinTxId,
-                SenderAccount = request.SenderAccount,
-                SenderBic = request.SenderBic ?? "BTCNODEXXX",
-                ReceiverAccount = request.ReceiverAccount,
-                ReceiverBic = request.ReceiverBic ?? "FIATBANKXXX",
-                RemittanceInformation = $"Bitcoin Bridge Transfer - TXID: {request.BitcoinTxId}",
-                Bridge = "BTC-FIAT",
-                SettlementMethod = request.SettlementMethod ?? "CLRG",
-                SettlementDate = request.SettlementDate ?? DateTime.UtcNow.AddDays(0) // T+0
-            };
-
-            _logger.LogInformation(
-                "Mapped Bitcoin transaction {TxId} to ISO 20022 message {MessageId} with UETR {Uetr}",
-                request.BitcoinTxId, message.MessageId, message.Uetr);
-
-            return message;
         }
 
         public async Task<string> GeneratePacs008XmlAsync(Iso20022Message message)
