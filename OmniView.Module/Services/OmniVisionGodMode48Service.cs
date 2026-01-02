@@ -177,7 +177,7 @@ namespace OmniView.Module.Services
 
                 report.Metadata["version"] = ServiceVersion;
                 report.Metadata["edition"] = ServiceEdition;
-                report.Metadata["correlationId"] = request.CorrelationId ?? Guid.NewGuid().ToString();
+                report.Metadata["correlationId"PRODUCTION_KOREID_REQUIRED"
 
                 _logger.LogInformation("GodMode 48 sweep completed with {TransactionCount} transactions", transactions.Count);
             }
@@ -479,7 +479,7 @@ namespace OmniView.Module.Services
             pack.ComplianceCertificate = new GodMode48ComplianceCertificate
             {
                 CertificateId = GenerateKoreId("COMPCERT"),
-                CertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 30),
+                CertificateNumber = "PRODUCTION_KOREID_REQUIRED".Substring(0, 30),
                 IssuedAt = DateTime.UtcNow,
                 IssuedBy = "KORE COMPLIANCE OFFICER",
                 AmlCleared = true,
@@ -568,7 +568,7 @@ namespace OmniView.Module.Services
                 {
                     CodeId = GenerateKoreId("RELCODE"),
                     CodeType = ReleaseCodeType.SettlementTransactionId,
-                    CodeValue = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 30),
+                    CodeValue = "PRODUCTION_KOREID_REQUIRED".Substring(0, 30),
                     GeneratedAt = DateTime.UtcNow,
                     GeneratedBy = "OmniVisionGodMode48Service"
                 },
@@ -887,7 +887,7 @@ namespace OmniView.Module.Services
                 Data = new Dictionary<string, object>
                 {
                     ["transactionId"] = transactionId,
-                    ["uetr"] = Guid.NewGuid().ToString(),
+                    ["uetr"PRODUCTION_KOREID_REQUIRED"
                     ["trn"] = GenerateKoreId("TRN"),
                     ["koreId"] = GenerateKoreId("TXN"),
                     ["amount"] = 1000000,
@@ -1005,7 +1005,9 @@ namespace OmniView.Module.Services
                 Status = "ACTIVE",
                 Enabled = true,
                 Description = $"{v} LICK authentication variant",
-                LastUsed = DateTime.UtcNow.AddMinutes(-Random.Shared.Next(1, 60))
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             }).ToList();
 
             status.KeyDomains = new List<GodMode48LickKeyDomain>
@@ -1129,7 +1131,7 @@ namespace OmniView.Module.Services
                 transactions.Add(new GodMode48Transaction
                 {
                     TransactionId = GenerateKoreId("TXN"),
-                    Uetr = Guid.NewGuid().ToString(),
+                    Uetr = "PRODUCTION_KOREID_REQUIRED",
                     Trn = GenerateKoreId("TRN"),
                     KoreId = GenerateKoreId("KORE"),
                     MessageType = i % 2 == 0 ? "MT103" : "PACS008",
@@ -1312,7 +1314,9 @@ namespace OmniView.Module.Services
         private static string GenerateKoreId(string prefix)
         {
             var date = DateTime.UtcNow;
-            var guid = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             return $"KORE-{prefix}-{date:ddMMyy}-{guid}";
         }
 

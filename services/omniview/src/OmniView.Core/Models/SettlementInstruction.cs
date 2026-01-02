@@ -6,7 +6,9 @@ namespace OmniView.Core.Models;
 /// </summary>
 public sealed class SettlementInstruction
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string KoreId { get; set; } = string.Empty;
     public string BankName { get; set; } = string.Empty;
     public string Country { get; set; } = string.Empty;

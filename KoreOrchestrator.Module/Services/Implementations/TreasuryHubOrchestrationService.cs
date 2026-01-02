@@ -1427,7 +1427,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
 
         return new TreasuryOperationAuditTrail
         {
-            AuditId = Guid.NewGuid().ToString(),
+            AuditId = "PRODUCTION_KOREID_REQUIRED",
             OperationId = operationId,
             OperationType = request.OperationType,
             InitiatedBy = "system",
@@ -1448,7 +1448,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
 
     private async Task<ULLBroadcastResult> BroadcastToULLAsync(ULLBroadcastRequest request, CancellationToken ct)
     {
-        var broadcastId = $"ULL-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var successfulTargets = new List<string>();
         var failedTargets = new List<string>();
 

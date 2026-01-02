@@ -438,7 +438,9 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
 
     public async Task<KIPResyncResponse> ExecuteKIPResyncAsync(KIPResyncRequest request, CancellationToken ct = default)
     {
-        var correlationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         _msLogger.LogInformation("KIP Resync Started: KoreId={KoreId}, CorrelationId={CorrelationId}", request.KoreId, correlationId);
 
