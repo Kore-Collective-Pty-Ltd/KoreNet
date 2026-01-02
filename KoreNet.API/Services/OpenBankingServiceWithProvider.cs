@@ -146,7 +146,9 @@ namespace KoreNet.API.Services
                     region
                 });
 
-                var paymentId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var settlementReference = $"OB_{region}_{DateTime.UtcNow:yyyyMMdd}_{paymentId[..8]}";
 
                 var quantumRequest = new BarclaysWiseRoutingRequest
@@ -230,7 +232,7 @@ namespace KoreNet.API.Services
 
                 var consent = new BankConsent
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Guid.Empty,
                     UserId = request.UserId,
                     ConsentId = request.ConsentId,
                     Provider = _provider.ProviderName,
