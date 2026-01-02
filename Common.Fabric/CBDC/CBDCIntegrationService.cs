@@ -305,7 +305,7 @@ namespace Common.Fabric.CBDC
 
                 return new EmergencyCircuitBreakerResult
                 {
-                    TriggerId = Guid.NewGuid().ToString(),
+                    TriggerId = "PRODUCTION_KOREID_REQUIRED",
                     Jurisdiction = request.Jurisdiction,
                     TriggerType = request.TriggerType,
                     IsSuccess = true,
@@ -382,7 +382,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(500, ct);
             return new AtomicSettlementResult
             {
-                SettlementId = Guid.NewGuid().ToString(),
+                SettlementId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromMilliseconds(250),
                 AtomicityGuarantee = true,
@@ -653,7 +653,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(200, ct);
             return new CBDCIssuanceResult
             {
-                IssuanceId = Guid.NewGuid().ToString(),
+                IssuanceId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 CirculationTrackingId = $"RETAIL_{DateTime.UtcNow.Ticks}",
                 ComplianceValidation = true
@@ -665,7 +665,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(150, ct);
             return new CBDCTransferResult
             {
-                TransferId = Guid.NewGuid().ToString(),
+                TransferId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromSeconds(2),
                 TransactionHash = $"0x{DateTime.UtcNow.Ticks:x}",
@@ -695,7 +695,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(300, ct);
             return new CBDCIssuanceResult
             {
-                IssuanceId = Guid.NewGuid().ToString(),
+                IssuanceId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 CirculationTrackingId = $"WHOLESALE_{DateTime.UtcNow.Ticks}",
                 ComplianceValidation = true
@@ -707,7 +707,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(100, ct);
             return new CBDCTransferResult
             {
-                TransferId = Guid.NewGuid().ToString(),
+                TransferId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromMilliseconds(500),
                 TransactionHash = $"0x{DateTime.UtcNow.Ticks:x}",
@@ -737,7 +737,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(250, ct);
             return new CBDCIssuanceResult
             {
-                IssuanceId = Guid.NewGuid().ToString(),
+                IssuanceId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 CirculationTrackingId = $"HYBRID_{DateTime.UtcNow.Ticks}",
                 ComplianceValidation = true
@@ -749,7 +749,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(120, ct);
             return new CBDCTransferResult
             {
-                TransferId = Guid.NewGuid().ToString(),
+                TransferId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromSeconds(1),
                 TransactionHash = $"0x{DateTime.UtcNow.Ticks:x}",
@@ -779,7 +779,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(200, ct);
             return new CBDCIssuanceResult
             {
-                IssuanceId = Guid.NewGuid().ToString(),
+                IssuanceId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 CirculationTrackingId = $"GENERIC_{DateTime.UtcNow.Ticks}",
                 ComplianceValidation = true
@@ -791,7 +791,7 @@ namespace Common.Fabric.CBDC
             await Task.Delay(180, ct);
             return new CBDCTransferResult
             {
-                TransferId = Guid.NewGuid().ToString(),
+                TransferId = "PRODUCTION_KOREID_REQUIRED",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromSeconds(3),
                 TransactionHash = $"0x{DateTime.UtcNow.Ticks:x}",
