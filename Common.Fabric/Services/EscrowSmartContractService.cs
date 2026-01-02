@@ -67,7 +67,9 @@ namespace Common.Fabric.Services
                 var conditionHashes = request.Conditions.Select(c => GenerateConditionHash(c)).ToList();
 
                 var escrowId = GenerateEscrowId(request.Chain);
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{escrowId[^8..]}";
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -126,7 +128,9 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Funding escrow {EscrowId}", escrowId);
 
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-FUND-{DateTime.UtcNow:yyyyMMddHHmmss}-{escrowId[^8..]}";
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -177,7 +181,9 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Verifying condition {ConditionHash} for escrow {EscrowId}", 
                     conditionHash, escrowId);
 
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-COND-{DateTime.UtcNow:yyyyMMddHHmmss}-{escrowId[^8..]}";
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -229,7 +235,9 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Verifying compliance for escrow {EscrowId}", escrowId);
 
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{escrowId[^8..]}";
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -300,7 +308,9 @@ namespace Common.Fabric.Services
                     };
                 }
 
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{escrowId[^8..]}";
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -388,7 +398,9 @@ namespace Common.Fabric.Services
         {
             // Generate a valid Ethereum address format (40 hex chars = 20 bytes)
             // This is required for blockchain operations like eth_estimateGas
-            var uniqueId = $"ESC-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(uniqueId));
             return "0x" + Convert.ToHexString(hashBytes).Substring(0, 40).ToLower();

@@ -16,7 +16,9 @@ public class OmniViewGenesisService : IOmniViewGenesisService
         _logger.LogInformation("Initializing OmniView Genesis: {GenesisId}, type={ViewType}",
             request.GenesisId, request.ViewType);
 
-        var viewId = $"OMNI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         var viewData = new Dictionary<string, object>
         {
@@ -52,7 +54,9 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             ["effects"] = new[] { "PARTICLE_FLOW", "LIQUID_DYNAMICS", "RAIL_SYMMETRY", "IDENTITY_MORPH" }
         };
 
-        var viewId = $"RENDER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new OmniViewGenesisResult(true, viewId, visualizationData, "Genesis visualization rendered");
     }
 
@@ -72,7 +76,9 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             ["bufferSize"] = 1000
         };
 
-        var viewId = $"STREAM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new OmniViewGenesisResult(true, viewId, streamData, "Genesis event stream started");
     }
 
@@ -100,7 +106,9 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             ["pageCount"] = 45
         };
 
-        var viewId = $"REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new OmniViewGenesisResult(true, viewId, reportData, "Genesis report generated");
     }
 
@@ -125,7 +133,9 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             }
         };
 
-        var viewId = $"METRICS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new OmniViewGenesisResult(true, viewId, metricsData, "Genesis metrics retrieved");
     }
 
@@ -148,7 +158,9 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             ["theme"] = "SOVEREIGN_DARK"
         };
 
-        var viewId = $"DASH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new OmniViewGenesisResult(true, viewId, dashboardData, "Genesis dashboard created");
     }
 }
@@ -167,7 +179,9 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
         _logger.LogInformation("Initializing UV-LICK Genesis Authority: {GenesisId}, type={AuthorityType}",
             request.GenesisId, request.AuthorityType);
 
-        var authorityId = $"UVLICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
@@ -186,7 +200,9 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
             System.Text.Encoding.UTF8.GetBytes("SOVEREIGN-GENESIS-KEY"),
             System.Text.Encoding.UTF8.GetBytes($"{genesisId}-{payload}-{DateTime.UtcNow:O}")));
 
-        var authorityId = $"SIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new UVLICKGenesisResult(true, authorityId, signature, "Genesis signature generated");
     }
 
@@ -197,7 +213,9 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var authorityId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new UVLICKGenesisResult(true, authorityId, signature, "Genesis authority validated");
     }
 
@@ -208,7 +226,9 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var authorityId = $"ROT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new UVLICKGenesisResult(true, authorityId, "", "Genesis keys rotated");
     }
 
@@ -219,7 +239,9 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var authorityId = $"STS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new UVLICKGenesisResult(true, authorityId, "", "Genesis authority status: ACTIVE");
     }
 
@@ -230,7 +252,9 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var authorityId = $"REV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new UVLICKGenesisResult(true, authorityId, "", $"Genesis authority revoked: {reason}");
     }
 
@@ -242,7 +266,9 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var authorityId = $"MSIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new UVLICKGenesisResult(true, authorityId, "", "Multi-signature Genesis created");
     }
 }
@@ -261,7 +287,9 @@ public class KRPTGenesisService : IKRPTGenesisService
         _logger.LogInformation("Creating KRPT Genesis event: {GenesisId}, type={EventType}",
             request.GenesisId, request.EventType);
 
-        var recordId = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
@@ -288,7 +316,9 @@ public class KRPTGenesisService : IKRPTGenesisService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var recordId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new KRPTGenesisResult(true, recordId, record, "Genesis transaction recorded");
     }
 
@@ -308,7 +338,9 @@ public class KRPTGenesisService : IKRPTGenesisService
             ["endDate"] = DateTime.UtcNow
         };
 
-        var recordId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new KRPTGenesisResult(true, recordId, auditData, "Genesis audit trail generated");
     }
 
@@ -319,7 +351,9 @@ public class KRPTGenesisService : IKRPTGenesisService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var recordId = $"RET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new KRPTGenesisResult(true, recordId, new { retentionValid = true }, "Genesis retention validated");
     }
 
@@ -330,7 +364,9 @@ public class KRPTGenesisService : IKRPTGenesisService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var recordId = $"ARCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new KRPTGenesisResult(true, recordId, new { archived = true }, "Genesis records archived");
     }
 
@@ -342,7 +378,9 @@ public class KRPTGenesisService : IKRPTGenesisService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var recordId = $"HIST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new KRPTGenesisResult(true, recordId, new { fromDate, toDate, recordCount = 500 }, "Genesis history retrieved");
     }
 
@@ -353,7 +391,9 @@ public class KRPTGenesisService : IKRPTGenesisService
         // PRODUCTION: Real report generation via document service
         await Task.CompletedTask;
 
-        var recordId = $"CMPRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new KRPTGenesisResult(true, recordId, new { compliant = true, score = 0.98m }, "Genesis compliance report generated");
     }
 }
@@ -372,7 +412,9 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         _logger.LogInformation("Initializing Sentinel Genesis Governance: {GenesisId}, type={GovernanceType}",
             request.GenesisId, request.GovernanceType);
 
-        var governanceId = $"GOV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
@@ -388,7 +430,9 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var governanceId = $"HOOK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SentinelGenesisResult(true, governanceId, registration, "Genesis hook registered");
     }
 
@@ -399,7 +443,9 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var governanceId = $"TRIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SentinelGenesisResult(true, governanceId, payload, "Genesis hook triggered");
     }
 
@@ -410,7 +456,9 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var governanceId = $"VALRUL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SentinelGenesisResult(true, governanceId, new { valid = true }, "Governance rules validated");
     }
 
@@ -421,7 +469,9 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var governanceId = $"ENFC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SentinelGenesisResult(true, governanceId, new { enforced = true }, "Genesis compliance enforced");
     }
 
@@ -432,7 +482,9 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var governanceId = $"GOVSTS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SentinelGenesisResult(true, governanceId, new { status = "ACTIVE" }, "Governance status: ACTIVE");
     }
 
@@ -443,7 +495,9 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var governanceId = $"UPRUL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SentinelGenesisResult(true, governanceId, rules, "Governance rules updated");
     }
 
@@ -454,7 +508,9 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var governanceId = $"GOVRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SentinelGenesisResult(true, governanceId, new { reportGenerated = true }, "Governance report generated");
     }
 }

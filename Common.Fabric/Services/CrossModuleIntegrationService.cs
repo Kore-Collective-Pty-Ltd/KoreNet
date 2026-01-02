@@ -64,7 +64,9 @@ namespace Common.Fabric.Services
 
         public async Task<CrossModuleHealthStatus> GetModuleHealthAsync(string moduleName)
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Checking health for module {ModuleName}, TraceId: {TraceId}", moduleName, traceId);
 
             var status = new CrossModuleHealthStatus
@@ -88,7 +90,9 @@ namespace Common.Fabric.Services
 
         public async Task<List<CrossModuleHealthStatus>> GetAllModuleHealthAsync()
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Checking health for all modules, TraceId: {TraceId}", traceId);
 
             var statuses = new List<CrossModuleHealthStatus>();
@@ -104,7 +108,9 @@ namespace Common.Fabric.Services
 
         public async Task<bool> SyncModulesAsync(string sourceModule, string targetModule, object data)
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Syncing {SourceModule} -> {TargetModule}, TraceId: {TraceId}", 
                 sourceModule, targetModule, traceId);
 
@@ -138,7 +144,9 @@ namespace Common.Fabric.Services
 
         public async Task BroadcastEventAsync(string eventType, object eventData)
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Broadcasting event {EventType} to all modules, TraceId: {TraceId}", eventType, traceId);
 
             await _auditTrail.LogAsync("EventBroadcast", new

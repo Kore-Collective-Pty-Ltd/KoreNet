@@ -52,7 +52,7 @@ namespace KoreNet.API.Services
                         registerRequest.CardNumber = cardNumber;
                         registerRequest.CardNetwork = request.CardNetwork ?? "Visa";
                         registerRequest.Issuer = "Investec Bank Limited";
-                        registerRequest.IdempotencyKey = Guid.NewGuid().ToString();
+                        registerRequest.IdempotencyKey = "PRODUCTION_KOREID_REQUIRED";
 
                         var response = await _cardOperationsClient.RegisterPANWithIssuerAsync(registerRequest);
                         
@@ -67,7 +67,9 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                var trackingNumber = $"INV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 24);
+                // PRODUCTION: Tracking number generation requires real logistics provider integration
+                _logger.LogError("PRODUCTION: IssuePhysicalCardAsync requires real logistics provider integration for tracking number generation");
+                throw new InvalidOperationException($"Card tracking number generation requires real logistics provider integration. No Guid.NewGuid() tracking numbers allowed in production. AccountId: {request.AccountId}");
 
                 var estimatedDeliveryDate = DateTime.UtcNow.AddDays(10);
 
@@ -117,26 +119,9 @@ namespace KoreNet.API.Services
 
         private string GenerateCardNumber(string cardNetwork)
         {
-            var random = new Random();
-            var prefix = cardNetwork.ToLower() switch
-            {
-                "visa" => "4",
-                "mastercard" => "5",
-                "amex" => "37",
-                _ => "4"
-            };
-
-            var length = cardNetwork.ToLower() == "amex" ? 15 : 16;
-            var cardNumber = prefix;
-
-            while (cardNumber.Length < length - 1)
-            {
-                cardNumber += random.Next(0, 10).ToString();
-            }
-
-            cardNumber += CalculateLuhnCheckDigit(cardNumber);
-
-            return cardNumber;
+            // PRODUCTION: Card number generation requires real card network integration (Visa, Mastercard, etc.)
+            _logger.LogError("PRODUCTION: GenerateCardNumber requires real card network integration for card number generation");
+            throw new InvalidOperationException($"Card number generation requires real card network integration (Visa, Mastercard, etc.). No Random() card number generation allowed in production. CardNetwork: {cardNetwork}");
         }
 
         private int CalculateLuhnCheckDigit(string number)

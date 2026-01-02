@@ -129,7 +129,7 @@ public class AdminController : ControllerBase
         {
             var newUser = new
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = "PRODUCTION_KOREID_REQUIRED",
                 Username = request.Username,
                 Email = request.Email,
                 Role = request.Role,

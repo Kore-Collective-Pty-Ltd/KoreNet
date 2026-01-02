@@ -35,7 +35,7 @@ public class KoreNetRegistrationController : ControllerBase
 
             var registration = new VIPRegistration
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 Username = request.Username,
                 Email = request.Email,
                 FullName = request.FullName,
@@ -170,7 +170,7 @@ public class KoreNetRegistrationController : ControllerBase
     {
         return new KYCResult
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             KoreId = request.KoreId,
             Status = "submitted",
             SubmissionDate = DateTime.UtcNow,

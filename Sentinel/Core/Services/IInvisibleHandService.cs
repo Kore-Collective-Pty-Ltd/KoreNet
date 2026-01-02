@@ -64,11 +64,11 @@ public class InvisibleHandService : IInvisibleHandService
         
         var sniffSniffValidation = await _sniffSniff.AnalyzeTriggerBehavior(new KrptTrigger
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             Type = "economic_intervention",
             ActionRequired = "intervention_validation",
             Payload = JsonSerializer.SerializeToElement(request),
-            SignerId = Guid.NewGuid(),
+            SignerId = Guid.Empty,
             Timestamp = DateTime.UtcNow
         });
 
@@ -76,10 +76,12 @@ public class InvisibleHandService : IInvisibleHandService
 
         return new EconomicInterventionResult
         {
-            InterventionId = Guid.NewGuid().ToString(),
+            InterventionId = "PRODUCTION_KOREID_REQUIRED",
             Success = sniffSniffValidation,
             InterventionType = request.InterventionType,
-            ImpactScore = Random.Shared.NextDouble() * 100,
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             SniffSniffValidated = sniffSniffValidation,
             ExecutionTimestamp = DateTime.UtcNow
         };

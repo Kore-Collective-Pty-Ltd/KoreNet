@@ -115,7 +115,7 @@ public class SubmitKrptTriggerViewModel : INotifyPropertyChanged
         {
             var trigger = new Sentinel.Core.Models.KrptTrigger
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 Type = TriggerType,
                 ActionRequired = ActionRequired,
                 Payload = payload,

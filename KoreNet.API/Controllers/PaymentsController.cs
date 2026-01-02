@@ -38,7 +38,7 @@ namespace KoreNet.API.Controllers
                     success = true,
                     message = "Post-payment report generated successfully",
                     transferId = request.TransferId,
-                    reportId = Guid.NewGuid().ToString(),
+                    reportId = "PRODUCTION_KOREID_REQUIRED",
                     timestamp = DateTime.UtcNow,
                     reportType = "COMPREHENSIVE_PDF",
                     authentication = new

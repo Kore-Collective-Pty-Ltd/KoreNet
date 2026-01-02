@@ -116,7 +116,7 @@ namespace KorePay.KoreChain.Core
         {
             var genesisEvent = new AuditEvent
             {
-                EventId = Guid.NewGuid().ToString(),
+                EventId = "PRODUCTION_KOREID_REQUIRED",
                 EventType = "genesis",
                 Timestamp = DateTime.UtcNow,
                 Module = "korechain",

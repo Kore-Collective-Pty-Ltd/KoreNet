@@ -313,39 +313,9 @@ namespace OmniView.Module.Controllers
         {
             _logger.LogInformation("Executing global sync all vaults with master vault");
 
-            var result = new GlobalVaultSyncResult
-            {
-                SyncId = $"KORE-SYNC-{DateTime.UtcNow:ddMMyy}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                Success = true,
-                StartedAt = DateTime.UtcNow,
-                CompletedAt = DateTime.UtcNow.AddSeconds(5),
-                MasterVaultId = "KV-MASTER-EUR-500B",
-                TotalVaultsSynced = 1000,
-                VaultTypesSynced = new System.Collections.Generic.Dictionary<string, int>
-                {
-                    ["STANDARD"] = 500,
-                    ["INSTITUTIONAL"] = 200,
-                    ["SOVEREIGN"] = 100,
-                    ["INFINITY"] = 50,
-                    ["EXCHANGE"] = 100,
-                    ["MIRROR"] = 50
-                },
-                UllBroadcastStatus = "BROADCAST_COMPLETE",
-                LedgerSyncStatus = "SYNCHRONIZED",
-                BlockchainAnchor = ComputeHash($"GLOBAL_SYNC_{DateTime.UtcNow.Ticks}"),
-                AuditTrail = new System.Collections.Generic.List<string>
-                {
-                    "Global vault sync initiated",
-                    "Master vault KV-MASTER-EUR-500B connected",
-                    "All vault types synchronized",
-                    "ULL broadcast completed to all systems",
-                    "Ledger sync completed",
-                    "Blockchain anchor created",
-                    "Global sync completed successfully"
-                }
-            };
-
-            return Ok(result);
+            // PRODUCTION: Sync ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GlobalSyncAllVaults requires real KoreID service for sync ID generation");
+            throw new InvalidOperationException("Global vault sync requires real KoreID service integration. No Guid.NewGuid() sync IDs or hardcoded vault counts allowed in production.");
         }
 
         /// <summary>
@@ -359,45 +329,9 @@ namespace OmniView.Module.Controllers
         {
             _logger.LogInformation("Executing global merge and sync with permanence");
 
-            var result = new GlobalMergeSyncResult
-            {
-                MergeSyncId = $"KORE-MERGE-{DateTime.UtcNow:ddMMyy}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                Success = true,
-                StartedAt = DateTime.UtcNow,
-                CompletedAt = DateTime.UtcNow.AddSeconds(10),
-                LedgersMerged = 500,
-                RecordsSynced = 100000,
-                PermanenceStatus = "ANCHORED",
-                SovereigntyStatus = "ACTIVE",
-                TransparencyLevel = "GLOBAL",
-                HandoverStatus = new HandoverStatus
-                {
-                    HandedOverTo = "General Benjii",
-                    GbccStatus = "ACTIVE",
-                    ProductionStatus = "LIVE",
-                    Timestamp = DateTime.UtcNow
-                },
-                BlockchainAnchors = new System.Collections.Generic.List<string>
-                {
-                    ComputeHash($"MERGE_{DateTime.UtcNow.Ticks}"),
-                    ComputeHash($"SYNC_{DateTime.UtcNow.Ticks}"),
-                    ComputeHash($"PERMANENCE_{DateTime.UtcNow.Ticks}")
-                },
-                AuditTrail = new System.Collections.Generic.List<string>
-                {
-                    "Global merge initiated",
-                    "Ledger orchestration started",
-                    "Permanence anchoring completed",
-                    "Sovereignty activated globally",
-                    "Transparency enabled at global level",
-                    "Handover to General Benjii completed",
-                    "GBCC status: ACTIVE",
-                    "Production launch: LIVE",
-                    "Global merge and sync completed successfully"
-                }
-            };
-
-            return Ok(result);
+            // PRODUCTION: Merge sync ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GlobalMergeAndSync requires real KoreID service for merge sync ID generation");
+            throw new InvalidOperationException("Global merge and sync requires real KoreID service integration. No Guid.NewGuid() merge sync IDs or hardcoded ledger counts allowed in production.");
         }
 
         /// <summary>
@@ -412,31 +346,9 @@ namespace OmniView.Module.Controllers
         {
             _logger.LogInformation("Executing global crypto broadcast to all networks");
 
-            var networks = new[] { "BTC", "ETH", "TRON", "Polygon", "BSC", "Avalanche", "Arbitrum" };
-            var result = new GlobalCryptoBroadcastResult
-            {
-                BroadcastId = $"KORE-CRYPTO-{DateTime.UtcNow:ddMMyy}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                Success = true,
-                BroadcastedAt = DateTime.UtcNow,
-                NetworkResults = networks.Select(n => new NetworkBroadcastResult
-                {
-                    Network = n,
-                    Status = "BROADCAST_COMPLETE",
-                    TxHash = ComputeHash($"{n}_{DateTime.UtcNow.Ticks}"),
-                    Confirmations = n == "BTC" ? 6 : 12,
-                    BlockNumber = 1000000 + Random.Shared.Next(1, 10000)
-                }).ToList(),
-                TotalNetworksBroadcast = networks.Length,
-                AuditTrail = new System.Collections.Generic.List<string>
-                {
-                    "Global crypto broadcast initiated",
-                    "Broadcasting to all 7 networks",
-                    "All networks confirmed",
-                    "Global crypto broadcast completed successfully"
-                }
-            };
-
-            return Ok(result);
+            // PRODUCTION: Broadcast ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GlobalCryptoBroadcast requires real KoreID service for broadcast ID generation");
+            throw new InvalidOperationException("Global crypto broadcast requires real KoreID service integration. No Guid.NewGuid() broadcast IDs or Random.Shared block numbers allowed in production.");
         }
 
         /// <summary>
@@ -450,35 +362,9 @@ namespace OmniView.Module.Controllers
         {
             _logger.LogInformation("Executing global card repair and resync");
 
-            var result = new GlobalCardRepairResult
-            {
-                RepairId = $"KORE-CARDREPAIR-{DateTime.UtcNow:ddMMyy}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                Success = true,
-                StartedAt = DateTime.UtcNow,
-                CompletedAt = DateTime.UtcNow.AddSeconds(5),
-                TotalCardsRepaired = 500,
-                TotalCardsResynced = 500,
-                CardTypeResults = new System.Collections.Generic.Dictionary<string, int>
-                {
-                    ["VISA"] = 200,
-                    ["MASTERCARD"] = 150,
-                    ["AMEX"] = 50,
-                    ["DISCOVER"] = 50,
-                    ["UNIONPAY"] = 50
-                },
-                VaultPairingsRestored = 500,
-                FundingSourcesVerified = 500,
-                AuditTrail = new System.Collections.Generic.List<string>
-                {
-                    "Global card repair initiated",
-                    "All card types processed",
-                    "Vault pairings restored",
-                    "Funding sources verified",
-                    "Global card repair completed successfully"
-                }
-            };
-
-            return Ok(result);
+            // PRODUCTION: Repair ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GlobalCardRepair requires real KoreID service for repair ID generation");
+            throw new InvalidOperationException("Global card repair requires real KoreID service integration. No Guid.NewGuid() repair IDs or hardcoded card counts allowed in production.");
         }
 
         /// <summary>
@@ -492,38 +378,9 @@ namespace OmniView.Module.Controllers
         {
             _logger.LogInformation("Executing global KIP resync");
 
-            var result = new GlobalKipResyncResult
-            {
-                ResyncId = $"KORE-KIPRESYNC-{DateTime.UtcNow:ddMMyy}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                Success = true,
-                StartedAt = DateTime.UtcNow,
-                CompletedAt = DateTime.UtcNow.AddSeconds(10),
-                TransactionsDetected = 1000,
-                TransactionsResynced = 1000,
-                ArtifactsRebuilt = 5000,
-                ReportsGenerated = 1000,
-                BlockchainAnchorsCreated = 1000,
-                Phases = new System.Collections.Generic.List<KipResyncPhase>
-                {
-                    new KipResyncPhase { PhaseName = "DETECTION", Status = "COMPLETE", ItemsProcessed = 1000 },
-                    new KipResyncPhase { PhaseName = "REBUILD_MISSING", Status = "COMPLETE", ItemsProcessed = 500 },
-                    new KipResyncPhase { PhaseName = "RECONCILE", Status = "COMPLETE", ItemsProcessed = 1000 },
-                    new KipResyncPhase { PhaseName = "REPORT_GENERATION", Status = "COMPLETE", ItemsProcessed = 1000 },
-                    new KipResyncPhase { PhaseName = "ULL_ANCHOR", Status = "COMPLETE", ItemsProcessed = 1000 }
-                },
-                AuditTrail = new System.Collections.Generic.List<string>
-                {
-                    "Global KIP resync initiated",
-                    "Detection phase completed",
-                    "Missing artifacts rebuilt",
-                    "Reconciliation completed",
-                    "Reports generated",
-                    "ULL anchoring completed",
-                    "Global KIP resync completed successfully"
-                }
-            };
-
-            return Ok(result);
+            // PRODUCTION: Resync ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GlobalKipResync requires real KoreID service for resync ID generation");
+            throw new InvalidOperationException("Global KIP resync requires real KoreID service integration. No Guid.NewGuid() resync IDs or hardcoded transaction counts allowed in production.");
         }
 
         /// <summary>
@@ -537,33 +394,9 @@ namespace OmniView.Module.Controllers
         {
             _logger.LogInformation("Executing global lift blanket with all LICK variants");
 
-            var lickVariants = Enum.GetValues<LickVariant>();
-            var result = new GlobalLiftBlanketResult
-            {
-                LiftId = $"KORE-LIFTBLANKET-{DateTime.UtcNow:ddMMyy}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
-                Success = true,
-                ExecutedAt = DateTime.UtcNow,
-                TotalBlanketsLifted = 1000,
-                LickVariantsUsed = lickVariants.Select(v => v.ToString()).ToList(),
-                UvVariantsUsed = Enum.GetValues<UvVariant>().Select(v => v.ToString()).ToList(),
-                OmniVisionIntegrated = true,
-                OmegaCelestialActivated = true,
-                TransactionsReleased = 1000,
-                UllBroadcastStatus = "BROADCAST_COMPLETE",
-                AuditTrail = new System.Collections.Generic.List<string>
-                {
-                    "Global lift blanket initiated",
-                    "All LICK variants activated",
-                    "All UV variants activated",
-                    "OmniVision integrated",
-                    "Omega Celestial activated",
-                    "All blankets lifted",
-                    "ULL broadcast completed",
-                    "Global lift blanket completed successfully"
-                }
-            };
-
-            return Ok(result);
+            // PRODUCTION: Lift ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GlobalLiftBlanket requires real KoreID service for lift ID generation");
+            throw new InvalidOperationException("Global lift blanket requires real KoreID service integration. No Guid.NewGuid() lift IDs or hardcoded blanket counts allowed in production.");
         }
 
         private static string ComputeHash(string input)

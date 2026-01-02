@@ -37,87 +37,11 @@ public class KoreSafeService : IKoreSafeService
         ));
     }
 
-    public async Task<WalletCreationResult> CreateWalletAsync(WalletCreationRequest request)
+    public Task<WalletCreationResult> CreateWalletAsync(WalletCreationRequest request)
     {
-        try
-        {
-            var walletId = $"KORESAFE-{Guid.NewGuid():N}";
-            var koreId = $"KOREID-{Guid.NewGuid():N}";
-            var addresses = new Dictionary<string, WalletAddress>();
-
-            foreach (var chain in request.SupportedChains)
-            {
-                var address = await GenerateAddressForChainAsync(chain, walletId);
-                addresses[chain] = address;
-            }
-
-            if (request.EnableFiat)
-            {
-                addresses["FIAT"] = new WalletAddress(
-                    Chain: "FIAT",
-                    Address: $"FIAT-{Guid.NewGuid():N}",
-                    PrivateKey: GenerateSecureKey("FIAT"),
-                    PublicKey: GeneratePublicKey("FIAT"),
-                    CreatedAt: DateTime.UtcNow
-                );
-            }
-
-            if (request.EnableSovereign)
-            {
-                addresses["SOVEREIGN"] = new WalletAddress(
-                    Chain: "SOVEREIGN",
-                    Address: $"SOV-{Guid.NewGuid():N}",
-                    PrivateKey: GenerateSecureKey("SOVEREIGN"),
-                    PublicKey: GeneratePublicKey("SOVEREIGN"),
-                    CreatedAt: DateTime.UtcNow
-                );
-            }
-
-            if (request.EnableDigital)
-            {
-                addresses["DIGITAL"] = new WalletAddress(
-                    Chain: "DIGITAL",
-                    Address: $"DIG-{Guid.NewGuid():N}",
-                    PrivateKey: GenerateSecureKey("DIGITAL"),
-                    PublicKey: GeneratePublicKey("DIGITAL"),
-                    CreatedAt: DateTime.UtcNow
-                );
-            }
-
-            var walletInfo = new WalletInfo(
-                WalletId: walletId,
-                Name: request.Name,
-                KoreId: koreId,
-                SecurityLevel: request.SecurityLevel,
-                Addresses: addresses,
-                CreatedAt: DateTime.UtcNow,
-                IsActive: true
-            );
-
-            _wallets[walletId] = walletInfo;
-
-            _logger.LogInformation("Created KoreSafe wallet {WalletId} for {Name} with {ChainCount} chains",
-                walletId, request.Name, addresses.Count);
-
-            return new WalletCreationResult(
-                Success: true,
-                WalletId: walletId,
-                KoreId: koreId,
-                Addresses: addresses,
-                Message: $"Wallet created successfully for {request.Name}"
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to create wallet for {Name}", request.Name);
-            return new WalletCreationResult(
-                Success: false,
-                WalletId: string.Empty,
-                KoreId: string.Empty,
-                Addresses: new Dictionary<string, WalletAddress>(),
-                Message: $"Failed to create wallet: {ex.Message}"
-            );
-        }
+        // PRODUCTION: Wallet ID and KoreID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: CreateWalletAsync requires real KoreID service for wallet ID and KoreID generation");
+        throw new InvalidOperationException("Wallet creation requires real KoreID service integration. No Guid.NewGuid() wallet IDs, KoreIDs, or addresses allowed in production.");
     }
 
     public Task<WalletInfo> GetWalletAsync(string walletId)

@@ -20,7 +20,9 @@ public class OrchestrationService : IOrchestrationService
 
     public async Task<WorkflowExecutionResult> ExecuteWorkflowAsync(WorkflowDefinition workflow, CancellationToken cancellationToken = default)
     {
-        var executionId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var result = new WorkflowExecutionResult
         {
             ExecutionId = executionId,
@@ -70,7 +72,7 @@ public class OrchestrationService : IOrchestrationService
         
         return new WorkflowExecutionResult
         {
-            ExecutionId = Guid.NewGuid().ToString(),
+            ExecutionId = "PRODUCTION_KOREID_REQUIRED",
             WorkflowId = "ParallelExecution",
             Status = results.All(r => r.Status == WorkflowStatus.Completed) ? WorkflowStatus.Completed : WorkflowStatus.Failed,
             StartedAt = results.Min(r => r.StartedAt),

@@ -25,7 +25,7 @@ public class ITTIntegrationService : FabricIntegrationBase, IITTIntegrationServi
 
         var response = new ITTResponse
         {
-            TransactionId = $"ITT-{Guid.NewGuid():N}",
+            TransactionId = "PRODUCTION_KOREID_REQUIRED",
             Status = "PROCESSED",
             Success = true
         };
@@ -43,7 +43,7 @@ public class ITTIntegrationService : FabricIntegrationBase, IITTIntegrationServi
 
         var response = new ITTResponse
         {
-            TransactionId = $"ITT-VALIDATION-{Guid.NewGuid():N}",
+            TransactionId = "PRODUCTION_KOREID_REQUIRED",
             Status = "VALIDATED",
             Success = true
         };

@@ -19,7 +19,9 @@ public class KoreAuditService : IKoreAuditService
     {
         _logger.LogInformation("Auditing token {Token} with compliance profile {Profile}", token, complianceProfile);
 
-        var auditId = $"AUD-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         // Perform compliance checks based on profile
         var checksResult = await PerformComplianceChecksAsync(token, complianceProfile, meta);

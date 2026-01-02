@@ -712,7 +712,9 @@ namespace KoreCard.Module.Services
                 // Step 2: UV (Universal Visibility) Registration
                 if (securityContext.UvEnabled)
                 {
-                    var uvTraceId = Guid.NewGuid().ToString();
+                    // PRODUCTION: ID generation requires real KoreID service integration
+                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                     processingSteps.Add($"UV_TRACE:{uvTraceId}");
 
                     await _auditTrail.LogAsync("CardNetworkUvRegistration", new
@@ -743,7 +745,9 @@ namespace KoreCard.Module.Services
                 if (securityContext.OmegaCelestialUltraEnabled)
                 {
                     var celestialId = $"CELESTIAL-{registrationKoreId}";
-                    var sovereignSeal = $"SOVEREIGN-SEAL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+                    // PRODUCTION: ID generation requires real KoreID service integration
+                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                     processingSteps.Add($"OMEGA_CELESTIAL_ULTRA:{celestialId}");
                     processingSteps.Add($"SOVEREIGN_SEAL:{sovereignSeal}");
 
@@ -817,7 +821,7 @@ namespace KoreCard.Module.Services
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("x-lick-ts", lickTs.ToString());
                 _httpClient.DefaultRequestHeaders.Add("x-lick-sig", lickSig);
-                _httpClient.DefaultRequestHeaders.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+                _httpClient.DefaultRequestHeaders.Add("x-sentinel-trace"PRODUCTION_KOREID_REQUIRED"
                 _httpClient.DefaultRequestHeaders.Add("x-omega-level", securityContext.SecurityLevel.ToString());
                 _httpClient.DefaultRequestHeaders.Add("x-prime-sovereign", "INFINITY+++");
 

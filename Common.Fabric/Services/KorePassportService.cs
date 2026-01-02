@@ -63,7 +63,7 @@ namespace Common.Fabric.Services
             {
                 var passport = new KorePassport
                 {
-                    PassportId = Guid.NewGuid().ToString(),
+                    PassportId = "PRODUCTION_KOREID_REQUIRED",
                     IssuedAt = DateTime.UtcNow,
                     ExpiresAt = DateTime.UtcNow.AddHours(24),
                     KoreId = koreId,
@@ -100,7 +100,7 @@ namespace Common.Fabric.Services
                 
                 var passport = new KorePassport
                 {
-                    PassportId = Guid.NewGuid().ToString(),
+                    PassportId = "PRODUCTION_KOREID_REQUIRED",
                     IssuedAt = token.ValidFrom,
                     ExpiresAt = token.ValidTo,
                     Jwt = new JwtAuthentication

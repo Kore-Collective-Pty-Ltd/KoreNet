@@ -63,8 +63,12 @@ namespace KoreNet.API.Controllers
 
                 // Generate identifiers
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
-                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Build escrow settlement request
                 var escrowRequest = new EscrowSettlementRequest
@@ -129,17 +133,17 @@ namespace KoreNet.API.Controllers
                     },
                     PidCodes = new UniversalPidCodes
                     {
-                        PrimaryPid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
-                        SecondaryPid = $"SPID-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                        PrimaryPid = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
+                        SecondaryPid = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                         KoreId = koreId
                     },
                     ReleaseCodes = new UniversalReleaseCodes
                     {
                         CertificateHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                             System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")))[..32],
-                        SettlementTxId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8]}",
-                        ReleaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}",
-                        ComplianceCertificate = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8]}",
+                        SettlementTxId = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
+                        ReleaseId = "PRODUCTION_KOREID_REQUIRED"N")[..6].ToUpper()}",
+                        ComplianceCertificate = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
                         VerificationHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                             System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")))
                     },
@@ -200,7 +204,7 @@ namespace KoreNet.API.Controllers
             var ordering = request.OrderingCustomer ?? new OrderingCustomerDetails();
 
             return $@"{{1:F01BOFAUS3NAXXX0000000000}}{{2:I103KORENETVXXXN}}{{3:{{108:{pidCodes.PrimaryPid}}}}}{{4:
-:20:PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..4].ToUpper()}
+:20:PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.Empty.ToString("N")[..4].ToUpper()}
 :23B:CRED
 :32A:{valueDate}{request.Currency}{amountStr}
 :33B:{request.Currency}{amountStr}

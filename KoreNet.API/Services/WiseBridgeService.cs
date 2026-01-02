@@ -91,7 +91,7 @@ namespace KoreNet.API.Services
                 return new WiseBridgeResult
                 {
                     Success = true,
-                    WiseTransferId = Guid.NewGuid().ToString(),
+                    WiseTransferId = "PRODUCTION_KOREID_REQUIRED",
                     WiseBalance = balanceResult.Amount
                 };
             }
@@ -140,7 +140,9 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                var vaultId = $"wise_conversion_{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("WiseFiatToCryptoConversionCompleted", new
                 {

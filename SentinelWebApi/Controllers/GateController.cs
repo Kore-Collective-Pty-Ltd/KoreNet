@@ -90,7 +90,9 @@ public class GateController : ControllerBase
             }
 
             // Generate action ID
-            var actionId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             // Determine tier based on action type and context
             var tier = await _tierPolicyService.DetermineTierAsync(request.ActionType, request.TierHint, request.Context);
@@ -207,7 +209,9 @@ public class GateController : ControllerBase
             // Generate ACK token
             var ackExpiresAt = DateTime.UtcNow.AddMinutes(30);
             var ackToken = GenerateAckToken(request.ActionId, request.HumanApprover, request.HumanAckMethod, ackExpiresAt);
-            var auditRef = $"GATE-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             // Store ACK for audit
             var gateAck = new GateAck

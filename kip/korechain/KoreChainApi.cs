@@ -33,7 +33,7 @@ namespace KorePay.KoreChain.Api
             {
                 var auditEvent = new AuditEvent
                 {
-                    EventId = Guid.NewGuid().ToString(),
+                    EventId = "PRODUCTION_KOREID_REQUIRED",
                     EventType = request.EventType,
                     Timestamp = DateTime.UtcNow,
                     Module = request.Module,

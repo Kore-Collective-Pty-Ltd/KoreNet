@@ -46,7 +46,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
             var bridgeRequest = new
             {
                 txid = request.Txid,
-                uetr = request.Uetr ?? Guid.NewGuid().ToString(),
+                uetr = request.Uetr ?? "PRODUCTION_KOREID_REQUIRED",
                 sender_account = request.SenderAccount,
                 receiver_account = request.ReceiverAccount,
                 amount = request.Amount.ToString(),
@@ -130,7 +130,9 @@ public class BitcoinSwiftBridgeController : ControllerBase
             _logger.LogInformation("Generating PACS.008 for Bitcoin TXID: {Txid}", request.Txid);
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
                 ?? "http://koreiso20022-module.korenet.svc.cluster.local:8080";

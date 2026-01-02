@@ -4,7 +4,9 @@ namespace KoreOrchestrator.Module.Models;
 /// </summary>
 public class OrchestratorDashboardData
 {
-    public string DashboardId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public SystemHealthMetrics SystemHealth { get; set; } = new();
     public List<ModuleStatusData> ModuleStatuses { get; set; } = new();
@@ -71,7 +73,9 @@ public class AlertsSummary
 
 public class AlertDetail
 {
-    public string AlertId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string Severity { get; set; } = "INFO";
     public string Message { get; set; } = string.Empty;
     public string Source { get; set; } = string.Empty;
@@ -102,7 +106,9 @@ public class ModuleHealthStatus
 
 public class ModuleOperation
 {
-    public string OperationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string OperationType { get; set; } = string.Empty;
     public DateTime StartTime { get; set; } = DateTime.UtcNow;
     public DateTime? EndTime { get; set; }
@@ -115,7 +121,9 @@ public class ModuleOperation
 /// </summary>
 public class OrchestratorReport
 {
-    public string ReportId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string ReportType { get; set; } = string.Empty;
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
     public DateTime PeriodStart { get; set; }

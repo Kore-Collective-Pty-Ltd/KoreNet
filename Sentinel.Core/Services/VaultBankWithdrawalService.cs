@@ -99,21 +99,27 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     public async Task<string> PairVaultWithBankAccount(string vaultId, string bankAccountId)
     {
         await Task.Delay(500);
-        var pairingId = $"VAULT-BANK-PAIR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Vault {VaultId} paired with bank account {BankAccountId}: {PairingId}", vaultId, bankAccountId, pairingId);
         return pairingId;
     }
 
     public async Task<bool> ValidateWithdrawalSignature(byte[] signature, string vaultId)
     {
-        var vaultGuid = Guid.TryParse(vaultId, out var guid) ? guid : Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return await _lickValidation.ValidateSignatureAsync(signature, vaultGuid);
     }
 
     private async Task<string> ProcessCapitecWithdrawal(string vaultId, string bankAccountId, decimal amount)
     {
         await Task.Delay(1000);
-        var withdrawalId = $"CAPITEC-WITHDRAWAL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Capitec EFT processed: {Amount} ZAR to account {BankAccountId}", amount, bankAccountId);
         return withdrawalId;
     }
@@ -153,7 +159,9 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessPhilippineTransfer(PhilippineBankTransferRequest request, decimal usdAmount)
     {
         await Task.Delay(1000);
-        var transferId = $"PH-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Philippine SWIFT transfer processed: {Amount} USD to {BankName} account {AccountNumber}", 
             usdAmount, request.BankName, request.AccountNumber);
         return transferId;
@@ -162,7 +170,9 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessSouthAfricanTransfer(SouthAfricanBankTransferRequest request, decimal zarAmount)
     {
         await Task.Delay(1000);
-        var transferId = $"SA-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("South African EFT processed: {Amount} ZAR to {BankName} account {AccountNumber} with reference {Reference}", 
             zarAmount, request.BankName, request.AccountNumber, request.Reference);
         return transferId;
@@ -203,7 +213,9 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessABNAMROTransfer(ABNAMROTransferRequest request, decimal eurAmount)
     {
         await Task.Delay(1000);
-        var transferId = $"ABNAMRO-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("ABN AMRO SEPA transfer processed: {Amount} EUR to {AccountHolder} for {Purpose}", 
             eurAmount, request.AccountHolder, request.Purpose);
         return transferId;

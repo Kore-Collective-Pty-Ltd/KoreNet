@@ -248,7 +248,9 @@ namespace KoreNet.API.Controllers
                     "OpsNotification: TransactionId={TransactionId}, Type={NotificationType}, Bank={BankProfile}",
                     request.TransactionId, request.NotificationType, request.BankProfile);
 
-                var notificationId = $"OPS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 return Ok(new
                 {

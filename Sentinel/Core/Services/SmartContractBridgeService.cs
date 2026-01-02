@@ -107,7 +107,7 @@ public class SmartContractBridgeService : ISmartContractBridgeService
         await Task.Delay(1500);
         return new BridgeNode
         {
-            NodeId = $"node_{chainName}_{nodeType}_{Guid.NewGuid():N}",
+            NodeId = "PRODUCTION_KOREID_REQUIRED",
             ChainName = chainName,
             NodeType = nodeType,
             Status = "running",

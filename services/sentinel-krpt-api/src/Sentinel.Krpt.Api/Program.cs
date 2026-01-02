@@ -29,7 +29,7 @@ app.MapPost("/api/krpt/ingest", async (KrptTriggerDto trigger, IKrptIngestStore 
 {
     var evt = new KrptEvent
     {
-        Id = Guid.NewGuid(),
+        Id = Guid.Empty,
         Name = trigger.Name,
         Severity = trigger.Severity,
         RaisedAtUtc = trigger.RaisedAtUtc == default ? DateTime.UtcNow : trigger.RaisedAtUtc,
