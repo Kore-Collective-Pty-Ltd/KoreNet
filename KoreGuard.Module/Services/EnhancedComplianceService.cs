@@ -26,196 +26,32 @@ namespace KoreGuard.Module.Services
             _auditTrail = auditTrail;
         }
 
-        public async Task<FatfXComplianceResult> ValidateFatfXComplianceAsync(FatfXComplianceRequest request)
+        public Task<FatfXComplianceResult> ValidateFatfXComplianceAsync(FatfXComplianceRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
-
-            await _auditTrail.LogAsync("FatfXValidationStarted", new
-            {
-                validationId,
-                transactionAmount = request.TransactionAmount,
-                jurisdiction = request.Jurisdiction,
-                entityType = request.EntityType,
-                framework = "FATF-X Enhanced"
-            });
-
-            var complianceChecks = new List<ComplianceCheck>();
-
-            complianceChecks.Add(await ValidateEnhancedDueDiligenceAsync(request));
-            complianceChecks.Add(await ValidateTravelRuleAsync(request));
-            complianceChecks.Add(await ValidateBeneficialOwnershipAsync(request));
-            complianceChecks.Add(await ValidateSanctionsScreeningAsync(request));
-            complianceChecks.Add(await ValidateQuantumComplianceAsync(request));
-
-            var overallCompliance = complianceChecks.All(c => c.IsCompliant);
-            var complianceScore = complianceChecks.Average(c => c.Score);
-
-            var result = new FatfXComplianceResult
-            {
-                ValidationId = validationId,
-                IsCompliant = overallCompliance,
-                ComplianceScore = complianceScore,
-                ComplianceChecks = complianceChecks,
-                Framework = "FATF-X",
-                EnhancedFeatures = new[] { "Quantum-Enhanced Screening", "Real-time Risk Assessment", "Cross-Border Monitoring" },
-                ValidationTimestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("FatfXValidationCompleted", new
-            {
-                validationId,
-                isCompliant = overallCompliance,
-                complianceScore,
-                checksCount = complianceChecks.Count,
-                framework = "FATF-X"
-            });
-
-            return result;
+            // PRODUCTION: FATF-X compliance validation requires real compliance service integration
+            _logger.LogError("PRODUCTION: ValidateFatfXComplianceAsync requires real FATF-X compliance service integration");
+            throw new InvalidOperationException($"FATF-X compliance validation requires real compliance service integration. No Guid.NewGuid() validation IDs or hardcoded compliance scores allowed in production. Jurisdiction: {request.Jurisdiction}");
         }
 
-        public async Task<BaselIVComplianceResult> ValidateBaselIVComplianceAsync(BaselIVComplianceRequest request)
+        public Task<BaselIVComplianceResult> ValidateBaselIVComplianceAsync(BaselIVComplianceRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
-
-            await _auditTrail.LogAsync("BaselIVValidationStarted", new
-            {
-                validationId,
-                institutionType = request.InstitutionType,
-                capitalRatio = request.CapitalRatio,
-                riskWeightedAssets = request.RiskWeightedAssets,
-                framework = "Basel IV Enhanced"
-            });
-
-            var complianceChecks = new List<ComplianceCheck>();
-
-            complianceChecks.Add(await ValidateCapitalRequirementsAsync(request));
-            complianceChecks.Add(await ValidateLiquidityCoverageRatioAsync(request));
-            complianceChecks.Add(await ValidateNetStableFundingRatioAsync(request));
-            complianceChecks.Add(await ValidateOperationalRiskAsync(request));
-            complianceChecks.Add(await ValidateQuantumRiskFrameworkAsync(request));
-
-            var overallCompliance = complianceChecks.All(c => c.IsCompliant);
-            var complianceScore = complianceChecks.Average(c => c.Score);
-
-            var result = new BaselIVComplianceResult
-            {
-                ValidationId = validationId,
-                IsCompliant = overallCompliance,
-                ComplianceScore = complianceScore,
-                ComplianceChecks = complianceChecks,
-                Framework = "Basel IV",
-                CapitalAdequacyRatio = request.CapitalRatio,
-                RiskWeightedAssets = request.RiskWeightedAssets,
-                EnhancedFeatures = new[] { "Quantum Risk Assessment", "Real-time Capital Monitoring", "Dynamic Risk Weighting" },
-                ValidationTimestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("BaselIVValidationCompleted", new
-            {
-                validationId,
-                isCompliant = overallCompliance,
-                complianceScore,
-                capitalRatio = request.CapitalRatio,
-                framework = "Basel IV"
-            });
-
-            return result;
+            // PRODUCTION: Basel IV compliance validation requires real compliance service integration
+            _logger.LogError("PRODUCTION: ValidateBaselIVComplianceAsync requires real Basel IV compliance service integration");
+            throw new InvalidOperationException($"Basel IV compliance validation requires real compliance service integration. No Guid.NewGuid() validation IDs or hardcoded compliance scores allowed in production. InstitutionType: {request.InstitutionType}");
         }
 
-        public async Task<MultiJurisdictionalResult> ProcessMultiJurisdictionalComplianceAsync(MultiJurisdictionalRequest request)
+        public Task<MultiJurisdictionalResult> ProcessMultiJurisdictionalComplianceAsync(MultiJurisdictionalRequest request)
         {
-            var processId = Guid.NewGuid().ToString();
-
-            await _auditTrail.LogAsync("MultiJurisdictionalProcessingStarted", new
-            {
-                processId,
-                jurisdictions = request.Jurisdictions,
-                transactionType = request.TransactionType,
-                frameworkCount = request.Jurisdictions.Count
-            });
-
-            var jurisdictionResults = new List<JurisdictionComplianceResult>();
-
-            foreach (var jurisdiction in request.Jurisdictions)
-            {
-                var jurisdictionResult = await ProcessJurisdictionComplianceAsync(jurisdiction, request);
-                jurisdictionResults.Add(jurisdictionResult);
-            }
-
-            var overallCompliance = jurisdictionResults.All(j => j.IsCompliant);
-            var averageScore = jurisdictionResults.Average(j => j.ComplianceScore);
-            var conflictResolution = await ResolveJurisdictionalConflictsAsync(jurisdictionResults);
-
-            var result = new MultiJurisdictionalResult
-            {
-                ProcessId = processId,
-                IsCompliant = overallCompliance,
-                AverageComplianceScore = averageScore,
-                JurisdictionResults = jurisdictionResults,
-                ConflictResolution = conflictResolution,
-                SupportedFrameworks = new[] { "FATF-X", "Basel IV", "GDPR-Q", "OFAC-2026" },
-                ProcessingTimestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("MultiJurisdictionalProcessingCompleted", new
-            {
-                processId,
-                overallCompliance,
-                averageScore,
-                jurisdictionCount = jurisdictionResults.Count,
-                conflictsResolved = conflictResolution.ConflictsResolved
-            });
-
-            return result;
+            // PRODUCTION: Multi-jurisdictional compliance requires real compliance service integration
+            _logger.LogError("PRODUCTION: ProcessMultiJurisdictionalComplianceAsync requires real multi-jurisdictional compliance service integration");
+            throw new InvalidOperationException($"Multi-jurisdictional compliance processing requires real compliance service integration. No Guid.NewGuid() process IDs or hardcoded jurisdiction scores allowed in production. Jurisdictions: {string.Join(", ", request.Jurisdictions)}");
         }
 
-        public async Task<CBDCBridgeComplianceResult> ValidateCBDCBridgeComplianceAsync(CBDCBridgeComplianceRequest request)
+        public Task<CBDCBridgeComplianceResult> ValidateCBDCBridgeComplianceAsync(CBDCBridgeComplianceRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
-
-            await _auditTrail.LogAsync("CBDCBridgeComplianceStarted", new
-            {
-                validationId,
-                sourceCBDC = request.SourceCBDC,
-                targetCBDC = request.TargetCBDC,
-                amount = request.Amount,
-                bridgeType = "CBDC Cross-Border Bridge"
-            });
-
-            var complianceChecks = new List<ComplianceCheck>();
-
-            complianceChecks.Add(await ValidateCBDCAuthorityAsync(request));
-            complianceChecks.Add(await ValidateCrossBorderRegulationsAsync(request));
-            complianceChecks.Add(await ValidateQuantumSecurityAsync(request));
-            complianceChecks.Add(await ValidateSettlementComplianceAsync(request));
-
-            var overallCompliance = complianceChecks.All(c => c.IsCompliant);
-            var complianceScore = complianceChecks.Average(c => c.Score);
-
-            var bridgeStatus = await GetCBDCBridgeStatusAsync(request.SourceCBDC, request.TargetCBDC);
-
-            var result = new CBDCBridgeComplianceResult
-            {
-                ValidationId = validationId,
-                IsCompliant = overallCompliance,
-                ComplianceScore = complianceScore,
-                ComplianceChecks = complianceChecks,
-                SourceCBDC = request.SourceCBDC,
-                TargetCBDC = request.TargetCBDC,
-                BridgeStatus = bridgeStatus,
-                QuantumSecured = true,
-                ValidationTimestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("CBDCBridgeComplianceCompleted", new
-            {
-                validationId,
-                isCompliant = overallCompliance,
-                complianceScore,
-                bridgeStatus = bridgeStatus.Status
-            });
-
-            return result;
+            // PRODUCTION: CBDC bridge compliance requires real CBDC authority integration
+            _logger.LogError("PRODUCTION: ValidateCBDCBridgeComplianceAsync requires real CBDC bridge compliance service integration");
+            throw new InvalidOperationException($"CBDC bridge compliance validation requires real CBDC authority integration. No Guid.NewGuid() validation IDs or hardcoded bridge status allowed in production. SourceCBDC: {request.SourceCBDC}, TargetCBDC: {request.TargetCBDC}");
         }
 
         private async Task<ComplianceCheck> ValidateEnhancedDueDiligenceAsync(FatfXComplianceRequest request)
