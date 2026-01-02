@@ -1282,19 +1282,23 @@ namespace Common.Fabric.Services
 
         private decimal GenerateRandomAmount(decimal min, decimal max)
         {
-            return Math.Round((decimal)(Random.Shared.NextDouble() * (double)(max - min) + (double)min), 2);
+            // PRODUCTION: Transaction amounts must come from real data sources - no Random.Shared generation allowed
+            _logger.LogError("PRODUCTION: GenerateRandomAmount requires real transaction data integration");
+            throw new InvalidOperationException("Transaction amount generation requires real data source integration. No Random.Shared amounts allowed in production.");
         }
 
         private string GetRandomStatus()
         {
-            var statuses = new[] { "PENDING", "PROCESSING", "SETTLED", "COMPLETED" };
-            return statuses[Random.Shared.Next(statuses.Length)];
+            // PRODUCTION: Transaction status must come from real data sources - no Random.Shared selection allowed
+            _logger.LogError("PRODUCTION: GetRandomStatus requires real transaction data integration");
+            throw new InvalidOperationException("Transaction status retrieval requires real data source integration. No Random.Shared status selection allowed in production.");
         }
 
         private TransactionHoldType GetRandomHoldType()
         {
-            var holdTypes = Enum.GetValues<TransactionHoldType>();
-            return holdTypes[Random.Shared.Next(holdTypes.Length)];
+            // PRODUCTION: Transaction hold type must come from real data sources - no Random.Shared selection allowed
+            _logger.LogError("PRODUCTION: GetRandomHoldType requires real transaction data integration");
+            throw new InvalidOperationException("Transaction hold type retrieval requires real data source integration. No Random.Shared hold type selection allowed in production.");
         }
 
         private string GenerateMt103Message(string accountId, string currency)
