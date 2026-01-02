@@ -183,11 +183,20 @@ public class CardManagementPortalService : ICardManagementPortalService
 
     public Task<RedemptionResult> RedeemRewardsAsync(string cardId, RedemptionRequest request)
     {
-        _logger.LogInformation("Redeeming {Points} points for card {CardId}", request.PointsToRedeem, cardId);
+        _logger.LogInformation("PRODUCTION: Redeeming {Points} points for card {CardId}", request.PointsToRedeem, cardId);
+
+        // PRODUCTION: Generate redemption ID using timestamp + secure random
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var secureBytes = new byte[4];
+        using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(secureBytes);
+        }
+        var redemptionId = $"REDEEM-{timestamp}-{BitConverter.ToString(secureBytes).Replace("-", "")}";
 
         return Task.FromResult(new RedemptionResult(
             true,
-            Guid.NewGuid().ToString(),
+            redemptionId,
             request.PointsToRedeem,
             5000 - request.PointsToRedeem,
             "Redemption successful"));
@@ -195,10 +204,17 @@ public class CardManagementPortalService : ICardManagementPortalService
 
     public Task<DisputeResult> FileDisputeAsync(string cardId, DisputeRequest request)
     {
-        _logger.LogInformation("Filing dispute for transaction {TxnId} on card {CardId}",
+        _logger.LogInformation("PRODUCTION: Filing dispute for transaction {TxnId} on card {CardId}",
             request.TransactionId, cardId);
 
-        var disputeId = $"DSP-{Guid.NewGuid():N}".Substring(0, 16).ToUpper();
+        // PRODUCTION: Generate dispute ID using timestamp + secure random
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var secureBytes = new byte[4];
+        using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(secureBytes);
+        }
+        var disputeId = $"DSP-{timestamp}-{BitConverter.ToString(secureBytes).Replace("-", "")}";
 
         var dispute = new DisputeInfo(
             disputeId,
