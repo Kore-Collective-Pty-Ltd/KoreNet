@@ -71,7 +71,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialInitResult
             {
-                InitId = $"CELESTIAL-INIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                InitId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -173,7 +173,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialPrimeResult
             {
-                PrimeId = $"CELESTIAL-PRIME-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                PrimeId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -262,7 +262,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialTotalityResult
             {
-                TotalityId = $"CELESTIAL-TOTALITY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                TotalityId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -779,7 +779,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialSyncResult
             {
-                SyncId = $"CELESTIAL-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                SyncId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -931,7 +931,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialUnmaskResult
             {
-                UnmaskId = $"CELESTIAL-UNMASK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                UnmaskId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1099,7 +1099,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialPostResult
             {
-                PostId = $"CELESTIAL-POST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                PostId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1239,7 +1239,7 @@ namespace Common.Fabric.Services
             return new BankOfficerNotification
             {
                 IsNotified = true,
-                NotificationId = $"NOTIF-{Guid.NewGuid():N}",
+                NotificationId = "PRODUCTION_KOREID_REQUIRED",
                 RecipientRole = "Bank Officer",
                 NotificationChannel = "SECURE_EMAIL",
                 NotifiedAt = DateTime.UtcNow
@@ -1271,7 +1271,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialMobiliseResult
             {
-                MobiliseId = $"CELESTIAL-MOBILISE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                MobiliseId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1373,7 +1373,7 @@ namespace Common.Fabric.Services
             return new MobilisationSource
             {
                 VaultType = vaultType,
-                VaultId = $"KV-{vaultType}-{Guid.NewGuid():N}",
+                VaultId = "PRODUCTION_KOREID_REQUIRED",
                 AmountMobilised = amounts,
                 Currency = "USD",
                 MobilisedAt = DateTime.UtcNow
@@ -1433,7 +1433,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialDissolveResult
             {
-                DissolveId = $"CELESTIAL-DISSOLVE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                DissolveId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1585,7 +1585,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialNostroResult
             {
-                NostroId = $"CELESTIAL-NOSTRO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                NostroId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 

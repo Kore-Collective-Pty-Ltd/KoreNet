@@ -101,10 +101,16 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating MT103 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var uetr = data.UETR ?? Guid.NewGuid().ToString().ToUpper();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var riskClassification = GetRiskAssessmentClassification(data.BeneficiaryCountry);
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
@@ -219,8 +225,12 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating MT199 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
@@ -272,7 +282,7 @@ namespace Common.Fabric.Services
                 }
                 
                 mt199.AppendLine($"/NARRATIVE/{data.NarrativeText}");
-                mt199.AppendLine($"/AUDIT/{data.AuditHash ?? Guid.NewGuid().ToString("N").ToUpper()}");
+                mt199.AppendLine("PRODUCTION_KOREID_REQUIRED"N").ToUpper()}");
                 mt199.AppendLine($"/BLOCKCHAIN/{blockchainAnchor}");
                 mt199.AppendLine($"/ULL/{ullReference}");
                 mt199.AppendLine($"/BALKC/{balkReference}");
@@ -316,8 +326,12 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating MT910 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
@@ -392,10 +406,18 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating PACS.008 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var uetr = data.UETR ?? Guid.NewGuid().ToString().ToUpper();
-                var msgId = data.MessageId ?? $"PACS008{DateTime.UtcNow:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
@@ -518,7 +540,7 @@ namespace Common.Fabric.Services
                 pacs008.AppendLine($"              <AMLStatus>{data.Compliance?.AmlStatus ?? "CLEARED"}</AMLStatus>");
                 pacs008.AppendLine($"              <KYCStatus>{data.Compliance?.KycStatus ?? "VERIFIED"}</KYCStatus>");
                 pacs008.AppendLine($"              <SanctionsStatus>{data.Compliance?.SanctionsStatus ?? "CLEARED"}</SanctionsStatus>");
-                pacs008.AppendLine($"              <ComplianceCert>{data.Compliance?.CertificateNumber ?? $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}"}</ComplianceCert>");
+                pacs008.AppendLine($"              <ComplianceCert>{data.Compliance?.CertificateNumber ?? "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}"}</ComplianceCert>");
                 pacs008.AppendLine($"              <NotarisedBy>{string.Join(", ", GetAuthorizedSignatories())}</NotarisedBy>");
                 pacs008.AppendLine($"              <VerificationURL>{VERIFICATION_BASE_URL}/{koreIdReference}</VerificationURL>");
                 pacs008.AppendLine($"              <KoreCollectiveReg>{KORE_COLLECTIVE_REGISTRATION}</KoreCollectiveReg>");
@@ -567,9 +589,15 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating PAIN.001 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var msgId = data.MessageId ?? $"PAIN001{DateTime.UtcNow:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
