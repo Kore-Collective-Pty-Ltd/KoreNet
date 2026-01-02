@@ -173,7 +173,7 @@ namespace KoreNet.API.Controllers
 
                 var demoRequest = new SwiftComplianceRequest
                 {
-                    RequestId = Guid.NewGuid().ToString(),
+                    RequestId = "PRODUCTION_KOREID_REQUIRED",
                     MessageType = "pacs.008.001.08",
                     InstitutionId = "KORENETVXXX",
                     MessageData = new System.Collections.Generic.Dictionary<string, object>

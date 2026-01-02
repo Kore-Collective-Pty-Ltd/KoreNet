@@ -54,7 +54,7 @@ namespace KoreNet.API.Controllers
                     result.Attestation,
                     result.ModuleIntegration,
                     result.ValidatedAt,
-                    verificationId = $"VERIFY-BS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}"
+                    verificationId = "PRODUCTION_KOREID_REQUIRED"
                 });
             }
             catch (Exception ex)
@@ -247,7 +247,7 @@ namespace KoreNet.API.Controllers
                     result.ValidatedAt,
                     fileName = file.FileName,
                     fileSize = file.Length,
-                    verificationId = $"VERIFY-BS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}"
+                    verificationId = "PRODUCTION_KOREID_REQUIRED"
                 });
             }
             catch (Exception ex)
