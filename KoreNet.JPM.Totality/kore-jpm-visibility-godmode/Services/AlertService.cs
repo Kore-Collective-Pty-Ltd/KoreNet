@@ -13,8 +13,8 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         Task<Alert> CreateAlertAsync(CreateAlertRequest request, CancellationToken ct = default);
         Task<Alert?> GetAlertAsync(string alertId, CancellationToken ct = default);
         Task<List<Alert>> GetActiveAlertsAsync(string? userId = null, CancellationToken ct = default);
-        Task<bool> AcknowledgeAlertAsync(string alertId, string userId, CancellationToken ct = default);
-        Task<bool> ResolveAlertAsync(string alertId, string resolution, CancellationToken ct = default);
+        Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy, CancellationToken ct = default);
+        Task<bool> ResolveAlertAsync(string alertId, string resolution, string resolvedBy, CancellationToken ct = default);
     }
 
     public class AlertService : IAlertService
@@ -32,41 +32,38 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<Alert> CreateAlertAsync(CreateAlertRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            _logger.LogInformation("Creating alert {AlertId}: {Title}", alertId, request.Title);
-
             try
             {
+                var alertId = Guid.NewGuid().ToString();
+                _logger.LogInformation("Creating alert {AlertId} of type {AlertType}", alertId, request.AlertType);
+                
                 var alert = new Alert
                 {
                     AlertId = alertId,
-                    Title = request.Title,
-                    Description = request.Description,
+                    AlertType = request.AlertType,
                     Severity = request.Severity,
-                    Category = request.Category,
-                    Source = request.Source,
-                    Status = "ACTIVE",
-                    CreatedAt = DateTime.UtcNow
+                    Title = request.Title,
+                    Message = request.Message,
+                    TransactionId = request.TransactionId,
+                    CreatedAt = DateTime.UtcNow,
+                    Status = "ACTIVE"
                 };
 
-                await _db.StringSetAsync(
-                    $"alert:{alertId}",
-                    JsonSerializer.Serialize(alert),
-                    TimeSpan.FromDays(30));
-
-                await _db.SetAddAsync("alerts:active", alertId);
+                var key = $"alert:{alertId}";
+                await _db.StringSetAsync(key, JsonSerializer.Serialize(alert), TimeSpan.FromDays(30));
+                
+                // Add to active alerts list
+                var activeKey = "alerts:active";
+                await _db.ListLeftPushAsync(activeKey, alertId);
 
                 return alert;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create alert {AlertId}", alertId);
+                _logger.LogError(ex, "Failed to create alert");
                 return new Alert
                 {
-                    AlertId = alertId,
-                    Title = request.Title,
+                    AlertType = request.AlertType,
                     Status = "FAILED",
                     ErrorMessage = ex.Message
                 };
@@ -77,7 +74,8 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         {
             try
             {
-                var data = await _db.StringGetAsync($"alert:{alertId}");
+                var key = $"alert:{alertId}";
+                var data = await _db.StringGetAsync(key);
                 
                 if (data.IsNullOrEmpty)
                     return null;
@@ -95,12 +93,13 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         {
             try
             {
-                var alertIds = await _db.SetMembersAsync("alerts:active");
+                var activeKey = "alerts:active";
+                var alertIds = await _db.ListRangeAsync(activeKey, 0, 100);
                 var alerts = new List<Alert>();
 
-                foreach (var alertId in alertIds)
+                foreach (var id in alertIds)
                 {
-                    var alert = await GetAlertAsync(alertId!, ct);
+                    var alert = await GetAlertAsync(id.ToString(), ct);
                     if (alert != null && alert.Status == "ACTIVE")
                     {
                         alerts.Add(alert);
@@ -116,21 +115,22 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             }
         }
 
-        public async Task<bool> AcknowledgeAlertAsync(string alertId, string userId, CancellationToken ct = default)
+        public async Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy, CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Acknowledging alert {AlertId} by user {UserId}", alertId, userId);
+                _logger.LogInformation("Acknowledging alert {AlertId} by {AcknowledgedBy}", alertId, acknowledgedBy);
                 
                 var alert = await GetAlertAsync(alertId, ct);
                 if (alert == null)
                     return false;
 
                 alert.Status = "ACKNOWLEDGED";
-                alert.AcknowledgedBy = userId;
                 alert.AcknowledgedAt = DateTime.UtcNow;
+                alert.AcknowledgedBy = acknowledgedBy;
 
-                await _db.StringSetAsync($"alert:{alertId}", JsonSerializer.Serialize(alert));
+                var key = $"alert:{alertId}";
+                await _db.StringSetAsync(key, JsonSerializer.Serialize(alert), TimeSpan.FromDays(30));
                 return true;
             }
             catch (Exception ex)
@@ -140,23 +140,27 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             }
         }
 
-        public async Task<bool> ResolveAlertAsync(string alertId, string resolution, CancellationToken ct = default)
+        public async Task<bool> ResolveAlertAsync(string alertId, string resolution, string resolvedBy, CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("Resolving alert {AlertId}", alertId);
+                _logger.LogInformation("Resolving alert {AlertId} by {ResolvedBy}", alertId, resolvedBy);
                 
                 var alert = await GetAlertAsync(alertId, ct);
                 if (alert == null)
                     return false;
 
                 alert.Status = "RESOLVED";
-                alert.Resolution = resolution;
                 alert.ResolvedAt = DateTime.UtcNow;
+                alert.ResolvedBy = resolvedBy;
+                alert.Resolution = resolution;
 
-                await _db.StringSetAsync($"alert:{alertId}", JsonSerializer.Serialize(alert));
-                await _db.SetRemoveAsync("alerts:active", alertId);
-                await _db.SetAddAsync("alerts:resolved", alertId);
+                var key = $"alert:{alertId}";
+                await _db.StringSetAsync(key, JsonSerializer.Serialize(alert), TimeSpan.FromDays(30));
+                
+                // Remove from active alerts
+                var activeKey = "alerts:active";
+                await _db.ListRemoveAsync(activeKey, alertId);
 
                 return true;
             }
@@ -171,26 +175,27 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
     public class Alert
     {
         public string AlertId { get; set; } = string.Empty;
+        public string AlertType { get; set; } = string.Empty;
+        public string Severity { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
-        public string? Description { get; set; }
-        public string Severity { get; set; } = "INFO";
-        public string? Category { get; set; }
-        public string? Source { get; set; }
-        public string Status { get; set; } = "ACTIVE";
+        public string Message { get; set; } = string.Empty;
+        public string? TransactionId { get; set; }
         public DateTime CreatedAt { get; set; }
-        public string? AcknowledgedBy { get; set; }
+        public string Status { get; set; } = string.Empty;
         public DateTime? AcknowledgedAt { get; set; }
-        public string? Resolution { get; set; }
+        public string? AcknowledgedBy { get; set; }
         public DateTime? ResolvedAt { get; set; }
+        public string? ResolvedBy { get; set; }
+        public string? Resolution { get; set; }
         public string? ErrorMessage { get; set; }
     }
 
     public class CreateAlertRequest
     {
+        public string AlertType { get; set; } = string.Empty;
+        public string Severity { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
-        public string? Description { get; set; }
-        public string Severity { get; set; } = "INFO";
-        public string? Category { get; set; }
-        public string? Source { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string? TransactionId { get; set; }
     }
 }

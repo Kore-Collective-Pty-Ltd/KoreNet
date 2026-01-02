@@ -789,12 +789,12 @@ namespace OmniView.Core.Services
             
             if (string.IsNullOrEmpty(blockchainEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
             {
-                // PRODUCTION: Blockchain anchor endpoint must be configured - no simulations allowed
-                _logger.LogError("Blockchain anchor endpoint not configured - no simulations allowed");
+                // No mock hashes allowed in any environment - must configure real blockchain anchor
+                _logger.LogError("Blockchain anchor endpoint not configured - no mock hashes allowed");
                 throw new InvalidOperationException(
-                    "Blockchain anchor endpoint must be configured. " +
+                    "Blockchain anchor endpoint must be configured for blockchain anchoring. " +
                     "Configure BLOCKCHAIN_ANCHOR_ENDPOINT and BLOCKCHAIN_ANCHOR_API_KEY environment variables. " +
-                    "No simulated/fake transaction hashes allowed.");
+                    "No mock hashes allowed in any environment.");
             }
 
             try

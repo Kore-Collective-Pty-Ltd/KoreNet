@@ -26,6 +26,9 @@ namespace Fabric.Data.Data.Models
         [Column("VaultId")]
         public string VaultId { get; set; }
 
+        [Column("HolderKoreId")]
+        public string HolderKoreId { get; set; }
+
         [Column("IsPrimaryFunding")]
         public bool IsPrimaryFunding { get; set; }
 

@@ -414,7 +414,7 @@ def main():
     print("\nðŸ”„ Workflow Step Results:")
     for step, result in results["workflow_steps"].items():
         if result.get("success") or result.get("simulation"):
-            status = "âœ… SUCCESS" if result.get("success") else "âš ï¸ SIMULATED"
+            status = "âœ… SUCCESS" if result.get("success") else "âš ï¸ FAILED"
         else:
             status = "âŒ FAILED"
         print(f"  {step.replace('_', ' ').title()}: {status}")

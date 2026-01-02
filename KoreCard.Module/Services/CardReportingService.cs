@@ -190,15 +190,19 @@ namespace KoreCard.Module.Services
             {
                 _logger.LogInformation("Retrieving cards for email: {Email}", email);
 
+                // Query by HolderKoreId (primary) or VaultId containing email (legacy) or AuditTrail containing email (fallback)
                 var cardRecords = await _dbContext.CardRecords
-                    .Where(c => c.VaultId != null && c.VaultId.Contains(email))
+                    .Where(c => 
+                        c.HolderKoreId == email ||
+                        (c.VaultId != null && c.VaultId.Contains(email)) ||
+                        (c.AuditTrail != null && c.AuditTrail.Contains(email)))
                     .ToListAsync();
 
                 var cards = cardRecords.Select(cr => new Card
                 {
                     CardKoreId = cr.Id,
                     ProductKoreId = "PRODUCT-" + cr.CardNetwork,
-                    HolderKoreId = cr.VaultId ?? "UNKNOWN",
+                    HolderKoreId = cr.HolderKoreId ?? cr.VaultId ?? "UNKNOWN",
                     Type = CardType.Virtual,
                     Network = ParseCardNetwork(cr.CardNetwork),
                     Status = cr.IsActive ? CardStatus.Active : CardStatus.Pending,
