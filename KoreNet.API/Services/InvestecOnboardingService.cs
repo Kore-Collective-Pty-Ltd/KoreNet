@@ -44,9 +44,10 @@ namespace KoreNet.API.Services
                     request.EntityName, request.AccountType);
 
                 var koreId = _koreIdService.GenerateEntityKoreId();
-                var accountId = Guid.NewGuid().ToString();
-
-                var accountNumber = GenerateInvestecAccountNumber(request.AccountType);
+                
+                // PRODUCTION: Account ID generation requires real Investec API integration
+                _logger.LogError("PRODUCTION: RegisterAccountAsync requires real Investec API integration for account ID and number generation");
+                throw new InvalidOperationException($"Investec account registration requires real Investec API integration. No Guid.NewGuid() account ID or Random() account number generation allowed in production. EntityName: {request.EntityName}");
 
                 var isKoreCollective = request.EntityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase);
 
