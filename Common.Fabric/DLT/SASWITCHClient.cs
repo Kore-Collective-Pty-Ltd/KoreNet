@@ -237,12 +237,12 @@ namespace Common.Fabric.DLT
         private static string GenerateSwitchReference()
         {
             var timestamp = DateTimeOffset.UtcNow;
-            return "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private static string GenerateAcknowledgmentCode()
         {
-            return "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}";
+            return "PENDING-ID-12";
         }
     }
 }

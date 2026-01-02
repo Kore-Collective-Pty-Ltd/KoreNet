@@ -540,7 +540,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string GenerateConfirmationHash(string globalOperationId, string idempotencyKey)

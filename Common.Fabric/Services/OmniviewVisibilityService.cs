@@ -462,9 +462,6 @@ namespace Common.Fabric.Services
     public class OmniviewRequest
     {
         public string Mode { get; set; } = "READ_ONLY";
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string RequestedBy { get; set; } = string.Empty;
         public List<string>? BankFilter { get; set; }
         public List<string>? ChainFilter { get; set; }
@@ -474,9 +471,6 @@ namespace Common.Fabric.Services
 
     public class OmniviewReport
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string Mode { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; }
         public string CorrelationId { get; set; } = string.Empty;

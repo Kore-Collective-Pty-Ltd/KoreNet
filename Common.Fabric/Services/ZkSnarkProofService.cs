@@ -69,9 +69,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating ZK-SNARK settlement proof for transaction {TransactionHash}", 
                     request.TransactionHash);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var publicInputs = new ZkPublicInputs
@@ -103,9 +100,6 @@ namespace Common.Fabric.Services
                     ("statement", $"statement://{proofId}", ComputeHash("Transaction T is valid and settled"))
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-ZKP-{DateTime.UtcNow:yyyyMMddHHmmss}-{proofId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -216,9 +210,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Generating ZK compliance proof for entity {EntityId}", request.EntityId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var complianceWitness = new ComplianceWitness
@@ -282,9 +273,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Generating ZK reserve proof for vault {VaultId}", request.VaultId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var reserveWitness = new ReserveWitness
@@ -345,9 +333,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Generating batch ZK proof for {Count} transactions", request.Transactions.Count);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var individualProofs = new List<ZkProofResult>();
@@ -404,9 +389,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating ZK Settlement Certificate for settlement {SettlementId}", 
                     request.SettlementId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var settlementProof = await GenerateSettlementProofAsync(new SettlementProofRequest
@@ -462,9 +444,6 @@ namespace Common.Fabric.Services
                     ("settlement", $"settlement://{request.SettlementId}", request.TransactionHash)
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-ZKSC-{DateTime.UtcNow:yyyyMMddHHmmss}-{certificateId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
