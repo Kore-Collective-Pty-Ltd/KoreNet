@@ -69,7 +69,9 @@ namespace Common.Fabric.Services
 
                 _logger.LogInformation("Generating quantum-resistant key pair with n={N}, m={M}, q={Q}", n, m, q);
 
-                var keyId = $"QR-KEY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var publicMatrix = GenerateRandomMatrix(n, m, q);
                 var privateMatrix = GenerateSmallMatrix(n, n, 3);
@@ -146,7 +148,9 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Encrypting data with quantum-resistant encryption for key {KeyId}", 
                     request.PublicKey.KeyId);
 
-                var encryptionId = $"QR-ENC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var publicMatrix = DeserializeMatrix(request.PublicKey.Matrix);
                 var b = DeserializeVector(request.PublicKey.Vector);
@@ -259,7 +263,9 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Signing data with quantum-resistant signature for key {KeyId}", 
                     request.PrivateKey.KeyId);
 
-                var signatureId = $"QR-SIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var messageHash = ComputeSha256Hash(request.Message);
                 var privateMatrix = DeserializeMatrix(request.PrivateKey.Matrix);
@@ -370,7 +376,9 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Encapsulating key with quantum-resistant KEM for key {KeyId}", 
                     request.PublicKey.KeyId);
 
-                var kemId = $"QR-KEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var sharedSecretBytes = new byte[32];
                 RandomNumberGenerator.Fill(sharedSecretBytes);
@@ -478,7 +486,9 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Performing hybrid quantum-resistant encryption for key {KeyId}", 
                     request.LatticePublicKey.KeyId);
 
-                var hybridId = $"QR-HYB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var kemResult = await EncapsulateKeyAsync(new KeyEncapsulationRequest
                 {

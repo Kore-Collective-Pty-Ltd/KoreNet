@@ -438,7 +438,9 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var requestBody = JsonSerializer.Serialize(new { bridgeTransactionId = bridgeTransactionId });
                 var signature = _lickSigner.Sign(requestBody, ts);
-                var traceId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var request = new HttpRequestMessage(HttpMethod.Get, $"{_valeEndpoint}/api/v1/bridge/status/{bridgeTransactionId}");
                 request.Headers.Add("x-lick-ts", ts.ToString());
@@ -498,7 +500,9 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var requestBody = JsonSerializer.Serialize(new { healthCheck = true });
                 var signature = _lickSigner.Sign(requestBody, ts);
-                var traceId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var request = new HttpRequestMessage(HttpMethod.Get, $"{_valeEndpoint}/api/v1/bridge/health");
                 request.Headers.Add("x-lick-ts", ts.ToString());
@@ -552,7 +556,9 @@ namespace KoreNet.API.Services
                 var jsonPayload = JsonSerializer.Serialize(payload);
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var signature = _lickSigner.Sign(jsonPayload, ts);
-                var traceId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_valeEndpoint}/api/v1/bridge/execute");
                 httpRequest.Headers.Add("x-lick-ts", ts.ToString());
@@ -573,7 +579,7 @@ namespace KoreNet.API.Services
                     {
                         Success = true,
                         OperationId = operationId,
-                        BridgeTransactionId = result.GetProperty("bridgeTransactionId").GetString() ?? Guid.NewGuid().ToString(),
+                        BridgeTransactionId = result.GetProperty("bridgeTransactionId"PRODUCTION_KOREID_REQUIRED"
                         ValeRoute = result.GetProperty("valeRoute").GetString() ?? "unknown",
                         LiquidityProvider = result.GetProperty("liquidityProvider").GetString() ?? "Vale Multi-Pool",
                         Timestamp = DateTime.UtcNow

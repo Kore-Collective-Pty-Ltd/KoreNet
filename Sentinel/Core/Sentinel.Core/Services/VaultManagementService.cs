@@ -434,7 +434,7 @@ public class VaultManagementService : IVaultManagementService
             var userVaults = new List<VaultAccount>
             {
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = Guid.Empty, 
                     Name = "Personal Treasury", 
                     Type = "personal", 
                     Address = "0x1234...abcd", 
@@ -445,7 +445,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "ovex", "capitec" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = Guid.Empty, 
                     Name = "Business Operations", 
                     Type = "business", 
                     Address = "0x5678...efgh", 
@@ -476,7 +476,7 @@ public class VaultManagementService : IVaultManagementService
             var allVaults = new List<VaultAccount>
             {
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = Guid.Empty, 
                     Name = "Corporate Treasury", 
                     Type = "corporate", 
                     Address = "0xabcd...1234", 
@@ -487,7 +487,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "swift", "sepa", "faster_payments" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = Guid.Empty, 
                     Name = "Operations Fund", 
                     Type = "operational", 
                     Address = "0xefgh...5678", 
@@ -498,7 +498,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "ovex", "capitec", "barclays" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = Guid.Empty, 
                     Name = "Emergency Reserves", 
                     Type = "reserve", 
                     Address = "0x9876...dcba", 
@@ -509,7 +509,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "swift", "chaps", "rtgs" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = Guid.Empty, 
                     Name = "Institutional Banking", 
                     Type = "institutional", 
                     Address = "0x4321...fedc", 
@@ -569,7 +569,9 @@ public class VaultManagementService : IVaultManagementService
 
             return new CallableVault
             {
-                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : Guid.NewGuid(),
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 Name = "Mock Callable Vault",
                 Owner = "mock@korenet.vip",
                 Balance = 1000000m,
@@ -623,7 +625,9 @@ public class VaultManagementService : IVaultManagementService
            
             await Task.Delay(500);
             
-            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
@@ -662,7 +666,9 @@ public class VaultManagementService : IVaultManagementService
             
             await Task.Delay(1000);
             
-            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {

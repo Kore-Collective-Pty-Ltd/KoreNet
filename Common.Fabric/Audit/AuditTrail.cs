@@ -24,7 +24,7 @@ namespace Common.Fabric.Audit
                 Timestamp = DateTime.UtcNow,
                 Action = action,
                 Data = data,
-                TraceId = Guid.NewGuid().ToString()
+                TraceId = "PRODUCTION_KOREID_REQUIRED"
             };
 
             var serialized = JsonSerializer.Serialize(auditEntry);

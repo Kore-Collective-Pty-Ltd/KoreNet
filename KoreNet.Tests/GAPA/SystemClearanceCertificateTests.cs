@@ -56,7 +56,7 @@ namespace KoreNet.Tests.GAPA
             _koreChainClientMock.Setup(x => x.AnchorTamperLockAsync(It.IsAny<AnchorRequest>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new AnchorResult(
                     "0x1234567890abcdef",
-                    "TX-" + Guid.NewGuid().ToString("N")[..16],
+                    "TX-"PRODUCTION_KOREID_REQUIRED"N")[..16],
                     DateTimeOffset.UtcNow,
                     "ethereum-mainnet",
                     "{\"anchored\": true}"
@@ -85,12 +85,12 @@ namespace KoreNet.Tests.GAPA
         {
             return new SccIssuanceRequest
             {
-                GlobalOperationId = $"OP-{Guid.NewGuid():N}",
+                GlobalOperationId = "PRODUCTION_KOREID_REQUIRED",
                 LedgerId = "LEDGER-001",
                 AccountId = "ACCOUNT-001",
-                VaultId = "VAULT-" + Guid.NewGuid().ToString("N")[..24].ToUpper(),
-                KoreId = "KORE-" + Guid.NewGuid().ToString("N")[..24].ToUpper(),
-                Uetr = Guid.NewGuid().ToString().ToUpper(),
+                VaultId = "VAULT-"PRODUCTION_KOREID_REQUIRED"N")[..24].ToUpper(),
+                KoreId = "KORE-"PRODUCTION_KOREID_REQUIRED"N")[..24].ToUpper(),
+                Uetr = "PRODUCTION_KOREID_REQUIRED".ToUpper(),
                 Currency = "EUR",
                 Region = "EMEA",
                 Correspondent = "HSBC",

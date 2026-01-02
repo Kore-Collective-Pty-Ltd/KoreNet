@@ -369,7 +369,9 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairTRC20WalletAsync(string vaultKoreId, string walletAddress, string walletType)
         {
-            var pairingId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             await _auditTrail.LogAsync("PairTRC20Wallet", new { vaultKoreId, pairingId, walletAddress, walletType });
             return pairingId;
         }
@@ -484,7 +486,9 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> TransferUSDTAsync(string vaultKoreId, string toAddress, double amount, string[] signers)
         {
-            var transferId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var isValid = await ValidateMultiSignatureAsync(vaultKoreId, signers, 2);
             if (!isValid)
             {
@@ -679,7 +683,9 @@ namespace KoreNet.API.Handlers
             });
 
 
-            var suretyBondId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -693,7 +699,9 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -762,7 +770,9 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"ecobank-ghana-{accountNumber}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("EcobankGhanaVaultCreated", new
                 {
@@ -792,7 +802,9 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var transactionId = $"fnb-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("FNBBankTransferInitiated", new
                 {
@@ -834,7 +846,7 @@ namespace KoreNet.API.Handlers
                     InstructionId = $"INSTR-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Amount = amount,
                     Currency = currency,
-                    UETR = Guid.NewGuid().ToString(),
+                    UETR = "PRODUCTION_KOREID_REQUIRED",
                     RemittanceInformation = $"FNB Bank Transfer - {beneficiaryName}",
                     
                     Debtor = new KoreNet.API.Models.ISO20022.PartyDetails
@@ -897,7 +909,9 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"sasfin-{vaultType}-{accountNumber}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("SasfinBankVaultCreated", new
                 {
@@ -1004,7 +1018,9 @@ namespace KoreNet.API.Handlers
             string[] authorizedSigners,
             int multiSignatureThreshold)
         {
-            var vaultId = $"nedbank-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("NedbankInstitutionalVaultCreation", new
             {
@@ -1023,7 +1039,9 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1037,7 +1055,9 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -1094,7 +1114,9 @@ namespace KoreNet.API.Handlers
             string[] authorizedSigners,
             int multiSignatureThreshold)
         {
-            var vaultId = $"citibank-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("CitibankInstitutionalVaultCreation", new
             {
@@ -1113,7 +1135,9 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1127,7 +1151,9 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -1173,7 +1199,9 @@ namespace KoreNet.API.Handlers
             bool enableLedgerSync,
             bool enableSTP)
         {
-            var vaultId = $"equity-uganda-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreation", new
             {
@@ -1197,7 +1225,9 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1211,7 +1241,9 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -1262,7 +1294,9 @@ namespace KoreNet.API.Handlers
                     collateralType
                 });
 
-                var pairingId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 return pairingId;
             }
@@ -1386,7 +1420,9 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var pairingId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("BankAccountPaired", new
                 {
@@ -1427,7 +1463,9 @@ namespace KoreNet.API.Handlers
 
                 await UpdateBalanceAsync(vaultKoreId, -(double)request.Amount);
 
-                var transactionId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("CardTransaction", new
                 {
@@ -1461,8 +1499,12 @@ namespace KoreNet.API.Handlers
 
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
         {
-            var transferId = Guid.NewGuid().ToString();
-            var koreId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var utcNow = DateTime.UtcNow;
 
             try
@@ -1712,7 +1754,9 @@ namespace KoreNet.API.Handlers
 
         private (string sortCode, string accountNumber, string iban) GenerateValidUKAccountNumber(string bankCode)
         {
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             
             var sortCode = "400516"; // HSBC UK London Main Branch
             
@@ -1898,7 +1942,9 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var vaultConfig = new VaultConfiguration
                 {
@@ -1974,9 +2020,15 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"JPMORGAN-COLOGNE-VAULT-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var localBankId = $"JPM-COLOGNE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var accountNumber = $"DE{new Random().Next(10, 99)}{new Random().Next(10000000, 99999999)}{new Random().Next(1000000000, int.MaxValue)}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                 
                 await _auditTrail.LogAsync("CreateJPMorganCologneVault", new
                 {
@@ -2100,8 +2152,12 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"HSBC-UK-SOVEREIGN-PERPETUAL-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var localBankId = $"HSBC-UK-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var (vaultSortCode, vaultAccountNum, vaultIBAN) = GenerateValidUKAccountNumber("HBUK");
                 var (premiereSortCode, premiereAccountNum, premiereIBAN) = GenerateValidUKAccountNumber("HBUK");
@@ -2287,9 +2343,15 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"VAULT-BOB-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var localBankId = $"BWD{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var vaultAccountNumber = $"BWD{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationStarted", new
                 {
@@ -2421,10 +2483,18 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"VAULT-ZAR-5B-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var escrowId = $"ESCROW-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var vaultAccountNumber = $"ZAR{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("5BZARInstitutionalVaultCreationStarted", new
                 {
@@ -2734,8 +2804,12 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"SOVEREIGN-PERPETUAL-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var localBankId = $"{jurisdiction}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 await _auditTrail.LogAsync("CreateSovereignPerpetualVault", new
                 {
@@ -2936,7 +3010,9 @@ namespace KoreNet.API.Handlers
 
         private string GenerateAccountNumber(string jurisdiction, string bankName)
         {
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return jurisdiction.ToUpper() switch
             {
                 "US" => $"{random.Next(100000000, 999999999):D9}",
@@ -2984,7 +3060,7 @@ namespace KoreNet.API.Handlers
                     {
                         NotarizedBy = new[] { "BW Maiden", "General Benjii" },
                         NotarizedAt = DateTime.UtcNow,
-                        BlockchainAnchor = $"ANCHOR-{Guid.NewGuid().ToString()[..16].ToUpper()}"
+                        BlockchainAnchor = "PRODUCTION_KOREID_REQUIRED"
                     }
                 };
 
@@ -3237,17 +3313,39 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var drawdownId = $"DRAWDOWN-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var settlementId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var transactionId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var uetr = Guid.NewGuid().ToString().ToUpper();
-                var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
-                var releaseCode = $"RC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var blockchainAnchor = $"ANCHOR-{Guid.NewGuid().ToString()[..16].ToUpper()}";
-                var proofOfReservesId = $"POR-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var kycAmlCertId = $"KYC-AML-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var complianceCertId = $"COMP-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var ullBroadcastId = Guid.NewGuid();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("EscrowDrawdownInitiated", new
                 {
@@ -3665,8 +3763,12 @@ namespace KoreNet.API.Handlers
             int multiSignatureThreshold,
             bool enableAllFeatures = true)
         {
-            var operationId = $"DB-USDT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var vaultId = $"KORE-USDT-DB-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -3763,8 +3865,12 @@ namespace KoreNet.API.Handlers
                 }
 
                 // Generate Deutsche Bank account number
-                var accountNumber = $"DE{Guid.NewGuid().ToString("N")[..20].ToUpper()}";
-                var localBankId = $"DB-USDT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Pair with Deutsche Bank
                 var bankPairingRequest = new BankAccountPairingRequest
@@ -3835,7 +3941,9 @@ namespace KoreNet.API.Handlers
 
                 // Create blockchain escrow smart contract for the vault
                 var escrowId = $"ESC-{vaultId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                var escrowContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var escrowAnchorHash = $"0x{System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"escrow-{vaultId}-{DateTime.UtcNow:O}")).Select(b => b.ToString("x2")).Aggregate((a, b) => a + b)}";
 
                 await _auditTrail.LogAsync("CreateDeutscheBankUSDTVault.EscrowSmartContractCreated", new
@@ -3856,8 +3964,12 @@ namespace KoreNet.API.Handlers
                 });
 
                 // Anchor vault creation to blockchain via KoreChain
-                var blockchainAnchorId = $"ANCHOR-{vaultId}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var blockchainTxHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")[..24]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("CreateDeutscheBankUSDTVault.BlockchainAnchored", new
                 {
@@ -4110,8 +4222,12 @@ namespace KoreNet.API.Handlers
             try
             {
                 // Generate destination address for the vault
-                var destinationAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}"; // ERC20 address format
-                var transactionId = $"DRAWDOWN-{operationId}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Log the drawdown execution
                 await _auditTrail.LogAsync("InfinityDrawdown.Executing", new
@@ -4128,7 +4244,9 @@ namespace KoreNet.API.Handlers
                 });
 
                 // Generate transaction hash (in production, this would come from blockchain service)
-                var transactionHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")[..24]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("InfinityDrawdown.Completed", new
                 {

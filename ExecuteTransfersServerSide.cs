@@ -69,8 +69,12 @@ namespace KoreNet.ServerSideExecution
                 Console.WriteLine($"🚀 EXECUTING PAYMENT {i}/4");
                 Console.WriteLine($"{'=',-80}");
 
-                var uetr = Guid.NewGuid().ToString();
-                var koreId = $"KORE-TXN-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}-{Guid.NewGuid().ToString("N").Substring(0, 4).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var request = new S2SIbanTransferRequest
                 {

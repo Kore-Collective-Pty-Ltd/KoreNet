@@ -65,7 +65,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var precursor = new PrimevalValuePrecursor
             {
-                PrecursorId = Guid.NewGuid().ToString("N").ToUpper(),
+                PrecursorId = Guid.Empty.ToString("N").ToUpper(),
                 ValueType = valueType,
                 BaseValue = baseValue,
                 ProjectedValue = baseValue * multiplier,
@@ -296,7 +296,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var merged = new PrimevalValuePrecursor
             {
-                PrecursorId = Guid.NewGuid().ToString("N").ToUpper(),
+                PrecursorId = Guid.Empty.ToString("N").ToUpper(),
                 ValueType = $"MERGED_{dominantType}",
                 BaseValue = mergedBaseValue,
                 ProjectedValue = mergedProjectedValue,

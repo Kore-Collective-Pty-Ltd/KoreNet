@@ -22,7 +22,9 @@ public class OSINTProfilingService : IOSINTProfilingService
         _logger.LogInformation("Building OSINT profile for: {Target} from {SourceCount} sources", 
             targetIdentifier, sources.Length);
 
-        var profileId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         try
         {

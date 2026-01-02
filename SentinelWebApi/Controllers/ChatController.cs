@@ -49,7 +49,9 @@ public class ChatController : ControllerBase
     {
         try
         {
-            var jobId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("Starting 10-minute Sentinel Personas introduction video generation with job ID: {JobId}", jobId);
 
@@ -192,19 +194,9 @@ public class ChatController : ControllerBase
 
     private string GenerateAIResponse(string message)
     {
-        var responses = new[]
-        {
-            "I understand your request and I'm here to help with your infrastructure needs using advanced AI foundry models.",
-            "Based on your query, I recommend implementing a robust monitoring solution with quantum-resistant security.",
-            "For optimal security, consider implementing multi-factor authentication with world-class expert validation.",
-            "Your deployment strategy should include automated rollback capabilities with maximum token processing.",
-            "I suggest using blue-green deployment patterns for zero-downtime updates with enhanced AI capabilities.",
-            "With our expanded AI foundry models, I can process up to 2M+ tokens for comprehensive analysis.",
-            "Our world-class expert models provide banking-grade compliance and security recommendations.",
-            "Advanced Claude and Gemini integration enables sophisticated reasoning with maximum context windows."
-        };
-
-        return responses[Random.Shared.Next(responses.Length)];
+        // PRODUCTION: AI responses must come from real AI service integration - no Random.Shared selection allowed
+        _logger.LogError("PRODUCTION: GenerateAIResponse requires real AI service integration");
+        throw new InvalidOperationException("AI response generation requires real AI service integration. No Random.Shared response selection allowed in production.");
     }
 }
 

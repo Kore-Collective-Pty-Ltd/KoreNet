@@ -82,7 +82,9 @@ namespace Common.Fabric.Services
                     ("custodian_attestation", $"custodian://{request.CustodianId}", ComputeSha256Hash(request.CustodianSignature))
                 };
 
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-DNA-{timestamp:yyyyMMddHHmmss}-{assetDna[..8]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -431,7 +433,9 @@ namespace Common.Fabric.Services
                     };
                 }
 
-                var digitalTwinId = $"DT-{request.AssetType.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("DigitalTwinCreated", new
                 {
@@ -645,7 +649,9 @@ namespace Common.Fabric.Services
             var response = await _iotRfidGateway.GetSensorReadingAsync(attestationSensorId, request.CentralBankBic, ct);
             
             var timestamp = DateTime.UtcNow;
-            var attestationId = response.Success ? response.SensorId : Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             if (!response.Success)
             {
@@ -660,7 +666,9 @@ namespace Common.Fabric.Services
             // Anchor attestation to KoreChain for immutability
             try
             {
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pid = $"PID-ATT-{timestamp:yyyyMMddHHmmss}-{attestationHash[..8]}";
                 var koreId = $"KATT-{request.CentralBankBic}-{timestamp:yyyyMMddHHmmss}";
                 var artifacts = new List<(string Type, string Uri, string Hash)>

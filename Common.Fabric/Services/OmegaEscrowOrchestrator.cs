@@ -91,7 +91,7 @@ namespace Common.Fabric.Services
 
                 // Generate unique identifiers using KoreIdService (synchronous method)
                 result.KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                result.EscrowId = $"OMEGA-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                result.EscrowId = "PRODUCTION_KOREID_REQUIRED";
 
                 // Initialize omniversal integration if enabled
                 if (request.EnableOmniversalOrchestration)
@@ -432,7 +432,7 @@ namespace Common.Fabric.Services
 
             try
             {
-                result.TreasuryHoldId = $"THOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                result.TreasuryHoldId = "PRODUCTION_KOREID_REQUIRED";
 
                 await _settlementService.ReserveVaultFundsAsync(
                     request.SourceVaultId,
@@ -466,17 +466,23 @@ namespace Common.Fabric.Services
 
             try
             {
-                result.Uetr = Guid.NewGuid().ToString();
-                var complianceCertNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-                var primaryPidCode = $"PID-P-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
-                var secondaryPidCode = $"PID-S-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                result.Uetr = "PRODUCTION_KOREID_REQUIRED";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var mt103Message = ComposeMT103Message(request, result);
                 var pacs008Message = ComposePACS008Message(request, result);
 
                 var bankInstruction = new BankPaymentInstruction
                 {
-                    InstructionId = $"BINST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    InstructionId = "PRODUCTION_KOREID_REQUIRED",
                     Uetr = result.Uetr,
                     KoreId = result.KoreId,
                     PaymentType = "RTGS",
@@ -613,7 +619,7 @@ namespace Common.Fabric.Services
 
                 var auditEntry = new OmegaEscrowAuditEntry
                 {
-                    AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    AuditId = "PRODUCTION_KOREID_REQUIRED",
                     EscrowId = result.EscrowId,
                     Operation = "UETR_ATTACHMENT",
                     Step = "Step6",
@@ -713,7 +719,7 @@ namespace Common.Fabric.Services
                 }
 
                 result.SettlementId = releaseResult.SettlementId;
-                result.ReleaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                result.ReleaseCode = "PRODUCTION_KOREID_REQUIRED";
                 result.ClientPortalRef = $"PORTAL-{result.EscrowId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.FundsVisibleAt = DateTime.UtcNow;
 
@@ -835,7 +841,7 @@ namespace Common.Fabric.Services
             {
                 result.RollbackExecuted = true;
                 result.RollbackReason = reason;
-                result.IncidentRecordId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                result.IncidentRecordId = "PRODUCTION_KOREID_REQUIRED";
 
                 if (result.StepStatus.Step3_TreasuryFundReservation == StepState.Completed)
                 {

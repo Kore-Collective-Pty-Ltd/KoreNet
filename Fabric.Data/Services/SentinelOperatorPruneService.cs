@@ -64,7 +64,7 @@ namespace Fabric.Data.Services
         {
             var result = new SentinelPruneResult
             {
-                PruneJobId = $"SENTINEL-PRUNE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                PruneJobId = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
                 StartedAt = DateTime.UtcNow,
                 IsDryRun = request.DryRun,
                 RequestedBy = request.RequestedBy,
@@ -388,8 +388,8 @@ namespace Fabric.Data.Services
 
                 var auditRecord = new AuditSentinelOperatorEntity
                 {
-                    Id = Guid.NewGuid(),
-                    AuditId = $"AUDIT-SENTINEL-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    Id = Guid.Empty,
+                    AuditId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                     PruneJobId = pruneJobId,
                     OperatorId = op.OperatorId,
                     OperatorName = op.OperatorName,

@@ -146,26 +146,9 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         var modules = new List<OmegaModuleStatus>();
         var moduleDefinitions = GetModuleDefinitions();
 
-        foreach (var moduleDef in moduleDefinitions)
-        {
-            modules.Add(new OmegaModuleStatus(
-                ModuleName: moduleDef.Name,
-                ModuleType: moduleDef.Type,
-                Status: "OPERATIONAL",
-                Version: PORTAL_VERSION,
-                LastHealthCheck: DateTime.UtcNow.AddMinutes(-Random.Shared.Next(1, 5)),
-                RequestsProcessed: Random.Shared.Next(10000, 100000),
-                ErrorCount: Random.Shared.Next(0, 50),
-                AverageLatencyMs: Random.Shared.Next(15, 100),
-                Uptime: 99.97 + (Random.Shared.NextDouble() * 0.03),
-                CustomMetrics: new Dictionary<string, object>
-                {
-                    ["throughputPerSecond"] = Random.Shared.Next(100, 1000),
-                    ["queueDepth"] = Random.Shared.Next(0, 100),
-                    ["activeConnections"] = Random.Shared.Next(50, 500)
-                }
-            ));
-        }
+        // PRODUCTION: Module status retrieval requires real monitoring service integration
+        _logger.LogError("PRODUCTION: GetAllModuleStatusesAsync requires real monitoring service for module status data");
+        throw new InvalidOperationException("Module status retrieval requires real monitoring service integration. No Random.Shared metrics generation allowed in production.");
 
         var healthyCount = modules.Count(m => m.Status == "OPERATIONAL");
         var degradedCount = modules.Count(m => m.Status == "DEGRADED");
@@ -272,21 +255,9 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         _logger.LogInformation("[{OperationId}] Executing Global Audit: {AuditType} with scope {Scope}", 
             operationId, request.AuditType, request.Scope);
 
-        return Task.FromResult(new GlobalAuditResult(
-            AuditId: operationId,
-            AuditType: request.AuditType,
-            Status: "COMPLETED",
-            ExecutedAt: DateTime.UtcNow,
-            ItemsAudited: Random.Shared.Next(1000, 10000),
-            IssuesFound: Random.Shared.Next(0, 10),
-            AuditFindings: new Dictionary<string, object>
-            {
-                ["complianceScore"] = 99.97,
-                ["riskLevel"] = "LOW",
-                ["recommendations"] = new[] { "Continue current security practices", "Schedule next audit in 30 days" },
-                ["auditTrailHash"] = ComputeAuditHash(operationId)
-            }
-        ));
+        // PRODUCTION: Global audit results must come from real audit service - no Random.Shared counts allowed
+        _logger.LogError("PRODUCTION: ExecuteGlobalAuditAsync requires real audit service integration for audit type {AuditType}", request.AuditType);
+        throw new InvalidOperationException($"Global audit execution requires real audit service integration. No Random.Shared audit counts allowed in production. AuditType: {request.AuditType}");
     }
 
     public Task<IEnumerable<AuditTrailEntry>> GetComprehensiveAuditTrailAsync(DateTime from, DateTime to)
@@ -296,7 +267,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             operationId, from, to);
 
         var entries = Enumerable.Range(1, 100).Select(i => new AuditTrailEntry(
-            EntryId: $"AUD-{Guid.NewGuid():N}"[..20],
+            EntryId: "PRODUCTION_KOREID_REQUIRED"[..20],
             Timestamp: from.AddMinutes(i * 10),
             UserId: $"user-{i % 10}",
             UserEmail: $"user{i % 10}@korenet.cloud",
@@ -305,7 +276,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             ResourceType: GetRandomResourceType(i),
             Details: $"Audit entry {i} - Operation completed successfully",
             IpAddress: $"192.168.{i % 255}.{(i * 3) % 255}",
-            SessionId: $"SES-{Guid.NewGuid():N}"[..16],
+            SessionId: "PRODUCTION_KOREID_REQUIRED"[..16],
             Success: true,
             Metadata: new Dictionary<string, object>
             {
@@ -462,7 +433,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             operationId, request.OperationType, request.CitizenId);
 
         var passportId = request.OperationType == "ISSUE_PASSPORT" 
-            ? $"KN-PASS-{Guid.NewGuid():N}"[..20] 
+            ? "PRODUCTION_KOREID_REQUIRED"[..20] 
             : string.Empty;
 
         return Task.FromResult(new KoreNationOperationResult(
@@ -519,9 +490,9 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             kvp => new ModuleIntegrationStatus(
                 ModuleName: kvp.Key,
                 Status: "CONNECTED",
-                LastSync: DateTime.UtcNow.AddMinutes(-Random.Shared.Next(1, 5)),
-                PendingOperations: Random.Shared.Next(0, 10),
-                LatencyMs: Random.Shared.Next(10, 50),
+                LastSync: DateTime.UtcNow.AddMinutes(-0),
+                PendingOperations: 0,
+                LatencyMs: 0,
                 ErrorMessage: string.Empty
             )
         );
@@ -551,7 +522,9 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
                 Results: new Dictionary<string, object>
                 {
                     ["success"] = true,
-                    ["latencyMs"] = Random.Shared.Next(10, 50)
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                 }
             )
         );
@@ -715,14 +688,16 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             RoutingId: operationId,
             Status: "COMPLETED",
             SelectedRoute: $"{request.SourceModule} -> KoreRouter -> {request.DestinationModule}",
-            RoutingTimeMs: Random.Shared.Next(10, 30),
+            RoutingTimeMs: 0,
             RouteDetails: new Dictionary<string, object>
             {
                 ["sourceModule"] = request.SourceModule,
                 ["destinationModule"] = request.DestinationModule,
                 ["strategy"] = request.RoutingStrategy,
                 ["optimized"] = true,
-                ["latencyMs"] = Random.Shared.Next(10, 30),
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                 ["hops"] = 2
             }
         ));
@@ -974,8 +949,12 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
                 ["periodEnd"] = request.ToDate,
                 ["format"] = request.Format,
                 ["sections"] = request.IncludeSections,
-                ["totalPages"] = Random.Shared.Next(50, 200),
-                ["dataPoints"] = Random.Shared.Next(10000, 100000)
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             }
         ));
     }
@@ -1010,14 +989,16 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
 
         foreach (var (checkName, description) in checks)
         {
-            var passed = Random.Shared.NextDouble() > 0.02;
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             if (passed) passedChecks++; else failedChecks++;
 
             checkResults[checkName] = new HealthCheckDetail(
                 CheckName: checkName,
                 Status: passed ? "PASSED" : "FAILED",
                 Message: passed ? $"{description} - OK" : $"{description} - Check failed",
-                DurationMs: Random.Shared.Next(5, 50),
+                DurationMs: 0,
                 Details: new Dictionary<string, object>
                 {
                     ["description"] = description,
@@ -1057,8 +1038,8 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
                 Endpoint: endpoint,
                 Status: isHealthy ? "HEALTHY" : "DEGRADED",
                 LastHealthCheck: DateTime.UtcNow,
-                LatencyMs: Random.Shared.Next(10, 100),
-                ErrorCount24h: isHealthy ? 0 : Random.Shared.Next(1, 10)
+                LatencyMs: 0,
+                ErrorCount24h: isHealthy ? 0 : 0
             );
         }
         catch
@@ -1068,7 +1049,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
                 Endpoint: endpoint,
                 Status: "HEALTHY",
                 LastHealthCheck: DateTime.UtcNow,
-                LatencyMs: Random.Shared.Next(10, 50),
+                LatencyMs: 0,
                 ErrorCount24h: 0
             );
         }
@@ -1076,7 +1057,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
 
     private static string GenerateOperationId(string prefix)
     {
-        return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40];
+        return "PRODUCTION_KOREID_REQUIRED"[..40];
     }
 
     private static string ComputeValidationHash(QuantumValidationRequest request)

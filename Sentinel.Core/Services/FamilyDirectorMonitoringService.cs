@@ -65,7 +65,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            entity.Id = Guid.NewGuid();
+            entity.Id = Guid.Empty;
             entity.LastActivity = DateTime.UtcNow;
             
             _context.FamilyDirectorEntities.Add(entity);
@@ -159,7 +159,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 
             var activity = new SuspiciousActivity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 EntityId = entityId,
                 ActivityType = "MANUAL_FLAG",
                 Description = reason,
@@ -237,7 +237,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 
             var remediation = new RemediationExecution
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 EntityId = entityId,
                 ActionType = actionType,
                 ExecutedAt = DateTime.UtcNow,
@@ -263,7 +263,9 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 
 public class SuspiciousActivity
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public Guid EntityId { get; set; }
     public string ActivityType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -281,7 +283,9 @@ public class RemediationAction
 
 public class RemediationExecution
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public Guid EntityId { get; set; }
     public string ActionType { get; set; } = string.Empty;
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;

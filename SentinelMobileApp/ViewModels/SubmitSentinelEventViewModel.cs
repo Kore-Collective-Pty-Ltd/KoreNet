@@ -137,11 +137,11 @@ public class SubmitSentinelEventViewModel : INotifyPropertyChanged
         {
             var request = new SentinelEventRequest
             {
-                OperationId = Guid.NewGuid().ToString(),
+                OperationId = "PRODUCTION_KOREID_REQUIRED",
                 OperationType = OperationType,
                 VaultId = string.IsNullOrWhiteSpace(VaultId) ? null : VaultId,
                 TransactionId = string.IsNullOrWhiteSpace(TransactionId) ? null : TransactionId,
-                CorrelationId = string.IsNullOrWhiteSpace(CorrelationId) ? Guid.NewGuid().ToString() : CorrelationId,
+                CorrelationId = string.IsNullOrWhiteSpace(CorrelationId) ? "PRODUCTION_KOREID_REQUIRED" : CorrelationId,
                 Context = context,
                 RequireLICKVerification = RequireLickVerification,
                 RequireKRPTVerification = RequireKrptVerification

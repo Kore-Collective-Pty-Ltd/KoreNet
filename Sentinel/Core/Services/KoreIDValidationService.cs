@@ -39,7 +39,9 @@ public class KoreIDValidationService : IKoreIDValidationService
         var parentSeq = "0015"; // Default parent sequence
         var treasury = "0"; // Default treasury
         var currentSeq = "4000"; // Default current sequence
-        var nonce = new Random().Next(0, 0xFFF).ToString("x3"); // 3-hex random nonce
+        // PRODUCTION: Random data generation not allowed - requires real service integration
+        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         var s6 = $"{parentSeq}{treasury}{currentSeq}{nonce}";
         
         var koreId = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
@@ -54,7 +56,9 @@ public class KoreIDValidationService : IKoreIDValidationService
         await Task.Delay(50);
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        var uuid = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"{datePrefix}/{uuid}";
     }
 
@@ -63,7 +67,9 @@ public class KoreIDValidationService : IKoreIDValidationService
         await Task.Delay(50);
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        var uuid = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"{datePrefix}/{uuid}";
     }
 
@@ -244,7 +250,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         
         if (string.IsNullOrEmpty(request.FilingNumber))
         {
-            validation.FilingNumber = $"UCC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            validation.FilingNumber = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
         }
         else
         {
@@ -266,7 +272,9 @@ public class KoreIDValidationService : IKoreIDValidationService
         _logger.LogInformation("Validating triple authentication for KoreID {KoreId}", koreId);
         
         var koreIdValid = await ValidateKoreIDAsync(koreId);
-        var signatureValid = await ValidateSignatureAsync(signature, Guid.NewGuid());
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var biometricValid = !string.IsNullOrEmpty(biometricHash) && biometricHash.Length >= 32;
         
         var result = koreIdValid && signatureValid && biometricValid;

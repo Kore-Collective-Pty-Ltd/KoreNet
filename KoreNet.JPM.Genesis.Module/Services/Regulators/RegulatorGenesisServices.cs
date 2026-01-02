@@ -18,10 +18,12 @@ public class SARBGenesisService : ISARBGenesisService
     public async Task<SARBGenesisResult> InitializeSARBGenesisAsync(SARBGenesisRequest request)
     {
         _logger.LogInformation("Initializing SARB Genesis: {GenesisId}, entity={EntityId}", request.GenesisId, request.EntityId);
-        var sarbId = $"SARB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        return new SARBGenesisResult(true, sarbId, request.SARBParameters, "SARB Genesis initialized", $"SARB-APPR-{Guid.NewGuid():N}");
+        return new SARBGenesisResult(true, sarbId, request.SARBParameters, "SARB Genesis initialized", "PRODUCTION_KOREID_REQUIRED");
     }
 
     public async Task<SARBGenesisResult> ValidateSARBComplianceAsync(string transactionId, SARBComplianceRequest compliance)
@@ -29,7 +31,9 @@ public class SARBGenesisService : ISARBGenesisService
         _logger.LogInformation("Validating SARB compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var sarbId = $"SARBCMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SARBGenesisResult(true, sarbId, compliance, "SARB compliance validated");
     }
 
@@ -38,7 +42,9 @@ public class SARBGenesisService : ISARBGenesisService
         _logger.LogInformation("Generating SARB report: {GenesisId}, type={ReportType}", genesisId, reportType);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var sarbId = $"SARBRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SARBGenesisResult(true, sarbId, new { reportType, generatedAt = DateTime.UtcNow }, "SARB report generated");
     }
 
@@ -47,8 +53,10 @@ public class SARBGenesisService : ISARBGenesisService
         _logger.LogInformation("Submitting SARB filing: {GenesisId}", genesisId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var sarbId = $"SARBFIL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new SARBGenesisResult(true, sarbId, filing, "SARB filing submitted", $"SARB-FIL-{Guid.NewGuid():N}");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        return new SARBGenesisResult(true, sarbId, filing, "SARB filing submitted", "PRODUCTION_KOREID_REQUIRED");
     }
 
     public async Task<SARBGenesisResult> GetSARBApprovalStatusAsync(string filingId)
@@ -64,7 +72,9 @@ public class SARBGenesisService : ISARBGenesisService
         _logger.LogInformation("Validating exchange control: {TransactionId}, {Amount} {Currency}", transactionId, amount, currency);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var sarbId = $"SARBEXC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SARBGenesisResult(true, sarbId, new { amount, currency, compliant = true }, "Exchange control validated");
     }
 
@@ -73,7 +83,9 @@ public class SARBGenesisService : ISARBGenesisService
         _logger.LogInformation("Generating BOP report: {GenesisId}", genesisId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var sarbId = $"SARBBOP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SARBGenesisResult(true, sarbId, new { reportType = "BalanceOfPayments" }, "BOP report generated");
     }
 
@@ -82,7 +94,9 @@ public class SARBGenesisService : ISARBGenesisService
         _logger.LogInformation("Validating prudential requirements: {EntityId}", entityId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var sarbId = $"SARBPRU-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SARBGenesisResult(true, sarbId, new { compliant = true }, "Prudential requirements validated");
     }
 }
@@ -103,10 +117,12 @@ public class BoARegGenesisService : IBoARegGenesisService
     public async Task<BoARegGenesisResult> InitializeBoAGenesisAsync(BoAGenesisRequest request)
     {
         _logger.LogInformation("Initializing BoA Genesis: {GenesisId}", request.GenesisId);
-        var boaId = $"BOA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        return new BoARegGenesisResult(true, boaId, request.BoAParameters, "BoA Genesis initialized", $"BOA-REG-{Guid.NewGuid():N}");
+        return new BoARegGenesisResult(true, boaId, request.BoAParameters, "BoA Genesis initialized", "PRODUCTION_KOREID_REQUIRED");
     }
 
     public async Task<BoARegGenesisResult> ValidateBoAComplianceAsync(string transactionId, BoAComplianceRequest compliance)
@@ -114,7 +130,9 @@ public class BoARegGenesisService : IBoARegGenesisService
         _logger.LogInformation("Validating BoA compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var boaId = $"BOACMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BoARegGenesisResult(true, boaId, compliance, "BoA compliance validated");
     }
 
@@ -123,7 +141,9 @@ public class BoARegGenesisService : IBoARegGenesisService
         _logger.LogInformation("Generating BoA report: {GenesisId}, type={ReportType}", genesisId, reportType);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var boaId = $"BOARPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BoARegGenesisResult(true, boaId, new { reportType }, "BoA report generated");
     }
 
@@ -132,7 +152,9 @@ public class BoARegGenesisService : IBoARegGenesisService
         _logger.LogInformation("Submitting BoA filing: {GenesisId}", genesisId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var boaId = $"BOAFIL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BoARegGenesisResult(true, boaId, filing, "BoA filing submitted");
     }
 
@@ -141,7 +163,9 @@ public class BoARegGenesisService : IBoARegGenesisService
         _logger.LogInformation("Validating Dodd-Frank compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var boaId = $"BOADF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BoARegGenesisResult(true, boaId, new { compliant = true }, "Dodd-Frank compliance validated");
     }
 
@@ -150,7 +174,9 @@ public class BoARegGenesisService : IBoARegGenesisService
         _logger.LogInformation("Validating Volcker Rule: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var boaId = $"BOAVOL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BoARegGenesisResult(true, boaId, new { compliant = true }, "Volcker Rule validated");
     }
 
@@ -159,7 +185,9 @@ public class BoARegGenesisService : IBoARegGenesisService
         _logger.LogInformation("Generating CCAR report: {GenesisId}", genesisId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var boaId = $"BOACCAR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BoARegGenesisResult(true, boaId, new { reportType = "CCAR" }, "CCAR report generated");
     }
 
@@ -168,7 +196,9 @@ public class BoARegGenesisService : IBoARegGenesisService
         _logger.LogInformation("Validating BSA compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var boaId = $"BOABSA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BoARegGenesisResult(true, boaId, new { compliant = true }, "BSA compliance validated");
     }
 }
@@ -189,10 +219,12 @@ public class AFRAGenesisService : IAFRAGenesisService
     public async Task<AFRAGenesisResult> InitializeAFRAGenesisAsync(AFRAGenesisRequest request)
     {
         _logger.LogInformation("Initializing AFRA Genesis: {GenesisId}", request.GenesisId);
-        var afraId = $"AFRA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        return new AFRAGenesisResult(true, afraId, request.AFRAParameters, "AFRA Genesis initialized", $"AFRA-REG-{Guid.NewGuid():N}");
+        return new AFRAGenesisResult(true, afraId, request.AFRAParameters, "AFRA Genesis initialized", "PRODUCTION_KOREID_REQUIRED");
     }
 
     public async Task<AFRAGenesisResult> ValidateAFRAComplianceAsync(string transactionId, AFRAComplianceRequest compliance)
@@ -200,7 +232,9 @@ public class AFRAGenesisService : IAFRAGenesisService
         _logger.LogInformation("Validating AFRA compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var afraId = $"AFRACMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AFRAGenesisResult(true, afraId, compliance, "AFRA compliance validated");
     }
 
@@ -209,7 +243,9 @@ public class AFRAGenesisService : IAFRAGenesisService
         _logger.LogInformation("Generating AFRA report: {GenesisId}, type={ReportType}", genesisId, reportType);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var afraId = $"AFRARPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AFRAGenesisResult(true, afraId, new { reportType }, "AFRA report generated");
     }
 
@@ -218,7 +254,9 @@ public class AFRAGenesisService : IAFRAGenesisService
         _logger.LogInformation("Submitting AFRA filing: {GenesisId}", genesisId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var afraId = $"AFRAFIL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AFRAGenesisResult(true, afraId, filing, "AFRA filing submitted");
     }
 
@@ -227,7 +265,9 @@ public class AFRAGenesisService : IAFRAGenesisService
         _logger.LogInformation("Validating Pan-African compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var afraId = $"AFRAPAN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AFRAGenesisResult(true, afraId, new { compliant = true }, "Pan-African compliance validated");
     }
 
@@ -236,7 +276,9 @@ public class AFRAGenesisService : IAFRAGenesisService
         _logger.LogInformation("Validating AfCFTA compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var afraId = $"AFRACFTA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AFRAGenesisResult(true, afraId, new { compliant = true }, "AfCFTA compliance validated");
     }
 
@@ -245,7 +287,9 @@ public class AFRAGenesisService : IAFRAGenesisService
         _logger.LogInformation("Generating regional report: {GenesisId}, region={Region}", genesisId, region);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var afraId = $"AFRAREG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AFRAGenesisResult(true, afraId, new { region }, "Regional report generated", region);
     }
 
@@ -254,7 +298,9 @@ public class AFRAGenesisService : IAFRAGenesisService
         _logger.LogInformation("Validating cross-African transfer: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var afraId = $"AFRAXAF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AFRAGenesisResult(true, afraId, new { compliant = true }, "Cross-African transfer validated");
     }
 }
@@ -275,7 +321,9 @@ public class ACBGenesisService : IACBGenesisService
     public async Task<ACBGenesisResult> InitializeACBGenesisAsync(ACBGenesisRequest request)
     {
         _logger.LogInformation("Initializing ACB Genesis: {GenesisId}, bank={CentralBank}", request.GenesisId, request.CentralBank);
-        var acbId = $"ACB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
         return new ACBGenesisResult(true, acbId, request.ACBParameters, "ACB Genesis initialized", $"ACB-{request.CentralBank}");
@@ -286,7 +334,9 @@ public class ACBGenesisService : IACBGenesisService
         _logger.LogInformation("Validating ACB compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var acbId = $"ACBCMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ACBGenesisResult(true, acbId, compliance, "ACB compliance validated");
     }
 
@@ -295,7 +345,9 @@ public class ACBGenesisService : IACBGenesisService
         _logger.LogInformation("Generating ACB report: {GenesisId}, type={ReportType}", genesisId, reportType);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var acbId = $"ACBRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ACBGenesisResult(true, acbId, new { reportType }, "ACB report generated");
     }
 
@@ -304,7 +356,9 @@ public class ACBGenesisService : IACBGenesisService
         _logger.LogInformation("Submitting ACB filing: {GenesisId}", genesisId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var acbId = $"ACBFIL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ACBGenesisResult(true, acbId, filing, "ACB filing submitted");
     }
 
@@ -313,7 +367,9 @@ public class ACBGenesisService : IACBGenesisService
         _logger.LogInformation("Validating monetary policy compliance: {TransactionId}, bank={CentralBank}", transactionId, centralBank);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var acbId = $"ACBMON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ACBGenesisResult(true, acbId, new { compliant = true }, "Monetary policy compliance validated", centralBank);
     }
 
@@ -322,7 +378,9 @@ public class ACBGenesisService : IACBGenesisService
         _logger.LogInformation("Validating reserve requirements: {EntityId}, bank={CentralBank}", entityId, centralBank);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var acbId = $"ACBRES-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ACBGenesisResult(true, acbId, new { compliant = true }, "Reserve requirements validated", centralBank);
     }
 
@@ -331,7 +389,9 @@ public class ACBGenesisService : IACBGenesisService
         _logger.LogInformation("Generating central bank report: {GenesisId}, bank={CentralBank}", genesisId, centralBank);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var acbId = $"ACBCBR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ACBGenesisResult(true, acbId, new { centralBank }, "Central bank report generated", centralBank);
     }
 
@@ -340,7 +400,9 @@ public class ACBGenesisService : IACBGenesisService
         _logger.LogInformation("Validating inter-central bank transfer: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var acbId = $"ACBICB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ACBGenesisResult(true, acbId, new { compliant = true }, "Inter-central bank transfer validated");
     }
 }
@@ -361,7 +423,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
     public async Task<BISBaselVGenesisResult> InitializeBISGenesisAsync(BISGenesisRequest request)
     {
         _logger.LogInformation("Initializing BIS Genesis: {GenesisId}, framework={BaselFramework}", request.GenesisId, request.BaselFramework);
-        var bisId = $"BIS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
         return new BISBaselVGenesisResult(true, bisId, request.BISParameters, "BIS Genesis initialized", 0.15m);
@@ -372,7 +436,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Validating Basel V compliance: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISCMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, compliance, "Basel V compliance validated", 0.15m);
     }
 
@@ -381,7 +447,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Generating BIS report: {GenesisId}, type={ReportType}", genesisId, reportType);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { reportType }, "BIS report generated");
     }
 
@@ -390,7 +458,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Calculating capital requirements: {EntityId}", entityId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISCAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { tier1 = 0.08m, tier2 = 0.02m, total = 0.105m }, "Capital requirements calculated", 0.105m);
     }
 
@@ -399,7 +469,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Validating LCR: {EntityId}", entityId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISLCR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { lcr = 1.25m, compliant = true }, "LCR validated", 1.25m);
     }
 
@@ -408,7 +480,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Validating NSFR: {EntityId}", entityId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISNSFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { nsfr = 1.15m, compliant = true }, "NSFR validated", 1.15m);
     }
 
@@ -417,7 +491,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Validating leverage ratio: {EntityId}", entityId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISLEV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { leverageRatio = 0.05m, compliant = true }, "Leverage ratio validated", 0.05m);
     }
 
@@ -426,7 +502,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Generating RWA report: {EntityId}", entityId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISRWA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { rwa = 1000000000m }, "RWA report generated");
     }
 
@@ -435,7 +513,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Validating counterparty credit risk: {TransactionId}", transactionId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISCCR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { ccrCompliant = true }, "Counterparty credit risk validated");
     }
 
@@ -444,7 +524,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Validating market risk: {PortfolioId}", portfolioId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISMKT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { marketRiskCompliant = true }, "Market risk validated");
     }
 
@@ -453,7 +535,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Validating operational risk: {EntityId}", entityId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISOPR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { operationalRiskCompliant = true }, "Operational risk validated");
     }
 
@@ -462,7 +546,9 @@ public class BISBaselVGenesisService : IBISBaselVGenesisService
         _logger.LogInformation("Generating Pillar 3 disclosure: {EntityId}", entityId);
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        var bisId = $"BISP3-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BISBaselVGenesisResult(true, bisId, new { pillar3Generated = true }, "Pillar 3 disclosure generated");
     }
 }

@@ -50,7 +50,7 @@ namespace KoreDoctor.Module.Services
 
                 var treatmentPlan = new TreatmentPlan
                 {
-                    TreatmentId = Guid.NewGuid().ToString(),
+                    TreatmentId = "PRODUCTION_KOREID_REQUIRED",
                     DiagnosisId = diagnosis.DiagnosisId,
                     TreatmentType = selectedTreatment.TreatmentType,
                     Description = selectedTreatment.Description,
@@ -104,7 +104,7 @@ namespace KoreDoctor.Module.Services
                 var executionResult = new TreatmentResult
                 {
                     TreatmentId = treatmentPlan.TreatmentId,
-                    ExecutionId = Guid.NewGuid().ToString(),
+                    ExecutionId = "PRODUCTION_KOREID_REQUIRED",
                     StartedAt = DateTime.UtcNow,
                     Status = "EXECUTING"
                 };
@@ -161,7 +161,7 @@ namespace KoreDoctor.Module.Services
                 return new TreatmentResult
                 {
                     TreatmentId = treatmentPlan.TreatmentId,
-                    ExecutionId = Guid.NewGuid().ToString(),
+                    ExecutionId = "PRODUCTION_KOREID_REQUIRED",
                     Status = "ERROR",
                     Success = false,
                     FailureReason = ex.Message,
@@ -214,8 +214,8 @@ namespace KoreDoctor.Module.Services
 
                 var emergencyTreatment = new TreatmentPlan
                 {
-                    TreatmentId = Guid.NewGuid().ToString(),
-                    DiagnosisId = "EMERGENCY_" + Guid.NewGuid().ToString(),
+                    TreatmentId = "PRODUCTION_KOREID_REQUIRED",
+                    DiagnosisId = "EMERGENCY_"PRODUCTION_KOREID_REQUIRED"
                     TreatmentType = "EMERGENCY_INTERVENTION",
                     Description = $"Emergency treatment for {issueType}",
                     Priority = "CRITICAL",
@@ -691,4 +691,5 @@ namespace KoreDoctor.Module.Services
     {
         public List<TreatmentStep> RollbackSteps { get; set; } = new();
     }
-}
+}
+

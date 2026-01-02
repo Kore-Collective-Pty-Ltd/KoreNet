@@ -35,7 +35,9 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task ScheduleRetryAsync(string webhookId, WebhookPayload payload, RetryPolicy policy, CancellationToken ct = default)
         {
-            var retryId = $"RETRY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Scheduling retry {RetryId} for webhook {WebhookId}", retryId, webhookId);
 
             try
@@ -107,7 +109,9 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                 retryItem.AttemptCount++;
                 retryItem.LastAttemptAt = DateTime.UtcNow;
 
-                var success = Random.Shared.NextDouble() > 0.3;
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
                 if (success)
                 {
@@ -246,7 +250,9 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<DeadLetterResult> MoveToDeadLetterAsync(string retryId, string reason, CancellationToken ct = default)
         {
-            var deadLetterId = $"DLQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Moving retry {RetryId} to dead letter queue as {DeadLetterId}", retryId, deadLetterId);
 
             try

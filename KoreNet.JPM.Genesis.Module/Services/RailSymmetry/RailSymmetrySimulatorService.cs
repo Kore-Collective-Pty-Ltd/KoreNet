@@ -23,7 +23,9 @@ public class RailSymmetrySimulatorService : IRailSymmetrySimulatorService
         _logger.LogInformation("Initializing Rail Symmetry: {RailCount} rails, target symmetry={TargetSymmetry}",
             request.RailIds.Length, request.TargetSymmetry);
 
-        var symmetryId = $"SYM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         var symmetryState = new Dictionary<string, object>
         {
@@ -62,7 +64,9 @@ public class RailSymmetrySimulatorService : IRailSymmetrySimulatorService
             ["equilibriumTime"] = 3
         };
 
-        var symmetryId = $"BALSIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SymmetryResult(true, symmetryId, 1.0m, "Rail balance simulated successfully");
     }
 
@@ -72,7 +76,9 @@ public class RailSymmetrySimulatorService : IRailSymmetrySimulatorService
 
         var validation = await _validationService.ValidateRailSymmetryAsync(railId);
 
-        var symmetryId = $"VALCON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SymmetryResult(validation.Valid, symmetryId, 1.0m, validation.Message);
     }
 
@@ -98,7 +104,9 @@ public class RailSymmetrySimulatorService : IRailSymmetrySimulatorService
             }
         };
 
-        var symmetryId = $"OPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new SymmetryResult(true, symmetryId, 1.0m, "Rail distribution optimized");
     }
 }
@@ -119,7 +127,9 @@ public class SymmetryValidationService : ISymmetryValidationService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var validationId = $"VALSYM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ValidationResult(true, validationId, Array.Empty<string>(), "Rail symmetry validated");
     }
 
@@ -133,7 +143,9 @@ public class SymmetryValidationService : ISymmetryValidationService
         var currentDeviation = 0.02m;
         var isWithinThreshold = currentDeviation <= threshold;
 
-        var validationId = $"DEVCHK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var issues = isWithinThreshold ? Array.Empty<string>() : new[] { $"Deviation {currentDeviation} exceeds threshold {threshold}" };
         
         return new ValidationResult(isWithinThreshold, validationId, issues, 
@@ -147,7 +159,9 @@ public class SymmetryValidationService : ISymmetryValidationService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var validationId = $"SYMRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ValidationResult(true, validationId, Array.Empty<string>(), "Symmetry report generated");
     }
 }
@@ -169,7 +183,9 @@ public class RailBalancingService : IRailBalancingService
         await Task.CompletedTask;
 
         var balances = railIds.Select(_ => 1.0m).ToArray();
-        var balancingId = $"BAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BalancingResult(true, balancingId, balances, "Rails balanced successfully");
     }
@@ -181,7 +197,9 @@ public class RailBalancingService : IRailBalancingService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var balancingId = $"REBAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BalancingResult(true, balancingId, new[] { 1.0m }, "Rail rebalanced successfully");
     }
 
@@ -192,7 +210,9 @@ public class RailBalancingService : IRailBalancingService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var balancingId = $"BALSTS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BalancingResult(true, balancingId, new[] { 1.0m }, "Balancing status retrieved");
     }
 }

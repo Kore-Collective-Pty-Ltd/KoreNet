@@ -759,7 +759,7 @@ namespace KoreNet.API.Services
                     amount,
                     currency,
                     timestamp = DateTime.UtcNow,
-                    nonce = Guid.NewGuid()
+                    nonce = Guid.Empty
                 });
 
                 using var sha256 = SHA256.Create();
@@ -782,7 +782,9 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var lloydsReference = $"LLOYDS-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32);
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 _logger.LogInformation("Submitted claim to Lloyd's: {LloydsReference}", lloydsReference);
 
@@ -954,7 +956,9 @@ namespace KoreNet.API.Services
 
                 var drawdownAmount = request.Amount ?? (bond.BondAmount * (request.Percentage ?? 0) / 100m);
                 var drawdownId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
-                var transactionRef = $"DRAW-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("bond_drawdown", new
                 {
@@ -1228,8 +1232,12 @@ namespace KoreNet.API.Services
                     return new BondTokenCashOutResult { Success = false, Error = "Bond not found" };
                 }
 
-                var cashOutId = $"CASHOUT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-                var transactionRef = $"CASH-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var cashAmount = request.TokenAmount; // 1:1 ratio for simplicity
 
                 await _auditTrail.LogAsync("bond_tokens_cashed_out", new

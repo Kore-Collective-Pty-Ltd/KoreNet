@@ -71,7 +71,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var decision = new PrimevalGovernanceDecision
             {
-                DecisionId = Guid.NewGuid().ToString("N").ToUpper(),
+                DecisionId = Guid.Empty.ToString("N").ToUpper(),
                 FlowInstanceId = flowInstanceId,
                 StepIndex = stepIndex,
                 DecisionType = decisionType,

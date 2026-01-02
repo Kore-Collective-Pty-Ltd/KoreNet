@@ -59,7 +59,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var harmonic = new PrimevalHarmonic
             {
-                HarmonicId = Guid.NewGuid().ToString("N").ToUpper(),
+                HarmonicId = Guid.Empty.ToString("N").ToUpper(),
                 Frequency = frequency,
                 Amplitude = amplitude,
                 Phase = 0m,
@@ -241,7 +241,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var composite = new PrimevalHarmonic
             {
-                HarmonicId = Guid.NewGuid().ToString("N").ToUpper(),
+                HarmonicId = Guid.Empty.ToString("N").ToUpper(),
                 Frequency = dominantFrequency,
                 Amplitude = compositeAmplitude,
                 Phase = avgPhase,

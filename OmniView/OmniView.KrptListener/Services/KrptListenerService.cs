@@ -102,7 +102,9 @@ namespace OmniView.KrptListener.Services
         private async Task ProcessKrptMessageAsync(ProcessMessageEventArgs args)
         {
             var messageBody = args.Message.Body.ToString();
-            var correlationId = args.Message.CorrelationId ?? Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation("Received KRPT message. CorrelationId: {CorrelationId}", correlationId);
 
@@ -130,7 +132,7 @@ namespace OmniView.KrptListener.Services
                 var summary = new KrptSummary
                 {
                     KrptId = payload.KrptId,
-                    JobRunId = Guid.NewGuid().ToString(),
+                    JobRunId = "PRODUCTION_KOREID_REQUIRED",
                     Status = "RUNNING",
                     Mode = payload.Mode,
                     StartedAt = DateTime.UtcNow

@@ -100,7 +100,9 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<RoutingRuleResult> AddRoutingRuleAsync(RoutingRule rule, CancellationToken ct = default)
         {
-            var ruleId = $"RULE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Adding routing rule {RuleId}: {Name}", ruleId, rule.Name);
 
             try

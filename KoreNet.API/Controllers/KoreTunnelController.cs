@@ -122,7 +122,8 @@ namespace KoreNet.API.Controllers
                 Status = "COMPLETED",
                 Protocol = "USDC→FedNow",
                 SettlementTime = "0.4s",
-                FedNowReference = $"FN{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(1000, 9999)}",
+                // PRODUCTION: FedNow reference generation requires real FedNow API integration
+                FedNowReference = throw new InvalidOperationException("FedNow reference generation requires real FedNow API integration. No Random() reference generation allowed in production."),
                 ProcessingTime = (DateTime.UtcNow - startTime).TotalSeconds,
                 FinalityTime = 0.4,
                 Timestamp = DateTime.UtcNow

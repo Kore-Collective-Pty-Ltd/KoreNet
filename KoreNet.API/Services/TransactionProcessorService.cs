@@ -53,7 +53,9 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessTransactionBatchAsync(ProcessTransactionBatchRequest request)
         {
-            var processingId = request.ProcessingId ?? Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var stopwatch = Stopwatch.StartNew();
 
             var processingStatus = new ProcessingStatus
@@ -148,7 +150,9 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessFromDocumentsAsync(ProcessFromDocumentsRequest request)
         {
-            var processingId = request.ProcessingId ?? Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -305,7 +309,7 @@ namespace KoreNet.API.Services
             {
                 new TransactionItem
                 {
-                    Id = $"DOC_{Guid.NewGuid().ToString("N")[..8]}",
+                    Id = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
                     Currency = "USD",
                     Amount = 10000,
                     Status = "pending"
@@ -545,7 +549,7 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("reference_id", Guid.NewGuid().ToString()).ToString(),
+                    Reference = responseData.GetValueOrDefault("reference_id"PRODUCTION_KOREID_REQUIRED"
                     TransactionId = responseData.GetValueOrDefault("bank_transaction_id", "").ToString()
                 };
             }
@@ -579,7 +583,7 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("paymentId", Guid.NewGuid().ToString()).ToString(),
+                    Reference = responseData.GetValueOrDefault("paymentId"PRODUCTION_KOREID_REQUIRED"
                     TransactionId = responseData.GetValueOrDefault("bankTransactionId", "").ToString()
                 };
             }
@@ -613,7 +617,7 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("payment_id", Guid.NewGuid().ToString()).ToString(),
+                    Reference = responseData.GetValueOrDefault("payment_id"PRODUCTION_KOREID_REQUIRED"
                     TransactionId = responseData.GetValueOrDefault("transaction_id", "").ToString()
                 };
             }
@@ -647,7 +651,7 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("paymentReference", Guid.NewGuid().ToString()).ToString(),
+                    Reference = responseData.GetValueOrDefault("paymentReference"PRODUCTION_KOREID_REQUIRED"
                     TransactionId = responseData.GetValueOrDefault("absaTransactionId", "").ToString()
                 };
             }
@@ -681,7 +685,7 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("fnb_reference", Guid.NewGuid().ToString()).ToString(),
+                    Reference = responseData.GetValueOrDefault("fnb_reference"PRODUCTION_KOREID_REQUIRED"
                     TransactionId = responseData.GetValueOrDefault("transaction_number", "").ToString()
                 };
             }
@@ -715,7 +719,7 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("capitec_ref", Guid.NewGuid().ToString()).ToString(),
+                    Reference = responseData.GetValueOrDefault("capitec_ref"PRODUCTION_KOREID_REQUIRED"
                     TransactionId = responseData.GetValueOrDefault("transaction_id", "").ToString()
                 };
             }
