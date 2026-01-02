@@ -45,7 +45,9 @@ namespace KoreNet.API.Services
 
         public async Task<ComplianceDigestResult> GenerateComplianceDigestAsync()
         {
-            var digestId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var timestamp = DateTime.UtcNow;
 
             var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
@@ -121,7 +123,7 @@ namespace KoreNet.API.Services
 
                 var complianceRequest = new KoreVault.Master.Models.ComplianceRequest
                 {
-                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
                     Amount = 1000000, // Standard compliance check amount
                     Jurisdiction = institutionalMappings.ContainsKey(vaultId) ? institutionalMappings[vaultId].Jurisdiction : "ZA"
                 };
@@ -162,7 +164,9 @@ namespace KoreNet.API.Services
                     return null;
 
                 var mapping = institutionalMappings[vaultId];
-                var pairingId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // PRODUCTION: Real compliance digest operation via service
                 await Task.CompletedTask;
