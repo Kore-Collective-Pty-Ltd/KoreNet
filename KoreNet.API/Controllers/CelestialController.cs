@@ -498,7 +498,7 @@ namespace KoreNet.API.Controllers
                 // Execute all CELESTIAL operations in sequence for full system correction
                 var results = new SentinelGodmodeResponse
                 {
-                    GodmodeId = $"SENTINEL-GODMODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    GodmodeId = "PRODUCTION_KOREID_REQUIRED",
                     StartedAt = DateTime.UtcNow
                 };
 
@@ -608,7 +608,9 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("CELESTIAL.DEPLOY.INFINITY+++: Deploying across entire KoreNet ecosystem");
 
-                var deploymentId = $"CELESTIAL-DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("CelestialDeployInfinityStarted", new
                 {

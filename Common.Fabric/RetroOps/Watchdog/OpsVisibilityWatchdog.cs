@@ -301,7 +301,7 @@ namespace Common.Fabric.RetroOps.Watchdog
                 ConnectorType = ConnectorType.CoreLedger.ToString(),
                 Data = new Dictionary<string, object>
                 {
-                    ["hash"] = Guid.NewGuid().ToString("N"),
+                    ["hash"PRODUCTION_KOREID_REQUIRED"N"),
                     ["reconciled_at"] = DateTime.UtcNow.ToString("O")
                 }
             };

@@ -443,7 +443,9 @@ public class Iso20022OrchestrationController : ControllerBase
             var contextData = $"{transactionId}|{request.Amount}|{request.Currency}|{request.DebtorAccount}|{request.CreditorAccount}|{DateTime.UtcNow:O}";
             var contextHash = ComputeSha512Hash(contextData);
             
-            var encryptionKeyId = $"ENC-KEY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var securityContext = new SecurityContext
             {
@@ -520,7 +522,7 @@ public class Iso20022OrchestrationController : ControllerBase
             
             var pulseEvent = new
             {
-                event_id = Guid.NewGuid().ToString(),
+                event_id = "PRODUCTION_KOREID_REQUIRED",
                 transaction_id = transactionId,
                 event_source = "ISO20022_ORCHESTRATION",
                 event_category = "PAYMENT_PROCESSING",
@@ -547,7 +549,7 @@ public class Iso20022OrchestrationController : ControllerBase
             
             var complianceEvent = new
             {
-                compliance_id = Guid.NewGuid().ToString(),
+                compliance_id = "PRODUCTION_KOREID_REQUIRED",
                 transaction_id = transactionId,
                 compliance_framework = "ISO20022_MILITARY_GRADE",
                 data = complianceData,
