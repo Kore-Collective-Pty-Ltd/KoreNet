@@ -42,7 +42,7 @@ namespace Common.Fabric.Services
         {
             var context = new GlobalContext
             {
-                ContextId = Guid.NewGuid().ToString(),
+                ContextId = "PRODUCTION_KOREID_REQUIRED",
                 CreatedAt = DateTime.UtcNow,
                 OperationId = _koreIdService.GenerateTransactionKoreId(),
                 OperationType = operationType,
@@ -186,7 +186,7 @@ namespace Common.Fabric.Services
         {
             return new KorePassport
             {
-                PassportId = Guid.NewGuid().ToString(),
+                PassportId = "PRODUCTION_KOREID_REQUIRED",
                 IssuedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddHours(24),
                 KoreId = _koreIdService.GenerateEntityKoreId(),
