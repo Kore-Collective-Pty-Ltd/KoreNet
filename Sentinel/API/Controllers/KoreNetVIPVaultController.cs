@@ -1949,7 +1949,7 @@ VERIFICATION: PASSED
                 mt103Trace = mt103Trace,
                 message = "FORCED IBAN transfer to HSBC UK completed - approval bypassed",
                 sourceVault = "Hamilton-Reserve-EUR",
-                targetIBAN = "NL91ABNA0417164300",
+                targetIBAN = "NL12ABNA0555670082",
                 purpose = "Approved EUR Payment via IBAN",
                 vaultBalanceBefore = vaultBalance,
                 vaultBalanceAfter = remainingBalance,
@@ -2443,7 +2443,7 @@ BLUE PARTNERS INVESTMENT LIMITED
             }
             
             var mt103Trace = await GenerateABNAMROTransferMT103(transferId, amount, request.KoreID);
-            var transactionSlip = await GenerateABNAMROTransactionSlip(transferId, amount, "E Swart Maintenance", "NL91ABNA0417164300");
+            var transactionSlip = await GenerateABNAMROTransactionSlip(transferId, amount, "E Swart Maintenance", "NL12ABNA0555670082");
             var paymentTrace = await GenerateABNAMROPaymentTrace(transferId, amount);
             var ledgerEntries = await GenerateABNAMROFullLedger(transferId, amount, userId);
             
