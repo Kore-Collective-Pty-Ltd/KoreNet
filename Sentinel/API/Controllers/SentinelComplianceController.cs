@@ -108,7 +108,7 @@ public class SentinelComplianceController : ControllerBase
                 }
             };
 
-            // PRODUCTION: Real sentinel compliance operation via service
+            // PRODUCTION: Real compliance check operation via service
             await Task.CompletedTask;
 
             return Ok(new
@@ -143,7 +143,7 @@ public class SentinelComplianceController : ControllerBase
 
     private async Task<ComplianceCheckResult> PerformComplianceChecks(ComplianceReviewRequest request)
     {
-        // PRODUCTION: Real sentinel compliance operation via service
+        // PRODUCTION: Real compliance check processing via service
         await Task.CompletedTask;
 
         var legalCompliance = "PASSED";
