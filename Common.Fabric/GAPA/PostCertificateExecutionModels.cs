@@ -512,9 +512,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class GlobalFinalReleaseCompletedEvent
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         public string EventType { get; set; } = "GlobalFinalReleaseCompleted";
 
@@ -534,9 +531,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class LocalPostingRequiredEvent
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         public string EventType { get; set; } = "LocalPostingRequired";
 
@@ -558,9 +552,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class LocalPostingConfirmedEvent
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         public string EventType { get; set; } = "LocalPostingConfirmed";
 
@@ -590,9 +581,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class PostingEscalationEvent
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         public string EventType { get; set; } = "PostingEscalation";
 
@@ -624,9 +612,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class TreasuryOpsDispatchMessage
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         public string InstructionId { get; set; } = string.Empty;
 
@@ -658,9 +643,6 @@ namespace Common.Fabric.GAPA
     {
         public string ActionType { get; set; } = "EXECUTE_LOCAL_POSTING";
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 

@@ -189,9 +189,6 @@ namespace Common.Fabric.Services.TreasuryTransfer
             opsNote.Instructions = GenerateSwiftInstructions(instruction);
 
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var mt103Request = new SwiftMT103Request
             {
@@ -307,9 +304,6 @@ namespace Common.Fabric.Services.TreasuryTransfer
                 "GenericManualOpsConnector: Generating Ops Note for {TransferId}",
                 instruction.TransferId);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var opsNote = new BankOpsNote
             {

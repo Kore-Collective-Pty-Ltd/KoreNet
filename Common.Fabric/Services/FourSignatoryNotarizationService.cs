@@ -93,9 +93,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Notarizing document {DocumentId} with four-signatory workflow", request.DocumentId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var certificateNumber = $"KC-{DateTime.UtcNow:yyyyMMdd}-{notarizationId.Substring(notarizationId.Length - 8)}";
                 var koreId = _koreIdService.GeneratePdfSpecificationKoreId("entity", "USD");
 
@@ -221,9 +218,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Generating release notes for transaction {TransactionId}", request.TransactionId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var koreId = _koreIdService.GeneratePdfSpecificationKoreId("transaction", request.Currency);
 
                 var notarizationRequest = new NotarizationRequest
