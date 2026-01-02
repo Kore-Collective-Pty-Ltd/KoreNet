@@ -1,0 +1,44 @@
+{
+  "certificate_number": "CC-20260102-28D60626",
+  "issue_date": "2026-01-02T12:34:59.226714+00:00",
+  "kore_id": "KORE-TXN-FE871237-8B25",
+  "uetr": "032425D5-4546-40EA-AEE1-1A90CEACC76E",
+  "amount": {
+    "currency": "ZAR",
+    "value": 100000000.0
+  },
+  "compliance_checks": {
+    "kyc_verification": "PASSED",
+    "aml_screening": "CLEARED",
+    "sanctions_check": "PASSED",
+    "sarb_compliance": "COMPLIANT",
+    "basel_iii": "COMPLIANT",
+    "fatf_travel_rule": "COMPLIANT",
+    "ofac_screening": "CLEARED"
+  },
+  "risk_rating": "LOW",
+  "jurisdiction": "South Africa",
+  "transfer_type": "domestic",
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signed": true
+    },
+    {
+      "name": "General Benjii",
+      "role": "System Authority",
+      "signed": true
+    },
+    {
+      "name": "Kore Society Sovereign DAO",
+      "role": "DAO Cooperative",
+      "signed": true
+    },
+    {
+      "name": "Notary Public",
+      "role": "Digital Notarization",
+      "signed": true
+    }
+  ]
+}
