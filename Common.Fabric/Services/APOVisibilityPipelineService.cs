@@ -75,6 +75,7 @@ namespace Common.Fabric.Services
 
         public async Task<APOVisibilityState> GetVisibilityStateAsync(string transactionId)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Getting APO visibility state for {TransactionId}, TraceId: {TraceId}", 
                 transactionId, traceId);
 
@@ -106,6 +107,7 @@ namespace Common.Fabric.Services
 
         public async Task<bool> TransitionStateAsync(string transactionId, APOState targetState, string authorizedBy)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var currentState = await GetVisibilityStateAsync(transactionId);
             var previousState = currentState.CurrentState;
 

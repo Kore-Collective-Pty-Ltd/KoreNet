@@ -541,6 +541,9 @@ namespace Common.Fabric.Services
 
         public async Task<UALHealthData> GetSystemHealthAsync(CancellationToken ct = default)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var workflowId = $"WORKFLOW-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("UAL: Fetching system health");

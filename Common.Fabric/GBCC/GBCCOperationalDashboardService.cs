@@ -422,6 +422,9 @@ namespace Common.Fabric.GBCC
 
         public async Task<GBCCBankOnePager> GenerateBankOnePagerAsync(string bankCode, CancellationToken ct = default)
         {
+            var certificateId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var documentId = $"DOC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var triggerId = $"TRIGGER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("GBCCOperationalDashboardService: Generating bank one-pager for {BankCode}", bankCode);
 
 
@@ -561,6 +564,7 @@ namespace Common.Fabric.GBCC
                 "GBCCOperationalDashboardService: Creating escalation trigger for {TriggerType} affecting {Bank}",
                 triggerType, affectedBank);
 
+            var triggerId = $"TRIG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var rule = _escalationConfig.Rules.Find(r => r.TriggerType == triggerType);
             var severity = rule?.DefaultSeverity ?? KRPTEscalationSeverity.WARNING;
