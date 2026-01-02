@@ -4,20 +4,27 @@ using Microsoft.Extensions.Logging;
 
 namespace Quest.Module.Services;
 
+/// <summary>
+/// PRODUCTION Quest Service
+/// All methods require real Fabric.Data gRPC integration - no hardcoded data or Guid.NewGuid() allowed
+/// </summary>
 public class QuestService : IQuestService
 {
     private readonly ILogger<QuestService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     public QuestService(
         ILogger<QuestService> logger,
         IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger)
+        IStructuredLogger structuredLogger,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
@@ -25,113 +32,218 @@ public class QuestService : IQuestService
 
     // Quest Management
     public Task<Quest> CreateQuestAsync(CreateQuestRequest request)
-        => Task.FromResult(new Quest(Guid.NewGuid().ToString(), request.Title, request.Description, request.Type, QuestState.Draft, request.StartDate, request.EndDate, request.Config ?? new QuestConfig(100, false, true, null), 0, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: CreateQuestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest creation requires real Fabric.Data gRPC integration. No Guid.NewGuid() ID generation allowed in production.");
+    }
 
     public Task<Quest> GetQuestAsync(string questId)
-        => Task.FromResult(new Quest(questId, "Quest", "Description", QuestType.Challenge, QuestState.Active, null, null, new QuestConfig(100, false, true, null), 0, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetQuestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest retrieval requires real Fabric.Data gRPC integration. No hardcoded data allowed in production.");
+    }
 
     public Task<IEnumerable<Quest>> ListQuestsAsync(QuestQuery query)
-        => Task.FromResult<IEnumerable<Quest>>(Array.Empty<Quest>());
+    {
+        _logger.LogError("PRODUCTION: ListQuestsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest listing requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> UpdateQuestAsync(string questId, QuestUpdate update)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UpdateQuestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest update requires real Fabric.Data gRPC integration. No simulated updates allowed in production.");
+    }
 
     public Task<bool> DeleteQuestAsync(string questId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: DeleteQuestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest deletion requires real Fabric.Data gRPC integration. No simulated deletion allowed in production.");
+    }
 
     public Task<bool> PublishQuestAsync(string questId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: PublishQuestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest publishing requires real Fabric.Data gRPC integration. No simulated publishing allowed in production.");
+    }
 
     public Task<bool> ArchiveQuestAsync(string questId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ArchiveQuestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest archiving requires real Fabric.Data gRPC integration. No simulated archiving allowed in production.");
+    }
 
     // Quest Participation
     public Task<QuestParticipation> JoinQuestAsync(string questId, string userId)
-        => Task.FromResult(new QuestParticipation(questId, userId, ParticipationState.Active, 0m, 0, 0, DateTime.UtcNow, null));
+    {
+        _logger.LogError("PRODUCTION: JoinQuestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest joining requires real Fabric.Data gRPC integration. No hardcoded participation allowed in production.");
+    }
 
     public Task<QuestParticipation> GetParticipationAsync(string questId, string userId)
-        => Task.FromResult(new QuestParticipation(questId, userId, ParticipationState.Active, 0m, 0, 0, DateTime.UtcNow, null));
+    {
+        _logger.LogError("PRODUCTION: GetParticipationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Participation retrieval requires real Fabric.Data gRPC integration. No hardcoded data allowed in production.");
+    }
 
     public Task<IEnumerable<QuestParticipation>> GetQuestParticipantsAsync(string questId, ParticipationQuery query)
-        => Task.FromResult<IEnumerable<QuestParticipation>>(Array.Empty<QuestParticipation>());
+    {
+        _logger.LogError("PRODUCTION: GetQuestParticipantsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest participants requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     public Task<IEnumerable<QuestParticipation>> GetUserQuestsAsync(string userId, ParticipationQuery query)
-        => Task.FromResult<IEnumerable<QuestParticipation>>(Array.Empty<QuestParticipation>());
+    {
+        _logger.LogError("PRODUCTION: GetUserQuestsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("User quests requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> LeaveQuestAsync(string questId, string userId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: LeaveQuestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Quest leaving requires real Fabric.Data gRPC integration. No simulated leaving allowed in production.");
+    }
 
     // Objectives & Progress
     public Task<Objective> AddObjectiveAsync(string questId, AddObjectiveRequest request)
-        => Task.FromResult(new Objective(Guid.NewGuid().ToString(), questId, request.Title, request.Description, request.Type, request.TargetValue, request.Order, request.Criteria));
+    {
+        _logger.LogError("PRODUCTION: AddObjectiveAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Objective creation requires real Fabric.Data gRPC integration. No Guid.NewGuid() ID generation allowed in production.");
+    }
 
     public Task<Objective> GetObjectiveAsync(string questId, string objectiveId)
-        => Task.FromResult(new Objective(objectiveId, questId, "Objective", "Description", ObjectiveType.Counter, 100, 0, null));
+    {
+        _logger.LogError("PRODUCTION: GetObjectiveAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Objective retrieval requires real Fabric.Data gRPC integration. No hardcoded data allowed in production.");
+    }
 
     public Task<IEnumerable<Objective>> GetObjectivesAsync(string questId)
-        => Task.FromResult<IEnumerable<Objective>>(Array.Empty<Objective>());
+    {
+        _logger.LogError("PRODUCTION: GetObjectivesAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Objectives listing requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> UpdateObjectiveAsync(string questId, string objectiveId, ObjectiveUpdate update)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UpdateObjectiveAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Objective update requires real Fabric.Data gRPC integration. No simulated updates allowed in production.");
+    }
 
     public Task<bool> DeleteObjectiveAsync(string questId, string objectiveId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: DeleteObjectiveAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Objective deletion requires real Fabric.Data gRPC integration. No simulated deletion allowed in production.");
+    }
 
     public Task<ObjectiveProgress> UpdateProgressAsync(string questId, string userId, UpdateProgressRequest request)
-        => Task.FromResult(new ObjectiveProgress(request.ObjectiveId, userId, request.Value, 100, false, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: UpdateProgressAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Progress update requires real Fabric.Data gRPC integration. No hardcoded progress allowed in production.");
+    }
 
     public Task<IEnumerable<ObjectiveProgress>> GetUserProgressAsync(string questId, string userId)
-        => Task.FromResult<IEnumerable<ObjectiveProgress>>(Array.Empty<ObjectiveProgress>());
+    {
+        _logger.LogError("PRODUCTION: GetUserProgressAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("User progress requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     // Rewards
     public Task<Reward> AddRewardAsync(string questId, AddRewardRequest request)
-        => Task.FromResult(new Reward(Guid.NewGuid().ToString(), questId, request.Name, request.Description, request.Type, request.Value, request.Currency, request.Quantity, 0));
+    {
+        _logger.LogError("PRODUCTION: AddRewardAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Reward creation requires real Fabric.Data gRPC integration. No Guid.NewGuid() ID generation allowed in production.");
+    }
 
     public Task<IEnumerable<Reward>> GetRewardsAsync(string questId)
-        => Task.FromResult<IEnumerable<Reward>>(Array.Empty<Reward>());
+    {
+        _logger.LogError("PRODUCTION: GetRewardsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Rewards listing requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> UpdateRewardAsync(string questId, string rewardId, RewardUpdate update)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UpdateRewardAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Reward update requires real Fabric.Data gRPC integration. No simulated updates allowed in production.");
+    }
 
     public Task<bool> DeleteRewardAsync(string questId, string rewardId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: DeleteRewardAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Reward deletion requires real Fabric.Data gRPC integration. No simulated deletion allowed in production.");
+    }
 
     public Task<RewardClaim> ClaimRewardAsync(string questId, string userId, string rewardId)
-        => Task.FromResult(new RewardClaim(Guid.NewGuid().ToString(), rewardId, userId, DateTime.UtcNow, ClaimState.Claimed));
+    {
+        _logger.LogError("PRODUCTION: ClaimRewardAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Reward claiming requires real Fabric.Data gRPC integration. No Guid.NewGuid() ID generation allowed in production.");
+    }
 
     public Task<IEnumerable<RewardClaim>> GetUserRewardsAsync(string userId)
-        => Task.FromResult<IEnumerable<RewardClaim>>(Array.Empty<RewardClaim>());
+    {
+        _logger.LogError("PRODUCTION: GetUserRewardsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("User rewards requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     // Leaderboard
     public Task<Leaderboard> GetLeaderboardAsync(string questId, LeaderboardQuery query)
-        => Task.FromResult(new Leaderboard(questId, Array.Empty<LeaderboardEntry>(), 0, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetLeaderboardAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Leaderboard requires real Fabric.Data gRPC integration. No empty leaderboard allowed in production.");
+    }
 
     public Task<LeaderboardEntry> GetUserRankAsync(string questId, string userId)
-        => Task.FromResult(new LeaderboardEntry(1, userId, "User", 0m, 0, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetUserRankAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("User rank requires real Fabric.Data gRPC integration. No hardcoded rank allowed in production.");
+    }
 
     public Task<IEnumerable<LeaderboardEntry>> GetTopParticipantsAsync(string questId, int limit = 10)
-        => Task.FromResult<IEnumerable<LeaderboardEntry>>(Array.Empty<LeaderboardEntry>());
+    {
+        _logger.LogError("PRODUCTION: GetTopParticipantsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Top participants requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     // Achievements
     public Task<Achievement> CreateAchievementAsync(CreateAchievementRequest request)
-        => Task.FromResult(new Achievement(Guid.NewGuid().ToString(), request.Name, request.Description, request.Icon, request.Tier, request.Criteria, 0, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: CreateAchievementAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Achievement creation requires real Fabric.Data gRPC integration. No Guid.NewGuid() ID generation allowed in production.");
+    }
 
     public Task<Achievement> GetAchievementAsync(string achievementId)
-        => Task.FromResult(new Achievement(achievementId, "Achievement", "Description", "icon", AchievementTier.Bronze, new AchievementCriteria("counter", 1, null), 0, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetAchievementAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Achievement retrieval requires real Fabric.Data gRPC integration. No hardcoded data allowed in production.");
+    }
 
     public Task<IEnumerable<Achievement>> ListAchievementsAsync(AchievementQuery query)
-        => Task.FromResult<IEnumerable<Achievement>>(Array.Empty<Achievement>());
+    {
+        _logger.LogError("PRODUCTION: ListAchievementsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Achievements listing requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> AwardAchievementAsync(string userId, string achievementId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: AwardAchievementAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Achievement awarding requires real Fabric.Data gRPC integration. No simulated awarding allowed in production.");
+    }
 
     public Task<IEnumerable<UserAchievement>> GetUserAchievementsAsync(string userId)
-        => Task.FromResult<IEnumerable<UserAchievement>>(Array.Empty<UserAchievement>());
+    {
+        _logger.LogError("PRODUCTION: GetUserAchievementsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("User achievements requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     // Analytics
     public Task<QuestAnalytics> GetQuestAnalyticsAsync(string questId, DateTime from, DateTime to)
-        => Task.FromResult(new QuestAnalytics(questId, 0, 0, 0, 0m, 0m, Array.Empty<DailyStats>(), from, to));
+    {
+        _logger.LogError("PRODUCTION: GetQuestAnalyticsAsync requires real analytics integration");
+        throw new InvalidOperationException("Quest analytics requires real analytics integration. No hardcoded analytics allowed in production.");
+    }
 
     public Task<UserQuestStats> GetUserStatsAsync(string userId)
-        => Task.FromResult(new UserQuestStats(userId, 0, 0, 0, 0m, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetUserStatsAsync requires real analytics integration");
+        throw new InvalidOperationException("User stats requires real analytics integration. No hardcoded stats allowed in production.");
+    }
 }

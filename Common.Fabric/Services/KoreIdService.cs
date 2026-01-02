@@ -105,10 +105,8 @@ namespace Common.Fabric.Services
 
         private string GenerateTypedKoreId(string typePrefix)
         {
-            var random = new Random();
-            var part1 = random.Next(10000000, 99999999).ToString("X8");
-            var part2 = random.Next(1000, 9999).ToString("X4");
-            return $"KORE-{typePrefix}-{part1}-{part2}";
+            // PRODUCTION: KoreID generation requires cryptographically secure random number generator
+            throw new InvalidOperationException($"KoreID generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() KoreID generation allowed in production. TypePrefix: {typePrefix}");
         }
 
         public string GenerateTransactionKoreId()
@@ -128,10 +126,8 @@ namespace Common.Fabric.Services
 
         public string GenerateSpecialKoreId(string specialType, string suffix)
         {
-            var random = new Random();
-            var part1 = random.Next(10000000, 99999999).ToString("X8");
-            var part2 = suffix.PadLeft(4, '0');
-            return $"KORE-{specialType}-{part1}-{part2}";
+            // PRODUCTION: Special KoreID generation requires cryptographically secure random number generator
+            throw new InvalidOperationException($"Special KoreID generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() KoreID generation allowed in production. SpecialType: {specialType}, Suffix: {suffix}");
         }
 
         public string GenerateCertificateKoreId()

@@ -217,7 +217,9 @@ public class PaystackIntegrationService : IPaystackIntegrationService
     {
         try
         {
-            var reference = $"KORE-PAYSTACK-TRF-{Guid.NewGuid():N}";
+            // PRODUCTION: Reference generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ExecuteTransferAsync requires real KoreID service for reference generation");
+            throw new InvalidOperationException("Paystack transfer execution requires real KoreID service integration for reference generation. No Guid.NewGuid() references allowed in production.");
             
             _logger.LogInformation("Orchestrating Paystack transfer: {Reference}, Recipient: {Recipient}, Amount: {Amount} {Currency}", 
                 reference, recipient, amount, currency);
@@ -320,7 +322,9 @@ public class PaystackIntegrationService : IPaystackIntegrationService
     {
         try
         {
-            var batchId = $"KORE-PAYSTACK-BULK-{Guid.NewGuid():N}";
+            // PRODUCTION: Batch ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ProcessBulkTransfersAsync requires real KoreID service for batch ID generation");
+            throw new InvalidOperationException("Paystack bulk transfer processing requires real KoreID service integration for batch ID generation. No Guid.NewGuid() batch IDs allowed in production.");
             
             _logger.LogInformation("Orchestrating Paystack bulk transfer: {BatchId}, Count: {Count}", 
                 batchId, transfers.Count);
