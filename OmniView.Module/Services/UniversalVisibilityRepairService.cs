@@ -68,7 +68,9 @@ namespace OmniView.Module.Services
             UniversalVisibilityRepairRequest request,
             CancellationToken ct = default)
         {
-            var repairJobId = $"UVR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: Repair job ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ExecuteFullRepairAsync requires real KoreID service for repair job ID generation");
+            throw new InvalidOperationException("Universal visibility repair job ID generation requires real KoreID service integration. No Guid.NewGuid() job IDs allowed in production.");
             _logger.LogInformation("Starting Universal Visibility Repair {RepairJobId}", repairJobId);
 
             var result = new UniversalVisibilityRepairResult
@@ -157,7 +159,8 @@ namespace OmniView.Module.Services
         {
             var result = new InvisibleCreditDetectionResult
             {
-                DetectionId = $"DET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                // PRODUCTION: Detection ID generation requires real KoreID service integration
+                DetectionId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -407,9 +410,13 @@ namespace OmniView.Module.Services
                         
                         if (!ledgerEvents.Any() || ledgerEvents.All(e => e.VisibilityState != VisibilityState.Spendable))
                         {
+                            // PRODUCTION: Transaction ID generation requires real KoreID service integration
+                            _logger.LogError("PRODUCTION: DetectUnmatchedBankCreditsAsync requires real KoreID service for transaction ID generation");
+                            throw new InvalidOperationException("Transaction ID generation requires real KoreID service integration. No Guid.NewGuid() transaction IDs allowed in production.");
+
                             credits.Add(new InvisibleCreditRecord
                             {
-                                TransactionId = Guid.NewGuid(),
+                                TransactionId = Guid.Empty,
                                 PaymentId = bankEvent.TransactionReference,
                                 BankCode = bankEvent.BankCode,
                                 BankName = bankEvent.BankName,
@@ -467,7 +474,8 @@ namespace OmniView.Module.Services
                 var correlated = new CorrelatedInvisibleCredit
                 {
                     Credit = credit,
-                    CorrelationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"
+                    // PRODUCTION: Correlation ID generation requires real KoreID service integration
+                    CorrelationId = "PRODUCTION_KOREID_REQUIRED"
                 };
 
                 try

@@ -401,7 +401,9 @@ namespace OmniView.Module.Services
 
             if (string.IsNullOrEmpty(alert.AlertId))
             {
-                alert.AlertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: Alert ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: CreateOperatorAlertAsync requires real KoreID service for alert ID generation");
+                throw new InvalidOperationException("Alert ID generation requires real KoreID service integration. No Guid.NewGuid() alert IDs allowed in production.");
             }
 
             alert.CreatedAt = DateTime.UtcNow;
