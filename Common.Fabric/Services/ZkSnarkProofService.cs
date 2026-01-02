@@ -64,6 +64,8 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ZkProofResult> GenerateSettlementProofAsync(SettlementProofRequest request, CancellationToken ct = default)
         {
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating ZK-SNARK settlement proof for transaction {TransactionHash}", 
@@ -206,6 +208,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ZkProofResult> GenerateComplianceProofAsync(ComplianceProofRequest request, CancellationToken ct = default)
         {
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating ZK compliance proof for entity {EntityId}", request.EntityId);
@@ -269,6 +272,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ZkProofResult> GenerateReserveProofAsync(ReserveProofRequest request, CancellationToken ct = default)
         {
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating ZK reserve proof for vault {VaultId}", request.VaultId);
@@ -329,6 +333,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<BatchProofResult> GenerateBatchProofAsync(BatchProofRequest request, CancellationToken ct = default)
         {
+            var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating batch ZK proof for {Count} transactions", request.Transactions.Count);
@@ -384,6 +389,8 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ZkCertificateResult> GenerateSettlementCertificateAsync(SettlementCertificateRequest request, CancellationToken ct = default)
         {
+            var certificateId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating ZK Settlement Certificate for settlement {SettlementId}", 
