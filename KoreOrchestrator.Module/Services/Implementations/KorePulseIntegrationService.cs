@@ -17,49 +17,15 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
     {
     }
 
-    public async Task<KorePulseResponse> TriggerHealthCheckAsync(KorePulseRequest request, CancellationToken ct = default)
+    public Task<KorePulseResponse> TriggerHealthCheckAsync(KorePulseRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KorePulse: Triggering health check for Service={ServiceName}, Metric={MetricType}", 
-            request.ServiceName, request.MetricType);
-
-        await PublishEventAsync("KOREPULSE_HEALTH_CHECK_REQUESTED", request, ct);
-
-        var response = new KorePulseResponse
-        {
-            PulseId = $"KOREPULSE-{Guid.NewGuid():N}",
-            Status = "HEALTHY",
-            HealthScore = 98.5m,
-            Metrics = new Dictionary<string, object>
-            {
-                ["cpu_usage"] = 45.2,
-                ["memory_usage"] = 62.8,
-                ["response_time_ms"] = 125,
-                ["error_rate"] = 0.01
-            }
-        };
-
-        await PublishEventAsync("KOREPULSE_HEALTH_CHECK_COMPLETED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: TriggerHealthCheckAsync requires real KorePulse health monitoring service");
+        throw new InvalidOperationException($"Health check requires real KorePulse health monitoring service integration. No Guid.NewGuid() pulse ID generation or hardcoded metrics allowed in production. ServiceName: {request.ServiceName}");
     }
 
-    public async Task<KorePulseResponse> GetMetricsAsync(KorePulseRequest request, CancellationToken ct = default)
+    public Task<KorePulseResponse> GetMetricsAsync(KorePulseRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KorePulse: Getting metrics for Service={ServiceName}", request.ServiceName);
-
-        var response = new KorePulseResponse
-        {
-            PulseId = $"KOREPULSE-METRICS-{Guid.NewGuid():N}",
-            Status = "RETRIEVED",
-            HealthScore = 98.5m,
-            Metrics = new Dictionary<string, object>
-            {
-                ["uptime_seconds"] = 86400,
-                ["requests_per_second"] = 1250,
-                ["active_connections"] = 450
-            }
-        };
-
-        return response;
+        _logger.LogError("PRODUCTION: GetMetricsAsync requires real KorePulse metrics collection service");
+        throw new InvalidOperationException($"Metrics retrieval requires real KorePulse metrics collection service integration. No Guid.NewGuid() pulse ID generation or hardcoded metrics allowed in production. ServiceName: {request.ServiceName}");
     }
 }
