@@ -181,7 +181,9 @@ namespace OmniView.Module.Services
 
             if (string.IsNullOrEmpty(ledgerEvent.EventId))
             {
-                ledgerEvent.EventId = $"EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: Event ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: TrackLedgerEventAsync requires real KoreID service for event ID generation");
+                throw new InvalidOperationException("Ledger event ID generation requires real KoreID service integration. No Guid.NewGuid() event IDs allowed in production.");
             }
 
             ledgerEvent.Timestamp = DateTime.UtcNow;
