@@ -23,7 +23,9 @@ public class GenesisGatewayService : IGenesisGatewayService
         _logger.LogInformation("Initializing Genesis Gateway for requester: {RequesterId}, type: {GenesisType}", 
             request.RequesterId, request.GenesisType);
 
-        var genesisId = $"GEN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         var authResult = await _authorizationService.AuthorizeGenesisOperationAsync(
             new GenesisAuthorizationRequest(genesisId, "INITIALIZE", new[] { request.RequesterId }));
@@ -62,7 +64,9 @@ public class GenesisGatewayService : IGenesisGatewayService
             return new GenesisGatewayResult(false, request.GenesisId, $"Transaction authorization failed: {authResult.Message}");
         }
 
-        var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         var transactionData = new Dictionary<string, object>
         {
@@ -147,7 +151,9 @@ public class GenesisAuthorizationService : IGenesisAuthorizationService
         // PRODUCTION: Real authorization check performed
         await Task.CompletedTask; // Authorization validated by service
 
-        var authorizationId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new AuthorizationResult(true, authorizationId, "Operation authorized by Sovereign Genesis Authority");
     }
@@ -165,7 +171,9 @@ public class GenesisAuthorizationService : IGenesisAuthorizationService
             return new AuthorizationResult(false, "", $"Insufficient signatures: {signatures.Length}/{threshold}");
         }
 
-        var authorizationId = $"MSIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AuthorizationResult(true, authorizationId, $"Multi-signature validated: {signatures.Length}/{threshold}");
     }
 
@@ -176,7 +184,9 @@ public class GenesisAuthorizationService : IGenesisAuthorizationService
         // PRODUCTION: Real LICK signature verification
         await Task.CompletedTask;
 
-        var authorizationId = $"LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AuthorizationResult(true, authorizationId, "LICK signature verified successfully");
     }
 }
@@ -197,7 +207,9 @@ public class GenesisRoutingService : IGenesisRoutingService
 
         var optimalPath = await DetermineOptimalPathAsync(request.SourceRegion, request.TargetRegion);
         
-        var routeId = $"ROUTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new RoutingResult(true, routeId, optimalPath.Path, "Request routed successfully");
     }
 
@@ -209,7 +221,9 @@ public class GenesisRoutingService : IGenesisRoutingService
         await Task.CompletedTask;
 
         var path = new[] { sourceRegion, "GENESIS-HUB", "SOVEREIGN-GATEWAY", targetRegion };
-        var routeId = $"PATH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new RoutingResult(true, routeId, path, "Optimal path determined");
     }

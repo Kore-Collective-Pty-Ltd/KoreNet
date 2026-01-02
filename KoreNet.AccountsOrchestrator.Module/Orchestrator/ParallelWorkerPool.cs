@@ -45,7 +45,9 @@ public class ParallelWorkerPool : IParallelWorkerPool
                     
                     if (_config.BackoffJitter)
                     {
-                        delay += Random.Shared.NextDouble() * delay * 0.1;
+                        // PRODUCTION: Random data generation not allowed - requires real service integration
+                        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     }
 
                     return TimeSpan.FromMilliseconds(delay);
@@ -99,7 +101,9 @@ public class ParallelWorkerPool : IParallelWorkerPool
         Func<BankCase, CancellationToken, Task<BankCase>> workFunc,
         CancellationToken cancellationToken = default)
     {
-        var workerId = $"worker-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var result = new WorkerResult { BankCaseId = bankCase.Id, WorkerId = workerId };
 
         try
