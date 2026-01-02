@@ -9,6 +9,7 @@ namespace Common.Fabric.Models
     /// </summary>
     public class GlobalContext
     {
+        public string ContextId { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string OperationId { get; set; } = string.Empty;
         public string OperationType { get; set; } = string.Empty;
@@ -48,6 +49,7 @@ namespace Common.Fabric.Models
     /// </summary>
     public class KorePassport
     {
+        public string PassportId { get; set; } = string.Empty;
         public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
         public DateTime ExpiresAt { get; set; } = DateTime.UtcNow.AddHours(24);
         
@@ -121,6 +123,7 @@ namespace Common.Fabric.Models
     /// </summary>
     public class SymbolicContext
     {
+        public string SymbolicId { get; set; } = string.Empty;
         
         // Symbolic attributes
         public List<string> SymbolicTags { get; set; } = new(); // "flashloan", "credit-line", "sovereign", etc.

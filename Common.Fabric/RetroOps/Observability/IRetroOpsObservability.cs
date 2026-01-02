@@ -25,6 +25,7 @@ namespace Common.Fabric.RetroOps.Observability
 
     public class AlertEvent
     {
+        public string AlertId { get; set; } = string.Empty;
         public string RunId { get; set; } = string.Empty;
         public AlertSeverity Severity { get; set; } = AlertSeverity.Warning;
         public string AlertType { get; set; } = string.Empty;
