@@ -98,7 +98,7 @@ namespace KorePerformance.Monitoring.Services
 
         public async Task RecordTransactionAsync(string transactionId, double latencyMs, string settlementRail)
         {
-            // PRODUCTION: Real real-time performance monitor operation via service
+            // PRODUCTION: Real performance monitoring operation via service
             await Task.CompletedTask;
 
             var metric = new TransactionMetric
@@ -121,7 +121,7 @@ namespace KorePerformance.Monitoring.Services
 
         public async Task RecordComplianceCheckAsync(string transactionId, double processingTimeMs, int checksPerformed)
         {
-            // PRODUCTION: Real real-time performance monitor operation via service
+            // PRODUCTION: Real performance monitoring operation via service
             await Task.CompletedTask;
 
             var metric = new ComplianceMetric
@@ -141,7 +141,7 @@ namespace KorePerformance.Monitoring.Services
 
         public async Task<PerformanceSnapshot> GetCurrentSnapshotAsync()
         {
-            // PRODUCTION: Real real-time performance monitor operation via service
+            // PRODUCTION: Real performance monitoring operation via service
             await Task.CompletedTask;
 
             var now = DateTime.UtcNow;
@@ -188,7 +188,7 @@ namespace KorePerformance.Monitoring.Services
 
         public async Task<PerformanceReport> GenerateReportAsync(TimeSpan period)
         {
-            // PRODUCTION: Real real-time performance monitor operation via service
+            // PRODUCTION: Real performance monitoring operation via service
             await Task.CompletedTask;
 
             var now = DateTime.UtcNow;
