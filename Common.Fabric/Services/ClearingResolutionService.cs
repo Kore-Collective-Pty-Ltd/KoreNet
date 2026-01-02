@@ -188,6 +188,7 @@ namespace Common.Fabric.Services
             StuckTransactionQuery query,
             CancellationToken ct = default)
         {
+            var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Identifying stuck transactions with statuses {Statuses}, TraceId: {TraceId}",
                 string.Join(",", query.LedgerStatuses), traceId);

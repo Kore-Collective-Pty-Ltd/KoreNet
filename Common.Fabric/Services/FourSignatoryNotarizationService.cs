@@ -89,6 +89,7 @@ namespace Common.Fabric.Services
 
         public async Task<NotarizationResult> NotarizeDocumentAsync(NotarizationRequest request, CancellationToken ct = default)
         {
+            var notarizationId = $"NOTARIZE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Notarizing document {DocumentId} with four-signatory workflow", request.DocumentId);
@@ -214,6 +215,7 @@ namespace Common.Fabric.Services
 
         public async Task<ReleaseNotesResult> GenerateReleaseNotesAsync(ReleaseNotesRequest request, CancellationToken ct = default)
         {
+            var releaseId = $"RELEASE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating release notes for transaction {TransactionId}", request.TransactionId);

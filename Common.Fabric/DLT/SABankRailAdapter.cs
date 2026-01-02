@@ -47,6 +47,8 @@ namespace Common.Fabric.DLT
                     "Executing transfer via {BankName}: {Amount} {Currency} from {Source} to {Dest}",
                     _bankConfig.BankName, amount, currency, sourceAccount, destinationAccount);
 
+                var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var evidenceId = $"EVID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var bankReference = GenerateBankReference();
                 var timestamp = DateTimeOffset.UtcNow;
 
@@ -132,6 +134,7 @@ namespace Common.Fabric.DLT
             CancellationToken ct = default)
         {
             var timestamp = DateTimeOffset.UtcNow;
+            var messageId = koreId;
 
             var mt103 = $@"{{1:F01{_bankConfig.SwiftCode}AXXX0000000000}}
 {{2:I103{_bankConfig.SwiftCode}XXXXN}}
@@ -173,6 +176,7 @@ BENEFICIARY ADDRESS
             CancellationToken ct = default)
         {
             var timestamp = DateTimeOffset.UtcNow;
+            var messageId = koreId;
 
             var pacs008 = $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
