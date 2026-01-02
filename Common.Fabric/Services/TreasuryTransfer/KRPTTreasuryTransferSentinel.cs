@@ -428,7 +428,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             return new KRPTTreasuryTransferTrigger
             {
                 TriggerType = KRPTTreasuryTransferSchema.SchemaVersion,
-                TriggerId = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 48),
+                TriggerId = "PRODUCTION_KOREID_REQUIRED".Substring(0, 48),
                 Timestamp = DateTime.UtcNow,
                 Request = new TreasuryTransferRequest
                 {
@@ -478,7 +478,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
         public static KRPTTreasuryTransferTrigger CreateOmegaUltraSample()
         {
             var sample = CreateStandardSample();
-            sample.TriggerId = $"KRPT-OMEGA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 48);
+            sample.TriggerId = "PRODUCTION_KOREID_REQUIRED".Substring(0, 48);
             sample.Request.ExecutionProfile = ExecutionProfile.OMEGA_ULTRA;
             sample.Request.Amount = 10000000.00m;
             sample.Request.ReferenceLine = "Treasury Transfer - OMEGA_ULTRA Profile";
@@ -497,7 +497,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
         public static KRPTTreasuryTransferTrigger CreateCelestialQuantumSample()
         {
             var sample = CreateStandardSample();
-            sample.TriggerId = $"KRPT-CELESTIAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 48);
+            sample.TriggerId = "PRODUCTION_KOREID_REQUIRED".Substring(0, 48);
             sample.Request.ExecutionProfile = ExecutionProfile.CELESTIAL_QUANTUM;
             sample.Request.Amount = 100000000.00m;
             sample.Request.Currency = "USD";

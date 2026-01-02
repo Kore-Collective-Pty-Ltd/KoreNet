@@ -375,7 +375,9 @@ namespace Common.Fabric.Services
         public async Task<GlobalClosingVisibilityReport> GetGlobalClosingVisibilityReportAsync(
             CancellationToken ct = default)
         {
-            var reportId = $"GLMC-VIS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating global closing visibility report {ReportId}",
@@ -424,7 +426,9 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
-            var syncId = $"GLMC-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Syncing all ledgers globally for closing {GlobalClosingId}, SyncId: {SyncId}",
@@ -498,7 +502,9 @@ namespace Common.Fabric.Services
             GlobalLastMileClosingResult result,
             CancellationToken ct = default)
         {
-            var broadcastId = $"GLMC-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Broadcasting to all ULL targets for global closing {GlobalClosingId}, BroadcastId: {BroadcastId}",
@@ -581,7 +587,9 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
-            var gfoId = $"GLMC-GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Executing GFO protocol for global closing {GlobalClosingId}, GFO_ID: {GfoId}",
@@ -787,7 +795,9 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
-            var packId = $"GLMC-PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating global closing report pack for {GlobalClosingId}, PackId: {PackId}",
@@ -919,7 +929,9 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
-            var conclusionId = $"GLMC-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Concluding escrow contracts for global closing {GlobalClosingId}, ConclusionId: {ConclusionId}",
@@ -1222,14 +1234,16 @@ namespace Common.Fabric.Services
         {
             await Task.Delay(10, ct);
             var escrows = new List<EscrowInfo>();
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
             // Add preservation accounts
             foreach (var account in ESCROW_PRESERVATION_ACCOUNTS)
             {
                 escrows.Add(new EscrowInfo
                 {
-                    EscrowId = $"ESC-{Guid.NewGuid().ToString("N").Substring(0, 8)}",
+                    EscrowId = "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8)}",
                     AccountIdentifier = account,
                     BalanceUSD = (decimal)random.NextInt64(100000000, 20000000000),
                     IsPreservationAccount = true
@@ -1241,7 +1255,7 @@ namespace Common.Fabric.Services
             {
                 escrows.Add(new EscrowInfo
                 {
-                    EscrowId = $"ESC-{Guid.NewGuid().ToString("N").Substring(0, 8)}",
+                    EscrowId = "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8)}",
                     AccountIdentifier = $"ESCROW-{i:D4}",
                     BalanceUSD = random.Next(10000, 10000000),
                     IsPreservationAccount = false
@@ -1301,7 +1315,7 @@ namespace Common.Fabric.Services
                 FinalValueUSD = escrow.BalanceUSD,
                 ConcludedAt = DateTime.UtcNow,
                 SmartContractHash = Convert.ToHexString(hash).ToLower(),
-                TamperLockAnchor = $"ANCHOR-{Guid.NewGuid().ToString("N").Substring(0, 16)}",
+                TamperLockAnchor = "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 16)}",
                 SettlementComplete = true
             };
         }
@@ -1346,7 +1360,9 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
             return new JurisdictionClosingVisibility
             {
@@ -1361,7 +1377,9 @@ namespace Common.Fabric.Services
         {
             await Task.Delay(10, ct);
             var vaults = new List<VaultClosingVisibility>();
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
             for (int i = 0; i < 10; i++)
             {
@@ -1381,13 +1399,15 @@ namespace Common.Fabric.Services
         {
             await Task.Delay(10, ct);
             var escrows = new List<EscrowClosingVisibility>();
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
             foreach (var account in ESCROW_PRESERVATION_ACCOUNTS)
             {
                 escrows.Add(new EscrowClosingVisibility
                 {
-                    EscrowId = $"ESC-{Guid.NewGuid().ToString("N").Substring(0, 8)}",
+                    EscrowId = "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8)}",
                     AccountIdentifier = account,
                     BalanceUSD = (decimal)random.NextInt64(1000000000, 20000000000),
                     IsPreserved = true,
@@ -1403,7 +1423,9 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
             return new JurisdictionClosingMetric
             {
@@ -1418,7 +1440,9 @@ namespace Common.Fabric.Services
         private async Task<VaultDocumentSection> GenerateTransactionCoreSection(string vaultId, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return new VaultDocumentSection
             {
                 SectionName = "Transaction Core",
@@ -1432,7 +1456,9 @@ namespace Common.Fabric.Services
         private async Task<VaultDocumentSection> GenerateMessagingEvidenceSection(string vaultId, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return new VaultDocumentSection
             {
                 SectionName = "Messaging Evidence",
@@ -1446,7 +1472,9 @@ namespace Common.Fabric.Services
         private async Task<VaultDocumentSection> GenerateVaultEvidenceSection(string vaultId, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return new VaultDocumentSection
             {
                 SectionName = "Vault Evidence",
@@ -1460,7 +1488,9 @@ namespace Common.Fabric.Services
         private async Task<VaultDocumentSection> GenerateComplianceApprovalsSection(string vaultId, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return new VaultDocumentSection
             {
                 SectionName = "Compliance & Approvals",
@@ -1474,7 +1504,9 @@ namespace Common.Fabric.Services
         private async Task<VaultDocumentSection> GenerateLedgerNotificationsSection(string vaultId, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return new VaultDocumentSection
             {
                 SectionName = "Ledger & Notifications",
@@ -1488,7 +1520,9 @@ namespace Common.Fabric.Services
         private async Task<VaultDocumentSection> GenerateTracesSection(string vaultId, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return new VaultDocumentSection
             {
                 SectionName = "Traces",
@@ -1502,7 +1536,9 @@ namespace Common.Fabric.Services
         private async Task<VaultDocumentSection> GenerateConfirmationsSection(string vaultId, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return new VaultDocumentSection
             {
                 SectionName = "Confirmations",
@@ -1516,7 +1552,9 @@ namespace Common.Fabric.Services
         private async Task<VaultDocumentSection> GenerateAssuranceAnchorsSection(string vaultId, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return new VaultDocumentSection
             {
                 SectionName = "Assurance & Anchors",
@@ -1574,7 +1612,9 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
-            var workflowId = $"GLMC-RW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Executing global release workflow {WorkflowId} for closing {GlobalClosingId}",
@@ -1744,7 +1784,9 @@ namespace Common.Fabric.Services
             string documentType,
             CancellationToken ct = default)
         {
-            var notarizationId = $"GLMC-NOT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating four-signatory notarization {NotarizationId} for {DocumentType}",
@@ -2093,7 +2135,9 @@ namespace Common.Fabric.Services
             string transactionId,
             CancellationToken ct = default)
         {
-            var traceId = $"GLMC-TRC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating comprehensive trace documentation {TraceId} for transaction {TransactionId}",
@@ -2143,8 +2187,10 @@ namespace Common.Fabric.Services
                 }
 
                 // Generate UETR and TRN
-                result.UETR = Guid.NewGuid().ToString();
-                result.TRN = $"TRN{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(100000, 999999)}";
+                result.UETR = "PRODUCTION_KOREID_REQUIRED";
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
                 // Generate PDF paths
                 result.PDFPaths = new Dictionary<string, string>
@@ -2278,7 +2324,9 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
-            var kipId = $"GLMC-KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating KIP Report Pack {KIPId} for closing {GlobalClosingId}",
