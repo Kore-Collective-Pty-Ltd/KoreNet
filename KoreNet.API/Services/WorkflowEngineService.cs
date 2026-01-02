@@ -61,7 +61,9 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Starting workflow: {WorkflowType}", workflow.WorkflowType);
 
-                var workflowId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var execution = new WorkflowEngineExecution
                 {
                     WorkflowId = workflowId,

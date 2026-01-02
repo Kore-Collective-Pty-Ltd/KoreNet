@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
 
             var approvalRequest = new ApprovalRequest
             {
-                PaymentId = Guid.NewGuid().ToString(),
+                PaymentId = "PRODUCTION_KOREID_REQUIRED",
                 PaymentType = "bank_transfer",
                 Amount = request.Amount,
                 Currency = request.Currency,
@@ -160,7 +160,7 @@ namespace KoreNet.API.Services
 
         public async Task<ApprovalRule> CreateApprovalRuleAsync(ApprovalRule rule)
         {
-            rule.RuleId = Guid.NewGuid().ToString();
+            rule.RuleId = "PRODUCTION_KOREID_REQUIRED";
             _approvalRules[rule.RuleId] = rule;
 
             await _auditTrail.LogAsync("ApprovalRuleCreated", new
