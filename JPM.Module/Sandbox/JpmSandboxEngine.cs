@@ -55,7 +55,9 @@ namespace JPM.Module.Sandbox
         {
             try
             {
-                var sandboxId = $"JPM-SANDBOX-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: Sandbox ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: CreateSandboxAsync requires real KoreID service for sandbox ID generation");
+                throw new InvalidOperationException("JPM Sandbox creation requires real KoreID service integration for sandbox ID generation. No Guid.NewGuid() sandbox IDs allowed in production.");
                 
                 _logger.LogInformation("[JPM-SANDBOX] Creating sandbox {SandboxId}", sandboxId);
 
@@ -466,7 +468,9 @@ namespace JPM.Module.Sandbox
                 actionsPerformed.Add("Release notification sent");
 
                 // Generate audit trail
-                var auditTrailId = $"AUDIT-FR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: Audit trail ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: ForceReleaseLedgerAsync requires real KoreID service for audit trail ID generation");
+                throw new InvalidOperationException("JPM forced release audit trail requires real KoreID service integration for audit trail ID generation. No Guid.NewGuid() audit trail IDs allowed in production.");
                 actionsPerformed.Add($"Audit trail created: {auditTrailId}");
 
                 await LogTraceAsync(request.TransactionId, "FORCED_RELEASE_COMPLETED", "JpmSandboxEngine", "WARN",
