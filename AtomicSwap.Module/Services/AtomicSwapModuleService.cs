@@ -47,7 +47,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             var timelockExpiry = DateTime.UtcNow.AddSeconds(request.TimelockSeconds);
 
             // Create HTLC on source chain via KoreChain
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -101,7 +103,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         {
             _logger.LogInformation("Participating in swap {SwapId} on chain {Chain}", swapId, chain);
 
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-PART-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -147,7 +151,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         {
             _logger.LogInformation("Redeeming swap {SwapId}", swapId);
 
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-REDEEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -193,7 +199,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         {
             _logger.LogInformation("Refunding swap {SwapId}", swapId);
 
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-REFUND-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -277,7 +285,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             var (_, secretHash) = GenerateSecretPair();
             var timelockExpiry = DateTime.UtcNow.AddSeconds(request.TimelockSeconds);
 
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-XCHAIN-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -330,7 +340,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         {
             _logger.LogInformation("Completing cross-chain swap {SwapId}", swapId);
 
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-XCOMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -380,7 +392,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             var htlcId = GenerateHTLCId(request.Chain);
             var timelockExpiry = DateTime.UtcNow.AddSeconds(request.TimelockSeconds);
 
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-HTLC-{DateTime.UtcNow:yyyyMMddHHmmss}-{htlcId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -431,7 +445,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             _logger.LogInformation("Claiming HTLC {HTLCId}", htlcId);
 
             var chain = ExtractChainFromHTLCId(htlcId);
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-CLAIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{htlcId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -474,7 +490,9 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             _logger.LogInformation("Refunding HTLC {HTLCId}", htlcId);
 
             var chain = ExtractChainFromHTLCId(htlcId);
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = $"PID-HTLCREF-{DateTime.UtcNow:yyyyMMddHHmmss}-{htlcId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -538,8 +556,12 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         var chainStats = SupportedChains.Select(chain => new ChainStatisticsDto
         {
             Chain = chain,
-            SwapCount = Random.Shared.Next(10, 100),
-            VolumeUsd = Random.Shared.Next(100000, 10000000)
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         }).ToList();
 
         return Task.FromResult(new SystemStatisticsResult
