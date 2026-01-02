@@ -106,7 +106,7 @@ public class TreasuryGenesisEnforcementHandler
         // Create human ACK request
         var ackRequest = new HumanAckRequest
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             EventType = TreasuryGenesisEnforcementTrigger.EventType,
             CorrelationId = eventPayload.CorrelationId,
             Bank = eventPayload.Bank,
@@ -195,7 +195,7 @@ public class TreasuryGenesisEnforcementHandler
         var result = new HandlerResult
         {
             EventType = TreasuryGenesisEnforcementTrigger.EventType,
-            CorrelationId = Guid.NewGuid(),
+            CorrelationId = Guid.Empty,
             HandledAt = DateTime.UtcNow
         };
 
@@ -213,7 +213,7 @@ public class TreasuryGenesisEnforcementHandler
             // Write audit record for ACK
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = "PRODUCTION_KOREID_REQUIRED",
                 Type = "TREASURY_GENESIS_HUMAN_ACK",
                 Action = "HumanAcknowledgment",
                 ResourceId = ackRequestId.ToString(),

@@ -58,7 +58,7 @@ public class SentinelLiveMonitorPersistenceService : ISentinelLiveMonitorPersist
         {
             var entity = new SentinelLiveMonitorStateEntity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 StateId = state.StateId.ToString(),
                 MonitorMode = state.CurrentMode.ToString(),
                 HealthStatus = state.HealthStatus.ToString(),
@@ -182,7 +182,7 @@ public class SentinelLiveMonitorPersistenceService : ISentinelLiveMonitorPersist
         {
             var entity = new SentinelLiveMonitorAlertEntity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 AlertId = alert.AlertId.ToString(),
                 Condition = alert.Condition.ToString(),
                 Severity = alert.Severity.ToString(),
@@ -283,7 +283,7 @@ public class SentinelLiveMonitorPersistenceService : ISentinelLiveMonitorPersist
         {
             var entity = new SentinelLiveMonitorArtifactEntity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 ArtifactId = artifact.ArtifactId.ToString(),
                 ArtifactType = artifact.Type.ToString(),
                 CorrelationId = artifact.CorrelationId,
@@ -361,7 +361,7 @@ public class SentinelLiveMonitorPersistenceService : ISentinelLiveMonitorPersist
         {
             var entity = new SentinelLiveMonitorRecoveryEntity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 RecoveryId = recovery.RecoveryId.ToString(),
                 TriggeringCondition = recovery.TriggeringCondition.ToString(),
                 TriggeringAlertId = recovery.TriggeringAlertId,
@@ -478,7 +478,7 @@ public class SentinelLiveMonitorPersistenceService : ISentinelLiveMonitorPersist
             {
                 var entity = new SentinelLiveMonitorDownstreamSystemEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Guid.Empty,
                     SystemId = system.SystemId,
                     SystemName = system.SystemName,
                     Status = system.Status.ToString(),
@@ -534,7 +534,7 @@ public class SentinelLiveMonitorPersistenceService : ISentinelLiveMonitorPersist
         {
             var entity = new SentinelLiveMonitorAuthorityChainLinkEntity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 ChainId = chainId,
                 Position = link.Position,
                 Authority = link.Authority,
