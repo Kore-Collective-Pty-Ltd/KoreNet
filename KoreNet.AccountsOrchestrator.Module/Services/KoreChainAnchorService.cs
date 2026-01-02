@@ -161,20 +161,9 @@ public class KoreChainAnchorService : IKoreChainAnchorService
     {
         _logger.LogInformation("Anchoring evidence hash for {EvidenceType}", evidenceType);
 
-        var payload = new AnchorPayload
-        {
-            ArtifactType = "EVIDENCE_HASH",
-            ArtifactId = Guid.NewGuid().ToString(),
-            Hash = evidenceHash,
-            Metadata = new Dictionary<string, string>
-            {
-                { "EvidenceType", evidenceType },
-                { "SourceId", sourceId },
-                { "AnchoredAt", DateTime.UtcNow.ToString("O") }
-            }
-        };
-
-        return await AnchorToKoreChainAsync(payload, cancellationToken);
+        // PRODUCTION: Artifact ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: AnchorEvidenceHashAsync requires real KoreID service for artifact ID generation");
+        throw new InvalidOperationException("Evidence hash artifact ID generation requires real KoreID service integration. No Guid.NewGuid() artifact IDs allowed in production.");
     }
 
     private async Task<AnchorReceipt> AnchorToKoreChainAsync(AnchorPayload payload, CancellationToken cancellationToken)
