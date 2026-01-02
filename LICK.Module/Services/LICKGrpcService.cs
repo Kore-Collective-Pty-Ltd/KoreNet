@@ -327,7 +327,9 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         {
             _logger.LogInformation("Generating four-signatory notarization for document {DocumentId}", request.DocumentId);
 
-            var notarizationId = $"NOTARY-{Guid.NewGuid():N}".ToUpper();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var signatoryRecords = new List<SignatoryRecord>();
             var allSignaturesValid = true;
 
