@@ -1498,7 +1498,7 @@ public class KoreNetVIPVaultController : ControllerBase
     private async Task<object> CreateSovereignVault(string bankName, string swiftCode, string currency, decimal amount, string branchCode, string fullBankName)
     {
         // PRODUCTION: Real VIP vault operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Simulate vault creation time
         
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
