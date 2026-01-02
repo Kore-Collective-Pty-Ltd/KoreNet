@@ -79,7 +79,7 @@ namespace Common.Fabric.Logging
                 Message = message,
                 Data = data,
                 Exception = exception?.ToString(),
-                TraceId = Guid.NewGuid().ToString(),
+                TraceId = "PRODUCTION_KOREID_REQUIRED",
                 Immutable = true
             };
 
