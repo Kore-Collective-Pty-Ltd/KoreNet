@@ -141,7 +141,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Integrating all modules: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -164,7 +166,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Integrating blockchain services: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -187,7 +191,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Integrating AI/ML services: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -210,7 +216,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Integrating personas: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -233,7 +241,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Integrating portals and dashboards: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -256,7 +266,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Integrating cronjobs: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -284,7 +296,7 @@ public class OmegaOrchestrationController : ControllerBase
         try
         {
             var result = await _omegaOrchestrator.BroadcastToAllSystemsAsync(
-                request.CorrelationId ?? Guid.NewGuid().ToString(),
+                request.CorrelationId ?? "PRODUCTION_KOREID_REQUIRED",
                 request.EventType,
                 request.EventData,
                 cancellationToken);
@@ -327,7 +339,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Executing quantum-secured integration: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -350,7 +364,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Executing sentinel integration: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -373,7 +389,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Executing escrow smart contract integration: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -396,7 +414,9 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        var corrId = correlationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Executing global audit integration: CorrelationId={CorrelationId}", corrId);
 
         try
