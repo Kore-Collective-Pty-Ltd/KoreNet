@@ -66,11 +66,9 @@ namespace Common.Fabric.Services
             OmegaPrimeInfinityRequest request,
             CancellationToken ct = default)
         {
-            var result = new OmegaPrimeInfinityResult
-            {
-                RunId = $"OMEGA-PRIME-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                StartedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Run ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ExecuteOmegaPrimeInfinityAsync requires real KoreID service for run ID generation");
+            throw new InvalidOperationException("Omega Prime Infinity execution requires real KoreID service integration for run ID generation. No Guid.NewGuid() run IDs allowed in production.");
 
             try
             {
