@@ -155,9 +155,10 @@ builder.Services.AddScoped<Common.Fabric.Services.IComprehensiveTraceGenerationS
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
 
-// Liquidity Pool Registry and Credit Allocation Services
-builder.Services.AddSingleton<KoreNet.API.Services.ILiquidityPoolRegistry, KoreNet.API.Services.LiquidityPoolRegistry>();
-builder.Services.AddScoped<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
+// Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
+// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
+builder.Services.AddScoped<Common.Fabric.Services.IUniversalAbstractionLayer, Common.Fabric.Services.UniversalAbstractionLayerService>();
+builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 
