@@ -62,6 +62,8 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrTokenResult> CreateSkrTokenAsync(SkrTokenRequest request, CancellationToken ct = default)
         {
+            var skrId = $"SKR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
@@ -203,6 +205,8 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrCollateralizationResult> CollateralizeSkrAsync(SkrCollateralizationRequest request, CancellationToken ct = default)
         {
+            var collateralId = $"COLL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
@@ -543,6 +547,8 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrLiquidationResult> LiquidateSkrAsync(SkrLiquidationRequest request, CancellationToken ct = default)
         {
+            var liquidationId = $"LIQ-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
