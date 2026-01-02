@@ -156,16 +156,10 @@ namespace Common.Fabric.Services
                     DestinationAccount = "PRODUCTION_KOREID_REQUIRED",
                     BeneficiaryName = "KoreNet Treasury",
                     OriginatorName = "JP Morgan Chase",
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
                     VaultId = "PRODUCTION_KOREID_REQUIRED",
                     CorridorHash = ComputeSha256Hash($"JPM-CORRIDOR-{accountId}-{DateTime.UtcNow:O}"),
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     Mt103Message = GenerateMt103Message(accountId, currency),
                     Mt202Message = GenerateMt202Message(accountId, currency),
                     Pacs008Message = GeneratePacs008Message(accountId, currency)
@@ -199,9 +193,6 @@ namespace Common.Fabric.Services
                     DestinationAccount = "PRODUCTION_KOREID_REQUIRED",
                     BeneficiaryName = "KoreNet Operations",
                     OriginatorName = "Wise Business",
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
                     VaultId = "PRODUCTION_KOREID_REQUIRED",
@@ -242,9 +233,6 @@ namespace Common.Fabric.Services
                     DestinationAccount = "PRODUCTION_KOREID_REQUIRED",
                     BeneficiaryName = "KoreNet VX Operations",
                     OriginatorName = "VX Financial",
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
                     VaultId = "PRODUCTION_KOREID_REQUIRED",
@@ -288,9 +276,6 @@ namespace Common.Fabric.Services
                     DestinationAccount = "PRODUCTION_KOREID_REQUIRED",
                     BeneficiaryName = "KoreNet Beneficiary",
                     OriginatorName = "KoreNet Treasury",
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
                     VaultId = vaultId,
@@ -376,9 +361,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("OMEGA PRIME INFINITY++: Generating Sovereign LICK signature for transaction {TransactionId}", transactionId);
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Generate Sovereign Sign
                 var sovereignPayload = $"SOVEREIGN|{transactionId}|{payload}|{timestamp}";
@@ -996,9 +978,6 @@ namespace Common.Fabric.Services
                 pack.SpendabilityCert = new SpendabilityCertificate
                 {
                     CertificateId = "PRODUCTION_KOREID_REQUIRED",
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     TransactionId = transaction.TransactionId,
                     Amount = transaction.Amount,
                     Currency = transaction.Currency,
@@ -1317,7 +1296,7 @@ namespace Common.Fabric.Services
 
         private string GenerateMt103Message(string accountId, string currency)
         {
-            return $@"PRODUCTION_KOREID_REQUIRED"
+            return $@"{{1:F01KORENETXXAXXX0000000000}}{{2:I103BENEFBANKXXXXN}}{{4:
 :20:{DateTime.UtcNow:yyyyMMddHHmmss}
 :23B:CRED
 :32A:{DateTime.UtcNow:yyMMdd}{currency}{GenerateRandomAmount(100000, 50000000):F2}
@@ -1331,7 +1310,7 @@ BENEFICIARY NAME
 
         private string GenerateMt202Message(string accountId, string currency)
         {
-            return $@"PRODUCTION_KOREID_REQUIRED"
+            return $@"{{1:F01KORENETXXAXXX0000000000}}{{2:I202BENEFBANKXXXXN}}{{4:
 :20:{DateTime.UtcNow:yyyyMMddHHmmss}
 :21:RELATED-REF
 :32A:{DateTime.UtcNow:yyMMdd}{currency}{GenerateRandomAmount(100000, 50000000):F2}
