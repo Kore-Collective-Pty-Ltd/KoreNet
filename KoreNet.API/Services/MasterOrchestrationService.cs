@@ -38,13 +38,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Executing master workflow: {WorkflowName}", workflow.WorkflowName);
 
-            var result = new MasterOrchestrationResult
-            {
-                WorkflowId = $"MASTER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                WorkflowName = workflow.WorkflowName,
-                StartTime = DateTime.UtcNow,
-                Phases = new List<WorkflowPhase>()
-            };
+            // PRODUCTION: Workflow ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ExecuteMasterWorkflowAsync requires real KoreID service for workflow ID generation");
+            throw new InvalidOperationException("Master workflow execution requires real KoreID service integration for workflow ID generation. No Guid.NewGuid() workflow IDs allowed in production.");
 
             try
             {
@@ -204,69 +200,18 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Coordinating global operations across {Count} modules", modules.Count);
 
-            var status = new GlobalCoordinationStatus
-            {
-                CoordinationId = $"COORD-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                Timestamp = DateTime.UtcNow,
-                ModuleStatuses = new List<ModuleCoordinationStatus>()
-            };
-
-            foreach (var module in modules)
-            {
-                var moduleStatus = new ModuleCoordinationStatus
-                {
-                    ModuleName = module,
-                    Status = "Active",
-                    LastSync = DateTime.UtcNow,
-                    Health = "Healthy",
-                    Latency = Random.Shared.Next(10, 100)
-                };
-
-                status.ModuleStatuses.Add(moduleStatus);
-            }
-
-            status.OverallStatus = status.ModuleStatuses.All(m => m.Status == "Active") ? "Coordinated" : "Partial";
-
-            return await Task.FromResult(status);
+            // PRODUCTION: Global coordination requires real module health checks
+            _logger.LogError("PRODUCTION: CoordinateGlobalOperationsAsync requires real module health check integration");
+            throw new InvalidOperationException("Global coordination requires real module health check integration. No Random() latency or hardcoded status values allowed in production.");
         }
 
         public async Task<CrossModuleTransaction> ExecuteCrossModuleTransactionAsync(TransactionDefinition transaction)
         {
             _logger.LogInformation("Executing cross-module transaction: {TransactionType}", transaction.TransactionType);
 
-            var result = new CrossModuleTransaction
-            {
-                TransactionId = $"CMT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                TransactionType = transaction.TransactionType,
-                StartTime = DateTime.UtcNow,
-                Steps = new List<TransactionStep>()
-            };
-
-            result.Steps.Add(new TransactionStep
-            {
-                StepName = "Validation",
-                Status = "Completed",
-                Timestamp = DateTime.UtcNow
-            });
-
-            result.Steps.Add(new TransactionStep
-            {
-                StepName = "Execution",
-                Status = "Completed",
-                Timestamp = DateTime.UtcNow.AddSeconds(1)
-            });
-
-            result.Steps.Add(new TransactionStep
-            {
-                StepName = "Confirmation",
-                Status = "Completed",
-                Timestamp = DateTime.UtcNow.AddSeconds(2)
-            });
-
-            result.EndTime = DateTime.UtcNow.AddSeconds(3);
-            result.Status = "Completed";
-
-            return await Task.FromResult(result);
+            // PRODUCTION: Cross-module transaction requires real KoreID service and transaction execution
+            _logger.LogError("PRODUCTION: ExecuteCrossModuleTransactionAsync requires real KoreID service and transaction execution");
+            throw new InvalidOperationException("Cross-module transaction requires real KoreID service integration and actual transaction execution. No Guid.NewGuid() transaction IDs or hardcoded steps allowed in production.");
         }
 
         public async Task<MasterReconciliationResult> ReconcileGlobalStateAsync()
