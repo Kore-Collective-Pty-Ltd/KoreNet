@@ -17,44 +17,15 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
     {
     }
 
-    public async Task<ComplianceResponse> ValidateComplianceAsync(ComplianceRequest request, CancellationToken ct = default)
+    public Task<ComplianceResponse> ValidateComplianceAsync(ComplianceRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Compliance: Validating compliance for KoreId={KoreId}, Type={ComplianceType}", 
-            request.KoreId, request.ComplianceType);
-
-        await PublishEventAsync("COMPLIANCE_VALIDATION_REQUESTED", request, ct);
-
-        var response = new ComplianceResponse
-        {
-            ComplianceId = $"COMPLIANCE-{Guid.NewGuid():N}",
-            Status = "VALIDATED",
-            IsCompliant = true,
-            RiskScore = 15.5m,
-            ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS", "PEP" }
-        };
-
-        await PublishEventAsync("COMPLIANCE_VALIDATED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ValidateComplianceAsync requires real compliance service integration");
+        throw new InvalidOperationException($"Compliance validation requires real compliance service integration (AML, KYC, SANCTIONS, PEP). No Guid.NewGuid() compliance ID generation or hardcoded risk scores allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<ComplianceResponse> PerformAMLCheckAsync(ComplianceRequest request, CancellationToken ct = default)
+    public Task<ComplianceResponse> PerformAMLCheckAsync(ComplianceRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Compliance: Performing AML check for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("COMPLIANCE_AML_CHECK_REQUESTED", request, ct);
-
-        var response = new ComplianceResponse
-        {
-            ComplianceId = $"COMPLIANCE-AML-{Guid.NewGuid():N}",
-            Status = "PASSED",
-            IsCompliant = true,
-            RiskScore = 10.0m,
-            ComplianceChecks = new List<string> { "AML" }
-        };
-
-        await PublishEventAsync("COMPLIANCE_AML_CHECK_COMPLETED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: PerformAMLCheckAsync requires real AML screening service integration");
+        throw new InvalidOperationException($"AML check requires real AML screening service integration. No Guid.NewGuid() compliance ID generation or hardcoded risk scores allowed in production. KoreId: {request.KoreId}");
     }
 }
