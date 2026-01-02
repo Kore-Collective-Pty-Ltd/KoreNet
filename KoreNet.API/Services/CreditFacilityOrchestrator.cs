@@ -117,7 +117,10 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            var accountId = Guid.NewGuid().ToString();
+            // PRODUCTION: Account ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: RegisterIoltaAccountAsync requires real KoreID service for account ID generation");
+            throw new InvalidOperationException("IOLTA account registration requires real KoreID service integration for account ID generation. No Guid.NewGuid() account IDs allowed in production.");
+            var accountId = "PLACEHOLDER";
 
             var creditLine = await _limitProfileService.CreateCreditLineAsync(
                 accountId,
@@ -183,7 +186,10 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            var accountId = Guid.NewGuid().ToString();
+            // PRODUCTION: Account ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: RegisterCorporateAccountAsync requires real KoreID service for account ID generation");
+            throw new InvalidOperationException("Corporate account registration requires real KoreID service integration for account ID generation. No Guid.NewGuid() account IDs allowed in production.");
+            var accountId = "PLACEHOLDER";
 
             var isKoreCollective = request.CorporateAccount?.EntityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase) ?? false;
 
@@ -361,7 +367,8 @@ namespace KoreNet.API.Services
             {
                 AccountId = accountId,
                 KoreId = accountKoreId,
-                AccountNumber = $"77{new Random().Next(10000000, 99999999)}",
+                // PRODUCTION: Account number generation requires real bank API integration
+                AccountNumber = throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production."),
                 SwiftCode = "KORENETVXXX",
                 BankName = "KoreNet Financial Services",
                 LimitConfiguration = limitConfig,
@@ -379,8 +386,11 @@ namespace KoreNet.API.Services
             string targetAccountId)
         {
             var transferKoreId = _koreIdService.GenerateEntityKoreId();
-            var transferId = Guid.NewGuid().ToString();
-            var uetr = Guid.NewGuid().ToString("N");
+            // PRODUCTION: Transfer ID and UETR generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ExecuteFundMovementAsync requires real KoreID service for transfer ID and UETR generation");
+            throw new InvalidOperationException("Fund movement execution requires real KoreID service integration for transfer ID and UETR generation. No Guid.NewGuid() transfer IDs or UETRs allowed in production.");
+            var transferId = "PLACEHOLDER";
+            var uetr = "PLACEHOLDER";
 
             await _auditTrail.LogAsync("FundMovementInitiated", new
             {

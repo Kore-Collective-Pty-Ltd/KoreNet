@@ -562,12 +562,14 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
 
     private static string GenerateSwapId()
     {
-        return $"SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..16]}";
+        // PRODUCTION: Swap ID generation requires real KoreID service integration
+        throw new InvalidOperationException("Atomic swap ID generation requires real KoreID service integration. No Guid.NewGuid() swap IDs allowed in production.");
     }
 
     private static string GenerateHTLCId(string chain)
     {
-        return $"HTLC-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+        // PRODUCTION: HTLC ID generation requires real KoreID service integration
+        throw new InvalidOperationException($"HTLC ID generation requires real KoreID service integration. No Guid.NewGuid() HTLC IDs allowed in production. Chain: {chain}");
     }
 
     private static (string Secret, string SecretHash) GenerateSecretPair()
