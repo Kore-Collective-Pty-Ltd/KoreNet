@@ -185,17 +185,18 @@ namespace KoreChain.Validators.Services
                     // PRODUCTION: No fake hash generation - must have real transaction hash
                     if (string.IsNullOrEmpty(txHash))
                     {
+                        // NO MOCK HASHES ALLOWED - Return error instead of generating fake hash
                         await _auditTrail.LogAsync("BitcoinValidatorNoRealTxHash", new { 
                             toAddress, 
                             amount, 
-                            blockCount,
-                            note = "PRODUCTION: sendtoaddress RPC failed - no simulated hashes allowed"
+                            note = "sendtoaddress RPC did not return a real transaction hash - no mock hashes allowed"
                         });
-                        
-                        throw new InvalidOperationException(
-                            "Bitcoin transaction failed: sendtoaddress RPC did not return a valid transaction hash. " +
-                            "No simulated/fake transaction hashes allowed in production. " +
-                            "Ensure Bitcoin Core wallet is properly configured and funded.");
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult 
+                        { 
+                            Success = false, 
+                            Error = "Bitcoin RPC sendtoaddress did not return a real transaction hash. No mock hashes allowed.",
+                            TransactionHash = string.Empty
+                        };
                     }
 
                     await _auditTrail.LogAsync("BitcoinValidatorProductionTransaction", new { 
@@ -224,7 +225,7 @@ namespace KoreChain.Validators.Services
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
                     
-                    // PRODUCTION: No fake hash generation - fail-fast on RPC failure
+                    // NO MOCK HASHES ALLOWED - Return error instead of generating fake hash
                     await _auditTrail.LogAsync("BitcoinValidatorRpcFailure", new
                     { 
                         toAddress, 
@@ -232,33 +233,39 @@ namespace KoreChain.Validators.Services
                         statusCode = response.StatusCode,
                         error = errorContent,
                         timestamp = DateTime.UtcNow,
-                        note = "PRODUCTION: Bitcoin RPC call failed - no simulated hashes allowed",
+                        note = "Bitcoin RPC call failed - no mock hashes allowed",
+                        privateKeyConfigured = !string.IsNullOrEmpty(_privateKey),
                         nodeUrl = _nodeUrl,
                         network = _network
                     });
 
-                    throw new InvalidOperationException(
-                        $"Bitcoin RPC connection failed with status {response.StatusCode}: {errorContent}. " +
-                        "No simulated/fake transaction hashes allowed in production. " +
-                        "Ensure Bitcoin Core node is accessible and properly configured.");
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
+                    { 
+                        Success = false, 
+                        Error = $"Bitcoin RPC call failed: {errorContent}. No mock hashes allowed.",
+                        TransactionHash = string.Empty
+                    };
                 }
             }
             catch (Exception ex)
             {
-                // PRODUCTION: No fake hash generation - fail-fast on exception
+                // NO MOCK HASHES ALLOWED - Return error instead of generating fake hash
                 await _auditTrail.LogAsync("BitcoinValidatorBtcException", new { 
                     error = ex.Message, 
                     toAddress, 
                     amount,
-                    note = "PRODUCTION: Exception during Bitcoin RPC call - no simulated hashes allowed",
+                    note = "Exception during Bitcoin RPC call - no mock hashes allowed",
+                    privateKeyConfigured = !string.IsNullOrEmpty(_privateKey),
                     nodeUrl = _nodeUrl,
                     network = _network
                 });
 
-                throw new InvalidOperationException(
-                    $"Bitcoin transaction failed: {ex.Message}. " +
-                    "No simulated/fake transaction hashes allowed in production. " +
-                    "Ensure Bitcoin Core node is accessible and properly configured.", ex);
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
+                { 
+                    Success = false, 
+                    Error = $"Bitcoin transfer failed: {ex.Message}. No mock hashes allowed.",
+                    TransactionHash = string.Empty
+                };
             }
         }
 
