@@ -1820,19 +1820,9 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
                 await semaphore.WaitAsync(cancellationToken);
                 try
                 {
-                    var status = new ChainConnectivityStatus
-                    {
-                        ChainName = chain,
-                        ChainId = GetChainId(chain),
-                        Connected = true,
-                        RPCReachable = true,
-                        SignerAvailable = true,
-                        BridgeActive = request.SyncBridges,
-                        Endpoint = $"https://{chain.ToLower()}.korenet.cloud/rpc",
-                        LatencyMs = new Random().Next(10, 100),
-                        LastBlockHash = GenerateHash($"BLOCK-{chain}-{DateTime.UtcNow:O}")
-                    };
-                    return status;
+                    // PRODUCTION: Chain connectivity status requires real blockchain RPC integration
+                    _logger.LogError("PRODUCTION: ExecuteBlockchainDeepIntegrationAsync requires real blockchain RPC integration for chain connectivity status");
+                    throw new InvalidOperationException($"Chain connectivity status requires real blockchain RPC integration. No Random() latency simulation allowed in production. Chain: {chain}");
                 }
                 finally
                 {

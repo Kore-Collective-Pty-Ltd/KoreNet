@@ -1558,7 +1558,8 @@ namespace Common.Fabric.Services
 
         private string GenerateGlobalClosingId()
         {
-            return $"GLMC-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
+            // PRODUCTION: Global closing ID generation requires real KoreID service integration
+            throw new InvalidOperationException("Global closing ID generation requires real KoreID service integration. No Guid.NewGuid() closing IDs allowed in production.");
         }
 
         #endregion
