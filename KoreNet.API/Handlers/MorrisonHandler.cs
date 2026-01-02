@@ -301,7 +301,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new CardVaultPairing
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = "PRODUCTION_KOREID_REQUIRED",
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     IsPrimaryFunding = true,
@@ -663,7 +663,7 @@ namespace KoreNet.API.Handlers
 
                 var transaction = new CardTransaction
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = "PRODUCTION_KOREID_REQUIRED",
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     TransactionType = "LOAD",
@@ -767,7 +767,9 @@ namespace KoreNet.API.Handlers
                 _ => "4000"
             };
 
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             var middle = random.Next(10000000, 99999999).ToString();
             var last = random.Next(1000, 9999).ToString();
 
