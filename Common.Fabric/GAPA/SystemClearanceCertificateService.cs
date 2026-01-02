@@ -648,7 +648,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private static string SanitizeForLog(string? input, int maxLength = 128)

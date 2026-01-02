@@ -240,9 +240,6 @@ namespace Common.Fabric.Services
 
                 await SyncWithAllLedgersAsync(dealId, ct);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("VerificationAndBroadcastCompleted", new
                 {
@@ -291,9 +288,6 @@ namespace Common.Fabric.Services
                 var resyncHash = GenerateResyncHash(dealId, reconciliationResult);
                 await AnchorToULLAsync(dealId, resyncHash, ct);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("KIPResyncCompleted", new
                 {
@@ -344,9 +338,6 @@ namespace Common.Fabric.Services
                 }
 
                 var allSynced = systemSyncResults.Values.All(s => s);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("ITTResyncCompleted", new
                 {
@@ -413,9 +404,6 @@ namespace Common.Fabric.Services
 
                 var balanceVerified = await VerifyAvailableBalanceAsync(dealId, ct);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("ReleaseWorkflowCompleted", new
                 {
@@ -459,9 +447,6 @@ namespace Common.Fabric.Services
 
                 var reconciliation = await ReconcileLedgerEntriesAsync(dealId, senderPosting, receiverPosting, ct);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("DualPostingCompleted", new
                 {
@@ -516,9 +501,6 @@ namespace Common.Fabric.Services
                     DigitalSignatures = await GenerateDigitalSignaturesAsync(dealId, ct)
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("AuditPackGenerated", new
                 {
@@ -581,9 +563,6 @@ namespace Common.Fabric.Services
                     ProtectionFeatures = "No tampering, diversion, trading, or mirroring permitted"
                 };
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pdfPath = await GeneratePDFFileAsync(pdfData, documentId, ct);
 
                 await _auditTrail.LogAsync("PDFDocumentationGenerated", new

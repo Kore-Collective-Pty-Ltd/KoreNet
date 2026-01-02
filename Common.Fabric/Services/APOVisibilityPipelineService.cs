@@ -75,9 +75,6 @@ namespace Common.Fabric.Services
 
         public async Task<APOVisibilityState> GetVisibilityStateAsync(string transactionId)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Getting APO visibility state for {TransactionId}, TraceId: {TraceId}", 
                 transactionId, traceId);
 
@@ -109,9 +106,6 @@ namespace Common.Fabric.Services
 
         public async Task<bool> TransitionStateAsync(string transactionId, APOState targetState, string authorizedBy)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var currentState = await GetVisibilityStateAsync(transactionId);
             var previousState = currentState.CurrentState;
 

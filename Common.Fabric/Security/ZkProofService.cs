@@ -30,9 +30,6 @@ namespace Common.Fabric.Security
 
         public async Task<ZkProofResult> GenerateGroth16ProofAsync(Groth16Request request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("Groth16ProofGenerationStarted", new
             {
@@ -72,9 +69,6 @@ namespace Common.Fabric.Security
 
         public async Task<ZkProofResult> GeneratePlonkProofAsync(PlonkRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("PlonkProofGenerationStarted", new
             {
@@ -142,9 +136,6 @@ namespace Common.Fabric.Security
 
         public async Task<QuantumResistantProofResult> GenerateQuantumResistantProofAsync(QuantumResistantProofRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("QuantumResistantProofGenerationStarted", new
             {
