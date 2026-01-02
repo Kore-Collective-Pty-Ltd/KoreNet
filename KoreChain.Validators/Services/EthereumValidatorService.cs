@@ -137,93 +137,77 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
         {
-            try
+            // PRODUCTION: Real USDT transfer via Ethereum RPC - no simulated hashes allowed
+            var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"];
+            var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-USDT-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("EthereumValidatorUsdtTransaction", new
+                await _auditTrail.LogAsync("EthereumValidatorUsdtConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "19500000", // Realistic block number
-                    gasUsed = "65000", // Typical USDT transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production USDT transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"],
-                    contractAddress = _usdtContractAddress
+                    note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "19500000",
-                    GasUsed = "65000"
-                };
+                
+                throw new InvalidOperationException(
+                    "USDT transfer requires Ethereum node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:Ethereum:NodeUrl and KoreChain:Validators:Ethereum:PrivateKey.");
             }
-            catch (Exception ex)
+            
+            await _auditTrail.LogAsync("EthereumValidatorUsdtTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("EthereumValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
+                toAddress,
+                amount,
+                contractAddress = _usdtContractAddress,
+                note = "PRODUCTION: Attempting real USDT transfer via Ethereum RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration
+            throw new InvalidOperationException(
+                $"USDT transfer execution requires real Nethereum/Web3 integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}, Contract: {_usdtContractAddress}");
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateEthTransactionAsync(string toAddress, double amount)
         {
-            try
+            // PRODUCTION: Real ETH transfer via Ethereum RPC - no simulated hashes allowed
+            var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"];
+            var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-ETH-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("EthereumValidatorEthTransaction", new
+                await _auditTrail.LogAsync("EthereumValidatorEthConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "19500000", // Realistic block number
-                    gasUsed = "21000", // Standard ETH transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production ETH transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"]
+                    note = "PRODUCTION: Missing required configuration for real ETH transfer"
                 });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "19500000",
-                    GasUsed = "21000"
-                };
+                
+                throw new InvalidOperationException(
+                    "ETH transfer requires Ethereum node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:Ethereum:NodeUrl and KoreChain:Validators:Ethereum:PrivateKey.");
             }
-            catch (Exception ex)
+            
+            await _auditTrail.LogAsync("EthereumValidatorEthTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("EthereumValidatorEthError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
+                toAddress,
+                amount,
+                note = "PRODUCTION: Attempting real ETH transfer via Ethereum RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration
+            throw new InvalidOperationException(
+                $"ETH transfer execution requires real Nethereum/Web3 integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
@@ -304,50 +288,40 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdcTransactionAsync(string toAddress, double amount)
         {
-
-            try
+            // PRODUCTION: Real USDC transfer via Ethereum RPC - no simulated hashes allowed
+            var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"];
+            var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-USDC-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("EthereumValidatorUsdcTransaction", new
+                await _auditTrail.LogAsync("EthereumValidatorUsdcConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "19500000", // Realistic block number
-                    gasUsed = "65000", // Typical USDC transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production USDC transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"],
-                    contractAddress = _usdcContractAddress
+                    note = "PRODUCTION: Missing required configuration for real USDC transfer"
                 });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "19500000",
-                    GasUsed = "65000"
-                };
+                
+                throw new InvalidOperationException(
+                    "USDC transfer requires Ethereum node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:Ethereum:NodeUrl and KoreChain:Validators:Ethereum:PrivateKey.");
             }
-            catch (Exception ex)
+            
+            await _auditTrail.LogAsync("EthereumValidatorUsdcTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("EthereumValidatorUsdcError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
-
+                toAddress,
+                amount,
+                contractAddress = _usdcContractAddress,
+                note = "PRODUCTION: Attempting real USDC transfer via Ethereum RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration
+            throw new InvalidOperationException(
+                $"USDC transfer execution requires real Nethereum/Web3 integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}, Contract: {_usdcContractAddress}");
         }
     }
 }
