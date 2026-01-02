@@ -293,30 +293,64 @@ def build_comprehensive_auth_headers(payload: str = "") -> Dict[str, str]:
 # =============================================================================
 
 def generate_card_number(bank_code: str, card_type: str, index: int) -> str:
-    """Generate deterministic card number based on bank and type"""
+    """Generate deterministic card number based on bank and type.
+    
+    Generates a valid 16-digit card number with:
+    - 6-digit BIN prefix (453245 for KoreOne Black Series)
+    - 9 deterministic middle digits based on bank/type hash
+    - 1 Luhn check digit
+    """
     seed = f"{KOREONE_BIN}:{bank_code}:{card_type}:{index}"
     hash_val = hashlib.sha256(seed.encode()).hexdigest()
     
-    # Generate 10 digits after BIN (6 digits)
-    middle_digits = str(int(hash_val[:10], 16) % 10000000000).zfill(10)
+    # Generate 9 digits after BIN (6 digits BIN + 9 middle + 1 check = 16 total)
+    middle_digits = str(int(hash_val[:10], 16) % 1000000000).zfill(9)
     
     # Calculate Luhn check digit
     card_without_check = KOREONE_BIN + middle_digits
     check_digit = calculate_luhn_check_digit(card_without_check)
     
-    return card_without_check + str(check_digit)
-
-def calculate_luhn_check_digit(card_number: str) -> int:
-    """Calculate Luhn check digit"""
-    digits = [int(d) for d in card_number]
-    odd_digits = digits[-1::-2]
-    even_digits = digits[-2::-2]
+    full_card = card_without_check + str(check_digit)
     
-    total = sum(odd_digits)
-    for d in even_digits:
-        total += sum(divmod(d * 2, 10))
+    # Validate the generated card number
+    if not validate_luhn(full_card):
+        raise ValueError(f"Generated card number {full_card} failed Luhn validation")
+    
+    return full_card
+
+def calculate_luhn_check_digit(partial_number: str) -> int:
+    """Calculate Luhn check digit for a partial card number.
+    
+    The check digit is calculated such that when appended to the partial number,
+    the complete number passes Luhn validation.
+    """
+    digits = [int(d) for d in partial_number]
+    total = 0
+    
+    # When the check digit is appended, it will be at position 0 from the right
+    # So we need to double every second digit starting from the rightmost of partial
+    # (which will be at position 1 from the right in the final number)
+    for i, d in enumerate(reversed(digits)):
+        if i % 2 == 0:  # These digits will be at odd positions (1, 3, 5...) in final number
+            doubled = d * 2
+            total += doubled - 9 if doubled > 9 else doubled
+        else:
+            total += d
     
     return (10 - (total % 10)) % 10
+
+
+def validate_luhn(card_number: str) -> bool:
+    """Validate a card number using the Luhn algorithm."""
+    digits = [int(d) for d in str(card_number)]
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        if i % 2 == 1:  # Double every second digit from right (starting from second-to-last)
+            doubled = d * 2
+            total += doubled - 9 if doubled > 9 else doubled
+        else:
+            total += d
+    return total % 10 == 0
 
 def generate_cvv(card_number: str, bank_code: str) -> str:
     """Generate CVV for card"""
