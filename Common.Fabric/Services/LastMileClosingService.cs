@@ -1460,7 +1460,9 @@ namespace Common.Fabric.Services
 
         private string GenerateClosingId()
         {
-            return $"LMC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            // PRODUCTION: Closing ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GenerateClosingId requires real KoreID service for closing ID generation");
+            throw new InvalidOperationException("Last Mile Closing ID generation requires real KoreID service integration. No Guid.NewGuid() closing IDs allowed in production.");
         }
 
         #endregion

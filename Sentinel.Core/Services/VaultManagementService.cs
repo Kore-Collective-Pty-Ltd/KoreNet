@@ -405,9 +405,17 @@ public class VaultManagementService : IVaultManagementService
                    string.Concat(Enumerable.Range('A', 26).Select(x => (char)x)) +
                    string.Concat(Enumerable.Range('a', 26).Select(x => (char)x)) +
                    string.Concat(Enumerable.Range('0', 10).Select(x => (char)x));
-        var random = Random.Shared;
-        return new string(Enumerable.Repeat(chars, length)
-            .Select(s => s[random.Next(s.Length)]).ToArray());
+        // PRODUCTION: Random string generation requires cryptographically secure random number generator
+        using var rng = RandomNumberGenerator.Create();
+        var result = new char[length];
+        var charArray = chars.ToCharArray();
+        var randomBytes = new byte[length];
+        rng.GetBytes(randomBytes);
+        for (int i = 0; i < length; i++)
+        {
+            result[i] = charArray[randomBytes[i] % charArray.Length];
+        }
+        return new string(result);
     }
 
 
@@ -418,33 +426,9 @@ public class VaultManagementService : IVaultManagementService
         {
             await _auditLogService.LogVaultOperationAsync("GetUserVaults", "user-vaults", userId, true, $"Retrieved vaults for user {userId}");
             
-            var userVaults = new List<VaultAccount>
-            {
-                new() { 
-                    Id = Guid.NewGuid(), 
-                    Name = "Personal Treasury", 
-                    Type = "personal", 
-                    Address = "0x1234...abcd", 
-                    Balance = 2500000.00m, 
-                    Owner = userId,
-                    CreatedAt = DateTime.UtcNow.AddDays(-30),
-                    IsRingfenced = false,
-                    WhitelistedRoutes = new() { "ovex", "capitec" }
-                },
-                new() { 
-                    Id = Guid.NewGuid(), 
-                    Name = "Business Operations", 
-                    Type = "business", 
-                    Address = "0x5678...efgh", 
-                    Balance = 5750000.00m, 
-                    Owner = userId,
-                    CreatedAt = DateTime.UtcNow.AddDays(-15),
-                    IsRingfenced = true,
-                    WhitelistedRoutes = new() { "barclays", "swift" }
-                }
-            };
-
-            return userVaults;
+            // PRODUCTION: User vault retrieval requires real Fabric.Data gRPC integration
+            _logger.LogError("PRODUCTION: GetUserVaultsAsync requires real Fabric.Data gRPC integration for vault data");
+            throw new InvalidOperationException($"User vault retrieval requires real Fabric.Data gRPC integration. No Guid.NewGuid() vault IDs or hardcoded vault data allowed in production. UserId: {userId}");
         }
         catch (Exception ex)
         {

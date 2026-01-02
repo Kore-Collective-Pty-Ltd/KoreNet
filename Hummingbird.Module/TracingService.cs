@@ -58,35 +58,9 @@ public class TracingService : ITracingService
 
     private async Task<List<TraceHop>> GenerateTraceLevelAsync(string uetr, int level, string mode)
     {
-        var hops = new List<TraceHop>();
-        var hopCount = level switch
-        {
-            1 => 4,
-            2 => 8,
-            3 => 16,
-            4 => 32,
-            5 => 64,
-            6 => 128,
-            _ => 4
-        };
-
-        for (int i = 0; i < hopCount; i++)
-        {
-            hops.Add(new TraceHop
-            {
-                Level = level,
-                HopNumber = i + 1,
-                NodeId = $"NODE-L{level}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}",
-                NodeType = GetNodeType(level, i),
-                Location = GetLocation(level, i),
-                Timestamp = DateTime.UtcNow.AddMilliseconds(-hopCount + i),
-                Status = "PROCESSED",
-                ProcessingTime = Random.Shared.Next(10, 500),
-                Metadata = GenerateMetadata(level, mode)
-            });
-        }
-
-        return await Task.FromResult(hops);
+        // PRODUCTION: Trace hop generation requires real distributed tracing service integration
+        _logger.LogError("PRODUCTION: GenerateTraceLevelAsync requires real distributed tracing service for trace hop data");
+        throw new InvalidOperationException($"Hummingbird trace level generation requires real distributed tracing service integration. No Guid.NewGuid() node IDs or Random.Shared processing times allowed in production. UETR: {uetr}, Level: {level}");
     }
 
     private string GetNodeType(int level, int hop)
