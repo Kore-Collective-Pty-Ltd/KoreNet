@@ -11,6 +11,7 @@ namespace Common.Fabric.Models
     
     public class OmegaUltraVisibilityRequest
     {
+        public string CorrelationId { get; set; } = string.Empty;
         public string Mode { get; set; } = "READ_ONLY";
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
@@ -25,6 +26,7 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraVisibilityReport
     {
+        public string ReportId { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public string Mode { get; set; } = "READ_ONLY";
         public string Version { get; set; } = "7.7.7";
@@ -156,6 +158,7 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraKrptHeader
     {
+        public string KrptId { get; set; } = string.Empty;
         public string Version { get; set; } = "v1.0.0";
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ExpiresAt { get; set; }
@@ -248,6 +251,7 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraBankLetter
     {
+        public string LetterId { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public string BankName { get; set; } = string.Empty;
         public string BankAddress { get; set; } = string.Empty;
@@ -294,6 +298,7 @@ namespace Common.Fabric.Models
     // Sentinel KRPT Trigger Models
     public class OmegaUltraKrptTriggerRequest
     {
+        public string CorrelationId { get; set; } = string.Empty;
         public string TriggerType { get; set; } = "VISIBILITY_SWEEP";
         public string Mode { get; set; } = "READ_ONLY";
         public OmegaUltraVisibilityRequest? VisibilityRequest { get; set; }
@@ -302,6 +307,7 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraKrptTriggerResponse
     {
+        public string JobId { get; set; } = string.Empty;
         public string Status { get; set; } = "QUEUED";
         public DateTime QueuedAt { get; set; } = DateTime.UtcNow;
         public string Mode { get; set; } = "READ_ONLY";
