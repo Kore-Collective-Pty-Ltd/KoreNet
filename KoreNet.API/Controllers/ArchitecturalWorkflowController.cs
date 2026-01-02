@@ -46,7 +46,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var workflowId = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var biometricValidation = await _biometricService.ValidateBiometricHashAsync(
                     request.BiometricHash, request.ObligeeKoreId);

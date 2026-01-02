@@ -183,7 +183,7 @@ namespace KoreNet.API.Controllers
                         SignedAt = DateTime.UtcNow
                     }
                 },
-                VerificationCode = Guid.NewGuid().ToString("N").Substring(0, 16).ToUpper()
+                VerificationCode = Guid.Empty.ToString("N").Substring(0, 16).ToUpper()
             };
 
             return certificate;
