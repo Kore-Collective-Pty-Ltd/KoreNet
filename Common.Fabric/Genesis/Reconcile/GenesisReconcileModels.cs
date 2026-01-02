@@ -161,6 +161,7 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class ReconcileAction
     {
+        public string ActionId { get; set; } = string.Empty;
         public string TransactionId { get; set; } = string.Empty;
         public string ActionType { get; set; } = string.Empty;
         public string IdempotencyKey { get; set; } = string.Empty;
@@ -277,6 +278,7 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class GenesisReconcileJobMessage
     {
+        public string JobId { get; set; } = string.Empty;
         public string RunId { get; set; } = string.Empty;
         public string Environment { get; set; } = string.Empty;
         public List<ReconcileAction> Actions { get; set; } = new();
@@ -325,6 +327,7 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class GenesisReconcileCompletionCertificate
     {
+        public string CertificateId { get; set; } = string.Empty;
         public string RunId { get; set; } = string.Empty;
         public string ConfigHash { get; set; } = string.Empty;
         public string Environment { get; set; } = string.Empty;
@@ -384,6 +387,7 @@ namespace Common.Fabric.Genesis.Reconcile
         public const string TriggerId = "KRPT_SENTINEL_GENESIS_RECONCILE";
 
         public string TriggerTypeValue { get; set; } = TriggerType;
+        public string TriggerIdValue { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public GenesisReconcileRequest Request { get; set; } = new();
         public string LickSignature { get; set; } = string.Empty;
@@ -398,6 +402,7 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class LogicAppWebhookPayload
     {
+        public string WebhookId { get; set; } = string.Empty;
         public string WebhookSecret { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public GenesisReconcileRequest Request { get; set; } = new();

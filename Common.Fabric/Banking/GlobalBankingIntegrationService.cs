@@ -218,6 +218,7 @@ namespace Common.Fabric.Banking
 
     public class UniversalApiRequest
     {
+        public string RequestId { get; set; } = string.Empty;
         public string Operation { get; set; } = string.Empty;
         public Dictionary<string, object> Parameters { get; set; } = new();
     }
