@@ -1077,17 +1077,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             CheckTime = DateTime.UtcNow
         };
 
-        foreach (var module in AllModules)
-        {
-            result.ServiceHealth[module.Name] = new ServiceHealthDetail
-            {
-                ServiceName = module.Name,
-                Status = "Healthy",
-                Healthy = true,
-                ResponseTime = TimeSpan.FromMilliseconds(new Random().Next(10, 100)),
-                LastCheck = DateTime.UtcNow
-            };
-        }
+        // PRODUCTION: Service health requires real monitoring service integration
+        _logger.LogError("PRODUCTION: GetEcosystemHealthAsync requires real monitoring service for health data");
+        throw new InvalidOperationException("Ecosystem health check requires real monitoring service integration. No Random() response times or hardcoded health statuses allowed in production.");
 
         result.HealthyServices = result.ServiceHealth.Count(s => s.Value.Healthy);
         result.UnhealthyServices = result.ServiceHealth.Count(s => !s.Value.Healthy);
