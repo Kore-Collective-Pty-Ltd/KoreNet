@@ -64,7 +64,9 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Generating LICK signature for signer {SignerId}", signerId);
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var nonce = Guid.NewGuid().ToString("N");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 // Use canonical format: body + newline + timestamp (matches LickHmac/LickSigner)
                 var canonical = LickHmac.Canonicalize(payload);

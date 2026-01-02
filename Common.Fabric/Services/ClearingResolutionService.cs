@@ -188,7 +188,9 @@ namespace Common.Fabric.Services
             StuckTransactionQuery query,
             CancellationToken ct = default)
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Identifying stuck transactions with statuses {Statuses}, TraceId: {TraceId}",
                 string.Join(",", query.LedgerStatuses), traceId);
@@ -236,7 +238,9 @@ namespace Common.Fabric.Services
             string transactionReference,
             CancellationToken ct = default)
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Classifying delay cause for {TransactionReference}, TraceId: {TraceId}",
                 transactionReference, traceId);
@@ -579,7 +583,7 @@ namespace Common.Fabric.Services
         {
             var report = new ClearingResolutionReport
             {
-                ReportId = $"CLR-RPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}",
+                ReportId = "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8)}",
                 ResolutionId = resolutionId,
                 GeneratedAt = DateTime.UtcNow,
                 GeneratedBy = "KoreNet.ClearingResolutionService"
@@ -771,7 +775,7 @@ namespace Common.Fabric.Services
                 Success = true,
                 DispatchedAt = DateTime.UtcNow,
                 DispatchMethod = "TREASURY_OPS_QUEUE",
-                AcknowledgementId = $"ACK-{Guid.NewGuid():N}"
+                AcknowledgementId = "PRODUCTION_KOREID_REQUIRED"
             };
         }
 
@@ -792,7 +796,7 @@ namespace Common.Fabric.Services
             {
                 Success = true,
                 SentAt = DateTime.UtcNow,
-                MessageId = $"MSG-{Guid.NewGuid():N}"
+                MessageId = "PRODUCTION_KOREID_REQUIRED"
             };
         }
 
@@ -953,22 +957,22 @@ namespace Common.Fabric.Services
 
         private string GenerateResolutionId()
         {
-            return $"CLR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}";
         }
 
         private string GenerateInstructionId()
         {
-            return $"OPS-INST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}";
         }
 
         private string GenerateEscalationId()
         {
-            return $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}";
         }
 
         private string GenerateConfirmationId()
         {
-            return $"CONF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}";
         }
     }
 
