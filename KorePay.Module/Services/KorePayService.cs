@@ -181,66 +181,21 @@ public class KorePayService : IKorePayService
             "No in-memory reconciliation storage allowed in production.");
     }
 
-    public async Task<GeneratePaymentConfirmationResult> GeneratePaymentConfirmationAsync(GeneratePaymentConfirmationRequest request, CancellationToken ct = default)
+    public Task<GeneratePaymentConfirmationResult> GeneratePaymentConfirmationAsync(GeneratePaymentConfirmationRequest request, CancellationToken ct = default)
     {
-        try
-        {
-            if (!_payments.TryGetValue(request.PaymentId, out var payment))
-                return new GeneratePaymentConfirmationResult(false, string.Empty, string.Empty, DateTime.UtcNow, "Payment not found");
-
-            var documentId = $"DOC-{Guid.NewGuid():N}";
-            var documentUrl = $"https://docs.korenet.cloud/confirmation/{documentId}.{request.Format.ToLower()}";
-
-            await _auditTrail.LogAsync("KorePay.GenerateConfirmation", new { documentId, request.PaymentId, request.Format });
-            _logger.LogInformation("Generated payment confirmation {DocumentId} for payment {PaymentId}", documentId, request.PaymentId);
-
-            return new GeneratePaymentConfirmationResult(true, documentId, documentUrl, DateTime.UtcNow, null);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to generate payment confirmation");
-            return new GeneratePaymentConfirmationResult(false, string.Empty, string.Empty, DateTime.UtcNow, ex.Message);
-        }
+        // PRODUCTION: Payment confirmation generation requires real Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: GeneratePaymentConfirmationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment confirmation generation requires real Fabric.Data gRPC integration. " +
+            "No Guid.NewGuid() document IDs or in-memory payment storage allowed in production.");
     }
 
-    public async Task<GenerateMT103Result> GenerateMT103Async(GenerateMT103Request request, CancellationToken ct = default)
+    public Task<GenerateMT103Result> GenerateMT103Async(GenerateMT103Request request, CancellationToken ct = default)
     {
-        try
-        {
-            if (!_payments.TryGetValue(request.PaymentId, out var payment))
-                return new GenerateMT103Result(false, string.Empty, string.Empty, DateTime.UtcNow, "Payment not found");
-
-            var mt103 = new StringBuilder();
-            mt103.AppendLine("{1:F01" + request.SenderBic + "0000000000}");
-            mt103.AppendLine("{2:O1030000000000" + request.ReceiverBic + "0000000000000000N}");
-            mt103.AppendLine("{3:{108:" + payment.Uetr + "}}");
-            mt103.AppendLine("{4:");
-            mt103.AppendLine($":20:PAY-{DateTime.UtcNow:yyyyMMdd}-{payment.PaymentId.Substring(4, 8)}");
-            mt103.AppendLine(":23B:CRED");
-            mt103.AppendLine($":32A:{DateTime.UtcNow:yyMMdd}{payment.Currency}{payment.Amount:F2}");
-            mt103.AppendLine($":50K:/{payment.PayerId}");
-            mt103.AppendLine("KoreNet INF-01-SOV Vault Custody");
-            mt103.AppendLine($":52A:{request.SenderBic}");
-            mt103.AppendLine($":59:/{payment.PayeeId}");
-            mt103.AppendLine(payment.Description ?? "Payment");
-            mt103.AppendLine($":70:{payment.Reference}");
-            mt103.AppendLine(":71A:OUR");
-            mt103.AppendLine("-}");
-
-            await _auditTrail.LogAsync("KorePay.GenerateMT103", new { request.PaymentId, payment.Uetr, request.SenderBic, request.ReceiverBic });
-            _logger.LogInformation("Generated MT103 for payment {PaymentId}, UETR: {Uetr}", request.PaymentId, payment.Uetr);
-
-            return new GenerateMT103Result(true, mt103.ToString(), payment.Uetr, DateTime.UtcNow, null);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to generate MT103");
-            return new GenerateMT103Result(false, string.Empty, string.Empty, DateTime.UtcNow, ex.Message);
-        }
+        // PRODUCTION: MT103 generation requires real Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: GenerateMT103Async requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "MT103 generation requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment storage allowed in production.");
     }
-
-    private record PaymentRecord(string PaymentId, string PayerId, string PayeeId, decimal Amount, string Currency, string PaymentType, string PaymentMethod, string Status, string Uetr, string Reference, string Description, DateTime CreatedAt, DateTime? ProcessedAt, DateTime? CompletedAt);
-    private record PaymentBatchRecord(string BatchId, string BatchName, string BatchType, string Status, int TotalPayments, int ProcessedPayments, int FailedPayments, decimal TotalAmount, decimal ProcessedAmount, DateTime CreatedAt, DateTime? CompletedAt);
-    private record PaymentMethodRecord(string MethodId, string MethodType, string Provider, string DisplayName, bool IsDefault, DateTime AddedAt);
-    private record ReconciliationRecord(string ReconciliationId, int MatchedCount, int UnmatchedCount, decimal MatchedAmount, decimal UnmatchedAmount, DateTime ReconciledAt);
 }
