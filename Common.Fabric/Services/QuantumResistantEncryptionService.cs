@@ -252,6 +252,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<LatticeSignatureResult> SignAsync(LatticeSignatureRequest request, CancellationToken ct = default)
         {
+            var signatureId = $"SIG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Signing data with quantum-resistant signature for key {KeyId}", 

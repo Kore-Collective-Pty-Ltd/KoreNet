@@ -1108,6 +1108,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<VostroAccountInfo>> GetVostroAccountsAsync(CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(5, ct);
             return new List<VostroAccountInfo>
             {
@@ -1160,6 +1161,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsAsync(CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             var escrows = new List<EscrowInfo>();
 

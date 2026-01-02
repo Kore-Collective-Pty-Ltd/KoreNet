@@ -28,6 +28,7 @@ namespace Common.Fabric.Middleware
 
         public async Task InvokeAsync(HttpContext context, ILickSigner lickSigner, IAuditTrail auditTrail)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var path = context.Request.Path.Value ?? "";
             
             // Set trace ID for visibility throughout the request
