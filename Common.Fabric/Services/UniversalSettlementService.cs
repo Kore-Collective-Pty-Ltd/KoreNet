@@ -170,6 +170,7 @@ namespace Common.Fabric.Services
                     };
                 }
 
+                var releaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var escrowSignatures = new List<EscrowSignatureResult>();
                 foreach (var signerId in request.SignerIds)
                 {
@@ -363,8 +364,8 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Broadcasting settlement {SettlementId} to ULL", settlementId);
 
-                
-                var targets = new[] 
+                var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var targets = new[]
                 { 
                     "KoreNetwork", 
                     "KorePulse", 
@@ -605,6 +606,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("PRODUCTION: Executing SWIFT transfer via Alliance Gateway for UETR {UETR}", uetr);
                 
                 var timestamp = DateTime.UtcNow;
+                var transactionHash = $"TXHASH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 var transferPayload = new
                 {

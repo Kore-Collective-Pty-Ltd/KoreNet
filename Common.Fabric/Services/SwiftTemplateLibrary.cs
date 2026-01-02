@@ -96,6 +96,10 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GenerateMT103Template(MT103TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating MT103 template for transaction {TransactionRef}", data.TransactionReference);
@@ -211,6 +215,9 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GenerateMT199Template(MT199TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating MT199 template for transaction {TransactionRef}", data.TransactionReference);
@@ -306,6 +313,9 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GenerateMT910Template(MT910TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating MT910 template for transaction {TransactionRef}", data.TransactionReference);
@@ -380,6 +390,11 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GeneratePACS008Template(PACS008TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var msgId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating PACS.008 template for transaction {TransactionRef}", data.TransactionReference);
@@ -551,6 +566,10 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GeneratePAIN001Template(PAIN001TemplateData data)
         {
+            var msgId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating PAIN.001 template for transaction {TransactionRef}", data.TransactionReference);
