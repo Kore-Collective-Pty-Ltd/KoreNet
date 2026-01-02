@@ -1109,6 +1109,7 @@ namespace Common.Fabric.Services
         private async Task<List<VostroAccountInfo>> GetVostroAccountsAsync(CancellationToken ct)
         {
             var random = new Random();
+            var random = new Random();
 
             var random = new Random();
             await Task.Delay(5, ct);

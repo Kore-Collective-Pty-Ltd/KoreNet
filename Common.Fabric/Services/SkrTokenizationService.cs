@@ -459,6 +459,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrRoyaltyResult> DistributeRoyaltiesAsync(SkrRoyaltyRequest request, CancellationToken ct = default)
         {
+            var distributionId = $"DIST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
