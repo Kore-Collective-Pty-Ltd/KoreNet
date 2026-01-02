@@ -251,16 +251,31 @@ namespace Common.Fabric.Services
             string settlementId, 
             CancellationToken ct = default)
         {
-            await Task.Delay(50, ct);
+            // PRODUCTION: Query real settlement status from ULL service
+            _logger.LogInformation("PRODUCTION: Querying settlement status for {SettlementId}", settlementId);
             
-            return new SettlementStatus
+            try
             {
-                SettlementId = settlementId,
-                Status = "COMPLETED",
-                Phase = "FINALIZED",
-                CompletionPercentage = 100,
-                LastUpdated = DateTime.UtcNow
-            };
+                var ullStatus = await _ullService.GetSettlementStatusAsync(settlementId, ct);
+                
+                await _auditTrail.LogAsync("SettlementStatusQueried", new { settlementId, status = ullStatus.Status });
+                
+                return new SettlementStatus
+                {
+                    SettlementId = settlementId,
+                    Status = ullStatus.Status,
+                    Phase = ullStatus.Phase,
+                    CompletionPercentage = ullStatus.CompletionPercentage,
+                    LastUpdated = ullStatus.LastUpdated
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to query settlement status for {SettlementId}", settlementId);
+                throw new InvalidOperationException(
+                    $"Failed to query settlement status from ULL. SettlementId: {settlementId}. " +
+                    "Real ULL query required - no simulated data allowed in production.", ex);
+            }
         }
 
         public async Task<MultiPartySettlementResult> ExecuteMultiPartySettlementAsync(
@@ -422,19 +437,68 @@ namespace Common.Fabric.Services
             SettlementRequest request, 
             CancellationToken ct)
         {
-            await Task.Delay(100, ct);
-            return new ComplianceValidationResult
+            // PRODUCTION: Validate compliance using real regulatory compliance engine
+            _logger.LogInformation("PRODUCTION: Validating settlement compliance for {SettlementId}", request.SettlementId);
+            
+            try
             {
-                IsCompliant = true,
-                ProofHash = $"COMP-{Guid.NewGuid():N}",
-                Issues = new List<string>()
-            };
+                var complianceResult = await _complianceEngine.ValidateTransactionComplianceAsync(
+                    request.SettlementId,
+                    request.Amount,
+                    request.Currency,
+                    request.SourceAccount,
+                    request.DestinationAccount,
+                    ct);
+                
+                await _auditTrail.LogAsync("SettlementComplianceValidated", new 
+                { 
+                    request.SettlementId, 
+                    isCompliant = complianceResult.IsCompliant,
+                    proofHash = complianceResult.ProofHash
+                });
+                
+                return complianceResult;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to validate settlement compliance for {SettlementId}", request.SettlementId);
+                throw new InvalidOperationException(
+                    $"Failed to validate settlement compliance. SettlementId: {request.SettlementId}. " +
+                    "Real compliance engine validation required - no simulated compliance allowed in production.", ex);
+            }
         }
 
         private async Task<bool> ReserveFundsAsync(SettlementRequest request, CancellationToken ct)
         {
-            await Task.Delay(50, ct);
-            return true;
+            // PRODUCTION: Reserve funds using real vault/treasury service
+            _logger.LogInformation("PRODUCTION: Reserving funds for settlement {SettlementId}", request.SettlementId);
+            
+            try
+            {
+                var reservationResult = await _ullService.ReserveFundsAsync(
+                    request.SourceAccount,
+                    request.Amount,
+                    request.Currency,
+                    request.SettlementId,
+                    ct);
+                
+                await _auditTrail.LogAsync("SettlementFundsReserved", new 
+                { 
+                    request.SettlementId, 
+                    request.Amount,
+                    request.Currency,
+                    success = reservationResult
+                });
+                
+                return reservationResult;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to reserve funds for settlement {SettlementId}", request.SettlementId);
+                throw new InvalidOperationException(
+                    $"Failed to reserve funds for settlement. SettlementId: {request.SettlementId}. " +
+                    "Real fund reservation required - no simulated reservations allowed in production.", ex);
+            }
         }
 
         private async Task<TransactionResult> ExecuteSettlementTransactionAsync(
@@ -466,8 +530,26 @@ namespace Common.Fabric.Services
 
         private async Task RollbackFundReservationAsync(string settlementId, CancellationToken ct)
         {
-            await Task.Delay(50, ct);
-            _logger.LogWarning("Rolling back fund reservation for settlement {SettlementId}", settlementId);
+            // PRODUCTION: Rollback fund reservation using real vault/treasury service
+            _logger.LogWarning("PRODUCTION: Rolling back fund reservation for settlement {SettlementId}", settlementId);
+            
+            try
+            {
+                await _ullService.RollbackFundReservationAsync(settlementId, ct);
+                
+                await _auditTrail.LogAsync("FundReservationRolledBack", new 
+                { 
+                    settlementId, 
+                    rolledBackAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to rollback fund reservation for settlement {SettlementId}", settlementId);
+                throw new InvalidOperationException(
+                    $"Failed to rollback fund reservation. SettlementId: {settlementId}. " +
+                    "Real rollback required - no simulated rollbacks allowed in production.", ex);
+            }
         }
 
         private async Task RollbackMultiPartySettlementAsync(
@@ -511,29 +593,93 @@ namespace Common.Fabric.Services
             string transactionHash, 
             CancellationToken ct)
         {
-            await Task.Delay(50, ct);
-            return new BlockchainVerificationResult
+            // PRODUCTION: Verify blockchain transaction using real blockchain service
+            _logger.LogInformation("PRODUCTION: Verifying blockchain transaction {TransactionHash}", transactionHash);
+            
+            if (string.IsNullOrEmpty(transactionHash))
             {
-                IsConfirmed = true,
-                Status = "CONFIRMED"
-            };
+                return new BlockchainVerificationResult
+                {
+                    IsConfirmed = false,
+                    Status = "NO_TRANSACTION_HASH"
+                };
+            }
+            
+            try
+            {
+                // Query real blockchain for transaction confirmation
+                var verificationResult = await _ullService.VerifyBlockchainTransactionAsync(transactionHash, ct);
+                
+                await _auditTrail.LogAsync("BlockchainTransactionVerified", new 
+                { 
+                    transactionHash, 
+                    isConfirmed = verificationResult.IsConfirmed,
+                    status = verificationResult.Status
+                });
+                
+                return verificationResult;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to verify blockchain transaction {TransactionHash}", transactionHash);
+                throw new InvalidOperationException(
+                    $"Failed to verify blockchain transaction. TransactionHash: {transactionHash}. " +
+                    "Real blockchain verification required - no simulated confirmations allowed in production.", ex);
+            }
         }
 
         private async Task<ComplianceRecordsResult> FetchComplianceRecordsAsync(string settlementId, CancellationToken ct)
         {
-            await Task.Delay(50, ct);
-            return new ComplianceRecordsResult
+            // PRODUCTION: Fetch compliance records from real compliance engine
+            _logger.LogInformation("PRODUCTION: Fetching compliance records for settlement {SettlementId}", settlementId);
+            
+            try
             {
-                IsValid = true,
-                Status = "VALID"
-            };
+                var complianceResult = await _complianceEngine.GetComplianceRecordsAsync(settlementId, ct);
+                
+                await _auditTrail.LogAsync("ComplianceRecordsFetched", new 
+                { 
+                    settlementId, 
+                    isValid = complianceResult.IsValid,
+                    status = complianceResult.Status
+                });
+                
+                return complianceResult;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to fetch compliance records for settlement {SettlementId}", settlementId);
+                throw new InvalidOperationException(
+                    $"Failed to fetch compliance records. SettlementId: {settlementId}. " +
+                    "Real compliance records required - no simulated compliance allowed in production.", ex);
+            }
         }
 
         private async Task<bool> BroadcastToTargetAsync(string target, string settlementId, CancellationToken ct)
         {
-            await Task.Delay(30, ct);
-            _logger.LogInformation("Broadcasted settlement {SettlementId} to {Target}", settlementId, target);
-            return true;
+            // PRODUCTION: Broadcast to real target system via ULL service
+            _logger.LogInformation("PRODUCTION: Broadcasting settlement {SettlementId} to {Target}", settlementId, target);
+            
+            try
+            {
+                var broadcastResult = await _ullService.BroadcastToSystemAsync(target, settlementId, ct);
+                
+                await _auditTrail.LogAsync("SettlementBroadcastedToTarget", new 
+                { 
+                    settlementId, 
+                    target,
+                    success = broadcastResult
+                });
+                
+                return broadcastResult;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to broadcast settlement {SettlementId} to {Target}", settlementId, target);
+                throw new InvalidOperationException(
+                    $"Failed to broadcast settlement to {target}. SettlementId: {settlementId}. " +
+                    "Real ULL broadcast required - no simulated broadcasts allowed in production.", ex);
+            }
         }
 
         public async Task ReserveVaultFundsAsync(string vaultId, double amount, string currency, string holdId)
