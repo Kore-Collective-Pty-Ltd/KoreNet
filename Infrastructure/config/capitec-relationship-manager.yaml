@@ -1,0 +1,95 @@
+# Capitec Bank Relationship Manager Configuration
+# Kore Collective Pty Ltd Commercial Treasury Account
+# Registration No: 2020/118214/07
+
+relationshipManager:
+  name: "Johanthan Adams"
+  title: "Commercial Treasury Relationship Manager"
+  bank: "Capitec Business Bank"
+  swiftCode: "CABLZAJJ"
+  email: "JohanthanAdams@capitecbank.co.za"
+  phone: "+27 21 495 6345"
+  department: "Commercial Banking"
+  branch: "Horison Branch"
+  branchAddress: "Clearwater Business Centre, Clearwater Business Park, Cnr Christiaan De Wet and Milleneum Boulevard, Strubensvalley 1724"
+  assignedDate: "2025-12-08"
+  status: "active"
+
+client:
+  entityName: "Kore Collective Pty Ltd"
+  registrationNumber: "2020/118214/07"
+  accountType: "Commercial Treasury"
+  relationship: "Primary Banking Partner"
+  jurisdiction: "South Africa"
+
+bankDetails:
+  bankName: "Capitec Bank Limited"
+  swiftCode: "CABLZAJJ"
+  branchCode: "470010"
+  bankAddress: "5 Neutron Road, Techno Park, Stellenbosch, 7600, South Africa"
+  regulatoryAuthority: "South African Reserve Bank (SARB)"
+
+services:
+  - name: "Treasury Management"
+    status: "active"
+    description: "Full treasury management services for commercial operations"
+  - name: "Foreign Exchange"
+    status: "active"
+    description: "FX services for international transactions"
+  - name: "Cash Management"
+    status: "active"
+    description: "Cash pooling and liquidity management"
+  - name: "Trade Finance"
+    status: "active"
+    description: "Letters of credit and trade financing"
+  - name: "API Banking"
+    status: "active"
+    description: "Open Banking API integration for automated transactions"
+
+integrations:
+  koreNet:
+    enabled: true
+    apiEndpoint: "https://api.korenet.cloud"
+    webhookEndpoint: "https://hooks.korenet.cloud/capitec"
+    lickAuthentication: true
+    uvTracking: true
+    omniVisionSync: true
+  
+  coreLedger:
+    enabled: true
+    accountSync: true
+    realTimeBalance: true
+  
+  fsoOrchestrator:
+    enabled: true
+    openBankingPayments: true
+    t0Settlement: true
+
+compliance:
+  kycStatus: "verified"
+  amlStatus: "cleared"
+  ficaCompliant: true
+  lastReviewDate: "2025-12-08"
+  nextReviewDate: "2026-12-08"
+
+notifications:
+  channels:
+    - type: "email"
+      address: "treasury@korecollective.co.za"
+    - type: "webhook"
+      url: "https://hooks.korenet.cloud/capitec/notifications"
+  
+  alerts:
+    - event: "large_transaction"
+      threshold: 1000000
+      currency: "ZAR"
+    - event: "international_transfer"
+      enabled: true
+    - event: "api_failure"
+      enabled: true
+
+metadata:
+  createdAt: "2025-12-08T10:24:00Z"
+  createdBy: "bryan@korenet.cloud"
+  version: "1.0.0"
+  lastModified: "2025-12-08T10:24:00Z"

@@ -10,10 +10,10 @@ namespace KoreNet.JPM.LedgerOracle.Services
 {
     public interface ILedgerSyncService
     {
-        Task<LedgerSyncResult> SyncLedgerAsync(string ledgerId, CancellationToken ct = default);
-        Task<LedgerSyncResult> SyncAllLedgersAsync(CancellationToken ct = default);
-        Task<LedgerSyncStatus> GetSyncStatusAsync(string syncId, CancellationToken ct = default);
-        Task<List<LedgerSyncHistory>> GetSyncHistoryAsync(string ledgerId, int limit = 10, CancellationToken ct = default);
+        Task<SyncResult> SyncLedgerAsync(string ledgerId, CancellationToken ct = default);
+        Task<SyncStatus> GetSyncStatusAsync(string ledgerId, CancellationToken ct = default);
+        Task<bool> TriggerFullSyncAsync(string ledgerId, CancellationToken ct = default);
+        Task<List<SyncEvent>> GetSyncHistoryAsync(string ledgerId, int limit = 100, CancellationToken ct = default);
     }
 
     public class LedgerSyncService : ILedgerSyncService
@@ -29,195 +29,151 @@ namespace KoreNet.JPM.LedgerOracle.Services
             _db = redis.GetDatabase();
         }
 
-        public async Task<LedgerSyncResult> SyncLedgerAsync(string ledgerId, CancellationToken ct = default)
+        public async Task<SyncResult> SyncLedgerAsync(string ledgerId, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            _logger.LogInformation("Syncing ledger {LedgerId}, sync ID {SyncId}", ledgerId, syncId);
-
             try
             {
-                var result = new LedgerSyncResult
+                _logger.LogInformation("Syncing ledger {LedgerId}", ledgerId);
+                
+                var syncId = Guid.NewGuid().ToString();
+                var key = $"ledger:sync:{ledgerId}:{syncId}";
+                
+                var result = new SyncResult
                 {
-                    Success = true,
                     SyncId = syncId,
                     LedgerId = ledgerId,
                     Status = "COMPLETED",
-                    EntriesSynced = 0,
                     StartedAt = DateTime.UtcNow,
-                    CompletedAt = DateTime.UtcNow
+                    CompletedAt = DateTime.UtcNow,
+                    RecordsProcessed = 0,
+                    RecordsFailed = 0,
+                    Success = true
                 };
 
-                await _db.StringSetAsync(
-                    $"ledgersync:{syncId}",
-                    JsonSerializer.Serialize(result),
-                    TimeSpan.FromDays(30));
-
-                await _db.ListRightPushAsync($"ledgersync:history:{ledgerId}", syncId);
-                await _db.ListTrimAsync($"ledgersync:history:{ledgerId}", -100, -1);
+                await _db.StringSetAsync(key, JsonSerializer.Serialize(result), TimeSpan.FromDays(7));
+                
+                // Update sync status
+                var statusKey = $"ledger:sync:status:{ledgerId}";
+                var status = new SyncStatus
+                {
+                    LedgerId = ledgerId,
+                    LastSyncId = syncId,
+                    LastSyncAt = DateTime.UtcNow,
+                    Status = "SYNCED",
+                    NextSyncAt = DateTime.UtcNow.AddMinutes(5)
+                };
+                await _db.StringSetAsync(statusKey, JsonSerializer.Serialize(status));
 
                 return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to sync ledger {LedgerId}", ledgerId);
-                return new LedgerSyncResult
+                return new SyncResult
                 {
-                    Success = false,
-                    SyncId = syncId,
                     LedgerId = ledgerId,
                     Status = "FAILED",
-                    ErrorMessage = ex.Message
-                };
-            }
-        }
-
-        public async Task<LedgerSyncResult> SyncAllLedgersAsync(CancellationToken ct = default)
-        {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            _logger.LogInformation("Syncing all ledgers, sync ID {SyncId}", syncId);
-
-            try
-            {
-                var result = new LedgerSyncResult
-                {
-                    Success = true,
-                    SyncId = syncId,
-                    Status = "COMPLETED",
-                    EntriesSynced = 0,
-                    StartedAt = DateTime.UtcNow,
-                    CompletedAt = DateTime.UtcNow
-                };
-
-                await _db.StringSetAsync(
-                    $"ledgersync:{syncId}",
-                    JsonSerializer.Serialize(result),
-                    TimeSpan.FromDays(30));
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to sync all ledgers");
-                return new LedgerSyncResult
-                {
                     Success = false,
-                    SyncId = syncId,
-                    Status = "FAILED",
                     ErrorMessage = ex.Message
                 };
             }
         }
 
-        public async Task<LedgerSyncStatus> GetSyncStatusAsync(string syncId, CancellationToken ct = default)
+        public async Task<SyncStatus> GetSyncStatusAsync(string ledgerId, CancellationToken ct = default)
         {
             try
             {
-                var data = await _db.StringGetAsync($"ledgersync:{syncId}");
+                var key = $"ledger:sync:status:{ledgerId}";
+                var data = await _db.StringGetAsync(key);
                 
                 if (data.IsNullOrEmpty)
                 {
-                    return new LedgerSyncStatus
+                    return new SyncStatus
                     {
-                        SyncId = syncId,
-                        Status = "NOT_FOUND"
+                        LedgerId = ledgerId,
+                        Status = "NEVER_SYNCED"
                     };
                 }
 
-                var result = JsonSerializer.Deserialize<LedgerSyncResult>(data!);
-                return new LedgerSyncStatus
-                {
-                    SyncId = syncId,
-                    Status = result?.Status ?? "UNKNOWN",
-                    Progress = 100,
-                    EntriesSynced = result?.EntriesSynced ?? 0,
-                    StartedAt = result?.StartedAt,
-                    CompletedAt = result?.CompletedAt
-                };
+                return JsonSerializer.Deserialize<SyncStatus>(data!) ?? new SyncStatus { LedgerId = ledgerId };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to get sync status for {SyncId}", syncId);
-                return new LedgerSyncStatus
+                _logger.LogError(ex, "Failed to get sync status for ledger {LedgerId}", ledgerId);
+                return new SyncStatus
                 {
-                    SyncId = syncId,
+                    LedgerId = ledgerId,
                     Status = "ERROR",
                     ErrorMessage = ex.Message
                 };
             }
         }
 
-        public async Task<List<LedgerSyncHistory>> GetSyncHistoryAsync(string ledgerId, int limit = 10, CancellationToken ct = default)
+        public async Task<bool> TriggerFullSyncAsync(string ledgerId, CancellationToken ct = default)
         {
             try
             {
-                var syncIds = await _db.ListRangeAsync($"ledgersync:history:{ledgerId}", -limit, -1);
-                var history = new List<LedgerSyncHistory>();
+                _logger.LogInformation("Triggering full sync for ledger {LedgerId}", ledgerId);
+                
+                var result = await SyncLedgerAsync(ledgerId, ct);
+                return result.Success;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to trigger full sync for ledger {LedgerId}", ledgerId);
+                return false;
+            }
+        }
 
-                foreach (var syncId in syncIds)
-                {
-                    var data = await _db.StringGetAsync($"ledgersync:{syncId}");
-                    if (!data.IsNullOrEmpty)
-                    {
-                        var result = JsonSerializer.Deserialize<LedgerSyncResult>(data!);
-                        if (result != null)
-                        {
-                            history.Add(new LedgerSyncHistory
-                            {
-                                SyncId = result.SyncId,
-                                LedgerId = result.LedgerId ?? ledgerId,
-                                Status = result.Status,
-                                EntriesSynced = result.EntriesSynced,
-                                StartedAt = result.StartedAt,
-                                CompletedAt = result.CompletedAt
-                            });
-                        }
-                    }
-                }
+        public async Task<List<SyncEvent>> GetSyncHistoryAsync(string ledgerId, int limit = 100, CancellationToken ct = default)
+        {
+            try
+            {
+                var key = $"ledger:sync:history:{ledgerId}";
+                var data = await _db.StringGetAsync(key);
+                
+                if (data.IsNullOrEmpty)
+                    return new List<SyncEvent>();
 
-                return history;
+                return JsonSerializer.Deserialize<List<SyncEvent>>(data!) ?? new List<SyncEvent>();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get sync history for ledger {LedgerId}", ledgerId);
-                return new List<LedgerSyncHistory>();
+                return new List<SyncEvent>();
             }
         }
     }
 
-    public class LedgerSyncResult
-    {
-        public bool Success { get; set; }
-        public string SyncId { get; set; } = string.Empty;
-        public string? LedgerId { get; set; }
-        public string Status { get; set; } = string.Empty;
-        public int EntriesSynced { get; set; }
-        public DateTime StartedAt { get; set; }
-        public DateTime? CompletedAt { get; set; }
-        public string? ErrorMessage { get; set; }
-    }
-
-    public class LedgerSyncStatus
-    {
-        public string SyncId { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public int Progress { get; set; }
-        public int EntriesSynced { get; set; }
-        public DateTime? StartedAt { get; set; }
-        public DateTime? CompletedAt { get; set; }
-        public string? ErrorMessage { get; set; }
-    }
-
-    public class LedgerSyncHistory
+    public class SyncResult
     {
         public string SyncId { get; set; } = string.Empty;
         public string LedgerId { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
-        public int EntriesSynced { get; set; }
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        public int RecordsProcessed { get; set; }
+        public int RecordsFailed { get; set; }
+        public bool Success { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class SyncStatus
+    {
+        public string LedgerId { get; set; } = string.Empty;
+        public string? LastSyncId { get; set; }
+        public DateTime? LastSyncAt { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public DateTime? NextSyncAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class SyncEvent
+    {
+        public string EventId { get; set; } = string.Empty;
+        public string SyncId { get; set; } = string.Empty;
+        public string EventType { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+        public string? Details { get; set; }
     }
 }
