@@ -17,39 +17,15 @@ public class KESFIntegrationService : FabricIntegrationBase, IKESFIntegrationSer
     {
     }
 
-    public async Task<KESFResponse> ProcessKESFTransactionAsync(KESFRequest request, CancellationToken ct = default)
+    public Task<KESFResponse> ProcessKESFTransactionAsync(KESFRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KESF: Processing transaction for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("KESF_TRANSACTION_REQUESTED", request, ct);
-
-        var response = new KESFResponse
-        {
-            TransactionId = $"KESF-{Guid.NewGuid():N}",
-            Status = "PROCESSED",
-            Success = true
-        };
-
-        await PublishEventAsync("KESF_TRANSACTION_PROCESSED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ProcessKESFTransactionAsync requires real KESF transaction service integration");
+        throw new InvalidOperationException($"KESF transaction processing requires real KESF transaction service integration. No Guid.NewGuid() transaction ID generation allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<KESFResponse> ValidateKESFComplianceAsync(KESFRequest request, CancellationToken ct = default)
+    public Task<KESFResponse> ValidateKESFComplianceAsync(KESFRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KESF: Validating compliance for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("KESF_COMPLIANCE_CHECK_REQUESTED", request, ct);
-
-        var response = new KESFResponse
-        {
-            TransactionId = $"KESF-COMPLIANCE-{Guid.NewGuid():N}",
-            Status = "VALIDATED",
-            Success = true
-        };
-
-        await PublishEventAsync("KESF_COMPLIANCE_VALIDATED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ValidateKESFComplianceAsync requires real KESF compliance service integration");
+        throw new InvalidOperationException($"KESF compliance validation requires real KESF compliance service integration. No Guid.NewGuid() transaction ID generation allowed in production. KoreId: {request.KoreId}");
     }
 }
