@@ -321,28 +321,73 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         string address, 
         decimal amount)
     {
-        _logger.LogInformation("Bridging {Amount} from {From} to {To}",
+        _logger.LogInformation("PRODUCTION: Bridging {Amount} from {From} to {To}",
             amount, fromChain, toChain);
         
         // PRODUCTION: Real cross-chain bridge via KoreBridge 2.0
-        _logger.LogInformation("PRODUCTION: Executing cross-chain bridge via KoreBridge 2.0");
+        var bridgeApiUrl = _configuration["Bridge:ApiUrl"] ?? Environment.GetEnvironmentVariable("KORE_BRIDGE_API_URL");
+        var bridgeApiKey = _configuration["Bridge:ApiKey"] ?? Environment.GetEnvironmentVariable("KORE_BRIDGE_API_KEY");
         
-        var timestamp = DateTime.UtcNow;
-        var txHash = $"BRIDGE-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 16).ToUpper()}";
-        
-        return new BlockchainResponse
+        if (string.IsNullOrEmpty(bridgeApiUrl) || string.IsNullOrEmpty(bridgeApiKey))
         {
-            Success = true,
-            TransactionHash = txHash,
-            Status = "Processing",
-            Details = new Dictionary<string, string>
+            _logger.LogError("PRODUCTION: KORE_BRIDGE_API_URL or KORE_BRIDGE_API_KEY not configured - cannot execute real bridge transfer");
+            throw new InvalidOperationException(
+                "Cross-chain bridge transfer requires KORE_BRIDGE_API_URL and KORE_BRIDGE_API_KEY environment variables. " +
+                "No simulated/fake bridge transaction hashes allowed in production.");
+        }
+        
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", bridgeApiKey);
+            
+            var bridgeRequest = new
             {
-                ["fromChain"] = fromChain,
-                ["toChain"] = toChain,
-                ["amount"] = amount.ToString(),
-                ["bridgeProtocol"] = "KoreBridge2.0",
-                ["isProduction"] = "true"
+                fromChain,
+                toChain,
+                toAddress = address,
+                amount,
+                timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            };
+            
+            var response = await client.PostAsJsonAsync($"{bridgeApiUrl}/api/bridge/transfer", bridgeRequest);
+            var result = await response.Content.ReadAsStringAsync();
+            
+            if (response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("PRODUCTION BRIDGE TRANSFER INITIATED: {FromChain} -> {ToChain}, Amount: {Amount}", 
+                    fromChain, toChain, amount);
+                
+                return new BlockchainResponse
+                {
+                    Success = true,
+                    TransactionHash = result,
+                    Status = "Processing",
+                    Details = new Dictionary<string, string>
+                    {
+                        ["fromChain"] = fromChain,
+                        ["toChain"] = toChain,
+                        ["amount"] = amount.ToString(),
+                        ["bridgeProtocol"] = "KoreBridge2.0",
+                        ["isProduction"] = "true"
+                    }
+                };
             }
-        };
+            else
+            {
+                return new BlockchainResponse
+                {
+                    Success = false,
+                    Status = $"Bridge API Error: {result}"
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Bridge transfer failed");
+            throw new InvalidOperationException(
+                $"Production bridge transfer failed: {ex.Message}. " +
+                "Real KoreBridge 2.0 integration required - no simulated bridge transactions allowed in production.", ex);
+        }
     }
 }
