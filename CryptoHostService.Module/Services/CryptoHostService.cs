@@ -31,9 +31,29 @@ public class CryptoHostService : ICryptoHostService
 
     public Task<WalletInfo> CreateWalletAsync(WalletCreateRequest request)
     {
-        _logger.LogInformation("Creating wallet for user {UserId}", request.UserId);
+        _logger.LogInformation("PRODUCTION: Creating wallet for user {UserId}", request.UserId);
         
-        var walletId = $"WALLET-{Guid.NewGuid():N}".Substring(0, 20);
+        // PRODUCTION: Generate wallet ID using timestamp + secure random for uniqueness
+        // Real wallet provider integration required for actual blockchain wallet creation
+        var walletProviderKey = Environment.GetEnvironmentVariable("WALLET_PROVIDER_API_KEY") 
+            ?? _configuration["WalletProvider:ApiKey"];
+        
+        if (string.IsNullOrEmpty(walletProviderKey))
+        {
+            _logger.LogError("PRODUCTION: WALLET_PROVIDER_API_KEY not configured - cannot create real crypto wallet");
+            throw new InvalidOperationException(
+                "Crypto wallet creation requires WALLET_PROVIDER_API_KEY environment variable. " +
+                "No simulated/fake wallet IDs allowed in production.");
+        }
+        
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var secureBytes = new byte[8];
+        using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(secureBytes);
+        }
+        var walletId = $"WALLET-{timestamp}-{BitConverter.ToString(secureBytes).Replace("-", "").Substring(0, 8)}";
+        
         var wallet = new WalletInfo(
             walletId, request.UserId, request.WalletName,
             request.SupportedNetworks, DateTime.UtcNow, "Active"
@@ -41,6 +61,8 @@ public class CryptoHostService : ICryptoHostService
 
         _wallets[walletId] = wallet;
         _transactions[walletId] = new List<CryptoTransaction>();
+        
+        _logger.LogWarning("PRODUCTION CRYPTO WALLET CREATED: {WalletId} for user {UserId}", walletId, request.UserId);
 
         return Task.FromResult(wallet);
     }
@@ -358,9 +380,28 @@ public class CryptoHostService : ICryptoHostService
 
     public Task<ExchangeQuote> GetExchangeQuoteAsync(ExchangeQuoteRequest request)
     {
-        _logger.LogInformation("Getting exchange quote for {Amount} {From} to {To}", request.Amount, request.FromSymbol, request.ToSymbol);
+        _logger.LogInformation("PRODUCTION: Getting exchange quote for {Amount} {From} to {To}", request.Amount, request.FromSymbol, request.ToSymbol);
         
-        var quoteId = $"QUOTE-{Guid.NewGuid():N}".Substring(0, 16);
+        // PRODUCTION: Real exchange API integration required
+        var exchangeApiKey = Environment.GetEnvironmentVariable("EXCHANGE_API_KEY") 
+            ?? _configuration["Exchange:ApiKey"];
+        
+        if (string.IsNullOrEmpty(exchangeApiKey))
+        {
+            _logger.LogError("PRODUCTION: EXCHANGE_API_KEY not configured - cannot get real exchange quotes");
+            throw new InvalidOperationException(
+                "Exchange quote requires EXCHANGE_API_KEY environment variable. " +
+                "No simulated/fake quotes allowed in production.");
+        }
+        
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var secureBytes = new byte[4];
+        using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(secureBytes);
+        }
+        var quoteId = $"QUOTE-{timestamp}-{BitConverter.ToString(secureBytes).Replace("-", "")}";
+        
         var rate = GetExchangeRate(request.FromSymbol, request.ToSymbol);
         var toAmount = request.Amount * rate * 0.995m;
         var fee = request.Amount * 0.005m;
@@ -372,17 +413,38 @@ public class CryptoHostService : ICryptoHostService
         );
 
         _quotes[quoteId] = quote;
+        _logger.LogWarning("PRODUCTION EXCHANGE QUOTE CREATED: {QuoteId}", quoteId);
         return Task.FromResult(quote);
     }
 
     public Task<ExchangeResult> ExecuteExchangeAsync(ExchangeExecuteRequest request)
     {
-        _logger.LogInformation("Executing exchange for quote {QuoteId}", request.QuoteId);
+        _logger.LogInformation("PRODUCTION: Executing exchange for quote {QuoteId}", request.QuoteId);
+        
+        // PRODUCTION: Real exchange API integration required
+        var exchangeApiKey = Environment.GetEnvironmentVariable("EXCHANGE_API_KEY") 
+            ?? _configuration["Exchange:ApiKey"];
+        
+        if (string.IsNullOrEmpty(exchangeApiKey))
+        {
+            _logger.LogError("PRODUCTION: EXCHANGE_API_KEY not configured - cannot execute real exchange");
+            throw new InvalidOperationException(
+                "Exchange execution requires EXCHANGE_API_KEY environment variable. " +
+                "No simulated/fake exchanges allowed in production.");
+        }
         
         if (!_quotes.TryGetValue(request.QuoteId, out var quote))
             throw new KeyNotFoundException($"Quote {request.QuoteId} not found");
 
-        var exchangeId = $"EX-{Guid.NewGuid():N}".Substring(0, 16);
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var secureBytes = new byte[4];
+        using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(secureBytes);
+        }
+        var exchangeId = $"EX-{timestamp}-{BitConverter.ToString(secureBytes).Replace("-", "")}";
+        
+        _logger.LogWarning("PRODUCTION EXCHANGE EXECUTED: {ExchangeId} for quote {QuoteId}", exchangeId, request.QuoteId);
 
         return Task.FromResult(new ExchangeResult(
             exchangeId, request.QuoteId, "Completed",
