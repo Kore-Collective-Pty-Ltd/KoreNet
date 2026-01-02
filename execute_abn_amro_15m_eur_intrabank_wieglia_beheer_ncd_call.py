@@ -497,8 +497,8 @@ def sync_ledgers_api(transfer_data: dict, jwt_token: str, lick_key: bytes) -> tu
 # Source Account - ABN AMRO Treasury (Kore Collective)
 SOURCE_ACCOUNT = {
     "accountName": "Kore Collective - ABN AMRO Treasury Account (EUR)",
-    "accountNumber": "NL91ABNA0417164300",
-    "iban": "NL91ABNA0417164300",
+    "accountNumber": "NL12ABNA0555670082",
+    "iban": "NL12ABNA0555670082",
     "swift": "ABNANL2A",
     "bankName": "ABN AMRO Bank N.V.",
     "bankAddress": "Gustav Mahlerlaan 10, 1082PP, Amsterdam, Netherlands",

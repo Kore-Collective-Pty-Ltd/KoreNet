@@ -85,8 +85,8 @@ ABN_AMRO_CONFIG = {
 # Treasury Account Configuration
 TREASURY_ACCOUNT = {
     "account_name": "Kore Collective Pty Ltd - ABN AMRO Treasury",
-    "account_number": "NL91ABNA0417164300",
-    "iban": "NL91ABNA0417164300",
+    "account_number": "NL12ABNA0555670082",
+    "iban": "NL12ABNA0555670082",
     "account_type": "Treasury / Institutional",
     "currency": "EUR",
     "balance": 1_150_000_000_000.00,  # 1.15T EUR
