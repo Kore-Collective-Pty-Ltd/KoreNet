@@ -40,7 +40,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<LedgerEntryResult> PostEntryAsync(LedgerEntryRequest request, CancellationToken ct = default)
         {
-            var entryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Posting ledger entry {EntryId}: {Type} {Amount} {Currency} to {AccountId}",
                 entryId, request.EntryType, request.Amount, request.Currency, request.AccountId);
 
@@ -101,7 +103,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<DualEntryResult> PostDualEntryAsync(DualEntryRequest request, CancellationToken ct = default)
         {
-            var dualEntryId = $"DE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Posting dual entry {DualEntryId}: {Amount} {Currency} from {DebitAccount} to {CreditAccount}",
                 dualEntryId, request.Amount, request.Currency, request.DebitAccountId, request.CreditAccountId);
 
@@ -276,7 +280,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<LedgerStatementResult> GenerateStatementAsync(StatementRequest request, CancellationToken ct = default)
         {
-            var statementId = $"STMT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Generating statement {StatementId} for account {AccountId}", statementId, request.AccountId);
 
             try
@@ -334,7 +340,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<LedgerHoldResult> PlaceHoldAsync(HoldRequest request, CancellationToken ct = default)
         {
-            var holdId = $"HOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Placing hold {HoldId}: {Amount} {Currency} on {AccountId}",
                 holdId, request.Amount, request.Currency, request.AccountId);
 

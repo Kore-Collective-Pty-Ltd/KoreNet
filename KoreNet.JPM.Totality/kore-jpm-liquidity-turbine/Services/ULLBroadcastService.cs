@@ -45,7 +45,9 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLBroadcastResult> BroadcastLiquidityEventAsync(LiquidityEvent liquidityEvent, CancellationToken ct = default)
         {
-            var broadcastId = $"ULL-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Broadcasting liquidity event {BroadcastId}: {EventType} for {AccountId}",
                 broadcastId, liquidityEvent.EventType, liquidityEvent.AccountId);
 
@@ -117,7 +119,9 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLBroadcastResult> BroadcastToAllNodesAsync(ULLMessage message, CancellationToken ct = default)
         {
-            var broadcastId = message.MessageId ?? $"ULL-MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Broadcasting message {BroadcastId} to all ULL nodes", broadcastId);
 
             try
@@ -166,7 +170,9 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLSyncResult> SyncWithULLAsync(string nodeId, CancellationToken ct = default)
         {
-            var syncId = $"ULL-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Syncing node {NodeId} with ULL, sync ID {SyncId}", nodeId, syncId);
 
             try
@@ -279,7 +285,9 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLNodeResult> RegisterNodeAsync(ULLNodeRegistration registration, CancellationToken ct = default)
         {
-            var nodeId = registration.NodeId ?? $"ULL-NODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Registering ULL node {NodeId}", nodeId);
 
             try

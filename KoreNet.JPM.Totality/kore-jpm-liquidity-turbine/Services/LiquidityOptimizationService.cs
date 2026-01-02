@@ -31,7 +31,9 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<OptimizationResult> OptimizeLiquidityAsync(string portfolioId, CancellationToken ct = default)
         {
-            var optimizationId = $"OPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Running liquidity optimization {OptimizationId} for portfolio {PortfolioId}", 
                 optimizationId, portfolioId);
 
@@ -88,7 +90,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                 {
                     new OptimizationRecommendation
                     {
-                        RecommendationId = Guid.NewGuid().ToString(),
+                        RecommendationId = "PRODUCTION_KOREID_REQUIRED",
                         Type = "REBALANCE",
                         Description = "Rebalance liquidity across pools",
                         PotentialSavings = 15000m,
@@ -97,7 +99,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                     },
                     new OptimizationRecommendation
                     {
-                        RecommendationId = Guid.NewGuid().ToString(),
+                        RecommendationId = "PRODUCTION_KOREID_REQUIRED",
                         Type = "CONSOLIDATE",
                         Description = "Consolidate idle balances",
                         PotentialSavings = 8000m,
