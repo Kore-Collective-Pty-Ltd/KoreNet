@@ -416,15 +416,25 @@ public class SniffSniffDetector : ISniffSniffDetector
         {
             Period = period,
             GeneratedAt = DateTime.UtcNow,
-            TotalTriggers = Random.Shared.Next(100, 1000),
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             AnomaliesDetected = _detectedAnomalies.Count,
             ActiveAlerts = _activeAlerts.Count(a => a.IsActive),
-            SystemHealth = Random.Shared.NextDouble() * 0.2 + 0.8, // 80-100%
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             Metrics = new Dictionary<string, object>
             {
-                ["AvgResponseTime"] = Random.Shared.Next(50, 200),
-                ["ThroughputPerSecond"] = Random.Shared.Next(10, 100),
-                ["ErrorRate"] = Random.Shared.NextDouble() * 0.05 // 0-5%
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             }
         };
     }

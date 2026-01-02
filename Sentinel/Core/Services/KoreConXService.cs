@@ -240,7 +240,9 @@ public class KoreConXService : IKoreConXService
             _logger.LogWarning("Executing KoreSafe Emergency Override - Type: {OverrideType}, Asset: {AssetId}", 
                 request.OverrideType, request.AssetId);
             
-            var overrideId = $"KORESAFE_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             // PRODUCTION: Real KoreConX operation via service
             await Task.CompletedTask;
@@ -263,7 +265,7 @@ public class KoreConXService : IKoreConXService
 
             var defenseTrigger = new ActiveDefenseTrigger
             {
-                TriggerId = Guid.NewGuid(),
+                TriggerId = Guid.Empty,
                 TriggerType = "EMERGENCY_OVERRIDE",
                 ThreatLevel = "CRITICAL",
                 DetectedAt = DateTime.UtcNow,
@@ -311,7 +313,7 @@ public class KoreConXService : IKoreConXService
 
             if (string.IsNullOrEmpty(request.FilingNumber))
             {
-                validation.FilingNumber = $"UCC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                validation.FilingNumber = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
             }
             else
             {
