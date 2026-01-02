@@ -96,20 +96,22 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             "KoreHeader",
             parent=self.styles["Heading2"],
             fontSize=14,
-            spaceAfter=12,
-            spaceBefore=15,
+            spaceAfter=8,
+            spaceBefore=10,
             textColor=colors.white,
             fontName="Helvetica-Bold",
+            keepWithNext=True,
         )
         
         self.subheader_style = ParagraphStyle(
             "KoreSubHeader",
             parent=self.styles["Heading3"],
             fontSize=12,
-            spaceAfter=8,
-            spaceBefore=10,
+            spaceAfter=6,
+            spaceBefore=8,
             textColor=self.kore_gold,
             fontName="Helvetica-Bold",
+            keepWithNext=True,
         )
         
         self.normal_style = ParagraphStyle(
@@ -159,8 +161,6 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
     def create_letterhead(self):
         """Create Kore Collective letterhead - minimal for dark template (logo is in background)"""
         elements = []
-        
-        elements.append(Spacer(1, 60))
         
         letterhead_data = [
             [
@@ -1439,8 +1439,8 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             pagesize=A4,
             rightMargin=0.75*inch,
             leftMargin=0.75*inch,
-            topMargin=0.5*inch,
-            bottomMargin=0.5*inch,
+            topMargin=1.25*inch,
+            bottomMargin=0.75*inch,
         )
         
         elements = []
