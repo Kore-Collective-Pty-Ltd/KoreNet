@@ -35,6 +35,7 @@ namespace Common.Fabric.Services
 
         public async Task<HummingbirdTraceResult> GenerateHummingbirdTraceAsync(TraceRequest request, int level, CancellationToken ct = default)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating Hummingbird trace level {Level} for {TransactionId}", level, request.TransactionId);
@@ -152,6 +153,7 @@ namespace Common.Fabric.Services
 
         public async Task<SniffSniffTraceResult> GenerateSniffSniffTraceAsync(TraceRequest request, int level, CancellationToken ct = default)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating SniffSniff trace level {Level} for {TransactionId}", level, request.TransactionId);
@@ -259,6 +261,7 @@ namespace Common.Fabric.Services
 
         public async Task<DeepLedgerTraceResult> GenerateDeepLedgerTraceAsync(TraceRequest request, int level, CancellationToken ct = default)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating Deep Ledger trace level {Level} for {TransactionId}", level, request.TransactionId);
@@ -375,6 +378,7 @@ namespace Common.Fabric.Services
 
         public async Task<DeepDownstreamTraceResult> GenerateDeepDownstreamTraceAsync(TraceRequest request, CancellationToken ct = default)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating Deep Downstream trace for {TransactionId}", request.TransactionId);

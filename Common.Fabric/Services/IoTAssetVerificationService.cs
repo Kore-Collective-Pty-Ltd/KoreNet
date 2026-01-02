@@ -56,6 +56,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<AssetDnaResult> GenerateAssetDnaAsync(AssetDnaRequest request, CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating Asset DNA for asset {AssetId} of type {AssetType}", 
@@ -638,6 +639,8 @@ namespace Common.Fabric.Services
 
         private async Task<DigitalAttestationResult> GenerateDigitalAttestationAsync(CentralBankReserveRequest request, CancellationToken ct)
         {
+            var attestationId = $"ATTEST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // Digital attestation generation via IoT RFID gateway - queries central bank integration
             var attestationSensorId = $"cb-attestation-{request.CentralBankBic}";
             var response = await _iotRfidGateway.GetSensorReadingAsync(attestationSensorId, request.CentralBankBic, ct);
