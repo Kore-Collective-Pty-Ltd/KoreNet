@@ -17,38 +17,15 @@ public class KoreNowIntegrationService : FabricIntegrationBase, IKoreNowIntegrat
     {
     }
 
-    public async Task<KoreNowResponse> ProcessRealTimeTransactionAsync(KoreNowRequest request, CancellationToken ct = default)
+    public Task<KoreNowResponse> ProcessRealTimeTransactionAsync(KoreNowRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreNow: Processing real-time transaction for KoreId={KoreId}, Amount={Amount} {Currency}", 
-            request.KoreId, request.Amount, request.Currency);
-
-        await PublishEventAsync("KORENOW_REALTIME_TRANSACTION_REQUESTED", request, ct);
-
-        var response = new KoreNowResponse
-        {
-            TransactionId = $"KORENOW-{Guid.NewGuid():N}",
-            Status = "PROCESSED",
-            ProcessingTimeMs = 125,
-            Success = true
-        };
-
-        await PublishEventAsync("KORENOW_REALTIME_TRANSACTION_PROCESSED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ProcessRealTimeTransactionAsync requires real KoreNow real-time transaction service");
+        throw new InvalidOperationException($"Real-time transaction processing requires real KoreNow real-time transaction service. No Guid.NewGuid() transaction ID generation or hardcoded processing times allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<KoreNowResponse> GetRealTimeStatusAsync(KoreNowRequest request, CancellationToken ct = default)
+    public Task<KoreNowResponse> GetRealTimeStatusAsync(KoreNowRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreNow: Getting real-time status for transaction {CorrelationId}", request.CorrelationId);
-
-        var response = new KoreNowResponse
-        {
-            TransactionId = request.CorrelationId,
-            Status = "COMPLETED",
-            ProcessingTimeMs = 125,
-            Success = true
-        };
-
-        return response;
+        _logger.LogError("PRODUCTION: GetRealTimeStatusAsync requires real KoreNow status service");
+        throw new InvalidOperationException($"Real-time status retrieval requires real KoreNow status service. No hardcoded status or processing times allowed in production. CorrelationId: {request.CorrelationId}");
     }
 }

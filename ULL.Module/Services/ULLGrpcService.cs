@@ -67,7 +67,9 @@ namespace ULL.Module.Services;
         {
             _logger.LogInformation("Broadcasting ledger update for transaction {TransactionId}", request.TransactionId);
 
-            var broadcastId = $"BROADCAST-{Guid.NewGuid():N}".ToUpper();
+            // PRODUCTION: Broadcast ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: BroadcastLedgerUpdate requires real KoreID service for broadcast ID generation");
+            return new BroadcastLedgerUpdateResponse { Success = false, ErrorMessage = "Broadcast ID generation requires real KoreID service integration. No Guid.NewGuid() broadcast IDs allowed in production." };
             var targets = new List<BroadcastTarget>();
 
             foreach (var targetSystem in BroadcastTargets)
@@ -138,27 +140,9 @@ namespace ULL.Module.Services;
             _logger.LogInformation("Getting ledger state for entity {EntityId} of type {EntityType}",
                 request.EntityId, request.EntityType);
 
-            var recentEntries = new List<ULL.Module.LedgerEntry>
-            {
-                new ULL.Module.LedgerEntry
-                {
-                    EntryId = $"ENTRY-{Guid.NewGuid():N}"[..20].ToUpper(),
-                    Operation = "CREDIT",
-                    Amount = 1000000.00,
-                    Currency = "USD",
-                    Timestamp = DateTime.UtcNow.AddHours(-1).ToString("O"),
-                    Reference = "Settlement completion"
-                },
-                new ULL.Module.LedgerEntry
-                {
-                    EntryId = $"ENTRY-{Guid.NewGuid():N}"[..20].ToUpper(),
-                    Operation = "DEBIT",
-                    Amount = 500000.00,
-                    Currency = "USD",
-                    Timestamp = DateTime.UtcNow.AddHours(-2).ToString("O"),
-                    Reference = "Transfer to beneficiary"
-                }
-            };
+            // PRODUCTION: Ledger state retrieval requires real Fabric.Data gRPC integration
+            _logger.LogError("PRODUCTION: GetLedgerState requires real Fabric.Data gRPC integration for ledger entries");
+            return new GetLedgerStateResponse { Success = false, ErrorMessage = "Ledger state retrieval requires real Fabric.Data gRPC integration. No Guid.NewGuid() entry IDs or hardcoded balances allowed in production." };
 
             await _auditTrail.LogAsync("ULL.gRPC.GetLedgerState", new
             {
@@ -456,7 +440,9 @@ namespace ULL.Module.Services;
         {
             _logger.LogInformation("Syncing with master vault {VaultId}", request.VaultId);
 
-            var syncId = $"SYNC-{Guid.NewGuid():N}".ToUpper();
+            // PRODUCTION: Sync ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: SyncWithMasterVault requires real KoreID service for sync ID generation");
+            return new SyncWithMasterVaultResponse { Success = false, ErrorMessage = "Sync ID generation requires real KoreID service integration. No Guid.NewGuid() sync IDs allowed in production." };
 
             await _visibilityService.BroadcastOperationAsync("MASTER_VAULT_SYNC", new Dictionary<string, object>
             {

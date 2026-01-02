@@ -63,7 +63,12 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 return new SwiftNetResponse { Success = false, ErrorMessage = "Invalid IBAN", KoreId = koreId };
             }
 
-            var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+            if (string.IsNullOrEmpty(request.Uetr))
+            {
+                _logger.LogError("PRODUCTION: ProcessPaymentAsync requires UETR to be provided - no Guid.NewGuid() UETR generation allowed");
+                return new SwiftNetResponse { Success = false, ErrorMessage = "UETR must be provided - no Guid.NewGuid() UETR generation allowed in production", KoreId = koreId };
+            }
+            var uetr = request.Uetr;
 
             await _messageBus.PublishAsync("swiftnet.payment.initiated", new
             {
@@ -96,7 +101,10 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             _logger.LogInformation("Processing pain.001 message");
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            var uetr = Guid.NewGuid().ToString();
+            
+            // PRODUCTION: UETR generation requires real SWIFT gpi integration
+            _logger.LogError("PRODUCTION: ProcessPain001Async requires real SWIFT gpi integration for UETR generation");
+            return new SwiftNetResponse { Success = false, ErrorMessage = "UETR generation requires real SWIFT gpi integration. No Guid.NewGuid() UETR generation allowed in production.", KoreId = koreId };
 
             await _messageBus.PublishAsync("swiftnet.pain001.received", new
             {
@@ -128,7 +136,10 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             _logger.LogInformation("Processing pacs.008 message");
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            var uetr = Guid.NewGuid().ToString();
+            
+            // PRODUCTION: UETR generation requires real SWIFT gpi integration
+            _logger.LogError("PRODUCTION: ProcessPacs008Async requires real SWIFT gpi integration for UETR generation");
+            return new SwiftNetResponse { Success = false, ErrorMessage = "UETR generation requires real SWIFT gpi integration. No Guid.NewGuid() UETR generation allowed in production.", KoreId = koreId };
 
             await _messageBus.PublishAsync("swiftnet.pacs008.received", new
             {

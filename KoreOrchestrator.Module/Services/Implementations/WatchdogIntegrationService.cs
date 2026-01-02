@@ -17,37 +17,15 @@ public class WatchdogIntegrationService : FabricIntegrationBase, IWatchdogIntegr
     {
     }
 
-    public async Task<WatchdogResponse> MonitorSystemAsync(WatchdogRequest request, CancellationToken ct = default)
+    public Task<WatchdogResponse> MonitorSystemAsync(WatchdogRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Watchdog: Monitoring system for Type={MonitorType}", request.MonitorType);
-
-        await PublishEventAsync("WATCHDOG_MONITORING_STARTED", request, ct);
-
-        var response = new WatchdogResponse
-        {
-            MonitorId = $"WATCHDOG-{Guid.NewGuid():N}",
-            Status = "MONITORING",
-            SystemHealth = "HEALTHY",
-            Alerts = new List<string>()
-        };
-
-        await PublishEventAsync("WATCHDOG_MONITORING_ACTIVE", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: MonitorSystemAsync requires real Watchdog monitoring service");
+        throw new InvalidOperationException($"System monitoring requires real Watchdog monitoring service. No Guid.NewGuid() monitor ID generation or hardcoded health status allowed in production. MonitorType: {request.MonitorType}");
     }
 
-    public async Task<WatchdogResponse> GetAlertsAsync(WatchdogRequest request, CancellationToken ct = default)
+    public Task<WatchdogResponse> GetAlertsAsync(WatchdogRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Watchdog: Getting alerts for correlation {CorrelationId}", request.CorrelationId);
-
-        var response = new WatchdogResponse
-        {
-            MonitorId = request.CorrelationId,
-            Status = "RETRIEVED",
-            SystemHealth = "HEALTHY",
-            Alerts = new List<string>()
-        };
-
-        return response;
+        _logger.LogError("PRODUCTION: GetAlertsAsync requires real Watchdog alert retrieval service");
+        throw new InvalidOperationException($"Alert retrieval requires real Watchdog alert retrieval service. No hardcoded health status or empty alert lists allowed in production. CorrelationId: {request.CorrelationId}");
     }
 }

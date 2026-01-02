@@ -249,28 +249,23 @@ namespace KoreCard.Module.Services
 
         private string GenerateVirtualPan(string productId)
         {
-            var random = new Random();
-            var bin = "4532";
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation must be done by card network/issuer processor (Marqeta, Galileo, etc.)
+            _logger.LogError("PRODUCTION: GenerateVirtualPan requires real card issuer processor integration");
+            throw new InvalidOperationException($"Virtual PAN generation requires real card issuer processor integration (Marqeta, Galileo, etc.). No Random() PAN generation allowed in production. ProductId: {productId}");
         }
 
         private string GeneratePhysicalPan(string productId)
         {
-            var random = new Random();
-            var bin = "5425";
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation must be done by card network/issuer processor (Marqeta, Galileo, etc.)
+            _logger.LogError("PRODUCTION: GeneratePhysicalPan requires real card issuer processor integration");
+            throw new InvalidOperationException($"Physical PAN generation requires real card issuer processor integration (Marqeta, Galileo, etc.). No Random() PAN generation allowed in production. ProductId: {productId}");
         }
 
         private string GenerateCvv()
         {
-            var random = new Random();
-            return random.Next(100, 999).ToString();
+            // PRODUCTION: CVV generation must be done by card network/issuer processor with HSM
+            _logger.LogError("PRODUCTION: GenerateCvv requires real card issuer processor HSM integration");
+            throw new InvalidOperationException("CVV generation requires real card issuer processor HSM integration. No Random() CVV generation allowed in production.");
         }
 
         private int CalculateLuhnChecksum(string number)

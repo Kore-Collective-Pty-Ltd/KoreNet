@@ -254,7 +254,8 @@ namespace KoreNet.API.Services
                     request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var messageId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{new Random().Next(1000, 9999)}";
+                // PRODUCTION: Message ID generation requires real SWIFT message service integration
+                throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
                 var uetr = request.Uetr ?? Guid.NewGuid().ToString("N");
 
                 var accountDetails = await GetAccountDetailsAsync();
@@ -377,7 +378,8 @@ namespace KoreNet.API.Services
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
                 var paymentId = Guid.NewGuid().ToString();
                 var uetr = Guid.NewGuid().ToString("N");
-                var messageId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{new Random().Next(1000, 9999)}";
+                // PRODUCTION: Message ID generation requires real SWIFT message service integration
+                throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
 
                 var accountDetails = await GetAccountDetailsAsync();
 
