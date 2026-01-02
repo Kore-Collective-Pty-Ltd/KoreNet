@@ -461,6 +461,7 @@ namespace Common.Fabric.Services
 
     public class OmniviewRequest
     {
+        public string CorrelationId { get; set; } = string.Empty;
         public string Mode { get; set; } = "READ_ONLY";
         public string RequestedBy { get; set; } = string.Empty;
         public List<string>? BankFilter { get; set; }
@@ -471,6 +472,7 @@ namespace Common.Fabric.Services
 
     public class OmniviewReport
     {
+        public string ReportId { get; set; } = string.Empty;
         public string Mode { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; }
         public string CorrelationId { get; set; } = string.Empty;

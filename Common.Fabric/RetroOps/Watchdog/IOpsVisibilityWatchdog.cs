@@ -16,6 +16,7 @@ namespace Common.Fabric.RetroOps.Watchdog
 
     public class WatchdogRunResult
     {
+        public string RunId { get; set; } = string.Empty;
         public DateTime StartedAt { get; set; } = DateTime.UtcNow;
         public DateTime? CompletedAt { get; set; }
         public int TransactionsChecked { get; set; }

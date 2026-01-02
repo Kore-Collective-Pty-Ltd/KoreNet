@@ -537,6 +537,7 @@ namespace Common.Fabric.Services
 
     public class SwiftOrchestrationRequest
     {
+        public string TransactionId { get; set; } = string.Empty;
         public string MessageType { get; set; } = "pacs.008.001.08";
         public string InstitutionId { get; set; } = "KORENETVXXX";
         public double Amount { get; set; }
@@ -643,6 +644,7 @@ namespace Common.Fabric.Services
 
     public class OrchestrationContext
     {
+        public string ContextId { get; set; } = string.Empty;
         public string OperationType { get; set; } = string.Empty;
         public Dictionary<string, object> Parameters { get; set; } = new Dictionary<string, object>();
     }
