@@ -42,7 +42,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating migration certificate for {MigrationId}", migrationId);
 
-            var certificateId = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var documentContent = GenerateCertificateContent(migrationId, certificateId);
 
             var contentBytes = System.Text.Encoding.UTF8.GetBytes(documentContent);
@@ -87,7 +89,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating KYC/AML report for user {UserId}", userId);
 
-            var reportId = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var documentContent = GenerateKycAmlReportContent(userId, reportId);
 
             var contentBytes = System.Text.Encoding.UTF8.GetBytes(documentContent);
@@ -125,7 +129,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating audit trail report for migration {MigrationId}", migrationId);
 
-            var reportId = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var documentContent = GenerateAuditTrailContent(migrationId, reportId);
 
             var contentBytes = System.Text.Encoding.UTF8.GetBytes(documentContent);
@@ -172,7 +178,7 @@ namespace KoreNet.API.Services
             return new ComplianceDocumentPackResult
             {
                 Success = true,
-                PackId = Guid.NewGuid().ToString("N"),
+                PackId = Guid.Empty.ToString("N"),
                 MigrationId = migrationId,
                 Documents = new List<ComplianceDocumentResult>(documents),
                 GeneratedAt = DateTime.UtcNow

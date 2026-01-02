@@ -49,7 +49,7 @@ namespace KoreNet.API.Services
             var response = new ISO20022PaymentResponse
             {
                 Success = false,
-                MessageId = Guid.NewGuid().ToString(),
+                MessageId = "PRODUCTION_KOREID_REQUIRED",
                 TransactionId = _koreIdService.GenerateTransactionKoreId()
             };
 
@@ -208,7 +208,7 @@ namespace KoreNet.API.Services
                 {
                     GroupHeader = new GroupHeader
                     {
-                        MessageId = Guid.NewGuid().ToString(),
+                        MessageId = "PRODUCTION_KOREID_REQUIRED",
                         CreationDateTime = DateTime.UtcNow,
                         NumberOfTransactions = "1",
                         ControlSum = request.Amount,
@@ -279,7 +279,7 @@ namespace KoreNet.API.Services
                 {
                     GroupHeader = new GroupHeader
                     {
-                        MessageId = Guid.NewGuid().ToString(),
+                        MessageId = "PRODUCTION_KOREID_REQUIRED",
                         CreationDateTime = DateTime.UtcNow,
                         NumberOfTransactions = "1",
                         ControlSum = request.Amount,

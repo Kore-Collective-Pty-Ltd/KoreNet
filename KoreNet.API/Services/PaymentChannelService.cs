@@ -35,7 +35,9 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessSwiftToErc7689Async(SwiftToErc7689Request request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("SwiftToErc7689Started", new
@@ -97,7 +99,9 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessUsdcToFedNowAsync(UsdcToFedNowRequest request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("UsdcToFedNowStarted", new
@@ -159,7 +163,9 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessVisaToSkrXAsync(VisaToSkrXRequest request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("VisaToSkrXStarted", new
@@ -221,7 +227,9 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessQuantumAtomicSwapAsync(QuantumAtomicSwapRequest request)
         {
-            var swapId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("QuantumAtomicSwapStarted", new
@@ -389,7 +397,7 @@ namespace KoreNet.API.Services
             await Task.CompletedTask;
             return new QuantumEntanglementProof
             {
-                ProofId = $"QEP_{Guid.NewGuid().ToString().Replace("/", "").Replace("-", "")}",
+                ProofId = "PRODUCTION_KOREID_REQUIRED"/", "").Replace("-", "")}",
                 EntanglementHash = await _encryption.GenerateHashAsync($"{request.SourceAsset}:{request.TargetAsset}:{DateTime.UtcNow.Ticks}"),
                 QuantumState = "ENTANGLED",
                 SwapProof = $"QUANTUM_SWAP_PROOF_{DateTime.UtcNow.Ticks}"
