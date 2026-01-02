@@ -135,7 +135,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalReleaseResult
             {
-                ReleaseId = $"GLOBAL-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ReleaseId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -247,7 +247,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalForceReleaseResult
             {
-                ForceReleaseId = $"GLOBAL-FORCE-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ForceReleaseId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -319,7 +319,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalFinalReleaseResult
             {
-                FinalReleaseId = $"GLOBAL-FINAL-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                FinalReleaseId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -421,7 +421,7 @@ namespace Common.Fabric.Services
         {
             var result = new LedgerSyncMergeResult
             {
-                SyncMergeId = $"LEDGER-SYNC-MERGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                SyncMergeId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -503,7 +503,7 @@ namespace Common.Fabric.Services
         {
             var result = new ULLBroadcastOverrideResult
             {
-                BroadcastId = $"ULL-BROADCAST-OVERRIDE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                BroadcastId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -584,7 +584,7 @@ namespace Common.Fabric.Services
         {
             var result = new BeneficiaryLedgerReleaseResult
             {
-                ReleaseId = $"BENEFICIARY-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ReleaseId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -670,7 +670,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComprehensiveLickResult
             {
-                LickOperationId = $"COMPREHENSIVE-LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                LickOperationId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -794,7 +794,7 @@ namespace Common.Fabric.Services
         {
             var result = new EscrowForceReleaseResult
             {
-                EscrowReleaseId = $"ESCROW-FORCE-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                EscrowReleaseId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -876,7 +876,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalAccountOrchestrationResult
             {
-                OrchestrationId = $"GLOBAL-ACCOUNT-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                OrchestrationId = "PRODUCTION_KOREID_REQUIRED",
                 StartedAt = DateTime.UtcNow
             };
 

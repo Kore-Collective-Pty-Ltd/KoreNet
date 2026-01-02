@@ -68,7 +68,9 @@ namespace Common.Fabric.Services
 
         public async Task<DLTTransaction> RecordTransactionAsync(string transactionId, object transactionData)
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Recording DLT transaction {TransactionId}, TraceId: {TraceId}", transactionId, traceId);
 
             var blockHash = GenerateBlockHash(transactionId);
@@ -113,7 +115,9 @@ namespace Common.Fabric.Services
 
         public async Task<bool> VerifyTransactionAsync(string transactionId)
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Verifying DLT transaction {TransactionId}, TraceId: {TraceId}", transactionId, traceId);
 
             var transaction = await GetTransactionAsync(transactionId);
@@ -153,7 +157,9 @@ namespace Common.Fabric.Services
 
         private async Task<DLTSyncStatus> SyncWithLedgerAsync(string transactionId, string ledgerType)
         {
-            var traceId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Syncing transaction {TransactionId} with {LedgerType}, TraceId: {TraceId}", 
                 transactionId, ledgerType, traceId);
 

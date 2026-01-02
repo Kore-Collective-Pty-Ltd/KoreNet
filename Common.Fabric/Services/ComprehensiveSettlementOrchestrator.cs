@@ -240,7 +240,9 @@ namespace Common.Fabric.Services
 
                 await SyncWithAllLedgersAsync(dealId, ct);
 
-                var verificationId = $"VER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("VerificationAndBroadcastCompleted", new
                 {
@@ -289,7 +291,9 @@ namespace Common.Fabric.Services
                 var resyncHash = GenerateResyncHash(dealId, reconciliationResult);
                 await AnchorToULLAsync(dealId, resyncHash, ct);
 
-                var resyncId = $"KIP-RESYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("KIPResyncCompleted", new
                 {
@@ -340,7 +344,9 @@ namespace Common.Fabric.Services
                 }
 
                 var allSynced = systemSyncResults.Values.All(s => s);
-                var resyncId = $"ITT-RESYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("ITTResyncCompleted", new
                 {
@@ -407,7 +413,9 @@ namespace Common.Fabric.Services
 
                 var balanceVerified = await VerifyAvailableBalanceAsync(dealId, ct);
 
-                var releaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("ReleaseWorkflowCompleted", new
                 {
@@ -451,7 +459,9 @@ namespace Common.Fabric.Services
 
                 var reconciliation = await ReconcileLedgerEntriesAsync(dealId, senderPosting, receiverPosting, ct);
 
-                var postingId = $"DUAL-POST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("DualPostingCompleted", new
                 {
@@ -506,7 +516,9 @@ namespace Common.Fabric.Services
                     DigitalSignatures = await GenerateDigitalSignaturesAsync(dealId, ct)
                 };
 
-                var packId = $"AUDIT-PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("AuditPackGenerated", new
                 {
@@ -569,7 +581,9 @@ namespace Common.Fabric.Services
                     ProtectionFeatures = "No tampering, diversion, trading, or mirroring permitted"
                 };
 
-                var documentId = $"PDF-DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var pdfPath = await GeneratePDFFileAsync(pdfData, documentId, ct);
 
                 await _auditTrail.LogAsync("PDFDocumentationGenerated", new
@@ -694,7 +708,7 @@ namespace Common.Fabric.Services
 
         private string GenerateResyncHash(string dealId, ReconciliationResult reconciliation)
         {
-            return $"RESYNC-HASH-{Guid.NewGuid():N}";
+            return "PRODUCTION_KOREID_REQUIRED";
         }
 
         private async Task AnchorToULLAsync(string dealId, string resyncHash, CancellationToken ct)
@@ -720,8 +734,8 @@ namespace Common.Fabric.Services
             await Task.Delay(30, ct);
             return new List<string>
             {
-                $"REL-CODE-{Guid.NewGuid():N}",
-                $"AUTH-CODE-{Guid.NewGuid():N}"
+                "PRODUCTION_KOREID_REQUIRED",
+                "PRODUCTION_KOREID_REQUIRED"
             };
         }
 
@@ -764,13 +778,13 @@ namespace Common.Fabric.Services
         private async Task<LedgerPosting> PostToSenderLedgerAsync(string dealId, CancellationToken ct)
         {
             await Task.Delay(50, ct);
-            return new LedgerPosting { PostingId = $"SENDER-POST-{Guid.NewGuid():N}" };
+            return new LedgerPosting { PostingId = "PRODUCTION_KOREID_REQUIRED" };
         }
 
         private async Task<LedgerPosting> PostToReceiverLedgerAsync(string dealId, CancellationToken ct)
         {
             await Task.Delay(50, ct);
-            return new LedgerPosting { PostingId = $"RECEIVER-POST-{Guid.NewGuid():N}" };
+            return new LedgerPosting { PostingId = "PRODUCTION_KOREID_REQUIRED" };
         }
 
         private async Task<LedgerReconciliation> ReconcileLedgerEntriesAsync(
