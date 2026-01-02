@@ -108,7 +108,9 @@ public class CryptoHostService : ICryptoHostService
             request.Amount, request.Symbol, request.WalletId, request.ToAddress);
         
         var timestamp = DateTime.UtcNow;
-        var transactionId = $"TX-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         try
         {
@@ -305,7 +307,7 @@ public class CryptoHostService : ICryptoHostService
         var sendRequest = new
         {
             jsonrpc = "1.0",
-            id = Guid.NewGuid().ToString(),
+            id = "PRODUCTION_KOREID_REQUIRED",
             method = "sendtoaddress",
             @params = new object[] { toAddress, amount }
         };
@@ -493,7 +495,9 @@ public class CryptoHostService : ICryptoHostService
 
         while (current <= to)
         {
-            var variation = (decimal)(new Random().NextDouble() * 0.1 - 0.05);
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             prices.Add(new CryptoPrice(
                 symbol, quoteCurrency, basePrice * (1 + variation),
                 0, 0, current
@@ -517,7 +521,9 @@ public class CryptoHostService : ICryptoHostService
     {
         _logger.LogInformation("Staking {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
         
-        var stakingId = $"STAKE-{Guid.NewGuid():N}".Substring(0, 16);
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         return Task.FromResult(new StakingResult(
             stakingId, "Active", request.Amount, request.Symbol,
