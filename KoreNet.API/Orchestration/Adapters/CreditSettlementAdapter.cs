@@ -37,7 +37,9 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> ValidateAsync(CreditSettlementValidationRequest request)
         {
-            var correlationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -131,7 +133,9 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> ExecuteAsync(CreditSettlementExecutionRequest request)
         {
-            var correlationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -221,7 +225,9 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> AutoApproveAsync(string settlementId)
         {
-            var correlationId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
