@@ -1303,6 +1303,8 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateTamperLockAnchorAsync(EscrowConclusionResult result, CancellationToken ct)
         {
             var random = new Random();
+
+            var random = new Random();
             await Task.Delay(10, ct);
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"TAMPER_LOCK:{result.ConclusionId}:{result.TotalConcluded}:{result.TotalPreserved}:{timestamp}";
@@ -1373,6 +1375,8 @@ namespace Common.Fabric.Services
 
         private async Task<List<EscrowClosingVisibility>> GetEscrowClosingVisibilityAsync(CancellationToken ct)
         {
+            var random = new Random();
+
             var random = new Random();
             await Task.Delay(10, ct);
             var escrows = new List<EscrowClosingVisibility>();
@@ -1551,6 +1555,8 @@ namespace Common.Fabric.Services
 
         private string GenerateGlobalClosingId()
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             var notarizationId = $"NOTARIZE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var workflowId = $"WORKFLOW-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // PRODUCTION: Global closing ID generation requires real KoreID service integration
@@ -2248,6 +2254,8 @@ namespace Common.Fabric.Services
 
         private List<TraceEntry> GenerateTraceEntries(string source, int count)
         {
+            var kipId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             var entries = new List<TraceEntry>();
             for (int i = 0; i < count; i++)
             {
