@@ -156,7 +156,7 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
     public async Task<bool> VoteAsync(string daoId, string proposalId, VoteRequest request)
     {
         _logger.LogInformation("PRODUCTION: Recording vote on proposal {ProposalId} in DAO {DaoId}", proposalId, daoId);
-        await _auditTrail.LogAsync("DAOVoteRecorded", new { daoId, proposalId, request.Vote });
+        await _auditTrail.LogAsync("DAOVoteRecorded", new { daoId, proposalId, request.Choice });
         return true;
     }
 
@@ -232,7 +232,7 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
     public async Task<bool> TransferTokensAsync(string daoId, TokenTransferRequest request)
     {
         _logger.LogInformation("PRODUCTION: Transferring tokens in DAO {DaoId}", daoId);
-        await _auditTrail.LogAsync("DAOTokenTransfer", new { daoId, request.AssetId, request.Amount, request.ToAddress });
+        await _auditTrail.LogAsync("DAOTokenTransfer", new { daoId, request.AssetId, request.Amount, request.ToMemberId });
         return true;
     }
 
