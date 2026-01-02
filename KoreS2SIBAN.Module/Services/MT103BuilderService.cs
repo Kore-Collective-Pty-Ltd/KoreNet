@@ -43,7 +43,9 @@ public class MT103BuilderService : IMT103BuilderService
                 Currency = request.Currency
             });
 
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var valueDate = request.ValueDate.ToString("yyMMdd");
             var amount = request.Amount.ToString("F2", CultureInfo.InvariantCulture);
             

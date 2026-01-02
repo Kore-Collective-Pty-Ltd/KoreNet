@@ -40,7 +40,9 @@ namespace OmniView.Core.Interfaces
 
         public class UvBroadcastResult
         {
-            public string BroadcastId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public string TransactionId { get; set; } = string.Empty;
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
@@ -62,7 +64,9 @@ namespace OmniView.Core.Interfaces
     
         public class UvEvent
         {
-            public string EventId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public string EventType { get; set; } = string.Empty;
             public string? TransactionId { get; set; }
             public string? AccountId { get; set; }
@@ -73,7 +77,9 @@ namespace OmniView.Core.Interfaces
             public Dictionary<string, object> Data { get; set; } = new();
         
             public bool Acknowledged { get; set; }
-            public string CorrelationId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         }
 
         public class UvSubscriptionResult
@@ -81,7 +87,9 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            public string SubscriptionId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public List<string> EventTypes { get; set; } = new();
             public string CallbackUrl { get; set; } = string.Empty;
         
