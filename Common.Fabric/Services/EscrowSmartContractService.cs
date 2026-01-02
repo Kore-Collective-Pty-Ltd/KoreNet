@@ -34,15 +34,7 @@ namespace Common.Fabric.Services
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalSettlementService _settlementService;
         private readonly IKoreChainClient _koreChainClient;
-        private readonly bool _skipBlockchainAnchoring;
-
-        private readonly Dictionary<string, string> _contractAddresses = new()
-        {
-            ["ethereum"] = "0x1234567890ABCDEF1234567890ABCDEF12345678",
-            ["polygon"] = "0xABCDEF1234567890ABCDEF1234567890ABCDEF12",
-            ["bsc"] = "0x567890ABCDEF1234567890ABCDEF1234567890AB",
-            ["avalanche"] = "0xDEF1234567890ABCDEF1234567890ABCDEF123456"
-        };
+        private readonly IConfiguration _configuration;
 
         public EscrowSmartContractService(
             ILogger<EscrowSmartContractService> logger,
@@ -57,28 +49,10 @@ namespace Common.Fabric.Services
             _lickService = lickService;
             _settlementService = settlementService;
             _koreChainClient = koreChainClient;
+            _configuration = configuration;
             
-            // Check both configuration formats (: and __) for compatibility
-            var skipEscrow = configuration.GetValue<bool>("Blockchain:SkipEscrowContract", false);
-            var anchoringEnabled = configuration.GetValue<bool>("Blockchain:AnchoringEnabled", true);
-            
-            // Also check environment variable directly as fallback
-            var envSkip = Environment.GetEnvironmentVariable("Blockchain__SkipEscrowContract");
-            var envAnchor = Environment.GetEnvironmentVariable("Blockchain__AnchoringEnabled");
-            
-            if (!string.IsNullOrEmpty(envSkip) && envSkip.Equals("true", StringComparison.OrdinalIgnoreCase))
-            {
-                skipEscrow = true;
-            }
-            if (!string.IsNullOrEmpty(envAnchor) && envAnchor.Equals("false", StringComparison.OrdinalIgnoreCase))
-            {
-                anchoringEnabled = false;
-            }
-            
-            _skipBlockchainAnchoring = skipEscrow || !anchoringEnabled;
-            
-            _logger.LogInformation("EscrowSmartContractService initialized: SkipBlockchainAnchoring={Skip}, SkipEscrow={SkipEscrow}, AnchoringEnabled={AnchoringEnabled}, EnvSkip={EnvSkip}, EnvAnchor={EnvAnchor}",
-                _skipBlockchainAnchoring, skipEscrow, anchoringEnabled, envSkip ?? "null", envAnchor ?? "null");
+            // PRODUCTION MODE: All blockchain anchoring is mandatory - no skip options
+            _logger.LogInformation("EscrowSmartContractService initialized in PRODUCTION mode - all blockchain anchoring enabled");
         }
 
         public async Task<SmartContractEscrowCreationResult> CreateEscrowAsync(
@@ -103,26 +77,12 @@ namespace Common.Fabric.Services
                     ("conditions", $"conditions://{escrowId}", GenerateArtifactHash(string.Join(",", conditionHashes)))
                 };
 
-                string txId;
-                string anchorHash;
-                string network;
-                
-                if (_skipBlockchainAnchoring)
-                {
-                    // Skip blockchain anchoring - generate local transaction hash
-                    _logger.LogInformation("Skipping blockchain anchoring for escrow {EscrowId} (configured to skip)", escrowId);
-                    txId = $"LOCAL-{Guid.NewGuid():N}";
-                    anchorHash = GenerateArtifactHash($"local-anchor-{escrowId}");
-                    network = "local";
-                }
-                else
-                {
-                    var anchorRequest = new AnchorRequest(uetr, pid, escrowId, artifacts);
-                    var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-                    txId = anchorResult.TxId;
-                    anchorHash = anchorResult.AnchorHash;
-                    network = anchorResult.Network;
-                }
+                // PRODUCTION: Always use real blockchain anchoring - no simulation mode
+                var anchorRequest = new AnchorRequest(uetr, pid, escrowId, artifacts);
+                var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+                var txId = anchorResult.TxId;
+                var anchorHash = anchorResult.AnchorHash;
+                var network = anchorResult.Network;
 
                 await _auditTrail.LogAsync("EscrowSmartContractCreated", new
                 {
@@ -141,7 +101,7 @@ namespace Common.Fabric.Services
                     Success = true,
                     EscrowId = escrowId,
                     Chain = request.Chain,
-                    ContractAddress = _contractAddresses.GetValueOrDefault(request.Chain, "0x0"),
+                    ContractAddress = GetProductionContractAddress(request.Chain),
                     TransactionHash = txId,
                     ConditionHashes = conditionHashes,
                     CreatedAt = DateTime.UtcNow
@@ -390,40 +350,88 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
-            await Task.Delay(50, ct);
+            // PRODUCTION: Query real escrow details from KoreChain
+            _logger.LogInformation("PRODUCTION: Querying escrow details for {EscrowId}", escrowId);
             
-            return new EscrowDetails
+            try
             {
-                EscrowId = escrowId,
-                Depositor = "0x1234...5678",
-                Beneficiary = "0xABCD...EFGH",
-                Agent = "0x9876...5432",
-                Amount = 1000000,
-                TokenAddress = "0x0000000000000000000000000000000000000000", // ETH
-                State = "FUNDED",
-                CreatedAt = DateTime.UtcNow.AddDays(-7),
-                Purpose = "Cross-border transaction escrow",
-                IsRegulatory = true,
-                ConditionsMet = 2,
-                TotalConditions = 3
-            };
+                var escrowData = await _koreChainClient.GetEscrowDataAsync(escrowId, ct);
+                
+                await _auditTrail.LogAsync("EscrowDetailsQueried", new { escrowId, success = true });
+                
+                return new EscrowDetails
+                {
+                    EscrowId = escrowId,
+                    Depositor = escrowData.Depositor,
+                    Beneficiary = escrowData.Beneficiary,
+                    Agent = escrowData.Agent,
+                    Amount = escrowData.Amount,
+                    TokenAddress = escrowData.TokenAddress,
+                    State = escrowData.State,
+                    CreatedAt = escrowData.CreatedAt,
+                    Purpose = escrowData.Purpose,
+                    IsRegulatory = escrowData.IsRegulatory,
+                    ConditionsMet = escrowData.ConditionsMet,
+                    TotalConditions = escrowData.TotalConditions
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to query escrow details for {EscrowId}", escrowId);
+                throw new InvalidOperationException(
+                    $"Failed to query escrow details from KoreChain. EscrowId: {escrowId}. " +
+                    "Real blockchain query required - no simulated data allowed in production.", ex);
+            }
         }
 
         public async Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default)
         {
-            await Task.Delay(50, ct);
+            // PRODUCTION: Query real system statistics from KoreChain
+            _logger.LogInformation("PRODUCTION: Querying escrow system statistics");
             
-            return new EscrowSystemStats
+            try
             {
-                TotalEscrows = 450,
-                TotalValue = 125000000m,
-                ReleasedValue = 98000000m,
-                MinimumEscrowAmount = 1000m,
-                MaximumEscrowAmount = 1000000000m,
-                ActiveEscrows = 245,
-                CompletedEscrows = 205,
-                LastUpdated = DateTime.UtcNow
-            };
+                var stats = await _koreChainClient.GetEscrowSystemStatsAsync(ct);
+                
+                await _auditTrail.LogAsync("EscrowSystemStatsQueried", new { success = true });
+                
+                return new EscrowSystemStats
+                {
+                    TotalEscrows = stats.TotalEscrows,
+                    TotalValue = stats.TotalValue,
+                    ReleasedValue = stats.ReleasedValue,
+                    MinimumEscrowAmount = stats.MinimumEscrowAmount,
+                    MaximumEscrowAmount = stats.MaximumEscrowAmount,
+                    ActiveEscrows = stats.ActiveEscrows,
+                    CompletedEscrows = stats.CompletedEscrows,
+                    LastUpdated = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PRODUCTION: Failed to query escrow system statistics");
+                throw new InvalidOperationException(
+                    "Failed to query escrow system statistics from KoreChain. " +
+                    "Real blockchain query required - no simulated data allowed in production.", ex);
+            }
+        }
+        
+        private string GetProductionContractAddress(string chain)
+        {
+            // PRODUCTION: Get contract addresses from configuration
+            var configKey = $"Blockchain:ContractAddresses:{chain}";
+            var address = _configuration[configKey];
+            
+            if (string.IsNullOrEmpty(address))
+            {
+                _logger.LogError("PRODUCTION: Contract address not configured for chain {Chain}", chain);
+                throw new InvalidOperationException(
+                    $"Contract address not configured for chain '{chain}'. " +
+                    $"Configure via Blockchain:ContractAddresses:{chain} setting. " +
+                    "No hardcoded/simulated addresses allowed in production.");
+            }
+            
+            return address;
         }
 
         private static string GenerateEscrowId(string chain)

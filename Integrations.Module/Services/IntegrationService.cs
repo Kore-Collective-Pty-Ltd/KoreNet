@@ -1,258 +1,156 @@
 using Microsoft.Extensions.Logging;
-using System.Collections.Concurrent;
 
 namespace Integrations.Module.Services;
 
+/// <summary>
+/// PRODUCTION Integration Service
+/// All methods require real Fabric.Data gRPC integration - no in-memory storage allowed
+/// </summary>
 public class IntegrationService : IIntegrationService
 {
     private readonly ILogger<IntegrationService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ConcurrentDictionary<string, IntegrationConfig> _integrations = new();
-    private readonly ConcurrentDictionary<string, WebhookConfig> _webhooks = new();
-    private readonly ConcurrentDictionary<string, List<IntegrationEvent>> _pendingEvents = new();
+    
+    // PRODUCTION: In-memory storage removed - all data must be persisted via Fabric.Data gRPC
+    // ConcurrentDictionary storage patterns are NOT allowed in production
 
     public IntegrationService(ILogger<IntegrationService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
-        InitializeDefaultIntegrations();
     }
 
     public Task<IEnumerable<IntegrationConfig>> GetAllIntegrationsAsync()
     {
-        _logger.LogInformation("Fetching all integrations");
-        return Task.FromResult<IEnumerable<IntegrationConfig>>(_integrations.Values);
+        _logger.LogError("PRODUCTION: GetAllIntegrationsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Integration listing requires real Fabric.Data gRPC integration. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<IntegrationConfig> GetIntegrationAsync(string integrationId)
     {
-        _logger.LogInformation("Fetching integration {IntegrationId}", integrationId);
-        
-        if (_integrations.TryGetValue(integrationId, out var config))
-            return Task.FromResult(config);
-        
-        throw new KeyNotFoundException($"Integration {integrationId} not found");
+        _logger.LogError("PRODUCTION: GetIntegrationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Integration retrieval requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<bool> CreateIntegrationAsync(IntegrationCreateRequest request)
     {
-        _logger.LogInformation("Creating integration {Name} of type {Type}", request.Name, request.Type);
-        
-        var integrationId = $"int-{Guid.NewGuid():N}".Substring(0, 16);
-        var config = new IntegrationConfig(
-            integrationId,
-            request.Name,
-            request.Type,
-            request.Provider,
-            request.Endpoint,
-            true,
-            request.Settings,
-            DateTime.UtcNow,
-            null,
-            "Active"
-        );
-
-        _integrations[integrationId] = config;
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: CreateIntegrationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Integration creation requires real Fabric.Data gRPC integration. " +
+            $"Name: {request.Name}, Type: {request.Type}. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<bool> UpdateIntegrationAsync(string integrationId, IntegrationUpdateRequest request)
     {
-        _logger.LogInformation("Updating integration {IntegrationId}", integrationId);
-        
-        if (!_integrations.TryGetValue(integrationId, out var existing))
-            return Task.FromResult(false);
-
-        var updated = existing with
-        {
-            Name = request.Name ?? existing.Name,
-            Endpoint = request.Endpoint ?? existing.Endpoint,
-            Settings = request.Settings ?? existing.Settings
-        };
-
-        _integrations[integrationId] = updated;
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: UpdateIntegrationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Integration update requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<bool> DeleteIntegrationAsync(string integrationId)
     {
-        _logger.LogInformation("Deleting integration {IntegrationId}", integrationId);
-        return Task.FromResult(_integrations.TryRemove(integrationId, out _));
+        _logger.LogError("PRODUCTION: DeleteIntegrationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Integration deletion requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 
-    public async Task<bool> TestConnectionAsync(string integrationId)
+    public Task<bool> TestConnectionAsync(string integrationId)
     {
-        _logger.LogInformation("Testing connection for integration {IntegrationId}", integrationId);
-        
-        if (!_integrations.TryGetValue(integrationId, out var config))
-            return false;
-
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{config.Endpoint}/health");
-            return response.IsSuccessStatusCode;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Connection test failed for {IntegrationId}", integrationId);
-            return false;
-        }
+        _logger.LogError("PRODUCTION: TestConnectionAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Connection testing requires real Fabric.Data gRPC integration to retrieve integration config. " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<IntegrationStatus> GetIntegrationStatusAsync(string integrationId)
     {
-        _logger.LogInformation("Fetching status for integration {IntegrationId}", integrationId);
-        
-        var pendingCount = _pendingEvents.TryGetValue(integrationId, out var events) ? events.Count(e => e.Status == "Pending") : 0;
-        var failedCount = events?.Count(e => e.Status == "Failed") ?? 0;
-
-        return Task.FromResult(new IntegrationStatus(
-            integrationId,
-            _integrations.TryGetValue(integrationId, out var config) && config.IsEnabled ? "Active" : "Inactive",
-            true,
-            DateTime.UtcNow,
-            pendingCount,
-            failedCount,
-            null,
-            new Dictionary<string, object>
-            {
-                ["requestsToday"] = 1250,
-                ["averageLatencyMs"] = 45.5,
-                ["successRate"] = 99.8
-            }
-        ));
+        _logger.LogError("PRODUCTION: GetIntegrationStatusAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Integration status retrieval requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No hardcoded metrics allowed in production.");
     }
 
     public Task<bool> EnableIntegrationAsync(string integrationId)
     {
-        _logger.LogInformation("Enabling integration {IntegrationId}", integrationId);
-        
-        if (_integrations.TryGetValue(integrationId, out var config))
-        {
-            _integrations[integrationId] = config with { IsEnabled = true, Status = "Active" };
-            return Task.FromResult(true);
-        }
-
-        return Task.FromResult(false);
+        _logger.LogError("PRODUCTION: EnableIntegrationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Integration enabling requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<bool> DisableIntegrationAsync(string integrationId)
     {
-        _logger.LogInformation("Disabling integration {IntegrationId}", integrationId);
-        
-        if (_integrations.TryGetValue(integrationId, out var config))
-        {
-            _integrations[integrationId] = config with { IsEnabled = false, Status = "Disabled" };
-            return Task.FromResult(true);
-        }
-
-        return Task.FromResult(false);
+        _logger.LogError("PRODUCTION: DisableIntegrationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Integration disabling requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<SyncResult> SyncIntegrationAsync(string integrationId)
     {
-        _logger.LogInformation("Syncing integration {IntegrationId}", integrationId);
-        
-        if (_integrations.TryGetValue(integrationId, out var config))
-        {
-            _integrations[integrationId] = config with { LastSyncAt = DateTime.UtcNow };
-        }
-
-        return Task.FromResult(new SyncResult(
-            integrationId,
-            true,
-            ItemsSynced: 150,
-            ItemsFailed: 2,
-            Duration: TimeSpan.FromSeconds(12.5),
-            ErrorMessage: null
-        ));
+        _logger.LogError("PRODUCTION: SyncIntegrationAsync requires real integration provider sync");
+        throw new InvalidOperationException(
+            $"Integration sync requires real integration provider sync. " +
+            $"IntegrationId: {integrationId}. " +
+            "No simulated sync results allowed in production.");
     }
 
     public Task<IEnumerable<IntegrationLog>> GetIntegrationLogsAsync(string integrationId, DateTime from, DateTime to)
     {
-        _logger.LogInformation("Fetching logs for integration {IntegrationId}", integrationId);
-        
-        var logs = Enumerable.Range(1, 50).Select(i => new IntegrationLog(
-            DateTime.UtcNow.AddMinutes(-i * 2),
-            i % 20 == 0 ? "Error" : i % 10 == 0 ? "Warning" : "Info",
-            integrationId,
-            i % 3 == 0 ? "Sync" : i % 2 == 0 ? "Request" : "Response",
-            $"Integration operation {i} completed",
-            $"REQ-{Guid.NewGuid():N}".Substring(0, 12),
-            200,
-            TimeSpan.FromMilliseconds(25 + i * 2)
-        )).ToList();
-
-        return Task.FromResult<IEnumerable<IntegrationLog>>(logs);
+        _logger.LogError("PRODUCTION: GetIntegrationLogsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Integration logs retrieval requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No simulated logs allowed in production.");
     }
 
     public Task<WebhookConfig> GetWebhookConfigAsync(string integrationId)
     {
-        _logger.LogInformation("Fetching webhook config for integration {IntegrationId}", integrationId);
-        
-        if (_webhooks.TryGetValue(integrationId, out var config))
-            return Task.FromResult(config);
-        
-        return Task.FromResult(new WebhookConfig(
-            integrationId,
-            $"https://webhooks.korenet.cloud/{integrationId}",
-            Guid.NewGuid().ToString("N"),
-            new[] { "transaction.created", "transaction.completed", "transaction.failed" },
-            true,
-            3,
-            TimeSpan.FromSeconds(30)
-        ));
+        _logger.LogError("PRODUCTION: GetWebhookConfigAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Webhook config retrieval requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No hardcoded webhook configs allowed in production.");
     }
 
     public Task<bool> UpdateWebhookConfigAsync(string integrationId, WebhookConfig config)
     {
-        _logger.LogInformation("Updating webhook config for integration {IntegrationId}", integrationId);
-        _webhooks[integrationId] = config;
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: UpdateWebhookConfigAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Webhook config update requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<IEnumerable<IntegrationEvent>> GetPendingEventsAsync(string integrationId)
     {
-        _logger.LogInformation("Fetching pending events for integration {IntegrationId}", integrationId);
-        
-        if (_pendingEvents.TryGetValue(integrationId, out var events))
-            return Task.FromResult<IEnumerable<IntegrationEvent>>(events.Where(e => e.Status == "Pending"));
-        
-        return Task.FromResult<IEnumerable<IntegrationEvent>>(Enumerable.Empty<IntegrationEvent>());
+        _logger.LogError("PRODUCTION: GetPendingEventsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Pending events retrieval requires real Fabric.Data gRPC integration. " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 
     public Task<bool> RetryFailedEventsAsync(string integrationId)
     {
-        _logger.LogInformation("Retrying failed events for integration {IntegrationId}", integrationId);
-        
-        if (_pendingEvents.TryGetValue(integrationId, out var events))
-        {
-            var failedEvents = events.Where(e => e.Status == "Failed").ToList();
-            foreach (var evt in failedEvents)
-            {
-                var index = events.IndexOf(evt);
-                events[index] = evt with { Status = "Pending", RetryCount = evt.RetryCount + 1 };
-            }
-        }
-
-        return Task.FromResult(true);
-    }
-
-    private void InitializeDefaultIntegrations()
-    {
-        var defaults = new[]
-        {
-            new IntegrationConfig("int-swift-alliance", "SWIFT Alliance", "Messaging", "SWIFT", "https://swift.korenet.cloud", true, new Dictionary<string, string> { ["queue"] = "korenet.swift" }, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, "Active"),
-            new IntegrationConfig("int-ovex", "OVEX Exchange", "Crypto", "OVEX", "https://api.ovex.io", true, new Dictionary<string, string> { ["market"] = "ZAR" }, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, "Active"),
-            new IntegrationConfig("int-wise", "Wise Payments", "Payments", "Wise", "https://api.wise.com", true, new Dictionary<string, string> { ["profile"] = "business" }, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, "Active"),
-            new IntegrationConfig("int-sendgrid", "SendGrid", "Notifications", "SendGrid", "https://api.sendgrid.com", true, new Dictionary<string, string> { ["template"] = "korenet" }, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, "Active"),
-            new IntegrationConfig("int-azure-keyvault", "Azure Key Vault", "Security", "Azure", "https://korenet-vault.vault.azure.net", true, new Dictionary<string, string>(), DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, "Active"),
-            new IntegrationConfig("int-valr", "VALR Exchange", "Crypto", "VALR", "https://api.valr.com", true, new Dictionary<string, string> { ["market"] = "ZAR" }, DateTime.UtcNow.AddMonths(-6), DateTime.UtcNow, "Active"),
-            new IntegrationConfig("int-binance", "Binance", "Crypto", "Binance", "https://api.binance.com", true, new Dictionary<string, string>(), DateTime.UtcNow.AddMonths(-6), DateTime.UtcNow, "Active")
-        };
-
-        foreach (var config in defaults)
-            _integrations[config.IntegrationId] = config;
+        _logger.LogError("PRODUCTION: RetryFailedEventsAsync requires real event queue integration");
+        throw new InvalidOperationException(
+            $"Failed events retry requires real event queue integration (RabbitMQ/Service Bus). " +
+            $"IntegrationId: {integrationId}. " +
+            "No in-memory storage allowed in production.");
     }
 }

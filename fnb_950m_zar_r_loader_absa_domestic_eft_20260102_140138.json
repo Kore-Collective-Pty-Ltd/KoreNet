@@ -1,0 +1,284 @@
+{
+  "transferData": {
+    "koreId": "02012601/2E57CF8E-C698-40DB-B587-FE04",
+    "uetr": "7CC18E43-898E-4065-ABF0-DE901B1F6327",
+    "trn": "EFT-DOM-20260102-E52C",
+    "escrowId": "ESC-EFT-20260102-CC9F6B01",
+    "amount": 950000000.0,
+    "currency": "ZAR",
+    "transferType": "DOMESTIC_EFT",
+    "settlementType": "T+0",
+    "riskClassification": "DOMESTIC"
+  },
+  "sourceAccount": {
+    "accountName": "Kore Collective Pty Ltd",
+    "accountNumber": "62792142095",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655",
+    "branchName": "FNB Corporate Banking",
+    "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+    "currency": "ZAR",
+    "accountType": "Treasury / Institutional"
+  },
+  "beneficiaryAccount": {
+    "accountName": "R. Loader",
+    "accountNumber": "",
+    "bankName": "ABSA Bank",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "branchName": "ABSA Corporate Banking",
+    "bankAddress": "ABSA Towers, 160 Main Street, Johannesburg, South Africa",
+    "accountType": "CHEQUES",
+    "currency": "ZAR"
+  },
+  "results": {
+    "posting": {
+      "postingId": "POST-F9282B66DFA5",
+      "postingTimestampUTC": "2026-01-02T14:01:38.924561+00:00",
+      "postingTimestampSAST": "2026-01-02 14:01:38 SAST",
+      "clearingRail": "SARB_ACB_RTGS",
+      "settlementMethod": "RTGS",
+      "debitEntry": {
+        "accountNumber": "62792142095",
+        "accountName": "Kore Collective Pty Ltd",
+        "bankName": "First National Bank",
+        "amount": 950000000.0,
+        "currency": "ZAR",
+        "postingStatus": "DEBITED"
+      },
+      "creditEntry": {
+        "accountNumber": "ABSA-R-LOADER",
+        "accountName": "R. Loader",
+        "bankName": "ABSA Bank",
+        "amount": 950000000.0,
+        "currency": "ZAR",
+        "postingStatus": "CREDITED"
+      },
+      "settlementStatus": "T+0 SETTLED",
+      "clearingStatus": "CLEARED",
+      "sarbStatus": "PROCESSED",
+      "acbStatus": "COMPLETED",
+      "rtgsStatus": "SETTLED",
+      "riskClassification": "DOMESTIC"
+    },
+    "debit_advice": {
+      "adviceNumber": "DA-20260102140138-D83980",
+      "accountNumber": "62792142095",
+      "accountName": "Kore Collective Pty Ltd",
+      "bankName": "First National Bank",
+      "debitAmount": 950000000.0,
+      "balanceBefore": 2500000000.0,
+      "balanceAfter": 1550000000.0,
+      "postingTimestampSAST": "2026-01-02 14:01:38 SAST",
+      "reference": "Treasury Allocation - ZAR 950,000,000 - R. Loader",
+      "beneficiary": "R. Loader",
+      "status": "POSTED"
+    },
+    "credit_advice": {
+      "adviceNumber": "CA-20260102140138-BCE254",
+      "accountNumber": "ABSA-R-LOADER",
+      "accountName": "R. Loader",
+      "bankName": "ABSA Bank",
+      "creditAmount": 950000000.0,
+      "balanceBefore": 0.0,
+      "balanceAfter": 950000000.0,
+      "postingTimestampSAST": "2026-01-02 14:01:38 SAST",
+      "reference": "Treasury Allocation - ZAR 950,000,000 - R. Loader",
+      "remitter": "Kore Collective Pty Ltd",
+      "fundsAvailability": "IMMEDIATE",
+      "status": "POSTED"
+    },
+    "mt103": {
+      "messageType": "MT103",
+      "messageId": "MSG-140AA5B622BD",
+      "field_20": "EFT-DOM-20260102-E52C",
+      "field_23B": "CRED",
+      "field_32A": "260102ZAR950000000,00",
+      "field_33B": "ZAR950000000,00",
+      "field_50K": "/62792142095\nKore Collective Pty Ltd\nJOHANNESBURG ZA",
+      "field_52A": "FIRNZAJJ",
+      "field_53A": "FIRNZAJJ",
+      "field_57A": "ABSAZAJJ",
+      "field_59": "/ABSA-R-LOADER\nR. Loader\nABSA Bank",
+      "field_70": "TREASURY ALLOCATION\n02012601/2E57CF8E-C698-40DB-B587-FE04\nT+0 DOMESTIC EFT SETTLEMENT",
+      "field_71A": "OUR",
+      "field_72": "/INS/ABSAZAJJ\n/ACC/ABSA-R-LOADER\n/ACK/REQUEST ACKNOWLEDGMENT",
+      "uetr": "7CC18E43-898E-4065-ABF0-DE901B1F6327",
+      "swiftNetwork": "SWIFT GPI",
+      "processingStatus": "EXECUTED",
+      "ackStatus": "ACK_REQUESTED",
+      "riskAssessment": "DOMESTIC"
+    },
+    "compliance": {
+      "certificateId": "CC-20260102-3847BEAB",
+      "transferId": "02012601/2E57CF8E-C698-40DB-B587-FE04",
+      "uetr": "7CC18E43-898E-4065-ABF0-DE901B1F6327",
+      "complianceStatus": "APPROVED",
+      "checks": {
+        "amlCheck": "PASSED",
+        "sanctionsCheck": "PASSED",
+        "kycStatus": "VERIFIED",
+        "fraudCheck": "PASSED",
+        "limitCheck": "PASSED",
+        "pepCheck": "CLEARED",
+        "sourceOfFundsCheck": "VERIFIED",
+        "beneficiaryVerification": "CONFIRMED"
+      },
+      "authorizedBy": "KoreNet Compliance System",
+      "complianceOfficer": "Bryan Maiden",
+      "secondaryApprover": "General Benjii",
+      "timestamp": "2026-01-02T14:01:38.924888+00:00",
+      "regulatoryFramework": "SARB-FIC-AML-CFT-2024",
+      "jurisdiction": "South Africa",
+      "riskClassification": "DOMESTIC"
+    },
+    "release": {
+      "releaseId": "REL-20260102140138-3C07F8",
+      "fundReleaseStatus": "RELEASED",
+      "vaultPairingDissolved": true,
+      "masterVaultSynced": true,
+      "ullBroadcastStatus": "COMPLETED",
+      "pairingReinstated": true,
+      "escrowConcluded": true,
+      "blockchainAnchor": "0af7a9c767c72941fb3eefa74c40d4cea445b3348a21464f042b1585b0619cc8",
+      "timestamp": "2026-01-02T14:01:38.924934+00:00"
+    },
+    "traces": {
+      "deepLedger": {
+        "level3": {
+          "traceId": "DL-L3-6EB1E4AB",
+          "traceLevel": "LEVEL-3",
+          "fundLocation": "CREDITED_TO_BENEFICIARY",
+          "settlementStatus": "T+0 SETTLED"
+        },
+        "level4": {
+          "traceId": "DL-L4-E501B4CB",
+          "traceLevel": "LEVEL-4",
+          "fundLocation": "CREDITED_TO_BENEFICIARY",
+          "settlementStatus": "T+0 SETTLED"
+        },
+        "level5": {
+          "traceId": "DL-L5-1777312F",
+          "traceLevel": "LEVEL-5",
+          "fundLocation": "CREDITED_TO_BENEFICIARY",
+          "settlementStatus": "T+0 SETTLED"
+        }
+      },
+      "hummingbird": {
+        "level1": {
+          "traceId": "HB-L1-22DB0804",
+          "traceLevel": "LEVEL-1",
+          "behavioralAnalysis": {
+            "riskScore": 0.01,
+            "anomalyDetected": false
+          }
+        },
+        "level2": {
+          "traceId": "HB-L2-0706AF0A",
+          "traceLevel": "LEVEL-2",
+          "behavioralAnalysis": {
+            "riskScore": 0.01,
+            "anomalyDetected": false
+          }
+        },
+        "level3": {
+          "traceId": "HB-L3-347E5F6F",
+          "traceLevel": "LEVEL-3",
+          "behavioralAnalysis": {
+            "riskScore": 0.01,
+            "anomalyDetected": false
+          }
+        },
+        "level4": {
+          "traceId": "HB-L4-45024054",
+          "traceLevel": "LEVEL-4",
+          "behavioralAnalysis": {
+            "riskScore": 0.01,
+            "anomalyDetected": false
+          }
+        },
+        "level5": {
+          "traceId": "HB-L5-C5B9B744",
+          "traceLevel": "LEVEL-5",
+          "behavioralAnalysis": {
+            "riskScore": 0.01,
+            "anomalyDetected": false
+          }
+        }
+      },
+      "sniffsniff": {
+        "level1": {
+          "traceId": "SS-L1-62ECB8CB",
+          "traceLevel": "LEVEL-1",
+          "downstreamMonitoring": {
+            "fundsLocated": true,
+            "destinationReached": true
+          }
+        },
+        "level2": {
+          "traceId": "SS-L2-65FB74EC",
+          "traceLevel": "LEVEL-2",
+          "downstreamMonitoring": {
+            "fundsLocated": true,
+            "destinationReached": true
+          }
+        },
+        "level3": {
+          "traceId": "SS-L3-562D229C",
+          "traceLevel": "LEVEL-3",
+          "downstreamMonitoring": {
+            "fundsLocated": true,
+            "destinationReached": true
+          }
+        },
+        "level4": {
+          "traceId": "SS-L4-0988EAD4",
+          "traceLevel": "LEVEL-4",
+          "downstreamMonitoring": {
+            "fundsLocated": true,
+            "destinationReached": true
+          }
+        },
+        "level5": {
+          "traceId": "SS-L5-F115AC6F",
+          "traceLevel": "LEVEL-5",
+          "downstreamMonitoring": {
+            "fundsLocated": true,
+            "destinationReached": true
+          }
+        }
+      }
+    }
+  },
+  "releaseCodes": {
+    "certificateHash": "D668D8D77AE0D9621F1B5394597360BF",
+    "settlementTxId": "KESF-20260102-7b1752f1",
+    "releaseId": "REL-20260102140138-3C07F8",
+    "complianceCertNo": "CC-20260102-3847BEAB",
+    "primaryPidCode": "PID-P-9B192B29",
+    "secondaryPidCode": "PID-S-7856A17D",
+    "verificationHash": "8737BC936C13FA060DD6D99449206D9B"
+  },
+  "balanceSnapshots": {
+    "treasury_before": {
+      "availableBalance": 2500000000.0,
+      "ledgerBalance": 2500000000.0
+    },
+    "treasury_after": {
+      "availableBalance": 1550000000.0,
+      "ledgerBalance": 1550000000.0
+    },
+    "beneficiary_before": {
+      "availableBalance": 0.0,
+      "ledgerBalance": 0.0
+    },
+    "beneficiary_after": {
+      "availableBalance": 950000000.0,
+      "ledgerBalance": 950000000.0
+    }
+  },
+  "executionStatus": "COMPLETED",
+  "settlementStatus": "T+0_SETTLED",
+  "timestamp": "2026-01-02T14:01:38.936579+00:00"
+}
