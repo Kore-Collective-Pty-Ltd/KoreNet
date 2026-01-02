@@ -2,7 +2,11 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace BitcoinService.Module.Services;
@@ -10,33 +14,99 @@ namespace BitcoinService.Module.Services;
 public class BitcoinService : IBitcoinService
 {
     private readonly ILogger<BitcoinService> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IConfiguration _configuration;
     private readonly ConcurrentDictionary<string, WalletInfo> _wallets = new();
     private readonly ConcurrentDictionary<string, List<BitcoinAddress>> _addresses = new();
     private readonly ConcurrentDictionary<string, WalletBalance> _balances = new();
     private readonly ConcurrentDictionary<string, BitcoinTransaction> _transactions = new();
-    private int _blockHeight = 870000;
+    
+    private readonly string _bitcoinRpcUrl;
+    private readonly string _bitcoinRpcUser;
+    private readonly string _bitcoinRpcPassword;
+    private readonly bool _isProduction;
 
-    public BitcoinService(ILogger<BitcoinService> logger)
+    public BitcoinService(ILogger<BitcoinService> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
     {
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
+        _configuration = configuration;
+        
+        _isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
+                        Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
+        
+        _bitcoinRpcUrl = Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") 
+            ?? _configuration["Bitcoin:RpcUrl"] 
+            ?? "http://bitcoin-core.bitcoin-core.svc.cluster.local:8332";
+        _bitcoinRpcUser = Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME") 
+            ?? _configuration["Bitcoin:RpcUser"] 
+            ?? "korenet";
+        _bitcoinRpcPassword = Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") 
+            ?? _configuration["Bitcoin:RpcPassword"];
     }
 
-    public Task<WalletInfo> CreateWalletAsync(string walletName, string walletType)
+    public async Task<WalletInfo> CreateWalletAsync(string walletName, string walletType)
     {
-        _logger.LogInformation("Creating Bitcoin wallet {WalletName} of type {WalletType}", walletName, walletType);
+        _logger.LogInformation("PRODUCTION: Creating Bitcoin wallet {WalletName} of type {WalletType}", walletName, walletType);
 
-        var wallet = new WalletInfo(
-            Guid.NewGuid().ToString(),
-            walletName,
-            walletType,
-            DateTime.UtcNow,
-            false);
+        // PRODUCTION: Must use real Bitcoin Core RPC to create wallet
+        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
+        {
+            _logger.LogError("PRODUCTION: BITCOIN_RPC_PASSWORD not configured - cannot create real Bitcoin wallet");
+            throw new InvalidOperationException(
+                "Bitcoin wallet creation requires BITCOIN_RPC_PASSWORD environment variable. " +
+                "No simulated/fake wallet IDs allowed in production.");
+        }
 
-        _wallets[wallet.Id] = wallet;
-        _addresses[wallet.Id] = new List<BitcoinAddress>();
-        _balances[wallet.Id] = new WalletBalance(wallet.Id, 0, 0, 0, 0);
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient();
+            var authBytes = Encoding.ASCII.GetBytes($"{_bitcoinRpcUser}:{_bitcoinRpcPassword}");
+            httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Basic", Convert.ToBase64String(authBytes));
 
-        return Task.FromResult(wallet);
+            var createWalletRequest = new
+            {
+                jsonrpc = "1.0",
+                id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                method = "createwallet",
+                @params = new object[] { walletName, false, false, "", false, false }
+            };
+
+            var response = await httpClient.PostAsync(_bitcoinRpcUrl,
+                new StringContent(JsonSerializer.Serialize(createWalletRequest), Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"Bitcoin RPC createwallet failed: {response.StatusCode} - {errorContent}");
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+            if (result.TryGetProperty("result", out var walletResult) && 
+                walletResult.TryGetProperty("name", out var nameElement))
+            {
+                var walletId = nameElement.GetString() ?? walletName;
+                var wallet = new WalletInfo(walletId, walletName, walletType, DateTime.UtcNow, false);
+                _wallets[wallet.Id] = wallet;
+                _addresses[wallet.Id] = new List<BitcoinAddress>();
+                _balances[wallet.Id] = new WalletBalance(wallet.Id, 0, 0, 0, 0);
+                
+                _logger.LogWarning("PRODUCTION BITCOIN WALLET CREATED: {WalletId}", walletId);
+                return wallet;
+            }
+
+            throw new InvalidOperationException($"Failed to parse Bitcoin wallet creation response: {responseContent}");
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Bitcoin RPC connection failed for wallet creation");
+            throw new InvalidOperationException(
+                $"Bitcoin RPC connection failed: {ex.Message}. " +
+                "Real Bitcoin Core integration required - no simulated wallets allowed in production.", ex);
+        }
     }
 
     public Task<WalletInfo> GetWalletAsync(string walletId)
@@ -51,26 +121,76 @@ public class BitcoinService : IBitcoinService
         return Task.FromResult(balance ?? new WalletBalance(walletId, 0, 0, 0, 0));
     }
 
-    public Task<string> GetNewAddressAsync(string walletId, string addressType)
+    public async Task<string> GetNewAddressAsync(string walletId, string addressType)
     {
-        _logger.LogInformation("Generating new {AddressType} address for wallet {WalletId}", addressType, walletId);
+        _logger.LogInformation("PRODUCTION: Generating new {AddressType} address for wallet {WalletId}", addressType, walletId);
 
-        var prefix = addressType.ToLower() switch
+        // PRODUCTION: Must use real Bitcoin Core RPC to generate address
+        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            "bech32" => "bc1q",
-            "p2sh-segwit" => "3",
-            "legacy" => "1",
-            _ => "bc1q"
-        };
-
-        var address = $"{prefix}{Guid.NewGuid():N}".Substring(0, addressType == "bech32" ? 42 : 34);
-
-        if (_addresses.TryGetValue(walletId, out var addresses))
-        {
-            addresses.Add(new BitcoinAddress(address, addressType, "", DateTime.UtcNow, false));
+            _logger.LogError("PRODUCTION: BITCOIN_RPC_PASSWORD not configured - cannot generate real Bitcoin address");
+            throw new InvalidOperationException(
+                "Bitcoin address generation requires BITCOIN_RPC_PASSWORD environment variable. " +
+                "No simulated/fake addresses allowed in production.");
         }
 
-        return Task.FromResult(address);
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient();
+            var authBytes = Encoding.ASCII.GetBytes($"{_bitcoinRpcUser}:{_bitcoinRpcPassword}");
+            httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Basic", Convert.ToBase64String(authBytes));
+
+            var rpcAddressType = addressType.ToLower() switch
+            {
+                "bech32" => "bech32",
+                "p2sh-segwit" => "p2sh-segwit",
+                "legacy" => "legacy",
+                _ => "bech32"
+            };
+
+            var getNewAddressRequest = new
+            {
+                jsonrpc = "1.0",
+                id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                method = "getnewaddress",
+                @params = new object[] { "", rpcAddressType }
+            };
+
+            var response = await httpClient.PostAsync(_bitcoinRpcUrl,
+                new StringContent(JsonSerializer.Serialize(getNewAddressRequest), Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"Bitcoin RPC getnewaddress failed: {response.StatusCode} - {errorContent}");
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+            if (result.TryGetProperty("result", out var addressElement) && addressElement.ValueKind == JsonValueKind.String)
+            {
+                var address = addressElement.GetString()!;
+                
+                if (_addresses.TryGetValue(walletId, out var addresses))
+                {
+                    addresses.Add(new BitcoinAddress(address, addressType, "", DateTime.UtcNow, false));
+                }
+
+                _logger.LogWarning("PRODUCTION BITCOIN ADDRESS GENERATED: {Address}", address);
+                return address;
+            }
+
+            throw new InvalidOperationException($"Failed to parse Bitcoin address from response: {responseContent}");
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Bitcoin RPC connection failed for address generation");
+            throw new InvalidOperationException(
+                $"Bitcoin RPC connection failed: {ex.Message}. " +
+                "Real Bitcoin Core integration required - no simulated addresses allowed in production.", ex);
+        }
     }
 
     public Task<IEnumerable<BitcoinAddress>> ListAddressesAsync(string walletId)
@@ -79,66 +199,151 @@ public class BitcoinService : IBitcoinService
         return Task.FromResult(addresses?.AsEnumerable() ?? Enumerable.Empty<BitcoinAddress>());
     }
 
-    public Task<TransactionResult> SendToAddressAsync(SendRequest request)
+    public async Task<TransactionResult> SendToAddressAsync(SendRequest request)
     {
-        _logger.LogInformation("Sending {Amount} BTC from wallet {WalletId} to {ToAddress}",
+        _logger.LogInformation("PRODUCTION: Sending {Amount} BTC from wallet {WalletId} to {ToAddress}",
             request.Amount, request.WalletId, request.ToAddress);
 
-        var txId = $"{Guid.NewGuid():N}";
-        var fee = request.FeeRate ?? 0.00001m;
+        // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
+        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
+        {
+            _logger.LogError("PRODUCTION: BITCOIN_RPC_PASSWORD not configured - cannot send real Bitcoin transaction");
+            throw new InvalidOperationException(
+                "Bitcoin transaction requires BITCOIN_RPC_PASSWORD environment variable. " +
+                "No simulated/fake transaction IDs allowed in production.");
+        }
 
-        var tx = new BitcoinTransaction(
-            txId,
-            request.WalletId,
-            -request.Amount,
-            fee,
-            0,
-            "send",
-            DateTime.UtcNow,
-            request.ToAddress,
-            "");
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient();
+            var authBytes = Encoding.ASCII.GetBytes($"{_bitcoinRpcUser}:{_bitcoinRpcPassword}");
+            httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Basic", Convert.ToBase64String(authBytes));
 
-        _transactions[txId] = tx;
+            var sendRequest = new
+            {
+                jsonrpc = "1.0",
+                id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                method = "sendtoaddress",
+                @params = new object[] { request.ToAddress, (double)request.Amount }
+            };
 
-        return Task.FromResult(new TransactionResult(
-            true,
-            txId,
-            "Transaction broadcast successfully",
-            fee,
-            DateTime.UtcNow));
+            var response = await httpClient.PostAsync(_bitcoinRpcUrl,
+                new StringContent(JsonSerializer.Serialize(sendRequest), Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"Bitcoin RPC sendtoaddress failed: {response.StatusCode} - {errorContent}");
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+            if (result.TryGetProperty("result", out var txIdElement) && txIdElement.ValueKind == JsonValueKind.String)
+            {
+                var txId = txIdElement.GetString()!;
+                var fee = request.FeeRate ?? 0.00001m;
+
+                var tx = new BitcoinTransaction(
+                    txId, request.WalletId, -request.Amount, fee, 0, "send",
+                    DateTime.UtcNow, request.ToAddress, "");
+                _transactions[txId] = tx;
+
+                _logger.LogWarning("PRODUCTION BITCOIN TRANSACTION BROADCASTED: {TxId} - {Amount} BTC to {ToAddress}", 
+                    txId, request.Amount, request.ToAddress);
+                
+                return new TransactionResult(true, txId, "Transaction broadcast successfully", fee, DateTime.UtcNow);
+            }
+
+            if (result.TryGetProperty("error", out var errorElement) && errorElement.ValueKind != JsonValueKind.Null)
+            {
+                var errorMessage = errorElement.TryGetProperty("message", out var msgElement) 
+                    ? msgElement.GetString() : "Unknown Bitcoin RPC error";
+                throw new InvalidOperationException($"Bitcoin RPC error: {errorMessage}");
+            }
+
+            throw new InvalidOperationException($"Failed to parse Bitcoin transaction response: {responseContent}");
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Bitcoin RPC connection failed for sendtoaddress");
+            throw new InvalidOperationException(
+                $"Bitcoin RPC connection failed: {ex.Message}. " +
+                "Real Bitcoin Core integration required - no simulated transactions allowed in production.", ex);
+        }
     }
 
     public async Task<TransactionResult> SendManyAsync(string walletId, Dictionary<string, decimal> recipients)
     {
-        _logger.LogInformation("Sending to {Count} recipients from wallet {WalletId}",
+        _logger.LogInformation("PRODUCTION: Sending to {Count} recipients from wallet {WalletId}",
             recipients.Count, walletId);
 
-        var totalAmount = recipients.Values.Sum();
-        var txId = $"{Guid.NewGuid():N}";
-        var fee = 0.00002m * recipients.Count;
-
-        foreach (var (address, amount) in recipients)
+        // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
+        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            var tx = new BitcoinTransaction(
-                txId,
-                walletId,
-                -amount,
-                fee / recipients.Count,
-                0,
-                "send",
-                DateTime.UtcNow,
-                address,
-                "");
-
-            _transactions[$"{txId}_{address}"] = tx;
+            _logger.LogError("PRODUCTION: BITCOIN_RPC_PASSWORD not configured - cannot send real Bitcoin transaction");
+            throw new InvalidOperationException(
+                "Bitcoin sendmany requires BITCOIN_RPC_PASSWORD environment variable. " +
+                "No simulated/fake transaction IDs allowed in production.");
         }
 
-        return await Task.FromResult(new TransactionResult(
-            true,
-            txId,
-            $"Sent to {recipients.Count} recipients",
-            fee,
-            DateTime.UtcNow));
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient();
+            var authBytes = Encoding.ASCII.GetBytes($"{_bitcoinRpcUser}:{_bitcoinRpcPassword}");
+            httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Basic", Convert.ToBase64String(authBytes));
+
+            var recipientsDict = recipients.ToDictionary(r => r.Key, r => (double)r.Value);
+            var sendManyRequest = new
+            {
+                jsonrpc = "1.0",
+                id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                method = "sendmany",
+                @params = new object[] { "", recipientsDict }
+            };
+
+            var response = await httpClient.PostAsync(_bitcoinRpcUrl,
+                new StringContent(JsonSerializer.Serialize(sendManyRequest), Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"Bitcoin RPC sendmany failed: {response.StatusCode} - {errorContent}");
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+            if (result.TryGetProperty("result", out var txIdElement) && txIdElement.ValueKind == JsonValueKind.String)
+            {
+                var txId = txIdElement.GetString()!;
+                var fee = 0.00002m * recipients.Count;
+
+                foreach (var (address, amount) in recipients)
+                {
+                    var tx = new BitcoinTransaction(
+                        txId, walletId, -amount, fee / recipients.Count, 0, "send",
+                        DateTime.UtcNow, address, "");
+                    _transactions[$"{txId}_{address}"] = tx;
+                }
+
+                _logger.LogWarning("PRODUCTION BITCOIN SENDMANY BROADCASTED: {TxId} - {Count} recipients", 
+                    txId, recipients.Count);
+                
+                return new TransactionResult(true, txId, $"Sent to {recipients.Count} recipients", fee, DateTime.UtcNow);
+            }
+
+            throw new InvalidOperationException($"Failed to parse Bitcoin sendmany response: {responseContent}");
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Bitcoin RPC connection failed for sendmany");
+            throw new InvalidOperationException(
+                $"Bitcoin RPC connection failed: {ex.Message}. " +
+                "Real Bitcoin Core integration required - no simulated transactions allowed in production.", ex);
+        }
     }
 
     public Task<BitcoinTransaction> GetTransactionAsync(string txId)
@@ -193,16 +398,68 @@ public class BitcoinService : IBitcoinService
         return Task.FromResult(true);
     }
 
-    public Task<BlockInfo> GetBlockInfoAsync(string blockHash)
+    public async Task<BlockInfo> GetBlockInfoAsync(string blockHash)
     {
-        return Task.FromResult(new BlockInfo(
-            blockHash,
-            _blockHeight,
-            6,
-            DateTime.UtcNow.AddMinutes(-60),
-            2500,
-            1500000,
-            $"{Guid.NewGuid():N}"));
+        _logger.LogInformation("PRODUCTION: Getting block info for {BlockHash}", blockHash);
+
+        // PRODUCTION: Must use real Bitcoin Core RPC to get block info
+        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
+        {
+            _logger.LogError("PRODUCTION: BITCOIN_RPC_PASSWORD not configured - cannot get real block info");
+            throw new InvalidOperationException(
+                "Bitcoin block info requires BITCOIN_RPC_PASSWORD environment variable. " +
+                "No simulated/fake block data allowed in production.");
+        }
+
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient();
+            var authBytes = Encoding.ASCII.GetBytes($"{_bitcoinRpcUser}:{_bitcoinRpcPassword}");
+            httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Basic", Convert.ToBase64String(authBytes));
+
+            var getBlockRequest = new
+            {
+                jsonrpc = "1.0",
+                id = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                method = "getblock",
+                @params = new object[] { blockHash, 1 }
+            };
+
+            var response = await httpClient.PostAsync(_bitcoinRpcUrl,
+                new StringContent(JsonSerializer.Serialize(getBlockRequest), Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"Bitcoin RPC getblock failed: {response.StatusCode} - {errorContent}");
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+            if (result.TryGetProperty("result", out var blockResult))
+            {
+                var height = blockResult.TryGetProperty("height", out var h) ? h.GetInt32() : 0;
+                var confirmations = blockResult.TryGetProperty("confirmations", out var c) ? c.GetInt32() : 0;
+                var time = blockResult.TryGetProperty("time", out var t) 
+                    ? DateTimeOffset.FromUnixTimeSeconds(t.GetInt64()).DateTime : DateTime.UtcNow;
+                var txCount = blockResult.TryGetProperty("nTx", out var n) ? n.GetInt32() : 0;
+                var size = blockResult.TryGetProperty("size", out var s) ? s.GetInt32() : 0;
+                var previousHash = blockResult.TryGetProperty("previousblockhash", out var p) ? p.GetString() ?? "" : "";
+
+                return new BlockInfo(blockHash, height, confirmations, time, txCount, size, previousHash);
+            }
+
+            throw new InvalidOperationException($"Failed to parse Bitcoin block info response: {responseContent}");
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Bitcoin RPC connection failed for getblock");
+            throw new InvalidOperationException(
+                $"Bitcoin RPC connection failed: {ex.Message}. " +
+                "Real Bitcoin Core integration required - no simulated block data allowed in production.", ex);
+        }
     }
 
     public Task<NetworkInfo> GetNetworkInfoAsync()
