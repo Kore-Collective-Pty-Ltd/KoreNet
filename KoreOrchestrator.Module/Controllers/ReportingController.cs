@@ -67,21 +67,9 @@ public class ReportingController : ControllerBase
     {
         _logger.LogInformation("Generating transaction report for module: {ModuleName}", moduleName);
 
-        var report = new OrchestratorReport
-        {
-            ReportType = "MODULE_TRANSACTIONS",
-            PeriodStart = startTime ?? DateTime.UtcNow.AddDays(-7),
-            PeriodEnd = endTime ?? DateTime.UtcNow,
-            Summary = new ReportSummary
-            {
-                TotalTransactions = Random.Shared.Next(500, 2000),
-                SuccessfulOperations = Random.Shared.Next(450, 1950),
-                FailedOperations = Random.Shared.Next(0, 50),
-                SuccessRate = 98.5
-            }
-        };
-
-        return Ok(report);
+        // PRODUCTION: Module transaction report requires real database integration
+        _logger.LogError("PRODUCTION: GetModuleTransactionReport requires real database integration");
+        return StatusCode(501, new { error = "Module transaction report requires real database integration. No Random() transaction counts allowed in production." });
     }
 
     /// <summary>
@@ -268,11 +256,9 @@ public class ReportingController : ControllerBase
 
     private List<ChartDataPoint> GenerateTimeSeriesData(int days)
     {
-        return Enumerable.Range(0, days).Select(i => new ChartDataPoint
-        {
-            Label = DateTime.UtcNow.AddDays(-days + i).ToString("yyyy-MM-dd"),
-            Value = Random.Shared.Next(100, 250)
-        }).ToList();
+        // PRODUCTION: Time series data requires real metrics integration (Prometheus, InfluxDB)
+        _logger.LogError("PRODUCTION: GenerateTimeSeriesData requires real metrics integration");
+        throw new InvalidOperationException("Time series data generation requires real metrics integration (Prometheus, InfluxDB). No Random() data points allowed in production.");
     }
 
     private List<ChartDataPoint> GenerateLatencyDistribution()
