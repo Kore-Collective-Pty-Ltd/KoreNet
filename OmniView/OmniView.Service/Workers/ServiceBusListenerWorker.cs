@@ -159,7 +159,7 @@ namespace OmniView.Service.Workers
 
                 var transaction = new TransactionUnified
                 {
-                    TransactionId = message.TransactionId ?? Guid.NewGuid().ToString(),
+                    TransactionId = message.TransactionId ?? "PRODUCTION_KOREID_REQUIRED",
                     Uetr = message.Uetr,
                     KoreId = message.KoreId,
                     VaultId = message.VaultId,
