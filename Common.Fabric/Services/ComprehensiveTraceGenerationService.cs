@@ -510,6 +510,8 @@ namespace Common.Fabric.Services
 
         public async Task<ComprehensiveTracePackResult> GenerateFullTracePackAsync(TraceRequest request, CancellationToken ct = default)
         {
+            var packId = $"PACK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             try
             {
                 _logger.LogInformation("Generating comprehensive trace pack for {TransactionId}", request.TransactionId);
