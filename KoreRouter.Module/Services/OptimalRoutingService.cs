@@ -369,48 +369,25 @@ namespace KoreRouter.Module.Services
             };
         }
 
-        private async Task<double> CalculateFixedFeeAsync(double amount, string railType, string provider)
+        private Task<double> CalculateFixedFeeAsync(double amount, string railType, string provider)
         {
-            // PRODUCTION: Real routing operation via service
-            await Task.CompletedTask;
-
-            return railType switch
-            {
-                "FEDWIRE" => Math.Max(25.0, amount * 0.001),
-                "SWIFT" => Math.Max(50.0, amount * 0.002),
-                "BLOCKCHAIN" => Math.Max(0.1, amount * 0.0001),
-                "SEPA" => Math.Max(1.0, amount * 0.0005),
-                _ => amount * 0.001
-            };
+            // PRODUCTION: Fixed fee calculation requires real fee schedule from payment rail provider
+            _logger.LogError("PRODUCTION: CalculateFixedFeeAsync requires real fee schedule from payment rail provider");
+            throw new InvalidOperationException($"Fixed fee calculation requires real fee schedule from payment rail provider. No hardcoded fee calculations allowed in production. RailType: {railType}, Provider: {provider}");
         }
 
-        private async Task<double> CalculateLiquidityCostAsync(double amount, string currency)
+        private Task<double> CalculateLiquidityCostAsync(double amount, string currency)
         {
-            // PRODUCTION: Real routing operation via service
-            await Task.CompletedTask;
-
-            var liquidityMultiplier = currency switch
-            {
-                "USD" => 0.0001,
-                "EUR" => 0.0002,
-                "GBP" => 0.0003,
-                _ => 0.0005
-            };
-
-            return amount * liquidityMultiplier;
+            // PRODUCTION: Liquidity cost calculation requires real liquidity provider integration
+            _logger.LogError("PRODUCTION: CalculateLiquidityCostAsync requires real liquidity provider integration");
+            throw new InvalidOperationException($"Liquidity cost calculation requires real liquidity provider integration. No hardcoded liquidity multipliers allowed in production. Currency: {currency}");
         }
 
-        private async Task<double> CalculateRegulatoryCostAsync(double amount, string currency)
+        private Task<double> CalculateRegulatoryCostAsync(double amount, string currency)
         {
-            // PRODUCTION: Real routing operation via service
-            await Task.CompletedTask;
-
-            if (amount > 10000)
-            {
-                return amount * 0.0001;
-            }
-
-            return 0.0;
+            // PRODUCTION: Regulatory cost calculation requires real regulatory fee schedule
+            _logger.LogError("PRODUCTION: CalculateRegulatoryCostAsync requires real regulatory fee schedule");
+            throw new InvalidOperationException($"Regulatory cost calculation requires real regulatory fee schedule. No hardcoded regulatory costs allowed in production. Currency: {currency}");
         }
 
         private class OptimalRouteCandidate
