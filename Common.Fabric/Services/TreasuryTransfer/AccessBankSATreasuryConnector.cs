@@ -133,6 +133,9 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             if (string.IsNullOrWhiteSpace(json))
                 return "";
