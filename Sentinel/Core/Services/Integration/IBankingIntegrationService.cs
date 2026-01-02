@@ -56,7 +56,9 @@ public class BankingIntegrationService : IBankingIntegrationService
             };
         }
         
-        var transferId = $"QBAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -90,7 +92,9 @@ public class BankingIntegrationService : IBankingIntegrationService
             };
         }
         
-        var transferId = $"INV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -111,7 +115,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.Delay(100);
         
-        var transferId = $"SBSA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -132,7 +138,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.Delay(100);
         
-        var transferId = $"FNB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -153,7 +161,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.Delay(100);
         
-        var transferId = $"NED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -180,7 +190,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.Delay(100);
         
-        var sepaReference = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new SEPATransferResult
         {

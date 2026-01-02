@@ -32,7 +32,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<Alert> CreateAlertAsync(CreateAlertRequest request, CancellationToken ct = default)
         {
-            var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Creating alert {AlertId}: {Title}", alertId, request.Title);
 
             try
