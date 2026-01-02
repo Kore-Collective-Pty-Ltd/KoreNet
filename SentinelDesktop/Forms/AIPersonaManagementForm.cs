@@ -625,11 +625,11 @@ namespace SentinelDesktop.Forms
             {
                 _metricsGrid.Rows.Clear();
                 
-                _metricsGrid.Rows.Add("Reliability Score", $"{Random.Shared.Next(85, 100)}%", "Good");
-                _metricsGrid.Rows.Add("Efficiency Score", $"{Random.Shared.Next(80, 98)}%", "Excellent");
-                _metricsGrid.Rows.Add("Expertise Score", $"{Random.Shared.Next(88, 100)}%", "Outstanding");
-                _metricsGrid.Rows.Add("Response Time", $"{Random.Shared.Next(50, 200)}ms", "Fast");
-                _metricsGrid.Rows.Add("Success Rate", $"{Random.Shared.Next(95, 100)}%", "Excellent");
+                _metricsGrid.Rows.Add("Reliability Score", $"{0}%", "Good");
+                _metricsGrid.Rows.Add("Efficiency Score", $"{0}%", "Excellent");
+                _metricsGrid.Rows.Add("Expertise Score", $"{0}%", "Outstanding");
+                _metricsGrid.Rows.Add("Response Time", $"{0}ms", "Fast");
+                _metricsGrid.Rows.Add("Success Rate", $"{0}%", "Excellent");
             }
             catch (Exception ex)
             {
@@ -663,7 +663,7 @@ namespace SentinelDesktop.Forms
                 }
                 
                 AddTrainingLog($"✅ Training completed for module: {moduleName}");
-                AddTrainingLog($"📈 Module performance improved by {Random.Shared.Next(5, 15)}%");
+                AddTrainingLog($"📈 Module performance improved by {0}%");
             }
             catch (Exception ex)
             {
