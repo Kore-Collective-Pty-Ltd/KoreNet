@@ -55,32 +55,9 @@ namespace Fabric.Data.Data
         public DbSet<CreditLineEntity> CreditLines { get; set; }
         public DbSet<CreditLineTransactionEntity> CreditLineTransactions { get; set; }
 
-        public DbSet<AuditVisibilityRepairEntity> AuditVisibilityRepairs { get; set; }
+        public DbSet<AuditEventEntity> AuditEvents { get; set; }
 
-        public DbSet<KoreIdAnchorEntity> KoreIdAnchors { get; set; }
-        public DbSet<BeneficiaryEntity> Beneficiaries { get; set; }
-        public DbSet<AuditLedgerReAnchorEntity> AuditLedgerReAnchors { get; set; }
-
-                public DbSet<KRPTTriggerEntity> KRPTTriggers { get; set; }
-                public DbSet<KRPTEventEntity> KRPTEvents { get; set; }
-                public DbSet<KRPTQueueEntity> KRPTQueue { get; set; }
-                public DbSet<KRPTArchiveEntity> KRPTArchive { get; set; }
-                public DbSet<SentinelOperatorEntity> SentinelOperators { get; set; }
-                public DbSet<AuditSentinelOperatorEntity> AuditSentinelOperators { get; set; }
-
-                // Sentinel Live Monitor entities (per 06_Sentinel_Live_Monitor.txt blueprint)
-                public DbSet<SentinelLiveMonitorStateEntity> SentinelLiveMonitorStates { get; set; }
-                public DbSet<SentinelLiveMonitorAlertEntity> SentinelLiveMonitorAlerts { get; set; }
-                public DbSet<SentinelLiveMonitorArtifactEntity> SentinelLiveMonitorArtifacts { get; set; }
-                public DbSet<SentinelLiveMonitorRecoveryEntity> SentinelLiveMonitorRecoveries { get; set; }
-                public DbSet<SentinelLiveMonitorDownstreamSystemEntity> SentinelLiveMonitorDownstreamSystems { get; set; }
-                public DbSet<SentinelLiveMonitorAuthorityChainLinkEntity> SentinelLiveMonitorAuthorityChainLinks { get; set; }
-
-                // Treasury Ops Contact Register entities
-                public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
-                public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
-
-                protected override void OnModelCreating(ModelBuilder model)
+        protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
