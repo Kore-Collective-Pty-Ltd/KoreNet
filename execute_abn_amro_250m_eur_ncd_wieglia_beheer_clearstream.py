@@ -73,14 +73,14 @@ ISSUING_BANK = {
     "jurisdiction": "Netherlands",
     "regulator": "De Nederlandsche Bank (DNB)",
     "treasuryAccount": "KC-ABN-TREASURY-EUR-001",
-    "iban": "NL91ABNA0417164300",
+    "iban": "NL12ABNA0555670082",
 }
 
 # Treasury Account Details (Source of Funds)
 TREASURY_ACCOUNT = {
     "accountName": "Kore Collective - ABN AMRO Treasury Account (EUR)",
     "accountNumber": "0417164300",
-    "iban": "NL91ABNA0417164300",
+    "iban": "NL12ABNA0555670082",
     "bankName": "ABN AMRO Bank N.V.",
     "swiftCode": "ABNANL2A",
     "currency": "EUR",
