@@ -150,6 +150,20 @@ autoRecovery:
   auditDb:
     connectionStringSecretName: audit-db-credentials
     connectionStringSecretKey: connection-string
+  # LICK HMAC Key configuration for signature regeneration
+  lickHmac:
+    secretName: lick-hmac-credentials
+    secretKey: hmac-key
+  # LICK API configuration
+  lickApi:
+    url: "http://lick.korenet.svc.cluster.local:8080"
+  # KoreNet API configuration
+  korenetApi:
+    url: "https://api.korenet.cloud"
+  # Azure Key Vault configuration for LICK secrets
+  azureKeyVault:
+    uri: "https://koreconfigsa.vault.azure.net"
+    lickHmacSecretName: "KORE-LICK-HMAC-KEY"
   resources:
     limits:
       cpu: 500m
