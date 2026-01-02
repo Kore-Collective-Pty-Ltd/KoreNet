@@ -58,7 +58,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                     "Ensure LICK_SECRET_KEY is properly configured."
                 )
             
-            print(f"⚠️  LICK signature generation failed: {e} (using simulation in dev mode)")
+            print(f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)")
             raise RuntimeError("LICK signature generation failed - no simulation in production")
 
     def execute_blanket_lift_operation(self, account: Dict[str, Any]) -> Dict[str, Any]:

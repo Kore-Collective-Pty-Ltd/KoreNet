@@ -45,7 +45,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
                     "Ensure JWT_SECRET is properly configured."
                 )
             
-            print(f"⚠️  LICK signature generation failed: {e} (using simulation in dev mode)")
+            print(f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)")
             raise RuntimeError("LICK signature generation failed - no simulation in production")
 
     def execute_blanket_lift_operation(self) -> Dict[str, Any]:
