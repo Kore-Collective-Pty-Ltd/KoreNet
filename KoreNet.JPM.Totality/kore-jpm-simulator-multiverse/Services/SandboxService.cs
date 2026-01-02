@@ -37,7 +37,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         public async Task<SandboxResult> CreateSandboxAsync(SandboxRequest request, CancellationToken ct = default)
         {
-            var sandboxId = $"SANDBOX-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Creating sandbox {SandboxId}: {Name}", sandboxId, request.Name);
 
             try
@@ -323,7 +325,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         public async Task<SandboxAccountResult> CreateSandboxAccountAsync(string sandboxId, SandboxAccountRequest request, CancellationToken ct = default)
         {
-            var accountId = $"SBACCT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Creating sandbox account {AccountId} in {SandboxId}", accountId, sandboxId);
 
             try
@@ -337,7 +341,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                     Currency = request.Currency ?? "USD",
                     Balance = request.InitialBalance ?? 10000000m,
                     BIC = request.BIC ?? "TESTUSNYXXX",
-                    IBAN = request.IBAN ?? $"US{Random.Shared.Next(10000000, 99999999)}",
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     CreatedAt = DateTime.UtcNow
                 };
 

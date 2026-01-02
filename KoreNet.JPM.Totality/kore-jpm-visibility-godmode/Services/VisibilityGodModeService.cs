@@ -269,7 +269,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<VisibilityExportResult> ExportVisibilityDataAsync(ExportRequest request, CancellationToken ct = default)
         {
-            var exportId = $"EXPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Exporting visibility data {ExportId}", exportId);
 
             try

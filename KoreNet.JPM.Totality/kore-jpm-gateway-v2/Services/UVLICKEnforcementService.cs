@@ -106,7 +106,9 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
-                var authorizationId = $"UVLICK-AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var client = _httpClientFactory.CreateClient("UVLICK");
                 var payload = new
@@ -162,7 +164,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var signatureId = $"SIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var timestamp = DateTime.UtcNow;
 
                 var dataToSign = $"{paymentId}|{signerId}|{timestamp:O}";
@@ -275,7 +279,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var newKeyId = $"KEY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 using var rng = RandomNumberGenerator.Create();
                 var keyBytes = new byte[64];
@@ -364,7 +370,9 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
-                var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var client = _httpClientFactory.CreateClient("UVLICK");
                 var payload = new
@@ -475,7 +483,9 @@ namespace KoreNet.JPM.Gateway.Services
                 }
 
                 var allValid = validations.All(v => v.IsValid);
-                var complianceId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 return new UVLICKComplianceResult
                 {
