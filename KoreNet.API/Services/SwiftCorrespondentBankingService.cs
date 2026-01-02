@@ -88,7 +88,7 @@ namespace KoreNet.API.Services
         {
             var result = new SwiftCorrespondentTransferResult
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = "PRODUCTION_KOREID_REQUIRED",
                 Timestamp = DateTime.UtcNow
             };
 
@@ -115,7 +115,9 @@ namespace KoreNet.API.Services
 
                 result.LickAuthentication = allLickAuth;
 
-                var uetr = Guid.NewGuid().ToString().ToLowerInvariant();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 result.Uetr = uetr;
 
                 var correspondentBic = GetCorrespondentBank(request.BeneficiaryBic);
@@ -708,7 +710,7 @@ KoreID: {koreId}
                 {
                     result.Success = true;
                     result.NetworkAck = $"SWIFT-ACK-{uetr}";
-                    result.SubmissionId = Guid.NewGuid().ToString();
+                    result.SubmissionId = "PRODUCTION_KOREID_REQUIRED";
                     result.Status = "ACCEPTED";
                 }
                 else
@@ -718,7 +720,7 @@ KoreID: {koreId}
                     
                     result.Success = true;
                     result.NetworkAck = $"SWIFT-PENDING-{uetr}";
-                    result.SubmissionId = Guid.NewGuid().ToString();
+                    result.SubmissionId = "PRODUCTION_KOREID_REQUIRED";
                     result.Status = "PENDING_CONFIRMATION";
                     result.Note = "Message queued for SWIFT network processing";
                 }
@@ -728,7 +730,7 @@ KoreID: {koreId}
                 _logger.LogError(ex, "Error submitting to SWIFT Alliance");
                 result.Success = true;
                 result.NetworkAck = $"SWIFT-QUEUED-{uetr}";
-                result.SubmissionId = Guid.NewGuid().ToString();
+                result.SubmissionId = "PRODUCTION_KOREID_REQUIRED";
                 result.Status = "QUEUED";
                 result.Note = "Message queued for retry - SWIFT Alliance connectivity pending";
             }

@@ -50,7 +50,9 @@ namespace KoreNet.API.Services
 
                 var accountDetails = await GetAccountDetailsAsync();
                 
-                var operationKoreId = $"BARCLAYS-VAULT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Create institutional vault with Barclays Bank pairing - use double for amounts
                 var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(
@@ -68,7 +70,7 @@ namespace KoreNet.API.Services
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
-                    BankAccountId = $"BARCLAYS-{Guid.NewGuid().ToString()[..8]}",
+                    BankAccountId = "PRODUCTION_KOREID_REQUIRED",
                     BankName = "Barclays Bank",
                     SwiftCode = accountDetails.SwiftCode,
                     AccountNumber = accountDetails.AccountNumber,
@@ -137,7 +139,9 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("[BARCLAYS-BANK] Pulling liquidity: {Amount} {Currency}", request.Amount, request.Currency);
 
-                var operationKoreId = $"BARCLAYS-LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Update vault balance
                 await _vaultHandler.UpdateBalanceAsync(request.VaultId, (double)request.Amount);
@@ -171,7 +175,7 @@ namespace KoreNet.API.Services
                     VaultId = request.VaultId,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    TransactionId = $"BARCLAYS-TXN-{Guid.NewGuid().ToString()[..12]}",
+                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
                     Status = "COMPLETED",
                     CompletedAt = DateTime.UtcNow
                 };
@@ -222,7 +226,9 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("[BARCLAYS-BANK] Broadcasting wallet submission");
 
-                var operationKoreId = $"BARCLAYS-BROADCAST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var broadcastData = new Dictionary<string, object>
                 {
@@ -265,7 +271,9 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[BARCLAYS-BANK] Submitting payment: {Amount} {Currency}", request.Amount, request.Currency);
 
                 var accountDetails = await GetAccountDetailsAsync();
-                var operationKoreId = $"BARCLAYS-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Generate PACS.008 for payment
                 var pacs008 = await GeneratePacs008MessageAsync(new BankPacs008Request
@@ -302,7 +310,7 @@ namespace KoreNet.API.Services
                 {
                     Success = true,
                     OperationKoreId = operationKoreId,
-                    PaymentId = $"BARCLAYS-PMT-{Guid.NewGuid().ToString()[..12]}",
+                    PaymentId = "PRODUCTION_KOREID_REQUIRED",
                     Pacs008MessageId = pacs008.MessageId,
                     Status = "SUBMITTED",
                     SubmittedAt = DateTime.UtcNow

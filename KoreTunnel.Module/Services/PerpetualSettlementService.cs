@@ -33,7 +33,9 @@ namespace KoreTunnel.Module.Services
 
         public async Task<PerpetualSettlementResponse> ProcessPerpetualSettlementAsync(PerpetualSettlementRequest request)
         {
-            var settlementId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var startTime = DateTime.UtcNow;
             
             await _auditTrail.LogAsync("PerpetualSettlementStarted", new
@@ -85,7 +87,9 @@ namespace KoreTunnel.Module.Services
 
         public async Task<ZkProofResponse> GenerateZkProofAsync(ZkProofRequest request)
         {
-            var proofId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await _auditTrail.LogAsync("ZkProofGenerationStarted", new
             {
@@ -127,7 +131,9 @@ namespace KoreTunnel.Module.Services
 
         public async Task<QuantumAtomicProofResult> ProcessQuantumAtomicProofCascadeAsync(QuantumAtomicProofRequest request)
         {
-            var cascadeId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await _auditTrail.LogAsync("QuantumAtomicProofCascadeStarted", new
             {

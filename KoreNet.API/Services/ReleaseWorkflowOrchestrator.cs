@@ -266,7 +266,9 @@ namespace KoreNet.API.Services
 
             var documentIds = new List<string>();
 
-            var uetr = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var pid = workflowId;
 
             var settlementRequest = new SettlementCompleteRequest(uetr, pid, false, false);
@@ -279,7 +281,9 @@ namespace KoreNet.API.Services
 
             if (request.IncludeDigitalNotarization)
             {
-                var notarizationId = $"NOTARIZATION-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 documentIds.Add(notarizationId);
 
                 await _auditTrail.LogAsync("DigitalNotarizationGenerated", new
