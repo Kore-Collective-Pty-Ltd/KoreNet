@@ -61,6 +61,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<LatticeKeyPair> GenerateKeyPairAsync(KeyGenerationParameters parameters, CancellationToken ct = default)
         {
+            var keyId = $"KEY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var n = parameters.N ?? DEFAULT_N;
@@ -252,6 +253,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<LatticeSignatureResult> SignAsync(LatticeSignatureRequest request, CancellationToken ct = default)
         {
+            var signatureId = $"SIG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Signing data with quantum-resistant signature for key {KeyId}", 
@@ -362,6 +364,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<KeyEncapsulationResult> EncapsulateKeyAsync(KeyEncapsulationRequest request, CancellationToken ct = default)
         {
+            var kemId = $"KEM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Encapsulating key with quantum-resistant KEM for key {KeyId}", 
