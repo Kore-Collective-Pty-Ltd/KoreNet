@@ -1,7 +1,6 @@
 using System.Threading.Tasks;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
-using KoreNet.JPM.LedgerOracle.Models;
 
 namespace KoreNet.JPM.LedgerOracle.Services
 {
@@ -30,41 +29,41 @@ namespace KoreNet.JPM.LedgerOracle.Services
             _logger = logger;
         }
 
-        public async Task<GrpcLedgerEntryResponse> GetLedgerEntries(GrpcLedgerEntryRequest request, ServerCallContext context)
+        public async Task<LedgerEntryResponse> GetLedgerEntry(LedgerEntryRequest request, ServerCallContext context)
         {
-            _logger.LogInformation("gRPC GetLedgerEntries called for {TransactionId}", request.TransactionId);
+            _logger.LogInformation("gRPC GetLedgerEntry called for {TransactionId}", request.TransactionId);
             
-            var entries = await _ledgerService.GetEntriesByTransactionAsync(request.TransactionId, context.CancellationToken);
+            var entry = await _ledgerService.GetLedgerEntryAsync(request.TransactionId, context.CancellationToken);
             
-            return new GrpcLedgerEntryResponse
+            return new LedgerEntryResponse
             {
-                Success = entries != null && entries.Count > 0,
+                Success = entry != null,
                 TransactionId = request.TransactionId,
-                EntryCount = entries?.Count ?? 0
+                Status = entry?.Status ?? "NOT_FOUND"
             };
         }
 
-        public async Task<GrpcAPOStateResponse> GetAPOState(GrpcAPOStateRequest request, ServerCallContext context)
+        public async Task<APOStateResponse> GetAPOState(APOStateRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC GetAPOState called for {TransactionId}", request.TransactionId);
             
             var state = await _apoStateService.GetAPOStateAsync(request.TransactionId, context.CancellationToken);
             
-            return new GrpcAPOStateResponse
+            return new APOStateResponse
             {
-                Success = state.Success,
+                Success = state != null,
                 TransactionId = request.TransactionId,
-                CurrentState = state.CurrentState.ToString()
+                CurrentState = state?.CurrentState ?? "UNKNOWN"
             };
         }
 
-        public async Task<GrpcReconcileResponse> ReconcileTransaction(GrpcReconcileRequest request, ServerCallContext context)
+        public async Task<ReconcileResponse> ReconcileTransaction(ReconcileRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC ReconcileTransaction called for {TransactionId}", request.TransactionId);
             
             var result = await _reconciliationService.ReconcileTransactionAsync(request.TransactionId, context.CancellationToken);
             
-            return new GrpcReconcileResponse
+            return new ReconcileResponse
             {
                 Success = result.Status == "RECONCILED",
                 ReconciliationId = result.ReconciliationId,
@@ -72,13 +71,13 @@ namespace KoreNet.JPM.LedgerOracle.Services
             };
         }
 
-        public async Task<GrpcSyncResponse> SyncLedger(GrpcSyncRequest request, ServerCallContext context)
+        public async Task<SyncResponse> SyncLedger(SyncRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC SyncLedger called for {LedgerId}", request.LedgerId);
             
             var result = await _syncService.SyncLedgerAsync(request.LedgerId, context.CancellationToken);
             
-            return new GrpcSyncResponse
+            return new SyncResponse
             {
                 Success = result.Success,
                 SyncId = result.SyncId,
@@ -86,36 +85,36 @@ namespace KoreNet.JPM.LedgerOracle.Services
             };
         }
 
-        public async Task<GrpcBalanceResponse> GetBalance(GrpcBalanceRequest request, ServerCallContext context)
+        public async Task<BalanceResponse> GetBalance(BalanceRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC GetBalance called for {AccountId} {Currency}", request.AccountId, request.Currency);
             
-            var result = await _ledgerService.GetBalanceAsync(request.AccountId, request.Currency, context.CancellationToken);
+            var balance = await _balanceService.GetBalanceAsync(request.AccountId, request.Currency, context.CancellationToken);
             
-            return new GrpcBalanceResponse
+            return new BalanceResponse
             {
-                Success = result.Success,
-                AccountId = result.AccountId,
-                Currency = result.Currency,
-                AvailableBalance = result.Balance?.AvailableBalance ?? 0m,
-                TotalBalance = result.Balance?.TotalBalance ?? 0m
+                Success = string.IsNullOrEmpty(balance.ErrorMessage),
+                AccountId = balance.AccountId,
+                Currency = balance.Currency,
+                AvailableBalance = balance.AvailableBalance,
+                CurrentBalance = balance.CurrentBalance
             };
         }
     }
 
-    // gRPC Request/Response DTOs (prefixed with Grpc to avoid conflicts with Models)
-    public class GrpcLedgerEntryRequest { public string TransactionId { get; set; } = string.Empty; }
-    public class GrpcLedgerEntryResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public int EntryCount { get; set; } }
+    // Request/Response DTOs for gRPC
+    public class LedgerEntryRequest { public string TransactionId { get; set; } = string.Empty; }
+    public class LedgerEntryResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string Status { get; set; } = string.Empty; }
     
-    public class GrpcAPOStateRequest { public string TransactionId { get; set; } = string.Empty; }
-    public class GrpcAPOStateResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string CurrentState { get; set; } = string.Empty; }
+    public class APOStateRequest { public string TransactionId { get; set; } = string.Empty; }
+    public class APOStateResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string CurrentState { get; set; } = string.Empty; }
     
-    public class GrpcReconcileRequest { public string TransactionId { get; set; } = string.Empty; }
-    public class GrpcReconcileResponse { public bool Success { get; set; } public string ReconciliationId { get; set; } = string.Empty; public string Status { get; set; } = string.Empty; }
+    public class ReconcileRequest { public string TransactionId { get; set; } = string.Empty; }
+    public class ReconcileResponse { public bool Success { get; set; } public string ReconciliationId { get; set; } = string.Empty; public string Status { get; set; } = string.Empty; }
     
-    public class GrpcSyncRequest { public string LedgerId { get; set; } = string.Empty; }
-    public class GrpcSyncResponse { public bool Success { get; set; } public string SyncId { get; set; } = string.Empty; public string Status { get; set; } = string.Empty; }
+    public class SyncRequest { public string LedgerId { get; set; } = string.Empty; }
+    public class SyncResponse { public bool Success { get; set; } public string SyncId { get; set; } = string.Empty; public string Status { get; set; } = string.Empty; }
     
-    public class GrpcBalanceRequest { public string AccountId { get; set; } = string.Empty; public string Currency { get; set; } = string.Empty; }
-    public class GrpcBalanceResponse { public bool Success { get; set; } public string AccountId { get; set; } = string.Empty; public string Currency { get; set; } = string.Empty; public decimal AvailableBalance { get; set; } public decimal TotalBalance { get; set; } }
+    public class BalanceRequest { public string AccountId { get; set; } = string.Empty; public string Currency { get; set; } = string.Empty; }
+    public class BalanceResponse { public bool Success { get; set; } public string AccountId { get; set; } = string.Empty; public string Currency { get; set; } = string.Empty; public decimal AvailableBalance { get; set; } public decimal CurrentBalance { get; set; } }
 }
