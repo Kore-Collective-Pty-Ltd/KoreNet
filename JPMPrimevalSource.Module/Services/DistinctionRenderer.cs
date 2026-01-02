@@ -98,7 +98,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var distinction = new PrimevalDistinction
             {
-                DistinctionId = Guid.NewGuid().ToString("N").ToUpper(),
+                DistinctionId = Guid.Empty.ToString("N").ToUpper(),
                 Category = category,
                 PrimaryElement = primary,
                 SecondaryElement = secondary,
