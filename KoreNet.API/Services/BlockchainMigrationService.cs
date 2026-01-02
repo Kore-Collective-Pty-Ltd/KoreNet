@@ -47,18 +47,25 @@ namespace KoreNet.API.Services
                 var anchorId = _koreIdService.GenerateEntityKoreId();
                 var eventHash = await GenerateEventHashAsync(migrationId, eventType, eventData);
 
-                // PRODUCTION BLOCKCHAIN ANCHORING - NOT A MOCK
-                var eventDataJson = System.Text.Json.JsonSerializer.Serialize(new
-                {
-                    anchorId,
-                    migrationId,
-                    userId,
-                    eventType = eventType.ToString(),
-                    eventHash,
-                    timestamp = DateTime.UtcNow
-                });
+                // PRODUCTION BLOCKCHAIN ANCHORING - requires real blockchain connectivity
+                // No mock hashes allowed - must connect to real blockchain network
+                var blockchainEndpoint = Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_ENDPOINT");
+                var blockchainApiKey = Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_API_KEY");
                 
-                var txHash = $"0x{eventHash.Substring(0, 64)}";
+                if (string.IsNullOrEmpty(blockchainEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
+                {
+                    _logger.LogError("Blockchain anchor endpoint not configured - cannot generate mock hashes in production");
+                    throw new InvalidOperationException(
+                        "Blockchain anchor endpoint must be configured for migration anchoring. " +
+                        "Configure BLOCKCHAIN_ANCHOR_ENDPOINT and BLOCKCHAIN_ANCHOR_API_KEY environment variables. " +
+                        "No mock hashes allowed.");
+                }
+                
+                // TODO: Implement real blockchain anchoring via configured endpoint
+                // For now, throw error to prevent mock hash generation
+                throw new NotImplementedException(
+                    $"Real blockchain anchoring not yet implemented. Configure blockchain anchor service at {blockchainEndpoint}. " +
+                    "No mock hashes allowed in production.");
 
                 await _auditTrail.LogAsync("MIGRATION_EVENT_ANCHORED", new
                 {
@@ -101,13 +108,65 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Verifying migration {MigrationId} on blockchain", migrationId);
 
-            // PRODUCTION: Real blockchain verification required - no simulations
-            _logger.LogError("PRODUCTION: Migration verification requires real KoreChain indexer integration - no simulations allowed");
-            
-            throw new InvalidOperationException(
-                "Migration verification requires real KoreChain indexer integration. " +
-                "No simulated/fake transaction hashes allowed in production. " +
-                $"MigrationId: {migrationId}");
+            try
+            {
+                // PRODUCTION: Real blockchain verification via KoreChain indexer
+                // No mock hashes allowed - must verify against real blockchain
+                var blockchainEndpoint = Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_ENDPOINT");
+                var blockchainApiKey = Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_API_KEY");
+                
+                if (string.IsNullOrEmpty(blockchainEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
+                {
+                    _logger.LogError("Blockchain anchor endpoint not configured - cannot verify migration on chain");
+                    return new BlockchainVerificationResult
+                    {
+                        Success = false,
+                        Verified = false,
+                        ErrorMessage = "Blockchain anchor endpoint must be configured for migration verification. " +
+                            "Configure BLOCKCHAIN_ANCHOR_ENDPOINT and BLOCKCHAIN_ANCHOR_API_KEY environment variables."
+                    };
+                }
+                
+                // TODO: Implement real blockchain verification via configured endpoint
+                _logger.LogError("Real blockchain verification not yet implemented for migration {MigrationId}", migrationId);
+                return new BlockchainVerificationResult
+                {
+                    Success = false,
+                    Verified = false,
+                    ErrorMessage = $"Real blockchain verification not yet implemented. Configure blockchain anchor service at {blockchainEndpoint}. " +
+                        "No mock hashes allowed in production."
+                };
+
+                await _auditTrail.LogAsync("MIGRATION_VERIFIED_ON_CHAIN", new
+                {
+                    migrationId,
+                    verified,
+                    confirmations,
+                    timestamp,
+                    isProduction = true,
+                    network = "KoreChain"
+                });
+
+                return new BlockchainVerificationResult
+                {
+                    Success = true,
+                    Verified = verified,
+                    TransactionHash = txHash,
+                    BlockNumber = blockNumber,
+                    Confirmations = confirmations,
+                    VerifiedAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to verify migration {MigrationId} on blockchain", migrationId);
+
+                return new BlockchainVerificationResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
 
         private async Task<string> GenerateEventHashAsync(string migrationId, MigrationEventType eventType, object eventData)
