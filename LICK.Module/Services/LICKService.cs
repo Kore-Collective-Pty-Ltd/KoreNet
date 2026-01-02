@@ -39,7 +39,7 @@ public class LICKModuleService : ILICKService
     // Authentication - PRODUCTION: Requires real LICK key service
     public async Task<AuthenticationResult> AuthenticateAsync(AuthenticationRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Authenticating request for {ClientId}", request.ClientId);
+        _logger.LogInformation("PRODUCTION: Authenticating request for {Identifier}", request.Identifier);
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
@@ -49,7 +49,7 @@ public class LICKModuleService : ILICKService
                 "No simulated/fake tokens allowed in production.");
         }
 
-        await _auditTrail.LogAsync("LickAuthenticationAttempt", new { request.ClientId });
+        await _auditTrail.LogAsync("LickAuthenticationAttempt", new { request.Identifier });
         
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
         var tokenId = $"LICK-{timestamp}-{GenerateSecureId(12)}";
@@ -125,11 +125,11 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService != null)
         {
             var key = await _lickKeyService.GetLickKeyAsync(request.KeyId);
-            signature = ComputeHmacSha256(request.Payload, key, timestamp);
+            signature = ComputeHmacSha256(request.Data, key, timestamp);
         }
         else
         {
-            signature = ComputeHmacSha256(request.Payload, _hmacKey!, timestamp);
+            signature = ComputeHmacSha256(request.Data, _hmacKey!, timestamp);
         }
 
         await _auditTrail.LogAsync("LickSignatureGenerated", new { signatureId, request.KeyId });
@@ -159,7 +159,7 @@ public class LICKModuleService : ILICKService
     // Multi-Signature - PRODUCTION: Real multi-sig sessions
     public async Task<MultiSigSession> InitiateMultiSigAsync(InitiateMultiSigRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Initiating multi-sig session with {Count} signers", request.AuthorizedSigners.Length);
+        _logger.LogInformation("PRODUCTION: Initiating multi-sig session with {Count} signers", request.AuthorizedSigners.Count());
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
@@ -172,7 +172,7 @@ public class LICKModuleService : ILICKService
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
         var sessionId = $"MSIG-{timestamp}-{GenerateSecureId(12)}";
         
-        await _auditTrail.LogAsync("LickMultiSigInitiated", new { sessionId, request.RequiredSignatures, signerCount = request.AuthorizedSigners.Length });
+        await _auditTrail.LogAsync("LickMultiSigInitiated", new { sessionId, request.RequiredSignatures, signerCount = request.AuthorizedSigners.Count() });
         
         return new MultiSigSession(sessionId, request.DocumentHash, request.RequiredSignatures, 0, 
             request.AuthorizedSigners, Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow, 
