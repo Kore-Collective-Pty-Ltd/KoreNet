@@ -289,7 +289,7 @@ namespace JPM.Module.Services
                 content.AppendLine();
                 content.AppendLine("CONFIDENTIAL - BANK OFFICER USE ONLY");
                 content.AppendLine();
-                content.AppendLine($"Report ID: VIS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}");
+                content.AppendLine("PRODUCTION_KOREID_REQUIRED");
                 content.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
                 content.AppendLine($"Prepared by: KoreNet JPM Module v{VERSION}");
                 content.AppendLine();
@@ -381,7 +381,7 @@ namespace JPM.Module.Services
                 content.AppendLine("KORE COLLECTIVE PTY LTD LETTERHEAD");
                 content.AppendLine($"Registration: {KORE_COLLECTIVE_REG}");
                 content.AppendLine();
-                content.AppendLine($"Pack ID: CPP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}");
+                content.AppendLine("PRODUCTION_KOREID_REQUIRED");
                 content.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
                 content.AppendLine();
                 content.AppendLine("-".PadRight(80, '-'));
@@ -463,7 +463,7 @@ namespace JPM.Module.Services
                 content.AppendLine("SECTION 9: COMPLIANCE CERTIFICATE");
                 content.AppendLine("-".PadRight(80, '-'));
                 content.AppendLine();
-                content.AppendLine($"Certificate Number: CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8]}");
+                content.AppendLine("PRODUCTION_KOREID_REQUIRED");
                 content.AppendLine($"Screening Reference: {payment?.PaymentInstruction?.ComplianceInfo?.ScreeningReference ?? "N/A"}");
                 content.AppendLine($"Screening Timestamp: {payment?.PaymentInstruction?.ComplianceInfo?.ScreeningTimestamp?.ToString("yyyy-MM-dd HH:mm:ss") ?? "N/A"}");
                 content.AppendLine();
@@ -471,7 +471,7 @@ namespace JPM.Module.Services
                 content.AppendLine("SECTION 10: OTT (ONE TIME TOKEN)");
                 content.AppendLine("-".PadRight(80, '-'));
                 content.AppendLine();
-                content.AppendLine($"OTT Reference: OTT-{Guid.NewGuid():N}");
+                content.AppendLine("PRODUCTION_KOREID_REQUIRED");
                 content.AppendLine($"Valid Until: {DateTime.UtcNow.AddHours(24):yyyy-MM-dd HH:mm:ss} UTC");
                 content.AppendLine();
                 content.AppendLine("-".PadRight(80, '-'));
@@ -544,7 +544,7 @@ namespace JPM.Module.Services
                 content.AppendLine("JPMORGAN CHASE BANK INTEGRATION");
                 content.AppendLine("=".PadRight(80, '='));
                 content.AppendLine();
-                content.AppendLine($"Report ID: PPR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}");
+                content.AppendLine("PRODUCTION_KOREID_REQUIRED");
                 content.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
                 content.AppendLine();
                 content.AppendLine("-".PadRight(80, '-'));
@@ -616,7 +616,7 @@ namespace JPM.Module.Services
                 content.AppendLine("JPM MODULE DOCUMENTATION BUNDLE");
                 content.AppendLine("=".PadRight(80, '='));
                 content.AppendLine();
-                content.AppendLine($"Bundle ID: BND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}");
+                content.AppendLine("PRODUCTION_KOREID_REQUIRED");
                 content.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
                 content.AppendLine($"Version: {VERSION}");
                 content.AppendLine();
