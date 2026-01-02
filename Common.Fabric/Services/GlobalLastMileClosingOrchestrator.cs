@@ -1214,6 +1214,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsForClosingAsync(CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             var escrows = new List<EscrowInfo>();
 
@@ -1301,6 +1302,7 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateTamperLockAnchorAsync(EscrowConclusionResult result, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"TAMPER_LOCK:{result.ConclusionId}:{result.TotalConcluded}:{result.TotalPreserved}:{timestamp}";
@@ -1351,6 +1353,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<VaultClosingVisibility>> GetVaultClosingVisibilityAsync(CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             var vaults = new List<VaultClosingVisibility>();
 
@@ -1370,6 +1373,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<EscrowClosingVisibility>> GetEscrowClosingVisibilityAsync(CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             var escrows = new List<EscrowClosingVisibility>();
 
@@ -1406,6 +1410,7 @@ namespace Common.Fabric.Services
 
         private async Task<VaultDocumentSection> GenerateTransactionCoreSection(string vaultId, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             return new VaultDocumentSection
             {
@@ -1419,6 +1424,7 @@ namespace Common.Fabric.Services
 
         private async Task<VaultDocumentSection> GenerateMessagingEvidenceSection(string vaultId, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             return new VaultDocumentSection
             {
@@ -1432,6 +1438,7 @@ namespace Common.Fabric.Services
 
         private async Task<VaultDocumentSection> GenerateVaultEvidenceSection(string vaultId, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             return new VaultDocumentSection
             {
@@ -1445,6 +1452,7 @@ namespace Common.Fabric.Services
 
         private async Task<VaultDocumentSection> GenerateComplianceApprovalsSection(string vaultId, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             return new VaultDocumentSection
             {
@@ -1458,6 +1466,7 @@ namespace Common.Fabric.Services
 
         private async Task<VaultDocumentSection> GenerateLedgerNotificationsSection(string vaultId, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             return new VaultDocumentSection
             {
@@ -1471,6 +1480,7 @@ namespace Common.Fabric.Services
 
         private async Task<VaultDocumentSection> GenerateTracesSection(string vaultId, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             return new VaultDocumentSection
             {
@@ -1484,6 +1494,7 @@ namespace Common.Fabric.Services
 
         private async Task<VaultDocumentSection> GenerateConfirmationsSection(string vaultId, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             return new VaultDocumentSection
             {
@@ -1497,6 +1508,7 @@ namespace Common.Fabric.Services
 
         private async Task<VaultDocumentSection> GenerateAssuranceAnchorsSection(string vaultId, CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
             return new VaultDocumentSection
             {
@@ -1539,6 +1551,8 @@ namespace Common.Fabric.Services
 
         private string GenerateGlobalClosingId()
         {
+            var notarizationId = $"NOTARIZE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var workflowId = $"WORKFLOW-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // PRODUCTION: Global closing ID generation requires real KoreID service integration
             throw new InvalidOperationException("Global closing ID generation requires real KoreID service integration. No Guid.NewGuid() closing IDs allowed in production.");
         }
@@ -1938,6 +1952,7 @@ namespace Common.Fabric.Services
 
         private async Task<JurisdictionSSI> GetJurisdictionSSIAsync(string jurisdiction, CancellationToken ct)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await Task.Delay(10, ct);
 
             var ssi = new JurisdictionSSI

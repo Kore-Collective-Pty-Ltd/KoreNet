@@ -62,6 +62,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrTokenResult> CreateSkrTokenAsync(SkrTokenRequest request, CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Creating SkR token for {IpType} owned by {Owner}", 
@@ -202,6 +203,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrCollateralizationResult> CollateralizeSkrAsync(SkrCollateralizationRequest request, CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Collateralizing SkR {SkrId} for loan of {Amount} {Currency}", 
@@ -304,6 +306,8 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrTransferResult> TransferSkrAsync(SkrTransferRequest request, CancellationToken ct = default)
         {
+            var transferId = $"TRANSFER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Transferring {Percentage}% of SkR {SkrId} from {From} to {To}", 
@@ -451,6 +455,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrRoyaltyResult> DistributeRoyaltiesAsync(SkrRoyaltyRequest request, CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Distributing royalties of {Amount} {Currency} for SkR {SkrId}", 
@@ -538,6 +543,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrLiquidationResult> LiquidateSkrAsync(SkrLiquidationRequest request, CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Liquidating SkR {SkrId} due to {Reason}", request.SkrId, request.LiquidationReason);
@@ -703,6 +709,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<SkrAuditResult> AuditSkrAsync(string skrId, CancellationToken ct = default)
         {
+            var auditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Auditing SkR {SkrId}", skrId);

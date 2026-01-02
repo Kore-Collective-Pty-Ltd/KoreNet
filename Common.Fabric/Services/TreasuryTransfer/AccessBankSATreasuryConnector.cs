@@ -130,6 +130,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
 
         private string CanonicalizeJson(string json)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             if (string.IsNullOrWhiteSpace(json))
                 return "";
             
