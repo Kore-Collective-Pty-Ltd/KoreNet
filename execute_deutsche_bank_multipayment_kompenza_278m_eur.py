@@ -222,7 +222,7 @@ PAYMENTS = [
         "swift_bic": "ABNANL2A",
         "amount": 40000000.00,
         "currency": "EUR",
-        "reference": "48489 Ruutos",
+        "reference": "REF-Project-MA906",
         "description": "Payment per agreement KRE/ACE/17.12.2025 & KMP/KLL/30.12.2025 for Wieglia Beheer B.V.",
         "country": "Netherlands",
         "bank_name": "ABN AMRO Bank N.V.",
