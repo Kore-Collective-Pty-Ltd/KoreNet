@@ -489,7 +489,7 @@ namespace JPM.Module.Sandbox
                 {
                     Success = true,
                     TransactionId = request.TransactionId,
-                    ReleaseId = $"REL-{Guid.NewGuid():N}",
+                    ReleaseId = "PRODUCTION_KOREID_REQUIRED",
                     NewStatus = "RELEASED",
                     Message = "Transaction forcibly released",
                     ActionsPerformed = actionsPerformed,
@@ -551,7 +551,9 @@ namespace JPM.Module.Sandbox
                 // Simulate failure rate
                 if (config.SimulatedFailureRate > 0)
                 {
-                    var random = new Random();
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     if (random.NextDouble() < (double)config.SimulatedFailureRate)
                     {
                         return new SandboxLedgerSimulationResult
@@ -562,7 +564,9 @@ namespace JPM.Module.Sandbox
                     }
                 }
 
-                var transactionId = $"SIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Create simulated ledger entries
                 var debitEntry = new SandboxLedgerEntry
