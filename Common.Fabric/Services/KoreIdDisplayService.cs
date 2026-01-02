@@ -52,9 +52,9 @@ namespace Common.Fabric.Services
                 var treasury = "0"; // Default treasury
                 var network = "14000"; // Default network
                 
-                var parentSequence = 1;
-                var currentSequence = new Random().Next(1, 0xFFFF);
-                var s6 = $"{parentSequence:x4}{treasury}{currentSequence:x4}{GenerateNonce():x3}";
+                // PRODUCTION: Sequence generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: GenerateKoreIdDisplayAsync requires real KoreID sequence service");
+                throw new InvalidOperationException($"KoreID display generation requires real KoreID sequence service integration. No Random() sequence generation allowed in production. IdType: {currentIdType}");
 
                 var displayId = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
                 var fullGuid = Guid.NewGuid();
@@ -144,7 +144,9 @@ namespace Common.Fabric.Services
 
         private int GenerateNonce()
         {
-            return new Random().Next(0, 0xFFF); // 3-hex random nonce
+            // PRODUCTION: Nonce generation requires real cryptographic random service
+            _logger.LogError("PRODUCTION: GenerateNonce requires real cryptographic random service");
+            throw new InvalidOperationException("Nonce generation requires real cryptographic random service. No Random() nonce generation allowed in production.");
         }
 
         public async Task InitializeLookupsAsync()
