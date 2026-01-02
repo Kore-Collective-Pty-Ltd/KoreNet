@@ -627,7 +627,7 @@ namespace Fabric.Data.Services
                         _logger?.LogInformation("Syncing card to ULL (Universal Liquidity Ledger)");
                         var ullBroadcast = new ULLComplianceBroadcastEntity
                         {
-                            Id = Guid.NewGuid(),
+                            Id = Guid.Empty,
                             BroadcastId = Guid.Parse(syncId),
                             EntityId = cardRecord.Id,
                             EntityName = $"Card ****{cardRecord.CardLast4}",
@@ -821,7 +821,7 @@ namespace Fabric.Data.Services
                             case "UNIVERSAL_LEDGER":
                                 var ullBroadcast = new ULLComplianceBroadcastEntity
                                 {
-                                    Id = Guid.NewGuid(),
+                                    Id = Guid.Empty,
                                     BroadcastId = Guid.Parse(broadcastId),
                                     EntityId = cardRecord.Id,
                                     EntityName = $"Card ****{cardRecord.CardLast4} Update",

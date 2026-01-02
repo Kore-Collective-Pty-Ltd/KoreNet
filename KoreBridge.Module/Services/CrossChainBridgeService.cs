@@ -27,7 +27,9 @@ namespace KoreBridge.Module.Services
                     request.DestinationChain?.ChainName,
                     request.Amount);
 
-                var transactionId = $"BRIDGE-{Guid.NewGuid():N}"[..16];
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var response = new BridgeTransferResponse
                 {

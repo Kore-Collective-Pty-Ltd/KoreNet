@@ -113,7 +113,7 @@ namespace KoreChain.Validators.Services
                 var rpcRequest = new
                 {
                     jsonrpc = "1.0",
-                    id = Guid.NewGuid().ToString(),
+                    id = "PRODUCTION_KOREID_REQUIRED",
                     method = "sendtoaddress",
                     @params = new object[] { toAddress, amount }
                 };

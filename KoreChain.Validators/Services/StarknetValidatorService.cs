@@ -71,7 +71,7 @@ namespace KoreChain.Validators.Services
                 var rpcRequest = new
                 {
                     jsonrpc = "2.0",
-                    id = Guid.NewGuid().ToString(),
+                    id = "PRODUCTION_KOREID_REQUIRED",
                     method = "starknet_addInvokeTransaction",
                     @params = new object[]
                     {
