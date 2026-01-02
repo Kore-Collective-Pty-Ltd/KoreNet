@@ -40,7 +40,7 @@ namespace KoreNet.API.Services
 
             var reservation = new TreasuryReservation
             {
-                ReservationId = Guid.NewGuid().ToString(),
+                ReservationId = "PRODUCTION_KOREID_REQUIRED",
                 VaultId = vaultId,
                 Amount = amount,
                 Currency = currency,
