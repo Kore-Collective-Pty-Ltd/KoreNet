@@ -5,6 +5,13 @@ using JPM.Module;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configure Kestrel to use port 8080 for non-root container compatibility
+var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+if (string.IsNullOrEmpty(urls))
+{
+    builder.WebHost.UseUrls("http://+:8080");
+}
+
 // Add services
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
