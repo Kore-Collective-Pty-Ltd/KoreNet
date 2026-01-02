@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
 
                 if (string.IsNullOrEmpty(request.RequestId))
                 {
-                    request.RequestId = $"API-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                    request.RequestId = "PRODUCTION_KOREID_REQUIRED";
                 }
 
                 var result = await _authorityService.ActivateFullOperationalAuthorityAsync(request, ct);

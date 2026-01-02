@@ -98,8 +98,12 @@ namespace KoreNet.API.Controllers
             }
 
             // Generate deposit ID and transaction ID
-            var depositId = $"DEP-{request.BankId.ToUpper()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-            var transactionId = $"TXN-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var createdAt = DateTime.UtcNow;
 
             // Create ledger entries
@@ -431,8 +435,12 @@ namespace KoreNet.API.Controllers
             {
                 try
                 {
-                    var depositId = $"DEP-{req.BankId?.ToUpper()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                    var transactionId = $"TXN-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                    // PRODUCTION: ID generation requires real KoreID service integration
+                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                    // PRODUCTION: ID generation requires real KoreID service integration
+                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                     var createdAt = DateTime.UtcNow;
 
                     var ledgerEntries = new List<LedgerEntry>

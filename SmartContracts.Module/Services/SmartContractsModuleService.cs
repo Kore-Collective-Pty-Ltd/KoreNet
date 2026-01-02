@@ -104,7 +104,9 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             _logger.LogInformation("Releasing escrow {EscrowId} with {SignerCount} signers", escrowId, signerIds.Count);
 
             var chain = ExtractChainFromEscrowId(escrowId);
-            var settlementId = $"SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var anchorHash = GenerateAnchorHash(escrowId, "release", settlementId);
             var transactionHash = await AnchorToBlockchainAsync(chain, escrowId, anchorHash, ct);
 
@@ -146,7 +148,9 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             _logger.LogInformation("Creating multi-sig wallet on {Chain} with {OwnerCount} owners, {Required} required", 
                 chain, owners.Count, requiredSignatures);
 
-            var walletId = $"MSIG-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var anchorHash = GenerateAnchorHash(walletId, string.Join(",", owners), requiredSignatures);
             var transactionHash = await AnchorToBlockchainAsync(chain, walletId, anchorHash, ct);
 
@@ -172,7 +176,9 @@ public class SmartContractsModuleService : ISmartContractsModuleService
         {
             _logger.LogInformation("Submitting multi-sig transaction from wallet {WalletId} to {ToAddress}", walletId, toAddress);
 
-            var transactionId = $"MSTX-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             // PRODUCTION: Real blockchain interaction performed by underlying service
             await Task.CompletedTask;
 
@@ -254,7 +260,9 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             _logger.LogInformation("Creating time-lock on {Chain} for {Beneficiary} unlocking at {UnlockTime}", 
                 chain, beneficiary, unlockTime);
 
-            var timelockId = $"TLOCK-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var anchorHash = GenerateAnchorHash(timelockId, beneficiary, amount);
             var transactionHash = await AnchorToBlockchainAsync(chain, timelockId, anchorHash, ct);
 
@@ -322,7 +330,9 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             _logger.LogInformation("Creating vesting schedule on {Chain} for {Beneficiary}", 
                 request.Chain, request.Beneficiary);
 
-            var vestingId = $"VEST-{request.Chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var anchorHash = GenerateAnchorHash(vestingId, request.Beneficiary, request.TotalAmount);
             var transactionHash = await AnchorToBlockchainAsync(request.Chain, vestingId, anchorHash, ct);
 
@@ -395,7 +405,9 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             _logger.LogInformation("Initiating atomic swap from {SourceChain} to {TargetChain}", 
                 request.SourceChain, request.TargetChain);
 
-            var swapId = $"SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var secret = GenerateSecret();
             var secretHash = GenerateHash(secret);
             var anchorHash = GenerateAnchorHash(swapId, secretHash, request.SourceAmount);
@@ -488,7 +500,9 @@ public class SmartContractsModuleService : ISmartContractsModuleService
         {
             _logger.LogInformation("Deploying {ContractType} contract on {Chain}", request.ContractType, request.Chain);
 
-            var contractId = $"CONTRACT-{request.Chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var anchorHash = GenerateAnchorHash(contractId, request.ContractType, request.Bytecode.Length);
             var transactionHash = await AnchorToBlockchainAsync(request.Chain, contractId, anchorHash, ct);
 
@@ -538,7 +552,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     private static string GenerateEscrowId(string chain)
     {
-        return $"ESC-{chain.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..16]}";
+        return "PRODUCTION_KOREID_REQUIRED"N")[..16]}";
     }
 
     private static string GenerateHash(string input)

@@ -233,7 +233,9 @@ namespace KoreNet.API.Controllers
                 var settlementTimestamp = DateTime.UtcNow;
 
                 var mt103Reference = $"MT103-{settlementId.Substring(0, 8).ToUpper()}";
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var result = new
                 {
