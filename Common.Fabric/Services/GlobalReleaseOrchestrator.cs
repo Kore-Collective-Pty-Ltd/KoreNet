@@ -1805,15 +1805,7 @@ namespace Common.Fabric.Services
 
     #region Supporting Result Models
 
-    public class GFOOperationResult
-    {
-        public int OperationNumber { get; set; }
-        public string OperationName { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public string Signature { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-        public DateTime CompletedAt { get; set; }
-    }
+    // Note: GFOOperationResult is defined in FullOrchestrationModels.cs
 
     public class ULLBroadcastVerifyResult
     {
@@ -1851,15 +1843,7 @@ namespace Common.Fabric.Services
         public DateTime CreditedAt { get; set; }
     }
 
-    public class ReconciliationResult
-    {
-        public string ReleaseId { get; set; } = string.Empty;
-        public decimal SettlementAmount { get; set; }
-        public decimal CreditAmount { get; set; }
-        public decimal Difference { get; set; }
-        public bool Success { get; set; }
-        public DateTime ReconciledAt { get; set; }
-    }
+    // Note: ReconciliationResult is defined in SharedModels.cs
 
     public class ULLSyncResult
     {
@@ -1987,25 +1971,8 @@ namespace Common.Fabric.Services
         public DateTime GeneratedAt { get; set; }
     }
 
-    public class EscrowConditionVerificationResult
-    {
-        public string EscrowId { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public bool Bypassed { get; set; }
-        public int ConditionsMet { get; set; }
-        public int TotalConditions { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public DateTime VerifiedAt { get; set; }
-    }
-
-    public class ULLBroadcastResult
-    {
-        public string BroadcastId { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public int SuccessfulBroadcasts { get; set; }
-        public int FailedBroadcasts { get; set; }
-        public DateTime CompletedAt { get; set; }
-    }
+    // Note: EscrowConditionVerificationResult is defined in GlobalPaymentEscrowOrchestrator.cs
+    // Note: ULLBroadcastResult is defined in UniversalSettlementService.cs
 
     public class AccountSyncResult
     {
@@ -2039,50 +2006,8 @@ namespace Common.Fabric.Services
         public DateTime SyncedAt { get; set; }
     }
 
-    public class BlockchainAnchorResult
-    {
-        public string OperationId { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public string TransactionHash { get; set; } = string.Empty;
-        public long BlockNumber { get; set; }
-        public string Chain { get; set; } = string.Empty;
-        public DateTime AnchoredAt { get; set; }
-    }
-
-    public class NotarizationResult
-    {
-        public string OperationId { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public List<string> Signatories { get; set; } = new();
-        public Dictionary<string, string> Signatures { get; set; } = new();
-        public DateTime NotarizedAt { get; set; }
-    }
-
-    public class BroadcastResult
-    {
-        public string BroadcastId { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public int SuccessfulBroadcasts { get; set; }
-        public int FailedBroadcasts { get; set; }
-        public DateTime CompletedAt { get; set; }
-    }
-
-    public class LedgerSyncStepResult
-    {
-        public string LedgerType { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public int EntriesSynced { get; set; }
-        public DateTime SyncedAt { get; set; }
-    }
-
-    public class LedgerMergeStepResult
-    {
-        public string SourceLedger { get; set; } = string.Empty;
-        public string TargetLedger { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public int EntriesMerged { get; set; }
-        public DateTime MergedAt { get; set; }
-    }
+    // Note: BlockchainAnchorResult, NotarizationResult, BroadcastResult, LedgerSyncStepResult, LedgerMergeStepResult
+    // are defined in LedgerSyncOrchestratorModels.cs to avoid duplicate definitions
 
     #endregion
 }
