@@ -390,6 +390,7 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GeneratePACS008Template(PACS008TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var msgId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";

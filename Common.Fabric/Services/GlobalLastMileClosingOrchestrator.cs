@@ -1303,6 +1303,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateTamperLockAnchorAsync(EscrowConclusionResult result, CancellationToken ct)
         {
             var random = new Random();
+            var random = new Random();
 
             var random = new Random();
             await Task.Delay(10, ct);
@@ -1375,6 +1376,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<EscrowClosingVisibility>> GetEscrowClosingVisibilityAsync(CancellationToken ct)
         {
+            var random = new Random();
             var random = new Random();
 
             var random = new Random();
@@ -1555,6 +1557,8 @@ namespace Common.Fabric.Services
 
         private string GenerateGlobalClosingId()
         {
+            var notarizationId = $"NOTAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var notarizationId = $"NOTARIZE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -1958,6 +1962,7 @@ namespace Common.Fabric.Services
 
         private async Task<JurisdictionSSI> GetJurisdictionSSIAsync(string jurisdiction, CancellationToken ct)
         {
+            var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await Task.Delay(10, ct);
 
@@ -2254,6 +2259,7 @@ namespace Common.Fabric.Services
 
         private List<TraceEntry> GenerateTraceEntries(string source, int count)
         {
+            var kipId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var kipId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var entries = new List<TraceEntry>();
