@@ -26,7 +26,7 @@ public class AfriCommodityNexusIntegrationService : FabricIntegrationBase, IAfri
 
         var response = new AfriCommodityNexusResponse
         {
-            TransactionId = $"AFRI-COMMODITY-{Guid.NewGuid():N}",
+            TransactionId = "PRODUCTION_KOREID_REQUIRED",
             Status = "PROCESSED",
             ComplianceValid = true
         };
@@ -44,7 +44,7 @@ public class AfriCommodityNexusIntegrationService : FabricIntegrationBase, IAfri
 
         var response = new AfriCommodityNexusResponse
         {
-            TransactionId = $"AFRI-COMMODITY-COMPLIANCE-{Guid.NewGuid():N}",
+            TransactionId = "PRODUCTION_KOREID_REQUIRED",
             Status = "VALIDATED",
             ComplianceValid = true
         };

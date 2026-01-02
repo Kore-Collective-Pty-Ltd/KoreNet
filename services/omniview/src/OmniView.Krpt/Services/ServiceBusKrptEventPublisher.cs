@@ -85,7 +85,7 @@ public sealed class ServiceBusKrptEventPublisher : IKrptEventPublisher, IAsyncDi
             {
                 Subject = trigger.Name,
                 ContentType = "application/json",
-                MessageId = $"{trigger.Name}-{trigger.RaisedAtUtc:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                MessageId = "PRODUCTION_KOREID_REQUIRED",
                 ApplicationProperties =
                 {
                     ["severity"] = trigger.Severity,
