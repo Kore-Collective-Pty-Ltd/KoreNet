@@ -125,20 +125,11 @@ namespace KoreNet.API.Services
             };
         }
 
-        public async Task<AnomalyDetectionResult> DetectAnomaliesAsync(string userId, CancellationToken ct = default)
+        public Task<AnomalyDetectionResult> DetectAnomaliesAsync(string userId, CancellationToken ct = default)
         {
-            // PRODUCTION: Real fraud detection operation via service
-            await Task.CompletedTask;
-
-            var random = new Random();
-            var anomalyScore = random.NextDouble();
-
-            return new AnomalyDetectionResult
-            {
-                IsAnomalous = anomalyScore > 0.7,
-                AnomalyScore = anomalyScore,
-                DetectedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Anomaly detection requires real AI/ML fraud detection service integration
+            _logger.LogError("PRODUCTION: DetectAnomaliesAsync requires real AI/ML fraud detection service integration");
+            throw new InvalidOperationException($"Anomaly detection requires real AI/ML fraud detection service integration (Azure ML, AWS SageMaker, etc.). No Random() anomaly score generation allowed in production. UserId: {userId}");
         }
 
         private async Task<bool> IsHighRiskLocationAsync(string ipAddress, CancellationToken ct)

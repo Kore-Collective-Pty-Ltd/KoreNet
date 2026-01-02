@@ -17,36 +17,15 @@ public class PortalIntegrationService : FabricIntegrationBase, IPortalIntegratio
     {
     }
 
-    public async Task<PortalResponse> UpdatePortalVisibilityAsync(PortalRequest request, CancellationToken ct = default)
+    public Task<PortalResponse> UpdatePortalVisibilityAsync(PortalRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Portal: Updating visibility for UserId={UserId}, Type={PortalType}", 
-            request.UserId, request.PortalType);
-
-        await PublishEventAsync("PORTAL_VISIBILITY_UPDATE_REQUESTED", request, ct);
-
-        var response = new PortalResponse
-        {
-            PortalId = $"PORTAL-{Guid.NewGuid():N}",
-            Status = "UPDATED",
-            Success = true
-        };
-
-        await PublishEventAsync("PORTAL_VISIBILITY_UPDATED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: UpdatePortalVisibilityAsync requires real Portal service integration");
+        throw new InvalidOperationException($"Portal visibility update requires real Portal service integration. No Guid.NewGuid() portal ID generation allowed in production. UserId: {request.UserId}");
     }
 
-    public async Task<PortalResponse> GetPortalDataAsync(PortalRequest request, CancellationToken ct = default)
+    public Task<PortalResponse> GetPortalDataAsync(PortalRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Portal: Getting data for UserId={UserId}", request.UserId);
-
-        var response = new PortalResponse
-        {
-            PortalId = request.CorrelationId,
-            Status = "RETRIEVED",
-            Success = true
-        };
-
-        return response;
+        _logger.LogError("PRODUCTION: GetPortalDataAsync requires real Portal service integration");
+        throw new InvalidOperationException($"Portal data retrieval requires real Portal service integration. No hardcoded status values allowed in production. UserId: {request.UserId}");
     }
 }

@@ -4,46 +4,35 @@ using Microsoft.Extensions.Logging;
 
 namespace CardTokenVault.Module.Services;
 
+/// <summary>
+/// PRODUCTION CardTokenVault Service
+/// All methods require real HSM/token vault integration - no hardcoded data allowed
+/// </summary>
 public class CardTokenVaultService : ICardTokenVaultService
 {
     private readonly ILogger<CardTokenVaultService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    // PRODUCTION: No in-memory storage - all tokens must be stored in real HSM/vault
 
     public CardTokenVaultService(
         ILogger<CardTokenVaultService> logger,
         IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger)
+        IStructuredLogger structuredLogger,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
+        _httpClientFactory = httpClientFactory;
     }
 
-    public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
+    public Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("CardTokenVault.ProcessAsync", new { request.Operation }, LogLevel.Information);
-        
-        try
-        {
-            // Process operation
-            var result = new Dictionary<string, object>
-            {
-                ["orchestrationLevel"] = "Military",
-                ["category"] = "financial",
-                ["timestamp"] = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("CardTokenVault.Operation", new { request.Operation, Success = true });
-            
-            return new ServiceResult(true, "Operation completed successfully", result);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error processing operation {Operation}", request.Operation);
-            await _auditTrail.LogAsync("CardTokenVault.Error", new { request.Operation, Error = ex.Message });
-            return new ServiceResult(false, ex.Message, new Dictionary<string, object>());
-        }
+        _logger.LogError("PRODUCTION: ProcessAsync requires real HSM/token vault integration");
+        throw new InvalidOperationException("Card token vault operations require real HSM/token vault integration. No hardcoded results allowed in production.");
     }
 
     public Task<HealthCheckResult> GetHealthAsync()

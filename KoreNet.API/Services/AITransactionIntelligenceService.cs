@@ -315,22 +315,25 @@ namespace KoreNet.API.Services
             return Math.Min(0.95, 0.6 + (successProbability * 0.3));
         }
 
-        private async Task<List<string>> DetectVaultAnomaliesAsync(string vaultId)
+        private Task<List<string>> DetectVaultAnomaliesAsync(string vaultId)
         {
-            var anomalies = new List<string>();
-            return await Task.FromResult(anomalies);
+            // PRODUCTION: Vault anomaly detection requires real AI/ML service integration
+            _logger.LogError("PRODUCTION: DetectVaultAnomaliesAsync requires real AI/ML service integration");
+            throw new InvalidOperationException($"Vault anomaly detection requires real AI/ML service integration (Azure ML, AWS SageMaker, etc.). No empty anomaly list returns allowed in production. VaultId: {vaultId}");
         }
 
-        private async Task<List<string>> DetectCardAnomaliesAsync(string cardId)
+        private Task<List<string>> DetectCardAnomaliesAsync(string cardId)
         {
-            var anomalies = new List<string>();
-            return await Task.FromResult(anomalies);
+            // PRODUCTION: Card anomaly detection requires real AI/ML service integration
+            _logger.LogError("PRODUCTION: DetectCardAnomaliesAsync requires real AI/ML service integration");
+            throw new InvalidOperationException($"Card anomaly detection requires real AI/ML service integration (Azure ML, AWS SageMaker, etc.). No empty anomaly list returns allowed in production. CardId: {cardId}");
         }
 
-        private async Task<List<string>> DetectPaymentAnomaliesAsync(string paymentId)
+        private Task<List<string>> DetectPaymentAnomaliesAsync(string paymentId)
         {
-            var anomalies = new List<string>();
-            return await Task.FromResult(anomalies);
+            // PRODUCTION: Payment anomaly detection requires real AI/ML service integration
+            _logger.LogError("PRODUCTION: DetectPaymentAnomaliesAsync requires real AI/ML service integration");
+            throw new InvalidOperationException($"Payment anomaly detection requires real AI/ML service integration (Azure ML, AWS SageMaker, etc.). No empty anomaly list returns allowed in production. PaymentId: {paymentId}");
         }
     }
 
