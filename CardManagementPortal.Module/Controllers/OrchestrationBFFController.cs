@@ -27,26 +27,6 @@ public class OrchestrationBFFController : ControllerBase
         _configuration = configuration;
     }
 
-    /// <summary>
-    /// Creates an HttpClient with the user's Authorization header forwarded for service-to-service authentication
-    /// </summary>
-    private HttpClient CreateAuthenticatedClient(string clientName)
-    {
-        var client = _httpClientFactory.CreateClient(clientName);
-        
-        // Forward the Authorization header from the incoming request to the downstream service
-        var authHeader = HttpContext.Request.Headers["Authorization"].ToString();
-        if (!string.IsNullOrWhiteSpace(authHeader))
-        {
-            if (System.Net.Http.Headers.AuthenticationHeaderValue.TryParse(authHeader, out var headerValue))
-            {
-                client.DefaultRequestHeaders.Authorization = headerValue;
-            }
-        }
-        
-        return client;
-    }
-
     #region Orchestration Core
 
     /// <summary>
