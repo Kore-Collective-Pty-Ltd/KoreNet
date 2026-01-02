@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
-    <PublishSingleFile>false</PublishSingleFile>
-    <SelfContained>false</SelfContained>
-  </PropertyGroup>
+    <PropertyGroup>
+      <TargetFramework>net9.0</TargetFramework>
+      <PublishSingleFile>false</PublishSingleFile>
+      <SelfContained>false</SelfContained>
+      <!-- Disable static web assets - this is a gRPC/data service, not a web app with static content -->
+      <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
     <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.66.0" />
