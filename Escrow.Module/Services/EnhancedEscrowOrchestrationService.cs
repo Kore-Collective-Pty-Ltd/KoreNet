@@ -56,7 +56,9 @@ public class EnhancedEscrowOrchestrationService : IEnhancedEscrowOrchestrationSe
         EnhancedEscrowRequest request,
         CancellationToken cancellationToken = default)
     {
-        var orchestrationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         await _structuredLogger.LogAsync("EnhancedEscrow.Start", new
         {
             OrchestrationId = orchestrationId,
