@@ -38,33 +38,6 @@ namespace Common.Fabric.Services
             // PRODUCTION: KoreID generation requires cryptographically secure random number generator
             _logger.LogError("PRODUCTION: GenerateKoreIdAsync requires cryptographically secure random number generator");
             throw new InvalidOperationException("KoreID generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() KoreID generation allowed in production.");
-
-            var displayFormat = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
-            var idFormat = displayFormat;
-
-            var koreIdPair = new KoreIdPair
-            {
-                DisplayFormat = displayFormat,
-                IdFormat = idFormat,
-                GeneratedAt = timestamp,
-                GeneratedBy = context,
-                IsValid = true
-            };
-
-            // IMMUTABLE AUDIT TRAIL
-            await _auditTrail.LogAsync("KoreIdGenerated", new
-            {
-                DisplayFormat = displayFormat,
-                IdFormat = idFormat,
-                Context = context,
-                Timestamp = timestamp,
-                Source = "KoreIdDisplayFormatService.GenerateKoreIdAsync"
-            });
-
-            _logger.LogInformation("Generated KoreID: Display='{DisplayFormat}', ID='{IdFormat}', Context='{Context}'",
-                displayFormat, idFormat, context);
-
-            return koreIdPair;
         }
 
         /// <summary>
