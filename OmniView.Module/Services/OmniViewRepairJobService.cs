@@ -41,7 +41,9 @@ namespace OmniView.Module.Services
 
             if (string.IsNullOrEmpty(repairJob.JobId))
             {
-                repairJob.JobId = $"REPAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: Job ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: CreateRepairJobAsync requires real KoreID service for job ID generation");
+                throw new InvalidOperationException("Repair job ID generation requires real KoreID service integration. No Guid.NewGuid() job IDs allowed in production.");
             }
 
             repairJob.CreatedAt = DateTime.UtcNow;
