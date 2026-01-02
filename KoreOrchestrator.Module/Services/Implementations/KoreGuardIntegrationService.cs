@@ -17,44 +17,15 @@ public class KoreGuardIntegrationService : FabricIntegrationBase, IKoreGuardInte
     {
     }
 
-    public async Task<KoreGuardResponse> ValidateSecurityAsync(KoreGuardRequest request, CancellationToken ct = default)
+    public Task<KoreGuardResponse> ValidateSecurityAsync(KoreGuardRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreGuard: Validating security for KoreId={KoreId}, CheckType={SecurityCheckType}", 
-            request.KoreId, request.SecurityCheckType);
-
-        await PublishEventAsync("KOREGUARD_SECURITY_VALIDATION_REQUESTED", request, ct);
-
-        var response = new KoreGuardResponse
-        {
-            SecurityId = $"KOREGUARD-{Guid.NewGuid():N}",
-            Status = "VALIDATED",
-            ThreatLevel = "LOW",
-            SecurityScore = 95.5m,
-            Threats = new List<string>()
-        };
-
-        await PublishEventAsync("KOREGUARD_SECURITY_VALIDATED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ValidateSecurityAsync requires real KoreGuard security validation service");
+        throw new InvalidOperationException($"Security validation requires real KoreGuard security validation service. No Guid.NewGuid() security ID generation or hardcoded security scores allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<KoreGuardResponse> DetectThreatsAsync(KoreGuardRequest request, CancellationToken ct = default)
+    public Task<KoreGuardResponse> DetectThreatsAsync(KoreGuardRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreGuard: Detecting threats for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("KOREGUARD_THREAT_DETECTION_REQUESTED", request, ct);
-
-        var response = new KoreGuardResponse
-        {
-            SecurityId = $"KOREGUARD-THREAT-{Guid.NewGuid():N}",
-            Status = "SCANNED",
-            ThreatLevel = "LOW",
-            SecurityScore = 95.5m,
-            Threats = new List<string>()
-        };
-
-        await PublishEventAsync("KOREGUARD_THREAT_DETECTION_COMPLETED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: DetectThreatsAsync requires real KoreGuard threat detection service");
+        throw new InvalidOperationException($"Threat detection requires real KoreGuard threat detection service. No Guid.NewGuid() security ID generation or hardcoded threat levels allowed in production. KoreId: {request.KoreId}");
     }
 }

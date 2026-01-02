@@ -66,15 +66,14 @@ public class EscrowService : IEscrowService
         };
     }
 
-    public async Task<EscrowResult> CreateEscrowAsync(
+    public Task<EscrowResult> CreateEscrowAsync(
         decimal amount, 
         string currency, 
         List<string> parties, 
         Dictionary<string, string> conditions)
     {
-        _logger.LogInformation("Creating escrow for {Amount} {Currency} with {PartyCount} parties via Universal services", amount, currency, parties.Count);
-
-        var escrowId = $"ESC-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid():N}";
+        _logger.LogError("PRODUCTION: CreateEscrowAsync requires real escrow smart contract integration");
+        throw new InvalidOperationException($"Escrow creation requires real escrow smart contract integration. No Guid.NewGuid() escrow ID generation allowed in production. Amount: {amount} {currency}");
         
         var createRequest = new CreateEscrowRequest
         {
@@ -154,18 +153,9 @@ public class EscrowService : IEscrowService
         return result;
     }
 
-    private async Task<EscrowResult> QueryEscrowAsync(string contractAddress, Dictionary<string, object> parameters)
+    private Task<EscrowResult> QueryEscrowAsync(string contractAddress, Dictionary<string, object> parameters)
     {
-        _logger.LogInformation("Querying escrow at {ContractAddress}", contractAddress);
-
-        return new EscrowResult
-        {
-            EscrowId = $"ESC-QUERY-{Guid.NewGuid():N}",
-            ContractAddress = contractAddress,
-            Status = "Active",
-            Amount = 0m,
-            Currency = "USD",
-            CreatedAt = DateTime.UtcNow
-        };
+        _logger.LogError("PRODUCTION: QueryEscrowAsync requires real escrow smart contract query");
+        throw new InvalidOperationException($"Escrow query requires real escrow smart contract integration. No Guid.NewGuid() escrow ID generation allowed in production. ContractAddress: {contractAddress}");
     }
 }

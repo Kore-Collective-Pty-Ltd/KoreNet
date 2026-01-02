@@ -26,13 +26,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating AI insights for context: {Context}", context);
 
-            var insight = new AIInsight
-            {
-                Context = context,
-                GeneratedAt = DateTime.UtcNow,
-                Confidence = 0.85 + (Random.Shared.NextDouble() * 0.15),
-                Insights = new List<string>()
-            };
+            // PRODUCTION: AI insights requires real AI/ML model integration
+            _logger.LogError("PRODUCTION: GetAIInsightsAsync requires real AI/ML model integration");
+            throw new InvalidOperationException("AI insights requires real AI/ML model integration. No Random() confidence scores or hardcoded insights allowed in production.");
 
             switch (context.ToLower())
             {
@@ -77,27 +73,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Predicting liquidity for date: {TargetDate}", targetDate);
 
-            var daysAhead = (targetDate - DateTime.UtcNow).Days;
-            var baseValue = 10000000.0;
-            var variation = Random.Shared.NextDouble() * 2000000 - 1000000;
-
-            var prediction = new PredictionResult
-            {
-                TargetDate = targetDate,
-                PredictedValue = baseValue + variation,
-                Confidence = Math.Max(0.6, 0.95 - (daysAhead * 0.01)),
-                LowerBound = baseValue + variation - 1000000,
-                UpperBound = baseValue + variation + 1000000,
-                Factors = new Dictionary<string, double>
-                {
-                    { "SeasonalTrend", 0.25 },
-                    { "HistoricalPattern", 0.35 },
-                    { "MarketConditions", 0.20 },
-                    { "PendingTransactions", 0.20 }
-                }
-            };
-
-            return await Task.FromResult(prediction);
+            // PRODUCTION: Liquidity prediction requires real ML model integration
+            _logger.LogError("PRODUCTION: PredictLiquidityAsync requires real ML model integration");
+            throw new InvalidOperationException("Liquidity prediction requires real ML model integration with historical data analysis. No Random() predictions allowed in production.");
         }
 
         public async Task<OptimizationResult> OptimizeRoutingAsync(dynamic parameters)
