@@ -17,43 +17,15 @@ public class KoreDoctorIntegrationService : FabricIntegrationBase, IKoreDoctorIn
     {
     }
 
-    public async Task<KoreDoctorResponse> DiagnoseSystemAsync(KoreDoctorRequest request, CancellationToken ct = default)
+    public Task<KoreDoctorResponse> DiagnoseSystemAsync(KoreDoctorRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreDoctor: Diagnosing system for Type={DiagnosticType}", request.DiagnosticType);
-
-        await PublishEventAsync("KOREDOCTOR_DIAGNOSTIC_STARTED", request, ct);
-
-        var response = new KoreDoctorResponse
-        {
-            DiagnosticId = $"KOREDOCTOR-{Guid.NewGuid():N}",
-            Status = "DIAGNOSED",
-            HealthStatus = "HEALTHY",
-            Issues = new List<string>(),
-            Recommendations = new List<string> { "System operating normally" }
-        };
-
-        await PublishEventAsync("KOREDOCTOR_DIAGNOSTIC_COMPLETED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: DiagnoseSystemAsync requires real KoreDoctor diagnostic service");
+        throw new InvalidOperationException($"System diagnosis requires real KoreDoctor diagnostic service. No Guid.NewGuid() diagnostic ID generation or hardcoded health status allowed in production. DiagnosticType: {request.DiagnosticType}");
     }
 
-    public async Task<KoreDoctorResponse> HealSystemAsync(KoreDoctorRequest request, CancellationToken ct = default)
+    public Task<KoreDoctorResponse> HealSystemAsync(KoreDoctorRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreDoctor: Healing system for correlation {CorrelationId}", request.CorrelationId);
-
-        await PublishEventAsync("KOREDOCTOR_HEALING_STARTED", request, ct);
-
-        var response = new KoreDoctorResponse
-        {
-            DiagnosticId = $"KOREDOCTOR-HEAL-{Guid.NewGuid():N}",
-            Status = "HEALED",
-            HealthStatus = "HEALTHY",
-            Issues = new List<string>(),
-            Recommendations = new List<string> { "System restored to optimal state" }
-        };
-
-        await PublishEventAsync("KOREDOCTOR_HEALING_COMPLETED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: HealSystemAsync requires real KoreDoctor healing service");
+        throw new InvalidOperationException($"System healing requires real KoreDoctor healing service. No Guid.NewGuid() diagnostic ID generation or hardcoded health status allowed in production. CorrelationId: {request.CorrelationId}");
     }
 }
