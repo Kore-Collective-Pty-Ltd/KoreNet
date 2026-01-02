@@ -346,7 +346,7 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
                 CorrelationId = correlationId,
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
-                Trn = $"TRN{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(1000, 9999)}",
+                Trn = throw new InvalidOperationException("TRN generation requires real settlement service integration. No Random() TRNs allowed in production."),
                 Amount = request.Amount,
                 Currency = request.Currency,
                 OriginatorAccount = request.OriginatorAccount,
