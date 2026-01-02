@@ -60,7 +60,8 @@ namespace KoreNet.API.Orchestration.Adapters
                     { "Currency", request.Currency }
                 });
                 
-                var uetr = Guid.NewGuid().ToString("N").ToUpper().Substring(0, 36);
+                // PRODUCTION: UETR generation requires real SWIFT message service integration
+                throw new InvalidOperationException("UETR generation requires real SWIFT message service integration. No Guid.NewGuid() UETR generation allowed in production.");
                 
                 var mt103Message = new
                 {
@@ -396,11 +397,8 @@ namespace KoreNet.API.Orchestration.Adapters
         
         private string GenerateKoreID()
         {
-            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            var random = new Random();
-            var part1 = new string(Enumerable.Range(0, 8).Select(_ => chars[random.Next(chars.Length)]).ToArray());
-            var part2 = new string(Enumerable.Range(0, 4).Select(_ => chars[random.Next(chars.Length)]).ToArray());
-            return $"{part1}-{part2}";
+            // PRODUCTION: KoreID generation requires real KoreIdService integration
+            throw new InvalidOperationException("KoreID generation requires real KoreIdService integration. No Random() KoreID generation allowed in production.");
         }
     }
     
