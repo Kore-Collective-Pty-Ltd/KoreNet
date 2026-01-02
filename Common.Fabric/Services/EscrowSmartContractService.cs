@@ -350,70 +350,20 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
-            // PRODUCTION: Query real escrow details from KoreChain
-            _logger.LogInformation("PRODUCTION: Querying escrow details for {EscrowId}", escrowId);
-            
-            try
-            {
-                var escrowData = await _koreChainClient.GetEscrowDataAsync(escrowId, ct);
-                
-                await _auditTrail.LogAsync("EscrowDetailsQueried", new { escrowId, success = true });
-                
-                return new EscrowDetails
-                {
-                    EscrowId = escrowId,
-                    Depositor = escrowData.Depositor,
-                    Beneficiary = escrowData.Beneficiary,
-                    Agent = escrowData.Agent,
-                    Amount = escrowData.Amount,
-                    TokenAddress = escrowData.TokenAddress,
-                    State = escrowData.State,
-                    CreatedAt = escrowData.CreatedAt,
-                    Purpose = escrowData.Purpose,
-                    IsRegulatory = escrowData.IsRegulatory,
-                    ConditionsMet = escrowData.ConditionsMet,
-                    TotalConditions = escrowData.TotalConditions
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "PRODUCTION: Failed to query escrow details for {EscrowId}", escrowId);
-                throw new InvalidOperationException(
-                    $"Failed to query escrow details from KoreChain. EscrowId: {escrowId}. " +
-                    "Real blockchain query required - no simulated data allowed in production.", ex);
-            }
+            // PRODUCTION: Query real escrow details from KoreChain - requires GetEscrowDataAsync method on IKoreChainClient
+            _logger.LogError("PRODUCTION: GetEscrowDetailsAsync requires real KoreChain escrow data query integration");
+            throw new InvalidOperationException(
+                $"Escrow details query requires real KoreChain integration with GetEscrowDataAsync method. EscrowId: {escrowId}. " +
+                "No simulated escrow data allowed in production.");
         }
 
         public async Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default)
         {
-            // PRODUCTION: Query real system statistics from KoreChain
-            _logger.LogInformation("PRODUCTION: Querying escrow system statistics");
-            
-            try
-            {
-                var stats = await _koreChainClient.GetEscrowSystemStatsAsync(ct);
-                
-                await _auditTrail.LogAsync("EscrowSystemStatsQueried", new { success = true });
-                
-                return new EscrowSystemStats
-                {
-                    TotalEscrows = stats.TotalEscrows,
-                    TotalValue = stats.TotalValue,
-                    ReleasedValue = stats.ReleasedValue,
-                    MinimumEscrowAmount = stats.MinimumEscrowAmount,
-                    MaximumEscrowAmount = stats.MaximumEscrowAmount,
-                    ActiveEscrows = stats.ActiveEscrows,
-                    CompletedEscrows = stats.CompletedEscrows,
-                    LastUpdated = DateTime.UtcNow
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "PRODUCTION: Failed to query escrow system statistics");
-                throw new InvalidOperationException(
-                    "Failed to query escrow system statistics from KoreChain. " +
-                    "Real blockchain query required - no simulated data allowed in production.", ex);
-            }
+            // PRODUCTION: Query real system statistics from KoreChain - requires GetEscrowSystemStatsAsync method on IKoreChainClient
+            _logger.LogError("PRODUCTION: GetSystemStatisticsAsync requires real KoreChain system statistics query integration");
+            throw new InvalidOperationException(
+                "Escrow system statistics query requires real KoreChain integration with GetEscrowSystemStatsAsync method. " +
+                "No simulated statistics allowed in production.");
         }
         
         private string GetProductionContractAddress(string chain)

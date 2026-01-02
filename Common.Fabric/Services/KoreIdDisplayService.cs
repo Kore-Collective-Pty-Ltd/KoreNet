@@ -24,49 +24,9 @@ namespace Common.Fabric.Services
 
         public async Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string? parentKoreId = null, string currency = "EUR")
         {
-            try
-            {
-                var utcNow = DateTime.UtcNow;
-                var datePrefix = utcNow.ToString("ddMMyy");
-                var s1 = $"{datePrefix}{currentIdType.PadLeft(2, '0')}";
-
-                string s2;
-                if (!string.IsNullOrEmpty(parentKoreId))
-                {
-                    s2 = "01140001"; // Default parent metadata
-                }
-                else
-                {
-                    s2 = "01140001"; // Default for root KoreIDs
-                }
-
-                var currencyHex = GetCurrencyHex(currency);
-                var checksum = CalculateXorChecksum(currencyHex);
-                var s3 = $"{currencyHex}{checksum:x}";
-
-                var currentNetwork = "0a1b03e8"; // Default network
-                var s4 = currentNetwork.Substring(0, 4);
-                var s5 = currentNetwork.Substring(4, 4);
-
-                var monthYear = utcNow.ToString("MMyy");
-                var treasury = "0"; // Default treasury
-                var network = "14000"; // Default network
-                
-                // PRODUCTION: Sequence generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: GenerateKoreIdDisplayAsync requires real KoreID sequence service");
-                throw new InvalidOperationException($"KoreID display generation requires real KoreID sequence service integration. No Random() sequence generation allowed in production. IdType: {currentIdType}");
-
-                var displayId = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
-                var fullGuid = Guid.NewGuid();
-
-                _logger.LogInformation("Generated KoreID Display: {DisplayId} -> {FullGuid}", displayId, fullGuid);
-                return displayId;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to generate KoreID Display");
-                throw;
-            }
+            // PRODUCTION: KoreID display generation requires real KoreID sequence service integration
+            _logger.LogError("PRODUCTION: GenerateKoreIdDisplayAsync requires real KoreID sequence service");
+            throw new InvalidOperationException($"KoreID display generation requires real KoreID sequence service integration. No Random() sequence generation allowed in production. IdType: {currentIdType}");
         }
 
         public async Task<bool> ValidateKoreIdDisplayAsync(string displayId)
