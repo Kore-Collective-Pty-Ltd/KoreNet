@@ -286,7 +286,9 @@ public enum EvidenceArtifactType
 /// </summary>
 public class SentinelMonitorState
 {
-    public Guid StateId { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public SentinelMonitorMode CurrentMode { get; set; }
     public MonitorHealthStatus HealthStatus { get; set; } = MonitorHealthStatus.Healthy;
@@ -318,7 +320,9 @@ public enum MonitorHealthStatus
 /// </summary>
 public class ActiveAlert
 {
-    public Guid AlertId { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public AlertCondition Condition { get; set; }
     public AlertSeverity Severity { get; set; }
     public DateTime RaisedAt { get; set; } = DateTime.UtcNow;
@@ -354,7 +358,9 @@ public enum AlertSeverity
 /// </summary>
 public class EvidenceArtifact
 {
-    public Guid ArtifactId { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public EvidenceArtifactType Type { get; set; }
     public DateTime CollectedAt { get; set; } = DateTime.UtcNow;
     public string? CorrelationId { get; set; }
@@ -373,7 +379,9 @@ public class EvidenceArtifact
 /// </summary>
 public class RecoveryState
 {
-    public Guid RecoveryId { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public AlertCondition TriggeringCondition { get; set; }
     public Guid? TriggeringAlertId { get; set; }
     public RecoveryStatus Status { get; set; } = RecoveryStatus.Initiated;
@@ -406,7 +414,9 @@ public enum RecoveryStatus
 /// </summary>
 public class RecoveryAction
 {
-    public Guid ActionId { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public RecoveryActionType Type { get; set; }
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
     public bool Success { get; set; }
@@ -591,7 +601,9 @@ public class ObserveRequest
 /// </summary>
 public class ObserveResult
 {
-    public Guid ObservationId { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string OperationId { get; set; } = string.Empty;
     public DateTime ObservedAt { get; set; } = DateTime.UtcNow;
     public bool Success { get; set; }
@@ -623,7 +635,9 @@ public class RecoverRequest
 /// </summary>
 public class RecoverResult
 {
-    public Guid RecoveryId { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public AlertCondition Condition { get; set; }
     public RecoveryStatus Status { get; set; }
     public DateTime StartedAt { get; set; }

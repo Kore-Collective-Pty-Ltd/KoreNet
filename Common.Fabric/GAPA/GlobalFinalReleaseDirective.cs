@@ -64,7 +64,9 @@ Digital Signatures Required:
 
         public async Task<ReleaseDirective> GenerateDirectiveAsync(GapaInputs inputs, GapaFullPatchResult patchResult, CancellationToken ct = default)
         {
-            var directiveId = $"GFRD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Generating Global Final Release Directive {DirectiveId} for {GlobalOperationId}",
                 directiveId, inputs.GlobalOperationId);
 

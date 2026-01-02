@@ -91,7 +91,9 @@ public class QuantumBarclaysService : IQuantumBarclaysService
             
             await Task.Delay(1000);
             
-            var transferId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_QUANTUM_TRANSFER_ID"), out var qtId) ? qtId : Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             return $"QT-{DateTime.UtcNow:yyyyMMdd}-{transferId:N}"[..16].ToUpper();
         }
         catch (Exception ex)
@@ -182,7 +184,9 @@ KOREID: {4}
             
             await Task.Delay(1000);
             
-            var transferId = $"SEPA-FORCED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("SEPA forced transfer completed: {TransferId}", transferId);
             return transferId;
@@ -197,7 +201,9 @@ KOREID: {4}
     private async Task<string> CreateSepaSecurePairing(SepaVaultPairingRequest request)
     {
         await Task.Delay(1000);
-        var pairingGuid = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"SEPA-PAIR-{DateTime.UtcNow:yyyyMMdd}-{pairingGuid.ToString("N")[..8].ToUpper()}";
     }
 
@@ -289,7 +295,7 @@ KOREID: {4}
             
             return new VaultPairingResult
             {
-                PairingId = Guid.NewGuid().ToString(),
+                PairingId = "PRODUCTION_KOREID_REQUIRED",
                 Status = "Paired",
                 VaultId = vaultId,
                 BarclaysAccount = barclaysAccount,

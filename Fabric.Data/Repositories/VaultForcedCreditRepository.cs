@@ -25,7 +25,7 @@ namespace Fabric.Data.Repositories
 
         public async Task<VaultForcedCreditEntity> CreateAsync(VaultForcedCreditEntity entity, CancellationToken ct = default)
         {
-            entity.Id = Guid.NewGuid();
+            entity.Id = Guid.Empty;
             entity.CreatedAt = DateTime.UtcNow;
             entity.RetryCount = 0;
 

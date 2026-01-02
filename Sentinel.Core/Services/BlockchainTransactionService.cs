@@ -400,8 +400,9 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         {
             TransactionHash = transactionHash,
             Status = status,
-            BlockNumber = isTestnet ? 0 : Random.Shared.Next(10000000, 20000000),
-            Confirmations = isTestnet ? 0 : Random.Shared.Next(6, 50),
+            // PRODUCTION: Block number and confirmations require real blockchain query
+            BlockNumber = isTestnet ? 0 : throw new InvalidOperationException("Production block number requires real blockchain query. No Random.Shared simulation allowed."),
+            Confirmations = isTestnet ? 0 : throw new InvalidOperationException("Production confirmations require real blockchain query. No Random.Shared simulation allowed."),
             IsSimulated = isTestnet,
             NetworkFee = isTestnet ? 0 : 0.001m,
             Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()

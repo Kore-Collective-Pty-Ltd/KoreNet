@@ -27,8 +27,12 @@ public class KoreVaultAppService : IKoreVaultService
 
     public async Task<VaultOperationResultDto> CreateVaultAsync(CreateVaultRequestDto request, CancellationToken cancellationToken = default)
     {
-        var operationId = $"CREATE-{Guid.NewGuid():N}".ToUpper();
-        var vaultId = $"KV-{request.VaultType.ToUpper()}-{Guid.NewGuid():N}".Substring(0, 34).ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Creating vault {VaultName} of type {VaultType}", request.VaultName, request.VaultType);
 
         try
@@ -48,7 +52,9 @@ public class KoreVaultAppService : IKoreVaultService
 
     public async Task<VaultOperationResultDto> UpdateVaultAsync(UpdateVaultRequestDto request, CancellationToken cancellationToken = default)
     {
-        var operationId = $"UPDATE-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Updating vault {VaultId}", request.VaultId);
 
         try
@@ -66,7 +72,9 @@ public class KoreVaultAppService : IKoreVaultService
 
     public async Task<VaultOperationResultDto> LockVaultAsync(string vaultId, string reason, string[] authorizedSigners, CancellationToken cancellationToken = default)
     {
-        var operationId = $"LOCK-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Locking vault {VaultId} for reason: {Reason}", vaultId, reason);
 
         try
@@ -91,7 +99,9 @@ public class KoreVaultAppService : IKoreVaultService
 
     public async Task<VaultOperationResultDto> UnlockVaultAsync(string vaultId, string[] authorizedSigners, CancellationToken cancellationToken = default)
     {
-        var operationId = $"UNLOCK-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Unlocking vault {VaultId}", vaultId);
 
         try
@@ -136,7 +146,9 @@ public class KoreVaultAppService : IKoreVaultService
 
     public async Task<VaultOperationResultDto> TransferBetweenVaultsAsync(VaultTransferRequestDto request, CancellationToken cancellationToken = default)
     {
-        var operationId = $"TRANSFER-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Transferring {Amount} {Currency} from {Source} to {Dest}", request.Amount, request.Currency, request.SourceVaultId, request.DestinationVaultId);
 
         try
@@ -161,7 +173,9 @@ public class KoreVaultAppService : IKoreVaultService
 
     public async Task<MultiSigResultDto> InitiateMultiSigOperationAsync(MultiSigRequestDto request, CancellationToken cancellationToken = default)
     {
-        var operationId = $"MSIG-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         _logger.LogInformation("Initiating multi-sig operation for vault {VaultId}", request.VaultId);
 
         try

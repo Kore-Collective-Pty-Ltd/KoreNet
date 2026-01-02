@@ -23,7 +23,9 @@ public class IdentityExtrusionEngineService : IIdentityExtrusionEngineService
         _logger.LogInformation("Initializing Identity Extrusion: {IdentityId}, type={ExtrusionType}",
             request.IdentityId, request.ExtrusionType);
 
-        var extrusionId = $"EXT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         var extrusionState = new Dictionary<string, object>
         {
@@ -59,7 +61,9 @@ public class IdentityExtrusionEngineService : IIdentityExtrusionEngineService
             ["transformationMatrix"] = GenerateTransformationMatrix(parameters.Scale)
         };
 
-        var extrusionId = $"EXTID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ExtrusionResult(true, extrusionId, extrudedData, "Identity extruded successfully");
     }
 
@@ -124,7 +128,9 @@ public class ExtrusionValidationService : IExtrusionValidationService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var validationId = $"VALEXT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ValidationResult(true, validationId, Array.Empty<string>(), "Extrusion integrity validated");
     }
 
@@ -135,7 +141,9 @@ public class ExtrusionValidationService : IExtrusionValidationService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var validationId = $"VERCHN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ValidationResult(true, validationId, Array.Empty<string>(), "Extrusion chain verified");
     }
 
@@ -146,7 +154,9 @@ public class ExtrusionValidationService : IExtrusionValidationService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var validationId = $"EXTPRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new ValidationResult(true, validationId, Array.Empty<string>(), "Extrusion proof generated");
     }
 }
@@ -168,7 +178,9 @@ public class IdentityMorphService : IIdentityMorphService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var morphId = $"MORPH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new MorphResult(true, morphId, request.FromState, request.ToState, "Morph initiated");
     }
 

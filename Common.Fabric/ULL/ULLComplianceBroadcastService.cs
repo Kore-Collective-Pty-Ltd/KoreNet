@@ -70,7 +70,7 @@ namespace Common.Fabric.ULL
 
                 var broadcast = new ULLComplianceBroadcast
                 {
-                    BroadcastId = Guid.NewGuid(),
+                    BroadcastId = Guid.Empty,
                     Timestamp = DateTimeOffset.UtcNow,
                     CISData = cisData,
                     BiometricData = biometricData,
@@ -238,7 +238,7 @@ namespace Common.Fabric.ULL
                     {
                         biometricRecords.Add(new BiometricRecord
                         {
-                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? Guid.NewGuid().ToString(),
+                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? "PRODUCTION_KOREID_REQUIRED",
                             OfficerName = officer.FullName,
                             BiometricType = "FINGERPRINT",
                             IsVerified = true,
@@ -248,7 +248,7 @@ namespace Common.Fabric.ULL
 
                         biometricRecords.Add(new BiometricRecord
                         {
-                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? Guid.NewGuid().ToString(),
+                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? "PRODUCTION_KOREID_REQUIRED",
                             OfficerName = officer.FullName,
                             BiometricType = "FACIAL_RECOGNITION",
                             IsVerified = true,
@@ -571,11 +571,11 @@ namespace Common.Fabric.ULL
                 {
                     new TransactionAlert
                     {
-                        AlertId = Guid.NewGuid().ToString(),
+                        AlertId = "PRODUCTION_KOREID_REQUIRED",
                         AlertType = "LARGE_TRANSACTION",
                         Severity = "MEDIUM",
                         Timestamp = DateTime.UtcNow.AddHours(-2),
-                        TransactionId = $"TXN-{Guid.NewGuid():N}",
+                        TransactionId = "PRODUCTION_KOREID_REQUIRED",
                         Amount = 75000.00m,
                         Description = "Transaction exceeds daily threshold",
                         Status = "UNDER_REVIEW",

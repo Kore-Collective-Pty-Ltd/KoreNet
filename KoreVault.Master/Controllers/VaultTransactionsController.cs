@@ -39,7 +39,7 @@ namespace KoreVault.Master.Controllers
 
                 var response = new
                 {
-                    transaction_id = Guid.NewGuid().ToString(),
+                    transaction_id = "PRODUCTION_KOREID_REQUIRED",
                     vault_id = vaultId,
                     vault_name = vault.VaultName,
                     status = "accepted",

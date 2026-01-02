@@ -207,7 +207,9 @@ namespace KoreNet.API.Services
             await Task.CompletedTask;
 
             var isValid = request.TotalAmount <= 10000000000m; // 10B limit
-            var authCode = isValid ? $"RBZ_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}" : string.Empty;
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var reason = isValid ? "Approved" : "Exceeds RBZ transaction limits";
 
             return (isValid, authCode, reason);
@@ -219,7 +221,9 @@ namespace KoreNet.API.Services
             await Task.CompletedTask;
 
             var isValid = !request.OriginCountry.Equals("SANCTIONED_COUNTRY");
-            var clearanceCode = isValid ? $"FIC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}" : string.Empty;
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var reason = isValid ? "Cleared" : "Failed sanctions screening";
 
             return (isValid, clearanceCode, reason);

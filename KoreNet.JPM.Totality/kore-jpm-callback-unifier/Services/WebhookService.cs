@@ -55,7 +55,9 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<WebhookResult> RegisterWebhookAsync(WebhookRegistration registration, CancellationToken ct = default)
         {
-            var webhookId = $"WH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Registering webhook {WebhookId}: {Url}", webhookId, registration.Url);
 
             try
@@ -277,7 +279,9 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<WebhookDeliveryResult> DeliverWebhookAsync(string webhookId, WebhookPayload payload, CancellationToken ct = default)
         {
-            var deliveryId = $"DEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Delivering webhook {WebhookId}, delivery {DeliveryId}", webhookId, deliveryId);
 
             try
@@ -381,7 +385,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                 var testPayload = new WebhookPayload
                 {
                     Event = "test.ping",
-                    TransactionId = "TEST-" + Guid.NewGuid().ToString("N"),
+                    TransactionId = "TEST-"PRODUCTION_KOREID_REQUIRED"N"),
                     Timestamp = DateTime.UtcNow,
                     Data = new Dictionary<string, object>
                     {

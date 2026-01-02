@@ -36,7 +36,9 @@ public class ChainLaunchService : IChainLaunchService
             // PRODUCTION: Real chain launch operation via service
             await Task.CompletedTask;
             
-            var chainId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Chain launched successfully: {ChainId}", chainId);
             return $"CHAIN-{request.ChainType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{chainId.ToString("N")[..8].ToUpper()}";
         }

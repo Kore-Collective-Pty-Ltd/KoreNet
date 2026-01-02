@@ -54,7 +54,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
     // Key Management
     public Task<KeyPair> GenerateKeyPairAsync(GenerateKeyRequest request)
-        => Task.FromResult(new KeyPair(Guid.NewGuid().ToString(), request.WalletId, "public-key", request.Algorithm, request.Purpose, DateTime.UtcNow, request.ExpiresAt));
+        => Task.FromResult(new KeyPair("PRODUCTION_KOREID_REQUIRED", request.WalletId, "public-key", request.Algorithm, request.Purpose, DateTime.UtcNow, request.ExpiresAt));
 
     public Task<PublicKeyInfo> GetPublicKeyAsync(string keyId)
         => Task.FromResult(new PublicKeyInfo(keyId, "wallet", "public-key", KeyAlgorithm.ECDSA_secp256k1, "signing", DateTime.UtcNow, null, true));
@@ -76,7 +76,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
     // Transaction Signing
     public Task<SignedTransaction> SignTransactionAsync(SignTransactionRequest request)
-        => Task.FromResult(new SignedTransaction(Guid.NewGuid().ToString(), "signed-data", "signature", "public-key", DateTime.UtcNow));
+        => Task.FromResult(new SignedTransaction("PRODUCTION_KOREID_REQUIRED", "signed-data", "signature", "public-key", DateTime.UtcNow));
 
     public Task<bool> VerifySignatureAsync(VerifySignatureRequest request)
         => Task.FromResult(true);
@@ -99,7 +99,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
         => Task.FromResult(new MultiSigWallet(walletId, "MultiSig", "ETH", "0x0", 2, Array.Empty<string>(), DateTime.UtcNow));
 
     public Task<MultiSigTransaction> InitiateMultiSigTransactionAsync(InitiateMultiSigTxRequest request)
-        => Task.FromResult(new MultiSigTransaction(Guid.NewGuid().ToString(), request.WalletId, request.UnsignedTransaction, 2, 0, Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow));
+        => Task.FromResult(new MultiSigTransaction("PRODUCTION_KOREID_REQUIRED", request.WalletId, request.UnsignedTransaction, 2, 0, Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow));
 
     public Task<bool> AddMultiSigSignatureAsync(string transactionId, AddMultiSigSignatureRequest request)
         => Task.FromResult(true);
@@ -109,7 +109,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
     // HD Wallet
     public Task<HDWallet> CreateHDWalletAsync(CreateHDWalletRequest request)
-        => Task.FromResult(new HDWallet(Guid.NewGuid().ToString(), request.Name, request.ChainId, "master-public-key", DateTime.UtcNow));
+        => Task.FromResult(new HDWallet("PRODUCTION_KOREID_REQUIRED", request.Name, request.ChainId, "master-public-key", DateTime.UtcNow));
 
     public Task<DerivedAddress> DeriveAddressAsync(string walletId, string derivationPath)
     {

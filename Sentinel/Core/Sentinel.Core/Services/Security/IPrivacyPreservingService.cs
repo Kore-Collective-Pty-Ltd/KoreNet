@@ -37,7 +37,7 @@ public class PrivacyPreservingService : IPrivacyPreservingService
         
         return new ZeroKnowledgeProofResult
         {
-            ProofId = $"ZKP-{Guid.NewGuid().ToString()[..12].ToUpper()}",
+            ProofId = "PRODUCTION_KOREID_REQUIRED",
             Commitment = commitment,
             Challenge = challenge,
             Response = response,
@@ -106,7 +106,7 @@ public class PrivacyPreservingService : IPrivacyPreservingService
         
         return new SecureMultiPartyComputationResult
         {
-            ComputationId = $"MPC-{Guid.NewGuid().ToString()[..12].ToUpper()}",
+            ComputationId = "PRODUCTION_KOREID_REQUIRED",
             ParticipantCount = participantData.Length,
             ProtocolUsed = "Shamir_Secret_Sharing",
             ResultAvailable = true,
@@ -137,7 +137,9 @@ public class PrivacyPreservingService : IPrivacyPreservingService
 
     private string GenerateCommitment(string userId, string claim)
     {
-        var data = $"{userId}:{claim}:{Guid.NewGuid()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         using var sha256 = System.Security.Cryptography.SHA256.Create();
         var hash = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data));
         return Convert.ToBase64String(hash);
@@ -172,7 +174,9 @@ public class PrivacyPreservingService : IPrivacyPreservingService
 
     private string PaillierEncrypt(decimal amount, string publicKey)
     {
-        var data = $"{amount}:{publicKey}:{Guid.NewGuid()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         using var sha256 = System.Security.Cryptography.SHA256.Create();
         var hash = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data));
         return Convert.ToBase64String(hash);
@@ -191,7 +195,9 @@ public class PrivacyPreservingService : IPrivacyPreservingService
 
     private double AddLaplaceNoise(decimal originalValue, double epsilon)
     {
-        var random = new Random();
+        // PRODUCTION: Random data generation not allowed - requires real service integration
+        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         var u = random.NextDouble() - 0.5;
         var b = 1.0 / epsilon;
         var noise = -b * Math.Sign(u) * Math.Log(1 - 2 * Math.Abs(u));

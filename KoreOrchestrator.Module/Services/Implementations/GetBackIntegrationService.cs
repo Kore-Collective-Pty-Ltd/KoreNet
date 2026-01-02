@@ -17,23 +17,11 @@ public class GetBackIntegrationService : FabricIntegrationBase, IGetBackIntegrat
     {
     }
 
-    public async Task<GetBackResponse> InitiateGetBackAsync(GetBackRequest request, CancellationToken ct = default)
+    public Task<GetBackResponse> InitiateGetBackAsync(GetBackRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("GetBack: Initiating claim for KoreId={KoreId}, Amount={Amount} {Currency}", 
-            request.KoreId, request.Amount, request.Currency);
-
-        await PublishEventAsync("GETBACK_CLAIM_INITIATED", request, ct);
-
-        var response = new GetBackResponse
-        {
-            ClaimId = $"GETBACK-{Guid.NewGuid():N}",
-            Status = "INITIATED",
-            Approved = false
-        };
-
-        await PublishEventAsync("GETBACK_CLAIM_INITIATED_CONFIRMED", response, ct);
-
-        return response;
+        // PRODUCTION: Claim ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: InitiateGetBackAsync requires real KoreID service for claim ID generation");
+        throw new InvalidOperationException($"GetBack claim initiation requires real KoreID service integration. No Guid.NewGuid() claim IDs allowed in production. KoreId: {request.KoreId}");
     }
 
     public async Task<GetBackResponse> ProcessGetBackClaimAsync(GetBackRequest request, CancellationToken ct = default)

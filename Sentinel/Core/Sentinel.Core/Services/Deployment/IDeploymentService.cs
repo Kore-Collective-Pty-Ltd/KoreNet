@@ -19,7 +19,9 @@ public interface IDeploymentService
 
 public class DeploymentRequest
 {
-    public string DeploymentId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string ServiceName { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public string ContainerImage { get; set; } = string.Empty;

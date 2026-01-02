@@ -30,7 +30,9 @@ public class CardIssuanceService : ICardIssuanceService
             
             await Task.Delay(1000);
             
-            var cardId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var cardNumber = GenerateCardNumber(request.CardType);
             
             _logger.LogInformation("Card issued successfully: {CardId}", cardId);
@@ -48,8 +50,8 @@ public class CardIssuanceService : ICardIssuanceService
         await Task.Delay(100);
         return new List<IssuedCard>
         {
-            new() { Id = Guid.NewGuid(), CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
-            new() { Id = Guid.NewGuid(), CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
+            new() { Id = Guid.Empty, CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
+            new() { Id = Guid.Empty, CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
         };
     }
 
@@ -68,7 +70,9 @@ public class CardIssuanceService : ICardIssuanceService
 
     private string GenerateCardNumber(string cardType)
     {
-        var random = new Random();
+        // PRODUCTION: Random data generation not allowed - requires real service integration
+        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         return cardType == "virtual" 
             ? $"4000-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}"
             : $"5000-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}";

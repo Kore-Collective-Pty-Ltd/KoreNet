@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
 
                 var ullBroadcast = new ULLComplianceBroadcast
                 {
-                    BroadcastId = Guid.NewGuid(),
+                    BroadcastId = Guid.Empty,
                     Timestamp = timestamp,
                     KYCAMLData = MapToKYCAMLData(request.KYCData),
                     OFACData = new OFACScreeningData
@@ -162,7 +162,7 @@ namespace KoreNet.API.Services
                 EntityId = accountId,
                 EntityType = "INVESTEC_ACCOUNT",
                 KYCData = kycData,
-                IdempotencyKey = Guid.NewGuid().ToString()
+                IdempotencyKey = "PRODUCTION_KOREID_REQUIRED"
             };
 
             return await BroadcastKYCDataAsync(request);
@@ -203,7 +203,7 @@ namespace KoreNet.API.Services
 
                 request.Headers.Add("x-lick-ts", timestamp);
                 request.Headers.Add("x-lick-sig", signature);
-                request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+                request.Headers.Add("x-sentinel-trace"PRODUCTION_KOREID_REQUIRED"
                 request.Headers.Add("x-krpt-route", recipient);
 
                 var response = await client.SendAsync(request);

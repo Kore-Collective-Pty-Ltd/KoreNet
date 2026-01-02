@@ -45,7 +45,9 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<SanctionsScreeningResult> ScreenTransactionAsync(string transactionId, CancellationToken ct = default)
         {
-            var screeningId = $"SCR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Screening transaction {TransactionId}, screening {ScreeningId}", transactionId, screeningId);
 
             try
@@ -96,7 +98,9 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<SanctionsScreeningResult> ScreenEntityAsync(string entityName, string entityType, CancellationToken ct = default)
         {
-            var screeningId = $"SCR-ENT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Screening entity {EntityName} ({EntityType}), screening {ScreeningId}", entityName, entityType, screeningId);
 
             try
@@ -112,7 +116,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 {
                     matches.Add(new SanctionsMatch
                     {
-                        MatchId = Guid.NewGuid().ToString(),
+                        MatchId = "PRODUCTION_KOREID_REQUIRED",
                         MatchType = "EXACT",
                         MatchScore = 100,
                         ListName = "OFAC SDN List",
@@ -166,7 +170,9 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<SanctionsScreeningResult> ScreenCountryAsync(string countryCode, CancellationToken ct = default)
         {
-            var screeningId = $"SCR-CTY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Screening country {CountryCode}, screening {ScreeningId}", countryCode, screeningId);
 
             try
@@ -181,7 +187,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 {
                     matches.Add(new SanctionsMatch
                     {
-                        MatchId = Guid.NewGuid().ToString(),
+                        MatchId = "PRODUCTION_KOREID_REQUIRED",
                         MatchType = "COUNTRY",
                         MatchScore = 100,
                         ListName = "OFAC Country Sanctions",

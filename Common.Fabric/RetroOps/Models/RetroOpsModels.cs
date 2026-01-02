@@ -6,7 +6,9 @@ namespace Common.Fabric.RetroOps.Models
 {
     public class RetroOpsRunConfig
     {
-        public string RunId { get; set; } = Guid.NewGuid().ToString("N");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string Environment { get; set; } = "prod";
         public DateTime FromDate { get; set; } = DateTime.MinValue;
         public DateTime ToDate { get; set; } = DateTime.UtcNow;
@@ -43,7 +45,9 @@ namespace Common.Fabric.RetroOps.Models
 
     public class RetroOpsReceipt
     {
-        public string ReceiptId { get; set; } = Guid.NewGuid().ToString("N");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string RunId { get; set; } = string.Empty;
         public string TxId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;
@@ -93,7 +97,9 @@ namespace Common.Fabric.RetroOps.Models
 
     public class DlqMessage
     {
-        public string MessageId { get; set; } = Guid.NewGuid().ToString("N");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string RunId { get; set; } = string.Empty;
         public string TxId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;
@@ -125,7 +131,9 @@ namespace Common.Fabric.RetroOps.Models
 
     public class OpsRunApproval
     {
-        public string ApprovalId { get; set; } = Guid.NewGuid().ToString("N");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string RunId { get; set; } = string.Empty;
         public string ConfigHash { get; set; } = string.Empty;
         public string ApproverId { get; set; } = string.Empty;

@@ -14,8 +14,12 @@ namespace KoreOrchestrator.Module.Models;
 
 public class GenesisOrchestrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string KoreId { get; set; } = $"KORE-GENESIS-{DateTime.UtcNow:yyyyMMddHHmmss}";
     public string Tier { get; set; } = "Genesis-Final-Omega-Prime-Infinity+++";
     public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
@@ -84,7 +88,9 @@ public class GenesisMonitoringOptions
 
 public class GenesisOrchestrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public bool Success { get; set; }
@@ -108,7 +114,9 @@ public class GenesisOrchestrationResult
 
 public class GenesisValidationResult
 {
-    public string ValidationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool IsValid { get; set; }
     public string Status { get; set; } = "Pending";
@@ -175,7 +183,9 @@ public class InfrastructureValidationStatus
 
 public class GenesisCrossIntegrationResult
 {
-    public string IntegrationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -203,7 +213,9 @@ public class IntegrationLink
 
 public class GenesisDeploymentResult
 {
-    public string DeploymentId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -237,7 +249,9 @@ public class ServiceDeploymentStatus
 
 public class GenesisMonitoringResult
 {
-    public string MonitoringId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -270,7 +284,9 @@ public class MonitoringSystemStatus
 
 public class KorenationSovereigntyResult
 {
-    public string SovereigntyId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -305,7 +321,9 @@ public class SovereigntyComponent
 
 public class GenesisAuditResult
 {
-    public string AuditId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -327,7 +345,9 @@ public class GenesisAuditResult
 
 public class AuditEntry
 {
-    public string EntryId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string Category { get; set; } = string.Empty;
     public string Action { get; set; } = string.Empty;
     public string Result { get; set; } = string.Empty;
@@ -338,7 +358,9 @@ public class AuditEntry
 
 public class GenesisBroadcastResult
 {
-    public string BroadcastId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -367,7 +389,9 @@ public class BroadcastTarget
 
 public class GenesisStatusResult
 {
-    public string StatusId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public DateTime CheckedAt { get; set; } = DateTime.UtcNow;
     public string OverallStatus { get; set; } = "Unknown";
     public bool IsGenesisReady { get; set; }
@@ -390,7 +414,9 @@ public class GenesisStatusResult
 
 public class GenesisCompleteResult
 {
-    public string CompleteResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public bool Success { get; set; }
@@ -436,8 +462,12 @@ public class GenesisWorkflowStep
 /// </summary>
 public class EnhancedGenesisRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string KoreId { get; set; } = $"KORE-ENHANCED-GENESIS-{DateTime.UtcNow:yyyyMMddHHmmss}";
     public string Tier { get; set; } = "Enhanced-Genesis-Final-Omega-Prime-Infinity+++";
     public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
@@ -463,7 +493,9 @@ public class EnhancedGenesisRequest
 /// </summary>
 public class EnhancedGenesisExecutionResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public bool Success { get; set; }
@@ -499,7 +531,9 @@ public class EnhancedGenesisExecutionResult
 /// </summary>
 public class GenesisWarmupResult
 {
-    public string WarmupId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -521,7 +555,9 @@ public class GenesisWarmupResult
 /// </summary>
 public class GenesisParallelExecutionResult
 {
-    public string ExecutionId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -548,7 +584,9 @@ public class GenesisParallelExecutionResult
 /// </summary>
 public class GenesisRunResult
 {
-    public string RunId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public int RunNumber { get; set; }
     public string RunType { get; set; } = "Unknown"; // "Warmup" or "Parallel"
     public string CorrelationId { get; set; } = string.Empty;
@@ -574,7 +612,9 @@ public class GenesisRunResult
 /// </summary>
 public class GenesisFinalCompletionResult
 {
-    public string CompletionId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -612,9 +652,15 @@ public class GenesisFinalCompletionResult
 /// </summary>
 public class EscrowIntegrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
-    public string KoreId { get; set; } = $"KORE-ESCROW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "USD";
@@ -640,7 +686,9 @@ public class EscrowIntegrationRequest
 /// </summary>
 public class EscrowIntegrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public bool Success { get; set; }
@@ -686,8 +734,12 @@ public class EscrowWorkflowStep
 /// </summary>
 public class KoreRouterIntegrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "USD";
@@ -704,7 +756,9 @@ public class KoreRouterIntegrationRequest
 /// </summary>
 public class KoreRouterIntegrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -728,8 +782,12 @@ public class KoreRouterIntegrationResult
 /// </summary>
 public class KoreOracleIntegrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     
     public List<string> FeedPairs { get; set; } = new() { "BTC/USD", "ETH/USD", "EUR/USD", "ZAR/USD" };
     public bool SyncAllFeeds { get; set; } = true;
@@ -742,7 +800,9 @@ public class KoreOracleIntegrationRequest
 /// </summary>
 public class KoreOracleIntegrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -773,8 +833,12 @@ public class OracleFeedStatus
 /// </summary>
 public class PersonaIntegrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     
     public List<string> PersonaIds { get; set; } = new() 
     { 
@@ -796,7 +860,9 @@ public class PersonaIntegrationRequest
 /// </summary>
 public class PersonaIntegrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -847,8 +913,12 @@ public class OperationalReadinessResult
 /// </summary>
 public class SentinelIntegrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     
     public bool ActivateSentinel { get; set; } = true;
     public bool ActivateHummingbird { get; set; } = true;
@@ -866,7 +936,9 @@ public class SentinelIntegrationRequest
 /// </summary>
 public class SentinelIntegrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -893,8 +965,12 @@ public class SentinelIntegrationResult
 /// </summary>
 public class BlockchainDeepIntegrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     
     public List<string> TargetChains { get; set; } = new()
     {
@@ -912,7 +988,9 @@ public class BlockchainDeepIntegrationRequest
 /// </summary>
 public class BlockchainDeepIntegrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -945,8 +1023,12 @@ public class ChainConnectivityStatus
 /// </summary>
 public class GlobalAuditIntegrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     
     public bool ExecuteQuantumVerification { get; set; } = true;
     public bool ExecuteMultiverseValidation { get; set; } = true;
@@ -966,7 +1048,9 @@ public class GlobalAuditIntegrationRequest
 /// </summary>
 public class GlobalAuditIntegrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -1002,9 +1086,15 @@ public class AuditTargetResult
 /// </summary>
 public class OmegaPrimeInfinityOrchestrationRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
-    public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
-    public string KoreId { get; set; } = $"KORE-OMEGA-PRIME-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string Tier { get; set; } = "Omega-Omega-Prime-Infinity+++";
     
     public int WarmupRuns { get; set; } = 2;
@@ -1026,7 +1116,9 @@ public class OmegaPrimeInfinityOrchestrationRequest
 /// </summary>
 public class OmegaPrimeInfinityOrchestrationResult
 {
-    public string ResultId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public string KoreId { get; set; } = string.Empty;
     public bool Success { get; set; }

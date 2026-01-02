@@ -12,7 +12,9 @@ namespace Fabric.Data.Entities
     public class TreasuryTransferInstructionEntity
     {
         [Key]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [Required]
         [StringLength(50)]
@@ -156,7 +158,9 @@ namespace Fabric.Data.Entities
     public class TreasuryTransferEventEntity
     {
         [Key]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [Required]
         [StringLength(50)]
@@ -199,7 +203,9 @@ namespace Fabric.Data.Entities
     public class TreasuryTransferAuditArtifactEntity
     {
         [Key]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [Required]
         [StringLength(100)]
@@ -248,7 +254,9 @@ namespace Fabric.Data.Entities
     public class TreasuryTransferVisibilitySnapshotEntity
     {
         [Key]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [Required]
         [StringLength(100)]
@@ -296,7 +304,9 @@ namespace Fabric.Data.Entities
     public class TreasuryTransferOpsNoteEntity
     {
         [Key]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [Required]
         [StringLength(50)]

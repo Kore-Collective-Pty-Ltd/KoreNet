@@ -56,7 +56,9 @@ public class BankingIntegrationService : IBankingIntegrationService
             };
         }
         
-        var transferId = $"QBAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -90,7 +92,9 @@ public class BankingIntegrationService : IBankingIntegrationService
             };
         }
         
-        var transferId = $"INV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -111,7 +115,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.Delay(100);
         
-        var transferId = $"SBSA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -132,7 +138,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.Delay(100);
         
-        var transferId = $"FNB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -153,7 +161,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.Delay(100);
         
-        var transferId = $"NED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new BankTransferResult
         {
@@ -169,23 +179,9 @@ public class BankingIntegrationService : IBankingIntegrationService
 
     public async Task<SWIFTTransferResult> ExecuteSWIFTTransferAsync(SWIFTRequest request)
     {
-        _logger.LogInformation("Executing SWIFT transfer: {SWIFT}", request.SWIFTCode);
-        
-        await Task.Delay(150);
-        
-        var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMdd}{new Random().Next(1000, 9999)}";
-        
-        return new SWIFTTransferResult
-        {
-            Success = true,
-            MT103Reference = mt103Reference,
-            SWIFTCode = request.SWIFTCode,
-            Amount = request.Amount,
-            Currency = request.Currency,
-            ProcessedTimestamp = DateTime.UtcNow,
-            EstimatedSettlement = DateTime.UtcNow.AddHours(24),
-            IntermediaryBanks = new List<string> { "SWIFT_HUB_1", "CORRESPONDENT_BANK" }
-        };
+        // PRODUCTION: SWIFT transfer requires real SWIFT network integration
+        _logger.LogError("PRODUCTION: ExecuteSWIFTTransferAsync requires real SWIFT network integration for MT103 generation");
+        throw new InvalidOperationException($"SWIFT transfer requires real SWIFT network integration. No Random() MT103 references allowed in production. SWIFTCode: {request.SWIFTCode}");
     }
 
     public async Task<SEPATransferResult> ExecuteSEPATransferAsync(SEPARequest request)
@@ -194,7 +190,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.Delay(100);
         
-        var sepaReference = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return new SEPATransferResult
         {
@@ -210,23 +208,9 @@ public class BankingIntegrationService : IBankingIntegrationService
 
     public async Task<BalanceCheckResult> CheckBankBalanceAsync(string accountNumber, string bankCode)
     {
-        _logger.LogInformation("Checking balance for account {Account} at {Bank}", 
-            accountNumber, bankCode);
-        
-        await Task.Delay(50);
-        
-        var random = new Random();
-        var balance = random.Next(1000, 1000000);
-        
-        return new BalanceCheckResult
-        {
-            Success = true,
-            AccountNumber = accountNumber,
-            BankCode = bankCode,
-            AvailableBalance = balance,
-            Currency = "ZAR",
-            CheckedTimestamp = DateTime.UtcNow
-        };
+        // PRODUCTION: Balance check requires real banking API integration
+        _logger.LogError("PRODUCTION: CheckBankBalanceAsync requires real banking API integration for balance retrieval");
+        throw new InvalidOperationException($"Balance check requires real banking API integration. No Random() balance generation allowed in production. AccountNumber: {accountNumber}, BankCode: {bankCode}");
     }
 
     private async Task<QuantumEncryptionResult> ApplyNTRUEncryptionAsync(QuantumBankingRequest request)

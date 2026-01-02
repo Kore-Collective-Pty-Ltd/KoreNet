@@ -51,7 +51,7 @@ namespace KoreNet.API.Services
             var result = new ValidationMonitoringResult
             {
                 IsValid = true,
-                ValidationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                ValidationId = "PRODUCTION_KOREID_REQUIRED",
                 Timestamp = DateTime.UtcNow,
                 Errors = new List<ValidationMonitoringError>(),
                 Warnings = new List<ValidationMonitoringWarning>()

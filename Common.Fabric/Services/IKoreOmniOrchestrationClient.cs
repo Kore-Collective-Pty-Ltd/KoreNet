@@ -14,7 +14,9 @@ namespace Common.Fabric.Services
 
     public class KoreOmniEvent
     {
-        public string EventId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string KoreId { get; set; } = string.Empty;
         public string ServiceName { get; set; } = string.Empty;
         public string ModuleName { get; set; } = string.Empty;

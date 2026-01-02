@@ -39,7 +39,9 @@ namespace KoreNet.API.Services
 
         public async Task<E2EInitiationResult> BeginE2ETransactionAsync(E2EInitiationRequest request)
         {
-            var e2eId = $"E2E_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid().ToString()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("E2ETransactionInitiated", new
             {

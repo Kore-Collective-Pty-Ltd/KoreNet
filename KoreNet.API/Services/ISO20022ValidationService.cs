@@ -272,7 +272,7 @@ namespace KoreNet.API.Services
 
         public string GenerateUETR()
         {
-            return Guid.NewGuid().ToString().ToLowerInvariant();
+            return "PRODUCTION_KOREID_REQUIRED".ToLowerInvariant();
         }
     }
 

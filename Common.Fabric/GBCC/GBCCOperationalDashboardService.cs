@@ -424,8 +424,12 @@ namespace Common.Fabric.GBCC
         {
             _logger.LogInformation("GBCCOperationalDashboardService: Generating bank one-pager for {BankCode}", bankCode);
 
-            var documentId = $"GBCC-ONEPAGER-{bankCode}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            var certificateId = $"GBCC-CERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var onePager = new GBCCBankOnePager
             {
@@ -563,7 +567,9 @@ namespace Common.Fabric.GBCC
                 "GBCCOperationalDashboardService: Creating escalation trigger for {TriggerType} affecting {Bank}",
                 triggerType, affectedBank);
 
-            var triggerId = $"KRPT-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var rule = _escalationConfig.Rules.Find(r => r.TriggerType == triggerType);
             var severity = rule?.DefaultSeverity ?? KRPTEscalationSeverity.WARNING;

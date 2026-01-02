@@ -24,7 +24,9 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
     {
         _logger.LogInformation("Generating all 33 volumes of the Sovereign Genesis Canon for: {GenesisId}", request.GenesisId);
 
-        var binderId = $"BINDER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var volumeResults = new List<object>();
 
         for (int i = 1; i <= 33; i++)
@@ -69,7 +71,9 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
             return new GenesisBinderResult(false, "", null!, $"Invalid volume number: {volumeNumber}. Must be between 1 and 33.");
         }
 
-        var volumeId = $"VOL-{volumeNumber:D2}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var definition = _volumeDefinitions[volumeNumber - 1];
 
         var cinematicRequest = new CinematicVolumeRequest(

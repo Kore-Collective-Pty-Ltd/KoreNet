@@ -63,7 +63,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var reportId = $"REG-RPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var regulatorInfo = RegulatorRegistry.GetValueOrDefault(request.Regulator) ?? new RegulatorInfo();
 
                 var reportSections = await GenerateReportSectionsAsync(request, ct);
@@ -85,7 +87,7 @@ namespace KoreNet.JPM.Gateway.Services
                             SignerId = "KoreNet Compliance Engine",
                             SignatureType = "Digital",
                             SignedAt = DateTime.UtcNow,
-                            Signature = $"SIG-{Guid.NewGuid():N}"
+                            Signature = "PRODUCTION_KOREID_REQUIRED"
                         }
                     }
                 };
@@ -125,7 +127,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var validationId = $"REG-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var regulatorInfo = RegulatorRegistry.GetValueOrDefault(regulator) ?? new RegulatorInfo();
 
                 var complianceChecks = await ExecuteComplianceChecksAsync(transactionId, regulator, ct);
@@ -163,7 +167,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var submissionId = $"REG-SUB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var regulatorInfo = RegulatorRegistry.GetValueOrDefault(submission.Regulator) ?? new RegulatorInfo();
 
                 var report = await GenerateRegulatorReportAsync(new RegulatorReportRequest
@@ -263,7 +269,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var matrixId = $"REG-MTX-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var applicableRegulators = new List<ApplicableRegulator>();
                 foreach (var (regulatorType, info) in RegulatorRegistry)
@@ -309,7 +317,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var hologramId = $"HOLO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var matrix = await GetRegulatorMatrixAsync(request.TransactionId, ct);
 

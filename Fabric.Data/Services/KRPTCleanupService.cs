@@ -52,7 +52,7 @@ namespace Fabric.Data.Services
         {
             var result = new KRPTCleanupResult
             {
-                CleanupJobId = $"KRPT-CLEANUP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                CleanupJobId = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
                 StartedAt = DateTime.UtcNow,
                 IsDryRun = request.DryRun,
                 RequestedBy = request.RequestedBy,
@@ -377,8 +377,8 @@ namespace Fabric.Data.Services
             {
                 var archive = new KRPTArchiveEntity
                 {
-                    Id = Guid.NewGuid(),
-                    ArchiveId = $"KRPT-ARCH-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    Id = Guid.Empty,
+                    ArchiveId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                     OriginalId = trigger.Id,
                     OriginalRecordId = trigger.TriggerId,
                     RecordType = "TRIGGER",
@@ -428,8 +428,8 @@ namespace Fabric.Data.Services
             {
                 var archive = new KRPTArchiveEntity
                 {
-                    Id = Guid.NewGuid(),
-                    ArchiveId = $"KRPT-ARCH-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    Id = Guid.Empty,
+                    ArchiveId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                     OriginalId = evt.Id,
                     OriginalRecordId = evt.EventId,
                     RecordType = "EVENT",
@@ -478,8 +478,8 @@ namespace Fabric.Data.Services
             {
                 var archive = new KRPTArchiveEntity
                 {
-                    Id = Guid.NewGuid(),
-                    ArchiveId = $"KRPT-ARCH-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    Id = Guid.Empty,
+                    ArchiveId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                     OriginalId = item.Id,
                     OriginalRecordId = item.QueueItemId,
                     RecordType = "QUEUE_ITEM",
