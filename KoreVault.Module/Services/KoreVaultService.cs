@@ -114,36 +114,24 @@ public class KoreVaultAppService : IKoreVaultService
         }
     }
 
-    public async Task<VaultBalanceResultDto> GetVaultBalanceAsync(string vaultId, CancellationToken cancellationToken = default)
+    public Task<VaultBalanceResultDto> GetVaultBalanceAsync(string vaultId, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Getting balance for vault {VaultId}", vaultId);
-        try
-        {
-            await _auditTrail.LogAsync("KoreVault.GetBalance", new { vaultId, timestamp = DateTime.UtcNow });
-            return new VaultBalanceResultDto(true, vaultId, 100000000.00m, 85000000.00m, 10000000.00m, 5000000.00m, "USD",
-                new Dictionary<string, decimal> { ["USD"] = 50000000.00m, ["EUR"] = 30000000.00m, ["BTC"] = 100.00m, ["ETH"] = 1000.00m }, DateTime.UtcNow);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting balance for vault {VaultId}", vaultId);
-            return new VaultBalanceResultDto(false, vaultId, 0, 0, 0, 0, "USD", new Dictionary<string, decimal>(), DateTime.UtcNow);
-        }
+        // PRODUCTION: Vault balance retrieval requires real Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: GetVaultBalanceAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Vault balance retrieval requires real Fabric.Data gRPC integration. " +
+            $"VaultId: {vaultId}. " +
+            "No hardcoded balances allowed in production.");
     }
 
-    public async Task<VaultBalanceResultDto> GetAggregatedBalanceAsync(string[] vaultIds, CancellationToken cancellationToken = default)
+    public Task<VaultBalanceResultDto> GetAggregatedBalanceAsync(string[] vaultIds, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Getting aggregated balance for {Count} vaults", vaultIds.Length);
-        try
-        {
-            await _auditTrail.LogAsync("KoreVault.GetAggregatedBalance", new { vaultIds, timestamp = DateTime.UtcNow });
-            return new VaultBalanceResultDto(true, "AGGREGATED", 500000000.00m, 400000000.00m, 75000000.00m, 25000000.00m, "USD",
-                new Dictionary<string, decimal> { ["USD"] = 250000000.00m, ["EUR"] = 150000000.00m, ["BTC"] = 500.00m, ["ETH"] = 5000.00m }, DateTime.UtcNow);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting aggregated balance");
-            return new VaultBalanceResultDto(false, "AGGREGATED", 0, 0, 0, 0, "USD", new Dictionary<string, decimal>(), DateTime.UtcNow);
-        }
+        // PRODUCTION: Aggregated balance retrieval requires real Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: GetAggregatedBalanceAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Aggregated balance retrieval requires real Fabric.Data gRPC integration. " +
+            $"VaultIds: {string.Join(", ", vaultIds)}. " +
+            "No hardcoded balances allowed in production.");
     }
 
     public async Task<VaultOperationResultDto> TransferBetweenVaultsAsync(VaultTransferRequestDto request, CancellationToken cancellationToken = default)
@@ -259,41 +247,24 @@ public class KoreVaultAppService : IKoreVaultService
         }
     }
 
-    public async Task<VaultComplianceResultDto> ValidateVaultComplianceAsync(string vaultId, CancellationToken cancellationToken = default)
+    public Task<VaultComplianceResultDto> ValidateVaultComplianceAsync(string vaultId, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Validating compliance for vault {VaultId}", vaultId);
-        try
-        {
-            await _auditTrail.LogAsync("KoreVault.ValidateCompliance", new { vaultId, timestamp = DateTime.UtcNow });
-            var passedChecks = new[] { "KYC_VERIFICATION", "AML_SCREENING", "SANCTIONS_CHECK", "BALANCE_VERIFICATION", "SIGNATURE_VALIDATION", "AUDIT_TRAIL_INTEGRITY" };
-            return new VaultComplianceResultDto(true, vaultId, 97.5, passedChecks, Array.Empty<string>(), new[] { "Consider updating KYC documentation" }, DateTime.UtcNow);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error validating compliance for vault {VaultId}", vaultId);
-            return new VaultComplianceResultDto(false, vaultId, 0, Array.Empty<string>(), new[] { ex.Message }, Array.Empty<string>(), DateTime.UtcNow);
-        }
+        // PRODUCTION: Compliance validation requires real RegulatoryComplianceService integration
+        _logger.LogError("PRODUCTION: ValidateVaultComplianceAsync requires real RegulatoryComplianceService integration");
+        throw new InvalidOperationException(
+            $"Compliance validation requires real RegulatoryComplianceService integration. " +
+            $"VaultId: {vaultId}. " +
+            "No hardcoded compliance results allowed in production.");
     }
 
-    public async Task<VaultAuditResultDto> GetVaultAuditTrailAsync(string vaultId, DateTime startDate, DateTime endDate, CancellationToken cancellationToken = default)
+    public Task<VaultAuditResultDto> GetVaultAuditTrailAsync(string vaultId, DateTime startDate, DateTime endDate, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Getting audit trail for vault {VaultId} from {Start} to {End}", vaultId, startDate, endDate);
-        try
-        {
-            await _auditTrail.LogAsync("KoreVault.GetAuditTrail", new { vaultId, startDate, endDate, timestamp = DateTime.UtcNow });
-            var entries = new[]
-            {
-                new VaultAuditEntryDto("AUD-001", "BALANCE_CHECK", "system", 100000000.00m, "USD", "Daily balance verification", DateTime.UtcNow.AddDays(-1), new Dictionary<string, object>()),
-                new VaultAuditEntryDto("AUD-002", "TRANSFER", "bryan-maiden", 50000.00m, "USD", "Transfer to operations vault", DateTime.UtcNow.AddHours(-12), new Dictionary<string, object>()),
-                new VaultAuditEntryDto("AUD-003", "COMPLIANCE_CHECK", "system", null, null, "Quarterly compliance review", DateTime.UtcNow.AddHours(-6), new Dictionary<string, object>())
-            };
-            return new VaultAuditResultDto(true, vaultId, entries, entries.Length, startDate, endDate);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting audit trail for vault {VaultId}", vaultId);
-            return new VaultAuditResultDto(false, vaultId, Array.Empty<VaultAuditEntryDto>(), 0, startDate, endDate);
-        }
+        // PRODUCTION: Audit trail retrieval requires real Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: GetVaultAuditTrailAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Audit trail retrieval requires real Fabric.Data gRPC integration. " +
+            $"VaultId: {vaultId}, StartDate: {startDate}, EndDate: {endDate}. " +
+            "No hardcoded audit entries allowed in production.");
     }
 
     public Task<HealthCheckResultDto> GetHealthAsync()
