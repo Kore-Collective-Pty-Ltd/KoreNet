@@ -255,21 +255,9 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         _logger.LogInformation("[{OperationId}] Executing Global Audit: {AuditType} with scope {Scope}", 
             operationId, request.AuditType, request.Scope);
 
-        return Task.FromResult(new GlobalAuditResult(
-            AuditId: operationId,
-            AuditType: request.AuditType,
-            Status: "COMPLETED",
-            ExecutedAt: DateTime.UtcNow,
-            ItemsAudited: Random.Shared.Next(1000, 10000),
-            IssuesFound: Random.Shared.Next(0, 10),
-            AuditFindings: new Dictionary<string, object>
-            {
-                ["complianceScore"] = 99.97,
-                ["riskLevel"] = "LOW",
-                ["recommendations"] = new[] { "Continue current security practices", "Schedule next audit in 30 days" },
-                ["auditTrailHash"] = ComputeAuditHash(operationId)
-            }
-        ));
+        // PRODUCTION: Global audit results must come from real audit service - no Random.Shared counts allowed
+        _logger.LogError("PRODUCTION: ExecuteGlobalAuditAsync requires real audit service integration for audit type {AuditType}", request.AuditType);
+        throw new InvalidOperationException($"Global audit execution requires real audit service integration. No Random.Shared audit counts allowed in production. AuditType: {request.AuditType}");
     }
 
     public Task<IEnumerable<AuditTrailEntry>> GetComprehensiveAuditTrailAsync(DateTime from, DateTime to)
