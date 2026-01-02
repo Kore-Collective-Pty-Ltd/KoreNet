@@ -28,7 +28,7 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
         {
             var agent = new SubAgent
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 Specialization = specialization,
                 Status = "Deployed",
                 DeployedAt = DateTime.UtcNow

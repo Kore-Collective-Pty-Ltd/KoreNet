@@ -211,7 +211,7 @@ public class SentinelTriggerProcessor
             }
             
             await Task.Delay(100);
-            return ProcessResult.Success(new { TransactionId = Guid.NewGuid() });
+            return ProcessResult.Success(new { TransactionId = Guid.Empty });
         }
         catch (Exception ex)
         {
@@ -266,7 +266,7 @@ public class SentinelTriggerProcessor
                 
                 return ProcessResult.Success(new 
                 { 
-                    TransactionId = Guid.NewGuid(),
+                    TransactionId = Guid.Empty,
                     PaymentType = "vault_to_capitec",
                     VaultId = vaultId,
                     AccountId = accountId,
@@ -529,7 +529,7 @@ public class SentinelTriggerProcessor
                 Entity = entity,
                 JobName = jobName,
                 Status = "Authorized",
-                ExecutionId = Guid.NewGuid(),
+                ExecutionId = Guid.Empty,
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -566,7 +566,7 @@ public class SentinelTriggerProcessor
                 Entity = entity,
                 Endpoint = endpoint,
                 Status = "Authorized",
-                AccessId = Guid.NewGuid(),
+                AccessId = Guid.Empty,
                 Timestamp = DateTime.UtcNow
             });
         }
