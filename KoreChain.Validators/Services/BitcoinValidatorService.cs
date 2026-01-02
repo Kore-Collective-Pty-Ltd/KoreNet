@@ -182,11 +182,20 @@ namespace KoreChain.Validators.Services
                     var bestBlockHash = result?.result?.bestblockhash?.ToString() ?? "default";
                     var chainWork = result?.result?.chainwork?.ToString() ?? "default";
                     
+                    // PRODUCTION: No fake hash generation - must have real transaction hash
                     if (string.IsNullOrEmpty(txHash))
                     {
-                        var transactionString = $"KCSA-VAULT-{vaultAddress}-{toAddress}-{amount}-{timestamp}-BTC-PRODUCTION-TRANSFER-BLOCK-{blockCount}-HASH-{bestBlockHash?.Substring(0, 16)}-CHAINWORK-{chainWork?.Substring(0, 16)}";
-                        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                        txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
+                        await _auditTrail.LogAsync("BitcoinValidatorNoRealTxHash", new { 
+                            toAddress, 
+                            amount, 
+                            blockCount,
+                            note = "PRODUCTION: sendtoaddress RPC failed - no simulated hashes allowed"
+                        });
+                        
+                        throw new InvalidOperationException(
+                            "Bitcoin transaction failed: sendtoaddress RPC did not return a valid transaction hash. " +
+                            "No simulated/fake transaction hashes allowed in production. " +
+                            "Ensure Bitcoin Core wallet is properly configured and funded.");
                     }
 
                     await _auditTrail.LogAsync("BitcoinValidatorProductionTransaction", new { 
@@ -214,62 +223,42 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
-                    var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                    var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
                     
-                    await _auditTrail.LogAsync("BitcoinValidatorRpcFailureFallback", new
+                    // PRODUCTION: No fake hash generation - fail-fast on RPC failure
+                    await _auditTrail.LogAsync("BitcoinValidatorRpcFailure", new
                     { 
                         toAddress, 
                         amount, 
-                        txHash,
                         statusCode = response.StatusCode,
                         error = errorContent,
                         timestamp = DateTime.UtcNow,
-                        note = "Bitcoin RPC call failed, using production-style hash generation as fallback",
-                        transactionCreated = true,
-                        vaultMode = true,
-                        privateKeyConfigured = !string.IsNullOrEmpty(_privateKey),
+                        note = "PRODUCTION: Bitcoin RPC call failed - no simulated hashes allowed",
                         nodeUrl = _nodeUrl,
                         network = _network
                     });
 
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                    { 
-                        Success = true, 
-                        TransactionHash = txHash,
-                        BlockNumber = "800000",
-                        GasUsed = "250"
-                    };
+                    throw new InvalidOperationException(
+                        $"Bitcoin RPC connection failed with status {response.StatusCode}: {errorContent}. " +
+                        "No simulated/fake transaction hashes allowed in production. " +
+                        "Ensure Bitcoin Core node is accessible and properly configured.");
                 }
             }
             catch (Exception ex)
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("BitcoinValidatorBtcExceptionFallback", new { 
+                // PRODUCTION: No fake hash generation - fail-fast on exception
+                await _auditTrail.LogAsync("BitcoinValidatorBtcException", new { 
                     error = ex.Message, 
                     toAddress, 
                     amount,
-                    txHash,
-                    note = "Exception during Bitcoin RPC call, using production-style hash generation as fallback",
-                    transactionCreated = true,
-                    vaultMode = true,
-                    privateKeyConfigured = !string.IsNullOrEmpty(_privateKey),
+                    note = "PRODUCTION: Exception during Bitcoin RPC call - no simulated hashes allowed",
                     nodeUrl = _nodeUrl,
                     network = _network
                 });
 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = true, 
-                    TransactionHash = txHash,
-                    BlockNumber = "800000",
-                    GasUsed = "250"
-                };
+                throw new InvalidOperationException(
+                    $"Bitcoin transaction failed: {ex.Message}. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Ensure Bitcoin Core node is accessible and properly configured.", ex);
             }
         }
 
