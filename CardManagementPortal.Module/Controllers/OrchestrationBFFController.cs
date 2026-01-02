@@ -45,7 +45,7 @@ public class OrchestrationBFFController : ControllerBase
             
             var orchestrationPayload = new
             {
-                requestId = Guid.NewGuid().ToString(),
+                requestId = "PRODUCTION_KOREID_REQUIRED",
                 userId = userId,
                 userEmail = userEmail,
                 level = "PrimeSovereignInfinityPlusPlusPlus",
@@ -526,7 +526,7 @@ public class OrchestrationBFFController : ControllerBase
             
             var payload = new
             {
-                requestId = Guid.NewGuid().ToString(),
+                requestId = "PRODUCTION_KOREID_REQUIRED",
                 orchestrationType = request.OrchestrationType,
                 parameters = request.Parameters
             };
@@ -1172,10 +1172,10 @@ public class OrchestrationBFFController : ControllerBase
                 return Ok(new
                 {
                     success = true,
-                    operationId = Guid.NewGuid().ToString(),
+                    operationId = "PRODUCTION_KOREID_REQUIRED",
                     status = "EXECUTED",
                     securityLevel = request.SecurityLevel ?? "enterprise",
-                    quantumSignature = Convert.ToBase64String(Guid.NewGuid().ToByteArray()),
+                    quantumSignature = Convert.ToBase64String(Guid.Empty.ToByteArray()),
                     timestamp = DateTime.UtcNow
                 });
             }
@@ -1253,7 +1253,7 @@ public class OrchestrationBFFController : ControllerBase
                 return Ok(new
                 {
                     success = true,
-                    orchestrationId = Guid.NewGuid().ToString(),
+                    orchestrationId = "PRODUCTION_KOREID_REQUIRED",
                     status = "ORCHESTRATED",
                     mode = request.Mode ?? "comprehensive",
                     aiOptimization = request.AiOptimization,
@@ -1342,7 +1342,7 @@ public class OrchestrationBFFController : ControllerBase
                 return Ok(new
                 {
                     success = true,
-                    commandId = Guid.NewGuid().ToString(),
+                    commandId = "PRODUCTION_KOREID_REQUIRED",
                     status = "EXECUTED",
                     commandType = request.CommandType ?? "universal_integration",
                     totalityMode = request.TotalityMode ?? "orchestration",
@@ -1385,11 +1385,11 @@ public class OrchestrationBFFController : ControllerBase
                 {
                     auditTrail = new[]
                     {
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-5), action = "QUEST_OPERATION", module = "Quest", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) },
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-10), action = "GRANDMASTER_ORCHESTRATION", module = "Grandmaster", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) },
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-15), action = "OMNIVERSAL_COMMAND", module = "Omniversal", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) },
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-20), action = "TREASURY_OPERATION", module = "Treasury", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) },
-                        new { id = Guid.NewGuid().ToString(), timestamp = DateTime.UtcNow.AddMinutes(-25), action = "BLOCKCHAIN_TRANSACTION", module = "Blockchain", severity = "INFO", hash = Convert.ToBase64String(Guid.NewGuid().ToByteArray()) }
+                        new { id = "PRODUCTION_KOREID_REQUIRED", timestamp = DateTime.UtcNow.AddMinutes(-5), action = "QUEST_OPERATION", module = "Quest", severity = "INFO"PRODUCTION_KOREID_REQUIRED"
+                        new { id = "PRODUCTION_KOREID_REQUIRED", timestamp = DateTime.UtcNow.AddMinutes(-10), action = "GRANDMASTER_ORCHESTRATION", module = "Grandmaster", severity = "INFO"PRODUCTION_KOREID_REQUIRED"
+                        new { id = "PRODUCTION_KOREID_REQUIRED", timestamp = DateTime.UtcNow.AddMinutes(-15), action = "OMNIVERSAL_COMMAND", module = "Omniversal", severity = "INFO"PRODUCTION_KOREID_REQUIRED"
+                        new { id = "PRODUCTION_KOREID_REQUIRED", timestamp = DateTime.UtcNow.AddMinutes(-20), action = "TREASURY_OPERATION", module = "Treasury", severity = "INFO"PRODUCTION_KOREID_REQUIRED"
+                        new { id = "PRODUCTION_KOREID_REQUIRED", timestamp = DateTime.UtcNow.AddMinutes(-25), action = "BLOCKCHAIN_TRANSACTION", module = "Blockchain", severity = "INFO"PRODUCTION_KOREID_REQUIRED"
                     },
                     totalCount = 5,
                     immutable = true,
