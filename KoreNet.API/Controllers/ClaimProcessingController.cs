@@ -69,7 +69,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("process-claim-from-images")]
         public async Task<IActionResult> ProcessClaimFromImages([FromQuery] string claim1ImagePath, [FromQuery] string claim2ImagePath)
         {
-            var claimId = System.Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var claim1Analysis = await _imageAnalysisService.ExtractClaimDataFromImageAsync(claim1ImagePath, claimId);
             var claim2Analysis = await _imageAnalysisService.ExtractClaimDataFromImageAsync(claim2ImagePath, claimId);

@@ -180,7 +180,9 @@ public class AzureAIService : IAzureAIService
     {
         _logger.LogInformation("Starting training job for model {ModelId}", request.ModelId);
         
-        var jobId = $"JOB-{Guid.NewGuid():N}".Substring(0, 16);
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var status = new TrainingJobStatus(
             jobId, "Running", 0, DateTime.UtcNow, null, null, null
         );
