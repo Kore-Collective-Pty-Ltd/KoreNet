@@ -9,7 +9,9 @@ public sealed class KrptEvent
     /// <summary>
     /// Unique identifier for the event.
     /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
     /// <summary>
     /// Name of the KRPT trigger (e.g., "krpt.visibility.repair.v2").
