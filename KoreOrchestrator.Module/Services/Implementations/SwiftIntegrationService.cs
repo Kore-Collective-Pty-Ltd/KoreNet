@@ -77,21 +77,10 @@ public class SwiftIntegrationService : FabricIntegrationBase, ISwiftIntegrationS
         return "SWIFT network status: OPERATIONAL";
     }
 
-    public async Task<string> GenerateUETRAsync(string transactionId, CancellationToken ct = default)
+    public Task<string> GenerateUETRAsync(string transactionId, CancellationToken ct = default)
     {
-        _logger.LogInformation("Generating UETR for transaction {TransactionId}", transactionId);
-        
-        var uetr = Guid.NewGuid().ToString();
-        
-        var payload = new
-        {
-            TransactionId = transactionId,
-            UETR = uetr,
-            Timestamp = DateTime.UtcNow
-        };
-        
-        await PublishEventAsync("swift.uetr.generate", payload, ct);
-        return uetr;
+        _logger.LogError("PRODUCTION: GenerateUETRAsync requires real SWIFT network UETR generation");
+        throw new InvalidOperationException("UETR generation requires real SWIFT network integration. No Guid.NewGuid() UETR generation allowed in production. TransactionId: " + transactionId);
     }
 
     public async Task<bool> SendMT199Async(string transactionId, string messageContent, CancellationToken ct = default)
