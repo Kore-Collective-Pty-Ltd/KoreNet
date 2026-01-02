@@ -229,14 +229,9 @@ public class MonitoringController : ControllerBase
 
     private Task<object> GetSystemMetrics()
     {
-        return Task.FromResult<object>(new
-        {
-            CpuUsage = Random.Shared.Next(10, 80),
-            MemoryUsage = Random.Shared.Next(30, 90),
-            DiskUsage = Random.Shared.Next(20, 70),
-            NetworkThroughput = Random.Shared.Next(100, 1000),
-            ActiveConnections = Random.Shared.Next(50, 500)
-        });
+        // PRODUCTION: System metrics must be retrieved from real monitoring service - no Random.Shared values allowed
+        _logger.LogError("PRODUCTION: GetSystemMetrics requires real monitoring service integration");
+        throw new InvalidOperationException("System metrics retrieval requires real monitoring service integration. No Random.Shared metric values allowed in production.");
     }
 
     private Task<object> GetComponentStatus()
