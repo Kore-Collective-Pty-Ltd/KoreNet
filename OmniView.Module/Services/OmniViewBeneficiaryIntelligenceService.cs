@@ -41,7 +41,9 @@ namespace OmniView.Module.Services
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            var resultId = $"BEN-EXTRACT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: Result ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ExtractBeneficiariesAsync requires real KoreID service for result ID generation");
+            throw new InvalidOperationException("Beneficiary extraction result ID generation requires real KoreID service integration. No Guid.NewGuid() result IDs allowed in production.");
             _logger.LogInformation("Extracting beneficiaries from {FromDate} to {ToDate}", fromDate, toDate);
 
             var result = new BeneficiaryIntelligenceResult
@@ -221,7 +223,9 @@ namespace OmniView.Module.Services
         {
             _logger.LogInformation("Generating beneficiary report from {FromDate} to {ToDate}", fromDate, toDate);
 
-            var reportId = $"BEN-REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: Report ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GenerateBeneficiaryReportAsync requires real KoreID service for report ID generation");
+            throw new InvalidOperationException("Beneficiary report ID generation requires real KoreID service integration. No Guid.NewGuid() report IDs allowed in production.");
 
             var extractionResult = await ExtractBeneficiariesAsync(fromDate, toDate, ct);
 
@@ -259,8 +263,9 @@ namespace OmniView.Module.Services
 
             if (string.IsNullOrEmpty(beneficiary.BeneficiaryId))
             {
-                beneficiary.BeneficiaryId = $"BEN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-                beneficiary.CreatedAt = DateTime.UtcNow;
+                // PRODUCTION: Beneficiary ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: CreateOrUpdateBeneficiaryAsync requires real KoreID service for beneficiary ID generation");
+                throw new InvalidOperationException("Beneficiary ID generation requires real KoreID service integration. No Guid.NewGuid() beneficiary IDs allowed in production.");
             }
 
             beneficiary.LastUpdatedAt = DateTime.UtcNow;

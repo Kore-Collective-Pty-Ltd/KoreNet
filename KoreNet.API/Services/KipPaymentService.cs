@@ -32,7 +32,9 @@ namespace KoreNet.API.Services
                 using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
 
-                var paymentId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await conn.ExecuteAsync(@"
                     CREATE TABLE IF NOT EXISTS payments (

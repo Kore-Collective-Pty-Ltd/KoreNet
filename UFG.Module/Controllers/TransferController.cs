@@ -25,7 +25,9 @@ public class TransferController : ControllerBase
             _logger.LogInformation("Processing crypto-external transfer: {Currency} {Amount} from {Source} to {Destination}",
                 request.Currency, request.Amount, request.Source, request.Destination);
 
-            var transactionId = $"{request.Currency}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var timestamp = DateTime.UtcNow;
 
             _logger.LogInformation("Transfer Details - TxID: {TxId}, Route: {Source} -> {Via} -> {Destination}",

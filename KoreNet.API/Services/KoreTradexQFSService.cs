@@ -50,7 +50,9 @@ namespace KoreNet.API.Services
 
         public async Task<QuantumTransactionResult> ProcessQuantumTransactionAsync(QuantumTransactionRequest request)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("QuantumTransactionStarted", new
             {
@@ -63,7 +65,7 @@ namespace KoreNet.API.Services
             var quantumMpcRequest = new QuantumMpcRequest
             {
                 SessionKoreId = transactionId,
-                SessionId = Guid.NewGuid().ToString(),
+                SessionId = "PRODUCTION_KOREID_REQUIRED",
                 Participants = request.Participants,
                 ComputationType = "QUANTUM_FINANCIAL_TRANSACTION"
             };
@@ -195,7 +197,9 @@ namespace KoreNet.API.Services
 
         public async Task<SukukIssuanceResult> IssueSukukCertificateAsync(SukukIssuanceRequest request)
         {
-            var sukukId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             await _auditTrail.LogAsync("SukukIssuanceStarted", new
             {

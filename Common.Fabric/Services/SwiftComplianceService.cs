@@ -449,7 +449,9 @@ namespace Common.Fabric.Services
 
     public class SwiftComplianceRequest
     {
-        public string RequestId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string MessageType { get; set; } = string.Empty;
         public string InstitutionId { get; set; } = string.Empty;
         public Dictionary<string, object> MessageData { get; set; } = new Dictionary<string, object>();

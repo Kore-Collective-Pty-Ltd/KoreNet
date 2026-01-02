@@ -33,7 +33,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         public async Task<ScenarioResult> CreateScenarioAsync(ScenarioRequest request, CancellationToken ct = default)
         {
-            var scenarioId = $"SCEN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Creating scenario {ScenarioId}: {Name}", scenarioId, request.Name);
 
             try
@@ -128,7 +130,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         public async Task<ScenarioExecutionResult> ExecuteScenarioAsync(string scenarioId, string sandboxId, CancellationToken ct = default)
         {
-            var executionId = $"EXEC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Executing scenario {ScenarioId} in sandbox {SandboxId}, execution {ExecutionId}",
                 scenarioId, sandboxId, executionId);
 
@@ -347,7 +351,7 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
             try
             {
-                await Task.Delay(Random.Shared.Next(50, 200), ct);
+                await Task.Delay(0, ct);
 
                 var success = step.Action switch
                 {

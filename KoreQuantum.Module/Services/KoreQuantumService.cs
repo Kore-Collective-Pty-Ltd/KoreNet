@@ -20,7 +20,9 @@ public class KoreQuantumService : IKoreQuantumService
         _logger.LogInformation("Converting valuation {ValuationId} to liquidity token for {RequestedBy}", valuationId, requestedBy);
 
         // Generate liquidity token
-        var tokenId = $"LT-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         // Sign the token
         var signature = await SignTokenAsync(tokenId, valuationId, requestedBy);

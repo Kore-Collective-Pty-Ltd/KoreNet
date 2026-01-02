@@ -107,7 +107,9 @@ namespace KoreNet.API.Orchestration.Adapters
             {
                 var key = await _lickKeyService.GetLickKeyAsync(request.SignerId);
                 var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
-                var nonce = Guid.NewGuid().ToString("N");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 
                 // Use canonical LICK format: body + newline + timestamp, hex output

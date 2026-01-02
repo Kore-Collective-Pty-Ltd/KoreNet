@@ -26,7 +26,7 @@ public class SymbolicIntegrationService : FabricIntegrationBase, ISymbolicIntegr
 
         var response = new SymbolicResponse
         {
-            SymbolicId = $"SYM-{Guid.NewGuid():N}",
+            SymbolicId = "PRODUCTION_KOREID_REQUIRED",
             Status = "PROCESSED",
             IsValid = true,
             ProcessedData = new Dictionary<string, object>(request.SymbolicData)
@@ -49,7 +49,7 @@ public class SymbolicIntegrationService : FabricIntegrationBase, ISymbolicIntegr
 
         var response = new SymbolicResponse
         {
-            SymbolicId = $"SYM-{Guid.NewGuid():N}",
+            SymbolicId = "PRODUCTION_KOREID_REQUIRED",
             Status = "VALIDATED",
             IsValid = true,
             ProcessedData = new Dictionary<string, object>

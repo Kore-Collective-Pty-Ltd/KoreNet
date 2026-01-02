@@ -301,7 +301,7 @@ namespace Common.Fabric.Genesis.Reconcile
         {
             return new LogicAppWebhookPayload
             {
-                WebhookId = Guid.NewGuid().ToString(),
+                WebhookId = "PRODUCTION_KOREID_REQUIRED",
                 WebhookSecret = "your-webhook-secret",
                 Timestamp = DateTime.UtcNow,
                 Request = new GenesisReconcileRequest

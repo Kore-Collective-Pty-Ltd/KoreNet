@@ -105,32 +105,9 @@ namespace KoreNetMobileApp.Services
                     });
                 }
 
-                // Add Hummingbird AI analysis
-                trace.HummingbirdAnalysis = new HummingbirdAnalysis
-                {
-                    AnalysisId = Guid.NewGuid().ToString(),
-                    RiskScore = 0.15,
-                    AnomalyDetected = false,
-                    Recommendations = new List<string>
-                    {
-                        "Transaction follows normal patterns",
-                        "No suspicious activity detected",
-                        "Compliance requirements met"
-                    },
-                    Timestamp = DateTime.UtcNow
-                };
-
-                // Add SniffSniff trace
-                trace.SniffSniffTrace = new SniffSniffTrace
-                {
-                    TraceId = Guid.NewGuid().ToString(),
-                    PathsAnalyzed = 12,
-                    NodesVisited = 48,
-                    FundFlowVerified = true,
-                    Timestamp = DateTime.UtcNow
-                };
-
-                trace.Status = "COMPLETE";
+                // PRODUCTION: Hummingbird AI analysis requires real AI service integration
+                _logger.LogError("PRODUCTION: GetTransactionTraceAsync requires real Hummingbird AI service for analysis");
+                throw new InvalidOperationException($"Transaction trace requires real Hummingbird AI service integration. No Guid.NewGuid() analysis IDs or hardcoded risk scores allowed in production. TransactionId: {transactionId}");
             }
             catch (Exception ex)
             {
@@ -161,51 +138,9 @@ namespace KoreNetMobileApp.Services
         /// </summary>
         public async Task<LedgerSyncStatus> GetLedgerStatusAsync()
         {
-            return new LedgerSyncStatus
-            {
-                ULLStatus = new LedgerLayerStatus
-                {
-                    LayerName = "Universal Ledger Layer",
-                    IsOnline = true,
-                    LastSyncTime = DateTime.UtcNow.AddMinutes(-1),
-                    BlockHeight = 15847293,
-                    PendingTransactions = 42
-                },
-                UALStatus = new LedgerLayerStatus
-                {
-                    LayerName = "Universal Account Layer",
-                    IsOnline = true,
-                    LastSyncTime = DateTime.UtcNow.AddMinutes(-1),
-                    BlockHeight = 15847290,
-                    PendingTransactions = 18
-                },
-                UBLStatus = new LedgerLayerStatus
-                {
-                    LayerName = "Universal Balance Layer",
-                    IsOnline = true,
-                    LastSyncTime = DateTime.UtcNow.AddSeconds(-30),
-                    BlockHeight = 15847295,
-                    PendingTransactions = 7
-                },
-                KoreLedgerStatus = new LedgerLayerStatus
-                {
-                    LayerName = "KoreLedger",
-                    IsOnline = true,
-                    LastSyncTime = DateTime.UtcNow.AddSeconds(-15),
-                    BlockHeight = 15847298,
-                    PendingTransactions = 3
-                },
-                CoreLedgerStatus = new LedgerLayerStatus
-                {
-                    LayerName = "CoreLedger",
-                    IsOnline = true,
-                    LastSyncTime = DateTime.UtcNow.AddSeconds(-10),
-                    BlockHeight = 15847300,
-                    PendingTransactions = 1
-                },
-                SyncPercentage = 99.8,
-                LastFullSync = DateTime.UtcNow.AddMinutes(-5)
-            };
+            // PRODUCTION: Ledger status requires real Fabric.Data gRPC integration
+            _logger.LogError("PRODUCTION: GetLedgerStatusAsync requires real Fabric.Data gRPC integration for ledger status");
+            throw new InvalidOperationException("Ledger status requires real Fabric.Data gRPC integration. No hardcoded block heights or sync percentages allowed in production.");
         }
 
         /// <summary>
@@ -213,24 +148,9 @@ namespace KoreNetMobileApp.Services
         /// </summary>
         public async Task<TransactionMetrics> GetTransactionMetricsAsync()
         {
-            return new TransactionMetrics
-            {
-                TotalTransactions24h = 15847,
-                TotalVolume24h = 2847593847.50m,
-                AverageTransactionTime = TimeSpan.FromSeconds(2.3),
-                SuccessRate = 99.7,
-                PendingTransactions = 127,
-                FailedTransactions24h = 47,
-                TopCurrencies = new List<CurrencyMetric>
-                {
-                    new CurrencyMetric { Currency = "USD", Volume = 1500000000m, Count = 5847 },
-                    new CurrencyMetric { Currency = "EUR", Volume = 800000000m, Count = 3421 },
-                    new CurrencyMetric { Currency = "ZAR", Volume = 300000000m, Count = 2847 },
-                    new CurrencyMetric { Currency = "BTC", Volume = 150000000m, Count = 1284 },
-                    new CurrencyMetric { Currency = "ETH", Volume = 97593847.50m, Count = 2448 }
-                },
-                Timestamp = DateTime.UtcNow
-            };
+            // PRODUCTION: Transaction metrics require real monitoring service integration
+            _logger.LogError("PRODUCTION: GetTransactionMetricsAsync requires real monitoring service for transaction metrics");
+            throw new InvalidOperationException("Transaction metrics require real monitoring service integration. No hardcoded transaction counts or volumes allowed in production.");
         }
 
         /// <summary>
@@ -238,19 +158,9 @@ namespace KoreNetMobileApp.Services
         /// </summary>
         public async Task<List<PersonaStatus>> GetPersonaStatusesAsync()
         {
-            return new List<PersonaStatus>
-            {
-                new PersonaStatus { PersonaId = "SUPER_ADMIN", Name = "Super Admin", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-5) },
-                new PersonaStatus { PersonaId = "INSPECTOR_GADGET", Name = "Inspector Gadget", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-2) },
-                new PersonaStatus { PersonaId = "COMPLIANCE_OFFICER", Name = "Compliance Officer", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-10) },
-                new PersonaStatus { PersonaId = "TREASURY_OPERATOR", Name = "Treasury Operator", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-3) },
-                new PersonaStatus { PersonaId = "VAULT_MANAGER", Name = "Vault Manager", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-7) },
-                new PersonaStatus { PersonaId = "SETTLEMENT_AGENT", Name = "Settlement Agent", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-1) },
-                new PersonaStatus { PersonaId = "BLOCKCHAIN_OPERATOR", Name = "Blockchain Operator", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-4) },
-                new PersonaStatus { PersonaId = "QUANTUM_GUARDIAN", Name = "Quantum Guardian", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-8) },
-                new PersonaStatus { PersonaId = "OMNIVERSAL_OVERSEER", Name = "Omniversal Overseer", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-6) },
-                new PersonaStatus { PersonaId = "PRIMEVAL_GRANDMASTER", Name = "Primeval Grandmaster", IsActive = true, LastActivity = DateTime.UtcNow.AddMinutes(-15) }
-            };
+            // PRODUCTION: Persona status requires real Sentinel service integration
+            _logger.LogError("PRODUCTION: GetPersonaStatusesAsync requires real Sentinel service for persona status");
+            throw new InvalidOperationException("Persona status requires real Sentinel service integration. No hardcoded persona data allowed in production.");
         }
 
         /// <summary>
@@ -258,25 +168,9 @@ namespace KoreNetMobileApp.Services
         /// </summary>
         public async Task<QuantumState> GetQuantumStateAsync()
         {
-            return new QuantumState
-            {
-                QuantumCoherence = 0.9847,
-                EntanglementStrength = 0.9923,
-                QuantumLedgerHash = $"QH-{Guid.NewGuid():N}",
-                SovereignQuantumStatus = "SYNCHRONIZED",
-                OmegaCelestialStatus = "ACTIVE",
-                OmegaUltraPrimeStatus = "OPERATIONAL",
-                TotalityEngineStatus = "RUNNING",
-                PrimevalGrandmasterStatus = "ONLINE",
-                LastQuantumSync = DateTime.UtcNow.AddSeconds(-5),
-                QuantumProofCascade = new List<string>
-                {
-                    "SHA3-512 Verified",
-                    "Plonk Proof Valid",
-                    "Quantum Signature Confirmed",
-                    "Immutable Audit Trail Active"
-                }
-            };
+            // PRODUCTION: Quantum state requires real quantum module integration
+            _logger.LogError("PRODUCTION: GetQuantumStateAsync requires real quantum module integration for quantum state");
+            throw new InvalidOperationException("Quantum state requires real quantum module integration. No Guid.NewGuid() quantum hashes or hardcoded coherence values allowed in production.");
         }
 
         /// <summary>
@@ -284,25 +178,9 @@ namespace KoreNetMobileApp.Services
         /// </summary>
         public async Task<List<EcosystemEvent>> GetRecentEventsAsync(int count = 50)
         {
-            var events = new List<EcosystemEvent>();
-            var random = new Random();
-            var eventTypes = new[] { "TRANSACTION", "SETTLEMENT", "COMPLIANCE", "VAULT", "BLOCKCHAIN", "ORACLE", "QUANTUM" };
-            var severities = new[] { "INFO", "WARNING", "SUCCESS", "CRITICAL" };
-
-            for (int i = 0; i < count; i++)
-            {
-                events.Add(new EcosystemEvent
-                {
-                    EventId = Guid.NewGuid().ToString(),
-                    EventType = eventTypes[random.Next(eventTypes.Length)],
-                    Severity = severities[random.Next(severities.Length)],
-                    Message = $"Event {i + 1}: System operation completed",
-                    Module = _gateway.GetModuleRegistry().Keys.ElementAt(random.Next(_gateway.GetModuleRegistry().Count)),
-                    Timestamp = DateTime.UtcNow.AddMinutes(-random.Next(60))
-                });
-            }
-
-            return events.OrderByDescending(e => e.Timestamp).ToList();
+            // PRODUCTION: Event monitoring requires real monitoring service integration
+            _logger.LogError("PRODUCTION: GetRecentEventsAsync requires real monitoring service for event data");
+            throw new InvalidOperationException("Event monitoring requires real monitoring service integration. No Random() event generation or Guid.NewGuid() event IDs allowed in production.");
         }
     }
 

@@ -180,17 +180,9 @@ namespace KoreNet.API.Services
 
         private string GenerateInvestecAccountNumber(AccountType accountType)
         {
-            var random = new Random();
-            var prefix = accountType switch
-            {
-                AccountType.Corporate => "77",
-                AccountType.Personal => "10",
-                AccountType.PrivateBanking => "90",
-                _ => "10"
-            };
-
-            var accountNumber = $"{prefix}{random.Next(10000000, 99999999)}";
-            return accountNumber;
+            // PRODUCTION: Account number generation requires real Investec API integration
+            _logger.LogError("PRODUCTION: GenerateInvestecAccountNumber requires real Investec API for account number generation");
+            throw new InvalidOperationException($"Investec account number generation requires real Investec API integration. No Random() account numbers allowed in production. AccountType: {accountType}");
         }
     }
 }

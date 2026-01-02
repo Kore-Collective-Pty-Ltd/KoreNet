@@ -131,7 +131,7 @@ namespace Common.Fabric.Services
 
             var result = new FraudScoringResult
             {
-                TransactionId = $"PATTERN_ANALYSIS_{Guid.NewGuid():N}"
+                TransactionId = "PRODUCTION_KOREID_REQUIRED"
             };
 
             if (!recentTransactions.Any())

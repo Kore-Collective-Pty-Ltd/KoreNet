@@ -38,7 +38,9 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<CallbackResult> ProcessCallbackAsync(CallbackRequest request, CancellationToken ct = default)
         {
-            var callbackId = $"CB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Processing callback {CallbackId}: {Type} for {TransactionId}",
                 callbackId, request.CallbackType, request.TransactionId);
 

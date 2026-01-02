@@ -120,7 +120,9 @@ public class SentinelEventService : ISentinelEventService
 
 public class SentinelEventRequest
 {
-    public string OperationId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string OperationType { get; set; } = string.Empty;
     public string? VaultId { get; set; }
     public string? TransactionId { get; set; }

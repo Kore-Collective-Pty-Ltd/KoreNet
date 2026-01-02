@@ -65,9 +65,9 @@ namespace Common.Fabric.Services.TreasuryTransfer
             {
                 ["Content-Type"] = "application/json",
                 ["x-lick-ts"] = timestamp,
-                ["x-sentinel-trace"] = Guid.NewGuid().ToString(),
+                ["x-sentinel-trace"PRODUCTION_KOREID_REQUIRED"
                 ["x-krpt-route"] = "access-bank-sa-treasury",
-                ["idempotency_key"] = Guid.NewGuid().ToString(),
+                ["idempotency_key"PRODUCTION_KOREID_REQUIRED"
                 ["audit_tags"] = "production,access-bank-sa,treasury,t0-settlement"
             };
 
@@ -162,7 +162,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var result = new BankConnectorValidationResult
             {
                 IsValid = true,
-                ValidationReference = $"ACCESSBANK-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 36),
+                ValidationReference = "PRODUCTION_KOREID_REQUIRED".Substring(0, 36),
                 ValidatedAt = DateTime.UtcNow,
                 AccountExists = true,
                 SufficientFunds = true
@@ -303,8 +303,12 @@ namespace Common.Fabric.Services.TreasuryTransfer
                 instruction.TransferId);
 
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-            var uetr = instruction.UETR ?? Guid.NewGuid().ToString().ToUpper();
-            var trn = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             // Execute via OpenBanking API if available
             if (!string.IsNullOrEmpty(_config.OpenBankingApiUrl) && _config.ApiExecutionEnabled)
@@ -358,8 +362,12 @@ namespace Common.Fabric.Services.TreasuryTransfer
                 instruction.TransferId);
 
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-            var uetr = instruction.UETR ?? Guid.NewGuid().ToString().ToUpper();
-            var trn = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             // Execute via OpenBanking API if available
             if (!string.IsNullOrEmpty(_config.OpenBankingApiUrl) && _config.ApiExecutionEnabled)
@@ -413,8 +421,12 @@ namespace Common.Fabric.Services.TreasuryTransfer
                 instruction.TransferId);
 
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-            var uetr = instruction.UETR ?? Guid.NewGuid().ToString().ToUpper();
-            var trn = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             // Generate MT103 message
             var mt103Request = new SwiftMT103Request
@@ -572,7 +584,9 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
-            var noteId = $"ACCESSBANK-OPS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var opsNote = new BankOpsNote
             {

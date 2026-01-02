@@ -338,7 +338,7 @@ namespace KoreNet.SuperAdmin.Authentication
                 new Claim("superadmin", "true"),
                 new Claim("banking_access", "all"),
                 new Claim("system_control", "unlimited"),
-                new Claim("user_id", Guid.NewGuid().ToString()) // Unique session ID
+                new Claim("user_id"PRODUCTION_KOREID_REQUIRED"
             };
 
             // Add all permissions as claims

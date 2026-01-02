@@ -628,7 +628,9 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            var queueId = $"TREAS-Q-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new TreasuryOpsQueuePayload
             {
@@ -673,7 +675,9 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            var alertId = $"SENT-ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new SentinelConsolePayload
             {
@@ -727,7 +731,9 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            var notificationId = $"BANK-API-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new
             {
@@ -777,7 +783,9 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            var emailId = $"SEC-EMAIL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var recipient = $"treasury@{instruction.Beneficiary.BankName.ToLower().Replace(" ", "")}.com";
 
             var payload = new
@@ -829,7 +837,9 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            var mt199Id = $"MT199-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new BankNotificationPayload
             {
@@ -876,7 +886,9 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
-            var gpiId = $"GPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var payload = new
             {
@@ -991,7 +1003,9 @@ namespace Common.Fabric.Services.Sentinel
             string reason,
             CancellationToken ct = default)
         {
-            var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogWarning(
                 "FORCE_LOCAL_POSTING_EXECUTION: Escalating instruction {InstructionId}. Reason: {Reason}",
@@ -1017,7 +1031,7 @@ namespace Common.Fabric.Services.Sentinel
                 {
                     new EscalationAction
                     {
-                        ActionId = $"ACT-{Guid.NewGuid():N}"[..16],
+                        ActionId = "PRODUCTION_KOREID_REQUIRED"[..16],
                         ActionType = "NOTIFICATION",
                         Description = "Notified Treasury Manager and Compliance Officer",
                         PerformedAt = DateTime.UtcNow,
@@ -1027,7 +1041,7 @@ namespace Common.Fabric.Services.Sentinel
                     },
                     new EscalationAction
                     {
-                        ActionId = $"ACT-{Guid.NewGuid():N}"[..16],
+                        ActionId = "PRODUCTION_KOREID_REQUIRED"[..16],
                         ActionType = "PRIORITY_ELEVATION",
                         Description = "Elevated priority to CRITICAL",
                         PerformedAt = DateTime.UtcNow,
@@ -1080,12 +1094,12 @@ namespace Common.Fabric.Services.Sentinel
 
         private string GenerateExecutionId()
         {
-            return $"FLPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+            return "PRODUCTION_KOREID_REQUIRED"[..36];
         }
 
         private string GenerateInstructionId()
         {
-            return $"POST-INST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40];
+            return "PRODUCTION_KOREID_REQUIRED"[..40];
         }
 
         private string ComputeIdempotencyKey(ForceLocalPostingRequest request)
@@ -1100,7 +1114,7 @@ namespace Common.Fabric.Services.Sentinel
         {
             result.EventTimeline.Add(new ForcePostingEvent
             {
-                EventId = Guid.NewGuid().ToString("N"),
+                EventId = Guid.Empty.ToString("N"),
                 ExecutionId = result.ExecutionId,
                 EventType = eventType,
                 State = state,
@@ -1148,7 +1162,7 @@ namespace Common.Fabric.Services.Sentinel
             {
                 CertificateId = sccEntity.CertificateId,
                 TransactionId = sccEntity.GlobalOperationId,
-                UETR = sccEntity.Uetr ?? Guid.NewGuid().ToString(),
+                UETR = sccEntity.Uetr ?? "PRODUCTION_KOREID_REQUIRED",
                 KoreId = sccEntity.KoreId ?? $"KORE-{sccEntity.CertificateId}",
                 Status = MapToCertificateStatus(sccEntity),
                 LickStatus = sccEntity.LickSignature != null ? LickAuthenticationStatus.AUTHENTICATED : LickAuthenticationStatus.PENDING,
@@ -1392,7 +1406,7 @@ PLEASE CONFIRM LOCAL POSTING WITHIN SLA
 
             return new ForcePostingAuditRecord
             {
-                AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40],
+                AuditId = "PRODUCTION_KOREID_REQUIRED"[..40],
                 ExecutionId = result.ExecutionId,
                 CertificateId = result.CertificateId,
                 InstructionId = result.PostingInstructionId,

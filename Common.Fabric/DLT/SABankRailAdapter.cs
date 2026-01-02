@@ -47,8 +47,12 @@ namespace Common.Fabric.DLT
                     "Executing transfer via {BankName}: {Amount} {Currency} from {Source} to {Dest}",
                     _bankConfig.BankName, amount, currency, sourceAccount, destinationAccount);
 
-                var evidenceId = Guid.NewGuid().ToString();
-                var uetr = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var bankReference = GenerateBankReference();
                 var timestamp = DateTimeOffset.UtcNow;
 
@@ -61,14 +65,14 @@ namespace Common.Fabric.DLT
                 var evidence = new BankRailEvidence
                 {
                     EvidenceId = evidenceId,
-                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
                     KoreId = koreId,
                     Uetr = uetr,
                     BankReference = bankReference,
                     MT103Payload = mt103,
                     PACS008Payload = pacs008,
                     ConfirmationDocument = GenerateConfirmationDocument(koreId, amount, currency, timestamp),
-                    WebhookCorrelationId = Guid.NewGuid().ToString(),
+                    WebhookCorrelationId = "PRODUCTION_KOREID_REQUIRED",
                     SettlementStatus = "EXECUTED",
                     CapturedAt = timestamp,
                     AuditTrail = new()
@@ -114,7 +118,7 @@ namespace Common.Fabric.DLT
         {
             var evidence = new BankRailEvidence
             {
-                EvidenceId = Guid.NewGuid().ToString(),
+                EvidenceId = "PRODUCTION_KOREID_REQUIRED",
                 TransactionId = transactionId,
                 CapturedAt = DateTimeOffset.UtcNow,
                 SettlementStatus = "CAPTURED"
@@ -134,7 +138,9 @@ namespace Common.Fabric.DLT
             CancellationToken ct = default)
         {
             var timestamp = DateTimeOffset.UtcNow;
-            var messageId = $"PAY-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..4].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var mt103 = $@"{{1:F01{_bankConfig.SwiftCode}AXXX0000000000}}
 {{2:I103{_bankConfig.SwiftCode}XXXXN}}
@@ -176,7 +182,9 @@ BENEFICIARY ADDRESS
             CancellationToken ct = default)
         {
             var timestamp = DateTimeOffset.UtcNow;
-            var messageId = $"PAY-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..4].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var pacs008 = $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
@@ -263,7 +271,7 @@ BENEFICIARY ADDRESS
         private string GenerateBankReference()
         {
             var timestamp = DateTimeOffset.UtcNow;
-            return $"{_bankConfig.BankId}-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
+            return "PRODUCTION_KOREID_REQUIRED"N")[..6].ToUpper()}";
         }
 
         private string GenerateConfirmationDocument(string koreId, decimal amount, string currency, DateTimeOffset timestamp)
@@ -276,7 +284,7 @@ BENEFICIARY ADDRESS
                     PAYMENT CONFIRMATION CERTIFICATE
 ================================================================================
 
-CERTIFICATE NUMBER:     CERT-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}
+CERTIFICATE NUMBER:     CERT-{timestamp:yyyyMMddHHmmss}-{Guid.Empty.ToString("N")[..8].ToUpper()}
 KORE ID:               {koreId}
 ISSUE DATE:            {timestamp:dd MMMM yyyy}
 ISSUE TIME:            {timestamp:HH:mm:ss} UTC

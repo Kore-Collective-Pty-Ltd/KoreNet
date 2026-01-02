@@ -158,7 +158,7 @@ namespace KoreCard.Module.Services
                     Success = true,
                     CardId = request.CardId,
                     VaultId = cardRecord.VaultId,
-                    BroadcastId = Guid.NewGuid().ToString(),
+                    BroadcastId = "PRODUCTION_KOREID_REQUIRED",
                     BroadcastAt = DateTime.UtcNow,
                     Networks = new[] { "ULL-GLOBAL-NETWORK", "VALIDATOR-NETWORK", "BANKING-PARTNERS" }
                 };

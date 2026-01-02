@@ -67,7 +67,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         return new QuestIntegrationResult
         {
             Success = true,
-            QuestTransactionId = $"QUEST-{Guid.NewGuid().ToString()[..12].ToUpper()}",
+            QuestTransactionId = "PRODUCTION_KOREID_REQUIRED",
             SettlementRail = settlementRail,
             EstimatedSettlementTime = settlementTime,
             QuantumEncrypted = quantumEncryptionApplied,
@@ -101,7 +101,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         return new KoreBridgeResult
         {
             Success = mintResult.Success,
-            BridgeTransactionId = $"BRIDGE-{Guid.NewGuid().ToString()[..12].ToUpper()}",
+            BridgeTransactionId = "PRODUCTION_KOREID_REQUIRED",
             SourceChain = request.SourceChain,
             DestinationChain = request.DestinationChain,
             SourceTxHash = lockResult.TransactionHash,
@@ -147,7 +147,9 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         
         try
         {
-            var vaultId = $"VAULT-{Guid.NewGuid().ToString().ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var masterKey = GenerateQuantumResistantKey();
             
             var biometricMultiSig = await ConfigureBiometricMultiSigAsync(request);
@@ -181,7 +183,9 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         
         await Task.Delay(100);
         
-        var operationId = $"TREASURY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         var settlementResult = await SimulateTreasurySettlementAsync(request);
         

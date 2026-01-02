@@ -40,7 +40,7 @@ public class IsoMessageProcessor : IIsoMessageProcessor
 
     private Task<ProcessingResult> ProcessValidatedMessageAsync(string messageXml, string messageType)
     {
-        return Task.FromResult(ProcessingResult.Success(Guid.NewGuid().ToString()));
+        return Task.FromResult(ProcessingResult.Success("PRODUCTION_KOREID_REQUIRED"));
     }
 }
 

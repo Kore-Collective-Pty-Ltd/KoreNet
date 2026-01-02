@@ -59,10 +59,16 @@ namespace Fabric.Data.Services
                     bearerToken.Length, lickHmacKey.Length);
 
                 // Step 2: Build comprehensive settlement payload with full LICK chain
-                var transferId = $"KORENET-SETTLEMENT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var idempotencyKey = Guid.NewGuid().ToString();
-                var sentinelTrace = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 // Generate all LICK chain signatures (Standard, Universal, Sovereign, Infinity, Omega Omega Prime Infinity++)
                 var standardLickSig = _lickSigner.Sign($"{transferId}|{request.Amount}|{request.CreditAccount}", timestamp);
@@ -174,7 +180,7 @@ namespace Fabric.Data.Services
                 httpRequest.Headers.Add("idempotency_key", idempotencyKey);
                 httpRequest.Headers.Add("audit_tags", "org=KORE,env=prod,team=treasury,chain=FULL_LICK");
                 httpRequest.Headers.Add("X-KoreNet-Client", "fabric-data/universal-settlement/7.7.14");
-                httpRequest.Headers.Add("X-Request-ID", Guid.NewGuid().ToString());
+                httpRequest.Headers.Add("X-Request-ID"PRODUCTION_KOREID_REQUIRED"
                 httpRequest.Headers.Add("X-Correlation-ID", transferId);
 
                 _logger.LogInformation("UNIVERSAL SETTLEMENT API: Sending request with full LICK chain authentication");

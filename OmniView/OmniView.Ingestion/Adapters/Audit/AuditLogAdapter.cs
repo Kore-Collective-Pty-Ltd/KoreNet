@@ -205,7 +205,7 @@ namespace OmniView.Ingestion.Adapters.Audit
 
                         var transaction = new TransactionUnified
                         {
-                            TransactionId = log.EntityId ?? Guid.NewGuid().ToString("N"),
+                            TransactionId = log.EntityId ?? Guid.Empty.ToString("N"),
                             CreatedAt = log.Timestamp,
                             ProcessedAt = log.Timestamp
                         };

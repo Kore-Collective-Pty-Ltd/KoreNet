@@ -80,8 +80,12 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
 
     public async Task<MobileOrchestrationResponse> ExecuteE2EPaymentAsync(MobileE2EPaymentRequest request, CancellationToken ct = default)
     {
-        var orchestrationId = Guid.NewGuid().ToString();
-        var correlationId = request.CorrelationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation("Mobile E2E Payment Orchestration Started: OrchestrationId={OrchestrationId}, KoreId={KoreId}, Amount={Amount}, Currency={Currency}",
             orchestrationId, request.KoreId, request.Amount, request.Currency);
@@ -339,8 +343,12 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
 
     public async Task<MobileOrchestrationResponse> ExecuteEscrowLockAsync(MobileEscrowRequest request, CancellationToken ct = default)
     {
-        var orchestrationId = Guid.NewGuid().ToString();
-        var correlationId = request.CorrelationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation("Mobile Escrow Lock Started: OrchestrationId={OrchestrationId}, KoreId={KoreId}, Amount={Amount}",
             orchestrationId, request.KoreId, request.Amount);
@@ -398,8 +406,12 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
 
     public async Task<MobileOrchestrationResponse> ExecuteEscrowReleaseAsync(MobileEscrowRequest request, CancellationToken ct = default)
     {
-        var orchestrationId = Guid.NewGuid().ToString();
-        var correlationId = request.CorrelationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation("Mobile Escrow Release Started: OrchestrationId={OrchestrationId}, ContractAddress={ContractAddress}",
             orchestrationId, request.ContractAddress);
@@ -451,8 +463,12 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
 
     public async Task<MobileOrchestrationResponse> ExecuteKIPResyncAsync(MobileKIPResyncRequest request, CancellationToken ct = default)
     {
-        var orchestrationId = Guid.NewGuid().ToString();
-        var correlationId = request.CorrelationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation("Mobile KIP Resync Started: OrchestrationId={OrchestrationId}, KoreId={KoreId}",
             orchestrationId, request.KoreId);
@@ -500,8 +516,12 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
 
     public async Task<MobileOrchestrationResponse> ExecuteBlockchainTransferAsync(MobileBlockchainTransferRequest request, CancellationToken ct = default)
     {
-        var orchestrationId = Guid.NewGuid().ToString();
-        var correlationId = request.CorrelationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation("Mobile Blockchain Transfer Started: OrchestrationId={OrchestrationId}, Blockchain={Blockchain}, Amount={Amount}",
             orchestrationId, request.Blockchain, request.Amount);

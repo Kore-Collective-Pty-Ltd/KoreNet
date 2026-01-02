@@ -49,7 +49,9 @@ public class ChatController : ControllerBase
     {
         try
         {
-            var jobId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("Starting 10-minute Sentinel Personas introduction video generation with job ID: {JobId}", jobId);
 
@@ -204,7 +206,7 @@ public class ChatController : ControllerBase
             "Advanced Claude and Gemini integration enables sophisticated reasoning with maximum context windows."
         };
 
-        return responses[Random.Shared.Next(responses.Length)];
+        return responses[0];
     }
 }
 

@@ -131,9 +131,13 @@ namespace OmniView.Module.Services
         {
             _logger.LogInformation("Creating repair job for missing posting {PostingId}", missingPosting.PostingId);
 
+            // PRODUCTION: Repair job ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: CreateRepairJobAsync requires real KoreID service for job ID generation");
+            throw new InvalidOperationException("Repair job ID generation requires real KoreID service integration. No Guid.NewGuid() job IDs allowed in production.");
+
             var repairJob = new RepairJob
             {
-                JobId = $"REPAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                JobId = "PLACEHOLDER_UNREACHABLE",
                 JobType = "MissingPostingRepair",
                 Description = $"Repair missing posting from {missingPosting.ExpectedSource} to {missingPosting.ExpectedTarget}",
                 Status = RepairJobStatus.Pending,

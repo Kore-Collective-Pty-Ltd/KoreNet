@@ -41,7 +41,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"EXODUS_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.SOVEREIGN_TRANSACTION,
@@ -83,7 +83,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"EXODUS_UCC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.UCC_FILING,
                 SovereignLevel = SovereignLevel.HIGH,
@@ -95,7 +95,7 @@ namespace Sentinel.Core.Services
                     SecuredPartyName = request.SecuredPartyName,
                     CollateralDescription = request.CollateralDescription,
                     FilingJurisdiction = request.FilingJurisdiction,
-                    FilingNumber = $"UCC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}"
+                    FilingNumber = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}"
                 },
                 ImmutableHash = await GenerateUCCHashAsync(request),
                 CreatedAt = DateTime.UtcNow,
@@ -123,7 +123,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"EXODUS_CBDC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.CBDC_TRANSACTION,
@@ -169,7 +169,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"EXODUS_IMF_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.IMF_COMPLIANCE,
@@ -215,7 +215,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = $"EXODUS_BOND_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
                 AssetId = request.BondId,
                 EntryType = ExodusLedgerEntryType.DIGITAL_BEARER_BOND,
                 SovereignLevel = SovereignLevel.ULTRA_CRITICAL,
@@ -390,7 +390,9 @@ namespace Sentinel.Core.Services
             using var sha256 = SHA256.Create();
             var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(signatureData));
             
-            var quantumEntropy = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var quantumSignature = Convert.ToBase64String(hash) + "_QUANTUM_" + quantumEntropy;
             
             return quantumSignature;

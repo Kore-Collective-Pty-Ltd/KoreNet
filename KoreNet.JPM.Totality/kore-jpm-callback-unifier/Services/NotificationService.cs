@@ -33,7 +33,9 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<NotificationResult> SendNotificationAsync(NotificationRequest request, CancellationToken ct = default)
         {
-            var notificationId = $"NOTIF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Sending notification {NotificationId}: {Type} for {TransactionId}",
                 notificationId, request.NotificationType, request.TransactionId);
 

@@ -141,7 +141,7 @@ namespace KoreNet.API.Services
                     EventType = eventType,
                     Data = eventData,
                     Timestamp = DateTime.UtcNow,
-                    MessageId = Guid.NewGuid().ToString()
+                    MessageId = "PRODUCTION_KOREID_REQUIRED"
                 };
 
                 var subscribedClients = _clients.Values

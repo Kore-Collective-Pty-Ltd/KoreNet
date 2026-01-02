@@ -31,7 +31,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<LedgerSyncResult> SyncLedgerAsync(string ledgerId, CancellationToken ct = default)
         {
-            var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Syncing ledger {LedgerId}, sync ID {SyncId}", ledgerId, syncId);
 
             try
@@ -73,7 +75,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<LedgerSyncResult> SyncAllLedgersAsync(CancellationToken ct = default)
         {
-            var syncId = $"SYNC-ALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Syncing all ledgers, sync ID {SyncId}", syncId);
 
             try
