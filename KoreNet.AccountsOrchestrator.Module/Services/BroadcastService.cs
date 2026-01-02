@@ -118,13 +118,9 @@ public class BroadcastService : IBroadcastService
                 var topicName = $"korenet.{targetName.ToLowerInvariant()}.broadcast";
                 var sender = _serviceBusClient.CreateSender(topicName);
 
-                var message = new ServiceBusMessage(JsonSerializer.Serialize(payload))
-                {
-                    ContentType = "application/json",
-                    Subject = "BANK_CASE_BROADCAST",
-                    MessageId = Guid.NewGuid().ToString(),
-                    CorrelationId = payload.BankCaseId
-                };
+                // PRODUCTION: Message ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: BroadcastToTargetAsync requires real KoreID service for message ID generation");
+                throw new InvalidOperationException("Service Bus message ID generation requires real KoreID service integration. No Guid.NewGuid() message IDs allowed in production.");
 
                 message.ApplicationProperties["TargetLedger"] = targetName;
                 message.ApplicationProperties["BroadcastTimestamp"] = DateTime.UtcNow.ToString("O");
@@ -136,9 +132,9 @@ public class BroadcastService : IBroadcastService
             }
             else
             {
-                result.Success = true;
-                result.MessageId = Guid.NewGuid().ToString();
-                _logger.LogWarning("ServiceBus not configured, broadcast to {Target} simulated", targetName);
+                // PRODUCTION: ServiceBus must be configured - no simulated broadcasts allowed
+                _logger.LogError("PRODUCTION: ServiceBus not configured - no simulated broadcasts allowed in production");
+                throw new InvalidOperationException("ServiceBus must be configured for production broadcasts. No simulated broadcasts with Guid.NewGuid() message IDs allowed.");
             }
 
             _logger.LogInformation("Broadcast to {Target} successful, message ID: {MessageId}", 
