@@ -116,16 +116,5 @@ jpmorgan_chase_forced_credits_*/
 jpmorgan_chase_post_settlement_*/
 *.tgz
 
-# APK build artifacts (too large for GitHub, stored locally)
-apk-builds/
-*.apk
-wwwroot/mobile/*.apk
-*.tgz
-
-# FNB Dynamics Case Orchestration output
-FNB_Dynamics_Cases_*/
-fnb_dynamics_case_orchestration.log
-
-# Global Ledger Merge output
-Global_Ledger_Merge_*/
-global_ledger_merge_sync.log
+# Script execution results
+abn_amro_*_results_*.json
