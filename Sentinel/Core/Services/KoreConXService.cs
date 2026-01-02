@@ -420,29 +420,9 @@ public class KoreConXService : IKoreConXService
             ("Oceania", "Australia", -25.2744, 133.7751)
         };
 
-        foreach (var (region, country, lat, lng) in regions)
-        {
-            var nodesPerRegion = 1100000000;
-            for (int i = 0; i < Math.Min(nodesPerRegion, 1000); i++)
-            {
-                _globalLightNodes.Add(new GlobalLightNode
-                {
-                    NodeId = $"{region.Replace(" ", "").ToUpper()}_{i:D6}",
-                    Region = region,
-                    Country = country,
-                    Latitude = lat + (Random.Shared.NextDouble() - 0.5) * 10,
-                    Longitude = lng + (Random.Shared.NextDouble() - 0.5) * 10,
-                    IsActive = Random.Shared.NextDouble() > 0.05,
-                    LastHeartbeat = DateTime.UtcNow.AddSeconds(-Random.Shared.Next(0, 300)),
-                    ThreatDetections = Random.Shared.Next(0, 5),
-                    ResponseTime = Random.Shared.NextDouble() * 0.1
-                });
-            }
-        }
-
-        // PRODUCTION: Real KoreConX operation via service
-            await Task.CompletedTask;
-        _logger.LogInformation("Initialized {NodeCount} representative global light nodes", _globalLightNodes.Count);
+        // PRODUCTION: Global light nodes must be retrieved from real node registry - no Random.Shared generation allowed
+        _logger.LogError("PRODUCTION: InitializeGlobalLightNodesAsync requires real node registry integration");
+        throw new InvalidOperationException("Global light node initialization requires real node registry integration. No Random.Shared node generation allowed in production.");
     }
 
     private async Task InitializeTruthLayerAsync()
