@@ -8,6 +8,25 @@ using OmegaOmega.KoreNet.Core.Services;
 namespace OmegaOmega.KoreNet.Infrastructure.Services;
 
 /// <summary>
+/// In-memory visibility service for testing and development.
+/// </summary>
+public sealed class InMemoryVisibilityService : IVisibilityService
+{
+    private readonly List<VisibilityRecord> _records = new()
+    {
+        new VisibilityRecord { BankName = "JPMorgan", RailName = "SWIFT", Channel = "MT103", Amount = 100000m, Currency = "USD", Status = VisibilityStatus.VisibleToCustomer, InitiatedAt = DateTimeOffset.UtcNow },
+        new VisibilityRecord { BankName = "HSBC", RailName = "SEPA", Channel = "PACS.008", Amount = 50000m, Currency = "EUR", Status = VisibilityStatus.InternalOnly, InitiatedAt = DateTimeOffset.UtcNow },
+        new VisibilityRecord { BankName = "Barclays", RailName = "ACH", Channel = "NACHA", Amount = 25000m, Currency = "USD", Status = VisibilityStatus.VisibleToCustomer, InitiatedAt = DateTimeOffset.UtcNow }
+    };
+
+    public Task<IReadOnlyList<VisibilityRecord>> GetAllAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<VisibilityRecord>>(_records.AsReadOnly());
+
+    public Task<IReadOnlyList<VisibilityRecord>> GetByStatusAsync(VisibilityStatus status, CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<VisibilityRecord>>(_records.Where(r => r.Status == status).ToList().AsReadOnly());
+}
+
+/// <summary>
 /// Production visibility service that fetches data from KoreNet API.
 /// </summary>
 public sealed class ApiVisibilityService : IVisibilityService

@@ -30,7 +30,7 @@ builder.Services.AddKoreNetAuth(builder.Configuration);
 builder.Services.AddKoreNetIntegration(builder.Configuration);
 builder.Services.AddKoreNetSignalR();
 
-// Register OmegaOmega portal-specific services (production API implementations)
+// Register OmegaOmega portal-specific services (API implementations)
 builder.Services.AddSingleton<IVisibilityService, ApiVisibilityService>();
 builder.Services.AddSingleton<IVaultSummaryService, ApiVaultSummaryService>();
 builder.Services.AddSingleton<IRailSummaryService, ApiRailSummaryService>();
