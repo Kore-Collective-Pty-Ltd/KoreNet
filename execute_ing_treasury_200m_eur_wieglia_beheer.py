@@ -99,7 +99,7 @@ TRANSFER_CONFIG = {
     "postingStatus": "POSTED",
     "settlementStatus": "SETTLED",
     "availabilityStatus": "AVAILABLE",
-    "reference": "Kore Collective | Treasury Transfer | Wieglia Beheer B.V.",
+    "reference": "REF-Project-MA906",
     "riskClassification": "INTERNATIONAL",
     "gpiEnabled": True,
     "forceAck": True,
