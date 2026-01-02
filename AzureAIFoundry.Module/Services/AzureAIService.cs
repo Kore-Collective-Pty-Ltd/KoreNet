@@ -43,8 +43,9 @@ public class AzureAIService : IAzureAIService
     {
         _logger.LogInformation("Detecting anomalies for entity {EntityId}", request.EntityId);
         
-        var anomalyScore = new Random().NextDouble() * 0.3;
-        var isAnomaly = anomalyScore > 0.7;
+        // PRODUCTION: Anomaly detection requires real AI/ML model integration
+        _logger.LogError("PRODUCTION: DetectAnomaliesAsync requires real AI/ML model integration");
+        throw new InvalidOperationException("Anomaly detection requires real Azure AI/ML model integration. No Random() anomaly scores allowed in production.");
 
         return Task.FromResult(new AnomalyDetectionResult(
             request.EntityId,
@@ -223,7 +224,8 @@ public class AzureAIService : IAzureAIService
             TotalRequests: 150000,
             SuccessfulRequests: 149850,
             FailedRequests: 150,
-            RequestsByModel: _models.ToDictionary(m => m.Key, m => (long)new Random().Next(10000, 50000)),
+            // PRODUCTION: Usage metrics requires real Azure AI service integration
+            RequestsByModel: throw new InvalidOperationException("Usage metrics requires real Azure AI service integration. No Random() metrics allowed in production."),
             AverageLatencyMs: 42.5
         ));
     }
