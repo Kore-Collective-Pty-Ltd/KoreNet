@@ -98,7 +98,7 @@ namespace KoreNet.API.Services
 
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
 
-                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID"PRODUCTION_KOREID_REQUIRED"
 
 
 
@@ -122,7 +122,7 @@ namespace KoreNet.API.Services
 
                         Success = true,
 
-                        TransferId = result.GetProperty("transferId").GetString() ?? Guid.NewGuid().ToString(),
+                        TransferId = result.GetProperty("transferId"PRODUCTION_KOREID_REQUIRED"
 
                         Message = "Capitec vault to account transfer completed successfully"
 
