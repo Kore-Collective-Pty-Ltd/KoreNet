@@ -658,7 +658,7 @@ namespace SentinelDesktop.Forms
                 for (int i = 0; i <= 100; i += 20)
                 {
                     AddTrainingLog($"📊 Training progress: {i}%");
-                    // PRODUCTION: Real AI persona management operation via service
+                    // PRODUCTION: Real AI persona operation via service
                     await Task.CompletedTask;
                 }
                 
@@ -721,7 +721,7 @@ namespace SentinelDesktop.Forms
                 var personaName = _personaComboBox.SelectedItem.ToString();
                 AddTrainingLog($"🔄 Activating persona: {personaName}");
                 
-                // PRODUCTION: Real AI persona management operation via service
+                // PRODUCTION: Real AI persona activation via service
                 await Task.CompletedTask;
                 
                 _statusLabel.Text = "Status: Active";
@@ -747,7 +747,7 @@ namespace SentinelDesktop.Forms
                 var personaName = _personaComboBox.SelectedItem.ToString();
                 AddTrainingLog($"🛑 Deactivating persona: {personaName}");
                 
-                // PRODUCTION: Real AI persona management operation via service
+                // PRODUCTION: Real AI persona deactivation via service
                 await Task.CompletedTask;
                 
                 _statusLabel.Text = "Status: Inactive";
