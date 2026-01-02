@@ -234,55 +234,32 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
 
     public Task<SwapStatusResult> GetSwapStatusAsync(string swapId, CancellationToken ct = default)
     {
-        var timelockExpiry = DateTime.UtcNow.AddHours(24);
-        return Task.FromResult(new SwapStatusResult
-        {
-            Success = true,
-            SwapId = swapId,
-            State = "INITIATED",
-            Initiator = "0x1234...5678",
-            Participant = "0xABCD...EFGH",
-            SourceChain = "ethereum",
-            TargetChain = "polygon",
-            SourceAmount = 1m,
-            SourceCurrency = "ETH",
-            TargetAmount = 2000m,
-            TargetCurrency = "MATIC",
-            SecretHash = GenerateHash($"secret-{swapId}"),
-            TimelockExpiry = timelockExpiry,
-            IsExpired = DateTime.UtcNow >= timelockExpiry,
-            CreatedAt = DateTime.UtcNow.AddHours(-1)
-        });
+        // PRODUCTION: Swap status must be retrieved from real blockchain - no hardcoded data allowed
+        _logger.LogError("PRODUCTION: GetSwapStatusAsync requires real blockchain integration for swap {SwapId}", swapId);
+        throw new InvalidOperationException(
+            $"Swap status retrieval requires real blockchain integration. " +
+            $"SwapId: {swapId}. " +
+            "No simulated/fake swap data allowed in production.");
     }
 
     public Task<SwapHistoryResult> GetSwapHistoryAsync(string address, int limit, int offset, CancellationToken ct = default)
     {
-        var swaps = new List<SwapRecordDto>
-        {
-            new() { SwapId = "SWAP-001", State = "COMPLETED", SourceChain = "ethereum", TargetChain = "polygon", SourceAmount = 1m, SourceCurrency = "ETH", TargetAmount = 2000m, TargetCurrency = "MATIC", CreatedAt = DateTime.UtcNow.AddDays(-7), CompletedAt = DateTime.UtcNow.AddDays(-7) },
-            new() { SwapId = "SWAP-002", State = "ACTIVE", SourceChain = "bsc", TargetChain = "avalanche", SourceAmount = 100m, SourceCurrency = "BNB", TargetAmount = 500m, TargetCurrency = "AVAX", CreatedAt = DateTime.UtcNow.AddDays(-1) }
-        };
-
-        return Task.FromResult(new SwapHistoryResult
-        {
-            Success = true,
-            Swaps = swaps,
-            TotalCount = swaps.Count
-        });
+        // PRODUCTION: Swap history must be retrieved from real blockchain/database - no hardcoded data allowed
+        _logger.LogError("PRODUCTION: GetSwapHistoryAsync requires real blockchain/database integration for address {Address}", address);
+        throw new InvalidOperationException(
+            $"Swap history retrieval requires real blockchain/database integration. " +
+            $"Address: {address}. " +
+            "No simulated/fake swap history allowed in production.");
     }
 
     public Task<ActiveSwapsResult> GetActiveSwapsAsync(string address, CancellationToken ct = default)
     {
-        var activeSwaps = new List<SwapRecordDto>
-        {
-            new() { SwapId = "SWAP-002", State = "ACTIVE", SourceChain = "bsc", TargetChain = "avalanche", SourceAmount = 100m, SourceCurrency = "BNB", TargetAmount = 500m, TargetCurrency = "AVAX", CreatedAt = DateTime.UtcNow.AddDays(-1) }
-        };
-
-        return Task.FromResult(new ActiveSwapsResult
-        {
-            Success = true,
-            ActiveSwaps = activeSwaps
-        });
+        // PRODUCTION: Active swaps must be retrieved from real blockchain/database - no hardcoded data allowed
+        _logger.LogError("PRODUCTION: GetActiveSwapsAsync requires real blockchain/database integration for address {Address}", address);
+        throw new InvalidOperationException(
+            $"Active swaps retrieval requires real blockchain/database integration. " +
+            $"Address: {address}. " +
+            "No simulated/fake active swaps allowed in production.");
     }
 
     #endregion

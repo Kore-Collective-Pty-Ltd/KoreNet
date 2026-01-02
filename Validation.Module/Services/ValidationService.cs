@@ -285,25 +285,12 @@ public class ValidationService : IValidationService
 
     public Task<ValidationReport> GenerateValidationReportAsync(string transactionId)
     {
-        _logger.LogInformation("Generating validation report for {TransactionId}", transactionId);
-        
-        var checks = new List<ValidationCheckResult>
-        {
-            new("KoreID Format", true, null, "Critical", TimeSpan.FromMilliseconds(5)),
-            new("Amount Validation", true, null, "Critical", TimeSpan.FromMilliseconds(3)),
-            new("Beneficiary Validation", true, null, "High", TimeSpan.FromMilliseconds(8)),
-            new("Sanctions Screening", true, null, "Critical", TimeSpan.FromMilliseconds(150)),
-            new("PEP Screening", true, null, "High", TimeSpan.FromMilliseconds(120)),
-            new("Compliance Check", true, null, "High", TimeSpan.FromMilliseconds(45))
-        };
-
-        return Task.FromResult(new ValidationReport(
-            transactionId,
-            true,
-            checks,
-            DateTime.UtcNow,
-            "Validation.Module"
-        ));
+        // PRODUCTION: Validation report generation requires real validation execution
+        _logger.LogError("PRODUCTION: GenerateValidationReportAsync requires real validation execution against Fabric.Data");
+        throw new InvalidOperationException(
+            $"Validation report generation requires real validation execution against Fabric.Data. " +
+            $"TransactionId: {transactionId}. " +
+            "No hardcoded validation reports allowed in production - must execute real validation checks.");
     }
 
     public async Task<BatchValidationResult> ValidateBatchAsync(IEnumerable<TransactionValidationRequest> requests)
@@ -348,28 +335,22 @@ public class ValidationService : IValidationService
 
     public Task<SanctionsScreeningResult> ScreenSanctionsAsync(SanctionsScreeningRequest request)
     {
-        _logger.LogInformation("Screening {EntityName} against sanctions lists", request.EntityName);
-        
-        return Task.FromResult(new SanctionsScreeningResult(
-            IsClean: true,
-            ScreeningId: $"SCR-{Guid.NewGuid():N}".Substring(0, 16),
-            Matches: Enumerable.Empty<SanctionsMatch>(),
-            ScreenedAt: DateTime.UtcNow,
-            ListsChecked: new[] { "OFAC-SDN", "UN-Sanctions", "EU-Sanctions", "UK-Sanctions" }
-        ));
+        // PRODUCTION: Sanctions screening requires real OFAC/sanctions provider integration
+        _logger.LogError("PRODUCTION: ScreenSanctionsAsync requires real sanctions screening provider integration");
+        throw new InvalidOperationException(
+            $"Sanctions screening requires real OFAC/sanctions provider integration. " +
+            $"EntityName: {request.EntityName}. " +
+            "No simulated screening results allowed in production - must use real OFAC-SDN, UN-Sanctions, EU-Sanctions, UK-Sanctions APIs.");
     }
 
     public Task<PepScreeningResult> ScreenPepAsync(PepScreeningRequest request)
     {
-        _logger.LogInformation("Screening {Name} for PEP status", request.Name);
-        
-        return Task.FromResult(new PepScreeningResult(
-            IsPep: false,
-            ScreeningId: $"PEP-{Guid.NewGuid():N}".Substring(0, 16),
-            Matches: Enumerable.Empty<PepMatch>(),
-            ScreenedAt: DateTime.UtcNow,
-            RiskLevel: "Low"
-        ));
+        // PRODUCTION: PEP screening requires real PEP database provider integration
+        _logger.LogError("PRODUCTION: ScreenPepAsync requires real PEP database provider integration");
+        throw new InvalidOperationException(
+            $"PEP screening requires real PEP database provider integration. " +
+            $"Name: {request.Name}. " +
+            "No simulated PEP screening results allowed in production - must use real PEP database APIs.");
     }
 
     private void InitializeDefaultRules()
