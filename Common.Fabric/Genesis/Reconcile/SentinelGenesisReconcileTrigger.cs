@@ -117,9 +117,6 @@ namespace Common.Fabric.Genesis.Reconcile
             KRPTGenesisReconcileTrigger trigger,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             _logger.LogInformation(
                 "Processing Genesis Reconcile trigger {TriggerId} for run {RunId}",

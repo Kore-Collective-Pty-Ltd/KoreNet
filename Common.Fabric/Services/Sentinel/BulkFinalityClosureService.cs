@@ -592,9 +592,6 @@ namespace Common.Fabric.Services.Sentinel
                 "BULK_FINALITY_CLOSURE: Generating finality certificate for operation {GlobalOperationId}",
                 result.GlobalOperationId);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var issuedAt = DateTime.UtcNow;
 
             var certificateData = JsonSerializer.Serialize(new

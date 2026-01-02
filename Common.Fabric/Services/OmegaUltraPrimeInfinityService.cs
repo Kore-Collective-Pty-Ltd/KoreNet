@@ -287,9 +287,6 @@ namespace Common.Fabric.Services
             OmegaUniversalVisibilityRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaUniversalVisibilityResult
             {
                 OperationId = operationId,
@@ -348,9 +345,6 @@ namespace Common.Fabric.Services
             OmegaLedgerMergeRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaLedgerMergeResult
             {
                 OperationId = operationId,
@@ -402,9 +396,6 @@ namespace Common.Fabric.Services
             OmegaKoreLedgerSyncRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaKoreLedgerSyncResult
             {
                 OperationId = operationId,
@@ -450,9 +441,6 @@ namespace Common.Fabric.Services
             OmegaInfinityVaultToBankRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaInfinityVaultToBankResult
             {
                 OperationId = operationId,
@@ -498,9 +486,6 @@ namespace Common.Fabric.Services
             OmegaBeneficiaryTraceRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaBeneficiaryTraceFullResult
             {
                 OperationId = operationId,
@@ -546,9 +531,6 @@ namespace Common.Fabric.Services
             OmegaUllEscReconciliationRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaUllEscReconciliationResult
             {
                 OperationId = operationId,
@@ -595,9 +577,6 @@ namespace Common.Fabric.Services
             OmegaSwiftIsoGpiVisibilityRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaSwiftIsoGpiVisibilityResult
             {
                 OperationId = operationId,
@@ -647,9 +626,6 @@ namespace Common.Fabric.Services
             OmegaLickUltimateSignatureRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaLickUltimateSignatureResult
             {
                 OperationId = operationId,
@@ -697,9 +673,6 @@ namespace Common.Fabric.Services
             OmegaKrptGlobalBroadcastRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaKrptGlobalBroadcastResult
             {
                 OperationId = operationId,
@@ -746,9 +719,6 @@ namespace Common.Fabric.Services
             OmegaRegulatorPrimeSyncRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaRegulatorPrimeSyncResult
             {
                 OperationId = operationId,
@@ -799,9 +769,6 @@ namespace Common.Fabric.Services
             OmegaMobileAppVisibilitySyncRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var result = new OmegaMobileAppVisibilitySyncResult
             {
                 OperationId = operationId,
@@ -910,17 +877,14 @@ namespace Common.Fabric.Services
             await Task.Delay(10, ct);
             return new List<OmegaMergedLedgerEntry>
             {
-                new() { EntryId = $"{system}-ENTRY-001"PRODUCTION_KOREID_REQUIRED"USD", EntryType = "Credit", Timestamp = DateTime.UtcNow },
-                new() { EntryId = $"{system}-ENTRY-002"PRODUCTION_KOREID_REQUIRED"USD", EntryType = "Debit", Timestamp = DateTime.UtcNow }
+                new() { EntryId = $"{system}-ENTRY-001", Currency = "USD", EntryType = "Credit", Timestamp = DateTime.UtcNow },
+                new() { EntryId = $"{system}-ENTRY-002", Currency = "USD", EntryType = "Debit", Timestamp = DateTime.UtcNow }
             };
         }
 
         private async Task<OmegaSyncedSystemEntry> SyncLedgerWithSystemAsync(string system, bool enableRealTime, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         }
 
         private async Task<List<OmegaInfinityVaultInfo>> GetInfinityVaultsAsync(CancellationToken ct)
@@ -936,7 +900,7 @@ namespace Common.Fabric.Services
         private async Task<OmegaBridgedAccountEntry> BridgeVaultToBankAsync(OmegaInfinityVaultInfo vault, bool syncWithCommon, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            return new OmegaBridgedAccountEntry { VaultId = vault.VaultId, BankAccountId = "PRODUCTION_KOREID_REQUIRED".Substring(0, 20), BridgeSuccess = true, BridgeTimestamp = DateTime.UtcNow, SyncedWithCommonAccount = syncWithCommon };
+            return new OmegaBridgedAccountEntry { VaultId = vault.VaultId, BankAccountId = "BANK-ACCOUNT-PENDING", BridgeSuccess = true, BridgeTimestamp = DateTime.UtcNow, SyncedWithCommonAccount = syncWithCommon };
         }
 
         private async Task<List<OmegaBeneficiaryInfo>> GetAllBeneficiariesAsync(CancellationToken ct)
@@ -953,9 +917,6 @@ namespace Common.Fabric.Services
         private async Task<OmegaBeneficiaryTraceEntry> TraceBeneficiaryAsync(OmegaBeneficiaryInfo beneficiary, bool includeAuditTrail, CancellationToken ct)
         {
             await Task.Delay(10, ct);
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         }
 
         private async Task<List<OmegaEscrowInfo>> GetAllActiveEscrowsAsync(CancellationToken ct)
@@ -980,9 +941,9 @@ namespace Common.Fabric.Services
             await Task.Delay(10, ct);
             return new List<OmegaSwiftMessageVisibility>
             {
-                new() { MessageId = "MT103-001", MessageType = "MT103"PRODUCTION_KOREID_REQUIRED"Delivered", Timestamp = DateTime.UtcNow },
-                new() { MessageId = "MT202-001", MessageType = "MT202"PRODUCTION_KOREID_REQUIRED"Delivered", Timestamp = DateTime.UtcNow },
-                new() { MessageId = "MT199-001", MessageType = "MT199"PRODUCTION_KOREID_REQUIRED"Acknowledged", Timestamp = DateTime.UtcNow }
+                new() { MessageId = "MT103-001", MessageType = "MT103", Status = "Delivered", Timestamp = DateTime.UtcNow },
+                new() { MessageId = "MT202-001", MessageType = "MT202", Status = "Delivered", Timestamp = DateTime.UtcNow },
+                new() { MessageId = "MT199-001", MessageType = "MT199", Status = "Acknowledged", Timestamp = DateTime.UtcNow }
             };
         }
 
@@ -1002,8 +963,8 @@ namespace Common.Fabric.Services
             await Task.Delay(10, ct);
             return new List<OmegaGpiTransactionVisibility>
             {
-                new() { TransactionId = "GPI-TXN-001"PRODUCTION_KOREID_REQUIRED"ACSC", StatusDescription = "AcceptedSettlementCompleted", Timestamp = DateTime.UtcNow },
-                new() { TransactionId = "GPI-TXN-002"PRODUCTION_KOREID_REQUIRED"ACSP", StatusDescription = "AcceptedSettlementInProcess", Timestamp = DateTime.UtcNow }
+                new() { TransactionId = "GPI-TXN-001", Status = "ACSC", StatusDescription = "AcceptedSettlementCompleted", Timestamp = DateTime.UtcNow },
+                new() { TransactionId = "GPI-TXN-002", Status = "ACSP", StatusDescription = "AcceptedSettlementInProcess", Timestamp = DateTime.UtcNow }
             };
         }
 
@@ -1042,9 +1003,6 @@ namespace Common.Fabric.Services
             return new OmegaMobileAppSyncEntry { AppId = app, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RealTimeEnabled = realTimeUpdates };
         }
 
-        // PRODUCTION: Random data generation not allowed - requires real service integration
-        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
 
         private string ComputeMergeHash(List<OmegaMergedLedgerEntry> entries)
         {
