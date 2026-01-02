@@ -1,0 +1,315 @@
+{
+  "execution_id": "MT910-JC-OBIJIOFOR-20260102_053452-F6C3488C",
+  "timestamp": "2026-01-02T05:34:52.696658Z",
+  "transaction": {
+    "kore_id": "KORE-TXN-30122516/1497AC76",
+    "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+    "trn": "TRN20251230161033CE0DE5",
+    "escrow_id": "KESF-20251230-0448AB11",
+    "release_id": "REL-20251230161033-DCC206",
+    "compliance_cert": "CC-20251230-4756844B",
+    "gfo_id": "GFO-20251230161033-F14CACB3",
+    "closing_id": "LMC-20251230-03D5BFDC",
+    "amount": "50000.00",
+    "currency": "ZAR",
+    "beneficiary_name": "JC Obijiofor",
+    "beneficiary_account": "63065703960",
+    "beneficiary_bank": "First National Bank",
+    "beneficiary_bic": "FIRNZAJJ",
+    "beneficiary_branch": "250655",
+    "originator_name": "KORE COLLECTIVE PTY LTD",
+    "originator_account": "62792142095",
+    "originator_bank": "First National Bank",
+    "originator_bic": "FIRNZAJJ",
+    "value_date": "2025-12-30",
+    "reference": "Treasury Transfer"
+  },
+  "lick_signatures": {
+    "LICK_STANDARD": {
+      "signature": "e9e84e638dd347afdfa963b402010d01be89adf9df7c9d1ff4952644b6deeb03",
+      "timestamp": "2026-01-02T05:34:52.695339Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_ENHANCED": {
+      "signature": "7c59c6a44056ba3d9e91ab559090c7d630c70085f4ec304a577067da7e6db0b0",
+      "timestamp": "2026-01-02T05:34:52.695372Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_SOVEREIGN": {
+      "signature": "7e05392e1620e8b56983650fca92d0c0e4d69569961e9c528aac93e50328fad2",
+      "timestamp": "2026-01-02T05:34:52.695406Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_UNIVERSAL": {
+      "signature": "f9fdc2751dd122ebccc38c85e240376dbbf747eb4d4089e3d621cc9e5617b1e0",
+      "timestamp": "2026-01-02T05:34:52.695439Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_GENESIS": {
+      "signature": "c8579420506705e1d218e0ff02b0d92d5567de6beb0b166f8e948c7ba92c85ff",
+      "timestamp": "2026-01-02T05:34:52.695467Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_PRIMEVAL": {
+      "signature": "665df622e263234e9d8b56998649fd8ea66c31a882150b2c2232144fefb0753e",
+      "timestamp": "2026-01-02T05:34:52.695494Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_GRANDMASTER": {
+      "signature": "5e0fba1bd3a199f019f3b535d34bef649f946de4b14c8fe89b532ce4bc023bb5",
+      "timestamp": "2026-01-02T05:34:52.695511Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_OMNISCIENT": {
+      "signature": "936c70f943cba43d9e3ed7d6f492293941932ea40adc4b13d905e91a2b2839cb",
+      "timestamp": "2026-01-02T05:34:52.695527Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_TRANSCENDENT": {
+      "signature": "6e928e51ad9455f292b2d28f3aeceb6a0ed0c11158f61217514e8e63c8688e73",
+      "timestamp": "2026-01-02T05:34:52.695541Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_ABSOLUTE": {
+      "signature": "98d8614a497c42aa9641dc4e1b6315eec4e13f650d5a32919270b0b2b75ad6be",
+      "timestamp": "2026-01-02T05:34:52.695577Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    },
+    "LICK_INFINITE": {
+      "signature": "d2fb62d1ff1603c4698bb0241d0658721cbf014fcdc1eebc62577b95dee22bf7",
+      "timestamp": "2026-01-02T05:34:52.695593Z",
+      "status": "VERIFIED",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "uv_acknowledgments": {
+    "UV_STANDARD": {
+      "variant": "UV_STANDARD",
+      "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+      "acknowledgment_id": "UV-ACK-4902AA78",
+      "signature": "325e7a94aac3a077b52337d3a7523c01ff9bc4b3a15c9de226d9396320e2838e",
+      "timestamp": "2026-01-02T05:34:52.695696Z",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM"
+    },
+    "UV_ENHANCED": {
+      "variant": "UV_ENHANCED",
+      "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+      "acknowledgment_id": "UV-ACK-B08173ED",
+      "signature": "4543971a58d1c207e52c7e5b8cb38c93c14b8491cd220786b685662f293d59a9",
+      "timestamp": "2026-01-02T05:34:52.695742Z",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM"
+    },
+    "UV_SOVEREIGN": {
+      "variant": "UV_SOVEREIGN",
+      "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+      "acknowledgment_id": "UV-ACK-8940977B",
+      "signature": "8b4337d43df4aaabb9266061c3f0b928d8b884c97b15fcfcd422df2a6bdc6920",
+      "timestamp": "2026-01-02T05:34:52.695777Z",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM"
+    },
+    "UV_UNIVERSAL": {
+      "variant": "UV_UNIVERSAL",
+      "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+      "acknowledgment_id": "UV-ACK-02C5EC69",
+      "signature": "459539e6ad714cddbaf3d635a9dd4981955fdc8f48976eed22c0a2e17c72d52b",
+      "timestamp": "2026-01-02T05:34:52.695798Z",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM"
+    },
+    "UV_GENESIS": {
+      "variant": "UV_GENESIS",
+      "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+      "acknowledgment_id": "UV-ACK-A364D182",
+      "signature": "e77c4d0968a3b05f052e2e31eb32a4e2c88956c8085296b08a29ade3621acfc6",
+      "timestamp": "2026-01-02T05:34:52.695830Z",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM"
+    },
+    "UV_PRIMEVAL": {
+      "variant": "UV_PRIMEVAL",
+      "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+      "acknowledgment_id": "UV-ACK-2B75988A",
+      "signature": "d3229d1b3f8956faf9d53989fdaa00cb358324a39871defc0ab0e4843303cfeb",
+      "timestamp": "2026-01-02T05:34:52.695912Z",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM"
+    },
+    "UV_OMNISCIENT": {
+      "variant": "UV_OMNISCIENT",
+      "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+      "acknowledgment_id": "UV-ACK-2FD0F729",
+      "signature": "6551557b9106dd4f56f20e5484e324a791a37f1ebe91ced9764466d887d64479",
+      "timestamp": "2026-01-02T05:34:52.695958Z",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM"
+    },
+    "UV_TRANSCENDENT": {
+      "variant": "UV_TRANSCENDENT",
+      "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+      "acknowledgment_id": "UV-ACK-FBE8C2E5",
+      "signature": "44f8162341bc93eb305d7d424bed41bc502714a6cdf56a26f535990bebcf93ae",
+      "timestamp": "2026-01-02T05:34:52.695991Z",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM"
+    }
+  },
+  "sovereign_authorizations": {
+    "CELESTIAL_SOVEREIGN": {
+      "variant": "CELESTIAL_SOVEREIGN",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "CSQ-AUTH-869D6B2E",
+      "signature": "050f5aa2c737e1e050d2048a22f084ec9890d9e844233eb21ebef3e8db4f2ca8",
+      "timestamp": "2026-01-02T05:34:52.696071Z",
+      "status": "AUTHORIZED",
+      "quantum_state": "ENTANGLED",
+      "celestial_alignment": "VERIFIED"
+    },
+    "QUANTUM_SOVEREIGN": {
+      "variant": "QUANTUM_SOVEREIGN",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "CSQ-AUTH-4463193B",
+      "signature": "619a4dcd801b9fa24aaa969ed5ee76515e2eb39aa20fab4a305119c206a50ad0",
+      "timestamp": "2026-01-02T05:34:52.696093Z",
+      "status": "AUTHORIZED",
+      "quantum_state": "ENTANGLED",
+      "celestial_alignment": "VERIFIED"
+    },
+    "CELESTIAL_QUANTUM": {
+      "variant": "CELESTIAL_QUANTUM",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "CSQ-AUTH-30E4A8C0",
+      "signature": "09992f977d49d3f0df84ed63009a975e18a2199a500ef019944a516be8a30a03",
+      "timestamp": "2026-01-02T05:34:52.696134Z",
+      "status": "AUTHORIZED",
+      "quantum_state": "ENTANGLED",
+      "celestial_alignment": "VERIFIED"
+    },
+    "SOVEREIGN_QUANTUM": {
+      "variant": "SOVEREIGN_QUANTUM",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "CSQ-AUTH-5A847632",
+      "signature": "4d9541c7ac47fbb771b9697ecbc23b5f967f6ec6bff269fb1b566c60d4f1c8b4",
+      "timestamp": "2026-01-02T05:34:52.696154Z",
+      "status": "AUTHORIZED",
+      "quantum_state": "ENTANGLED",
+      "celestial_alignment": "VERIFIED"
+    },
+    "CELESTIAL_SOVEREIGN_QUANTUM": {
+      "variant": "CELESTIAL_SOVEREIGN_QUANTUM",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "CSQ-AUTH-189486ED",
+      "signature": "ea53ad7ff5fb0db723db70fb14707055606b96dcf2a8fdddc9b11cab8dc783e5",
+      "timestamp": "2026-01-02T05:34:52.696172Z",
+      "status": "AUTHORIZED",
+      "quantum_state": "ENTANGLED",
+      "celestial_alignment": "VERIFIED"
+    },
+    "GENESIS_CELESTIAL": {
+      "variant": "GENESIS_CELESTIAL",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "CSQ-AUTH-9D96A906",
+      "signature": "6cca32557778d1aeac50a7f67168633fa1cbe5c1230d5c5f632869d055c4e4db",
+      "timestamp": "2026-01-02T05:34:52.696189Z",
+      "status": "AUTHORIZED",
+      "quantum_state": "ENTANGLED",
+      "celestial_alignment": "VERIFIED"
+    },
+    "PRIMEVAL_QUANTUM": {
+      "variant": "PRIMEVAL_QUANTUM",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "CSQ-AUTH-32E46764",
+      "signature": "39685c3ac88d200206ef283523f36c95ce18ba77a5ae2bb452214e521bc3126f",
+      "timestamp": "2026-01-02T05:34:52.696206Z",
+      "status": "AUTHORIZED",
+      "quantum_state": "ENTANGLED",
+      "celestial_alignment": "VERIFIED"
+    }
+  },
+  "genesis_authorizations": {
+    "GENESIS_PRIMORDIAL": {
+      "variant": "GENESIS_PRIMORDIAL",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "GEN-AUTH-31666A01",
+      "signature": "307db15175cc325c68f19d5d4e76f9d362ec6f345c0f8078acaa14888f2333b4",
+      "timestamp": "2026-01-02T05:34:52.696273Z",
+      "status": "AUTHORIZED",
+      "level": "PRIMORDIAL",
+      "origin": "GENESIS_BLOCK"
+    },
+    "GENESIS_SOVEREIGN": {
+      "variant": "GENESIS_SOVEREIGN",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "GEN-AUTH-229A5CB5",
+      "signature": "e91a9254f80bcda71501dd9512828f533eef65d749f164c8467f7d7b6aebe23d",
+      "timestamp": "2026-01-02T05:34:52.696297Z",
+      "status": "AUTHORIZED",
+      "level": "PRIMORDIAL",
+      "origin": "GENESIS_BLOCK"
+    },
+    "GENESIS_UNIVERSAL": {
+      "variant": "GENESIS_UNIVERSAL",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "GEN-AUTH-16467818",
+      "signature": "f0a860ba3c85ff69d304f7ee3760a2e5492a084506186348ca20b612701421f5",
+      "timestamp": "2026-01-02T05:34:52.696329Z",
+      "status": "AUTHORIZED",
+      "level": "PRIMORDIAL",
+      "origin": "GENESIS_BLOCK"
+    },
+    "GENESIS_OMNISCIENT": {
+      "variant": "GENESIS_OMNISCIENT",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "GEN-AUTH-4989B373",
+      "signature": "7ec6b483d2cd8aaeed5ad50755366efe185882b9dcfe1e64fa2df232d52b5842",
+      "timestamp": "2026-01-02T05:34:52.696359Z",
+      "status": "AUTHORIZED",
+      "level": "PRIMORDIAL",
+      "origin": "GENESIS_BLOCK"
+    },
+    "GENESIS_TRANSCENDENT": {
+      "variant": "GENESIS_TRANSCENDENT",
+      "kore_id": "KORE-TXN-30122516/1497AC76",
+      "authorization_id": "GEN-AUTH-FF8BB7D8",
+      "signature": "94b3ace59d7bf27872dc27e90a3154da5611930622f338ee41800f616c397128",
+      "timestamp": "2026-01-02T05:34:52.696381Z",
+      "status": "AUTHORIZED",
+      "level": "PRIMORDIAL",
+      "origin": "GENESIS_BLOCK"
+    }
+  },
+  "omnivision": {
+    "status": "ACTIVE",
+    "tracking_id": "OMNI-09C2F46B",
+    "visibility": "FULL_SPECTRUM",
+    "layers": [
+      "SWIFT",
+      "KORENET",
+      "CORELEDGER",
+      "ULL",
+      "UAL",
+      "UBL"
+    ]
+  },
+  "celestial_sovereign_quantum_audit": {
+    "status": "COMPLETE",
+    "audit_id": "CSQ-AUDIT-AA186582",
+    "quantum_state": "ENTANGLED",
+    "celestial_alignment": "VERIFIED",
+    "sovereign_seal": "APPLIED",
+    "audit_timestamp": "2026-01-02T05:34:52.696705Z",
+    "audit_hash": "f2b70529ae06f12b2321e7ccaaf9c540af8c6c8292088c77c4779df0f7b32d4d"
+  }
+}
