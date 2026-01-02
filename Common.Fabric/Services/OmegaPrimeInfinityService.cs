@@ -251,6 +251,7 @@ namespace Common.Fabric.Services
         private async Task<List<IngestedTransaction>> IngestKoreVaultTransactionsAsync(OmegaPrimeInfinityRequest request, CancellationToken ct)
         {
             var nonce = $"NONCE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var nonce = $"NONCE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transactions = new List<IngestedTransaction>();
 
             var vaultTypes = new[]
