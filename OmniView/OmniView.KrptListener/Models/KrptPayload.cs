@@ -7,7 +7,9 @@ namespace OmniView.KrptListener.Models
     public class KrptPayload
     {
         [JsonPropertyName("krpt_id")]
-        public string KrptId { get; set; } = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         [JsonPropertyName("trigger_type")]
         public string TriggerType { get; set; } = "OMNIVIEW_VISIBILITY_SWEEP";
