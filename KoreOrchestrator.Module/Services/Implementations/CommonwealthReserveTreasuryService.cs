@@ -52,8 +52,12 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> CreateTreasuryAccountAsync(CreateCommonwealthTreasuryRequest request, CancellationToken ct = default)
     {
-        var operationId = $"CRT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
-        var treasuryId = $"COMMONWEALTH-RESERVE-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation(
             "Creating Commonwealth Reserve Treasury for {Organization} with {Amount} {Currency}",
@@ -206,7 +210,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> InitializeCreditLineAsync(InitializeCreditLineRequest request, CancellationToken ct = default)
     {
-        var operationId = $"ICL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation(
             "Initializing {Amount} {Currency} credit line for treasury {TreasuryId}",
@@ -331,7 +337,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> InitializeLiquidityPoolAsync(InitializeLiquidityPoolRequest request, CancellationToken ct = default)
     {
-        var operationId = $"ILP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation(
             "Initializing {Amount} {Currency} liquidity pool for treasury {TreasuryId}",
@@ -466,7 +474,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> SyncWithBankSystemsAsync(BankSyncRequest request, CancellationToken ct = default)
     {
-        var operationId = $"BSS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation(
             "Syncing treasury {TreasuryId} with bank systems. CoreLedger: {CoreLedger}, KoreLedger: {KoreLedger}",
@@ -570,7 +580,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> MergeCoreLedgerWithKoreLedgerAsync(LedgerMergeRequest request, CancellationToken ct = default)
     {
-        var operationId = $"LMG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation(
             "Merging CoreLedger {CoreLedgerId} with KoreLedger {KoreLedgerId} for treasury {TreasuryId}",
@@ -713,7 +725,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> ApplyOmniVisionUVAsync(OmniVisionUVRequest request, CancellationToken ct = default)
     {
-        var operationId = $"OUV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation(
             "Applying OmniVision UV to treasury {TreasuryId} with layers {Layers}",
@@ -822,7 +836,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> RegisterWithWorldExpertOrchestratorAsync(WorldExpertRegistrationRequest request, CancellationToken ct = default)
     {
-        var operationId = $"WEO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation(
             "Registering treasury {TreasuryId} with World Expert Orchestrator at level {Level}",
@@ -973,7 +989,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> IntegrateSovereignKoreNationAsync(SovereignKoreNationRequest request, CancellationToken ct = default)
     {
-        var operationId = $"SKN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation(
             "Integrating treasury {TreasuryId} with Sovereign KoreNation capabilities",
@@ -1162,7 +1180,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> GetTreasuryStatusAsync(string treasuryId, CancellationToken ct = default)
     {
-        var operationId = $"GTS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         _logger.LogInformation("Getting status for treasury {TreasuryId}", treasuryId);
 
@@ -1228,7 +1248,9 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     private async Task<LICKSignatureInfo> GenerateLICKSignatureAsync(object payload, string[] signers)
     {
-        var signatureId = $"LICK-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var timestamp = DateTime.UtcNow.ToString("O");
         var payloadJson = JsonSerializer.Serialize(payload, new JsonSerializerOptions
         {

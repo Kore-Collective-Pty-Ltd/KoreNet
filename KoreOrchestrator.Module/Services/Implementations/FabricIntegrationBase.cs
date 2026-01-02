@@ -56,7 +56,9 @@ public abstract class FabricIntegrationBase
     /// </summary>
     protected async Task<bool> PublishEventAsync<T>(string eventType, T payload, CancellationToken ct = default)
     {
-        var correlationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         // Try Azure Service Bus first
         if (_serviceBusClient != null)
