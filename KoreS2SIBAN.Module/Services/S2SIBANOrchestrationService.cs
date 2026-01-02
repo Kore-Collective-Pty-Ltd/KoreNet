@@ -100,7 +100,7 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
                 SanctionsScreeningPassed = validationResult.SanctionsCleared,
                 AmlCheckPassed = true,
                 KycVerified = true,
-                ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}"
+                ComplianceCertificateNumber = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}"
             };
 
             if (!complianceResult.Passed)

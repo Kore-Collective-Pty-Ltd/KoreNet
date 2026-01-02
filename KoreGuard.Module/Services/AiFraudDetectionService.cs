@@ -136,7 +136,9 @@ namespace KoreGuard.Module.Services
 
             try
             {
-                var newModelVersion = Guid.NewGuid().ToString();
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var trainingDataModels = request.TrainingData.Select(td => new ModelTypes.TrainingData()).ToList();
                 var accuracyImprovement = await RetrainModelAsync(request.ModelType, trainingDataModels);
 

@@ -47,7 +47,9 @@ public class SovereignOnboardingService : ISovereignOnboardingService
             });
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            var entityId = $"SOV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var documentsValid = await ValidateDocumentsAsync(request.Documents);
             if (!documentsValid)
@@ -62,11 +64,11 @@ public class SovereignOnboardingService : ISovereignOnboardingService
 
             var complianceResult = await _complianceEngine.ValidateComprehensiveComplianceAsync(new ComprehensiveComplianceRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = "PRODUCTION_KOREID_REQUIRED",
                 RequestType = "SOVEREIGN_ONBOARDING",
                 OfacRequest = new OfacSanctionsRequest
                 {
-                    RequestId = Guid.NewGuid().ToString(),
+                    RequestId = "PRODUCTION_KOREID_REQUIRED",
                     Entities = new List<EntityInfo>
                     {
                         new EntityInfo

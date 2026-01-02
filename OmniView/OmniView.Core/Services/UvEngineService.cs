@@ -127,7 +127,7 @@ namespace OmniView.Core.Services
         {
             var uvEvent = new UvEvent
             {
-                EventId = Guid.NewGuid().ToString(),
+                EventId = "PRODUCTION_KOREID_REQUIRED",
                 EventType = eventType,
                 TransactionId = transactionId,
                 Timestamp = DateTime.UtcNow,
