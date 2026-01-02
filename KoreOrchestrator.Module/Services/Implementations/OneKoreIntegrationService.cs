@@ -17,39 +17,15 @@ public class OneKoreIntegrationService : FabricIntegrationBase, IOneKoreIntegrat
     {
     }
 
-    public async Task<OneKoreResponse> ProcessOneKoreTransactionAsync(OneKoreRequest request, CancellationToken ct = default)
+    public Task<OneKoreResponse> ProcessOneKoreTransactionAsync(OneKoreRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("OneKore: Processing transaction for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("ONEKORE_TRANSACTION_REQUESTED", request, ct);
-
-        var response = new OneKoreResponse
-        {
-            TransactionId = $"ONEKORE-{Guid.NewGuid():N}",
-            Status = "PROCESSED",
-            Success = true
-        };
-
-        await PublishEventAsync("ONEKORE_TRANSACTION_PROCESSED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ProcessOneKoreTransactionAsync requires real OneKore transaction processing service");
+        throw new InvalidOperationException($"OneKore transaction processing requires real OneKore transaction processing service. No Guid.NewGuid() transaction ID generation or hardcoded status allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<OneKoreResponse> SyncOneKoreDataAsync(OneKoreRequest request, CancellationToken ct = default)
+    public Task<OneKoreResponse> SyncOneKoreDataAsync(OneKoreRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("OneKore: Syncing data for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("ONEKORE_SYNC_REQUESTED", request, ct);
-
-        var response = new OneKoreResponse
-        {
-            TransactionId = $"ONEKORE-SYNC-{Guid.NewGuid():N}",
-            Status = "SYNCED",
-            Success = true
-        };
-
-        await PublishEventAsync("ONEKORE_DATA_SYNCED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: SyncOneKoreDataAsync requires real OneKore data synchronization service");
+        throw new InvalidOperationException($"OneKore data synchronization requires real OneKore data synchronization service. No Guid.NewGuid() transaction ID generation or hardcoded status allowed in production. KoreId: {request.KoreId}");
     }
 }

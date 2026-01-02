@@ -257,36 +257,9 @@ for immutability and regulatory compliance.
 
         private string GenerateBlockchainAnchoringSection(string reportId, DateTime timestamp)
         {
-            var blockchainHash = GenerateBlockchainHash(reportId, timestamp);
-
-            return $@"
-BLOCKCHAIN ANCHORING & DIGITAL SIGNATURES
-──────────────────────────────────────────
-
-Report ID: {reportId}
-Blockchain Network: KoreChain Production
-Block Height: {Random.Shared.Next(1000000, 9999999)}
-Transaction Hash: {blockchainHash}
-
-DIGITAL SIGNATURE:
-  Algorithm: RSA-4096 + SHA-256
-  Signature: {GenerateDigitalSignature(reportId)}
-  Public Key Hash: {GeneratePublicKeyHash()}
-  
-CRYPTOGRAPHIC PROOF:
-  Merkle Root: {GenerateMerkleRoot(reportId)}
-  Timestamp: {timestamp:yyyy-MM-ddTHH:mm:ssZ}
-  Proof of Compliance: VERIFIED
-
-IMMUTABILITY GUARANTEE:
-  This report has been anchored to the KoreChain blockchain and cannot
-  be altered or tampered with. Any modification will break the cryptographic
-  signature and invalidate the compliance certificate.
-
-Verification URL: https://explorer.korenet.cloud/tx/{blockchainHash}
-
-═══════════════════════════════════════════════════════════════════
-";
+            // PRODUCTION: Blockchain anchoring requires real blockchain integration
+            _logger.LogError("PRODUCTION: GenerateBlockchainAnchoringSection requires real blockchain anchoring");
+            throw new InvalidOperationException("Blockchain anchoring requires real KoreChain blockchain integration. No Random() block heights or fake signatures allowed in production.");
         }
 
         private async Task<string> ExportToPdfAsync(ComplianceTraceReport report, CancellationToken ct)
@@ -352,9 +325,8 @@ Verification URL: https://explorer.korenet.cloud/tx/{blockchainHash}
 
         private string GeneratePublicKeyHash()
         {
-            var randomBytes = new byte[32];
-            Random.Shared.NextBytes(randomBytes);
-            return "0x" + BitConverter.ToString(randomBytes).Replace("-", "").ToLower();
+            // PRODUCTION: Public key hash requires real HSM/key management integration
+            throw new InvalidOperationException("Public key hash generation requires real HSM/key management integration. No Random() key hashes allowed in production.");
         }
 
         private string GenerateMerkleRoot(string reportId)

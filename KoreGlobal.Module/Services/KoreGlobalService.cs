@@ -2,270 +2,228 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreGlobal.Module.Services;
 
+/// <summary>
+/// PRODUCTION KoreGlobal Service
+/// All methods require real Fabric.Data gRPC and global routing integration - no hardcoded data or Guid.NewGuid() allowed
+/// </summary>
 public class KoreGlobalService : IKoreGlobalService
 {
     private readonly ILogger<KoreGlobalService> _logger;
     private readonly IConfiguration _configuration;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    private static readonly List<RouteInfo> _routes = new()
-    {
-        new RouteInfo("ROUTE-001", "GLOBAL>LOCAL", "beijing-anchor", true),
-        new RouteInfo("ROUTE-002", "LOCAL>GLOBAL", "global-settlement", true),
-        new RouteInfo("ROUTE-003", "MIRROR", "mirror-node-primary", true),
-        new RouteInfo("ROUTE-004", "DIRECT", "direct-settlement", true),
-        new RouteInfo("ROUTE-005", "BRIDGE", "ethereum-bitcoin", true),
-        new RouteInfo("ROUTE-006", "BRIDGE", "tron-ethereum", true),
-        new RouteInfo("ROUTE-007", "BRIDGE", "bsc-polygon", true),
-        new RouteInfo("ROUTE-008", "SWIFT", "swift-gpi", true),
-        new RouteInfo("ROUTE-009", "RTGS", "rtgs-settlement", true),
-        new RouteInfo("ROUTE-010", "ACH", "ach-transfer", true),
-        new RouteInfo("ROUTE-011", "SEPA", "sepa-transfer", true),
-        new RouteInfo("ROUTE-012", "INTERNAL", "internal-ledger", true)
-    };
+    // PRODUCTION: Static route list removed - all routes must come from Fabric.Data gRPC
+    // Hardcoded route patterns are NOT allowed in production
 
-    public KoreGlobalService(ILogger<KoreGlobalService> logger, IConfiguration configuration)
+    public KoreGlobalService(ILogger<KoreGlobalService> logger, IConfiguration configuration, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _configuration = configuration;
+        _httpClientFactory = httpClientFactory;
     }
 
-    public async Task<RouteResult> RouteAndBroadcastAsync(string token, string auditId, string[] flows)
+    public Task<RouteResult> RouteAndBroadcastAsync(string token, string auditId, string[] flows)
     {
-        _logger.LogInformation("Routing token {Token} with audit {AuditId} through flows: {Flows}", 
-            token, auditId, string.Join(", ", flows));
-
-        var postId = $"POST-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-
-        foreach (var flow in flows)
-        {
-            _logger.LogInformation("Processing flow {Flow} for post {PostId}", flow, postId);
-            await ProcessFlowAsync(flow, token, postId);
-        }
-
-        _logger.LogInformation("Post {PostId} status: broadcasting", postId);
-        return new RouteResult(postId, "broadcasting");
+        _logger.LogError("PRODUCTION: RouteAndBroadcastAsync requires real global routing integration");
+        throw new InvalidOperationException("Route and broadcast requires real global routing integration. No Guid.NewGuid() ID generation allowed in production.");
     }
 
-    public async Task<BroadcastResult> BroadcastAsync(string token, string auditSignature, string[] flows, string priority, int mirrorRetry)
+    public Task<BroadcastResult> BroadcastAsync(string token, string auditSignature, string[] flows, string priority, int mirrorRetry)
     {
-        _logger.LogInformation("Broadcasting token {Token} with priority {Priority}, mirror retry: {MirrorRetry}", 
-            token, priority, mirrorRetry);
-
-        var postId = $"POST-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-
-        foreach (var flow in flows)
-        {
-            await ProcessFlowAsync(flow, token, postId);
-        }
-
-        _logger.LogInformation("Broadcast accepted for post {PostId}", postId);
-        return new BroadcastResult(postId, "accepted");
+        _logger.LogError("PRODUCTION: BroadcastAsync requires real global broadcasting integration");
+        throw new InvalidOperationException("Broadcast requires real global broadcasting integration. No Guid.NewGuid() ID generation allowed in production.");
     }
 
     public Task<IEnumerable<RouteInfo>> GetRoutesAsync()
     {
-        return Task.FromResult<IEnumerable<RouteInfo>>(_routes);
+        _logger.LogError("PRODUCTION: GetRoutesAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Routes retrieval requires real Fabric.Data gRPC integration. No hardcoded routes allowed in production.");
     }
 
     // Health
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "1.0.0", DateTime.UtcNow, 3, _routes.Count));
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
     }
 
     // Global Configuration
     public Task<GlobalConfig> GetGlobalConfigAsync()
     {
-        return Task.FromResult(new GlobalConfig(
-            "1.0.0",
-            new[] { "EMEA", "APAC", "AMER" },
-            new[] { "routing", "broadcasting", "settlement" },
-            new Dictionary<string, object>(),
-            DateTime.UtcNow));
+        _logger.LogError("PRODUCTION: GetGlobalConfigAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Global config requires real Fabric.Data gRPC integration. No hardcoded config allowed in production.");
     }
 
     public Task<bool> UpdateGlobalConfigAsync(GlobalConfigUpdate update)
     {
-        _logger.LogInformation("Updating global config");
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: UpdateGlobalConfigAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Global config update requires real Fabric.Data gRPC integration. No simulated updates allowed in production.");
     }
 
     public Task<IEnumerable<RegionConfig>> GetRegionConfigsAsync()
     {
-        var regions = new List<RegionConfig>
-        {
-            new RegionConfig("EMEA", "Europe, Middle East & Africa", new[] { "ZA", "GB", "DE", "FR", "AE", "SA" }, "EUR", "Europe/London", true, new Dictionary<string, object>()),
-            new RegionConfig("APAC", "Asia Pacific", new[] { "SG", "HK", "JP", "AU", "NZ" }, "USD", "Asia/Singapore", true, new Dictionary<string, object>()),
-            new RegionConfig("AMER", "Americas", new[] { "US", "CA", "MX", "BR" }, "USD", "America/New_York", true, new Dictionary<string, object>())
-        };
-        return Task.FromResult<IEnumerable<RegionConfig>>(regions);
+        _logger.LogError("PRODUCTION: GetRegionConfigsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Region configs requires real Fabric.Data gRPC integration. No hardcoded regions allowed in production.");
     }
 
     public Task<RegionConfig> GetRegionConfigAsync(string regionId)
     {
-        return Task.FromResult(new RegionConfig(regionId, regionId, Array.Empty<string>(), "USD", "UTC", true, new Dictionary<string, object>()));
+        _logger.LogError("PRODUCTION: GetRegionConfigAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Region config requires real Fabric.Data gRPC integration. No hardcoded config allowed in production.");
     }
 
     public Task<bool> UpdateRegionConfigAsync(string regionId, RegionConfigUpdate update)
     {
-        _logger.LogInformation("Updating region config for {RegionId}", regionId);
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: UpdateRegionConfigAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Region config update requires real Fabric.Data gRPC integration. No simulated updates allowed in production.");
     }
 
     // Global Routing
     public Task<RouteResult> CreateRouteAsync(CreateRouteRequest request)
     {
-        var routeId = $"ROUTE-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-        _logger.LogInformation("Creating route {RouteId}", routeId);
-        return Task.FromResult(new RouteResult(routeId, "created"));
+        _logger.LogError("PRODUCTION: CreateRouteAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Route creation requires real Fabric.Data gRPC integration. No Guid.NewGuid() ID generation allowed in production.");
     }
 
     public Task<bool> UpdateRouteAsync(string routeId, RouteUpdate update)
     {
-        _logger.LogInformation("Updating route {RouteId}", routeId);
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: UpdateRouteAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Route update requires real Fabric.Data gRPC integration. No simulated updates allowed in production.");
     }
 
     public Task<bool> DeleteRouteAsync(string routeId)
     {
-        _logger.LogInformation("Deleting route {RouteId}", routeId);
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: DeleteRouteAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Route deletion requires real Fabric.Data gRPC integration. No simulated deletion allowed in production.");
     }
 
     public Task<RouteInfo> GetRouteAsync(string routeId)
     {
-        var route = _routes.FirstOrDefault(r => r.RouteId == routeId);
-        return Task.FromResult(route ?? new RouteInfo(routeId, "UNKNOWN", "unknown", false));
+        _logger.LogError("PRODUCTION: GetRouteAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Route retrieval requires real Fabric.Data gRPC integration. No hardcoded routes allowed in production.");
     }
 
     public Task<IEnumerable<RouteInfo>> GetRoutesByDestinationAsync(string destination)
     {
-        var routes = _routes.Where(r => r.Destination == destination);
-        return Task.FromResult(routes);
+        _logger.LogError("PRODUCTION: GetRoutesByDestinationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Routes by destination requires real Fabric.Data gRPC integration. No hardcoded routes allowed in production.");
     }
 
     public Task<RouteValidation> ValidateRouteAsync(string routeId)
     {
-        return Task.FromResult(new RouteValidation(routeId, true, Array.Empty<string>(), DateTime.UtcNow));
+        _logger.LogError("PRODUCTION: ValidateRouteAsync requires real route validation integration");
+        throw new InvalidOperationException("Route validation requires real route validation integration. No hardcoded validation allowed in production.");
     }
 
     // Global Broadcasting
     public Task<BroadcastResult> BroadcastToAllRegionsAsync(GlobalBroadcastRequest request)
     {
-        var postId = $"BCAST-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-        _logger.LogInformation("Broadcasting to all regions: {PostId}", postId);
-        return Task.FromResult(new BroadcastResult(postId, "broadcasting"));
+        _logger.LogError("PRODUCTION: BroadcastToAllRegionsAsync requires real global broadcasting integration");
+        throw new InvalidOperationException("Broadcast to all regions requires real global broadcasting integration. No Guid.NewGuid() ID generation allowed in production.");
     }
 
     public Task<BroadcastResult> BroadcastToRegionAsync(string regionId, RegionBroadcastRequest request)
     {
-        var postId = $"BCAST-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-        _logger.LogInformation("Broadcasting to region {RegionId}: {PostId}", regionId, postId);
-        return Task.FromResult(new BroadcastResult(postId, "broadcasting"));
+        _logger.LogError("PRODUCTION: BroadcastToRegionAsync requires real global broadcasting integration");
+        throw new InvalidOperationException("Broadcast to region requires real global broadcasting integration. No Guid.NewGuid() ID generation allowed in production.");
     }
 
     public Task<BroadcastStatus> GetBroadcastStatusAsync(string broadcastId)
     {
-        return Task.FromResult(new BroadcastStatus(broadcastId, "completed", 3, 3, DateTime.UtcNow.AddMinutes(-5), DateTime.UtcNow));
+        _logger.LogError("PRODUCTION: GetBroadcastStatusAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Broadcast status requires real Fabric.Data gRPC integration. No hardcoded status allowed in production.");
     }
 
     public Task<IEnumerable<BroadcastHistory>> GetBroadcastHistoryAsync(BroadcastQueryRequest query)
     {
-        return Task.FromResult<IEnumerable<BroadcastHistory>>(Array.Empty<BroadcastHistory>());
+        _logger.LogError("PRODUCTION: GetBroadcastHistoryAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Broadcast history requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
     }
 
     // Global Synchronization
     public Task<SyncResult> SyncGlobalStateAsync(SyncRequest request)
     {
-        var syncId = $"SYNC-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-        _logger.LogInformation("Syncing global state: {SyncId}", syncId);
-        return Task.FromResult(new SyncResult(true, syncId, 3, Array.Empty<string>(), null));
+        _logger.LogError("PRODUCTION: SyncGlobalStateAsync requires real global synchronization integration");
+        throw new InvalidOperationException("Global state sync requires real global synchronization integration. No Guid.NewGuid() ID generation allowed in production.");
     }
 
     public Task<SyncStatus> GetSyncStatusAsync(string syncId)
     {
-        return Task.FromResult(new SyncStatus(syncId, "completed", 3, 3, DateTime.UtcNow.AddMinutes(-5), DateTime.UtcNow));
+        _logger.LogError("PRODUCTION: GetSyncStatusAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Sync status requires real Fabric.Data gRPC integration. No hardcoded status allowed in production.");
     }
 
     public Task<IEnumerable<SyncConflict>> GetSyncConflictsAsync()
     {
-        return Task.FromResult<IEnumerable<SyncConflict>>(Array.Empty<SyncConflict>());
+        _logger.LogError("PRODUCTION: GetSyncConflictsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Sync conflicts requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
     }
 
     public Task<bool> ResolveSyncConflictAsync(string conflictId, ConflictResolution resolution)
     {
-        _logger.LogInformation("Resolving sync conflict {ConflictId}", conflictId);
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: ResolveSyncConflictAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Sync conflict resolution requires real Fabric.Data gRPC integration. No simulated resolution allowed in production.");
     }
 
     // Global Metrics & Monitoring
     public Task<GlobalMetrics> GetGlobalMetricsAsync()
     {
-        return Task.FromResult(new GlobalMetrics(3, 3, 1000000, 50000, 45.5, DateTime.UtcNow));
+        _logger.LogError("PRODUCTION: GetGlobalMetricsAsync requires real metrics integration");
+        throw new InvalidOperationException("Global metrics requires real metrics integration. No hardcoded metrics allowed in production.");
     }
 
     public Task<RegionMetrics> GetRegionMetricsAsync(string regionId)
     {
-        return Task.FromResult(new RegionMetrics(regionId, 333333, 16666, 42.0, 0.001, DateTime.UtcNow));
+        _logger.LogError("PRODUCTION: GetRegionMetricsAsync requires real metrics integration");
+        throw new InvalidOperationException("Region metrics requires real metrics integration. No hardcoded metrics allowed in production.");
     }
 
     public Task<IEnumerable<GlobalAlert>> GetActiveAlertsAsync()
     {
-        return Task.FromResult<IEnumerable<GlobalAlert>>(Array.Empty<GlobalAlert>());
+        _logger.LogError("PRODUCTION: GetActiveAlertsAsync requires real alerting system integration");
+        throw new InvalidOperationException("Active alerts requires real alerting system integration. No empty array returns allowed in production.");
     }
 
     public Task<bool> AcknowledgeAlertAsync(string alertId)
     {
-        _logger.LogInformation("Acknowledging alert {AlertId}", alertId);
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: AcknowledgeAlertAsync requires real alerting system integration");
+        throw new InvalidOperationException("Alert acknowledgment requires real alerting system integration. No simulated acknowledgment allowed in production.");
     }
 
     // Global Feature Flags
     public Task<IEnumerable<FeatureFlag>> GetFeatureFlagsAsync()
     {
-        var flags = new List<FeatureFlag>
-        {
-            new FeatureFlag("routing-v2", "Routing V2", "Enhanced routing capabilities", true, new Dictionary<string, bool>(), DateTime.UtcNow),
-            new FeatureFlag("broadcast-ack", "Broadcast Acknowledgment", "Require acknowledgment for broadcasts", true, new Dictionary<string, bool>(), DateTime.UtcNow)
-        };
-        return Task.FromResult<IEnumerable<FeatureFlag>>(flags);
+        _logger.LogError("PRODUCTION: GetFeatureFlagsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Feature flags requires real Fabric.Data gRPC integration. No hardcoded flags allowed in production.");
     }
 
     public Task<FeatureFlag> GetFeatureFlagAsync(string flagId)
     {
-        return Task.FromResult(new FeatureFlag(flagId, flagId, "Feature flag", true, new Dictionary<string, bool>(), DateTime.UtcNow));
+        _logger.LogError("PRODUCTION: GetFeatureFlagAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Feature flag requires real Fabric.Data gRPC integration. No hardcoded flags allowed in production.");
     }
 
     public Task<bool> SetFeatureFlagAsync(string flagId, bool enabled, string? regionId = null)
     {
-        _logger.LogInformation("Setting feature flag {FlagId} to {Enabled} for region {RegionId}", flagId, enabled, regionId ?? "global");
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: SetFeatureFlagAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Feature flag setting requires real Fabric.Data gRPC integration. No simulated setting allowed in production.");
     }
 
     // Global Rate Limiting
     public Task<RateLimitConfig> GetRateLimitConfigAsync(string serviceId)
     {
-        return Task.FromResult(new RateLimitConfig(serviceId, 1000, 100, true, new Dictionary<string, int>()));
+        _logger.LogError("PRODUCTION: GetRateLimitConfigAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Rate limit config requires real Fabric.Data gRPC integration. No hardcoded config allowed in production.");
     }
 
     public Task<bool> UpdateRateLimitConfigAsync(string serviceId, RateLimitUpdate update)
     {
-        _logger.LogInformation("Updating rate limit config for {ServiceId}", serviceId);
-        return Task.FromResult(true);
+        _logger.LogError("PRODUCTION: UpdateRateLimitConfigAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Rate limit config update requires real Fabric.Data gRPC integration. No simulated updates allowed in production.");
     }
 
     public Task<IEnumerable<RateLimitStatus>> GetRateLimitStatusesAsync()
     {
-        return Task.FromResult<IEnumerable<RateLimitStatus>>(Array.Empty<RateLimitStatus>());
-    }
-
-    private async Task ProcessFlowAsync(string flow, string token, string postId)
-    {
-        _logger.LogInformation("Executing flow {Flow} for token {Token} on post {PostId}", flow, token, postId);
-        
-        // Simulate flow processing
-        await Task.Delay(10);
-        
-        _logger.LogInformation("Flow {Flow} completed for post {PostId}", flow, postId);
+        _logger.LogError("PRODUCTION: GetRateLimitStatusesAsync requires real rate limiting integration");
+        throw new InvalidOperationException("Rate limit statuses requires real rate limiting integration. No empty array returns allowed in production.");
     }
 }

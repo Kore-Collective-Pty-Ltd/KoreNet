@@ -268,18 +268,16 @@ namespace KoreCard.Module.Services
 
         private string GenerateOneTimePan()
         {
-            var random = new Random();
-            var bin = "4532";
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation requires real card network integration (Visa, Mastercard, etc.)
+            _logger.LogError("PRODUCTION: GenerateOneTimePan requires real card network integration");
+            throw new InvalidOperationException("PAN generation requires real card network integration (Visa, Mastercard, etc.). No Random() PAN generation allowed in production.");
         }
 
         private string GenerateCvv()
         {
-            var random = new Random();
-            return random.Next(100, 999).ToString();
+            // PRODUCTION: CVV generation requires real card network integration (Visa, Mastercard, etc.)
+            _logger.LogError("PRODUCTION: GenerateCvv requires real card network integration");
+            throw new InvalidOperationException("CVV generation requires real card network integration (Visa, Mastercard, etc.). No Random() CVV generation allowed in production.");
         }
 
         private int CalculateLuhnChecksum(string number)

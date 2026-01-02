@@ -23,7 +23,9 @@ public class LiquidFieldEngineService : ILiquidFieldEngineService
         _logger.LogInformation("Initializing Liquid Field: type={FieldType}, liquidity={Liquidity} {Currency}",
             request.FieldType, request.InitialLiquidity, request.Currency);
 
-        var fieldId = $"LF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: Field ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: InitializeLiquidFieldAsync requires real KoreID service for field ID generation");
+        throw new InvalidOperationException("Liquid Field initialization requires real KoreID service integration for field ID generation. No Guid.NewGuid() field IDs allowed in production.");
 
         var fieldState = new Dictionary<string, object>
         {
@@ -112,7 +114,9 @@ public class LiquidityPoolService : ILiquidityPoolService
     {
         _logger.LogInformation("Creating liquidity pool: {PoolName}", request.PoolName);
 
-        var poolId = $"POOL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: Pool ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: CreateLiquidityPoolAsync requires real KoreID service for pool ID generation");
+        throw new InvalidOperationException("Liquidity pool creation requires real KoreID service integration for pool ID generation. No Guid.NewGuid() pool IDs allowed in production.");
 
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
@@ -178,8 +182,9 @@ public class FieldDynamicsService : IFieldDynamicsService
             ["calculatedAt"] = DateTime.UtcNow
         };
 
-        var dynamicsId = $"DYN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new DynamicsResult(true, dynamicsId, metrics, "Field pressure calculated");
+        // PRODUCTION: Dynamics ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: CalculateFieldPressureAsync requires real KoreID service for dynamics ID generation");
+        throw new InvalidOperationException("Field pressure calculation requires real KoreID service integration for dynamics ID generation. No Guid.NewGuid() dynamics IDs allowed in production.");
     }
 
     public async Task<DynamicsResult> SimulateFieldFlowAsync(FieldFlowSimulationRequest request)
@@ -203,8 +208,9 @@ public class FieldDynamicsService : IFieldDynamicsService
             ["conditions"] = request.Conditions
         };
 
-        var dynamicsId = $"SIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new DynamicsResult(true, dynamicsId, simulationResults, "Field flow simulated");
+        // PRODUCTION: Simulation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: SimulateFieldFlowAsync requires real KoreID service for simulation ID generation");
+        throw new InvalidOperationException("Field flow simulation requires real KoreID service integration for simulation ID generation. No Guid.NewGuid() simulation IDs allowed in production.");
     }
 
     public async Task<DynamicsResult> PredictFieldBehaviorAsync(string fieldId, TimeSpan horizon)
@@ -227,7 +233,8 @@ public class FieldDynamicsService : IFieldDynamicsService
             }
         };
 
-        var dynamicsId = $"PRED-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new DynamicsResult(true, dynamicsId, predictions, "Field behavior predicted");
+        // PRODUCTION: Prediction ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: PredictFieldBehaviorAsync requires real KoreID service for prediction ID generation");
+        throw new InvalidOperationException("Field behavior prediction requires real KoreID service integration for prediction ID generation. No Guid.NewGuid() prediction IDs allowed in production.");
     }
 }

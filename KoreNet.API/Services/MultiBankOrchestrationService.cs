@@ -259,28 +259,11 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<MultiBankPaymentResult> ExecuteBankPaymentAsync(string bankCode, BankPaymentRequest request)
+        private Task<MultiBankPaymentResult> ExecuteBankPaymentAsync(string bankCode, BankPaymentRequest request)
         {
-            // PRODUCTION: Real multi bank orchestration operation via service
-            await Task.CompletedTask;
-
-            var random = new Random();
-            var success = random.NextDouble() < _bankConfigs[bankCode].SuccessRate;
-
-            var result = new MultiBankPaymentResult
-            {
-                Success = success,
-                BankCode = bankCode,
-                TransactionId = Guid.NewGuid().ToString(),
-                Amount = request.Amount,
-                Currency = request.Currency,
-                ProcessedAt = DateTime.UtcNow,
-                Message = success ? "Payment processed successfully" : "Payment failed"
-            };
-
-            await RecordBankTransactionOutcomeAsync(bankCode, success, TimeSpan.FromMilliseconds(100), request.Amount);
-
-            return result;
+            // PRODUCTION: Bank payment execution requires real bank API integration
+            _logger.LogError("PRODUCTION: ExecuteBankPaymentAsync requires real bank API integration");
+            throw new InvalidOperationException($"Bank payment execution requires real bank API integration (Capitec, FNB, ABSA, Standard Bank, Nedbank). No Random() success simulation or Guid.NewGuid() transaction ID generation allowed in production. BankCode: {bankCode}, Amount: {request.Amount}");
         }
     }
 

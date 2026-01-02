@@ -44,13 +44,8 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
 
         // PRODUCTION: Real blockchain operations - no simulation allowed
         // All transactions must return actual blockchain transaction hashes
-        var result = new BlockchainTransactionResult
-        {
-            Network = network,
-            TransactionHash = "PENDING_REAL_TX",
-            Confirmed = false,
-            Confirmations = 0
-        };
+        _logger.LogError("PRODUCTION: ExecuteBlockchainOperationAsync requires real blockchain transaction execution");
+        throw new InvalidOperationException($"Blockchain operation requires real blockchain transaction execution. No 'PENDING_REAL_TX' placeholder allowed in production. VaultId: {vaultId}, Network: {network}");
 
         try
         {

@@ -9,10 +9,10 @@ using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
 {
+    // PRODUCTION: Wallet service requires real database and blockchain integration
     public class WalletService : IWalletService
     {
-        private readonly ConcurrentDictionary<Guid, WalletResponse> _store = new();
-        private readonly ConcurrentDictionary<string, Guid> _idem = new();
+        // PRODUCTION: In-memory storage removed - requires real database integration
 
         private static readonly Regex EthRegex = new Regex("^0x[a-fA-F0-9]{40}$", RegexOptions.Compiled);
         private static readonly Regex BtcRegex = new Regex("^((bc1|BC1)[a-zA-HJ-NP-Z0-9]{25,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$", RegexOptions.Compiled);
@@ -21,93 +21,26 @@ namespace KoreNet.API.Services
 
         public Task<WalletResponse> CreateAsync(WalletCreateRequest req, string? idempotencyKey, CancellationToken ct)
         {
-            ValidateCreate(req);
-
-            if (!string.IsNullOrWhiteSpace(idempotencyKey) && _idem.TryGetValue(idempotencyKey, out var existingId))
-            {
-                if (_store.TryGetValue(existingId, out var existing))
-                    return Task.FromResult(existing);
-            }
-
-            var id = Guid.NewGuid();
-            var now = DateTime.UtcNow;
-
-            var address = req.Address ?? GenerateAddressPlaceholder(req.Chain);
-
-            var wallet = new WalletResponse
-            {
-                Id = id,
-                Label = req.Label,
-                Type = req.Type,
-                Chain = req.Chain,
-                Address = address,
-                Status = WalletStatus.active,
-                CreatedAt = now,
-                UpdatedAt = now,
-                Balance = "0"
-            };
-
-            _store[id] = wallet;
-            if (!string.IsNullOrWhiteSpace(idempotencyKey))
-                _idem[idempotencyKey] = id;
-
-            return Task.FromResult(wallet);
+            // PRODUCTION: Wallet creation requires real database and blockchain integration
+            throw new InvalidOperationException("Wallet creation requires real database persistence and blockchain wallet generation. No Guid.NewGuid() wallet IDs or in-memory storage allowed in production.");
         }
 
         public Task<PaginatedResponse<WalletResponse>> ListAsync(int page, int perPage, WalletChain? chain, WalletStatus? status, CancellationToken ct)
         {
-            page = Math.Max(1, page);
-            perPage = Math.Clamp(perPage, 1, 100);
-
-            IEnumerable<WalletResponse> q = _store.Values;
-
-            if (chain.HasValue)
-                q = q.Where(w => w.Chain == chain.Value);
-            if (status.HasValue)
-                q = q.Where(w => w.Status == status.Value);
-
-            var total = q.Count();
-            var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)perPage));
-            var data = q
-                .OrderBy(w => w.CreatedAt)
-                .Skip((page - 1) * perPage)
-                .Take(perPage)
-                .ToList();
-
-            var resp = new PaginatedResponse<WalletResponse>
-            {
-                Data = data,
-                Pagination = new PaginationMeta
-                {
-                    Page = page,
-                    PerPage = perPage,
-                    Total = total,
-                    TotalPages = totalPages
-                }
-            };
-            return Task.FromResult(resp);
+            // PRODUCTION: Wallet listing requires real database integration
+            throw new InvalidOperationException("Wallet listing requires real database integration. No in-memory storage allowed in production.");
         }
 
         public Task<WalletResponse?> GetAsync(Guid walletId, CancellationToken ct)
         {
-            _store.TryGetValue(walletId, out var w);
-            return Task.FromResult(w);
+            // PRODUCTION: Wallet retrieval requires real database integration
+            throw new InvalidOperationException("Wallet retrieval requires real database integration. No in-memory storage allowed in production.");
         }
 
         public Task<WalletResponse?> PatchAsync(Guid walletId, WalletPatchRequest req, CancellationToken ct)
         {
-            if (!_store.TryGetValue(walletId, out var w))
-                return Task.FromResult<WalletResponse?>(null);
-
-            if (!string.IsNullOrWhiteSpace(req.Label))
-                w.Label = req.Label!;
-            if (req.Status.HasValue)
-                w.Status = req.Status.Value;
-
-            w.UpdatedAt = DateTime.UtcNow;
-            _store[walletId] = w;
-
-            return Task.FromResult<WalletResponse?>(w);
+            // PRODUCTION: Wallet update requires real database integration
+            throw new InvalidOperationException("Wallet update requires real database integration. No in-memory storage allowed in production.");
         }
 
         private void ValidateCreate(WalletCreateRequest req)
@@ -159,14 +92,8 @@ namespace KoreNet.API.Services
 
         private string GenerateAddressPlaceholder(WalletChain chain)
         {
-            return chain switch
-            {
-                WalletChain.ethereum or WalletChain.polygon or WalletChain.arbitrum or WalletChain.optimism
-                    => "0x" + string.Concat(Enumerable.Range(0, 40).Select(_ => "0123456789abcdef"[Random.Shared.Next(16)])),
-                WalletChain.bitcoin
-                    => "1" + string.Concat(Enumerable.Range(0, 33).Select(_ => "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"[Random.Shared.Next(58)])),
-                _ => Guid.NewGuid().ToString("N")
-            };
+            // PRODUCTION: Address generation requires real blockchain wallet creation
+            throw new InvalidOperationException("Address generation requires real blockchain wallet creation. No Random() address generation allowed in production.");
         }
     }
 }

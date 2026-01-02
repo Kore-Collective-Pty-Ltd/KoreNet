@@ -227,8 +227,8 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> IssueVirtualCardAsync(string vaultKoreId, string cardType, string cardholderName, bool vaultLinked = false, bool spendingEnabled = false)
         {
-            var cardId = Guid.NewGuid().ToString();
-            var cardDescription = $"{System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(cardType.Replace("_", " "))} ({cardholderName})";
+            // PRODUCTION: Card ID generation requires real card network integration
+            throw new InvalidOperationException("Card ID generation requires real card network integration (Visa, Mastercard, etc.). No Guid.NewGuid() card ID generation allowed in production.");
 
             await _auditTrail.LogAsync("IssueVirtualCard", new
             {
@@ -251,9 +251,8 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairExistingCardAsync(string vaultKoreId, string cardNumber, string expiryDate, string cvv, string cardholderName)
         {
-            var cardId = Guid.NewGuid().ToString();
-
-            var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
+            // PRODUCTION: Card ID generation requires real card network integration
+            throw new InvalidOperationException("Card ID generation requires real card network integration (Visa, Mastercard, etc.). No Guid.NewGuid() card ID generation allowed in production.");
             var encryptedCvv = await _encryption.EncryptAsync(cvv);
 
             var cardInfo = new

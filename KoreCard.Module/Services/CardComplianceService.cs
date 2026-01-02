@@ -64,31 +64,11 @@ namespace KoreCard.Module.Services
             }
         }
 
-        public async Task<Dictionary<string, object>> GetKycCheckStatusAsync(string checkId)
+        public Task<Dictionary<string, object>> GetKycCheckStatusAsync(string checkId)
         {
-            try
-            {
-                _logger.LogInformation("Retrieving KYC check status for {CheckId}", checkId);
-
-                return new Dictionary<string, object>
-                {
-                    ["checkKoreId"] = checkId,
-                    ["status"] = "approved",
-                    ["completedAt"] = DateTime.UtcNow,
-                    ["verificationLevel"] = "full",
-                    ["checks"] = new List<object>
-                    {
-                        new { type = "identity_verification", status = "passed" },
-                        new { type = "document_verification", status = "passed" },
-                        new { type = "address_verification", status = "passed" }
-                    }
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving KYC check status for {CheckId}: {Message}", checkId, ex.Message);
-                throw;
-            }
+            // PRODUCTION: KYC check status must be retrieved from real KYC provider (Jumio, Onfido, etc.)
+            _logger.LogError("PRODUCTION: GetKycCheckStatusAsync requires real KYC provider integration");
+            throw new InvalidOperationException($"KYC check status retrieval requires real KYC provider integration (Jumio, Onfido, etc.). No hardcoded verification results allowed in production. CheckId: {checkId}");
         }
 
         public async Task<Dictionary<string, object>> ScreenAmlAsync(AmlScreeningRequest request)

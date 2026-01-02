@@ -194,29 +194,9 @@ namespace Common.Fabric.Services
 
                 var barVerifications = new List<GoldBarVerification>();
 
-                foreach (var expectedBar in request.ExpectedBars)
-                {
-                    var verification = new GoldBarVerification
-                    {
-                        BarId = expectedBar.BarId,
-                        ExpectedWeightKg = expectedBar.WeightKg,
-                        MeasuredWeightKg = expectedBar.WeightKg + (Random.Shared.NextDouble() * 0.001 - 0.0005),
-                        ExpectedPurity = expectedBar.Purity,
-                        MeasuredPurity = expectedBar.Purity,
-                        SerialNumber = expectedBar.SerialNumber,
-                        IsLbmaGoodDelivery = expectedBar.IsLbmaGoodDelivery,
-                        AssayCertificateHash = ComputeSha256Hash($"{expectedBar.BarId}:{expectedBar.SerialNumber}"),
-                        LocationVerified = true,
-                        WeightWithinTolerance = true,
-                        PurityVerified = true,
-                        VerifiedAt = DateTime.UtcNow
-                    };
-
-                    verification.WeightWithinTolerance = 
-                        Math.Abs(verification.MeasuredWeightKg - verification.ExpectedWeightKg) < 0.01;
-
-                    barVerifications.Add(verification);
-                }
+                // PRODUCTION: Gold vault verification requires real IoT sensor integration
+                _logger.LogError("PRODUCTION: VerifyGoldVaultAsync requires real IoT sensor integration for weight/purity measurements");
+                throw new InvalidOperationException("Gold vault verification requires real IoT sensor integration for weight and purity measurements. No Random() weight variations allowed in production.");
 
                 var totalWeightKg = barVerifications.Sum(b => b.MeasuredWeightKg);
                 var allBarsVerified = barVerifications.TrueForAll(b => 
