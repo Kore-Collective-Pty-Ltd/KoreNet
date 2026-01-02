@@ -181,9 +181,6 @@ namespace Common.Fabric.Services
                     escrowSignatures.Add(sig);
                 }
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var releasePayload = new
                 {
                     escrowId = request.EscrowId,
@@ -366,9 +363,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Broadcasting settlement {SettlementId} to ULL", settlementId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var targets = new[] 
                 { 
@@ -589,9 +583,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("PRODUCTION: Executing SWIFT transfer via Alliance Gateway for UETR {UETR}", uetr);
                 
                 var timestamp = DateTime.UtcNow;
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var transferPayload = new
                 {

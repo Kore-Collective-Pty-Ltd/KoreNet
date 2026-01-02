@@ -21,16 +21,10 @@ namespace Common.Fabric.Models
         public bool IncludePositions { get; set; } = true;
         public bool IncludeBankSummaries { get; set; } = true;
         public string RequestedBy { get; set; } = string.Empty;
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     }
 
     public class OmegaUltraVisibilityReport
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public string Mode { get; set; } = "READ_ONLY";
         public string Version { get; set; } = "7.7.7";
@@ -114,9 +108,6 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraRequiredAction
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string ActionType { get; set; } = string.Empty;
         public string Priority { get; set; } = "MEDIUM"; // LOW, MEDIUM, HIGH, CRITICAL
         public string Description { get; set; } = string.Empty;
@@ -145,9 +136,6 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraAuditEntry
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public string Operation { get; set; } = string.Empty;
         public string Actor { get; set; } = string.Empty;
@@ -169,9 +157,6 @@ namespace Common.Fabric.Models
     public class OmegaUltraKrptHeader
     {
         public string Version { get; set; } = "v1.0.0";
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ExpiresAt { get; set; }
         public string Issuer { get; set; } = "OMEGA_ULTRA_ENGINE";
@@ -244,9 +229,6 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraKrptAuditMetadata
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string ComplianceFramework { get; set; } = "OMEGA_ULTRA_ENGINE_v1.0";
         public List<string> RegulatoryFlags { get; set; } = new() { "AML", "KYC", "SANCTIONS" };
         public string RetentionPeriod { get; set; } = "P7Y";
@@ -266,9 +248,6 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraBankLetter
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public string BankName { get; set; } = string.Empty;
         public string BankAddress { get; set; } = string.Empty;
@@ -301,9 +280,6 @@ namespace Common.Fabric.Models
             new() { Name = "Notary Public", Title = "Notary", Role = "Legal Witness" }
         };
         public DateTime SignatureDate { get; set; } = DateTime.UtcNow;
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     }
 
     public class OmegaUltraSignatory
@@ -322,16 +298,10 @@ namespace Common.Fabric.Models
         public string Mode { get; set; } = "READ_ONLY";
         public OmegaUltraVisibilityRequest? VisibilityRequest { get; set; }
         public string RequestedBy { get; set; } = string.Empty;
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     }
 
     public class OmegaUltraKrptTriggerResponse
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string Status { get; set; } = "QUEUED";
         public DateTime QueuedAt { get; set; } = DateTime.UtcNow;
         public string Mode { get; set; } = "READ_ONLY";

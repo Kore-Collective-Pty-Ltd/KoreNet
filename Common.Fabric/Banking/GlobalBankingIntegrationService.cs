@@ -220,9 +220,6 @@ namespace Common.Fabric.Banking
     {
         public string Operation { get; set; } = string.Empty;
         public Dictionary<string, object> Parameters { get; set; } = new();
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     }
 
     public class UniversalApiResponse
