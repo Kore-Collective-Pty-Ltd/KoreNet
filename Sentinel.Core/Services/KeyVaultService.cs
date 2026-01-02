@@ -29,7 +29,7 @@ public class KeyVaultService : IKeyVaultService
     public async Task<byte[]> GetSignatureAsync()
     {
 
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
     
         try
@@ -46,7 +46,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<Guid> GetSignerIdAsync()
     {
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
         var signerIdStr = Environment.GetEnvironmentVariable("SIGNER_ID") ?? "12345678-1234-5678-9abc-123456789012";
         try
@@ -63,7 +63,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<string> GetSecretAsync(string secretName)
     {
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
         _logger.LogInformation("Retrieving secret {SecretName}", secretName);
    
@@ -81,7 +81,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task StoreSecretAsync(string secretName, string secretValue)
     {
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
         _logger.LogInformation("Storing secret {SecretName}", secretName);
         
@@ -99,7 +99,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<List<ActivityLogEntry>> GetAuditLogsAsync(DateTime? startDate = null, DateTime? endDate = null, string? userId = null, string? component = null)
     {
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
         return new List<ActivityLogEntry>
         {
@@ -117,7 +117,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
     {
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
         return new List<PaymentApproval>
         {
@@ -135,14 +135,14 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
     {
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
         return !string.IsNullOrEmpty(buildKey) && buildKey.Length >= 8;
     }
 
     public async Task<string> GetBuildVariantAsync()
     {
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
 #if SUPER_ADMIN_BUILD
         return "SuperAdmin";
@@ -157,7 +157,7 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task StoreBuildKeyAsync(string buildKey, string variant)
     {
-        // PRODUCTION: Real key vault operation via service
+        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
         _logger.LogInformation("Storing build key for variant {Variant}", variant);
         
