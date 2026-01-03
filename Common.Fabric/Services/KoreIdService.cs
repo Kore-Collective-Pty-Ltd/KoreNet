@@ -330,6 +330,9 @@ namespace Common.Fabric.Services
 
         public string GeneratePdfSpecificationKoreId(string idType, string currency)
         {
+            var s4 = "0000";
+            var s5 = "0000";
+            var s6 = "000000000000";
             var utcNow = DateTime.UtcNow;
             var datePrefix = utcNow.ToString("ddMMyy");
             
