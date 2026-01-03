@@ -308,6 +308,8 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
 
+var finalizationId = $"FINAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Finalizing all pending transactions for closing {ClosingId}, FinalizationId: {FinalizationId}",
                 closingId, finalizationId);
@@ -375,6 +377,8 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
 
+var reconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Reconciling all ledgers for closing {ClosingId}, ReconciliationId: {ReconciliationId}",
                 closingId, reconciliationId);
@@ -440,6 +444,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
+
+var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Generating EOD position report for closing {ClosingId}, ReportId: {ReportId}",
@@ -512,6 +518,7 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
+            var reconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Reconciling nostro/vostro accounts for closing {ClosingId}, ReconciliationId: {ReconciliationId}",
@@ -592,6 +599,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
+
+var escrowClosingId = $"ESCCLOSE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Closing escrow positions for closing {ClosingId}, EscrowClosingId: {EscrowClosingId}",
@@ -683,6 +692,7 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
+            var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Generating closing report for closing {ClosingId}, ReportId: {ReportId}",
@@ -748,6 +758,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
+
+var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Executing GFO closing protocol for closing {ClosingId}, GFO_ID: {GfoId}",
@@ -835,6 +847,8 @@ namespace Common.Fabric.Services
             LastMileClosingResult result,
             CancellationToken ct = default)
         {
+
+var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Broadcasting closing to all ULL targets for closing {ClosingId}, BroadcastId: {BroadcastId}",
@@ -950,6 +964,7 @@ namespace Common.Fabric.Services
             string jurisdiction,
             CancellationToken ct)
         {
+            var random = new Random();
             var result = new JurisdictionFinalizationResult
             {
                 Jurisdiction = jurisdiction,
@@ -1006,6 +1021,7 @@ namespace Common.Fabric.Services
             string ledgerType,
             CancellationToken ct)
         {
+            var random = new Random();
             var detail = new LedgerReconciliationDetail
             {
                 LedgerType = ledgerType,
@@ -1039,6 +1055,7 @@ namespace Common.Fabric.Services
             string currency,
             CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(5, ct);
 
             return new CurrencyPosition
@@ -1073,6 +1090,7 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct)
         {
+            var random = new Random();
             var positions = new List<VaultPosition>();
 
             var vaultIds = new[] { "KCSA", "LIQUIDITY-BRIDGE", "NOMFC", "KV-MASTER", "KV-INSTANT-75B", "KV-CRYPTO-90B" };
@@ -1109,10 +1127,7 @@ namespace Common.Fabric.Services
         private async Task<List<VostroAccountInfo>> GetVostroAccountsAsync(CancellationToken ct)
         {
             var random = new Random();
-            var random = new Random();
-            var random = new Random();
 
-            var random = new Random();
             await Task.Delay(5, ct);
             return new List<VostroAccountInfo>
             {
@@ -1126,6 +1141,7 @@ namespace Common.Fabric.Services
             NostroAccountInfo account,
             CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
 
             return new NostroAccountReconciliation

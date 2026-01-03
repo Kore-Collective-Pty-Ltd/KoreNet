@@ -288,6 +288,7 @@ namespace Common.Fabric.Services
             OmegaUniversalVisibilityRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaUniversalVisibilityResult
             {
                 OperationId = operationId,
@@ -346,6 +347,7 @@ namespace Common.Fabric.Services
             OmegaLedgerMergeRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaLedgerMergeResult
             {
                 OperationId = operationId,
@@ -397,6 +399,7 @@ namespace Common.Fabric.Services
             OmegaKoreLedgerSyncRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaKoreLedgerSyncResult
             {
                 OperationId = operationId,
@@ -442,6 +445,7 @@ namespace Common.Fabric.Services
             OmegaInfinityVaultToBankRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaInfinityVaultToBankResult
             {
                 OperationId = operationId,
@@ -487,6 +491,7 @@ namespace Common.Fabric.Services
             OmegaBeneficiaryTraceRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaBeneficiaryTraceFullResult
             {
                 OperationId = operationId,
@@ -532,6 +537,7 @@ namespace Common.Fabric.Services
             OmegaUllEscReconciliationRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaUllEscReconciliationResult
             {
                 OperationId = operationId,
@@ -578,6 +584,7 @@ namespace Common.Fabric.Services
             OmegaSwiftIsoGpiVisibilityRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaSwiftIsoGpiVisibilityResult
             {
                 OperationId = operationId,
@@ -627,6 +634,7 @@ namespace Common.Fabric.Services
             OmegaLickUltimateSignatureRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaLickUltimateSignatureResult
             {
                 OperationId = operationId,
@@ -674,6 +682,7 @@ namespace Common.Fabric.Services
             OmegaKrptGlobalBroadcastRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaKrptGlobalBroadcastResult
             {
                 OperationId = operationId,
@@ -720,6 +729,7 @@ namespace Common.Fabric.Services
             OmegaRegulatorPrimeSyncRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaRegulatorPrimeSyncResult
             {
                 OperationId = operationId,
@@ -770,6 +780,7 @@ namespace Common.Fabric.Services
             OmegaMobileAppVisibilitySyncRequest request,
             CancellationToken ct = default)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new OmegaMobileAppVisibilitySyncResult
             {
                 OperationId = operationId,
@@ -813,6 +824,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaVaultVisibilityEntry>> GatherVaultVisibilityAsync(CancellationToken ct)
         {
+            decimal GenerateRandomBalance() => throw new InvalidOperationException("PRODUCTION: Real balance must come from Fabric.Data");
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaVaultVisibilityEntry>
             {
@@ -990,6 +1002,7 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaBroadcastTargetEntry> BroadcastToTargetSystemAsync(string system, string operationId, CancellationToken ct)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new OmegaBroadcastTargetEntry { TargetSystem = system, BroadcastSuccess = true, BroadcastTimestamp = DateTime.UtcNow, OperationId = operationId };
         }
