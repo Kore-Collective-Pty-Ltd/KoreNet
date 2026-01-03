@@ -221,6 +221,8 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
 
+var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Generating global visibility report {ReportId}",
                 reportId);
@@ -266,6 +268,8 @@ namespace Common.Fabric.Services
             string resolutionId,
             CancellationToken ct = default)
         {
+
+var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Syncing all ledgers for resolution {ResolutionId}, SyncId: {SyncId}",
@@ -339,6 +343,8 @@ namespace Common.Fabric.Services
             GlobalClearingResolutionResult result,
             CancellationToken ct = default)
         {
+
+var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Broadcasting to all ULL targets for resolution {ResolutionId}, BroadcastId: {BroadcastId}",
@@ -419,6 +425,8 @@ namespace Common.Fabric.Services
             string resolutionId,
             CancellationToken ct = default)
         {
+
+var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Executing GFO protocol for resolution {ResolutionId}, GFO_ID: {GfoId}",

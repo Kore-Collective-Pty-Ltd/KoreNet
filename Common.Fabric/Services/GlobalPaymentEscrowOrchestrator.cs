@@ -208,6 +208,7 @@ namespace Common.Fabric.Services
             string paymentId, 
             CancellationToken ct = default)
         {
+            var escrowDetails = new { EscrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}", Status = "Active" };
             try
             {
                 _logger.LogInformation("PRODUCTION: Verifying escrow for payment {PaymentId}", paymentId);
@@ -240,6 +241,7 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
+            var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation(
