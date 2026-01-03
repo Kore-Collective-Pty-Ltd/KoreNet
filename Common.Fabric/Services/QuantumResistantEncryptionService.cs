@@ -141,6 +141,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<LatticeEncryptionResult> EncryptAsync(LatticeEncryptionRequest request, CancellationToken ct = default)
         {
+            var encryptionId = $"ENC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Encrypting data with quantum-resistant encryption for key {KeyId}", 
@@ -472,6 +473,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<HybridEncryptionResult> HybridEncryptAsync(HybridEncryptionRequest request, CancellationToken ct = default)
         {
+            var hybridId = $"HYBRID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Performing hybrid quantum-resistant encryption for key {KeyId}", 

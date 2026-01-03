@@ -181,6 +181,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "GenericManualOpsConnector: SWIFT MT103 transfer {TransferId} requires manual execution",
                 instruction.TransferId);
@@ -300,6 +301,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "GenericManualOpsConnector: Generating Ops Note for {TransferId}",
                 instruction.TransferId);
