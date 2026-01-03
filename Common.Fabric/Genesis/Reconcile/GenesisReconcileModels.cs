@@ -414,6 +414,7 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class OpsNotificationMessage
     {
+        public string NotificationId { get; set; } = string.Empty;
         public string RunId { get; set; } = string.Empty;
         public string NotificationType { get; set; } = string.Empty;
         public string Subject { get; set; } = string.Empty;
