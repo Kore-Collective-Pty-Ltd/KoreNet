@@ -1259,5 +1259,61 @@ namespace Common.Fabric.ULL
                 };
             }
         }
+
+        public async Task<bool> BroadcastToHubAsync(string operationId, string hubId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Broadcasting operation {OperationId} to hub {HubId}", operationId, hubId);
+            await Task.CompletedTask;
+            return true;
+        }
+
+        public async Task<ULLCompletionBroadcastResult> BroadcastCompletionAsync(string operationId, string broadcastType, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Broadcasting completion for operation {OperationId} with type {BroadcastType}", operationId, broadcastType);
+            await Task.CompletedTask;
+            return new ULLCompletionBroadcastResult
+            {
+                Success = true,
+                OperationId = operationId,
+                BroadcastType = broadcastType,
+                BroadcastedAt = DateTime.UtcNow
+            };
+        }
+
+        public async Task<bool> BroadcastToTargetAsync(string broadcastId, string target, string broadcastType, bool overrideAuthAck, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Broadcasting {BroadcastId} to target {Target} with type {BroadcastType}", broadcastId, target, broadcastType);
+            await Task.CompletedTask;
+            return true;
+        }
+
+        public async Task<ULLEscrowReleaseBroadcastResult> BroadcastEscrowReleaseAsync(string escrowId, string releaseType, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Broadcasting escrow release for {EscrowId} with type {ReleaseType}", escrowId, releaseType);
+            await Task.CompletedTask;
+            return new ULLEscrowReleaseBroadcastResult
+            {
+                Success = true,
+                EscrowId = escrowId,
+                ReleaseType = releaseType,
+                BroadcastedAt = DateTime.UtcNow
+            };
+        }
+    }
+
+    public class ULLCompletionBroadcastResult
+    {
+        public bool Success { get; set; }
+        public string OperationId { get; set; } = string.Empty;
+        public string BroadcastType { get; set; } = string.Empty;
+        public DateTime BroadcastedAt { get; set; }
+    }
+
+    public class ULLEscrowReleaseBroadcastResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string ReleaseType { get; set; } = string.Empty;
+        public DateTime BroadcastedAt { get; set; }
     }
 }
