@@ -509,7 +509,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             string? uetr = null,
             CancellationToken ct = default)
         {
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            uetr ??= $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "AccessBankSATreasuryConnector: Querying status for {BankReference}",
                 bankReference);
@@ -667,8 +667,6 @@ namespace Common.Fabric.Services.TreasuryTransfer
             string transferType,
             CancellationToken ct)
         {
-            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var requestBody = JsonSerializer.Serialize(new
             {
