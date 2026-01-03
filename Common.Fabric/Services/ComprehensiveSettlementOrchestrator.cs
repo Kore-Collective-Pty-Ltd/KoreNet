@@ -214,6 +214,7 @@ namespace Common.Fabric.Services
             string dealId,
             CancellationToken ct = default)
         {
+            var verificationId = $"VERIF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Verifying and broadcasting deal {DealId} to ULL", dealId);
@@ -272,6 +273,7 @@ namespace Common.Fabric.Services
             string dealId,
             CancellationToken ct = default)
         {
+            var resyncId = $"RESYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Executing KIP resync for deal {DealId}", dealId);
@@ -322,6 +324,7 @@ namespace Common.Fabric.Services
             string dealId,
             CancellationToken ct = default)
         {
+            var resyncId = $"RESYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Executing ITT resync for deal {DealId}", dealId);
@@ -373,6 +376,7 @@ namespace Common.Fabric.Services
             string dealId,
             CancellationToken ct = default)
         {
+            var releaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Executing release workflow for deal {DealId}", dealId);
@@ -438,6 +442,7 @@ namespace Common.Fabric.Services
             string dealId,
             CancellationToken ct = default)
         {
+            var postingId = $"POST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Executing dual posting for deal {DealId}", dealId);
@@ -483,6 +488,7 @@ namespace Common.Fabric.Services
             string dealId,
             CancellationToken ct = default)
         {
+            var packId = $"PACK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating audit pack for deal {DealId}", dealId);
@@ -533,6 +539,7 @@ namespace Common.Fabric.Services
             string dealId,
             CancellationToken ct = default)
         {
+            var documentId = $"DOC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating comprehensive PDF documentation for deal {DealId}", dealId);
