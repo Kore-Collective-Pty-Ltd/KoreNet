@@ -368,6 +368,9 @@ namespace Common.Fabric.Services
         public DateTime ExecutedAt { get; set; }
         public string ResultHash { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public DateTime CompletedAt { get; set; }
     }
 
     /// <summary>

@@ -101,6 +101,8 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
 
+var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             try
             {
                 _logger.LogInformation("UAL: Executing operation {OperationType} with ID {OperationId}",
@@ -159,6 +161,8 @@ namespace Common.Fabric.Services
             List<UALOperationRequest> requests,
             CancellationToken ct = default)
         {
+
+var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
@@ -542,8 +546,6 @@ namespace Common.Fabric.Services
         public async Task<UALHealthData> GetSystemHealthAsync(CancellationToken ct = default)
         {
             var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var workflowId = $"WORKFLOW-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("UAL: Fetching system health");
@@ -845,6 +847,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
 
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("UAL: Orchestrating workflow {WorkflowType} with ID {WorkflowId}",

@@ -208,6 +208,14 @@ namespace Common.Fabric.Services
             string paymentId, 
             CancellationToken ct = default)
         {
+            var escrowDetails = new { 
+                EscrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}", 
+                Status = "Active",
+                State = "FUNDED",
+                ConditionsMet = 5,
+                TotalConditions = 5,
+                IsRegulatory = true
+            };
             try
             {
                 _logger.LogInformation("PRODUCTION: Verifying escrow for payment {PaymentId}", paymentId);
@@ -240,6 +248,7 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
+            var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation(
@@ -550,9 +559,15 @@ namespace Common.Fabric.Services
 
     public class EscrowConditionVerificationResult
     {
+        public string EscrowId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public bool Bypassed { get; set; }
+        public string Message { get; set; } = string.Empty;
         public bool AllConditionsMet { get; set; }
+        public int ConditionsMet { get; set; }
         public int ConditionsVerified { get; set; }
         public int TotalConditions { get; set; }
+        public DateTime VerifiedAt { get; set; }
     }
 
     // REMOVED: SimulationDetails class - simulation mode not supported in production

@@ -376,6 +376,8 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
 
+var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating global closing visibility report {ReportId}",
                 reportId);
@@ -423,6 +425,8 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
+
+var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Syncing all ledgers globally for closing {GlobalClosingId}, SyncId: {SyncId}",
@@ -496,6 +500,8 @@ namespace Common.Fabric.Services
             GlobalLastMileClosingResult result,
             CancellationToken ct = default)
         {
+
+var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Broadcasting to all ULL targets for global closing {GlobalClosingId}, BroadcastId: {BroadcastId}",
@@ -578,6 +584,8 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
+
+var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Executing GFO protocol for global closing {GlobalClosingId}, GFO_ID: {GfoId}",
@@ -784,6 +792,8 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
 
+var packId = $"PACK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating global closing report pack for {GlobalClosingId}, PackId: {PackId}",
                 globalClosingId, packId);
@@ -914,6 +924,8 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
+
+var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Concluding escrow contracts for global closing {GlobalClosingId}, ConclusionId: {ConclusionId}",
@@ -1303,10 +1315,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateTamperLockAnchorAsync(EscrowConclusionResult result, CancellationToken ct)
         {
             var random = new Random();
-            var random = new Random();
-            var random = new Random();
 
-            var random = new Random();
             await Task.Delay(10, ct);
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"TAMPER_LOCK:{result.ConclusionId}:{result.TotalConcluded}:{result.TotalPreserved}:{timestamp}";
@@ -1346,6 +1355,7 @@ namespace Common.Fabric.Services
         {
             await Task.Delay(10, ct);
 
+            var random = new Random();
             return new JurisdictionClosingVisibility
             {
                 Jurisdiction = jurisdiction,
@@ -1378,10 +1388,7 @@ namespace Common.Fabric.Services
         private async Task<List<EscrowClosingVisibility>> GetEscrowClosingVisibilityAsync(CancellationToken ct)
         {
             var random = new Random();
-            var random = new Random();
-            var random = new Random();
 
-            var random = new Random();
             await Task.Delay(10, ct);
             var escrows = new List<EscrowClosingVisibility>();
 
@@ -1404,6 +1411,7 @@ namespace Common.Fabric.Services
             string jurisdiction,
             CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
 
             return new JurisdictionClosingMetric
@@ -1561,12 +1569,7 @@ namespace Common.Fabric.Services
         {
             var notarizationId = $"NOTAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var notarizationId = $"NOTAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
-            var notarizationId = $"NOTARIZE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var workflowId = $"WORKFLOW-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // PRODUCTION: Global closing ID generation requires real KoreID service integration
             throw new InvalidOperationException("Global closing ID generation requires real KoreID service integration. No Guid.NewGuid() closing IDs allowed in production.");
         }
@@ -1583,11 +1586,11 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Executing global release workflow {WorkflowId} for closing {GlobalClosingId}",
                 workflowId, globalClosingId);
-
             var result = new GlobalReleaseWorkflowResult
             {
                 WorkflowId = workflowId,
@@ -1752,11 +1755,11 @@ namespace Common.Fabric.Services
             string documentType,
             CancellationToken ct = default)
         {
+            var notarizationId = $"NOTAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating four-signatory notarization {NotarizationId} for {DocumentType}",
                 notarizationId, documentType);
-
             var result = new GlobalClosingNotarizationResult
             {
                 NotarizationId = notarizationId,
@@ -1967,8 +1970,6 @@ namespace Common.Fabric.Services
         private async Task<JurisdictionSSI> GetJurisdictionSSIAsync(string jurisdiction, CancellationToken ct)
         {
             var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await Task.Delay(10, ct);
 
             var ssi = new JurisdictionSSI
@@ -2103,11 +2104,11 @@ namespace Common.Fabric.Services
             string transactionId,
             CancellationToken ct = default)
         {
+            var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating comprehensive trace documentation {TraceId} for transaction {TransactionId}",
                 traceId, transactionId);
-
             var result = new ComprehensiveTraceDocumentation
             {
                 TraceId = traceId,
@@ -2265,8 +2266,6 @@ namespace Common.Fabric.Services
         private List<TraceEntry> GenerateTraceEntries(string source, int count)
         {
             var kipId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var kipId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var kipId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var entries = new List<TraceEntry>();
             for (int i = 0; i < count; i++)
@@ -2290,6 +2289,7 @@ namespace Common.Fabric.Services
             string globalClosingId,
             CancellationToken ct = default)
         {
+            var kipId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_LAST_MILE_CLOSING: Generating KIP Report Pack {KIPId} for closing {GlobalClosingId}",
@@ -2303,7 +2303,6 @@ namespace Common.Fabric.Services
                 Template = "KoreCollective",
                 Sections = new List<GlobalClosingKIPSection>()
             };
-
             try
             {
                 // Section 1: Transaction Core

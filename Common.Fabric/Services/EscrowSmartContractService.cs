@@ -59,6 +59,8 @@ namespace Common.Fabric.Services
             CreateEscrowRequest request, 
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            string GetProductionContractAddress() => throw new InvalidOperationException("PRODUCTION: Real contract address must come from configuration");
             try
             {
                 _logger.LogInformation("Creating escrow on chain {Chain} for beneficiary {Beneficiary}", 
@@ -121,6 +123,7 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Funding escrow {EscrowId}", escrowId);
@@ -170,6 +173,7 @@ namespace Common.Fabric.Services
             string conditionHash, 
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Verifying condition {ConditionHash} for escrow {EscrowId}", 
@@ -222,6 +226,7 @@ namespace Common.Fabric.Services
             string complianceHash, 
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Verifying compliance for escrow {EscrowId}", escrowId);
@@ -273,6 +278,7 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Releasing escrow {EscrowId}", escrowId);
@@ -367,6 +373,8 @@ namespace Common.Fabric.Services
 
         public async Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default)
         {
+            var address = "0x0000000000000000000000000000000000000000";
+            var chain = "ethereum";
             // PRODUCTION: Real escrow smart contract operation via service
             await Task.CompletedTask;
             
@@ -384,6 +392,7 @@ namespace Common.Fabric.Services
 
         private static string GenerateEscrowId(string chain)
         {
+            var uniqueId = $"UID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // Generate a valid Ethereum address format (40 hex chars = 20 bytes)
             // This is required for blockchain operations like eth_estimateGas
             using var sha256 = SHA256.Create();
