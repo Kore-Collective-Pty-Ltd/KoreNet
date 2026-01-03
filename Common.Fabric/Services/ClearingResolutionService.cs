@@ -236,6 +236,7 @@ namespace Common.Fabric.Services
             string transactionReference,
             CancellationToken ct = default)
         {
+            var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Classifying delay cause for {TransactionReference}, TraceId: {TraceId}",
                 transactionReference, traceId);

@@ -114,6 +114,10 @@ namespace Common.Fabric.Models
         public int ReconciledTransactions { get; set; }
         public int UnreconciledTransactions { get; set; }
         public bool IsReconciled { get; set; }
+        public string ReleaseId { get; set; } = string.Empty;
+        public decimal SettlementAmount { get; set; }
+        public decimal CreditAmount { get; set; }
+        public decimal Difference { get; set; }
     }
 
     public class SettlementReconciliationResult

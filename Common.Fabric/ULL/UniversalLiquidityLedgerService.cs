@@ -18,6 +18,20 @@ namespace Common.Fabric.ULL
         Task<ULLLiquiditySnapshot> ComputeGlobalLiquidityAsync(DateTime timestamp, CancellationToken ct = default);
         Task<ULLComplianceResult> ValidateGlobalComplianceAsync(CancellationToken ct = default);
         Task<ULLBankingIntegrationResult> IntegrateGlobalBankingAsync(List<string> bankIds, CancellationToken ct = default);
+        
+        // Additional methods for GlobalReleaseOrchestrator
+        Task<ULLSyncResult> SyncLedgerAsync(string ledgerId, CancellationToken ct = default);
+        Task<ULLMergeResult> MergeLedgerAsync(string sourceLedgerId, string targetLedgerId, CancellationToken ct = default);
+        Task<Services.BlockchainAnchorResult> AnchorToBlockchainAsync(string operationId, CancellationToken ct = default);
+        Task<ULLAuthAckResult> OverrideAuthAckAsync(string operationId, CancellationToken ct = default);
+        Task<ULLCreditResult> CreditAccountAsync(string accountId, decimal amount, string currency, CancellationToken ct = default);
+        Task<Models.ReconciliationResult> ReconcileSettlementAsync(string releaseId, decimal amount, string currency, CancellationToken ct = default);
+        Task<ULLSmartContractSyncResult> SyncToSmartContractAsync(string contractAddress, CancellationToken ct = default);
+        Task<ULLGovernanceResult> RecordInGovernanceLedgerAsync(string operationId, object data, CancellationToken ct = default);
+        Task<ULLComplianceLedgerResult> RecordInComplianceLedgerAsync(string operationId, object data, CancellationToken ct = default);
+        Task<decimal> GetAvailableBalanceAsync(string accountId, string currency, CancellationToken ct = default);
+        Task<ULLAccountSyncResult> SyncAllAccountsAsync(CancellationToken ct = default);
+        Task<ULLFinalSyncResult> ExecuteFinalSyncAsync(string operationId, CancellationToken ct = default);
     }
 
     public class UniversalLiquidityLedgerService : IUniversalLiquidityLedgerService
