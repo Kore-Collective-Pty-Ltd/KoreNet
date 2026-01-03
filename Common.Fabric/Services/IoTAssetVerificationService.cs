@@ -407,6 +407,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<DigitalTwinResult> CreateDigitalTwinAsync(DigitalTwinRequest request, CancellationToken ct = default)
         {
+            var digitalTwinId = $"DTWIN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Creating digital twin for asset {AssetId}", request.AssetId);
