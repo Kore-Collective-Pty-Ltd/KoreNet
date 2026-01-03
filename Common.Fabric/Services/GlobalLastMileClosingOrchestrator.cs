@@ -1411,6 +1411,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
 
             return new JurisdictionClosingMetric
