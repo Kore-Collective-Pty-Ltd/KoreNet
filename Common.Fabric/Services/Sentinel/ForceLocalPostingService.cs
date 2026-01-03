@@ -629,6 +629,8 @@ namespace Common.Fabric.Services.Sentinel
             CancellationToken ct)
         {
 
+var queueId = $"QUEUE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             var payload = new TreasuryOpsQueuePayload
             {
                 QueueId = queueId,
@@ -672,6 +674,8 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
+
+var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var payload = new SentinelConsolePayload
             {
@@ -726,6 +730,8 @@ namespace Common.Fabric.Services.Sentinel
             CancellationToken ct)
         {
 
+var notificationId = $"NOTIF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             var payload = new
             {
                 notificationId,
@@ -774,6 +780,7 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
+            var emailId = $"EMAIL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var recipient = $"treasury@{instruction.Beneficiary.BankName.ToLower().Replace(" ", "")}.com";
 
             var payload = new
@@ -826,6 +833,8 @@ namespace Common.Fabric.Services.Sentinel
             CancellationToken ct)
         {
 
+var mt199Id = $"MT199-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             var payload = new BankNotificationPayload
             {
                 NotificationId = mt199Id,
@@ -871,6 +880,8 @@ namespace Common.Fabric.Services.Sentinel
             PostingInstruction instruction,
             CancellationToken ct)
         {
+
+var gpiId = $"GPI-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var payload = new
             {
@@ -985,6 +996,8 @@ namespace Common.Fabric.Services.Sentinel
             string reason,
             CancellationToken ct = default)
         {
+
+var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogWarning(
                 "FORCE_LOCAL_POSTING_EXECUTION: Escalating instruction {InstructionId}. Reason: {Reason}",
