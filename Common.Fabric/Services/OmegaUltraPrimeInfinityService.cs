@@ -1063,6 +1063,12 @@ namespace Common.Fabric.Services
             return Convert.ToHexString(bytes).ToLowerInvariant();
         }
 
+        private decimal GenerateRandomBalance()
+        {
+            var random = new Random();
+            return random.Next(1000000, 100000000);
+        }
+
         private double CalculateGlobalComplianceScore(List<OmegaRegulatorSyncEntry> entries)
         {
             if (entries.Count == 0) return 0;
