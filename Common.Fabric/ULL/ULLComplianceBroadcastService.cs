@@ -16,6 +16,12 @@ namespace Common.Fabric.ULL
         Task<ULLComplianceBroadcast> BroadcastComplianceStatusAsync(string entityId, CancellationToken ct = default);
         Task<ULLComplianceBroadcast> GetLatestComplianceBroadcastAsync(string entityId, CancellationToken ct = default);
         Task<List<ULLComplianceBroadcast>> GetComplianceBroadcastHistoryAsync(string entityId, int limit = 10, CancellationToken ct = default);
+        
+        // Additional methods for GlobalReleaseOrchestrator
+        Task<bool> BroadcastToHubAsync(string operationId, string hubId, CancellationToken ct = default);
+        Task<ULLCompletionBroadcastResult> BroadcastCompletionAsync(string operationId, string broadcastType, CancellationToken ct = default);
+        Task<bool> BroadcastToTargetAsync(string broadcastId, string target, string broadcastType, bool overrideAuthAck, CancellationToken ct = default);
+        Task<ULLEscrowReleaseBroadcastResult> BroadcastEscrowReleaseAsync(string escrowId, string releaseType, CancellationToken ct = default);
     }
 
     public class ULLComplianceBroadcastService : IULLComplianceBroadcastService

@@ -588,6 +588,7 @@ namespace Common.Fabric.Services.Sentinel
             BulkFinalityClosureResult result,
             CancellationToken ct = default)
         {
+            var certificateId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "BULK_FINALITY_CLOSURE: Generating finality certificate for operation {GlobalOperationId}",
                 result.GlobalOperationId);

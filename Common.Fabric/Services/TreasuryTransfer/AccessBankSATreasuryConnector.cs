@@ -133,10 +133,6 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             if (string.IsNullOrWhiteSpace(json))
                 return "";
             
@@ -309,6 +305,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
                 "AccessBankSATreasuryConnector: Executing intrabank transfer {TransferId}",
                 instruction.TransferId);
 
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
 
             // Execute via OpenBanking API if available
@@ -358,6 +356,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "AccessBankSATreasuryConnector: Executing domestic transfer {TransferId}",
                 instruction.TransferId);
@@ -411,6 +411,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "AccessBankSATreasuryConnector: Executing SWIFT MT103 transfer {TransferId}",
                 instruction.TransferId);
@@ -507,6 +509,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             string? uetr = null,
             CancellationToken ct = default)
         {
+            uetr ??= $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "AccessBankSATreasuryConnector: Querying status for {BankReference}",
                 bankReference);
@@ -573,6 +576,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var opsNote = new BankOpsNote
             {

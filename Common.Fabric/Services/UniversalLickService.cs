@@ -59,6 +59,7 @@ namespace Common.Fabric.Services
             string signerId, 
             CancellationToken ct = default)
         {
+            var nonce = $"NONCE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating LICK signature for signer {SignerId}", signerId);

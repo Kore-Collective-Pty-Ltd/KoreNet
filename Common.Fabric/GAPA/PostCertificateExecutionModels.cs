@@ -512,6 +512,7 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class GlobalFinalReleaseCompletedEvent
     {
+        public string EventId { get; set; } = string.Empty;
 
         public string EventType { get; set; } = "GlobalFinalReleaseCompleted";
 
@@ -641,6 +642,7 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class SentinelExecuteLocalPostingAction
     {
+        public string ActionId { get; set; } = string.Empty;
         public string ActionType { get; set; } = "EXECUTE_LOCAL_POSTING";
 
 
