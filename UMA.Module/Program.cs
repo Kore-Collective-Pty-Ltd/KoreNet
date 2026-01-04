@@ -24,8 +24,25 @@ builder.Services.AddHttpClient("UMA", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
+// Add HTTP client for Fabric.Data gRPC/REST
+builder.Services.AddHttpClient("FabricData", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["FabricData:BaseUrl"] ?? "http://fabric-data:8080");
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-FiatUMA/7.7.7");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
+
+// Add HTTP client for Kore Orchestrator
+builder.Services.AddHttpClient("KoreOrchestrator", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KoreNet:ApiBaseUrl"] ?? "https://api.korenet.cloud");
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-FiatUMA/7.7.7");
+    client.Timeout = TimeSpan.FromSeconds(90);
+});
+
 // Add module services
 builder.Services.AddScoped<IUMAService, UMAService>();
+builder.Services.AddScoped<IFiatUMAService, FiatUMAService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
