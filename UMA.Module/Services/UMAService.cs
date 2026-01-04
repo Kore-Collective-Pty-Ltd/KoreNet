@@ -1,8 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Common.Fabric.Audit;
-using Common.Fabric.Logging;
+using UMA.Module.Infrastructure;
 using Microsoft.Extensions.Logging;
 using UMA.Module.Models;
 
