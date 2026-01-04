@@ -100,7 +100,7 @@ namespace KoreNet.API.Services
         {
             if (string.IsNullOrWhiteSpace(koreId))
             {
-                return "REF"PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpperInvariant();
+                return "REFPRODUCTION_KOREID_REQUIRED";
             }
 
             var compact = koreId.Replace("/", "").Replace("-", "").Replace(" ", "");
