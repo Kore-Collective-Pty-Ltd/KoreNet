@@ -53,6 +53,51 @@ except ImportError:
     PILLOW_AVAILABLE = False
     print("Warning: Pillow not installed. Dynamic stamp generation will be limited.")
 
+# PDF Normalization to fix compatibility issues
+try:
+    from pypdf import PdfReader, PdfWriter
+    PYPDF_AVAILABLE = True
+except ImportError:
+    PYPDF_AVAILABLE = False
+    print("Warning: pypdf not installed. PDF normalization will be skipped.")
+
+
+def normalize_pdf(pdf_path: str) -> str:
+    """
+    Normalize a PDF file to fix compatibility issues with various viewers.
+    This reads and rewrites the PDF to fix xref tables and stream issues.
+    Returns the path to the normalized PDF.
+    """
+    if not PYPDF_AVAILABLE:
+        return pdf_path
+    
+    try:
+        # Read the PDF
+        reader = PdfReader(pdf_path)
+        writer = PdfWriter()
+        
+        # Copy all pages to the writer
+        for page in reader.pages:
+            writer.add_page(page)
+        
+        # Copy metadata if present
+        if reader.metadata:
+            writer.add_metadata(reader.metadata)
+        
+        # Write to a temporary file first
+        temp_path = pdf_path + ".tmp"
+        with open(temp_path, "wb") as f:
+            writer.write(f)
+        
+        # Replace original with normalized version
+        os.replace(temp_path, pdf_path)
+        print(f"  PDF normalized: {pdf_path}")
+        return pdf_path
+    except Exception as e:
+        print(f"  Warning: PDF normalization failed: {e}")
+        return pdf_path
+
+
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 XAPO_OPENBANKING_URL = "https://api.xapobank.com/openbanking/v1"
@@ -98,21 +143,22 @@ def generate_dynamic_stamp(execution_id: str) -> str:
         sig_x, sig_y = 890, 573
         stamp.paste(signature, (sig_x, sig_y))
     
-    # Draw the current date
+    # Draw the current date in DD Mmmm YYYY format (e.g., "04 January 2026")
     draw = ImageDraw.Draw(stamp)
-    current_date = datetime.now().strftime("%Y-%m-%d")
+    current_date = datetime.now().strftime("%d %B %Y")
     
-    # Try to use a nice font, fallback to default
+    # Try to use a nice font, fallback to default - use smaller font to fit on line
     try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 45)
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
     except:
         try:
-            font = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", 45)
+            font = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", 32)
         except:
             font = ImageFont.load_default()
     
-    # Position date in the date box (left side of stamp)
-    date_x, date_y = 153, 675
+    # Position date just above the line after "Date:" (after the colon, above the underline)
+    # x moved significantly right to be clearly after "Date:" text
+    date_x, date_y = 380, 620
     draw.text((date_x, date_y), current_date, fill=(0, 0, 0), font=font)
     
     # Save the composited stamp to the output directory (not assets, to avoid stale dates)
@@ -640,13 +686,46 @@ GIBRALTAR
         return pacs008
     
     def generate_comprehensive_pdf(self, result: PaymentResult) -> str:
-        """Generate comprehensive PDF documentation with Kore Collective stamp"""
+        """Generate comprehensive PDF documentation with Kore Collective letterhead template"""
         if not PDF_AVAILABLE:
             print("Warning: PDF generation not available. Generating text report instead.")
             return self.generate_text_report(result)
         
+        from reportlab.pdfgen import canvas as pdf_canvas
+        
         pdf_path = os.path.join(OUTPUT_DIR, f"xapo_uma_10m_eur_payment_{self.execution_id}.pdf")
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+        
+        # Letterhead images from template
+        header_logo_path = os.path.join(ASSETS_DIR, "letterhead", "image1.jpg")
+        
+        def add_letterhead(canvas, doc):
+            """Add Kore Collective letterhead to each page"""
+            canvas.saveState()
+            width, height = A4
+            
+            # Draw header bar (dark blue)
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.rect(0, height - 15, width, 15, fill=True, stroke=False)
+            
+            # Draw header logo if available
+            if os.path.exists(header_logo_path):
+                canvas.drawImage(header_logo_path, 30, height - 70, width=120, height=45, preserveAspectRatio=True, mask='auto')
+            
+            # Draw footer bar (dark blue)
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.rect(0, 0, width, 25, fill=True, stroke=False)
+            
+            # Footer text
+            canvas.setFillColor(colors.white)
+            canvas.setFont("Helvetica", 7)
+            canvas.drawString(30, 10, f"{KORE_COLLECTIVE['name']} | Reg: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}")
+            
+            # Page number
+            canvas.drawRightString(width - 30, 10, f"Page {doc.page}")
+            
+            canvas.restoreState()
+        
+        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=1.2*inch, bottomMargin=0.6*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
         
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=16, spaceAfter=12, alignment=TA_CENTER)
@@ -656,11 +735,8 @@ GIBRALTAR
         elements = []
         now = datetime.now(timezone.utc)
         
-        # Header with Kore Collective branding
-        elements.append(Paragraph(f"<b>{KORE_COLLECTIVE['name']}</b>", title_style))
-        elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']}", normal_style))
-        elements.append(Paragraph(f"{KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}", normal_style))
-        elements.append(Spacer(1, 0.2*inch))
+        # Skip text header since we have letterhead logo
+        elements.append(Spacer(1, 0.1*inch))
         
         # Document Title
         elements.append(Paragraph("<b>PAYMENT CONFIRMATION - UMA FIAT TRANSFER</b>", title_style))
@@ -813,17 +889,52 @@ GIBRALTAR
         elements.append(Paragraph("This document is digitally signed and blockchain-anchored.", normal_style))
         elements.append(Paragraph(f"Verification Hash: {hashlib.sha256(json.dumps(result.__dict__, default=str).encode()).hexdigest()}", normal_style))
         
-        doc.build(elements)
+        doc.build(elements, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
         print(f"\nComprehensive PDF generated: {pdf_path}")
+        
+        # Normalize PDF to fix compatibility issues with various viewers
+        normalize_pdf(pdf_path)
+        
         return pdf_path
     
     def generate_post_settlement_monitoring_pdf(self, result: PaymentResult) -> str:
-        """Generate post-settlement monitoring PDF"""
+        """Generate post-settlement monitoring PDF with Kore Collective letterhead template"""
         if not PDF_AVAILABLE:
             return self.generate_text_report(result, "post_settlement_monitoring")
         
         pdf_path = os.path.join(OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}.pdf")
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+        
+        # Letterhead images from template
+        header_logo_path = os.path.join(ASSETS_DIR, "letterhead", "image1.jpg")
+        
+        def add_letterhead(canvas, doc):
+            """Add Kore Collective letterhead to each page"""
+            canvas.saveState()
+            width, height = A4
+            
+            # Draw header bar (dark blue)
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.rect(0, height - 15, width, 15, fill=True, stroke=False)
+            
+            # Draw header logo if available
+            if os.path.exists(header_logo_path):
+                canvas.drawImage(header_logo_path, 30, height - 70, width=120, height=45, preserveAspectRatio=True, mask='auto')
+            
+            # Draw footer bar (dark blue)
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.rect(0, 0, width, 25, fill=True, stroke=False)
+            
+            # Footer text
+            canvas.setFillColor(colors.white)
+            canvas.setFont("Helvetica", 7)
+            canvas.drawString(30, 10, f"{KORE_COLLECTIVE['name']} | Reg: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}")
+            
+            # Page number
+            canvas.drawRightString(width - 30, 10, f"Page {doc.page}")
+            
+            canvas.restoreState()
+        
+        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=1.2*inch, bottomMargin=0.6*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
         
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=16, spaceAfter=12, alignment=TA_CENTER)
@@ -833,10 +944,8 @@ GIBRALTAR
         elements = []
         now = datetime.now(timezone.utc)
         
-        # Header
-        elements.append(Paragraph(f"<b>{KORE_COLLECTIVE['name']}</b>", title_style))
-        elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']}", normal_style))
-        elements.append(Spacer(1, 0.2*inch))
+        # Skip text header since we have letterhead logo
+        elements.append(Spacer(1, 0.1*inch))
         
         # Document Title
         elements.append(Paragraph("<b>POST-SETTLEMENT MONITORING REPORT</b>", title_style))
@@ -996,8 +1105,12 @@ GIBRALTAR
         elements.append(Spacer(1, 0.1*inch))
         elements.append(Paragraph("Bryan Maiden - Governor", normal_style))
         
-        doc.build(elements)
+        doc.build(elements, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
         print(f"\nPost-settlement monitoring PDF generated: {pdf_path}")
+        
+        # Normalize PDF to fix compatibility issues with various viewers
+        normalize_pdf(pdf_path)
+        
         return pdf_path
     
     def generate_text_report(self, result: PaymentResult, report_type: str = "payment") -> str:
