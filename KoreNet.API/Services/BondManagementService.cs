@@ -1029,7 +1029,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 
                 var timestamp = DateTime.UtcNow;
                 var bondId = string.IsNullOrEmpty(request.BondId) 
-                    ? "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}" 
+                    ? "PRODUCTION_KOREID_REQUIRED" 
                     : request.BondId;
                 // PRODUCTION: Certificate hash must come from real blockchain anchoring
                 var certificateHash = string.Empty;  // No fake hash - must come from real blockchain integration

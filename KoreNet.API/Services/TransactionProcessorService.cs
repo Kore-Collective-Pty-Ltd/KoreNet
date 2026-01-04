@@ -309,7 +309,7 @@ namespace KoreNet.API.Services
             {
                 new TransactionItem
                 {
-                    Id = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
+                    Id = "PRODUCTION_KOREID_REQUIRED",
                     Currency = "USD",
                     Amount = 10000,
                     Status = "pending"
