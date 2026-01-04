@@ -10,9 +10,7 @@ namespace Fabric.Data.Data.Models
     {
         [Key]
         [Column("id")]
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public Guid Id { get; set; }
 
         [Column("credit_line_id")]
         [MaxLength(50)]

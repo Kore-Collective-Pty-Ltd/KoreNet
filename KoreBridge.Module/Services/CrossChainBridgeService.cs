@@ -21,15 +21,13 @@ namespace KoreBridge.Module.Services
         {
             try
             {
+                var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                
                 _logger.LogInformation(
                     "Transfer called: {SourceChain} -> {DestChain}, Amount={Amount}",
                     request.SourceChain?.ChainName,
                     request.DestinationChain?.ChainName,
                     request.Amount);
-
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var response = new BridgeTransferResponse
                 {

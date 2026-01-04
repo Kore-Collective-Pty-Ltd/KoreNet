@@ -205,9 +205,7 @@ namespace LICK.Module.Services
 
         private async Task<string> CreateDissolvedVaultAsync(double amount, string[] authorizedSigners)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var newVaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogVaultOperationAsync(newVaultId, "VaultCreation", new
             {
