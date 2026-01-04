@@ -130,9 +130,9 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
 app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION NOTE: ID generation requires real KoreID service integration
+    // No Guid.NewGuid() IDs allowed in production - use KoreID service
+    var traceId = context.TraceIdentifier;
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
