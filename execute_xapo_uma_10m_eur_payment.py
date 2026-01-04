@@ -45,11 +45,81 @@ except ImportError:
     PDF_AVAILABLE = False
     print("Warning: reportlab not installed. PDF generation will be limited.")
 
+# Image Processing for dynamic stamp generation
+try:
+    from PIL import Image as PILImage, ImageDraw, ImageFont
+    PILLOW_AVAILABLE = True
+except ImportError:
+    PILLOW_AVAILABLE = False
+    print("Warning: Pillow not installed. Dynamic stamp generation will be limited.")
+
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 XAPO_OPENBANKING_URL = "https://api.xapobank.com/openbanking/v1"
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/payment_artifacts"
 ASSETS_DIR = "/home/ubuntu/repos/KoreNet/assets"
+
+
+def generate_dynamic_stamp(execution_id: str) -> str:
+    """
+    Generate a composited stamp image with Bryan's signature and current date overlaid.
+    Returns the path to the generated stamp image.
+    """
+    if not PILLOW_AVAILABLE:
+        # Fallback to pre-composited stamp if Pillow not available
+        fallback_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_signed_dated.jpg")
+        if os.path.exists(fallback_path):
+            return fallback_path
+        return os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
+    
+    # Load the base stamp with signature fields
+    stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
+    if not os.path.exists(stamp_path):
+        return ""
+    
+    stamp = PILImage.open(stamp_path)
+    
+    # Convert to RGB to avoid any color space issues
+    if stamp.mode != 'RGB':
+        stamp = stamp.convert('RGB')
+    
+    # Load Bryan's signature
+    sig_path = os.path.join(ASSETS_DIR, "bryan_signature.jpg")
+    if os.path.exists(sig_path):
+        signature = PILImage.open(sig_path)
+        if signature.mode != 'RGB':
+            signature = signature.convert('RGB')
+        
+        # Resize signature to fit the signature box (approximately 230x153 pixels)
+        sig_width, sig_height = 230, 153
+        signature = signature.resize((sig_width, sig_height), PILImage.Resampling.LANCZOS)
+        
+        # Position signature in the signature box (right side of stamp)
+        sig_x, sig_y = 890, 573
+        stamp.paste(signature, (sig_x, sig_y))
+    
+    # Draw the current date
+    draw = ImageDraw.Draw(stamp)
+    current_date = datetime.now().strftime("%Y-%m-%d")
+    
+    # Try to use a nice font, fallback to default
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 45)
+    except:
+        try:
+            font = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", 45)
+        except:
+            font = ImageFont.load_default()
+    
+    # Position date in the date box (left side of stamp)
+    date_x, date_y = 153, 675
+    draw.text((date_x, date_y), current_date, fill=(0, 0, 0), font=font)
+    
+    # Save the composited stamp to the output directory (not assets, to avoid stale dates)
+    output_stamp_path = os.path.join(OUTPUT_DIR, f"stamp_{execution_id}.png")
+    stamp.save(output_stamp_path, "PNG", quality=95)
+    
+    return output_stamp_path
 
 # Kore Collective Details
 KORE_COLLECTIVE = {
@@ -727,14 +797,11 @@ GIBRALTAR
         elements.append(sig_table)
         elements.append(Spacer(1, 0.3*inch))
         
-        # Company Stamp Section - Use composited stamp with signature and date already overlaid
+        # Company Stamp Section - Generate stamp dynamically with current date
         elements.append(Paragraph("<b>COMPANY STAMP</b>", heading_style))
-        # Use the pre-composited stamp that has signature and date already on it
-        stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_signed_dated.jpg")
-        if not os.path.exists(stamp_path):
-            # Fallback to original stamp if composited version doesn't exist
-            stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
-        if os.path.exists(stamp_path):
+        # Generate stamp dynamically at runtime with current date
+        stamp_path = generate_dynamic_stamp(self.execution_id)
+        if stamp_path and os.path.exists(stamp_path):
             stamp_img = Image(stamp_path, width=3*inch, height=2*inch)
             elements.append(stamp_img)
         elements.append(Spacer(1, 0.1*inch))
@@ -921,11 +988,9 @@ GIBRALTAR
         elements.append(ull_table)
         elements.append(Spacer(1, 0.3*inch))
         
-        # Company Stamp - Use composited stamp with signature and date already overlaid
-        stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_signed_dated.jpg")
-        if not os.path.exists(stamp_path):
-            stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
-        if os.path.exists(stamp_path):
+        # Company Stamp - Generate stamp dynamically with current date
+        stamp_path = generate_dynamic_stamp(self.execution_id)
+        if stamp_path and os.path.exists(stamp_path):
             stamp_img = Image(stamp_path, width=3*inch, height=2*inch)
             elements.append(stamp_img)
         elements.append(Spacer(1, 0.1*inch))
