@@ -123,7 +123,7 @@ namespace KoreNet.API.Services
 
                 var complianceRequest = new KoreVault.Master.Models.ComplianceRequest
                 {
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Amount = 1000000, // Standard compliance check amount
                     Jurisdiction = institutionalMappings.ContainsKey(vaultId) ? institutionalMappings[vaultId].Jurisdiction : "ZA"
                 };

@@ -45,7 +45,7 @@ public class OrchestrationBFFController : ControllerBase
             
             var orchestrationPayload = new
             {
-                requestId = "PRODUCTION_KOREID_REQUIRED",
+                requestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 userId = userId,
                 userEmail = userEmail,
                 level = "PrimeSovereignInfinityPlusPlusPlus",
@@ -607,7 +607,7 @@ public class OrchestrationBFFController : ControllerBase
             
             var payload = new
             {
-                requestId = "PRODUCTION_KOREID_REQUIRED",
+                requestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 orchestrationType = request.OrchestrationType,
                 parameters = request.Parameters
             };

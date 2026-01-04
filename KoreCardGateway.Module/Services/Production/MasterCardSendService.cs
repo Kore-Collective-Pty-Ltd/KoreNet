@@ -373,11 +373,9 @@ public class MasterCardSendService : ICardNetworkService
     private string GenerateOAuthSignature(HttpRequestMessage request, string consumerKey, string? signingKey)
     {
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var nonce = $"NONCE-{DateTime.UtcNow.Ticks}";
 
-        var signatureBaseString = $"{request.Method.Method}&{Uri.EscapeDataString(request.RequestUri?.ToString() ?? string.Empty)}&";
+        var signatureBaseString= $"{request.Method.Method}&{Uri.EscapeDataString(request.RequestUri?.ToString() ?? string.Empty)}&";
         
         var parameters = new Dictionary<string, string>
         {

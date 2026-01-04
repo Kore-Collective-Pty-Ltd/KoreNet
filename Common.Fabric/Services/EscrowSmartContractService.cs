@@ -25,6 +25,7 @@ namespace Common.Fabric.Services
         Task<SmartContractEscrowReleaseResult> ReleaseEscrowAsync(string escrowId, CancellationToken ct = default);
         Task<EscrowDetails> GetEscrowDetailsAsync(string escrowId, CancellationToken ct = default);
         Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default);
+        Task<EscrowAllConditionsResult> VerifyAllConditionsAsync(string escrowId, CancellationToken ct = default);
     }
 
     public class EscrowSmartContractService : IEscrowSmartContractService
@@ -60,7 +61,8 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            string GetProductionContractAddress() => throw new InvalidOperationException("PRODUCTION: Real contract address must come from configuration");
+            string GetProductionContractAddress(string chain) => _configuration[$"Blockchain:ContractAddresses:{chain}"] 
+                ?? throw new InvalidOperationException($"PRODUCTION: Contract address not configured for chain '{chain}'. Configure via Blockchain:ContractAddresses:{chain} setting.");
             try
             {
                 _logger.LogInformation("Creating escrow on chain {Chain} for beneficiary {Beneficiary}", 
@@ -413,6 +415,22 @@ namespace Common.Fabric.Services
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(condition));
             return $"0x{Convert.ToHexString(hashBytes).ToLower()}";
         }
+
+        public async Task<EscrowAllConditionsResult> VerifyAllConditionsAsync(string escrowId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Verifying all conditions for escrow {EscrowId}", escrowId);
+            
+            var escrowDetails = await GetEscrowDetailsAsync(escrowId, ct);
+            
+            return new EscrowAllConditionsResult
+            {
+                EscrowId = escrowId,
+                AllConditionsMet = escrowDetails.ConditionsMet >= escrowDetails.TotalConditions,
+                ConditionsMet = escrowDetails.ConditionsMet,
+                TotalConditions = escrowDetails.TotalConditions,
+                VerifiedAt = DateTime.UtcNow
+            };
+        }
     }
 
     public class CreateEscrowRequest
@@ -510,5 +528,14 @@ namespace Common.Fabric.Services
         public int ActiveEscrows { get; set; }
         public int CompletedEscrows { get; set; }
         public DateTime LastUpdated { get; set; }
+    }
+
+    public class EscrowAllConditionsResult
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public bool AllConditionsMet { get; set; }
+        public int ConditionsMet { get; set; }
+        public int TotalConditions { get; set; }
+        public DateTime VerifiedAt { get; set; }
     }
 }

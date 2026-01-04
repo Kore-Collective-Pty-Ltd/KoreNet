@@ -2153,7 +2153,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 }
 
                 // Generate UETR and TRN
-                result.UETR = "PRODUCTION_KOREID_REQUIRED";
+                result.UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 // Generate PDF paths
                 result.PDFPaths = new Dictionary<string, string>

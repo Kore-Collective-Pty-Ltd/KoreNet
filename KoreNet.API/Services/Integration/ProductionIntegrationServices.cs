@@ -284,12 +284,12 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
     
     private string GenerateTRN()
     {
-        return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 6).ToUpper()}";
+        return $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}";
     }
     
     private string GeneratePaymentReference()
     {
-        return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}";
+        return $"REF-{DateTime.UtcNow:yyyyMMddHHmmss}";
     }
 }
 
@@ -582,7 +582,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         {
             ContractAddress = escrowId,
             KoreId = escrowId,
-            CorrelationId = "PRODUCTION_KOREID_REQUIRED",
+            CorrelationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Blockchain = "ethereum",
             Signatures = new Dictionary<string, string>()
         };

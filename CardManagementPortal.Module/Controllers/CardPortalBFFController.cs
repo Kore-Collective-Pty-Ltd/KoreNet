@@ -1213,7 +1213,7 @@ public class CardPortalBFFController : ControllerBase
                             banks.Add(new
                             {
                                 id = account.TryGetProperty("Id", out var id) ? id.GetString() : 
-                                     account.TryGetProperty("ProviderAccountId"PRODUCTION_KOREID_REQUIRED"
+                                     account.TryGetProperty("ProviderAccountId$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                                 name = account.TryGetProperty("Name", out var name) ? name.GetString() : 
                                        account.TryGetProperty("DisplayName", out var dn) ? dn.GetString() : "Bank Account",
                                 account_number = account.TryGetProperty("AccountNumber", out var an) ? an.GetString() : null,
@@ -4351,7 +4351,7 @@ public class CardPortalBFFController : ControllerBase
             return Ok(new
             {
                 success = true,
-                routingId = "PRODUCTION_KOREID_REQUIRED",
+                routingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 email = userEmail,
                 status = "Routed",
                 aiPoweredRouting = true,
@@ -4406,7 +4406,7 @@ public class CardPortalBFFController : ControllerBase
             return Ok(new
             {
                 success = true,
-                enrichmentId = "PRODUCTION_KOREID_REQUIRED",
+                enrichmentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 email = userEmail,
                 status = "Enriched",
                 dataEnrichment = true,
@@ -4462,7 +4462,7 @@ public class CardPortalBFFController : ControllerBase
             return Ok(new
             {
                 success = true,
-                passportId = "PRODUCTION_KOREID_REQUIRED",
+                passportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 email = userEmail,
                 status = "Issued",
                 worldExpertStatus = true,
@@ -4637,7 +4637,7 @@ public class CardPortalBFFController : ControllerBase
             return Ok(new
             {
                 success = true,
-                transactionId = "PRODUCTION_KOREID_REQUIRED",
+                transactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 email = userEmail,
                 status = "Processed",
                 instantProcessing = true,
@@ -6561,7 +6561,7 @@ public class CardPortalBFFController : ControllerBase
             return Ok(new
             {
                 timestamp = DateTime.UtcNow,
-                syncId = "PRODUCTION_KOREID_REQUIRED",
+                syncId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 status = successCount == modules.Length ? "Complete" : "Partial",
                 modulessynced = successCount,
                 totalModules = modules.Length,

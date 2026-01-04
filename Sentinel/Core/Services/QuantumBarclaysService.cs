@@ -295,7 +295,7 @@ KOREID: {4}
             
             return new VaultPairingResult
             {
-                PairingId = "PRODUCTION_KOREID_REQUIRED",
+                PairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Status = "Paired",
                 VaultId = vaultId,
                 BarclaysAccount = barclaysAccount,

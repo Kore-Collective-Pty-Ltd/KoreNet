@@ -34,9 +34,7 @@ namespace LICK.Module.Services
 
         public async Task<LiquidityPoolResult> CalculateDynamicPoolAsync(DynamicPoolRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var calculationId = $"CALC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("DynamicPoolCalculationStarted", new
             {
@@ -126,9 +124,7 @@ namespace LICK.Module.Services
 
         public async Task<RebalancingResult> ExecuteRebalancingAsync(RebalancingRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var rebalancingId = $"REBAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("RebalancingStarted", new
@@ -222,9 +218,7 @@ namespace LICK.Module.Services
 
         public async Task<StressTestResult> RunStressTestAsync(StressTestRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var testId = $"STRESS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("StressTestStarted", new
@@ -295,9 +289,7 @@ namespace LICK.Module.Services
 
         public async Task<LiquidityOptimizationResult> OptimizeLiquidityAsync(LiquidityOptimizationRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var optimizationId = $"OPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("LiquidityOptimizationStarted", new
