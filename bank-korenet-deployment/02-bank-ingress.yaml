@@ -42,16 +42,16 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: nvc.bank.korenet.cloud
     http:
@@ -60,9 +60,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: jpmorgan.bank.korenet.cloud
     http:
@@ -71,9 +71,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: fidelity.bank.korenet.cloud
     http:
@@ -82,9 +82,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: eib.bank.korenet.cloud
     http:
@@ -93,9 +93,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: bhb.bank.korenet.cloud
     http:
@@ -104,9 +104,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: jpm.bank.korenet.cloud
     http:
@@ -115,9 +115,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: barclays.bank.korenet.cloud
     http:
@@ -126,9 +126,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: prologis.bank.korenet.cloud
     http:
@@ -137,9 +137,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: boa.korenet.cloud
     http:
@@ -148,9 +148,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
   
   - host: dstar.bank.korenet.cloud
     http:
@@ -159,9 +159,9 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
 
 ---
 apiVersion: networking.k8s.io/v1
