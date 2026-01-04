@@ -38,7 +38,7 @@ try:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import inch, mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak, KeepTogether
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
     PDF_AVAILABLE = True
 except ImportError:
@@ -811,8 +811,9 @@ GIBRALTAR
         elements.append(Paragraph(f"Document Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}", normal_style))
         elements.append(Spacer(1, 0.2*inch))
         
-        # Transaction Summary
-        elements.append(Paragraph("<b>TRANSACTION SUMMARY</b>", heading_style))
+        # Transaction Summary - Keep together as a section
+        summary_section = []
+        summary_section.append(Paragraph("<b>TRANSACTION SUMMARY</b>", heading_style))
         summary_data = [
             ["KoreID:", result.kore_id],
             ["UETR:", result.uetr],
@@ -834,11 +835,13 @@ GIBRALTAR
             ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
             ('TOPPADDING', (0, 0), (-1, -1), 4),
         ]))
-        elements.append(summary_table)
-        elements.append(Spacer(1, 0.2*inch))
+        summary_section.append(summary_table)
+        summary_section.append(Spacer(1, 0.2*inch))
+        elements.append(KeepTogether(summary_section))
         
-        # Sending Account Details
-        elements.append(Paragraph("<b>SENDING ACCOUNT (XAPO TREASURY)</b>", heading_style))
+        # Sending Account Details - Keep together as a section
+        sending_section = []
+        sending_section.append(Paragraph("<b>SENDING ACCOUNT (XAPO TREASURY)</b>", heading_style))
         sending_data = [
             ["Account Number:", result.sending_account.account_number],
             ["Account Holder:", result.sending_account.account_holder],
@@ -859,12 +862,14 @@ GIBRALTAR
             ('BOX', (0, 0), (-1, -1), 1, colors.black),
             ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey),
         ]))
-        elements.append(sending_table)
-        elements.append(Spacer(1, 0.2*inch))
+        sending_section.append(sending_table)
+        sending_section.append(Spacer(1, 0.2*inch))
+        elements.append(KeepTogether(sending_section))
         
-        # Receiving Account Details
-        elements.append(Paragraph("<b>RECEIVING ACCOUNT (UMA BENEFICIARY)</b>", heading_style))
-        elements.append(Paragraph(f"UMA Address: {PAYMENT['destination_uma']}", normal_style))
+        # Receiving Account Details - Keep together as a section
+        receiving_section = []
+        receiving_section.append(Paragraph("<b>RECEIVING ACCOUNT (UMA BENEFICIARY)</b>", heading_style))
+        receiving_section.append(Paragraph(f"UMA Address: {PAYMENT['destination_uma']}", normal_style))
         receiving_data = [
             ["Account Number:", result.receiving_account.account_number],
             ["Account Holder:", result.receiving_account.account_holder],
@@ -885,19 +890,22 @@ GIBRALTAR
             ('BOX', (0, 0), (-1, -1), 1, colors.black),
             ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey),
         ]))
-        elements.append(receiving_table)
-        elements.append(Spacer(1, 0.3*inch))
+        receiving_section.append(receiving_table)
+        receiving_section.append(Spacer(1, 0.3*inch))
+        elements.append(KeepTogether(receiving_section))
         
-        # MT103 Message
-        elements.append(PageBreak())
-        elements.append(Paragraph("<b>SWIFT MT103 CONFIRMATION</b>", heading_style))
+        # MT103 Message - Keep together as a section (removed PageBreak)
+        mt103_section = []
+        mt103_section.append(Paragraph("<b>SWIFT MT103 CONFIRMATION</b>", heading_style))
         mt103 = self.generate_mt103_message(result)
         mt103_style = ParagraphStyle('MT103', parent=styles['Code'], fontSize=8, leading=10)
-        elements.append(Paragraph(f"<pre>{mt103}</pre>", mt103_style))
-        elements.append(Spacer(1, 0.3*inch))
+        mt103_section.append(Paragraph(f"<pre>{mt103}</pre>", mt103_style))
+        mt103_section.append(Spacer(1, 0.3*inch))
+        elements.append(KeepTogether(mt103_section))
         
-        # Compliance Certificate
-        elements.append(Paragraph("<b>COMPLIANCE CERTIFICATE</b>", heading_style))
+        # Compliance Certificate - Keep together as a section
+        compliance_section = []
+        compliance_section.append(Paragraph("<b>COMPLIANCE CERTIFICATE</b>", heading_style))
         compliance_data = [
             ["Certificate Number:", f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"],
             ["AML Status:", "CLEARED"],
@@ -917,11 +925,13 @@ GIBRALTAR
             ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
             ('TOPPADDING', (0, 0), (-1, -1), 4),
         ]))
-        elements.append(compliance_table)
-        elements.append(Spacer(1, 0.3*inch))
+        compliance_section.append(compliance_table)
+        compliance_section.append(Spacer(1, 0.3*inch))
+        elements.append(KeepTogether(compliance_section))
         
-        # Digital Signatures
-        elements.append(Paragraph("<b>AUTHORIZED SIGNATORIES</b>", heading_style))
+        # Digital Signatures - Keep together as a section
+        sig_section = []
+        sig_section.append(Paragraph("<b>AUTHORIZED SIGNATORIES</b>", heading_style))
         sig_data = [
             ["BW Maiden Governor:", "Digitally Signed"],
             ["Kore Society Sovereign DAO:", "Digitally Signed"],
@@ -938,18 +948,21 @@ GIBRALTAR
             ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
             ('TOPPADDING', (0, 0), (-1, -1), 4),
         ]))
-        elements.append(sig_table)
-        elements.append(Spacer(1, 0.3*inch))
+        sig_section.append(sig_table)
+        sig_section.append(Spacer(1, 0.3*inch))
+        elements.append(KeepTogether(sig_section))
         
-        # Company Stamp Section - Generate stamp dynamically with current date
-        elements.append(Paragraph("<b>COMPANY STAMP</b>", heading_style))
+        # Company Stamp Section - Keep together as a section
+        stamp_section = []
+        stamp_section.append(Paragraph("<b>COMPANY STAMP</b>", heading_style))
         # Generate stamp dynamically at runtime with current date
         stamp_path = generate_dynamic_stamp(self.execution_id)
         if stamp_path and os.path.exists(stamp_path):
             stamp_img = Image(stamp_path, width=3*inch, height=2*inch)
-            elements.append(stamp_img)
-        elements.append(Spacer(1, 0.1*inch))
-        elements.append(Paragraph("Bryan Maiden - Governor", normal_style))
+            stamp_section.append(stamp_img)
+        stamp_section.append(Spacer(1, 0.1*inch))
+        stamp_section.append(Paragraph("Bryan Maiden - Governor", normal_style))
+        elements.append(KeepTogether(stamp_section))
         
         # Footer
         elements.append(Spacer(1, 0.3*inch))
