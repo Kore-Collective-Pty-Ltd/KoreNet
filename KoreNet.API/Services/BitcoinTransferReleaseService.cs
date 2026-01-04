@@ -388,7 +388,7 @@ namespace KoreNet.API.Services
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZAXXX0000000000}");
             mt103.AppendLine("{2:I103SOHAROMBAXXX}");
-            mt103.AppendLine("{3:{108:"PRODUCTION_KOREID_REQUIRED"N").ToUpper() + "}}"); // UETR for gpi compliance
+            mt103.AppendLine("{3:{108:PRODUCTION_KOREID_REQUIRED}}"); // UETR for gpi compliance
             mt103.AppendLine("{4:");
             mt103.AppendLine(":20:" + result.TransferId);
             mt103.AppendLine(":23B:CRED");
