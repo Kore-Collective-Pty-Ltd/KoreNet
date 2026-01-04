@@ -47,7 +47,7 @@ except ImportError:
 
 # Image Processing for dynamic stamp generation
 try:
-    from PIL import Image as PILImage, ImageDraw, ImageFont
+    from PIL import Image as PILImage, ImageDraw, ImageFont, ImageOps
     PILLOW_AVAILABLE = True
 except ImportError:
     PILLOW_AVAILABLE = False
@@ -128,20 +128,41 @@ def generate_dynamic_stamp(execution_id: str) -> str:
     if stamp.mode != 'RGB':
         stamp = stamp.convert('RGB')
     
-    # Load Bryan's signature
+    # Load Bryan's signature with transparency so line underneath is visible
     sig_path = os.path.join(ASSETS_DIR, "bryan_signature.jpg")
     if os.path.exists(sig_path):
-        signature = PILImage.open(sig_path)
-        if signature.mode != 'RGB':
-            signature = signature.convert('RGB')
+        # Convert stamp to RGBA for alpha compositing
+        stamp = stamp.convert('RGBA')
+        
+        signature = PILImage.open(sig_path).convert('RGBA')
         
         # Resize signature to fit the signature box (approximately 230x153 pixels)
         sig_width, sig_height = 230, 153
         signature = signature.resize((sig_width, sig_height), PILImage.Resampling.LANCZOS)
         
-        # Position signature in the signature box (right side of stamp)
-        sig_x, sig_y = 890, 573
-        stamp.paste(signature, (sig_x, sig_y))
+        # Build alpha mask from luminance: dark ink pixels become opaque, white background becomes transparent
+        # This allows the line underneath to show through
+        OPACITY = 0.7  # 70% opacity for signature
+        lum = signature.convert("L")
+        mask = ImageOps.invert(lum)  # ink (dark) -> high values, background (white) -> low values
+        mask = ImageOps.autocontrast(mask)  # expand contrast to handle off-white JPG backgrounds
+        
+        # Threshold to remove remaining paper background haze
+        mask = mask.point(lambda p: 0 if p < 25 else p)
+        
+        # Apply overall opacity scaling
+        mask = mask.point(lambda p: int(p * OPACITY))
+        
+        signature.putalpha(mask)
+        
+        # Position signature just above the line in the signature box (right side of stamp)
+        # x moved right to be on the blank line after "Signature:" label
+        # y moved up so signature sits above the underline
+        sig_x, sig_y = 1000, 540
+        stamp.alpha_composite(signature, (sig_x, sig_y))
+        
+        # Convert back to RGB for further processing
+        stamp = stamp.convert('RGB')
     
     # Draw the current date in DD Mmmm YYYY format (e.g., "04 January 2026")
     draw = ImageDraw.Draw(stamp)
