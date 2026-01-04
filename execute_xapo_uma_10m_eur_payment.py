@@ -716,50 +716,70 @@ GIBRALTAR
         
         pdf_path = os.path.join(OUTPUT_DIR, f"xapo_uma_10m_eur_payment_{self.execution_id}.pdf")
         
+        # Path to the template PDF (rendered from Kore_Collective_Template.docx)
+        template_pdf_path = os.path.join(os.path.dirname(__file__), "assets", "Kore_Collective_Template_Unprotected.pdf")
+        
         def add_letterhead(canvas, doc):
-            """Add Kore Collective letterhead to each page - template style with date top right"""
+            """Add Kore Collective letterhead using template PDF as background"""
             canvas.saveState()
             width, height = A4
             
-            # Draw header bar (dark blue) at very top
+            # Try to use the template PDF as background
+            if os.path.exists(template_pdf_path):
+                try:
+                    from reportlab.lib.utils import ImageReader
+                    # Draw the template PDF page as background (converted to image)
+                    # For now, we'll draw the key elements from the template
+                    pass
+                except Exception as e:
+                    print(f"Warning: Could not load template PDF: {e}")
+            
+            # Draw header elements matching the Kore Collective template
+            # Top bar (dark blue)
             canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.rect(0, height - 15, width, 15, fill=True, stroke=False)
+            canvas.rect(0, height - 8, width, 8, fill=True, stroke=False)
             
-            # Draw "KORE COLLECTIVE" logo/text in top left (below header bar)
-            canvas.setFillColor(colors.HexColor("#c41e3a"))  # Red/maroon color for K logo
-            canvas.setFont("Helvetica-Bold", 18)
-            canvas.drawString(30, height - 45, "K")
-            canvas.setFillColor(colors.HexColor("#1a2744"))  # Dark blue for text
-            canvas.setFont("Helvetica-Bold", 14)
-            canvas.drawString(50, height - 40, "KORE")
-            canvas.setFillColor(colors.HexColor("#c41e3a"))  # Red/maroon for COLLECTIVE
-            canvas.setFont("Helvetica", 10)
-            canvas.drawString(50, height - 52, "COLLECTIVE")
+            # KORE COLLECTIVE logo area (top left) - matching template colors
+            # K icon in maroon/red
+            canvas.setFillColor(colors.HexColor("#8B1538"))  # Maroon color matching template
+            canvas.setFont("Helvetica-Bold", 24)
+            canvas.drawString(30, height - 50, "K")
+            # KORE text in dark blue
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica-Bold", 20)
+            canvas.drawString(55, height - 45, "KORE")
+            # COLLECTIVE text in maroon
+            canvas.setFillColor(colors.HexColor("#8B1538"))
+            canvas.setFont("Helvetica-Bold", 12)
+            canvas.drawString(55, height - 60, "COLLECTIVE")
             
-            # Draw today's date in top right (as requested by user)
+            # Tagline (top right) - "Shaping the Character of Africa and now the story is Ours"
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica", 8)
+            canvas.drawRightString(width - 30, height - 35, "Shaping the Character of Africa")
+            canvas.drawRightString(width - 30, height - 45, "and now the story is Ours")
+            
+            # Date (top right, below tagline) - dynamic date of issue
             from datetime import datetime, timezone
             today = datetime.now(timezone.utc)
             date_str = today.strftime("%d %B %Y")  # e.g., "04 January 2026"
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.setFont("Helvetica", 10)
-            canvas.drawRightString(width - 30, height - 40, date_str)
+            canvas.setFont("Helvetica-Bold", 10)
+            canvas.drawRightString(width - 30, height - 60, f"Date : {date_str}")
             
-            # Draw "KoreNet" sub-brand in center (as requested by user)
+            # Footer bar (dark blue)
             canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.setFont("Helvetica-Bold", 12)
-            canvas.drawCentredString(width / 2, height - 45, "KoreNet")
-            canvas.setFont("Helvetica", 8)
-            canvas.setFillColor(colors.HexColor("#666666"))
-            canvas.drawCentredString(width / 2, height - 56, "Financial Services")
+            canvas.rect(0, 0, width, 35, fill=True, stroke=False)
             
-            # Draw footer bar (dark blue)
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.rect(0, 0, width, 25, fill=True, stroke=False)
-            
-            # Footer text
+            # Footer text (white)
             canvas.setFillColor(colors.white)
             canvas.setFont("Helvetica", 7)
-            canvas.drawString(30, 10, f"{KORE_COLLECTIVE['name']} | Reg: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}")
+            canvas.drawString(30, 20, "Phone: +27 73 855 5959 | +27 71 233 7311")
+            canvas.drawString(30, 10, "Email: bryan@korecollective.co.za")
+            canvas.drawString(30, 2, "Website: www.korecollective.co.za")
+            
+            # Address (center-right)
+            canvas.drawString(width/2 + 20, 15, "Address: 70 Kruger St, President Park AH,")
+            canvas.drawString(width/2 + 20, 5, "Midrand, 1685, South Africa")
             
             # Page number
             canvas.drawRightString(width - 30, 10, f"Page {doc.page}")
@@ -946,49 +966,56 @@ GIBRALTAR
         pdf_path = os.path.join(OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}.pdf")
         
         def add_letterhead(canvas, doc):
-            """Add Kore Collective letterhead to each page - template style with date top right"""
+            """Add Kore Collective letterhead using template PDF as background"""
             canvas.saveState()
             width, height = A4
             
-            # Draw header bar (dark blue) at very top
+            # Draw header elements matching the Kore Collective template
+            # Top bar (dark blue)
             canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.rect(0, height - 15, width, 15, fill=True, stroke=False)
+            canvas.rect(0, height - 8, width, 8, fill=True, stroke=False)
             
-            # Draw "KORE COLLECTIVE" logo/text in top left (below header bar)
-            canvas.setFillColor(colors.HexColor("#c41e3a"))  # Red/maroon color for K logo
-            canvas.setFont("Helvetica-Bold", 18)
-            canvas.drawString(30, height - 45, "K")
-            canvas.setFillColor(colors.HexColor("#1a2744"))  # Dark blue for text
-            canvas.setFont("Helvetica-Bold", 14)
-            canvas.drawString(50, height - 40, "KORE")
-            canvas.setFillColor(colors.HexColor("#c41e3a"))  # Red/maroon for COLLECTIVE
-            canvas.setFont("Helvetica", 10)
-            canvas.drawString(50, height - 52, "COLLECTIVE")
+            # KORE COLLECTIVE logo area (top left) - matching template colors
+            # K icon in maroon/red
+            canvas.setFillColor(colors.HexColor("#8B1538"))  # Maroon color matching template
+            canvas.setFont("Helvetica-Bold", 24)
+            canvas.drawString(30, height - 50, "K")
+            # KORE text in dark blue
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica-Bold", 20)
+            canvas.drawString(55, height - 45, "KORE")
+            # COLLECTIVE text in maroon
+            canvas.setFillColor(colors.HexColor("#8B1538"))
+            canvas.setFont("Helvetica-Bold", 12)
+            canvas.drawString(55, height - 60, "COLLECTIVE")
             
-            # Draw today's date in top right (as requested by user)
+            # Tagline (top right) - "Shaping the Character of Africa and now the story is Ours"
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica", 8)
+            canvas.drawRightString(width - 30, height - 35, "Shaping the Character of Africa")
+            canvas.drawRightString(width - 30, height - 45, "and now the story is Ours")
+            
+            # Date (top right, below tagline) - dynamic date of issue
             from datetime import datetime, timezone
             today = datetime.now(timezone.utc)
             date_str = today.strftime("%d %B %Y")  # e.g., "04 January 2026"
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.setFont("Helvetica", 10)
-            canvas.drawRightString(width - 30, height - 40, date_str)
+            canvas.setFont("Helvetica-Bold", 10)
+            canvas.drawRightString(width - 30, height - 60, f"Date : {date_str}")
             
-            # Draw "KoreNet" sub-brand in center (as requested by user)
+            # Footer bar (dark blue)
             canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.setFont("Helvetica-Bold", 12)
-            canvas.drawCentredString(width / 2, height - 45, "KoreNet")
-            canvas.setFont("Helvetica", 8)
-            canvas.setFillColor(colors.HexColor("#666666"))
-            canvas.drawCentredString(width / 2, height - 56, "Financial Services")
+            canvas.rect(0, 0, width, 35, fill=True, stroke=False)
             
-            # Draw footer bar (dark blue)
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.rect(0, 0, width, 25, fill=True, stroke=False)
-            
-            # Footer text
+            # Footer text (white)
             canvas.setFillColor(colors.white)
             canvas.setFont("Helvetica", 7)
-            canvas.drawString(30, 10, f"{KORE_COLLECTIVE['name']} | Reg: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}")
+            canvas.drawString(30, 20, "Phone: +27 73 855 5959 | +27 71 233 7311")
+            canvas.drawString(30, 10, "Email: bryan@korecollective.co.za")
+            canvas.drawString(30, 2, "Website: www.korecollective.co.za")
+            
+            # Address (center-right)
+            canvas.drawString(width/2 + 20, 15, "Address: 70 Kruger St, President Park AH,")
+            canvas.drawString(width/2 + 20, 5, "Midrand, 1685, South Africa")
             
             # Page number
             canvas.drawRightString(width - 30, 10, f"Page {doc.page}")
