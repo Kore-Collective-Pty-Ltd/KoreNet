@@ -60,7 +60,6 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            string GetProductionContractAddress() => throw new InvalidOperationException("PRODUCTION: Real contract address must come from configuration");
             try
             {
                 _logger.LogInformation("Creating escrow on chain {Chain} for beneficiary {Beneficiary}", 
@@ -389,8 +388,9 @@ namespace Common.Fabric.Services
             };
         }
 
-        private string GetProductionContractAddress(string chain)
+        private string GetProductionContractAddress(string? chain = null)
         {
+            chain ??= "ethereum";
             var address = _configuration[$"Blockchain:ContractAddresses:{chain}"];
             if (string.IsNullOrEmpty(address))
             {
@@ -470,6 +470,7 @@ namespace Common.Fabric.Services
         public DateTime VerifiedAt { get; set; }
         public string NewState { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
+        public bool ConditionMet { get; set; }
     }
 
     public class EscrowComplianceResult
