@@ -984,11 +984,12 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 // Simulate finalization (in production, this would call actual services)
                 for (int i = 0; i < pendingCount; i++)
                 {
-                    if (random < 85) // 85% success rate
+                    var chance = random.Next(100);
+                    if (chance < 85) // 85% success rate
                     {
                         finalized++;
                     }
-                    else if (random < 95) // 10% rolled over
+                    else if (chance < 95) // 10% rolled over
                     {
                         rolledOver++;
                     }
@@ -1164,6 +1165,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             VostroAccountInfo account,
             CancellationToken ct)
         {
+            var random = new Random();
             await Task.Delay(10, ct);
 
             return new VostroAccountReconciliation
