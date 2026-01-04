@@ -1213,7 +1213,7 @@ public class CardPortalBFFController : ControllerBase
                             banks.Add(new
                             {
                                 id = account.TryGetProperty("Id", out var id) ? id.GetString() : 
-                                     account.TryGetProperty("ProviderAccountId"PRODUCTION_KOREID_REQUIRED"
+                                     account.TryGetProperty("ProviderAccountId", out var pid) ? pid.GetString() : null,
                                 name = account.TryGetProperty("Name", out var name) ? name.GetString() : 
                                        account.TryGetProperty("DisplayName", out var dn) ? dn.GetString() : "Bank Account",
                                 account_number = account.TryGetProperty("AccountNumber", out var an) ? an.GetString() : null,
