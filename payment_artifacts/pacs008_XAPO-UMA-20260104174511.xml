@@ -2,8 +2,8 @@
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
     <GrpHdr>
-      <MsgId>PACS00820260104172032451CF066</MsgId>
-      <CreDtTm>2026-01-04T17:20:32.668067+00:00</CreDtTm>
+      <MsgId>PACS0082026010417451461D4D744</MsgId>
+      <CreDtTm>2026-01-04T17:45:14.024446+00:00</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <SttlmInf>
         <SttlmMtd>INDA</SttlmMtd>
@@ -11,15 +11,15 @@
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
-        <InstrId>TRN2026010417203111D200</InstrId>
-        <EndToEndId>0C926FCA-3DB9-447C-B033-C389EB2D3800</EndToEndId>
-        <TxId>KORE-TXN-01042631/8662-5A74</TxId>
-        <UETR>0C926FCA-3DB9-447C-B033-C389EB2D3800</UETR>
+        <InstrId>TRN20260104174511991A16</InstrId>
+        <EndToEndId>673C3CC2-AE5C-4838-9BF1-11A1BBC6DC7F</EndToEndId>
+        <TxId>KORE-TXN-01042611/16E8-353B</TxId>
+        <UETR>673C3CC2-AE5C-4838-9BF1-11A1BBC6DC7F</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="EUR">10000000</IntrBkSttlmAmt>
       <IntrBkSttlmDt>2026-01-04</IntrBkSttlmDt>
       <SttlmTmIndctn>
-        <DbtDtTm>2026-01-04T17:20:32.668067+00:00</DbtDtTm>
+        <DbtDtTm>2026-01-04T17:45:14.024446+00:00</DbtDtTm>
       </SttlmTmIndctn>
       <InstgAgt>
         <FinInstnId>
@@ -62,7 +62,7 @@
         </Id>
       </CdtrAcct>
       <RmtInf>
-        <Ustrd>UMA PAYMENT KORE-TXN-01042631/8662-5A74 - 10M EUR TREASURY TRANSFER</Ustrd>
+        <Ustrd>UMA PAYMENT KORE-TXN-01042611/16E8-353B - 10M EUR TREASURY TRANSFER</Ustrd>
       </RmtInf>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
