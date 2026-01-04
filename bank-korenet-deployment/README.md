@@ -10,11 +10,13 @@ The bank portal provides bank-level admin access to KoreNet services for integra
 - **JP Morgan Chicago** - https://jpmorgan.bank.korenet.cloud / https://jpm.bank.korenet.cloud
 - **Fidelity New York** - https://fidelity.bank.korenet.cloud
 - **EIB** - https://eib.bank.korenet.cloud
-- **Prologis Bank** - https://prologis.korenet.cloud
-- **D-Star Bank** - https://dstar.bank.korenet.cloud
+- **Bank of America** - https://boa.korenet.cloud (main BofA integration domain)
+- **Prologis Bank (BofA)** - https://prologis.bank.korenet.cloud
+- **D-Star Bank (BofA)** - https://dstar.bank.korenet.cloud
 - **BHB Bank** - https://bhb.bank.korenet.cloud
 - **Barclays** - https://barclays.bank.korenet.cloud
 - **gRPC Services** - https://grpc.bank.korenet.cloud
+- **BofA gRPC Services** - https://grpc.boa.korenet.cloud
 
 ## Components
 
@@ -57,6 +59,17 @@ Configures gRPC ingress for bank portal gRPC services:
 - **Backend Protocol:** GRPC
 - **Service:** fabric-data on port 50051
 - **Host:** grpc.bank.korenet.cloud
+
+### 5. Bank of America Ingress (05-boa-ingress.yaml)
+
+Configures dedicated ingress for Bank of America integration domain:
+- **TLS:** korenetcloud secret (from Azure Key Vault korenet-kv for *.korenet.cloud)
+- **HTTP/2:** Enabled
+- **CORS:** Enabled with full header support including X-API-Key
+- **Timeouts:** Extended to 600 seconds for large transactions
+- **SSL Redirect:** Enforced
+- **Rate Limiting:** 100 requests per minute
+- **Hosts:** boa.korenet.cloud (HTTP), grpc.boa.korenet.cloud (gRPC)
 
 ## Prerequisites
 
