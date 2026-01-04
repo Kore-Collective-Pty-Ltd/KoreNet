@@ -114,7 +114,7 @@ namespace KoreNet.API.Services
         public Task<VaultOperationResult> ExecuteVaultOperationAsync(string vaultId, VaultOperation operation)
         {
             _logger.LogInformation("Executing vault operation for {VaultId}", vaultId);
-            return Task.FromResult(new VaultOperationResult { Success = true, Message = "Operation executed"PRODUCTION_KOREID_REQUIRED"
+            return Task.FromResult(new VaultOperationResult { Success = true, Message = "Operation executed", OperationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}" });
         }
 
         public Task<VaultMonitoringResult> MonitorVaultAsync(string vaultId)
