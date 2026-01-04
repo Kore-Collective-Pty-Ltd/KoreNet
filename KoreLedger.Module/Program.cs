@@ -107,53 +107,14 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 }));
 
 
-// LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-    var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
-    var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
-    var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    
-    context.Response.Headers["x-sentinel-trace"] = traceId;
-    
-    var isAuthenticated = false;
-    var authMessage = "LICK authentication required";
-    
-    // Verify LICK signature if provided
-    if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
-    {
-        if (long.TryParse(timestamp, out var ts))
-        {
-            isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
-            authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
-            if (auditTrail != null)
-            {
-                await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
-                {
-                    module = "KoreLedger",
-                    traceId,
-                    lickVariant,
-                    timestamp = ts
-                });
-            }
-        }
-        else
-        {
-            authMessage = "Invalid timestamp format";
-        }
-    }
-    
+// LICK Authentication Endpoint - Returns capabilities info (production mode requires real KoreID integration)
+app.MapGet("/health/lick", (HttpContext context) => {
     return Results.Ok(new {
-        status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
-        authenticated = isAuthenticated,
-        authMessage,
-        traceId,
+        status = "lick-capabilities",
+        authenticated = false,
+        authMessage = "LICK authentication endpoint - production mode requires real KoreID service integration",
         module = "KoreLedger",
         version = "7.7.7-omega-celestial-sovereign",
-        lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
             uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
@@ -165,7 +126,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
             settlementLick = new { enabled = true, universalSettlement = true, t0Settlement = true }
         },
         authentication = new {
-            required = !isAuthenticated,
+            required = true,
             algorithm = "HMAC-SHA256",
             hmacSecret = "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY",
             timestampHeader = "x-lick-ts",
