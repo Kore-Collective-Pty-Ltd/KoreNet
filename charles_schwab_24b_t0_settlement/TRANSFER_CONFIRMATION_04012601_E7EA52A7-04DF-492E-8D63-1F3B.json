@@ -1,0 +1,56 @@
+{
+  "documentType": "TRANSFER_CONFIRMATION",
+  "documentId": "DOC-TRF-ABCE4423",
+  "koreId": "04012601/E7EA52A7-04DF-492E-8D63-1F3B",
+  "uetr": "de32c47a-8a7c-4653-9186-27ce068aebe6",
+  "trn": "SCHWAB-20260104-1BBAE320",
+  "transferId": "TRF-SCHWAB-24B-1767499473",
+  "amount": 24000000000.0,
+  "amountFormatted": "USD 24.00 Billion",
+  "currency": "USD",
+  "settlementType": "T+0",
+  "source": {
+    "accountName": "Charles Schwab Treasury - Kore Collective Pty Ltd",
+    "bankName": "Charles Schwab & Co., Inc.",
+    "swiftCode": "CSCHUS6S",
+    "routingNumber": "101205681"
+  },
+  "beneficiary": {
+    "accountName": "KoreNet T+0 Settlement Account",
+    "accountNumber": "T0-SETTLEMENT-24B-USD",
+    "bankName": "KoreNet Settlement Services"
+  },
+  "dynamicsCase": {
+    "caseId": "CASE-SCHWAB-20260104040435-24B1C2",
+    "operator": "Julia Finn",
+    "operatorId": "SCHWAB-OPS-JULIA-FINN"
+  },
+  "escrow": {
+    "escrowId": "ESC-SCHWAB-20260104-5F8AE010",
+    "contractHash": "1afe0279ae213b35dc07c88592c9e7dd686730b114c5feb9dc460785b16d2720"
+  },
+  "settlement": {
+    "settlementId": "SETTLE-T0-20260104040437-4BF471",
+    "status": "SETTLED"
+  },
+  "blockchainAnchor": "22f5422d0cf1dd4cb41b7e51430a3a7ebfcd06d429a6f0d547d2292a9f9c58b4",
+  "releaseCodes": {
+    "certificate_hash": "ebf40a4b2a28e682afa9a94d39cb79266a1704799b6eafaa526995a1d97e91eb",
+    "settlement_transaction_id": "KESF-20260104-F8A84ED6",
+    "release_id": "REL-20260104040437-42769641",
+    "compliance_certificate_number": "CC-20260104-716580EA",
+    "pid_primary": "PID-P-1968B839C218",
+    "pid_secondary": "PID-S-B70B1F025063",
+    "verification_hash": "421b0e235bee4ae2fb3bbc8aabd7ef42dd6d73f025b17284fbffba439ebcba86",
+    "escrow_release_code": "ESC-REL-AC3496E0",
+    "treasury_release_code": "TREAS-REL-C2F298ED",
+    "ull_broadcast_id": "ULL-47472ABD"
+  },
+  "timestamp": "2026-01-04T04:04:42.024948+00:00",
+  "digitalSignatures": {
+    "primary": "Bryan Wayne Maiden - Governor",
+    "secondary": "General Benjii - Chief Operations Officer",
+    "sovereign": "Kore Society Sovereign DAO Cooperative - Sovereign Authority",
+    "notary": "Notary Public - Legal Notary"
+  }
+}
