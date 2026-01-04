@@ -156,8 +156,9 @@ def generate_dynamic_stamp(execution_id: str) -> str:
         except:
             font = ImageFont.load_default()
     
-    # Position date on the line in the date box (left side of stamp, adjusted y for line)
-    date_x, date_y = 153, 655
+    # Position date just above the line after "Date:" (after the colon, above the underline)
+    # x moved significantly right to be clearly after "Date:" text
+    date_x, date_y = 380, 620
     draw.text((date_x, date_y), current_date, fill=(0, 0, 0), font=font)
     
     # Save the composited stamp to the output directory (not assets, to avoid stale dates)
