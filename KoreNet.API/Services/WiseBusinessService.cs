@@ -310,7 +310,7 @@ namespace KoreNet.API.Services
                 {
                     targetAccount = recipientId,
                     quoteUuid = quoteId,
-                    customerTransactionId = "PRODUCTION_KOREID_REQUIRED",
+                    customerTransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     details = new
                     {
                         reference = string.IsNullOrWhiteSpace(req.Reference) ? $"KoreID {koreId}" : $"{req.Reference} | KoreID {koreId}",

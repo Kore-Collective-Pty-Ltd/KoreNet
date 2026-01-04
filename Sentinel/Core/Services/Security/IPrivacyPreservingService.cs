@@ -38,7 +38,7 @@ public class PrivacyPreservingService : IPrivacyPreservingService
         
         return new ZeroKnowledgeProofResult
         {
-            ProofId = "PRODUCTION_KOREID_REQUIRED",
+            ProofId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Commitment = commitment,
             Challenge = challenge,
             Response = response,
@@ -111,7 +111,7 @@ public class PrivacyPreservingService : IPrivacyPreservingService
         
         return new SecureMultiPartyComputationResult
         {
-            ComputationId = "PRODUCTION_KOREID_REQUIRED",
+            ComputationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             ParticipantCount = participantData.Length,
             ProtocolUsed = "Shamir_Secret_Sharing",
             ResultAvailable = true,

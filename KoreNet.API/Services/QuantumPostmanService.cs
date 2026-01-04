@@ -232,7 +232,7 @@ namespace KoreNet.API.Services
                 transactionId,
                 quantumSignature = $"ENTANGLED_CONFIRMATION_{transactionId}",
                 blockHash = $"QUANTUM_BLOCK_{DateTime.UtcNow.Ticks}",
-                entanglementProof = "PRODUCTION_KOREID_REQUIRED"
+                entanglementProof = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             return JsonSerializer.Serialize(receiptData);

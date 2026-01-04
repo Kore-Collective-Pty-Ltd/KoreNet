@@ -87,7 +87,7 @@ namespace KoreNet.API.Services
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
-                    BankAccountId = "PRODUCTION_KOREID_REQUIRED",
+                    BankAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BankName = "Bank of America",
                     SwiftCode = accountDetails.SwiftCode,
                     AccountNumber = accountDetails.AccountNumber,

@@ -403,6 +403,9 @@ namespace Common.Fabric.Services
         public DateTime NotarizedAt { get; set; }
         public DateTime ExpiresAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+        public string OperationId { get; set; } = string.Empty;
+        public List<string> Signatories { get; set; } = new();
+        public Dictionary<string, string> Signatures { get; set; } = new();
     }
 
     public class NotarizationValidationResult

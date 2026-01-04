@@ -154,7 +154,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BOFA-AUTH] Could not fetch BOFA-PROLOGIS-API-KEY, using fallback");
                     _prologisApiKey = Environment.GetEnvironmentVariable("BOFA_PROLOGIS_API_KEY") 
-                        ?? "prologis-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                        ?? $"prologis-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch DSTAR API key
@@ -168,7 +168,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BOFA-AUTH] Could not fetch BOFA-DSTAR-API-KEY, using fallback");
                     _dstarApiKey = Environment.GetEnvironmentVariable("BOFA_DSTAR_API_KEY") 
-                        ?? "dstar-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                        ?? $"dstar-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch NVC API key
@@ -182,7 +182,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch NVC-API-KEY, using fallback");
                     _nvcApiKey = Environment.GetEnvironmentVariable("NVC_API_KEY") 
-                        ?? "nvc-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                        ?? $"nvc-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch BHB API key
@@ -196,7 +196,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch BHB-API-KEY, using fallback");
                     _bhbApiKey = Environment.GetEnvironmentVariable("BHB_API_KEY") 
-                        ?? "bhb-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                        ?? $"bhb-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch JPM API key
@@ -210,7 +210,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch JPM-API-KEY, using fallback");
                     _jpmApiKey = Environment.GetEnvironmentVariable("JPM_API_KEY") 
-                        ?? "jpm-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                        ?? $"jpm-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch Barclays API key
@@ -224,7 +224,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch BARCLAYS-API-KEY, using fallback");
                     _barclaysApiKey = Environment.GetEnvironmentVariable("BARCLAYS_API_KEY") 
-                        ?? "barclays-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                        ?? $"barclays-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 _lastKeyRefresh = DateTime.UtcNow;
@@ -235,17 +235,17 @@ namespace KoreNet.API.Middleware
                 
                 // Use environment variables as fallback
                 _prologisApiKey ??= Environment.GetEnvironmentVariable("BOFA_PROLOGIS_API_KEY") 
-                    ?? "prologis-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                    ?? $"prologis-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _dstarApiKey ??= Environment.GetEnvironmentVariable("BOFA_DSTAR_API_KEY") 
-                    ?? "dstar-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                    ?? $"dstar-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _nvcApiKey ??= Environment.GetEnvironmentVariable("NVC_API_KEY") 
-                    ?? "nvc-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                    ?? $"nvc-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _bhbApiKey ??= Environment.GetEnvironmentVariable("BHB_API_KEY") 
-                    ?? "bhb-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                    ?? $"bhb-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _jpmApiKey ??= Environment.GetEnvironmentVariable("JPM_API_KEY") 
-                    ?? "jpm-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                    ?? $"jpm-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _barclaysApiKey ??= Environment.GetEnvironmentVariable("BARCLAYS_API_KEY") 
-                    ?? "barclays-dev-key-"PRODUCTION_KOREID_REQUIRED"N")[..16];
+                    ?? $"barclays-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
         }
     }

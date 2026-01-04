@@ -87,7 +87,7 @@ namespace KoreNet.Tests.TreasuryTransfer
                 .ReturnsAsync(new SanctionsScreeningResult { IsCleared = true });
 
             _koreIdServiceMock.Setup(x => x.GenerateKoreId(It.IsAny<string>()))
-                .Returns("PRODUCTION_KOREID_REQUIRED".Substring(0, 24).ToUpper());
+                .Returns($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 24).ToUpper());
 
             _swiftServiceMock.Setup(x => x.GetRiskAssessmentClassification(It.IsAny<string>()))
                 .Returns("domestic");
@@ -111,7 +111,7 @@ namespace KoreNet.Tests.TreasuryTransfer
                 .ReturnsAsync(new BankConnectorResult { Success = true, BankReference = "DOM-REF-001" });
 
             _connectorMock.Setup(x => x.ExecuteSwiftMt103Async(It.IsAny<TreasuryTransferInstruction>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new BankConnectorResult { Success = true, BankReference = "SWIFT-REF-001"PRODUCTION_KOREID_REQUIRED"
+                .ReturnsAsync(new BankConnectorResult { Success = true, BankReference = "SWIFT-REF-001$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
 
             _connectorFactoryMock.Setup(x => x.GetConnector(It.IsAny<string>()))
                 .Returns(_connectorMock.Object);

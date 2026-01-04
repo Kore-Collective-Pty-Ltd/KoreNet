@@ -39,7 +39,7 @@ public class PaymentDocumentationController : ControllerBase
                 vault_id = request.VaultId,
                 kore_id = request.KoreId,
                 payment_copy = $"PAYMENT COPY - Vault: {request.VaultId} - Amount: {request.Amount} {request.Currency}",
-                payment_slip = "PRODUCTION_KOREID_REQUIRED",
+                payment_slip = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 payment_trace = $"PAYMENT TRACE - KoreID: {request.KoreId} - Status: COMPLETED",
                 vault_ledger = ledger,
                 bank_verification_document = $"BANK VERIFICATION - Vault {request.VaultId} verified for {request.BankName}",

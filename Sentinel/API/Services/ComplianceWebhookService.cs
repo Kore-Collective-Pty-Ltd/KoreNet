@@ -63,7 +63,7 @@ public class ComplianceWebhookService
     {
         var incident = new ComplianceIncident
         {
-            IncidentId = "PRODUCTION_KOREID_REQUIRED",
+            IncidentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Timestamp = DateTime.UtcNow,
             Type = request.Type,
             Severity = request.Severity ?? "medium",

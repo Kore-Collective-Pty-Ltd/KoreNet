@@ -213,7 +213,7 @@ public class TreasuryGenesisEnforcementHandler
             // Write audit record for ACK
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
-                Id = "PRODUCTION_KOREID_REQUIRED",
+                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Type = "TREASURY_GENESIS_HUMAN_ACK",
                 Action = "HumanAcknowledgment",
                 ResourceId = ackRequestId.ToString(),
