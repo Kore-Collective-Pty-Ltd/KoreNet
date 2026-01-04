@@ -115,7 +115,7 @@ public class TreasuryGenesisEnforcementTrigger
     {
         var auditEntry = new ActivityLogEntry
         {
-            Id = "PRODUCTION_KOREID_REQUIRED",
+            Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Type = EventType,
             Action = "TreasuryGenesisEnforcement",
             ResourceId = eventPayload.Bank,

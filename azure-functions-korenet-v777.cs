@@ -361,7 +361,7 @@ namespace KoreNet.Functions
             {
                 var eventData = new EventGridEvent
                 {
-                    Id = "PRODUCTION_KOREID_REQUIRED",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Source = "korenet-functions",
                     EventType = paymentEvent.Type,
                     DataVersion = "1.0",

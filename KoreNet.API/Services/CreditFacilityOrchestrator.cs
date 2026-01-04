@@ -625,8 +625,8 @@ namespace KoreNet.API.Services
             content.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
             content.AppendLine("Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative");
             content.AppendLine("Co-signed by: General Benjii, Chief Operations Officer");
-            content.AppendLine("Release Code: "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 12).ToUpper());
-            content.AppendLine("Compliance Certificate: CC-" + DateTime.UtcNow.ToString("yyyyMMdd") + "-"PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper());
+            content.AppendLine($"Release Code: RC-{DateTime.UtcNow:yyyyMMddHHmmss}");
+            content.AppendLine($"Compliance Certificate: CC-{DateTime.UtcNow:yyyyMMdd}-{DateTime.UtcNow:HHmmss}");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
 
             await File.WriteAllTextAsync(filePath, content.ToString());

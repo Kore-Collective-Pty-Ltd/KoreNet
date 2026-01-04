@@ -72,7 +72,7 @@ public class OrchestrationService : IOrchestrationService
         
         return new WorkflowExecutionResult
         {
-            ExecutionId = "PRODUCTION_KOREID_REQUIRED",
+            ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             WorkflowId = "ParallelExecution",
             Status = results.All(r => r.Status == WorkflowStatus.Completed) ? WorkflowStatus.Completed : WorkflowStatus.Failed,
             StartedAt = results.Min(r => r.StartedAt),

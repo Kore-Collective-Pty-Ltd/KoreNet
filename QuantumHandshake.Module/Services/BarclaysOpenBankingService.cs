@@ -88,7 +88,7 @@ namespace QuantumHandshake.Module.Services
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 request.Headers.Add("x-fapi-financial-id", "0015800001041REAAY");
                 request.Headers.Add("x-fapi-customer-ip-address", "104.25.212.99");
-                request.Headers.Add("x-fapi-interaction-id"PRODUCTION_KOREID_REQUIRED"
+                request.Headers.Add("x-fapi-interaction-id$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 
                 AddUniversalLickHeaders(request, entityName);
 

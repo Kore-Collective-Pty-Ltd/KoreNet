@@ -36,7 +36,7 @@ public class DeploymentService : IDeploymentService
         await Task.Delay(50, cancellationToken);
         return new RolloutResult 
         { 
-            RolloutId = "PRODUCTION_KOREID_REQUIRED",
+            RolloutId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             ServiceName = request.ServiceName, 
             ToVersion = request.NewVersion, 
             State = RolloutState.Completed 
@@ -48,7 +48,7 @@ public class DeploymentService : IDeploymentService
         await Task.Delay(50, cancellationToken);
         return new BlueGreenDeploymentResult 
         { 
-            DeploymentId = "PRODUCTION_KOREID_REQUIRED",
+            DeploymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             State = BlueGreenState.GreenActive 
         };
     }
@@ -58,7 +58,7 @@ public class DeploymentService : IDeploymentService
         await Task.Delay(50, cancellationToken);
         return new CanaryDeploymentResult 
         { 
-            DeploymentId = "PRODUCTION_KOREID_REQUIRED",
+            DeploymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             State = CanaryState.Completed 
         };
     }
@@ -68,7 +68,7 @@ public class DeploymentService : IDeploymentService
         await Task.Delay(50, cancellationToken);
         return new RollbackResult 
         { 
-            RollbackId = "PRODUCTION_KOREID_REQUIRED",
+            RollbackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             DeploymentId = deploymentId, 
             State = RollbackState.Completed 
         };

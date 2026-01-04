@@ -413,7 +413,7 @@ namespace Common.Fabric.GAPA
             {
                 var inputs = new GapaInputs
                 {
-                    GlobalOperationId = request.GlobalOperationId ?? "PRODUCTION_KOREID_REQUIRED",
+                    GlobalOperationId = request.GlobalOperationId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     LedgerId = request.LedgerId,
                     AccountId = request.AccountId,
                     Currency = request.Currency,
@@ -471,7 +471,7 @@ namespace Common.Fabric.GAPA
             {
                 var inputs = new GapaInputs
                 {
-                    GlobalOperationId = request.GlobalOperationId ?? "PRODUCTION_KOREID_REQUIRED",
+                    GlobalOperationId = request.GlobalOperationId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     LedgerId = request.LedgerId,
                     AccountId = request.AccountId,
                     Currency = request.Currency,

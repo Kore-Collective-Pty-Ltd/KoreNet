@@ -474,8 +474,8 @@ namespace KoreNet.API.Services
             content.AppendLine("  - Kore Society Sovereign DAO Cooperative");
             content.AppendLine("  - General Benjii");
             content.AppendLine();
-            content.AppendLine("PRODUCTION_KOREID_REQUIRED");
-            content.AppendLine("PRODUCTION_KOREID_REQUIRED");
+            content.AppendLine($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
+            content.AppendLine($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             content.AppendLine();
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
 

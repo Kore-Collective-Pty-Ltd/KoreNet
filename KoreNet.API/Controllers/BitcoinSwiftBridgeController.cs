@@ -46,7 +46,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
             var bridgeRequest = new
             {
                 txid = request.Txid,
-                uetr = request.Uetr ?? "PRODUCTION_KOREID_REQUIRED",
+                uetr = request.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 sender_account = request.SenderAccount,
                 receiver_account = request.ReceiverAccount,
                 amount = request.Amount.ToString(),
