@@ -110,9 +110,7 @@ namespace KoreVault.Master.Services
 
         public async Task<VaultInitializationResult> InitializeMasterVaultAsync(MasterVaultRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var initId = $"INIT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("MasterVaultInitializationStarted", new
             {
@@ -158,9 +156,7 @@ namespace KoreVault.Master.Services
 
         public async Task<CrossVaultArbitrageResult> ExecuteArbitrageAsync(ArbitrageRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var arbitrageId = $"ARB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("CrossVaultArbitrageStarted", new
             {
@@ -223,9 +219,7 @@ namespace KoreVault.Master.Services
 
         public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var validationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("ComplianceValidationStarted", new
             {

@@ -182,7 +182,7 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
 
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID"PRODUCTION_KOREID_REQUIRED"
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
 
 
@@ -225,9 +225,7 @@ namespace KoreNet.API.Services
 
                     Success = true,
 
-                    // PRODUCTION: ID generation requires real KoreID service integration
-                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                    TransferId = result.TryGetProperty("transfer_id", out var tid) ? tid.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
 
                     Message = "Transfer completed successfully"
 

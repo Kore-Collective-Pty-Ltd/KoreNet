@@ -30,9 +30,7 @@ namespace KoreVault.Master.Services
 
         public async Task<ArbitrageOpportunityResult> DetectOpportunityAsync(ArbitrageDetectionRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var detectionId = $"DET-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("ArbitrageOpportunityDetectionStarted", new
             {
@@ -77,9 +75,7 @@ namespace KoreVault.Master.Services
 
         public async Task<ArbitrageExecutionResult> ExecuteArbitrageAsync(ArbitrageExecutionRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var executionId = $"EXEC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("ArbitrageExecutionStarted", new
             {

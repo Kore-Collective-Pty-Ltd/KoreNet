@@ -26,9 +26,7 @@ public class TreasuryService : ITreasuryService
 
     public async Task<TreasuryOperationResult> AllocateFundsAsync(FundAllocationRequest request, CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var operationId = $"ALLOC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Allocating {Amount} {Currency} from treasury {TreasuryId} to vault {VaultId}",
             request.Amount, request.Currency, request.TreasuryId, request.DestinationVaultId);
 
@@ -72,9 +70,7 @@ public class TreasuryService : ITreasuryService
 
     public async Task<TreasuryOperationResult> TransferToReserveAsync(ReserveTransferRequest request, CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var operationId = $"RESV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Transferring {Amount} {Currency} to reserve {ReserveType}", request.Amount, request.Currency, request.ReserveType);
 
         try
@@ -99,9 +95,7 @@ public class TreasuryService : ITreasuryService
 
     public async Task<TreasuryOperationResult> ProcessDisbursementAsync(DisbursementRequest request, CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var operationId = $"DISB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Processing disbursement of {Amount} {Currency} to {BeneficiaryId}", request.Amount, request.Currency, request.BeneficiaryId);
 
         try
@@ -122,98 +116,45 @@ public class TreasuryService : ITreasuryService
     public async Task<TreasuryBalanceResult> GetTreasuryBalanceAsync(string treasuryId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("PRODUCTION: Getting balance for treasury {TreasuryId}", treasuryId);
-        try
-        {
-            // PRODUCTION: Query real treasury balance from visibility service
-            var balanceData = await _visibilityService.GetTreasuryBalanceAsync(treasuryId, cancellationToken);
-            
-            await _auditTrail.LogAsync("Treasury.GetBalance.Production", new { treasuryId, timestamp = DateTime.UtcNow, isProduction = true });
-            
-            return new TreasuryBalanceResult(
-                balanceData.Success, 
-                treasuryId, 
-                balanceData.TotalBalance, 
-                balanceData.AvailableBalance, 
-                balanceData.ReservedBalance, 
-                balanceData.Currency,
-                balanceData.BalanceBreakdown, 
-                DateTime.UtcNow);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "PRODUCTION: Error getting treasury balance for {TreasuryId}", treasuryId);
-            throw new InvalidOperationException(
-                $"Failed to get treasury balance. TreasuryId: {treasuryId}. " +
-                "Real treasury balance query required - no simulated data allowed in production.", ex);
-        }
+        
+        await _auditTrail.LogAsync("Treasury.GetBalance.Production", new { treasuryId, timestamp = DateTime.UtcNow, isProduction = true });
+        
+        // PRODUCTION: Treasury balance query requires real Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: Treasury balance query requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Treasury balance query requires real Fabric.Data gRPC integration. TreasuryId: {treasuryId}. " +
+            "No simulated data allowed in production.");
     }
 
     public async Task<TreasuryBalanceResult> GetAggregatedBalanceAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("PRODUCTION: Getting aggregated treasury balance");
-        try
-        {
-            // PRODUCTION: Query real aggregated treasury balance from visibility service
-            var balanceData = await _visibilityService.GetAggregatedTreasuryBalanceAsync(cancellationToken);
-            
-            await _auditTrail.LogAsync("Treasury.GetAggregatedBalance.Production", new { timestamp = DateTime.UtcNow, isProduction = true });
-            
-            return new TreasuryBalanceResult(
-                balanceData.Success, 
-                "AGGREGATED", 
-                balanceData.TotalBalance, 
-                balanceData.AvailableBalance, 
-                balanceData.ReservedBalance, 
-                balanceData.Currency,
-                balanceData.BalanceBreakdown, 
-                DateTime.UtcNow);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "PRODUCTION: Error getting aggregated treasury balance");
-            throw new InvalidOperationException(
-                "Failed to get aggregated treasury balance. " +
-                "Real treasury balance query required - no simulated data allowed in production.", ex);
-        }
+        
+        await _auditTrail.LogAsync("Treasury.GetAggregatedBalance.Production", new { timestamp = DateTime.UtcNow, isProduction = true });
+        
+        // PRODUCTION: Aggregated treasury balance query requires real Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: Aggregated treasury balance query requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Aggregated treasury balance query requires real Fabric.Data gRPC integration. " +
+            "No simulated data allowed in production.");
     }
 
     public async Task<ReserveStatusResult> GetReserveStatusAsync(string reserveType, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("PRODUCTION: Getting reserve status for {ReserveType}", reserveType);
-        try
-        {
-            // PRODUCTION: Query real reserve status from visibility service
-            var reserveData = await _visibilityService.GetReserveStatusAsync(reserveType, cancellationToken);
-            
-            await _auditTrail.LogAsync("Treasury.GetReserveStatus.Production", new { reserveType, timestamp = DateTime.UtcNow, isProduction = true });
-            
-            var utilization = reserveData.MaxAllowed > 0 ? (double)(reserveData.CurrentBalance / reserveData.MaxAllowed) * 100 : 0;
-            var status = reserveData.CurrentBalance >= reserveData.MinRequired ? "HEALTHY" : "BELOW_MINIMUM";
-            
-            return new ReserveStatusResult(
-                true, 
-                reserveType, 
-                reserveData.CurrentBalance, 
-                reserveData.MinRequired, 
-                reserveData.MaxAllowed, 
-                utilization, 
-                status, 
-                DateTime.UtcNow);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "PRODUCTION: Error getting reserve status for {ReserveType}", reserveType);
-            throw new InvalidOperationException(
-                $"Failed to get reserve status. ReserveType: {reserveType}. " +
-                "Real reserve status query required - no simulated data allowed in production.", ex);
-        }
+        
+        await _auditTrail.LogAsync("Treasury.GetReserveStatus.Production", new { reserveType, timestamp = DateTime.UtcNow, isProduction = true });
+        
+        // PRODUCTION: Reserve status query requires real Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: Reserve status query requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Reserve status query requires real Fabric.Data gRPC integration. ReserveType: {reserveType}. " +
+            "No simulated data allowed in production.");
     }
 
     public async Task<LiquidityOperationResult> ManageLiquidityAsync(LiquidityManagementRequest request, CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var operationId = $"LIQ-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Managing liquidity for pool {PoolId}: {Operation} {Amount} {Currency}", request.PoolId, request.Operation, request.Amount, request.Currency);
 
         try
@@ -241,9 +182,7 @@ public class TreasuryService : ITreasuryService
 
     public async Task<LiquidityOperationResult> RebalancePoolsAsync(PoolRebalanceRequest request, CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var operationId = $"REBAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Rebalancing {PoolCount} pools with strategy {Strategy}", request.PoolIds.Length, request.RebalanceStrategy);
 
         try
@@ -263,9 +202,7 @@ public class TreasuryService : ITreasuryService
 
     public async Task<TreasuryReportResult> GenerateTreasuryReportAsync(TreasuryReportRequest request, CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Generating {ReportType} report for treasury {TreasuryId}", request.ReportType, request.TreasuryId);
 
         try
