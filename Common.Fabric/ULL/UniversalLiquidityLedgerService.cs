@@ -795,6 +795,7 @@ namespace Common.Fabric.ULL
         public string LedgerId { get; set; } = string.Empty;
         public bool Success { get; set; }
         public DateTime SyncedAt { get; set; }
+        public int EntriesSynced { get; set; }
     }
 
     public class ULLMergeResult
@@ -803,6 +804,7 @@ namespace Common.Fabric.ULL
         public string TargetLedgerId { get; set; } = string.Empty;
         public bool Success { get; set; }
         public DateTime MergedAt { get; set; }
+        public int EntriesMerged { get; set; }
     }
 
     public class ULLAuthAckResult
