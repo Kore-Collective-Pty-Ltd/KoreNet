@@ -1000,11 +1000,11 @@ namespace Common.Fabric.Services
             return new OmegaSignatureValidationEntry { SignatureId = signature.SignatureId, SignerId = signature.SignerId, IsValid = true, ValidationTimestamp = DateTime.UtcNow, MilitaryGradeValidation = militaryGrade, Algorithm = militaryGrade ? "HMAC-SHA256-FIPS" : "HMAC-SHA256" };
         }
 
-        private async Task<OmegaBroadcastTargetEntry> BroadcastToTargetSystemAsync(string system, string operationId, CancellationToken ct)
+        private async Task<OmegaBroadcastTargetEntry> BroadcastToTargetSystemAsync(string system, string opId, CancellationToken ct)
         {
-            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var broadcastOperationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return new OmegaBroadcastTargetEntry { TargetSystem = system, BroadcastSuccess = true, BroadcastTimestamp = DateTime.UtcNow, OperationId = operationId };
+            return new OmegaBroadcastTargetEntry { TargetSystem = system, BroadcastSuccess = true, BroadcastTimestamp = DateTime.UtcNow, OperationId = broadcastOperationId };
         }
 
         private async Task<OmegaRegulatorSyncEntry> SyncWithRegulatorAsync(string regulator, CancellationToken ct)
