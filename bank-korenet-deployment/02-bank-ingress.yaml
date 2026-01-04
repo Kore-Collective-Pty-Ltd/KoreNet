@@ -25,11 +25,15 @@ spec:
     - jpm.bank.korenet.cloud
     - fidelity.bank.korenet.cloud
     - eib.bank.korenet.cloud
-    - prologis.korenet.cloud
+    - prologis.bank.korenet.cloud
     - dstar.bank.korenet.cloud
     - bhb.bank.korenet.cloud
     - barclays.bank.korenet.cloud
+    - boa.korenet.cloud
     secretName: wildcardbankcert
+  - hosts:
+    - boa.korenet.cloud
+    secretName: korenetcloud
   rules:
   - host: bank.korenet.cloud
     http:
@@ -126,7 +130,18 @@ spec:
             port:
               number: 8080
   
-  - host: prologis.korenet.cloud
+  - host: prologis.bank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+  
+  - host: boa.korenet.cloud
     http:
       paths:
       - path: /
