@@ -1125,3 +1125,70 @@ ual:
       value: "PRODUCTION"
     - name: SUPPORTED_CURRENCIES
       value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
+
+# UMA - Universal Money Address Protocol for Lightning Network payments
+uma:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/uma
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    httpPort: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: uma.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - uma.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: uma-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - uma-grpc.korenet.cloud
+      secretName: korenetcloud
+  uma:
+    protocolVersion: "1.0"
+    defaultExpirySeconds: 3600
+    supportedCurrencies:
+      - SAT
+      - BTC
+      - USD
+      - EUR
+      - ZAR
+      - USDT
+      - USDC
+    umaMeBaseUrl: "https://uma.me"
+    enableTravelRule: true
+  vasp:
+    domain: "korenet.cloud"
+    name: "KoreNet"
+    callbackUrl: "https://uma.korenet.cloud/api/uma/callback"
+  compliance:
+    travelRuleThreshold: 1000
+    travelRuleCurrency: "USD"
+    enableBlockchainAnalysis: true
+  fabric:
+    grpcEndpoint: "fabric-data.default.svc.cluster.local:50051"

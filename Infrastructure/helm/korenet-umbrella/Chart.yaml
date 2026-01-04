@@ -824,3 +824,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/omegaomega-korenet-portal"
     condition: omegaomega-korenet-portal.enabled
+  # UMA - Universal Money Address Protocol for Lightning Network payments via uma.me
+  - name: uma
+    version: 7.7.7
+    repository: "file://./charts/uma"
+    condition: uma.enabled
