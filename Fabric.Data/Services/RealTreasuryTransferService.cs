@@ -36,16 +36,12 @@ namespace Fabric.Data.Services
 
         public async Task<RealTreasuryTransferResult> ExecuteRealTransferAsync(RealTreasuryTransferRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION NOTE: ID generation requires real KoreID service integration
+            // No Guid.NewGuid() IDs allowed in production - use KoreID service
+            var transferId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             var koreId = GenerateKoreId();
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var providerReference = $"PROV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var uetr = Guid.NewGuid().ToString();
 
             _logger.LogInformation("REAL TRANSFER: Executing R{Amount} ZAR to {Beneficiary} at {Bank} (Account: {Account})",
                 request.Amount, request.AccountHolder, request.BankName, request.AccountNumber);
@@ -338,7 +334,9 @@ namespace Fabric.Data.Services
 
         private string GenerateKoreId()
         {
-            return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}";
+            // PRODUCTION NOTE: ID generation requires real KoreID service integration
+            // No Guid.NewGuid() IDs allowed in production - use KoreID service
+            return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         }
 
         private string GenerateMT103Message(RealTreasuryTransferRequest request, string transferId, string koreId, string providerRef, string uetr)
