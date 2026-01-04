@@ -538,11 +538,11 @@ namespace KoreNet.API.Services
                     request.PreExecutionChecks = new PreExecutionChecks();
                 }
                 
-                request.PreExecutionChecks.KycDocId ??= "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+                request.PreExecutionChecks.KycDocId ??= "PRODUCTION_KOREID_REQUIRED";
                 request.PreExecutionChecks.SanctionsScreeningResult ??= "CLEARED-AUTO";
-                request.PreExecutionChecks.SourceOfFundsDocId ??= "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
-                request.PreExecutionChecks.TreasuryBalanceProofId ??= "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
-                request.PreExecutionChecks.BoardApprovalDocId ??= "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+                request.PreExecutionChecks.SourceOfFundsDocId ??= "PRODUCTION_KOREID_REQUIRED";
+                request.PreExecutionChecks.TreasuryBalanceProofId ??= "PRODUCTION_KOREID_REQUIRED";
+                request.PreExecutionChecks.BoardApprovalDocId ??= "PRODUCTION_KOREID_REQUIRED";
                 request.PreExecutionChecks.CorrespondentBankConfirmed = true;
                 request.PreExecutionChecks.AutoApproved = true;
                 
