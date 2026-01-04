@@ -78,7 +78,11 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: prologis.korenet.cloud
+  - host: prologis.bank.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: boa.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -125,7 +129,8 @@ ingress:
     - auth.korenet.cloud
     - fabric.korenet.cloud
     - bank.korenet.cloud
-    - prologis.korenet.cloud
+    - prologis.bank.korenet.cloud
+    - boa.korenet.cloud
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
     - bhb.bank.korenet.cloud
