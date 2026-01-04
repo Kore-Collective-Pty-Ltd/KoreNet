@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS0082026010417123760D879DD</MsgId>
+      <CreDtTm>2026-01-04T17:12:37.043884+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>TRN202601041712356B12DD</InstrId>
+        <EndToEndId>CA8E9DB9-8ACF-4F3F-982F-8B63BCB2172A</EndToEndId>
+        <TxId>KORE-TXN-01042635/6289-DF73</TxId>
+        <UETR>CA8E9DB9-8ACF-4F3F-982F-8B63BCB2172A</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="EUR">10000000</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-04</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2026-01-04T17:12:37.043884+00:00</DbtDtTm>
+      </SttlmTmIndctn>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>XABORJGIX</BICFI>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>XABORJGIX</BICFI>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd Treasury</Nm>
+        <PstlAdr>
+          <StrtNm>70 Kruger St President Park AH</StrtNm>
+          <TwnNm>Midrand 1685 South Africa</TwnNm>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>GI04XABO000001012345678</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>XABORJGIX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>XABORJGIX</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Sarel Roets</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>GI08XABO000001098765432</IBAN>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>UMA PAYMENT KORE-TXN-01042635/6289-DF73 - 10M EUR TREASURY TRANSFER</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
