@@ -716,11 +716,8 @@ GIBRALTAR
         
         pdf_path = os.path.join(OUTPUT_DIR, f"xapo_uma_10m_eur_payment_{self.execution_id}.pdf")
         
-        # Letterhead images from template
-        header_logo_path = os.path.join(ASSETS_DIR, "letterhead", "image1.jpg")
-        
         def add_letterhead(canvas, doc):
-            """Add Kore Collective letterhead to each page"""
+            """Add Kore Collective letterhead to each page - clean white background with header/footer"""
             canvas.saveState()
             width, height = A4
             
@@ -728,9 +725,13 @@ GIBRALTAR
             canvas.setFillColor(colors.HexColor("#1a2744"))
             canvas.rect(0, height - 15, width, 15, fill=True, stroke=False)
             
-            # Draw header logo if available
-            if os.path.exists(header_logo_path):
-                canvas.drawImage(header_logo_path, 30, height - 70, width=120, height=45, preserveAspectRatio=True, mask='auto')
+            # Draw "KORE COLLECTIVE" text header (not KoreNet logo)
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica-Bold", 14)
+            canvas.drawString(30, height - 45, "KORE COLLECTIVE")
+            canvas.setFont("Helvetica", 8)
+            canvas.setFillColor(colors.HexColor("#666666"))
+            canvas.drawString(30, height - 58, "Financial Services")
             
             # Draw footer bar (dark blue)
             canvas.setFillColor(colors.HexColor("#1a2744"))
@@ -925,11 +926,8 @@ GIBRALTAR
         
         pdf_path = os.path.join(OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}.pdf")
         
-        # Letterhead images from template
-        header_logo_path = os.path.join(ASSETS_DIR, "letterhead", "image1.jpg")
-        
         def add_letterhead(canvas, doc):
-            """Add Kore Collective letterhead to each page"""
+            """Add Kore Collective letterhead to each page - clean white background with header/footer"""
             canvas.saveState()
             width, height = A4
             
@@ -937,9 +935,13 @@ GIBRALTAR
             canvas.setFillColor(colors.HexColor("#1a2744"))
             canvas.rect(0, height - 15, width, 15, fill=True, stroke=False)
             
-            # Draw header logo if available
-            if os.path.exists(header_logo_path):
-                canvas.drawImage(header_logo_path, 30, height - 70, width=120, height=45, preserveAspectRatio=True, mask='auto')
+            # Draw "KORE COLLECTIVE" text header (not KoreNet logo)
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica-Bold", 14)
+            canvas.drawString(30, height - 45, "KORE COLLECTIVE")
+            canvas.setFont("Helvetica", 8)
+            canvas.setFillColor(colors.HexColor("#666666"))
+            canvas.drawString(30, height - 58, "Financial Services")
             
             # Draw footer bar (dark blue)
             canvas.setFillColor(colors.HexColor("#1a2744"))
