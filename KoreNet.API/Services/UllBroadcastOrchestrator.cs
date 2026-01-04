@@ -130,14 +130,14 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<SystemBroadcastResult> BroadcastToSystemAsync(
+        private async Task<Models.SystemBroadcastResult> BroadcastToSystemAsync(
             UllBroadcastRequest request,
             string systemName,
             CancellationToken ct)
         {
             _logger.LogInformation("Broadcasting to system: {SystemName}", systemName);
 
-            var systemResult = new SystemBroadcastResult
+            var systemResult = new Models.SystemBroadcastResult
             {
                 SystemName = systemName,
                 BroadcastedAt = DateTime.UtcNow
