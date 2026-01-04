@@ -706,6 +706,68 @@ GIBRALTAR
 </Document>"""
         return pacs008
     
+    def generate_template_background_pdf(self) -> str:
+        """Generate a runtime template PDF with current date for use as background"""
+        import zipfile
+        from lxml import etree
+        import shutil
+        import tempfile
+        
+        template_path = os.path.join(os.path.dirname(__file__), "assets", "Kore_Collective_Template.docx")
+        runtime_docx_path = os.path.join(os.path.dirname(__file__), "assets", "Kore_Collective_Template_Runtime.docx")
+        runtime_pdf_path = os.path.join(os.path.dirname(__file__), "assets", "Kore_Collective_Template_Runtime.pdf")
+        
+        # Copy template to runtime location
+        shutil.copy(template_path, runtime_docx_path)
+        
+        # Update the date in the runtime copy
+        today = datetime.now(timezone.utc)
+        new_date = today.strftime("%d %B %Y")  # e.g., "04 January 2026"
+        # Remove leading zero from day if present
+        if new_date.startswith("0"):
+            new_date = new_date[1:]
+        
+        # Open the docx as a zip and update header2.xml
+        with zipfile.ZipFile(runtime_docx_path, 'r') as z:
+            header_xml = z.read('word/header2.xml')
+        
+        # Parse and update the date
+        root = etree.fromstring(header_xml)
+        ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+        
+        # Find all text elements containing the date pattern and update them
+        for t_elem in root.xpath('//w:t', namespaces=ns):
+            if t_elem.text and 'January 2026' in t_elem.text:
+                t_elem.text = new_date
+        
+        # Write back the updated header
+        updated_header = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone='yes')
+        
+        # Update the zip file
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.docx') as tmp:
+            tmp_path = tmp.name
+        
+        with zipfile.ZipFile(runtime_docx_path, 'r') as z_in:
+            with zipfile.ZipFile(tmp_path, 'w', zipfile.ZIP_DEFLATED) as z_out:
+                for item in z_in.namelist():
+                    if item == 'word/header2.xml':
+                        z_out.writestr(item, updated_header)
+                    else:
+                        z_out.writestr(item, z_in.read(item))
+        
+        # Replace original with updated
+        shutil.move(tmp_path, runtime_docx_path)
+        
+        # Convert to PDF using LibreOffice
+        import subprocess
+        subprocess.run([
+            'libreoffice', '--headless', '--convert-to', 'pdf',
+            '--outdir', os.path.dirname(runtime_docx_path),
+            runtime_docx_path
+        ], capture_output=True)
+        
+        return runtime_pdf_path
+    
     def generate_comprehensive_pdf(self, result: PaymentResult) -> str:
         """Generate comprehensive PDF documentation with Kore Collective letterhead template"""
         if not PDF_AVAILABLE:
@@ -714,79 +776,24 @@ GIBRALTAR
         
         from reportlab.pdfgen import canvas as pdf_canvas
         
-        pdf_path = os.path.join(OUTPUT_DIR, f"xapo_uma_10m_eur_payment_{self.execution_id}.pdf")
+        # Generate the template background PDF with current date
+        template_pdf_path = self.generate_template_background_pdf()
         
-        # Path to the template PDF (rendered from Kore_Collective_Template.docx)
-        template_pdf_path = os.path.join(os.path.dirname(__file__), "assets", "Kore_Collective_Template_Unprotected.pdf")
+        # Generate content-only PDF first (no letterhead)
+        content_pdf_path = os.path.join(OUTPUT_DIR, f"xapo_uma_10m_eur_payment_{self.execution_id}_content.pdf")
+        final_pdf_path = os.path.join(OUTPUT_DIR, f"xapo_uma_10m_eur_payment_{self.execution_id}.pdf")
         
         def add_letterhead(canvas, doc):
-            """Add Kore Collective letterhead using template PDF as background"""
+            """No letterhead drawing - we'll merge with template PDF after"""
+            # Only add page number at bottom (will be visible through template footer)
             canvas.saveState()
             width, height = A4
-            
-            # Try to use the template PDF as background
-            if os.path.exists(template_pdf_path):
-                try:
-                    from reportlab.lib.utils import ImageReader
-                    # Draw the template PDF page as background (converted to image)
-                    # For now, we'll draw the key elements from the template
-                    pass
-                except Exception as e:
-                    print(f"Warning: Could not load template PDF: {e}")
-            
-            # Draw header elements matching the Kore Collective template
-            # Top bar (dark blue)
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.rect(0, height - 8, width, 8, fill=True, stroke=False)
-            
-            # KORE COLLECTIVE logo area (top left) - matching template colors
-            # K icon in maroon/red
-            canvas.setFillColor(colors.HexColor("#8B1538"))  # Maroon color matching template
-            canvas.setFont("Helvetica-Bold", 24)
-            canvas.drawString(30, height - 50, "K")
-            # KORE text in dark blue
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.setFont("Helvetica-Bold", 20)
-            canvas.drawString(55, height - 45, "KORE")
-            # COLLECTIVE text in maroon
-            canvas.setFillColor(colors.HexColor("#8B1538"))
-            canvas.setFont("Helvetica-Bold", 12)
-            canvas.drawString(55, height - 60, "COLLECTIVE")
-            
-            # Tagline (top right) - "Shaping the Character of Africa and now the story is Ours"
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.setFont("Helvetica", 8)
-            canvas.drawRightString(width - 30, height - 35, "Shaping the Character of Africa")
-            canvas.drawRightString(width - 30, height - 45, "and now the story is Ours")
-            
-            # Date (top right, below tagline) - dynamic date of issue
-            from datetime import datetime, timezone
-            today = datetime.now(timezone.utc)
-            date_str = today.strftime("%d %B %Y")  # e.g., "04 January 2026"
-            canvas.setFont("Helvetica-Bold", 10)
-            canvas.drawRightString(width - 30, height - 60, f"Date : {date_str}")
-            
-            # Footer bar (dark blue)
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.rect(0, 0, width, 35, fill=True, stroke=False)
-            
-            # Footer text (white)
             canvas.setFillColor(colors.white)
             canvas.setFont("Helvetica", 7)
-            canvas.drawString(30, 20, "Phone: +27 73 855 5959 | +27 71 233 7311")
-            canvas.drawString(30, 10, "Email: bryan@korecollective.co.za")
-            canvas.drawString(30, 2, "Website: www.korecollective.co.za")
-            
-            # Address (center-right)
-            canvas.drawString(width/2 + 20, 15, "Address: 70 Kruger St, President Park AH,")
-            canvas.drawString(width/2 + 20, 5, "Midrand, 1685, South Africa")
-            
-            # Page number
             canvas.drawRightString(width - 30, 10, f"Page {doc.page}")
-            
             canvas.restoreState()
         
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=1.2*inch, bottomMargin=0.6*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
+        doc = SimpleDocTemplate(content_pdf_path, pagesize=A4, topMargin=1.5*inch, bottomMargin=0.8*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
         
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=16, spaceAfter=12, alignment=TA_CENTER)
@@ -951,78 +958,63 @@ GIBRALTAR
         elements.append(Paragraph(f"Verification Hash: {hashlib.sha256(json.dumps(result.__dict__, default=str).encode()).hexdigest()}", normal_style))
         
         doc.build(elements, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
-        print(f"\nComprehensive PDF generated: {pdf_path}")
+        print(f"\nContent PDF generated: {content_pdf_path}")
+        
+        # Merge content PDF with template background
+        from pypdf import PdfReader, PdfWriter
+        from copy import deepcopy
+        
+        template_reader = PdfReader(template_pdf_path)
+        content_reader = PdfReader(content_pdf_path)
+        writer = PdfWriter()
+        
+        # For each content page, merge it onto a fresh copy of the template background
+        for i, content_page in enumerate(content_reader.pages):
+            # Re-read template page fresh each iteration to avoid mutation issues
+            template_reader_fresh = PdfReader(template_pdf_path)
+            background = template_reader_fresh.pages[0]
+            # Merge content on top of background (content overlays template)
+            background.merge_page(content_page)
+            writer.add_page(background)
+        
+        # Write the final merged PDF
+        with open(final_pdf_path, 'wb') as f:
+            writer.write(f)
+        
+        print(f"\nComprehensive PDF generated: {final_pdf_path}")
         
         # Normalize PDF to fix compatibility issues with various viewers
-        normalize_pdf(pdf_path)
+        normalize_pdf(final_pdf_path)
         
-        return pdf_path
+        # Clean up content-only PDF
+        if os.path.exists(content_pdf_path):
+            os.remove(content_pdf_path)
+        
+        return final_pdf_path
     
     def generate_post_settlement_monitoring_pdf(self, result: PaymentResult) -> str:
         """Generate post-settlement monitoring PDF with Kore Collective letterhead template"""
         if not PDF_AVAILABLE:
             return self.generate_text_report(result, "post_settlement_monitoring")
         
-        pdf_path = os.path.join(OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}.pdf")
+        # Generate the template background PDF with current date (reuse if already generated)
+        template_pdf_path = self.generate_template_background_pdf()
+        
+        # Generate content-only PDF first (no letterhead)
+        content_pdf_path = os.path.join(OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}_content.pdf")
+        final_pdf_path = os.path.join(OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}.pdf")
         
         def add_letterhead(canvas, doc):
-            """Add Kore Collective letterhead using template PDF as background"""
+            """No letterhead drawing - we'll merge with template PDF after"""
+            # Only add page number at bottom (will be visible through template footer)
             canvas.saveState()
             width, height = A4
-            
-            # Draw header elements matching the Kore Collective template
-            # Top bar (dark blue)
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.rect(0, height - 8, width, 8, fill=True, stroke=False)
-            
-            # KORE COLLECTIVE logo area (top left) - matching template colors
-            # K icon in maroon/red
-            canvas.setFillColor(colors.HexColor("#8B1538"))  # Maroon color matching template
-            canvas.setFont("Helvetica-Bold", 24)
-            canvas.drawString(30, height - 50, "K")
-            # KORE text in dark blue
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.setFont("Helvetica-Bold", 20)
-            canvas.drawString(55, height - 45, "KORE")
-            # COLLECTIVE text in maroon
-            canvas.setFillColor(colors.HexColor("#8B1538"))
-            canvas.setFont("Helvetica-Bold", 12)
-            canvas.drawString(55, height - 60, "COLLECTIVE")
-            
-            # Tagline (top right) - "Shaping the Character of Africa and now the story is Ours"
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.setFont("Helvetica", 8)
-            canvas.drawRightString(width - 30, height - 35, "Shaping the Character of Africa")
-            canvas.drawRightString(width - 30, height - 45, "and now the story is Ours")
-            
-            # Date (top right, below tagline) - dynamic date of issue
-            from datetime import datetime, timezone
-            today = datetime.now(timezone.utc)
-            date_str = today.strftime("%d %B %Y")  # e.g., "04 January 2026"
-            canvas.setFont("Helvetica-Bold", 10)
-            canvas.drawRightString(width - 30, height - 60, f"Date : {date_str}")
-            
-            # Footer bar (dark blue)
-            canvas.setFillColor(colors.HexColor("#1a2744"))
-            canvas.rect(0, 0, width, 35, fill=True, stroke=False)
-            
-            # Footer text (white)
             canvas.setFillColor(colors.white)
             canvas.setFont("Helvetica", 7)
-            canvas.drawString(30, 20, "Phone: +27 73 855 5959 | +27 71 233 7311")
-            canvas.drawString(30, 10, "Email: bryan@korecollective.co.za")
-            canvas.drawString(30, 2, "Website: www.korecollective.co.za")
-            
-            # Address (center-right)
-            canvas.drawString(width/2 + 20, 15, "Address: 70 Kruger St, President Park AH,")
-            canvas.drawString(width/2 + 20, 5, "Midrand, 1685, South Africa")
-            
-            # Page number
             canvas.drawRightString(width - 30, 10, f"Page {doc.page}")
-            
             canvas.restoreState()
         
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=1.2*inch, bottomMargin=0.6*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
+        doc = SimpleDocTemplate(content_pdf_path, pagesize=A4, topMargin=1.5*inch, bottomMargin=0.8*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
         
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=16, spaceAfter=12, alignment=TA_CENTER)
@@ -1194,12 +1186,39 @@ GIBRALTAR
         elements.append(Paragraph("Bryan Maiden - Governor", normal_style))
         
         doc.build(elements, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
-        print(f"\nPost-settlement monitoring PDF generated: {pdf_path}")
+        print(f"\nContent PDF generated: {content_pdf_path}")
+        
+        # Merge content PDF with template background
+        from pypdf import PdfReader, PdfWriter
+        from copy import deepcopy
+        
+        template_reader = PdfReader(template_pdf_path)
+        content_reader = PdfReader(content_pdf_path)
+        writer = PdfWriter()
+        
+        # For each content page, merge it onto a fresh copy of the template background
+        for i, content_page in enumerate(content_reader.pages):
+            # Re-read template page fresh each iteration to avoid mutation issues
+            template_reader_fresh = PdfReader(template_pdf_path)
+            background = template_reader_fresh.pages[0]
+            # Merge content on top of background (content overlays template)
+            background.merge_page(content_page)
+            writer.add_page(background)
+        
+        # Write the final merged PDF
+        with open(final_pdf_path, 'wb') as f:
+            writer.write(f)
+        
+        print(f"\nPost-settlement monitoring PDF generated: {final_pdf_path}")
         
         # Normalize PDF to fix compatibility issues with various viewers
-        normalize_pdf(pdf_path)
+        normalize_pdf(final_pdf_path)
         
-        return pdf_path
+        # Clean up content-only PDF
+        if os.path.exists(content_pdf_path):
+            os.remove(content_pdf_path)
+        
+        return final_pdf_path
     
     def generate_text_report(self, result: PaymentResult, report_type: str = "payment") -> str:
         """Generate text report as fallback"""
