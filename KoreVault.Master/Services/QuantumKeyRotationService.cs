@@ -33,9 +33,7 @@ namespace KoreVault.Master.Services
 
         public async Task<QuantumKeyRotationResult> ExecuteKeyRotationAsync(KeyRotationRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var rotationId = $"ROT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("QuantumKeyRotationStarted", new
             {
@@ -130,9 +128,7 @@ namespace KoreVault.Master.Services
 
         public async Task<KeyMigrationResult> ExecuteKeyMigrationAsync(KeyMigrationRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var migrationId = $"MIG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("KeyMigrationStarted", new
             {

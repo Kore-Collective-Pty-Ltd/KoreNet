@@ -1002,7 +1002,6 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaBroadcastTargetEntry> BroadcastToTargetSystemAsync(string system, string operationId, CancellationToken ct)
         {
-            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new OmegaBroadcastTargetEntry { TargetSystem = system, BroadcastSuccess = true, BroadcastTimestamp = DateTime.UtcNow, OperationId = operationId };
         }

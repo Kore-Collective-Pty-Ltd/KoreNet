@@ -41,7 +41,7 @@ public class OmegaPortalBFFController : ControllerBase
 
             var payload = new
             {
-                requestId = "PRODUCTION_KOREID_REQUIRED",
+                requestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 sourceVaultId = request.SourceVaultId,
                 destinationAccount = request.DestinationAccount,
                 amount = request.Amount,

@@ -39,7 +39,7 @@ namespace KoreCard.Module.Services
                 {
                     logs.Add(new Dictionary<string, object>
                     {
-                        ["logId"PRODUCTION_KOREID_REQUIRED"
+                        ["logId"] = $"LOG-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{i}",
                         ["entityType"] = entityType ?? "card",
                         ["entityId"] = entityId ?? "UNKNOWN",
                         ["action"] = "transaction_processed",

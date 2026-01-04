@@ -119,7 +119,7 @@ namespace KoreChain.Validators.Services
                 var rpcRequest = new
                 {
                     jsonrpc = "1.0",
-                    id = "PRODUCTION_KOREID_REQUIRED",
+                    id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     method = "sendtoaddress",
                     @params = new object[] { toAddress, amount, "", "", false, true, null, "unset", null, 1.0 }
                     // Last params: comment, comment_to, subtractfeefromamount, replaceable, conf_target, estimate_mode, avoid_reuse, fee_rate

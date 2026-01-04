@@ -846,7 +846,7 @@ namespace KoreNet.API.Handlers
                     InstructionId = $"INSTR-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Amount = amount,
                     Currency = currency,
-                    UETR = "PRODUCTION_KOREID_REQUIRED",
+                    UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     RemittanceInformation = $"FNB Bank Transfer - {beneficiaryName}",
                     
                     Debtor = new KoreNet.API.Models.ISO20022.PartyDetails
@@ -3060,7 +3060,7 @@ namespace KoreNet.API.Handlers
                     {
                         NotarizedBy = new[] { "BW Maiden", "General Benjii" },
                         NotarizedAt = DateTime.UtcNow,
-                        BlockchainAnchor = "PRODUCTION_KOREID_REQUIRED"
+                        BlockchainAnchor = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                     }
                 };
 

@@ -113,7 +113,7 @@ namespace LICKSovereign.Module.Services
                             ResponseTimeMs = r.ResponseTimeMs,
                             Endpoint = r.Endpoint,
                             TicketCreated = true,
-                            TicketId = "PRODUCTION_KOREID_REQUIRED"
+                            TicketId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                         })
                         .ToList();
                 }
@@ -134,7 +134,7 @@ namespace LICKSovereign.Module.Services
                 violation.ViolationType, violation.Endpoint, violation.ResponseTimeMs);
 
             violation.TicketCreated = true;
-            violation.TicketId = "PRODUCTION_KOREID_REQUIRED";
+            violation.TicketId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
             await Task.CompletedTask;
         }

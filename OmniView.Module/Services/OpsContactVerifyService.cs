@@ -202,7 +202,7 @@ namespace OmniView.Module.Services
         {
             var result = new OpsContactVerifyResult
             {
-                VerificationId = "PRODUCTION_KOREID_REQUIRED",
+                VerificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Condition = request.Condition,
                 TransactionId = request.TransactionId,
                 VaultId = request.VaultId,
@@ -392,7 +392,7 @@ namespace OmniView.Module.Services
         {
             var result = new OpsContactDiscoveryResult
             {
-                DiscoveryId = "PRODUCTION_KOREID_REQUIRED",
+                DiscoveryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 InstitutionCode = institutionCode,
                 DiscoveredAt = DateTime.UtcNow
             };
@@ -503,7 +503,7 @@ namespace OmniView.Module.Services
         {
             var notification = new OpsContactNotification
             {
-                NotificationId = "PRODUCTION_KOREID_REQUIRED",
+                NotificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 OperatorId = "SYSTEM",
                 OperatorName = "KoreNet Operations",
                 NotificationChannels = new List<string> { "Email", "Slack", "Dashboard" }

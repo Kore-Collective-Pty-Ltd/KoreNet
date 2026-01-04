@@ -54,5 +54,12 @@
     "dockerfile": "CardManagementPortal.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/cardportal",
     "version": "7.7.7"
+  },
+  {
+    "name": "uma",
+    "path": "UMA.Module",
+    "dockerfile": "UMA.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/uma",
+    "version": "7.7.7"
   }
 ]

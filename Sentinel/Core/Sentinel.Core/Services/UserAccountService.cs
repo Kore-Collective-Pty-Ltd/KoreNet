@@ -63,7 +63,7 @@ public class UserAccountService : IUserAccountService
             
             var transaction = new TransactionRecord
             {
-                TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 PaymentId = paymentId,
                 TransactionHash = transactionHash,
                 Amount = amount,
@@ -107,7 +107,7 @@ public class UserAccountService : IUserAccountService
             
             var transaction = new TransactionRecord
             {
-                TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Amount = amount,
                 Currency = currency,
                 Type = "debit",

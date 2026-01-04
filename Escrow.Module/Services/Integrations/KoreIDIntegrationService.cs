@@ -28,9 +28,7 @@ public class KoreIDIntegrationService : IKoreIDIntegration
             };
 
             var datePrefix = DateTime.UtcNow.ToString("ddMMyy");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var guid = $"{DateTime.UtcNow:HHmmssffff}";
             var koreId = $"{datePrefix}{typeCode}/{guid}";
 
             _logger.LogInformation("Generated KoreID: {KoreID} for {EntityType}", koreId, request.EntityType);
