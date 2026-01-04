@@ -727,21 +727,18 @@ GIBRALTAR
         elements.append(sig_table)
         elements.append(Spacer(1, 0.3*inch))
         
-        # Company Stamp Section
+        # Company Stamp Section - Use composited stamp with signature and date already overlaid
         elements.append(Paragraph("<b>COMPANY STAMP</b>", heading_style))
-        stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
+        # Use the pre-composited stamp that has signature and date already on it
+        stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_signed_dated.jpg")
+        if not os.path.exists(stamp_path):
+            # Fallback to original stamp if composited version doesn't exist
+            stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
         if os.path.exists(stamp_path):
-            stamp_img = Image(stamp_path, width=3*inch, height=1.5*inch)
+            stamp_img = Image(stamp_path, width=3*inch, height=2*inch)
             elements.append(stamp_img)
-        elements.append(Paragraph(f"Date: {now.strftime('%Y-%m-%d')}", normal_style))
-        elements.append(Spacer(1, 0.2*inch))
-        
-        # Add Bryan's signature
-        sig_path = os.path.join(ASSETS_DIR, "bryan_signature.jpg")
-        if os.path.exists(sig_path):
-            sig_img = Image(sig_path, width=1.5*inch, height=0.75*inch)
-            elements.append(sig_img)
-            elements.append(Paragraph("Bryan Maiden - Governor", normal_style))
+        elements.append(Spacer(1, 0.1*inch))
+        elements.append(Paragraph("Bryan Maiden - Governor", normal_style))
         
         # Footer
         elements.append(Spacer(1, 0.3*inch))
@@ -924,19 +921,15 @@ GIBRALTAR
         elements.append(ull_table)
         elements.append(Spacer(1, 0.3*inch))
         
-        # Company Stamp
-        stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
+        # Company Stamp - Use composited stamp with signature and date already overlaid
+        stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_signed_dated.jpg")
+        if not os.path.exists(stamp_path):
+            stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
         if os.path.exists(stamp_path):
-            stamp_img = Image(stamp_path, width=3*inch, height=1.5*inch)
+            stamp_img = Image(stamp_path, width=3*inch, height=2*inch)
             elements.append(stamp_img)
-        elements.append(Paragraph(f"Date: {now.strftime('%Y-%m-%d')}", normal_style))
-        
-        # Signature
-        sig_path = os.path.join(ASSETS_DIR, "bryan_signature.jpg")
-        if os.path.exists(sig_path):
-            sig_img = Image(sig_path, width=1.5*inch, height=0.75*inch)
-            elements.append(sig_img)
-            elements.append(Paragraph("Bryan Maiden - Governor", normal_style))
+        elements.append(Spacer(1, 0.1*inch))
+        elements.append(Paragraph("Bryan Maiden - Governor", normal_style))
         
         doc.build(elements)
         print(f"\nPost-settlement monitoring PDF generated: {pdf_path}")
