@@ -284,12 +284,12 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
     
     private string GenerateTRN()
     {
-        return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 6).ToUpper()}";
+        return "PRODUCTION_KOREID_REQUIRED";
     }
     
     private string GeneratePaymentReference()
     {
-        return "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper()}";
+        return "PRODUCTION_KOREID_REQUIRED";
     }
 }
 
