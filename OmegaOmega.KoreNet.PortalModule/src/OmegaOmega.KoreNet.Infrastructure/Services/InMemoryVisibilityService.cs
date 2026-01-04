@@ -15,7 +15,7 @@ public sealed class InMemoryVisibilityService : IVisibilityService
     private readonly List<VisibilityRecord> _records = new()
     {
         new VisibilityRecord { BankName = "JPMorgan", RailName = "SWIFT", Channel = "MT103", Amount = 100000m, Currency = "USD", Status = VisibilityStatus.VisibleToCustomer, InitiatedAt = DateTimeOffset.UtcNow },
-        new VisibilityRecord { BankName = "HSBC", RailName = "SEPA", Channel = "PACS.008", Amount = 50000m, Currency = "EUR", Status = VisibilityStatus.InternalOnly, InitiatedAt = DateTimeOffset.UtcNow },
+        new VisibilityRecord { BankName = "HSBC", RailName = "SEPA", Channel = "PACS.008", Amount = 50000m, Currency = "EUR", Status = VisibilityStatus.SyncPending, InitiatedAt = DateTimeOffset.UtcNow },
         new VisibilityRecord { BankName = "Barclays", RailName = "ACH", Channel = "NACHA", Amount = 25000m, Currency = "USD", Status = VisibilityStatus.VisibleToCustomer, InitiatedAt = DateTimeOffset.UtcNow }
     };
 
