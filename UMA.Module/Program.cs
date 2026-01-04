@@ -1,13 +1,12 @@
 using UMA.Module.Services;
-using Common.Fabric;
+using UMA.Module.Infrastructure;
 using OpenTelemetry.Trace;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add Common Fabric services
-builder.Services.AddCommonFabric(builder.Configuration);
+// Add standalone infrastructure services
+builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
+builder.Services.AddSingleton<IStructuredLogger, StructuredLogger>();
 
 // Add gRPC
 builder.Services.AddGrpc();
@@ -125,9 +124,9 @@ app.MapGet("/.well-known/lnurlp/{username}", async (string username, HttpContext
         {
             new { code = "SAT", name = "Satoshi", symbol = "sat", decimals = 0, multiplier = 1.0 },
             new { code = "BTC", name = "Bitcoin", symbol = "BTC", decimals = 8, multiplier = 100000000.0 },
-            new { code = "USD", name = "US Dollar", symbol = "$", decimals = 2 },
-            new { code = "EUR", name = "Euro", symbol = "EUR", decimals = 2 },
-            new { code = "ZAR", name = "South African Rand", symbol = "R", decimals = 2 }
+            new { code = "USD", name = "US Dollar", symbol = "$", decimals = 2, multiplier = 0.0 },
+            new { code = "EUR", name = "Euro", symbol = "EUR", decimals = 2, multiplier = 0.0 },
+            new { code = "ZAR", name = "South African Rand", symbol = "R", decimals = 2, multiplier = 0.0 }
         },
         compliance = new
         {
@@ -140,7 +139,7 @@ app.MapGet("/.well-known/lnurlp/{username}", async (string username, HttpContext
 });
 
 // LICK Authentication Endpoint
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) =>
+app.MapGet("/health/lick", async (HttpContext context, IAuditTrail auditTrail) =>
 {
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -152,23 +151,20 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
     
-    if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
+    if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp))
     {
         if (long.TryParse(timestamp, out var ts))
         {
-            isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
-            authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
+            // LICK signature verification would be done via Azure Key Vault in production
+            authMessage = "LICK signature verification requires Azure Key Vault integration";
             
-            if (auditTrail != null)
+            await auditTrail.LogAsync("LickAuthAttempt", new
             {
-                await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
-                {
-                    module = "UMA",
-                    traceId,
-                    lickVariant,
-                    timestamp = ts
-                });
-            }
+                module = "UMA",
+                traceId,
+                lickVariant,
+                timestamp = ts
+            });
         }
         else
         {
