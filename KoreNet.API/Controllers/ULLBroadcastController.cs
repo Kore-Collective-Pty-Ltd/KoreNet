@@ -72,7 +72,7 @@ namespace KoreNet.API.Controllers
                 var response = new
                 {
                     success = true,
-                    broadcastId = broadcastResult?.BroadcastId.ToString() ?? "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
+                    broadcastId = broadcastResult?.BroadcastId.ToString() ?? "PRODUCTION_KOREID_REQUIRED",
                     koreId,
                     entityId = broadcastEntityId,
                     eventType,
