@@ -123,7 +123,7 @@ public class KeyVaultService : IKeyVaultService
         {
             new PaymentApproval
             {
-                Id = "PRODUCTION_KOREID_REQUIRED",
+                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Amount = 1000000.00m,
                 Currency = "USD",
                 Status = "Pending",

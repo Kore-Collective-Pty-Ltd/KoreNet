@@ -301,7 +301,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new CardVaultPairing
                 {
-                    Id = "PRODUCTION_KOREID_REQUIRED",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     IsPrimaryFunding = true,
@@ -663,7 +663,7 @@ namespace KoreNet.API.Handlers
 
                 var transaction = new CardTransaction
                 {
-                    Id = "PRODUCTION_KOREID_REQUIRED",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     TransactionType = "LOAD",

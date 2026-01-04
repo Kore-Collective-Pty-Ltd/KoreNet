@@ -67,7 +67,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         return new QuestIntegrationResult
         {
             Success = true,
-            QuestTransactionId = "PRODUCTION_KOREID_REQUIRED",
+            QuestTransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             SettlementRail = settlementRail,
             EstimatedSettlementTime = settlementTime,
             QuantumEncrypted = quantumEncryptionApplied,
@@ -101,7 +101,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         return new KoreBridgeResult
         {
             Success = mintResult.Success,
-            BridgeTransactionId = "PRODUCTION_KOREID_REQUIRED",
+            BridgeTransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             SourceChain = request.SourceChain,
             DestinationChain = request.DestinationChain,
             SourceTxHash = lockResult.TransactionHash,

@@ -95,7 +95,7 @@ namespace KoreNet.API.Services
 
             var payload = new
             {
-                id = "PRODUCTION_KOREID_REQUIRED",
+                id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 eventType = webhookEvent.EventType,
                 timestamp = webhookEvent.Timestamp,
                 data = webhookEvent.Data

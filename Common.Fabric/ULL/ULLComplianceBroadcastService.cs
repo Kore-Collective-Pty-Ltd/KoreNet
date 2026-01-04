@@ -244,7 +244,7 @@ namespace Common.Fabric.ULL
                     {
                         biometricRecords.Add(new BiometricRecord
                         {
-                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? "PRODUCTION_KOREID_REQUIRED",
+                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             OfficerName = officer.FullName,
                             BiometricType = "FINGERPRINT",
                             IsVerified = true,
@@ -254,7 +254,7 @@ namespace Common.Fabric.ULL
 
                         biometricRecords.Add(new BiometricRecord
                         {
-                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? "PRODUCTION_KOREID_REQUIRED",
+                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             OfficerName = officer.FullName,
                             BiometricType = "FACIAL_RECOGNITION",
                             IsVerified = true,
@@ -581,11 +581,11 @@ namespace Common.Fabric.ULL
                 {
                     new TransactionAlert
                     {
-                        AlertId = "PRODUCTION_KOREID_REQUIRED",
+                        AlertId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         AlertType = "LARGE_TRANSACTION",
                         Severity = "MEDIUM",
                         Timestamp = DateTime.UtcNow.AddHours(-2),
-                        TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                        TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         Amount = 75000.00m,
                         Description = "Transaction exceeds daily threshold",
                         Status = "UNDER_REVIEW",

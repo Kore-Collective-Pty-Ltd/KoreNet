@@ -297,8 +297,8 @@ namespace KoreNet.API.Services
 
             var reportIds = new List<string>
             {
-                "PRODUCTION_KOREID_REQUIRED",
-                "PRODUCTION_KOREID_REQUIRED"
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             await _auditTrail.LogAsync("SettlementReportsGenerated", new
@@ -320,8 +320,8 @@ namespace KoreNet.API.Services
 
             var certificateIds = new List<string>
             {
-                "PRODUCTION_KOREID_REQUIRED",
-                "PRODUCTION_KOREID_REQUIRED"
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             await _auditTrail.LogAsync("SettlementCertificatesGenerated", new

@@ -324,7 +324,7 @@ namespace KoreNet.API.Services
 
             var attestation = new BlackscreenAttestation
             {
-                AttestationId = "PRODUCTION_KOREID_REQUIRED",
+                AttestationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 KoreId = request.KoreId,
                 Uetr = request.Uetr ?? string.Empty,
                 Trn = request.Trn ?? string.Empty,

@@ -80,7 +80,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new GBCCFinalHandoverResult
             {
-                HandoverCompletionId = "PRODUCTION_KOREID_REQUIRED",
+                HandoverCompletionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -223,7 +223,7 @@ namespace Common.Fabric.GBCC
         {
             var posture = new SentinelKRPTPosture
             {
-                PostureId = "PRODUCTION_KOREID_REQUIRED",
+                PostureId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SentinelMode = SentinelMode.EXECUTE_WITH_HUMAN_ACK,
                 KRPTTiersArmed = new List<string> { "A" },
                 KRPTTiersMonitorOnly = new List<string> { "B", "C" },
@@ -265,7 +265,7 @@ namespace Common.Fabric.GBCC
         {
             var certificate = new GBCCTierAOperationalCertificate
             {
-                CertificateId = "PRODUCTION_KOREID_REQUIRED",
+                CertificateId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 CertificateType = "GBCC_TIER_A_OPERATIONAL_HANDOVER",
                 CertificateStatus = "ACTIVE",
                 TiersCovered = new List<string> { "A" },
@@ -314,7 +314,7 @@ namespace Common.Fabric.GBCC
         {
             var notice = new GBCCHandoverCompletionNotice
             {
-                NoticeId = "PRODUCTION_KOREID_REQUIRED",
+                NoticeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NoticeType = "HANDOVER_COMPLETION",
                 Subject = "GBCC Final Handover Completion Notice",
                 Message = "GBCC Tiers C, B, and A are formally handed over. " +

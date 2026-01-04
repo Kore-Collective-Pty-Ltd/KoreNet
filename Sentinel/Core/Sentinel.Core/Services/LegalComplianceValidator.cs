@@ -350,7 +350,7 @@ public static class LegalComplianceValidatorExtensions
 
         var result = new UCCFilingResult
         {
-            FilingId = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
+            FilingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}",
             AssetId = request.AssetId,
             FilingType = "UCC1",
             IsValid = isValid,
@@ -381,7 +381,7 @@ public static class LegalComplianceValidatorExtensions
 
         var result = new UCCFilingResult
         {
-            FilingId = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
+            FilingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}",
             AssetId = request.AssetId,
             FilingType = "UCC3",
             IsValid = isValid,

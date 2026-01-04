@@ -311,7 +311,7 @@ public class KoreConXService : IKoreConXService
 
             if (string.IsNullOrEmpty(request.FilingNumber))
             {
-                validation.FilingNumber = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}";
+                validation.FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}";
             }
             else
             {

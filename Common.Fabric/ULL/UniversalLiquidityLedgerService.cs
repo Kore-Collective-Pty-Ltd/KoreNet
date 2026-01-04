@@ -130,7 +130,7 @@ namespace Common.Fabric.ULL
 
                 return new ULLDeploymentResult
                 {
-                    DeploymentId = "PRODUCTION_KOREID_REQUIRED",
+                    DeploymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     IsSuccess = finalValidation.IsValid,
                     DeploymentSteps = deploymentSteps,
                     ValidatorNodesDeployed = config.ValidatorRegions.Count,
@@ -167,7 +167,7 @@ namespace Common.Fabric.ULL
 
                 return new ULLLiquiditySnapshot
                 {
-                    SnapshotId = "PRODUCTION_KOREID_REQUIRED",
+                    SnapshotId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Timestamp = timestamp,
                     TotalGlobalLiquidityUSD = crossAssetAggregation.TotalLiquidity,
                     QuantumMirroredLiquidityUSD = quantumMirroring.MirroredLiquidity,
@@ -205,7 +205,7 @@ namespace Common.Fabric.ULL
 
                 return new ULLComplianceResult
                 {
-                    ValidationId = "PRODUCTION_KOREID_REQUIRED",
+                    ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     IsOverallCompliant = overallCompliant,
                     BaselCompliance = baselCompliance,
                     FATFCompliance = fatfCompliance,
@@ -245,7 +245,7 @@ namespace Common.Fabric.ULL
 
                 return new ULLBankingIntegrationResult
                 {
-                    IntegrationId = "PRODUCTION_KOREID_REQUIRED",
+                    IntegrationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TotalBanksRequested = bankIds.Count,
                     SuccessfulIntegrations = successfulIntegrations,
                     FailedIntegrations = bankIds.Count - successfulIntegrations,

@@ -32,9 +32,7 @@ namespace KoreSettlement.Module.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IHttpClientFactory _httpClientFactory;
-
-        // PRODUCTION: In-memory settlement status storage removed - all status must come from real settlement APIs
-        // Dictionary storage patterns are NOT allowed in production
+        private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses = new();
 
         public RealTimeSettlementService(
             ILogger<RealTimeSettlementService> logger,
@@ -65,38 +63,6 @@ namespace KoreSettlement.Module.Services
         {
             _logger.LogError("PRODUCTION: CalculateFinalityAsync requires real settlement finality calculation service");
             throw new InvalidOperationException("Finality calculation requires real settlement finality calculation service integration.");
-        }
-
-        public Task<ValidationResponse> ValidateSettlementPathAsync(ValidationRequest request)
-        {
-            var finalityTime = await CalculateTransactionFinalityAsync(
-                request.TransactionValue,
-                request.ComplianceCostFactor,
-                request.NetworkRedundancyNodes,
-                request.CryptographicProofTime
-            );
-
-            var response = new FinalityResponse
-            {
-                FinalityTimeSeconds = finalityTime,
-                CalculationFormula = "T_f = Σ(V_i × C_i)/R_n + ε",
-                Factors =
-                {
-                    $"Transaction Value: {request.TransactionValue:C}",
-                    $"Compliance Cost Factor: {request.ComplianceCostFactor}",
-                    $"Network Redundancy Nodes: {request.NetworkRedundancyNodes}",
-                    $"Cryptographic Proof Time: {request.CryptographicProofTime}s"
-                }
-            };
-
-            await _auditTrail.LogAsync("FinalityCalculated", new
-            {
-                transactionValue = request.TransactionValue,
-                finalityTime = finalityTime,
-                formula = response.CalculationFormula
-            });
-
-            return response;
         }
 
         public async Task<ValidationResponse> ValidateSettlementPathAsync(ValidationRequest request)

@@ -135,7 +135,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalReleaseResult
             {
-                ReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                ReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -247,7 +247,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalForceReleaseResult
             {
-                ForceReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                ForceReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -319,7 +319,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalFinalReleaseResult
             {
-                FinalReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                FinalReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -421,7 +421,7 @@ namespace Common.Fabric.Services
         {
             var result = new LedgerSyncMergeResult
             {
-                SyncMergeId = "PRODUCTION_KOREID_REQUIRED",
+                SyncMergeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -503,7 +503,7 @@ namespace Common.Fabric.Services
         {
             var result = new ULLBroadcastOverrideResult
             {
-                BroadcastId = "PRODUCTION_KOREID_REQUIRED",
+                BroadcastId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -584,7 +584,7 @@ namespace Common.Fabric.Services
         {
             var result = new BeneficiaryLedgerReleaseResult
             {
-                ReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                ReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -670,7 +670,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComprehensiveLickResult
             {
-                LickOperationId = "PRODUCTION_KOREID_REQUIRED",
+                LickOperationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -794,7 +794,7 @@ namespace Common.Fabric.Services
         {
             var result = new EscrowForceReleaseResult
             {
-                EscrowReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                EscrowReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -876,7 +876,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalAccountOrchestrationResult
             {
-                OrchestrationId = "PRODUCTION_KOREID_REQUIRED",
+                OrchestrationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1234,15 +1234,15 @@ namespace Common.Fabric.Services
             _logger.LogInformation("Verifying available balance for {AccountId}: {Amount} {Currency}",
                 accountId, expectedAmount, currency);
 
-            var balanceResult = await _ullService.GetAvailableBalanceAsync(accountId, currency, ct);
+            var availableBalance = await _ullService.GetAvailableBalanceAsync(accountId, currency, ct);
 
             return new BalanceVerificationResult
             {
                 AccountId = accountId,
                 ExpectedAmount = expectedAmount,
-                ActualAmount = balanceResult.AvailableBalance,
+                ActualAmount = availableBalance,
                 Currency = currency,
-                Success = balanceResult.AvailableBalance >= expectedAmount,
+                Success = availableBalance >= expectedAmount,
                 VerifiedAt = DateTime.UtcNow
             };
         }
@@ -1781,7 +1781,7 @@ namespace Common.Fabric.Services
         public TimeSpan Duration { get; set; }
         public Dictionary<string, EscrowSignatureResult> EscrowSignatures { get; set; } = new();
         public EscrowConditionVerificationResult? ConditionVerificationResult { get; set; }
-        public EscrowReleaseResult? ReleaseExecutionResult { get; set; }
+        public SmartContractEscrowReleaseResult? ReleaseExecutionResult { get; set; }
         public ULLBroadcastResult? ULLBroadcastResult { get; set; }
         public List<string> Errors { get; set; } = new();
     }
