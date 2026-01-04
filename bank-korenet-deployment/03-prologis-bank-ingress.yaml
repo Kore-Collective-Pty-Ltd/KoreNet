@@ -25,19 +25,19 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - prologis.korenet.cloud
+    - prologis.bank.korenet.cloud
     secretName: wildcardbankcert
   rules:
-  - host: prologis.korenet.cloud
+  - host: prologis.bank.korenet.cloud
     http:
       paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -76,6 +76,6 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api
+            name: korenet-api-svc
             port:
-              number: 8080
+              number: 80
