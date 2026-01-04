@@ -1273,18 +1273,18 @@ namespace Common.Fabric.ULL
             await Task.CompletedTask;
             return new ULLCompletionBroadcastResult
             {
-                Success = true,
                 OperationId = operationId,
                 BroadcastType = broadcastType,
+                Success = true,
                 BroadcastedAt = DateTime.UtcNow,
-                SuccessfulTargets = 10,
-                FailedTargets = 0
+                HubsNotified = 6
             };
         }
 
         public async Task<bool> BroadcastToTargetAsync(string broadcastId, string target, string broadcastType, bool overrideAuthAck, CancellationToken ct = default)
         {
-            _logger.LogInformation("Broadcasting {BroadcastId} to target {Target} with type {BroadcastType}", broadcastId, target, broadcastType);
+            _logger.LogInformation("Broadcasting {BroadcastId} to target {Target} with type {BroadcastType}, overrideAuthAck={OverrideAuthAck}", 
+                broadcastId, target, broadcastType, overrideAuthAck);
             await Task.CompletedTask;
             return true;
         }
@@ -1295,33 +1295,30 @@ namespace Common.Fabric.ULL
             await Task.CompletedTask;
             return new ULLEscrowReleaseBroadcastResult
             {
-                Success = true,
                 EscrowId = escrowId,
                 ReleaseType = releaseType,
+                Success = true,
                 BroadcastedAt = DateTime.UtcNow,
-                SuccessfulTargets = 10,
-                FailedTargets = 0
+                NotifiedParties = new List<string> { "BENEFICIARY", "ESCROW_AGENT", "COMPLIANCE", "ULL_NETWORK" }
             };
         }
     }
 
     public class ULLCompletionBroadcastResult
     {
-        public bool Success { get; set; }
         public string OperationId { get; set; } = string.Empty;
         public string BroadcastType { get; set; } = string.Empty;
+        public bool Success { get; set; }
         public DateTime BroadcastedAt { get; set; }
-        public int SuccessfulTargets { get; set; }
-        public int FailedTargets { get; set; }
+        public int HubsNotified { get; set; }
     }
 
     public class ULLEscrowReleaseBroadcastResult
     {
-        public bool Success { get; set; }
         public string EscrowId { get; set; } = string.Empty;
         public string ReleaseType { get; set; } = string.Empty;
+        public bool Success { get; set; }
         public DateTime BroadcastedAt { get; set; }
-        public int SuccessfulTargets { get; set; }
-        public int FailedTargets { get; set; }
+        public List<string> NotifiedParties { get; set; } = new();
     }
 }
