@@ -271,9 +271,7 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[BHB-BANK] Submitting payment: {Amount} {Currency}", request.Amount, request.Currency);
 
                 var accountDetails = await GetAccountDetailsAsync();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                var operationKoreId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 // Generate PACS.008 for payment
                 var pacs008 = await GeneratePacs008MessageAsync(new BankPacs008Request

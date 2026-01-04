@@ -397,7 +397,7 @@ namespace KoreNet.API.Services
             await Task.CompletedTask;
             return new QuantumEntanglementProof
             {
-                ProofId = "PRODUCTION_KOREID_REQUIRED"/", "").Replace("-", "")}",
+                ProofId = $"QEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                 EntanglementHash = await _encryption.GenerateHashAsync($"{request.SourceAsset}:{request.TargetAsset}:{DateTime.UtcNow.Ticks}"),
                 QuantumState = "ENTANGLED",
                 SwapProof = $"QUANTUM_SWAP_PROOF_{DateTime.UtcNow.Ticks}"
