@@ -1101,50 +1101,9 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
             // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            var requestBody = new
-            {
-                ConsentId = consentId,
-                UserId = userEmail,
-                AuthenticationMethod = "oauth2",
-                AdditionalData = new Dictionary<string, object>
-                {
-                    { "bankName", request.BankName ?? "Unknown" },
-                    { "accountType", request.AccountType ?? "checking" },
-                    { "permissions", new[] { "ReadAccountsBasic", "ReadAccountsDetail", "ReadBalances", "ReadTransactionsBasic", "ReadTransactionsDetail" } }
-                }
-            };
-
-            _logger.LogInformation("Linking bank for user {Email} with consent {ConsentId}", userEmail, consentId);
-
-            var response = await apiClient.PostAsync(
-                "open-banking/consent/authorize",
-                new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
-            );
-
-            if (!response.IsSuccessStatusCode)
-            {
-                var errorContent = await response.Content.ReadAsStringAsync();
-                _logger.LogError("Bank link failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
-                return StatusCode((int)response.StatusCode, new { error = "Failed to initiate bank link", details = errorContent });
-            }
-
-            var result = await response.Content.ReadAsStringAsync();
-            var authResult = JsonSerializer.Deserialize<JsonElement>(result);
-            
-            await LogAuditEvent("BANK_LINK_INITIATED", request.BankName, userEmail);
-
-            return Ok(new
-            {
-                consent_id = consentId,
-                bank_name = request.BankName,
-                status = "authorized",
-                authorization_url = authResult.TryGetProperty("authorization_url", out var urlProp) ? urlProp.GetString() : null,
-                message = "Bank link initiated successfully. Complete authorization at the provided URL."
-            });
+            _logger.LogError("PRODUCTION: LinkBank method requires real KoreID service for consent ID generation");
+            throw new InvalidOperationException("Bank linking requires real KoreID service integration for consent ID generation. No Guid.NewGuid() IDs allowed in production.");
         }
         catch (Exception ex)
         {
@@ -2315,32 +2274,8 @@ public class CardPortalBFFController : ControllerBase
             }
 
             // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            
-            var logEntry = new
-            {
-                context = request.Context,
-                entityId = request.EntityId,
-                operation = request.Operation,
-                statusCode = request.StatusCode,
-                errorCode = request.ErrorCode,
-                errorMessage = request.ErrorMessage,
-                correlationId = correlationId,
-                userEmail = userEmail,
-                timestamp = DateTime.UtcNow
-            };
-
-            var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            var response = await koreNetClient.PostAsync("/api/v1/logs",
-                new StringContent(JsonSerializer.Serialize(logEntry), Encoding.UTF8, "application/json"));
-
-            if (!response.IsSuccessStatusCode)
-            {
-                _logger.LogWarning($"Failed to log transaction error: {response.StatusCode}");
-            }
-
-            return Ok(new { correlationId = correlationId });
+            _logger.LogError("PRODUCTION: LogTransactionError method requires real KoreID service for correlation ID generation");
+            throw new InvalidOperationException("Transaction error logging requires real KoreID service integration for correlation ID generation. No Guid.NewGuid() IDs allowed in production.");
         }
         catch (Exception ex)
         {
@@ -4521,26 +4456,8 @@ public class CardPortalBFFController : ControllerBase
             }
             
             // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            return Ok(new
-            {
-                success = true,
-                escrowId = escrowId,
-                escrowAddress = string.Empty,  // No fake address - must come from real escrow contract deployment
-                email = userEmail,
-                status = "Created",
-                multiSigSupport = escrowRequest.requireMultiSig,
-                consensusValidation = true,
-                auditTrail = true,
-                network = escrowRequest.network,
-                amount = escrowRequest.amount,
-                currency = escrowRequest.currency,
-                releaseConditions = escrowRequest.releaseConditions,
-                requiredSigners = 2,
-                disputeWindow = "24h",
-                timestamp = DateTime.UtcNow
-            });
+            _logger.LogError("PRODUCTION: CreateEscrowOrchestration method requires real KoreID service for escrow ID generation");
+            throw new InvalidOperationException("Escrow creation requires real KoreID service integration for escrow ID generation. No Guid.NewGuid() IDs allowed in production.");
         }
         catch (Exception ex)
         {
