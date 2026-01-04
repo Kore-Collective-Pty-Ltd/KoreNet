@@ -717,21 +717,40 @@ GIBRALTAR
         pdf_path = os.path.join(OUTPUT_DIR, f"xapo_uma_10m_eur_payment_{self.execution_id}.pdf")
         
         def add_letterhead(canvas, doc):
-            """Add Kore Collective letterhead to each page - clean white background with header/footer"""
+            """Add Kore Collective letterhead to each page - template style with date top right"""
             canvas.saveState()
             width, height = A4
             
-            # Draw header bar (dark blue)
+            # Draw header bar (dark blue) at very top
             canvas.setFillColor(colors.HexColor("#1a2744"))
             canvas.rect(0, height - 15, width, 15, fill=True, stroke=False)
             
-            # Draw "KORE COLLECTIVE" text header (not KoreNet logo)
-            canvas.setFillColor(colors.HexColor("#1a2744"))
+            # Draw "KORE COLLECTIVE" logo/text in top left (below header bar)
+            canvas.setFillColor(colors.HexColor("#c41e3a"))  # Red/maroon color for K logo
+            canvas.setFont("Helvetica-Bold", 18)
+            canvas.drawString(30, height - 45, "K")
+            canvas.setFillColor(colors.HexColor("#1a2744"))  # Dark blue for text
             canvas.setFont("Helvetica-Bold", 14)
-            canvas.drawString(30, height - 45, "KORE COLLECTIVE")
+            canvas.drawString(50, height - 40, "KORE")
+            canvas.setFillColor(colors.HexColor("#c41e3a"))  # Red/maroon for COLLECTIVE
+            canvas.setFont("Helvetica", 10)
+            canvas.drawString(50, height - 52, "COLLECTIVE")
+            
+            # Draw today's date in top right (as requested by user)
+            from datetime import datetime, timezone
+            today = datetime.now(timezone.utc)
+            date_str = today.strftime("%d %B %Y")  # e.g., "04 January 2026"
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica", 10)
+            canvas.drawRightString(width - 30, height - 40, date_str)
+            
+            # Draw "KoreNet" sub-brand in center (as requested by user)
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica-Bold", 12)
+            canvas.drawCentredString(width / 2, height - 45, "KoreNet")
             canvas.setFont("Helvetica", 8)
             canvas.setFillColor(colors.HexColor("#666666"))
-            canvas.drawString(30, height - 58, "Financial Services")
+            canvas.drawCentredString(width / 2, height - 56, "Financial Services")
             
             # Draw footer bar (dark blue)
             canvas.setFillColor(colors.HexColor("#1a2744"))
@@ -927,21 +946,40 @@ GIBRALTAR
         pdf_path = os.path.join(OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}.pdf")
         
         def add_letterhead(canvas, doc):
-            """Add Kore Collective letterhead to each page - clean white background with header/footer"""
+            """Add Kore Collective letterhead to each page - template style with date top right"""
             canvas.saveState()
             width, height = A4
             
-            # Draw header bar (dark blue)
+            # Draw header bar (dark blue) at very top
             canvas.setFillColor(colors.HexColor("#1a2744"))
             canvas.rect(0, height - 15, width, 15, fill=True, stroke=False)
             
-            # Draw "KORE COLLECTIVE" text header (not KoreNet logo)
-            canvas.setFillColor(colors.HexColor("#1a2744"))
+            # Draw "KORE COLLECTIVE" logo/text in top left (below header bar)
+            canvas.setFillColor(colors.HexColor("#c41e3a"))  # Red/maroon color for K logo
+            canvas.setFont("Helvetica-Bold", 18)
+            canvas.drawString(30, height - 45, "K")
+            canvas.setFillColor(colors.HexColor("#1a2744"))  # Dark blue for text
             canvas.setFont("Helvetica-Bold", 14)
-            canvas.drawString(30, height - 45, "KORE COLLECTIVE")
+            canvas.drawString(50, height - 40, "KORE")
+            canvas.setFillColor(colors.HexColor("#c41e3a"))  # Red/maroon for COLLECTIVE
+            canvas.setFont("Helvetica", 10)
+            canvas.drawString(50, height - 52, "COLLECTIVE")
+            
+            # Draw today's date in top right (as requested by user)
+            from datetime import datetime, timezone
+            today = datetime.now(timezone.utc)
+            date_str = today.strftime("%d %B %Y")  # e.g., "04 January 2026"
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica", 10)
+            canvas.drawRightString(width - 30, height - 40, date_str)
+            
+            # Draw "KoreNet" sub-brand in center (as requested by user)
+            canvas.setFillColor(colors.HexColor("#1a2744"))
+            canvas.setFont("Helvetica-Bold", 12)
+            canvas.drawCentredString(width / 2, height - 45, "KoreNet")
             canvas.setFont("Helvetica", 8)
             canvas.setFillColor(colors.HexColor("#666666"))
-            canvas.drawString(30, height - 58, "Financial Services")
+            canvas.drawCentredString(width / 2, height - 56, "Financial Services")
             
             # Draw footer bar (dark blue)
             canvas.setFillColor(colors.HexColor("#1a2744"))
