@@ -7,9 +7,8 @@ EXPOSE 50051
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["UMA.Module/UMA.Module.csproj", "UMA.Module/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 RUN dotnet restore "UMA.Module/UMA.Module.csproj"
-COPY . .
+COPY ["UMA.Module/", "UMA.Module/"]
 WORKDIR "/src/UMA.Module"
 RUN dotnet build "UMA.Module.csproj" -c Release -o /app/build
 
