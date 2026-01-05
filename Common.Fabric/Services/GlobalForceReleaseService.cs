@@ -23,8 +23,8 @@ namespace Common.Fabric.Services
         /// <summary>
         /// Execute global force release with override auth/ack.
         /// </summary>
-        Task<GlobalForceReleaseResult> ExecuteGlobalForceReleaseAsync(
-            GlobalForceReleaseRequest request,
+        Task<GlobalForceReleaseOperationResult> ExecuteGlobalForceReleaseAsync(
+            GlobalForceReleaseOperationRequest request,
             CancellationToken ct = default);
 
         /// <summary>
@@ -41,7 +41,7 @@ namespace Common.Fabric.Services
         /// <summary>
         /// Get status of a force release operation.
         /// </summary>
-        Task<GlobalForceReleaseResult?> GetOperationStatusAsync(
+        Task<GlobalForceReleaseOperationResult?> GetOperationStatusAsync(
             string operationId,
             CancellationToken ct = default);
     }
@@ -55,7 +55,7 @@ namespace Common.Fabric.Services
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalSettlementService _settlementService;
 
-        private static readonly ConcurrentDictionary<string, GlobalForceReleaseResult> _operationResults = new();
+        private static readonly ConcurrentDictionary<string, GlobalForceReleaseOperationResult> _operationResults = new();
 
         private static readonly List<string> DefaultUllTargets = new()
         {
@@ -88,8 +88,8 @@ namespace Common.Fabric.Services
             _settlementService = settlementService;
         }
 
-        public async Task<GlobalForceReleaseResult> ExecuteGlobalForceReleaseAsync(
-            GlobalForceReleaseRequest request,
+        public async Task<GlobalForceReleaseOperationResult> ExecuteGlobalForceReleaseAsync(
+            GlobalForceReleaseOperationRequest request,
             CancellationToken ct = default)
         {
             var operationId = string.IsNullOrEmpty(request.OperationId)
@@ -112,7 +112,7 @@ namespace Common.Fabric.Services
                 request.ForceContext.Actor,
                 request.ForceContext.OverrideReason);
 
-            var result = new GlobalForceReleaseResult
+            var result = new GlobalForceReleaseOperationResult
             {
                 OperationId = operationId,
                 IdempotencyKey = idempotencyKey,
@@ -284,7 +284,7 @@ namespace Common.Fabric.Services
                 vaultId, vaultType, currency, amount, forceContext, preservedAccounts, ct);
         }
 
-        public async Task<GlobalForceReleaseResult?> GetOperationStatusAsync(
+        public async Task<GlobalForceReleaseOperationResult?> GetOperationStatusAsync(
             string operationId,
             CancellationToken ct = default)
         {
@@ -401,7 +401,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<List<VaultTarget>> IdentifyTargetVaultsAsync(
-            GlobalForceReleaseRequest request,
+            GlobalForceReleaseOperationRequest request,
             CancellationToken ct)
         {
             var targets = new List<VaultTarget>();
@@ -554,7 +554,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<GlobalForceMasterVaultSyncResult> SyncWithMasterVaultAsync(
-            GlobalForceReleaseResult result,
+            GlobalForceReleaseOperationResult result,
             CancellationToken ct)
         {
             var syncResult = new GlobalForceMasterVaultSyncResult
@@ -591,7 +591,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<GlobalForceUllBroadcastResult> BroadcastToUllAsync(
-            GlobalForceReleaseResult result,
+            GlobalForceReleaseOperationResult result,
             CancellationToken ct)
         {
             var broadcastResult = new GlobalForceUllBroadcastResult
@@ -645,7 +645,7 @@ namespace Common.Fabric.Services
             return broadcastResult;
         }
 
-        private async Task ReinstatePairingsAsync(GlobalForceReleaseResult result, CancellationToken ct)
+        private async Task ReinstatePairingsAsync(GlobalForceReleaseOperationResult result, CancellationToken ct)
         {
             _logger.LogInformation(
                 "GLOBAL_FORCE_RELEASE_V7.7.7: Reinstating pairings for {Count} vaults",
@@ -660,7 +660,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<List<string>> GenerateDocumentationAsync(
-            GlobalForceReleaseResult result,
+            GlobalForceReleaseOperationResult result,
             bool includeNotarization,
             CancellationToken ct)
         {
@@ -697,7 +697,7 @@ namespace Common.Fabric.Services
             return documents;
         }
 
-        private string ComputeIdempotencyKey(GlobalForceReleaseRequest request)
+        private string ComputeIdempotencyKey(GlobalForceReleaseOperationRequest request)
         {
             var data = JsonSerializer.Serialize(new
             {
@@ -713,7 +713,7 @@ namespace Common.Fabric.Services
             return Convert.ToHexString(hash).ToLower();
         }
 
-        private string ComputeConfirmationHash(GlobalForceReleaseResult result)
+        private string ComputeConfirmationHash(GlobalForceReleaseOperationResult result)
         {
             var data = JsonSerializer.Serialize(new
             {
@@ -729,7 +729,7 @@ namespace Common.Fabric.Services
             return $"GFR-CONF-{Convert.ToHexString(hash)[..16].ToLower()}";
         }
 
-        private async Task AddStepAsync(GlobalForceReleaseResult result, string stepName, string status, string details)
+        private async Task AddStepAsync(GlobalForceReleaseOperationResult result, string stepName, string status, string details)
         {
             var step = new GlobalForceReleaseStep
             {
