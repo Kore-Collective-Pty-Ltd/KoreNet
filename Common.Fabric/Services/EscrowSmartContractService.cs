@@ -478,6 +478,7 @@ namespace Common.Fabric.Services
         public DateTime VerifiedAt { get; set; }
         public string NewState { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
+        public bool ConditionMet { get; set; }
     }
 
     public class EscrowComplianceResult
