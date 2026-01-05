@@ -362,7 +362,6 @@ namespace KoreNet.API.Services
         {
             var nonce = DateTime.UtcNow.Ticks;
             var operationId = $"revolut-event-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
