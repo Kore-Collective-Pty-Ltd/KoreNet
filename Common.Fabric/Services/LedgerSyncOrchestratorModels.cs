@@ -111,6 +111,7 @@ namespace Common.Fabric.Services
         public long BlockNumber { get; set; }
         public string Chain { get; set; } = string.Empty;
         public DateTime AnchoredAt { get; set; }
+        public string OperationId { get; set; } = string.Empty;
     }
 
     public class BroadcastRequest

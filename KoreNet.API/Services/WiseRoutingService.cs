@@ -81,7 +81,7 @@ namespace KoreNet.API.Services.Routing
                 return new WiseRoutingResult
                 {
                     Success = true,
-                    WiseTransferId = "PRODUCTION_KOREID_REQUIRED",
+                    WiseTransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "transfer_initiated",
                     AccountHolder = request.AccountHolder ?? string.Empty,
                     TargetIban = request.TargetIban

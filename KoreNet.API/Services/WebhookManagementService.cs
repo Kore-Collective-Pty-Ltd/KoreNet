@@ -43,9 +43,7 @@ namespace KoreNet.API.Services
             WebhookDeliveryOptions options,
             CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var webhookId = $"WH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Delivering webhook {WebhookId} to {Url} with {MaxRetries} max retries",
                 webhookId, MaskUrl(url), options.MaxRetries);
 

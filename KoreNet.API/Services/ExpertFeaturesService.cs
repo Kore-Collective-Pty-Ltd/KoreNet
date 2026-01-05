@@ -24,6 +24,7 @@ namespace KoreNet.API.Services
 
         public async Task<AIInsight> GetAIInsightsAsync(string context)
         {
+            var insight = new { Status = "OK", Timestamp = DateTime.UtcNow };
             _logger.LogInformation("Generating AI insights for context: {Context}", context);
 
             // PRODUCTION: AI insights requires real AI/ML model integration

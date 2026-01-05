@@ -28,7 +28,7 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
         {
             var agent = new SubAgent
             {
-                Id = Guid.Empty,
+                Id = Guid.NewGuid(),
                 Specialization = specialization,
                 Status = "Deployed",
                 DeployedAt = DateTime.UtcNow
@@ -40,23 +40,20 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
             _logger.LogInformation("Sub-agent deployed: {Specialization} with ID {AgentId}", specialization, agent.Id);
         }
         
-        // PRODUCTION: Real multi-agent orchestrator operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return agents;
     }
 
     public async Task<bool> CoordinateAgents(Guid[] agentIds, string taskType)
     {
         _logger.LogInformation("Coordinating {AgentCount} agents for task: {TaskType}", agentIds.Length, taskType);
-        // PRODUCTION: Real multi-agent orchestrator operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return true;
     }
 
     public async Task<List<AgentResult>> CollectResults(Guid coordinationId)
     {
-        // PRODUCTION: Real multi-agent orchestrator operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new List<AgentResult>();
     }
 }

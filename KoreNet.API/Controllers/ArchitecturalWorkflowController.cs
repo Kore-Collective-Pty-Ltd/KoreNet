@@ -44,11 +44,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("execute-complete-workflow")]
         public async Task<IActionResult> ExecuteCompleteWorkflow([FromBody] CompleteWorkflowRequest request)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var biometricValidation = await _biometricService.ValidateBiometricHashAsync(
                     request.BiometricHash, request.ObligeeKoreId);

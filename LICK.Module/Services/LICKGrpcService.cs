@@ -327,9 +327,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         {
             _logger.LogInformation("Generating four-signatory notarization for document {DocumentId}", request.DocumentId);
 
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var notarizationId = $"NOTAR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var notarizationId = $"NOTAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var signatoryRecords = new List<SignatoryRecord>();
             var allSignaturesValid = true;
 

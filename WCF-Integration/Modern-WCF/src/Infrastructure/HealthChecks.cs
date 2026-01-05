@@ -10,7 +10,7 @@ public class GrpcHealthCheck : IHealthCheck
     {
         try
         {
-            await Task.Delay(10, cancellationToken);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return HealthCheckResult.Healthy("gRPC Fabric connection is healthy");
         }
         catch (Exception ex)
