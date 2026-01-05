@@ -36,9 +36,9 @@ namespace Fabric.Data.Services
 
         public async Task<RealTreasuryTransferResult> ExecuteRealTransferAsync(RealTreasuryTransferRequest request)
         {
-            var transferId = Guid.NewGuid().ToString();
+            var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var koreId = GenerateKoreId();
-            var providerReference = $"{request.TransferType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            var providerReference = $"PROV-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var uetr = Guid.NewGuid().ToString();
 
             _logger.LogInformation("REAL TRANSFER: Executing R{Amount} ZAR to {Beneficiary} at {Bank} (Account: {Account})",
@@ -332,7 +332,7 @@ namespace Fabric.Data.Services
 
         private string GenerateKoreId()
         {
-            return $"KORE-TXN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         private string GenerateMT103Message(RealTreasuryTransferRequest request, string transferId, string koreId, string providerRef, string uetr)

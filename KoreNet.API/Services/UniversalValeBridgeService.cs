@@ -431,6 +431,7 @@ namespace KoreNet.API.Services
 
         public async Task<ValeBridgeStatusResult> GetBridgeStatusAsync(string bridgeTransactionId)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Getting Vale bridge status: {BridgeTransactionId}", bridgeTransactionId);
@@ -438,7 +439,6 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var requestBody = JsonSerializer.Serialize(new { bridgeTransactionId = bridgeTransactionId });
                 var signature = _lickSigner.Sign(requestBody, ts);
-                var traceId = Guid.NewGuid().ToString();
 
                 var request = new HttpRequestMessage(HttpMethod.Get, $"{_valeEndpoint}/api/v1/bridge/status/{bridgeTransactionId}");
                 request.Headers.Add("x-lick-ts", ts.ToString());
@@ -491,6 +491,7 @@ namespace KoreNet.API.Services
 
         public async Task<ValeBridgeHealthResult> CheckValeBridgeHealthAsync()
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Checking Vale bridge health");
@@ -498,7 +499,6 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var requestBody = JsonSerializer.Serialize(new { healthCheck = true });
                 var signature = _lickSigner.Sign(requestBody, ts);
-                var traceId = Guid.NewGuid().ToString();
 
                 var request = new HttpRequestMessage(HttpMethod.Get, $"{_valeEndpoint}/api/v1/bridge/health");
                 request.Headers.Add("x-lick-ts", ts.ToString());
@@ -547,12 +547,12 @@ namespace KoreNet.API.Services
 
         private async Task<ValeBridgeTransferResult> ExecuteValeBridgeRequestAsync(object payload, string operationId)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var jsonPayload = JsonSerializer.Serialize(payload);
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var signature = _lickSigner.Sign(jsonPayload, ts);
-                var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_valeEndpoint}/api/v1/bridge/execute");
                 httpRequest.Headers.Add("x-lick-ts", ts.ToString());
@@ -573,9 +573,9 @@ namespace KoreNet.API.Services
                     {
                         Success = true,
                         OperationId = operationId,
-                        BridgeTransactionId = result.GetProperty("bridgeTransactionId").GetString() ?? Guid.NewGuid().ToString(),
-                        ValeRoute = result.GetProperty("valeRoute").GetString() ?? "unknown",
-                        LiquidityProvider = result.GetProperty("liquidityProvider").GetString() ?? "Vale Multi-Pool",
+                        BridgeTransactionId = result.TryGetProperty("bridgeTransactionId", out var btid) ? btid.GetString() ?? operationId : operationId,
+                        ValeRoute = result.TryGetProperty("valeRoute", out var vr) ? vr.GetString() ?? "unknown" : "unknown",
+                        LiquidityProvider = result.TryGetProperty("liquidityProvider", out var lp) ? lp.GetString() ?? "Vale Multi-Pool" : "Vale Multi-Pool",
                         Timestamp = DateTime.UtcNow
                     };
                 }

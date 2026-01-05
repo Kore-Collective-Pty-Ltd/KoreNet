@@ -109,7 +109,9 @@ namespace KoreNet.Functions
         public async Task<string> ProcessPaymentWorkflow([OrchestrationTrigger] TaskOrchestrationContext context)
         {
             var input = context.GetInput<PaymentWorkflowInput>();
-            var workflowId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -359,7 +361,7 @@ namespace KoreNet.Functions
             {
                 var eventData = new EventGridEvent
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Source = "korenet-functions",
                     EventType = paymentEvent.Type,
                     DataVersion = "1.0",
@@ -684,7 +686,9 @@ namespace KoreNet.Functions
             // This would typically integrate with the institution's certificate authority
             // For now, we'll generate a self-signed certificate with appropriate attributes
             
-            var certificateId = Guid.NewGuid().ToString();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var validFrom = DateTime.UtcNow;
             var validUntil = validFrom.AddYears(2); // Financial institutions typically use 2-year certificates
             

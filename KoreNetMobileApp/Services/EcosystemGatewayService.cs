@@ -178,7 +178,7 @@ namespace KoreNetMobileApp.Services
                 request.Headers.Add("x-lick-timestamp", timestamp);
             }
 
-            request.Headers.Add("x-sentinel-trace", $"MOBILE-{Guid.NewGuid():N}");
+            request.Headers.Add("x-sentinel-trace", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             request.Headers.Add("x-module-source", "KoreNetMobileApp");
             request.Headers.Add("x-ecosystem-version", "7.7.7");
 
@@ -204,7 +204,7 @@ namespace KoreNetMobileApp.Services
         {
             var result = new CrossModuleWorkflowResult
             {
-                WorkflowId = Guid.NewGuid().ToString(),
+                WorkflowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 WorkflowType = request.WorkflowType,
                 Status = "INITIATED",
                 StartedAt = DateTime.UtcNow,
@@ -267,7 +267,7 @@ namespace KoreNetMobileApp.Services
                 {
                     return new
                     {
-                        AuditId = Guid.NewGuid().ToString(),
+                        AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         BlockchainAnchor = string.Empty,  // No fake anchor - must come from real KoreChain integration
                         Timestamp = DateTime.UtcNow
                     };
@@ -314,14 +314,14 @@ namespace KoreNetMobileApp.Services
         {
             return request.WorkflowType switch
             {
-                "vault-transfer" => new { TransferId = Guid.NewGuid().ToString(), Status = "COMPLETED" },
-                "escrow-settlement" => new { SettlementId = Guid.NewGuid().ToString(), Status = "SETTLED" },
-                "cross-chain-swap" => new { SwapId = Guid.NewGuid().ToString(), Status = "SWAPPED" },
-                "compliance-check" => new { ComplianceId = Guid.NewGuid().ToString(), Status = "PASSED" },
-                "oracle-integration" => new { OracleId = Guid.NewGuid().ToString(), Status = "INTEGRATED" },
-                "quantum-sync" => new { QuantumId = Guid.NewGuid().ToString(), Status = "SYNCHRONIZED" },
-                "omniversal-broadcast" => new { BroadcastId = Guid.NewGuid().ToString(), Status = "BROADCASTED" },
-                _ => new { GenericId = Guid.NewGuid().ToString(), Status = "EXECUTED" }
+                "vault-transfer$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"COMPLETED" },
+                "escrow-settlement$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SETTLED" },
+                "cross-chain-swap$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SWAPPED" },
+                "compliance-check$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"PASSED" },
+                "oracle-integration$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"INTEGRATED" },
+                "quantum-sync$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SYNCHRONIZED" },
+                "omniversal-broadcast$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"BROADCASTED" },
+                _ => new { GenericId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "EXECUTED" }
             };
         }
 

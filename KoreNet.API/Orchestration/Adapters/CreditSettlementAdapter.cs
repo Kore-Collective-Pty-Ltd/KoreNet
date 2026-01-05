@@ -37,7 +37,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> ValidateAsync(CreditSettlementValidationRequest request)
         {
-            var correlationId = Guid.NewGuid().ToString();
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -131,7 +131,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> ExecuteAsync(CreditSettlementExecutionRequest request)
         {
-            var correlationId = Guid.NewGuid().ToString();
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -221,7 +221,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> AutoApproveAsync(string settlementId)
         {
-            var correlationId = Guid.NewGuid().ToString();
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {

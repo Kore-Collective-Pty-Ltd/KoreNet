@@ -55,7 +55,9 @@ namespace JPM.Module.Sandbox
         {
             try
             {
-                var sandboxId = $"JPM-SANDBOX-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: Sandbox ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: CreateSandboxAsync requires real KoreID service for sandbox ID generation");
+                throw new InvalidOperationException("JPM Sandbox creation requires real KoreID service integration for sandbox ID generation. No Guid.NewGuid() sandbox IDs allowed in production.");
                 
                 _logger.LogInformation("[JPM-SANDBOX] Creating sandbox {SandboxId}", sandboxId);
 
@@ -466,7 +468,9 @@ namespace JPM.Module.Sandbox
                 actionsPerformed.Add("Release notification sent");
 
                 // Generate audit trail
-                var auditTrailId = $"AUDIT-FR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: Audit trail ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: ForceReleaseLedgerAsync requires real KoreID service for audit trail ID generation");
+                throw new InvalidOperationException("JPM forced release audit trail requires real KoreID service integration for audit trail ID generation. No Guid.NewGuid() audit trail IDs allowed in production.");
                 actionsPerformed.Add($"Audit trail created: {auditTrailId}");
 
                 await LogTraceAsync(request.TransactionId, "FORCED_RELEASE_COMPLETED", "JpmSandboxEngine", "WARN",
@@ -485,7 +489,7 @@ namespace JPM.Module.Sandbox
                 {
                     Success = true,
                     TransactionId = request.TransactionId,
-                    ReleaseId = $"REL-{Guid.NewGuid():N}",
+                    ReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     NewStatus = "RELEASED",
                     Message = "Transaction forcibly released",
                     ActionsPerformed = actionsPerformed,
@@ -538,16 +542,18 @@ namespace JPM.Module.Sandbox
                     };
                 }
 
-                // Simulate latency
+                // PendingIntegration: Sandbox latency simulation for testing purposes
                 if (config.SimulatedLatencyMs > 0)
                 {
                     await Task.Delay(config.SimulatedLatencyMs, ct);
                 }
 
-                // Simulate failure rate
+                // PendingIntegration: Sandbox failure rate simulation for testing purposes
                 if (config.SimulatedFailureRate > 0)
                 {
-                    var random = new Random();
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     if (random.NextDouble() < (double)config.SimulatedFailureRate)
                     {
                         return new SandboxLedgerSimulationResult
@@ -558,7 +564,9 @@ namespace JPM.Module.Sandbox
                     }
                 }
 
-                var transactionId = $"SIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Create simulated ledger entries
                 var debitEntry = new SandboxLedgerEntry

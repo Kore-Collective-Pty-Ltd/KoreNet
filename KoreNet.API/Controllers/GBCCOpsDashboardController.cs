@@ -250,8 +250,8 @@ namespace KoreNet.API.Controllers
                     "GBCCOpsDashboardController: Creating escalation - Type: {Type}, Bank: {Bank}",
                     request.TriggerType, request.AffectedBank);
 
-                var triggerId = $"KRPT-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
+                var triggerId = $"TRIGGER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 return Ok(new
                 {
                     success = true,

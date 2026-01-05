@@ -136,7 +136,7 @@ namespace KoreGuard.Module.Services
 
             try
             {
-                var newModelVersion = Guid.NewGuid().ToString();
+                var newModelVersion = $"MODEL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var trainingDataModels = request.TrainingData.Select(td => new ModelTypes.TrainingData()).ToList();
                 var accuracyImprovement = await RetrainModelAsync(request.ModelType, trainingDataModels);
 

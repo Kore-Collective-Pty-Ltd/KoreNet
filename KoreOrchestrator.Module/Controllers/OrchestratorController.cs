@@ -80,7 +80,7 @@ public partial class OrchestratorController : ControllerBase
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableBlockchainIntegration = true,
@@ -116,7 +116,7 @@ public partial class OrchestratorController : ControllerBase
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 VaultId = request.VaultOperation.GetValueOrDefault("vault_id")?.ToString(),
@@ -151,7 +151,7 @@ public partial class OrchestratorController : ControllerBase
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableBlockchainIntegration = true,
@@ -204,7 +204,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableAIIntegration = true,
@@ -241,7 +241,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableKorePulseIntegration = true,
@@ -277,7 +277,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 KoreId = request.KoreId,
@@ -315,7 +315,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableBlockchainIntegration = true,
@@ -354,7 +354,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableSymbolicIntegration = true,
@@ -390,7 +390,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableKoreNowIntegration = true,
@@ -426,7 +426,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableKoreRouterIntegration = true,
@@ -464,7 +464,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 PersonaType = request.PersonaType,
@@ -502,7 +502,7 @@ public partial class OrchestratorController
         {
             var orchestrationRequest = new OrchestrationRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 UserId = User.Identity?.Name ?? "system",
                 Level = AccessLevel.Military,
                 EnableCrossModuleIntegration = true,

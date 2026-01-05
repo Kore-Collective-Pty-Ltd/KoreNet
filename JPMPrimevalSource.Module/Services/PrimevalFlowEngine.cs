@@ -109,7 +109,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var instance = new PrimevalFlowInstance
             {
-                InstanceId = Guid.NewGuid().ToString("N").ToUpper(),
+                InstanceId = Guid.Empty.ToString("N").ToUpper(),
                 FlowName = flowName,
                 StartedAt = DateTime.UtcNow,
                 Status = "INITIALIZED",

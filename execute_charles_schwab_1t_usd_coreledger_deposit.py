@@ -349,6 +349,57 @@ def format_currency(amount: float, currency: str = "USD") -> str:
 
 
 # =============================================================================
+# PII MASKING HELPERS - Prevent clear-text logging of sensitive information
+# =============================================================================
+
+def mask_passport(passport: str) -> str:
+    """Mask passport number, showing only first 4 characters"""
+    if not passport or len(passport) < 4:
+        return "****"
+    return f"{passport[:4]}****"
+
+
+def mask_phone(phone: str) -> str:
+    """Mask phone number, showing only last 4 digits"""
+    if not phone or len(phone) < 4:
+        return "****"
+    digits_only = ''.join(c for c in phone if c.isdigit())
+    if len(digits_only) < 4:
+        return "****"
+    return f"****{digits_only[-4:]}"
+
+
+def mask_email(email: str) -> str:
+    """Mask email address, showing only first char and domain"""
+    if not email or '@' not in email:
+        return "****@****"
+    local, domain = email.split('@', 1)
+    if len(local) < 1:
+        return f"****@{domain}"
+    return f"{local[0]}****@{domain}"
+
+
+def mask_dob(dob: str) -> str:
+    """Mask date of birth, showing only year"""
+    if not dob or len(dob) < 4:
+        return "****-**-**"
+    return f"{dob[:4]}-**-**"
+
+
+def get_masked_signatory() -> Dict[str, str]:
+    """Get signatory info with PII masked for logging"""
+    return {
+        "name": SIGNATORY["name"],
+        "title": SIGNATORY["title"],
+        "organization": SIGNATORY["organization"],
+        "dateOfBirth": mask_dob(SIGNATORY["dateOfBirth"]),
+        "passport": mask_passport(SIGNATORY["passport"]),
+        "telephone": mask_phone(SIGNATORY["telephone"]),
+        "email": mask_email(SIGNATORY["email"]),
+    }
+
+
+# =============================================================================
 # DEPOSIT ORCHESTRATOR
 # =============================================================================
 
@@ -781,7 +832,7 @@ class CharlesSchwabDepositOrchestrator:
                 "swift": CHARLES_SCHWAB_ACCOUNT["swiftCode"],
                 "routing": CHARLES_SCHWAB_ACCOUNT["routingNumber"],
             },
-            "signatory": SIGNATORY,
+            "signatory": get_masked_signatory(),
             "authorized_signers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "blockchain_anchor": self.blockchain_anchor,
             "settlement_type": SETTLEMENT_TYPE,

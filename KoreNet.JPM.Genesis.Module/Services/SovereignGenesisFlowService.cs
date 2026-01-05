@@ -62,7 +62,9 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
     {
         _logger.LogInformation("Executing full 333-step Sovereign Genesis Flow for requester: {RequesterId}", request.RequesterId);
 
-        var flowId = $"FLOW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: Flow ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ExecuteFullGenesisFlowAsync requires real KoreID service for flow ID generation");
+        throw new InvalidOperationException("Sovereign Genesis Flow execution requires real KoreID service integration for flow ID generation. No Guid.NewGuid() flow IDs allowed in production.");
         var flowData = new Dictionary<string, object>
         {
             ["flowId"] = flowId,
@@ -164,8 +166,8 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
     {
         _logger.LogDebug("Executing step {StepNumber}: {StepName}", step.StepNumber, step.StepName);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask; // Simulate step execution
+        // PendingIntegration: Real step execution requires actual genesis flow service integration
+        await Task.CompletedTask;
 
         return new
         {

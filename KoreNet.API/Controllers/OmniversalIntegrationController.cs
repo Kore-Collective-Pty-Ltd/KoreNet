@@ -142,7 +142,7 @@ public class OmniversalIntegrationController : ControllerBase
                     new() { Stage = "KIP Report Pack Generation", Status = "Completed", Timestamp = DateTime.UtcNow.AddSeconds(5) },
                     new() { Stage = "Explorer Visibility", Status = "Completed", Timestamp = DateTime.UtcNow.AddSeconds(6) }
                 },
-                KipPackId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                KipPackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 BlockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
                 Timestamp = DateTime.UtcNow
             };
@@ -226,7 +226,7 @@ public class OmniversalIntegrationController : ControllerBase
                 Success = true,
                 Operation = request.Operation,
                 Tier = "omniversal",
-                ExecutionId = $"OMNI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 ModulesAffected = request.TargetModules ?? new List<string> { "All" },
                 SuperadminOverride = request.SuperadminOverride,
                 GovernanceOverride = request.GovernanceOverride,

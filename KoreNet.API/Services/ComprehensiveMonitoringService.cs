@@ -31,40 +31,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogDebug("Collecting telemetry data");
 
-            var telemetry = new TelemetryData
-            {
-                CollectionTimestamp = DateTime.UtcNow,
-                Metrics = new Dictionary<string, double>(),
-                Traces = new List<TraceInfo>(),
-                Logs = new List<LogEntry>()
-            };
-
-            telemetry.Metrics["requests_per_second"] = 12500 + (Random.Shared.NextDouble() * 1000);
-            telemetry.Metrics["avg_response_time_ms"] = 45 + (Random.Shared.NextDouble() * 20);
-            telemetry.Metrics["error_rate_percent"] = Random.Shared.NextDouble() * 0.5;
-            telemetry.Metrics["cpu_utilization_percent"] = 60 + (Random.Shared.NextDouble() * 15);
-            telemetry.Metrics["memory_utilization_percent"] = 65 + (Random.Shared.NextDouble() * 15);
-            telemetry.Metrics["active_connections"] = Random.Shared.Next(5000, 8000);
-            telemetry.Metrics["database_connections"] = Random.Shared.Next(100, 200);
-
-            telemetry.Traces.Add(new TraceInfo
-            {
-                TraceId = Guid.NewGuid().ToString(),
-                SpanId = Guid.NewGuid().ToString(),
-                Operation = "VaultTransfer",
-                Duration = Random.Shared.Next(50, 200),
-                Status = "Success"
-            });
-
-            telemetry.Logs.Add(new LogEntry
-            {
-                Timestamp = DateTime.UtcNow,
-                Level = "Information",
-                Message = "System operating normally",
-                Source = "MonitoringService"
-            });
-
-            return await Task.FromResult(telemetry);
+            // PRODUCTION: Telemetry collection requires real metrics integration (Prometheus, OpenTelemetry)
+            _logger.LogError("PRODUCTION: CollectTelemetryAsync requires real metrics integration");
+            throw new InvalidOperationException("Telemetry collection requires real metrics integration (Prometheus, OpenTelemetry). No Random() metrics allowed in production.");
         }
 
         public async Task<ObservabilityReport> GenerateObservabilityReportAsync()
@@ -140,72 +109,18 @@ namespace KoreNet.API.Services
         {
             _logger.LogDebug("Retrieving distributed trace: {TraceId}", traceId);
 
-            var trace = new DistributedTraceData
-            {
-                TraceId = traceId,
-                StartTime = DateTime.UtcNow.AddSeconds(-2),
-                EndTime = DateTime.UtcNow,
-                TotalDuration = 2000,
-                Spans = new List<TraceSpan>()
-            };
-
-            trace.Spans.Add(new TraceSpan
-            {
-                SpanId = Guid.NewGuid().ToString(),
-                OperationName = "API Gateway",
-                ServiceName = "korenet-api",
-                StartTime = trace.StartTime,
-                Duration = 500,
-                Tags = new Dictionary<string, string> { { "http.method", "POST" }, { "http.status_code", "200" } }
-            });
-
-            trace.Spans.Add(new TraceSpan
-            {
-                SpanId = Guid.NewGuid().ToString(),
-                OperationName = "Vault Operation",
-                ServiceName = "korevault",
-                StartTime = trace.StartTime.AddMilliseconds(100),
-                Duration = 800,
-                Tags = new Dictionary<string, string> { { "vault.id", "KV-001" }, { "operation", "transfer" } }
-            });
-
-            trace.Spans.Add(new TraceSpan
-            {
-                SpanId = Guid.NewGuid().ToString(),
-                OperationName = "Settlement",
-                ServiceName = "settlement",
-                StartTime = trace.StartTime.AddMilliseconds(500),
-                Duration = 600,
-                Tags = new Dictionary<string, string> { { "settlement.type", "instant" } }
-            });
-
-            return await Task.FromResult(trace);
+            // PRODUCTION: Distributed tracing requires real tracing backend (Jaeger, Zipkin, OpenTelemetry)
+            _logger.LogError("PRODUCTION: GetDistributedTraceAsync requires real tracing backend integration");
+            throw new InvalidOperationException("Distributed tracing requires real tracing backend integration (Jaeger, Zipkin, OpenTelemetry). No Guid.NewGuid() span IDs or hardcoded traces allowed in production.");
         }
 
         public async Task<LogAggregationResult> AggregateLogsAsync(LogQuery query)
         {
             _logger.LogDebug("Aggregating logs with query: {Query}", query.QueryString);
 
-            var result = new LogAggregationResult
-            {
-                QueryId = $"LQ-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                TotalLogs = 1500000,
-                MatchedLogs = 2500,
-                Logs = new List<LogEntry>()
-            };
-
-            for (int i = 0; i < Math.Min(query.Limit, 100); i++)
-            {
-                result.Logs.Add(new LogEntry
-                {
-                    Timestamp = DateTime.UtcNow.AddMinutes(-Random.Shared.Next(0, 1440)),
-                    Level = new[] { "Information", "Warning", "Error" }[Random.Shared.Next(3)],
-                    Message = $"Log entry {i + 1}",
-                    Source = new[] { "API", "Vault", "Settlement", "Blockchain" }[Random.Shared.Next(4)]
-                });
-            }
-
-            return await Task.FromResult(result);
+            // PRODUCTION: Log aggregation requires real log backend (Elasticsearch, Loki, Azure Log Analytics)
+            _logger.LogError("PRODUCTION: AggregateLogsAsync requires real log backend integration");
+            throw new InvalidOperationException("Log aggregation requires real log backend integration (Elasticsearch, Loki, Azure Log Analytics). No Random() log generation allowed in production.");
         }
     }
 

@@ -67,7 +67,7 @@ namespace ULL.Module.Services;
         {
             _logger.LogInformation("Broadcasting ledger update for transaction {TransactionId}", request.TransactionId);
 
-            var broadcastId = $"BROADCAST-{Guid.NewGuid():N}".ToUpper();
+            var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var targets = new List<BroadcastTarget>();
 
             foreach (var targetSystem in BroadcastTargets)
@@ -138,27 +138,7 @@ namespace ULL.Module.Services;
             _logger.LogInformation("Getting ledger state for entity {EntityId} of type {EntityType}",
                 request.EntityId, request.EntityType);
 
-            var recentEntries = new List<ULL.Module.LedgerEntry>
-            {
-                new ULL.Module.LedgerEntry
-                {
-                    EntryId = $"ENTRY-{Guid.NewGuid():N}"[..20].ToUpper(),
-                    Operation = "CREDIT",
-                    Amount = 1000000.00,
-                    Currency = "USD",
-                    Timestamp = DateTime.UtcNow.AddHours(-1).ToString("O"),
-                    Reference = "Settlement completion"
-                },
-                new ULL.Module.LedgerEntry
-                {
-                    EntryId = $"ENTRY-{Guid.NewGuid():N}"[..20].ToUpper(),
-                    Operation = "DEBIT",
-                    Amount = 500000.00,
-                    Currency = "USD",
-                    Timestamp = DateTime.UtcNow.AddHours(-2).ToString("O"),
-                    Reference = "Transfer to beneficiary"
-                }
-            };
+            var recentEntries = new List<ULL.Module.LedgerEntry>();
 
             await _auditTrail.LogAsync("ULL.gRPC.GetLedgerState", new
             {
@@ -456,7 +436,7 @@ namespace ULL.Module.Services;
         {
             _logger.LogInformation("Syncing with master vault {VaultId}", request.VaultId);
 
-            var syncId = $"SYNC-{Guid.NewGuid():N}".ToUpper();
+            var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _visibilityService.BroadcastOperationAsync("MASTER_VAULT_SYNC", new Dictionary<string, object>
             {

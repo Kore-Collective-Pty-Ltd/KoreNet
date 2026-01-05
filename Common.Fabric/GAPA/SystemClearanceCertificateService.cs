@@ -148,7 +148,7 @@ namespace Common.Fabric.GAPA
 
                 var certificate = new SystemClearanceCertificateEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Guid.Empty,
                     CertificateId = certificateId,
                     GlobalOperationId = request.GlobalOperationId,
                     LedgerId = request.LedgerId,
@@ -648,7 +648,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private static string SanitizeForLog(string? input, int maxLength = 128)

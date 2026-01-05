@@ -759,7 +759,7 @@ namespace KoreNet.API.Services
                     amount,
                     currency,
                     timestamp = DateTime.UtcNow,
-                    nonce = Guid.NewGuid()
+                    nonce = Guid.Empty
                 });
 
                 using var sha256 = SHA256.Create();
@@ -782,8 +782,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var lloydsReference = $"LLOYDS-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32);
-
+                var lloydsReference = $"LLOYDS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 _logger.LogInformation("Submitted claim to Lloyd's: {LloydsReference}", lloydsReference);
 
                 await Task.CompletedTask;
@@ -940,6 +939,7 @@ namespace KoreNet.API.Services
 
         public async Task<BondDrawdownResult> DrawdownBondAsync(BondDrawdownRequest request)
         {
+            var transactionRef = $"TXREF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_bonds.TryGetValue(request.BondId, out var bond))
@@ -954,7 +954,7 @@ namespace KoreNet.API.Services
 
                 var drawdownAmount = request.Amount ?? (bond.BondAmount * (request.Percentage ?? 0) / 100m);
                 var drawdownId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
-                var transactionRef = $"DRAW-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+                var drawdownTransactionRef = $"TXREF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("bond_drawdown", new
                 {
@@ -1221,6 +1221,7 @@ namespace KoreNet.API.Services
 
         public async Task<BondTokenCashOutResult> CashOutBondTokensAsync(BondTokenCashOutRequest request)
         {
+            var transactionRef = $"TXREF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_bonds.TryGetValue(request.BondId, out var bond))
@@ -1228,9 +1229,8 @@ namespace KoreNet.API.Services
                     return new BondTokenCashOutResult { Success = false, Error = "Bond not found" };
                 }
 
-                var cashOutId = $"CASHOUT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-                var transactionRef = $"CASH-{Guid.NewGuid():N}";
                 var cashAmount = request.TokenAmount; // 1:1 ratio for simplicity
+                var cashOutId = $"CASHOUT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("bond_tokens_cashed_out", new
                 {

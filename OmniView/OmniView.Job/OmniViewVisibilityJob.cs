@@ -51,7 +51,9 @@ namespace OmniView.Job
                     CancellationToken ct = default)
                 {
                     _cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                    var jobId = Guid.NewGuid().ToString();
+                    // PRODUCTION: ID generation requires real KoreID service integration
+                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                     var startedAt = DateTime.UtcNow;
 
                     _status = new JobStatus
@@ -408,7 +410,7 @@ namespace OmniView.Job
         {
             var report = new OmniViewReport
             {
-                ReportId = Guid.NewGuid().ToString(),
+                ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 GeneratedAt = DateTime.UtcNow,
                 DateFrom = dateFrom,
                 DateTo = dateTo

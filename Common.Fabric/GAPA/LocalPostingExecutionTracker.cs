@@ -137,7 +137,7 @@ namespace Common.Fabric.GAPA
 
             var execution = new LocalPostingExecutionEntity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 ExecutionId = executionId,
                 InstructionId = instruction.InstructionId,
                 CertificateId = instruction.CertificateId,
@@ -587,7 +587,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string ComputeShortHash(string input)

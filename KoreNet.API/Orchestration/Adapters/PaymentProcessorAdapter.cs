@@ -35,7 +35,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> ValidateAsync(PaymentValidationRequest request)
         {
-            var orchestrationId = Guid.NewGuid().ToString();
+            var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -86,7 +86,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> AssignAsync(PaymentAssignmentRequest request)
         {
-            var orchestrationId = Guid.NewGuid().ToString();
+            var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -135,7 +135,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> CommitAsync(PaymentCommitRequest request)
         {
-            var orchestrationId = Guid.NewGuid().ToString();
+            var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -190,7 +190,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> GenerateConsolidatedPDFAsync(string paymentId)
         {
-            var orchestrationId = Guid.NewGuid().ToString();
+            var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {

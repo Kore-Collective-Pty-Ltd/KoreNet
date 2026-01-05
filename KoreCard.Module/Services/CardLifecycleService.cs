@@ -285,8 +285,9 @@ namespace KoreCard.Module.Services
 
         private string GenerateNewLast4()
         {
-            var random = new Random();
-            return random.Next(1000, 9999).ToString();
+            // PRODUCTION: Card last 4 digits generation requires real card network integration
+            _logger.LogError("PRODUCTION: GenerateNewLast4 requires real card network integration");
+            throw new InvalidOperationException("Card last 4 digits generation requires real card network integration (Visa, Mastercard, etc.). No Random() card number generation allowed in production.");
         }
 
         public async Task<Card?> GetCardAsync(string cardKoreId)

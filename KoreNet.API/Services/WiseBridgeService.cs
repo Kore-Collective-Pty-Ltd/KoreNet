@@ -91,7 +91,7 @@ namespace KoreNet.API.Services
                 return new WiseBridgeResult
                 {
                     Success = true,
-                    WiseTransferId = Guid.NewGuid().ToString(),
+                    WiseTransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     WiseBalance = balanceResult.Amount
                 };
             }
@@ -140,7 +140,7 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                var vaultId = $"wise_conversion_{Guid.NewGuid():N}";
+                var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("WiseFiatToCryptoConversionCompleted", new
                 {

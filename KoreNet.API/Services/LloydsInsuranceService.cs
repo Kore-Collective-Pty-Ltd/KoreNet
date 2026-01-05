@@ -27,9 +27,9 @@ namespace KoreNet.API.Services
 
         public async Task<LloydsInsurancePolicy> CreateInsurancePolicyAsync(string bondId, decimal bondAmount, string bondType, string currency, decimal payoutMultiplier = 2.0m)
         {
+            var policyId = $"POL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var policyId = Guid.NewGuid().ToString();
                 var coverageAmount = bondAmount * payoutMultiplier;
                 var coveragePercentage = payoutMultiplier * 100m;
                 var issuedAt = DateTime.UtcNow;
@@ -301,9 +301,9 @@ United Kingdom
 
         public async Task<string> ProcessClaimAsync(string policyId, decimal claimAmount, string claimReason)
         {
+            var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var claimId = Guid.NewGuid().ToString();
                 
                 await _auditTrail.LogAsync("lloyds_claim_processed", new
                 {

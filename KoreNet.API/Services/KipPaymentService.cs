@@ -27,12 +27,12 @@ namespace KoreNet.API.Services
 
         public async Task<KipPaymentExecutionResult> ExecutePaymentAsync(KipPaymentExecutionRequest request)
         {
+            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
 
-                var paymentId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
                 await conn.ExecuteAsync(@"
                     CREATE TABLE IF NOT EXISTS payments (

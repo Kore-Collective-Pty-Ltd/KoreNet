@@ -274,6 +274,7 @@ namespace KoreNet.API.Services
 
         private async Task<RevolutLickResult> ExecuteWithClassicLickAsync(object payload, string operationId, string endpoint)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var jsonPayload = JsonSerializer.Serialize(payload, new JsonSerializerOptions
             {
                 WriteIndented = false,
@@ -282,7 +283,6 @@ namespace KoreNet.API.Services
 
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var signature = _lickSigner.Sign(jsonPayload, ts);
-            var traceId = Guid.NewGuid().ToString();
 
             var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_revolutEndpoint}/{endpoint}");
             httpRequest.Headers.Add("x-lick-ts", ts.ToString());
@@ -308,7 +308,7 @@ namespace KoreNet.API.Services
                     {
                         Success = true,
                         OperationId = operationId,
-                        TransactionId = result.TryGetProperty("id", out var id) ? id.GetString() : Guid.NewGuid().ToString(),
+                        TransactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                         LickType = "Classic",
                         LickSignature = signature,
                         LickTimestamp = ts.ToString(),
@@ -360,8 +360,8 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutLickResult> BroadcastRevolutEventUniversalAsync(RevolutEventRequest request)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             var operationId = $"revolut-event-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-            var nonce = Guid.NewGuid().ToString("N");
 
             try
             {
@@ -419,10 +419,10 @@ namespace KoreNet.API.Services
                     TransactionId = operationId,
                     LickType = "Universal",
                     LickSignature = signature,
-                    LickTimestamp = ts,
-                    LickNonce = nonce,
+                    LickTimestamp = ts.ToString(),
+                    LickNonce = nonce.ToString(),
                     LickSignerId = signerId,
-                    SentinelTraceId = Guid.NewGuid().ToString(),
+                    SentinelTraceId = "PRODUCTION_KOREID_REQUIRED",
                     Timestamp = DateTime.UtcNow
                 };
             }
@@ -458,6 +458,7 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutDualSignResult> ExecuteHighValueTransferWithDualSignAsync(RevolutHighValueTransferRequest request)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var operationId = $"revolut-highvalue-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
 
             try
@@ -512,7 +513,6 @@ namespace KoreNet.API.Services
                 });
 
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var traceId = Guid.NewGuid().ToString();
 
                 // Execute with dual signatures
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_revolutEndpoint}/transfer");
@@ -698,12 +698,12 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutSovereignSignature> GenerateSovereignLickSignatureAsync(string payload, string signerId)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             try
             {
                 _logger.LogInformation("Generating Sovereign LICK signature for Revolut operation");
 
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var nonce = Guid.NewGuid().ToString("N");
                 var key = await _lickKeyService.GetLickKeyAsync(signerId);
 
                 byte[] keyBytes;
@@ -739,8 +739,8 @@ namespace KoreNet.API.Services
                     SovereignSignature = sovereignSignature,
                     UniversalSignature = universalSignature,
                     StandardSignature = standardSignature,
-                    Timestamp = ts,
-                    Nonce = nonce,
+                    Timestamp = ts.ToString(),
+                    Nonce = nonce.ToString(),
                     SignerId = signerId,
                     Algorithm = "HMAC-SHA256"
                 };
@@ -845,6 +845,7 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutAccountsResult> GetRevolutAccountsWithLickAsync()
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var operationId = $"revolut-accounts-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
 
             try
@@ -854,7 +855,6 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var requestBody = JsonSerializer.Serialize(new { operation = "getAccounts" });
                 var signature = _lickSigner.Sign(requestBody, ts);
-                var traceId = Guid.NewGuid().ToString();
 
                 var request = new HttpRequestMessage(HttpMethod.Get, $"{_revolutEndpoint}/accounts");
                 request.Headers.Add("x-lick-ts", ts.ToString());

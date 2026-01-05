@@ -64,7 +64,7 @@ public class UniversalCronJobHarness
         };
 
         var stopwatch = Stopwatch.StartNew();
-        var executionId = Guid.NewGuid().ToString();
+        var executionId = $"EXEC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         try
         {

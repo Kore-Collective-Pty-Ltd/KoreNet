@@ -403,7 +403,7 @@ namespace KoreNet.API.Services
                 content.AppendLine($"  ✓ {signatory}");
             }
             content.AppendLine();
-            content.AppendLine($"Blockchain Anchor: {Guid.NewGuid():N}");
+            content.AppendLine($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             content.AppendLine($"Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
 
@@ -593,7 +593,7 @@ namespace KoreNet.API.Services
             var content = new StringBuilder();
             content.AppendLine("SWIFT MT103 MESSAGE");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
-            content.AppendLine($":20:{Guid.NewGuid():N}");
+            content.AppendLine($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             content.AppendLine($":32A:{DateTime.UtcNow:yyMMdd}{request.BankDetails["currency"]}{request.BankDetails["initial_balance"]:F2}");
             content.AppendLine($":50K:/{request.BankDetails["account_number"]}");
             content.AppendLine($"{request.BankDetails["account_name"]}");
@@ -624,7 +624,7 @@ namespace KoreNet.API.Services
             content.AppendLine("<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">");
             content.AppendLine("  <FIToFICstmrCdtTrf>");
             content.AppendLine("    <GrpHdr>");
-            content.AppendLine($"      <MsgId>{Guid.NewGuid():N}</MsgId>");
+            content.AppendLine($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             content.AppendLine($"      <CreDtTm>{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ss}</CreDtTm>");
             content.AppendLine("      <NbOfTxs>1</NbOfTxs>");
             content.AppendLine($"      <TtlIntrBkSttlmAmt Ccy=\"{request.BankDetails["currency"]}\">{request.BankDetails["initial_balance"]}</TtlIntrBkSttlmAmt>");
@@ -654,7 +654,7 @@ namespace KoreNet.API.Services
             content.AppendLine("                  COMPLIANCE CERTIFICATES");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
             content.AppendLine();
-            content.AppendLine($"Certificate Number: CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}");
+            content.AppendLine($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             content.AppendLine($"Vault ID: {request.VaultId}");
             content.AppendLine();
             content.AppendLine("COMPLIANCE STATUS:");
@@ -688,7 +688,7 @@ namespace KoreNet.API.Services
             content.AppendLine("              AML INFORMATION AND CERTIFICATIONS");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
             content.AppendLine();
-            content.AppendLine($"AML Reference: AML-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}");
+            content.AppendLine($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             content.AppendLine($"Vault ID: {request.VaultId}");
             content.AppendLine($"Entity: {request.BankDetails["account_name"]}");
             content.AppendLine();
@@ -738,7 +738,7 @@ namespace KoreNet.API.Services
                 content.AppendLine($"  ✓ {signatory}");
             }
             content.AppendLine();
-            content.AppendLine($"Blockchain Anchor: {Guid.NewGuid():N}");
+            content.AppendLine($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             content.AppendLine($"Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
             content.AppendLine();
             content.AppendLine("═══════════════════════════════════════════════════════════════════");

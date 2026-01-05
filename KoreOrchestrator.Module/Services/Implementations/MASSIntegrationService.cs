@@ -17,56 +17,15 @@ public class MASSIntegrationService : FabricIntegrationBase, IMASSIntegrationSer
     {
     }
 
-    public async Task<MASSResponse> ExecuteMASSWorkflowAsync(MASSRequest request, CancellationToken ct = default)
+    public Task<MASSResponse> ExecuteMASSWorkflowAsync(MASSRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("MASS: Executing workflow for KoreId={KoreId}, Type={WorkflowType}, Persona={PersonaType}", 
-            request.KoreId, request.WorkflowType, request.PersonaType);
-
-        await PublishEventAsync("MASS_WORKFLOW_STARTED", request, ct);
-
-        var response = new MASSResponse
-        {
-            WorkflowId = $"MASS-{Guid.NewGuid():N}",
-            Status = "EXECUTING",
-            PersonaValid = true,
-            Results = new Dictionary<string, object>
-            {
-                ["workflow_type"] = request.WorkflowType,
-                ["persona_type"] = request.PersonaType,
-                ["started_at"] = DateTime.UtcNow,
-                ["stages_completed"] = 0,
-                ["total_stages"] = 5
-            }
-        };
-
-        await PublishEventAsync("MASS_WORKFLOW_EXECUTING", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ExecuteMASSWorkflowAsync requires real MASS workflow service integration");
+        throw new InvalidOperationException($"MASS workflow execution requires real MASS workflow service integration. No Guid.NewGuid() workflow ID generation or hardcoded status allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<MASSResponse> ValidateMASSPersonaAsync(MASSRequest request, CancellationToken ct = default)
+    public Task<MASSResponse> ValidateMASSPersonaAsync(MASSRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("MASS: Validating persona for KoreId={KoreId}, Persona={PersonaType}", 
-            request.KoreId, request.PersonaType);
-
-        await PublishEventAsync("MASS_PERSONA_VALIDATION_REQUESTED", request, ct);
-
-        var response = new MASSResponse
-        {
-            WorkflowId = $"MASS-PERSONA-{Guid.NewGuid():N}",
-            Status = "VALIDATED",
-            PersonaValid = true,
-            Results = new Dictionary<string, object>
-            {
-                ["persona_type"] = request.PersonaType,
-                ["access_level"] = "OMNIVERSAL",
-                ["permissions"] = new[] { "READ", "WRITE", "EXECUTE", "ADMIN" },
-                ["validated_at"] = DateTime.UtcNow
-            }
-        };
-
-        await PublishEventAsync("MASS_PERSONA_VALIDATED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ValidateMASSPersonaAsync requires real MASS persona validation service");
+        throw new InvalidOperationException($"MASS persona validation requires real MASS persona validation service. No Guid.NewGuid() workflow ID generation or hardcoded permissions allowed in production. KoreId: {request.KoreId}");
     }
 }

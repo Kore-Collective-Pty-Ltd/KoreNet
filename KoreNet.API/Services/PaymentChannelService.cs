@@ -35,7 +35,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessSwiftToErc7689Async(SwiftToErc7689Request request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = $"CHAN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("SwiftToErc7689Started", new
@@ -97,7 +97,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessUsdcToFedNowAsync(UsdcToFedNowRequest request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = $"CHAN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("UsdcToFedNowStarted", new
@@ -159,7 +159,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessVisaToSkrXAsync(VisaToSkrXRequest request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = $"CHAN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("VisaToSkrXStarted", new
@@ -221,7 +221,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessQuantumAtomicSwapAsync(QuantumAtomicSwapRequest request)
         {
-            var swapId = Guid.NewGuid().ToString();
+            var swapId = $"SWAP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("QuantumAtomicSwapStarted", new
@@ -363,17 +363,11 @@ namespace KoreNet.API.Services
                 $"Amount: {request.Amount} {request.Currency}");
         }
 
-        private async Task<FedNowCreditResult> ProcessFedNowCreditAsync(UsdcToFedNowRequest request)
+        private Task<FedNowCreditResult> ProcessFedNowCreditAsync(UsdcToFedNowRequest request)
         {
-            // PRODUCTION: Real payment channel operation via service
-            await Task.CompletedTask;
-            return new FedNowCreditResult
-            {
-                Reference = $"FN{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(1000, 9999)}",
-                Amount = request.UsdcAmount,
-                Account = request.FedNowAccount,
-                ProcessingTime = 0.4
-            };
+            // PRODUCTION: FedNow credit processing requires real FedNow API integration
+            _logger.LogError("PRODUCTION: ProcessFedNowCreditAsync requires real FedNow API integration");
+            throw new InvalidOperationException($"FedNow credit processing requires real FedNow API integration. No Random() reference generation allowed in production. Amount: {request.UsdcAmount}, Account: {request.FedNowAccount}");
         }
 
         private async Task<SkrXMintingResult> MintSkrXTokensAsync(VisaToSkrXRequest request)
@@ -395,7 +389,7 @@ namespace KoreNet.API.Services
             await Task.CompletedTask;
             return new QuantumEntanglementProof
             {
-                ProofId = $"QEP_{Guid.NewGuid().ToString().Replace("/", "").Replace("-", "")}",
+                ProofId = $"QEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                 EntanglementHash = await _encryption.GenerateHashAsync($"{request.SourceAsset}:{request.TargetAsset}:{DateTime.UtcNow.Ticks}"),
                 QuantumState = "ENTANGLED",
                 SwapProof = $"QUANTUM_SWAP_PROOF_{DateTime.UtcNow.Ticks}"

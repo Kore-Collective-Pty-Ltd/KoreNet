@@ -23,7 +23,9 @@ public class RegulatorMultiframeService : IRegulatorMultiframeService
         _logger.LogInformation("Initializing Regulator Multiframe: {RegulatorCount} regulators, type={TransactionType}",
             request.RegulatorIds.Length, request.TransactionType);
 
-        var multiframeId = $"MF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: Multiframe ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: InitializeMultiframeAsync requires real KoreID service for multiframe ID generation");
+        throw new InvalidOperationException("Multiframe initialization requires real KoreID service integration for multiframe ID generation. No Guid.NewGuid() multiframe IDs allowed in production.");
 
         var multiframeState = new Dictionary<string, object>
         {
@@ -47,8 +49,9 @@ public class RegulatorMultiframeService : IRegulatorMultiframeService
         var syncTasks = regulatorIds.Select(r => _syncService.SyncWithRegulatorAsync(r));
         var results = await Task.WhenAll(syncTasks);
 
-        var multiframeId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new MultiframeResult(true, multiframeId, regulatorIds, "Regulator frames synced successfully");
+        // PRODUCTION: Sync ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: SyncRegulatorFramesAsync requires real KoreID service for sync ID generation");
+        throw new InvalidOperationException("Regulator frame sync requires real KoreID service integration for sync ID generation. No Guid.NewGuid() sync IDs allowed in production.");
     }
 
     public async Task<MultiframeResult> ValidateMultiframeComplianceAsync(string transactionId)
@@ -60,9 +63,9 @@ public class RegulatorMultiframeService : IRegulatorMultiframeService
         
         var complianceResult = await _complianceService.ValidateAgainstAllFramesAsync(complianceRequest);
 
-        var multiframeId = $"VALCMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new MultiframeResult(complianceResult.Compliant, multiframeId, 
-            Array.Empty<string>(), complianceResult.Message);
+        // PRODUCTION: Validation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ValidateMultiframeComplianceAsync requires real KoreID service for validation ID generation");
+        throw new InvalidOperationException("Multiframe compliance validation requires real KoreID service integration for validation ID generation. No Guid.NewGuid() validation IDs allowed in production.");
     }
 
     public async Task<MultiframeResult> GenerateMultiframeReportAsync(string transactionId)
@@ -88,9 +91,9 @@ public class RegulatorMultiframeService : IRegulatorMultiframeService
             ["overallScore"] = 0.976m
         };
 
-        var multiframeId = $"MFRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new MultiframeResult(true, multiframeId, 
-            new[] { "SARB", "BoA", "AFRA", "ACB", "BIS" }, "Multiframe report generated");
+        // PRODUCTION: Report ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: GenerateMultiframeReportAsync requires real KoreID service for report ID generation");
+        throw new InvalidOperationException("Multiframe report generation requires real KoreID service integration for report ID generation. No Guid.NewGuid() report IDs allowed in production.");
     }
 }
 
@@ -110,8 +113,9 @@ public class MultiframeComplianceService : IMultiframeComplianceService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var complianceId = $"ALLFRM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new ComplianceResult(true, complianceId, Array.Empty<string>(), "All frames validated successfully");
+        // PRODUCTION: Compliance ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ValidateAgainstAllFramesAsync requires real KoreID service for compliance ID generation");
+        throw new InvalidOperationException("All frames validation requires real KoreID service integration for compliance ID generation. No Guid.NewGuid() compliance IDs allowed in production.");
     }
 
     public async Task<ComplianceResult> CheckJurisdictionalComplianceAsync(string jurisdiction, ComplianceRequest request)
@@ -122,9 +126,9 @@ public class MultiframeComplianceService : IMultiframeComplianceService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var complianceId = $"JURCMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new ComplianceResult(true, complianceId, Array.Empty<string>(), 
-            $"Jurisdictional compliance validated for {jurisdiction}");
+        // PRODUCTION: Compliance ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: CheckJurisdictionalComplianceAsync requires real KoreID service for compliance ID generation");
+        throw new InvalidOperationException($"Jurisdictional compliance check for {jurisdiction} requires real KoreID service integration for compliance ID generation. No Guid.NewGuid() compliance IDs allowed in production.");
     }
 
     public async Task<ComplianceResult> GenerateComplianceCertificateAsync(string transactionId)
@@ -134,8 +138,9 @@ public class MultiframeComplianceService : IMultiframeComplianceService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var complianceId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new ComplianceResult(true, complianceId, Array.Empty<string>(), "Compliance certificate generated");
+        // PRODUCTION: Certificate ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: GenerateComplianceCertificateAsync requires real KoreID service for certificate ID generation");
+        throw new InvalidOperationException("Compliance certificate generation requires real KoreID service integration for certificate ID generation. No Guid.NewGuid() certificate IDs allowed in production.");
     }
 }
 
@@ -155,8 +160,9 @@ public class RegulatorSyncService : IRegulatorSyncService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var syncId = $"REGSYN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new SyncResult(true, syncId, DateTime.UtcNow, $"Synced with {regulatorId}");
+        // PRODUCTION: Sync ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: SyncWithRegulatorAsync requires real KoreID service for sync ID generation");
+        throw new InvalidOperationException($"Regulator sync with {regulatorId} requires real KoreID service integration for sync ID generation. No Guid.NewGuid() sync IDs allowed in production.");
     }
 
     public async Task<SyncResult> BroadcastToRegulatorsAsync(string[] regulatorIds, object payload)
@@ -166,8 +172,9 @@ public class RegulatorSyncService : IRegulatorSyncService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var syncId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new SyncResult(true, syncId, DateTime.UtcNow, "Broadcast completed");
+        // PRODUCTION: Broadcast ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: BroadcastToRegulatorsAsync requires real KoreID service for broadcast ID generation");
+        throw new InvalidOperationException("Regulator broadcast requires real KoreID service integration for broadcast ID generation. No Guid.NewGuid() broadcast IDs allowed in production.");
     }
 
     public async Task<SyncResult> GetRegulatorStatusAsync(string regulatorId)
@@ -177,7 +184,8 @@ public class RegulatorSyncService : IRegulatorSyncService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var syncId = $"REGSTS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-        return new SyncResult(true, syncId, DateTime.UtcNow, $"Status retrieved for {regulatorId}");
+        // PRODUCTION: Status ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: GetRegulatorStatusAsync requires real KoreID service for status ID generation");
+        throw new InvalidOperationException($"Regulator status retrieval for {regulatorId} requires real KoreID service integration for status ID generation. No Guid.NewGuid() status IDs allowed in production.");
     }
 }

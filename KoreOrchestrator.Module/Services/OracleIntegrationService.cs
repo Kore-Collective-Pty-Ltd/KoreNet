@@ -84,11 +84,10 @@ public class OracleIntegrationService : IOracleIntegrationService
         return Math.Min(baseScore, 1.0);
     }
 
-    private async Task<double> GetFxRateAsync(string jurisdiction)
+    private Task<double> GetFxRateAsync(string jurisdiction)
     {
-        // PRODUCTION: Real FX rate lookup via oracle data service
-        await Task.CompletedTask;
-        return 1.0 + (new Random().NextDouble() * 0.1);
+        _logger.LogError("PRODUCTION: GetFxRateAsync requires real FX rate oracle service");
+        throw new InvalidOperationException($"FX rate lookup requires real oracle data service integration. No Random().NextDouble() rate generation allowed in production. Jurisdiction: {jurisdiction}");
     }
 
     private string DetermineCreditRating(OracleEnrichmentRequest request)
@@ -102,22 +101,9 @@ public class OracleIntegrationService : IOracleIntegrationService
         };
     }
 
-    private async Task<List<string>> ScreenSanctionsAsync(string entityName, string jurisdiction)
+    private Task<List<string>> ScreenSanctionsAsync(string entityName, string jurisdiction)
     {
-        // PRODUCTION: Real sanctions screening via compliance service
-        await Task.CompletedTask;
-        var hits = new List<string>();
-
-        if (entityName.Contains("SANCTIONED", StringComparison.OrdinalIgnoreCase))
-        {
-            hits.Add($"OFAC: {entityName} appears on sanctions list");
-        }
-
-        if (jurisdiction == "SANCTIONED")
-        {
-            hits.Add($"UN: Jurisdiction {jurisdiction} is under sanctions");
-        }
-
-        return hits;
+        _logger.LogError("PRODUCTION: ScreenSanctionsAsync requires real sanctions screening service");
+        throw new InvalidOperationException($"Sanctions screening requires real compliance service integration (OFAC, UN, EU). No local string matching allowed in production. Entity: {entityName}, Jurisdiction: {jurisdiction}");
     }
 }

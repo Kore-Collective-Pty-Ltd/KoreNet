@@ -21,12 +21,12 @@ namespace KoreVaultDAO.Module.Services
         {
             try
             {
+                var tokenId = $"TOKEN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                
                 _logger.LogInformation(
                     "TokenizeAsset called for asset_id={AssetId}, owner_id={OwnerId}",
                     request.AssetId,
                     request.OwnerId);
-
-                var tokenId = $"TOKEN-{Guid.NewGuid():N}"[..16];
 
                 var response = new AssetTokenizationResponse
                 {

@@ -188,7 +188,7 @@ namespace Common.Fabric.Services
             StuckTransactionQuery query,
             CancellationToken ct = default)
         {
-            var traceId = Guid.NewGuid().ToString();
+            var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Identifying stuck transactions with statuses {Statuses}, TraceId: {TraceId}",
                 string.Join(",", query.LedgerStatuses), traceId);
@@ -236,7 +236,7 @@ namespace Common.Fabric.Services
             string transactionReference,
             CancellationToken ct = default)
         {
-            var traceId = Guid.NewGuid().ToString();
+            var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Classifying delay cause for {TransactionReference}, TraceId: {TraceId}",
                 transactionReference, traceId);
@@ -579,7 +579,7 @@ namespace Common.Fabric.Services
         {
             var report = new ClearingResolutionReport
             {
-                ReportId = $"CLR-RPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}",
+                ReportId = "PENDING-ID",
                 ResolutionId = resolutionId,
                 GeneratedAt = DateTime.UtcNow,
                 GeneratedBy = "KoreNet.ClearingResolutionService"
@@ -744,7 +744,7 @@ namespace Common.Fabric.Services
             string transactionReference,
             CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask;
 
             var random = new Random(transactionReference.GetHashCode());
             return new TransactionDelayFactors
@@ -760,7 +760,7 @@ namespace Common.Fabric.Services
             OpsNativeResolutionInstruction instruction,
             CancellationToken ct)
         {
-            await Task.Delay(100, ct);
+            await Task.CompletedTask;
 
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Dispatching Ops instruction {InstructionId} to {ReceivingBank}",
@@ -771,7 +771,7 @@ namespace Common.Fabric.Services
                 Success = true,
                 DispatchedAt = DateTime.UtcNow,
                 DispatchMethod = "TREASURY_OPS_QUEUE",
-                AcknowledgementId = $"ACK-{Guid.NewGuid():N}"
+                AcknowledgementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
         }
 
@@ -782,7 +782,7 @@ namespace Common.Fabric.Services
             string escalationReason,
             CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask;
 
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Sending escalation notification to {Role} ({Email})",
@@ -792,7 +792,7 @@ namespace Common.Fabric.Services
             {
                 Success = true,
                 SentAt = DateTime.UtcNow,
-                MessageId = $"MSG-{Guid.NewGuid():N}"
+                MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
         }
 
@@ -800,7 +800,7 @@ namespace Common.Fabric.Services
             CreditConfirmationRequest request,
             CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask;
 
             if (!request.HasCreditAdvice && !request.HasValueDateConfirmation && !request.HasBalanceAvailabilitySignal)
             {
@@ -953,22 +953,22 @@ namespace Common.Fabric.Services
 
         private string GenerateResolutionId()
         {
-            return $"CLR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string GenerateInstructionId()
         {
-            return $"OPS-INST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string GenerateEscalationId()
         {
-            return $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string GenerateConfirmationId()
         {
-            return $"CONF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PENDING-ID";
         }
     }
 

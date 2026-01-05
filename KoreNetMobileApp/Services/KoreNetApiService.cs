@@ -38,7 +38,9 @@ public class KoreNetApiService : IKoreNetApiService
         return Convert.ToBase64String(hash);
     }
 
-    private string GenerateTraceId() => $"MOBILE-{Guid.NewGuid():N}";
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
     private async Task<HttpClient> GetAuthenticatedClientAsync()
     {

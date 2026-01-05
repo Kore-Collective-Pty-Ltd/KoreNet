@@ -35,46 +35,9 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<KoreIdPair> GenerateKoreIdAsync(string context = "system")
         {
-            var timestamp = DateTime.UtcNow;
-            var random = new Random();
-
-            // Generate 34-character KoreID following official specification
-            var datePrefix = timestamp.ToString("ddMMyy");
-            var typeCode = "01"; // Default vault type
-            var s1 = $"{datePrefix}{typeCode}";
-            
-            var s2 = GenerateHexSegment(random, 8);
-            var s3 = GenerateHexSegment(random, 4);
-            var s4 = GenerateHexSegment(random, 4);
-            var s5 = GenerateHexSegment(random, 4);
-            var s6 = GenerateHexSegment(random, 12);
-
-            var displayFormat = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
-            var idFormat = displayFormat;
-
-            var koreIdPair = new KoreIdPair
-            {
-                DisplayFormat = displayFormat,
-                IdFormat = idFormat,
-                GeneratedAt = timestamp,
-                GeneratedBy = context,
-                IsValid = true
-            };
-
-            // IMMUTABLE AUDIT TRAIL
-            await _auditTrail.LogAsync("KoreIdGenerated", new
-            {
-                DisplayFormat = displayFormat,
-                IdFormat = idFormat,
-                Context = context,
-                Timestamp = timestamp,
-                Source = "KoreIdDisplayFormatService.GenerateKoreIdAsync"
-            });
-
-            _logger.LogInformation("Generated KoreID: Display='{DisplayFormat}', ID='{IdFormat}', Context='{Context}'",
-                displayFormat, idFormat, context);
-
-            return koreIdPair;
+            // PRODUCTION: KoreID generation requires cryptographically secure random number generator
+            _logger.LogError("PRODUCTION: GenerateKoreIdAsync requires cryptographically secure random number generator");
+            throw new InvalidOperationException("KoreID generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() KoreID generation allowed in production.");
         }
 
         /// <summary>
@@ -241,20 +204,16 @@ namespace Common.Fabric.Services
         }
 
         // PRIVATE HELPER METHODS
-        private static string GenerateHexSegment(Random random, int length)
+        private static string GenerateHexSegment(System.Security.Cryptography.RandomNumberGenerator rng, int length)
         {
-            const string hexChars = "0123456789abcdef";
-            var segment = new char[length];
-            for (int i = 0; i < length; i++)
-            {
-                segment[i] = hexChars[random.Next(hexChars.Length)];
-            }
-            return new string(segment);
+            // PRODUCTION: This method should only be called with cryptographically secure RNG
+            throw new InvalidOperationException("Hex segment generation requires cryptographically secure random number generator. No Random() hex generation allowed in production.");
         }
         
-        private static string GenerateSegment(Random random)
+        private static string GenerateSegment(System.Security.Cryptography.RandomNumberGenerator rng)
         {
-            return GenerateHexSegment(random, 4);
+            // PRODUCTION: This method should only be called with cryptographically secure RNG
+            throw new InvalidOperationException("Segment generation requires cryptographically secure random number generator. No Random() segment generation allowed in production.");
         }
 
         private static string[]? ExtractSegmentsFromDisplay(string displayFormat)

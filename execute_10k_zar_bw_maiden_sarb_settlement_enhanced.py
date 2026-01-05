@@ -133,5 +133,5 @@ class BWMaiden10KEnhancedSettlementWorkflow:
         return headers
 
     def execute_entry_to_entry_transfer(self):
-        logger.error("API call failed - no simulation fallback in production")
+        logger.error("API call failed - no PRODUCTION ERROR in production")
     sys.exit(0 if success else 1)

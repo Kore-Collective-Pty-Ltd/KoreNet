@@ -100,7 +100,8 @@ namespace Common.Fabric.Services
             UALOperationRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"UAL-OP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+
+var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
@@ -160,7 +161,8 @@ namespace Common.Fabric.Services
             List<UALOperationRequest> requests,
             CancellationToken ct = default)
         {
-            var batchId = $"UAL-BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+
+var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
@@ -543,6 +545,7 @@ namespace Common.Fabric.Services
 
         public async Task<UALHealthData> GetSystemHealthAsync(CancellationToken ct = default)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("UAL: Fetching system health");
@@ -843,8 +846,8 @@ namespace Common.Fabric.Services
             UALWorkflowRequest request,
             CancellationToken ct = default)
         {
-            var workflowId = $"UAL-WF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
 
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("UAL: Orchestrating workflow {WorkflowType} with ID {WorkflowId}",
@@ -914,7 +917,7 @@ namespace Common.Fabric.Services
 
             return await AuthenticateAsync(new UALAuthRequest
             {
-                Payload = request.OperationId ?? Guid.NewGuid().ToString(),
+                Payload = request.OperationId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SignerId = request.SignerId
             }, ct);
         }
@@ -925,7 +928,7 @@ namespace Common.Fabric.Services
         {
             var paymentRequest = new UALPaymentRequest
             {
-                PaymentId = request.Parameters.GetValueOrDefault("paymentId")?.ToString() ?? Guid.NewGuid().ToString(),
+                PaymentId = request.Parameters.GetValueOrDefault("paymentId")?.ToString() ?? "PENDING-PAYMENT-ID",
                 Amount = Convert.ToDecimal(request.Parameters.GetValueOrDefault("amount", 0m)),
                 Currency = request.Parameters.GetValueOrDefault("currency")?.ToString() ?? "USD",
                 SourceAccount = request.Parameters.GetValueOrDefault("sourceAccount")?.ToString() ?? "",
@@ -954,7 +957,7 @@ namespace Common.Fabric.Services
         {
             var settlementRequest = new UALSettlementRequest
             {
-                SettlementId = request.Parameters.GetValueOrDefault("settlementId")?.ToString() ?? Guid.NewGuid().ToString(),
+                SettlementId = request.Parameters.GetValueOrDefault("settlementId")?.ToString() ?? "PENDING-SETTLEMENT-ID",
                 Amount = Convert.ToDecimal(request.Parameters.GetValueOrDefault("amount", 0m)),
                 Currency = request.Parameters.GetValueOrDefault("currency")?.ToString() ?? "USD",
                 SourceAccount = request.Parameters.GetValueOrDefault("sourceAccount")?.ToString() ?? "",

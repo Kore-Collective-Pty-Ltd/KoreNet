@@ -79,7 +79,7 @@ namespace Common.Fabric.Logging
                 Message = message,
                 Data = data,
                 Exception = exception?.ToString(),
-                TraceId = Guid.NewGuid().ToString(),
+                TraceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Immutable = true
             };
 

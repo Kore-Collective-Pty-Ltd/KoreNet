@@ -74,6 +74,8 @@ namespace KoreNet.API.Services
 
         public async Task<ClaimImageAnalysisResult> ExtractClaimDataFromImageAsync(string imagePath, string claimId)
         {
+            var lenderKoreId = $"LENDER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var obligeeKoreId = $"OBLIGEE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // PRODUCTION: Real claim image analysis operation via service
             await Task.CompletedTask;
 
@@ -81,8 +83,6 @@ namespace KoreNet.API.Services
             
             if (fileName.Contains("claim1") || fileName.Contains("claim2"))
             {
-                var obligeeKoreId = Guid.NewGuid().ToString();
-                var lenderKoreId = Guid.NewGuid().ToString();
 
                 return new ClaimImageAnalysisResult
                 {

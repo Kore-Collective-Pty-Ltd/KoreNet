@@ -65,7 +65,9 @@ namespace OmniView.Core.Interfaces
 
         public class MergeResult
         {
-            public string MergeId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         

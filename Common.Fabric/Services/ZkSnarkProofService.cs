@@ -64,12 +64,13 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ZkProofResult> GenerateSettlementProofAsync(SettlementProofRequest request, CancellationToken ct = default)
         {
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating ZK-SNARK settlement proof for transaction {TransactionHash}", 
                     request.TransactionHash);
 
-                var proofId = $"ZKP-SET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var publicInputs = new ZkPublicInputs
@@ -101,7 +102,6 @@ namespace Common.Fabric.Services
                     ("statement", $"statement://{proofId}", ComputeHash("Transaction T is valid and settled"))
                 };
 
-                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-ZKP-{DateTime.UtcNow:yyyyMMddHHmmss}-{proofId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -208,11 +208,11 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ZkProofResult> GenerateComplianceProofAsync(ComplianceProofRequest request, CancellationToken ct = default)
         {
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating ZK compliance proof for entity {EntityId}", request.EntityId);
 
-                var proofId = $"ZKP-CMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var complianceWitness = new ComplianceWitness
@@ -272,11 +272,11 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ZkProofResult> GenerateReserveProofAsync(ReserveProofRequest request, CancellationToken ct = default)
         {
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating ZK reserve proof for vault {VaultId}", request.VaultId);
 
-                var proofId = $"ZKP-RSV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var reserveWitness = new ReserveWitness
@@ -333,11 +333,11 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<BatchProofResult> GenerateBatchProofAsync(BatchProofRequest request, CancellationToken ct = default)
         {
+            var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating batch ZK proof for {Count} transactions", request.Transactions.Count);
 
-                var batchId = $"ZKP-BAT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var individualProofs = new List<ZkProofResult>();
@@ -389,12 +389,13 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ZkCertificateResult> GenerateSettlementCertificateAsync(SettlementCertificateRequest request, CancellationToken ct = default)
         {
+            var certificateId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating ZK Settlement Certificate for settlement {SettlementId}", 
                     request.SettlementId);
 
-                var certificateId = $"ZKSC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var settlementProof = await GenerateSettlementProofAsync(new SettlementProofRequest
@@ -450,7 +451,6 @@ namespace Common.Fabric.Services
                     ("settlement", $"settlement://{request.SettlementId}", request.TransactionHash)
                 };
 
-                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-ZKSC-{DateTime.UtcNow:yyyyMMddHHmmss}-{certificateId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);

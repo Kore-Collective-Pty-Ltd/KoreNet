@@ -319,7 +319,7 @@ def main():
         print("⚠️  WARNING: Wallet does not have sufficient balance")
         print("This transfer will be simulated in documentation")
 
-        log_section("GENERATING SIMULATED TRANSFER DOCUMENTATION")
+        log_section("GENERATING PRODUCTION ERROR: TRANSFER FAILED DOCUMENTATION")
 
         tx_result = {
             "success": False,

@@ -41,7 +41,9 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<HologramResult> GenerateHologramAsync(string transactionId, CancellationToken ct = default)
         {
-            var hologramId = $"HOLO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Generating hologram {HologramId} for transaction {TransactionId}", hologramId, transactionId);
 
             try

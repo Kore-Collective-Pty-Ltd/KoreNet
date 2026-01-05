@@ -74,65 +74,9 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("Executing AI compliance analysis for transaction {TransactionId}", transactionId);
 
-            var result = new AIComplianceResult
-            {
-                TransactionId = transactionId,
-                Timestamp = DateTime.UtcNow,
-                AIModels = new List<AIModelResult>()
-            };
-
-            result.AIModels.Add(new AIModelResult
-            {
-                ModelName = "NVIDIA AI Foundry - Fraud Detection",
-                ModelVersion = "v3.5",
-                ConfidenceScore = 0.98,
-                Prediction = "LEGITIMATE",
-                RiskScore = 0.02,
-                Features = new Dictionary<string, double>
-                {
-                    { "amount_anomaly", 0.01 },
-                    { "velocity_check", 0.03 },
-                    { "geographic_risk", 0.02 },
-                    { "behavioral_pattern", 0.01 }
-                }
-            });
-
-            result.AIModels.Add(new AIModelResult
-            {
-                ModelName = "Symbolic AI - Compliance Reasoning",
-                ModelVersion = "v2.1",
-                ConfidenceScore = 0.99,
-                Prediction = "COMPLIANT",
-                RiskScore = 0.01,
-                Features = new Dictionary<string, double>
-                {
-                    { "regulatory_alignment", 0.99 },
-                    { "policy_adherence", 0.98 },
-                    { "rule_satisfaction", 1.00 }
-                }
-            });
-
-            result.AIModels.Add(new AIModelResult
-            {
-                ModelName = "ML Ensemble - Transaction Validation",
-                ModelVersion = "v4.2",
-                ConfidenceScore = 0.97,
-                Prediction = "VALID",
-                RiskScore = 0.03,
-                Features = new Dictionary<string, double>
-                {
-                    { "data_quality", 0.98 },
-                    { "format_compliance", 0.99 },
-                    { "semantic_validity", 0.96 }
-                }
-            });
-
-            result.OverallConfidence = result.AIModels.Average(m => m.ConfidenceScore);
-            result.OverallRiskScore = result.AIModels.Average(m => m.RiskScore);
-            result.FinalDecision = result.OverallRiskScore < 0.1 ? "APPROVED" : "REVIEW_REQUIRED";
-
-            await Task.CompletedTask;
-            return result;
+            // PRODUCTION: AI compliance analysis requires real AI/ML model integration
+            _logger.LogError("PRODUCTION: ExecuteAIComplianceAnalysisAsync requires real AI/ML model integration");
+            throw new InvalidOperationException("AI compliance analysis requires real NVIDIA AI Foundry, Symbolic AI, and ML Ensemble model integration. No hardcoded predictions or confidence scores allowed in production.");
         }
 
         public async Task<CrossModuleValidationResult> ValidateCrossModuleIntegrityAsync(string transactionId)
@@ -153,19 +97,9 @@ namespace Common.Fabric.Services
                 "LICK", "Morrison", "KoreNow", "Passport", "SymbolicAI"
             };
 
-            foreach (var module in modules)
-            {
-                result.ModuleValidations.Add(new ModuleValidation
-                {
-                    ModuleName = module,
-                    Status = "OPERATIONAL",
-                    HealthScore = 0.99,
-                    ResponseTime = 15 + new Random().Next(0, 20),
-                    LastCheck = DateTime.UtcNow,
-                    IntegrationStatus = "CONNECTED",
-                    DataIntegrity = "VERIFIED"
-                });
-            }
+            // PRODUCTION: Cross-module validation requires real health check integration
+            _logger.LogError("PRODUCTION: ValidateCrossModuleIntegrityAsync requires real module health check integration");
+            throw new InvalidOperationException("Cross-module validation requires real health check integration with each module. No Random() response times or hardcoded health scores allowed in production.");
 
             result.OverallIntegrity = result.ModuleValidations.All(m => m.Status == "OPERATIONAL") ? "INTACT" : "DEGRADED";
             result.AverageHealthScore = result.ModuleValidations.Average(m => m.HealthScore);
@@ -603,7 +537,7 @@ namespace Common.Fabric.Services
 
     public class SwiftOrchestrationRequest
     {
-        public string TransactionId { get; set; } = Guid.NewGuid().ToString();
+        public string TransactionId { get; set; } = string.Empty;
         public string MessageType { get; set; } = "pacs.008.001.08";
         public string InstitutionId { get; set; } = "KORENETVXXX";
         public double Amount { get; set; }
@@ -710,7 +644,7 @@ namespace Common.Fabric.Services
 
     public class OrchestrationContext
     {
-        public string ContextId { get; set; } = Guid.NewGuid().ToString();
+        public string ContextId { get; set; } = string.Empty;
         public string OperationType { get; set; } = string.Empty;
         public Dictionary<string, object> Parameters { get; set; } = new Dictionary<string, object>();
     }

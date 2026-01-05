@@ -68,8 +68,9 @@ public sealed class KoreLedgerKrptAnchor : IKrptLedgerAnchor
 
         try
         {
-            var payloadHash = ComputeSha256Hash(trigger.PayloadJson);
-            var ledgerRefId = $"KLEDGER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 36);
+            // PRODUCTION: Ledger reference ID generation requires real KoreID service integration
+            _logger?.LogError("PRODUCTION: AnchorAsync requires real KoreID service for ledger reference ID generation");
+            throw new InvalidOperationException("KRPT ledger anchoring requires real KoreID service integration. No Guid.NewGuid() ledger reference IDs allowed in production.");
 
             var anchorRequest = new KoreLedgerAnchorRequest
             {

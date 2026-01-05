@@ -94,94 +94,20 @@ namespace KoreNetMobileApp.ViewModels
 
         private void LoadInitialData()
         {
-            LastUpdated = DateTime.Now;
-            
-            // Set module counts
-            CoreModulesOnline = 3;
-            FinancialModulesOnline = 5;
-            LedgerModulesOnline = 5;
-            BlockchainModulesOnline = 3;
-            QuantumModulesOnline = 8;
-            AIModulesOnline = 3;
-            SentinelModulesOnline = 3;
-            IdentityModulesOnline = 4;
-
-            // Add sample active workflows
-            ActiveWorkflows.Add(new WorkflowItem
-            {
-                WorkflowId = Guid.NewGuid().ToString().Substring(0, 8),
-                WorkflowType = "Vault Transfer",
-                Status = "IN_PROGRESS",
-                StatusColor = "#FFC107",
-                Progress = 0.65
-            });
-
-            ActiveWorkflows.Add(new WorkflowItem
-            {
-                WorkflowId = Guid.NewGuid().ToString().Substring(0, 8),
-                WorkflowType = "Settlement Process",
-                Status = "PENDING",
-                StatusColor = "#2196F3",
-                Progress = 0.25
-            });
-
-            // Add sample events
-            RefreshEvents();
+            // PRODUCTION: Orchestration dashboard data requires real monitoring service integration
+            throw new InvalidOperationException("Orchestration dashboard requires real monitoring service integration. No Guid.NewGuid() workflow IDs or hardcoded module counts allowed in production.");
         }
 
         private void ExecuteWorkflow(string workflowType)
         {
-            var workflow = new WorkflowItem
-            {
-                WorkflowId = Guid.NewGuid().ToString().Substring(0, 8),
-                WorkflowType = workflowType,
-                Status = "INITIATED",
-                StatusColor = "#4CAF50",
-                Progress = 0.1
-            };
-            
-            ActiveWorkflows.Insert(0, workflow);
-            
-            RecentEvents.Insert(0, new EventItem
-            {
-                Message = $"Workflow {workflowType} initiated",
-                Module = "KoreOrchestrator",
-                Severity = "INFO",
-                SeverityColor = "#4CAF50",
-                Timestamp = DateTime.Now
-            });
+            // PRODUCTION: Workflow execution requires real orchestration service integration
+            throw new InvalidOperationException($"Workflow execution requires real orchestration service integration. No Guid.NewGuid() workflow IDs allowed in production. WorkflowType: {workflowType}");
         }
 
         private void RefreshEvents()
         {
-            RecentEvents.Clear();
-            
-            var events = new[]
-            {
-                ("Vault transfer completed successfully", "KoreVault", "SUCCESS", "#4CAF50"),
-                ("Settlement broadcast to ULL", "Settlement", "INFO", "#2196F3"),
-                ("Compliance check passed", "Compliance", "SUCCESS", "#4CAF50"),
-                ("Oracle data synchronized", "KoreOracle", "INFO", "#2196F3"),
-                ("Quantum state verified", "Quantum", "INFO", "#9C27B0"),
-                ("Blockchain transaction confirmed", "Blockchain", "SUCCESS", "#4CAF50"),
-                ("Hummingbird analysis complete", "Hummingbird", "INFO", "#00BCD4"),
-                ("KoreID authentication successful", "KoreID", "SUCCESS", "#4CAF50"),
-                ("Treasury operation executed", "Treasury", "INFO", "#FF9800"),
-                ("Escrow contract deployed", "Escrow", "SUCCESS", "#4CAF50")
-            };
-
-            var random = new Random();
-            foreach (var (message, module, severity, color) in events)
-            {
-                RecentEvents.Add(new EventItem
-                {
-                    Message = message,
-                    Module = module,
-                    Severity = severity,
-                    SeverityColor = color,
-                    Timestamp = DateTime.Now.AddMinutes(-random.Next(60))
-                });
-            }
+            // PRODUCTION: Event data requires real monitoring service integration
+            throw new InvalidOperationException("Event refresh requires real monitoring service integration. No Random() timestamps or hardcoded events allowed in production.");
         }
 
         private void RefreshAll()

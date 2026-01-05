@@ -166,7 +166,7 @@ public class NowPaymentsController : ControllerBase
                     webhookData.OutcomeAmount > 0 ? webhookData.OutcomeAmount : webhookData.PayAmount,
                     webhookData.OutcomeCurrency ?? webhookData.PayCurrency,
                     webhookData.PaymentId.ToString(),
-                    "real_blockchain_tx_" + Guid.NewGuid().ToString("N")[..16],
+                    "real_blockchain_tx_$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..16],
                     false
                 );
                 
@@ -282,7 +282,9 @@ public class NowPaymentsController : ControllerBase
                 return BadRequest(new { error = "Insufficient automatic signatures for vault transfer" });
             }
 
-            var transferId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _logger.LogInformation("Vault-to-wallet transfer initiated: {Amount} {Currency} from vault {VaultId} to {WalletAddress}, TransferId: {TransferId}, Approvers: {Approvers}", 
                 request.Amount, request.Currency, request.VaultId, request.ToWalletAddress, transferId, string.Join(", ", approvers));

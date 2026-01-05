@@ -514,7 +514,7 @@ namespace Common.Fabric.RetroOps.Orchestrator
                 ConnectorType = ConnectorType.CoreLedger.ToString(),
                 Data = new Dictionary<string, object>
                 {
-                    ["broadcast_id"] = Guid.NewGuid().ToString("N"),
+                    ["broadcast_id"] = "PENDING-ID",
                     ["timestamp"] = DateTime.UtcNow.ToString("O")
                 }
             });
@@ -528,7 +528,7 @@ namespace Common.Fabric.RetroOps.Orchestrator
                 ConnectorType = ConnectorType.TreasuryMirror.ToString(),
                 Data = new Dictionary<string, object>
                 {
-                    ["mirror_id"] = Guid.NewGuid().ToString("N"),
+                    ["mirror_id"] = "PENDING-ID",
                     ["timestamp"] = DateTime.UtcNow.ToString("O")
                 }
             });
@@ -542,7 +542,7 @@ namespace Common.Fabric.RetroOps.Orchestrator
                 ConnectorType = ConnectorType.BankFacingIndex.ToString(),
                 Data = new Dictionary<string, object>
                 {
-                    ["index_id"] = Guid.NewGuid().ToString("N"),
+                    ["index_id"] = "PENDING-ID",
                     ["timestamp"] = DateTime.UtcNow.ToString("O")
                 }
             });

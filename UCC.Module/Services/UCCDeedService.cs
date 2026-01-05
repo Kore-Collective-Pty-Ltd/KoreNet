@@ -119,7 +119,7 @@ public class UCCDeedService : IUCCDeedService
     {
         if (string.IsNullOrEmpty(deed.DeedId))
         {
-            deed.DeedId = Guid.NewGuid().ToString();
+            deed.DeedId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
         
         deed.Timestamp = DateTime.UtcNow;

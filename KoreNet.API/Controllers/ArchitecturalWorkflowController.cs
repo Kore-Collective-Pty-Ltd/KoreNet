@@ -44,9 +44,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("execute-complete-workflow")]
         public async Task<IActionResult> ExecuteCompleteWorkflow([FromBody] CompleteWorkflowRequest request)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var workflowId = Guid.NewGuid().ToString();
 
                 var biometricValidation = await _biometricService.ValidateBiometricHashAsync(
                     request.BiometricHash, request.ObligeeKoreId);

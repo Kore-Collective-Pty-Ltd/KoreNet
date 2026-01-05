@@ -22,7 +22,7 @@ namespace CardManagementPortal.Module.Services
                 Timestamp = DateTime.UtcNow,
                 Action = action,
                 Data = data,
-                TraceId = Guid.NewGuid().ToString()
+                TraceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             _logger.LogInformation("AUDIT: {Action} - {Data}", action, JsonSerializer.Serialize(data));

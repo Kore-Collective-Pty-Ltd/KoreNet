@@ -98,7 +98,7 @@ public class BankCaseRepository : IBankCaseRepository
     {
         if (string.IsNullOrEmpty(bankCase.Id))
         {
-            bankCase.Id = Guid.NewGuid().ToString();
+            bankCase.Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         bankCase.CreatedAt = DateTime.UtcNow;

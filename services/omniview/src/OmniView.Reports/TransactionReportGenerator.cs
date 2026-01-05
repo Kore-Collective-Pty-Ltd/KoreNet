@@ -184,7 +184,7 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
         }).ToList();
 
         // Generate anchor references
-        reportData.LedgerAnchorRef = $"KLEDGER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 36);
+        reportData.LedgerAnchorRef = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 36);
         reportData.KoreChainAnchorHash = GenerateKoreChainHash(transaction);
 
         return reportData;
@@ -870,7 +870,7 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
     {
         return new ComplianceCertificateInfo
         {
-            CertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32),
+            CertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32),
             IssuedAtUtc = DateTime.UtcNow,
             IssuedBy = "KoreNet Compliance Authority",
             ComplianceFramework = "Basel III, FATF Travel Rule, OFAC",
@@ -893,9 +893,9 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
         return new ReleaseCodeInfo
         {
             CertificateHash = GenerateHash($"CERT-{tx.Id}"),
-            SettlementTransactionId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32),
+            SettlementTransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32),
             ReleaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32),
+            ComplianceCertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32),
             VerificationHash = GenerateHash($"VERIFY-{tx.Id}-{DateTime.UtcNow:O}")
         };
     }
@@ -907,7 +907,7 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
 
         return $@"{{1:F01KORENETVXXX0000000000}}
 {{2:O1030900{valueDate:yyMMdd}KORENETVXXX00000000000000{valueDate:yyMMdd}0900N}}
-{{3:{{108:{tx.Uetr ?? Guid.NewGuid().ToString()}}}}}
+{{3:{{108:{tx.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"}}}}}
 {{4:
 :20:PAY-{valueDate:yyyyMMdd}-{tx.Id:N}[..8]
 :23B:CRED
@@ -939,8 +939,8 @@ KoreNet Primary Settlement Node
     <CdtTrfTxInf>
       <PmtId>
         <InstrId>{msgId}</InstrId>
-        <EndToEndId>{tx.Uetr ?? Guid.NewGuid().ToString()}</EndToEndId>
-        <UETR>{tx.Uetr ?? Guid.NewGuid().ToString()}</UETR>
+        <EndToEndId>{tx.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"}</EndToEndId>
+        <UETR>{tx.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"}</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy=""{tx.Currency}"">{tx.Amount:F2}</IntrBkSttlmAmt>
       <Dbtr><Nm>KoreNet Vault</Nm></Dbtr>

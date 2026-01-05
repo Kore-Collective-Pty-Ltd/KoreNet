@@ -14,7 +14,7 @@ namespace Common.Fabric.Services
 
     public class KoreOmniEvent
     {
-        public string EventId { get; set; } = Guid.NewGuid().ToString();
+        public string EventId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public string ServiceName { get; set; } = string.Empty;
         public string ModuleName { get; set; } = string.Empty;

@@ -657,7 +657,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Verifying SkR {SkrId}", skrId);
 
-                await Task.Delay(50, ct);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
                 var token = new SkrToken
                 {
@@ -776,7 +776,7 @@ namespace Common.Fabric.Services
 
         private async Task<LegalReviewResult> PerformLegalReviewAsync(SkrTokenRequest request, CancellationToken ct)
         {
-            await Task.Delay(100, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             return new LegalReviewResult
             {
@@ -790,7 +790,7 @@ namespace Common.Fabric.Services
 
         private async Task<ValuationResult> PerformValuationAsync(SkrTokenRequest request, CancellationToken ct)
         {
-            await Task.Delay(100, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             var baseValuation = request.EstimatedValueUsd;
             var valuationReports = new List<ValuationReport>
@@ -814,7 +814,7 @@ namespace Common.Fabric.Services
 
         private async Task<MarketConditions> GetMarketConditionsAsync(string ipType, CancellationToken ct)
         {
-            await Task.Delay(30, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             return new MarketConditions
             {

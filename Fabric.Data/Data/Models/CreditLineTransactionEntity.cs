@@ -10,7 +10,7 @@ namespace Fabric.Data.Data.Models
     {
         [Key]
         [Column("id")]
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; }
 
         [Column("credit_line_id")]
         [MaxLength(50)]

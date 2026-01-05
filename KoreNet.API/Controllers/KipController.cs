@@ -32,6 +32,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteKipResyncLegacy([FromBody] KipResyncRequest request)
         {
+            var artifactId = $"ART-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Executing KIP resync workflow: {ResyncId}", request.ResyncId);
@@ -84,7 +85,6 @@ namespace KoreNet.API.Controllers
                 var generatedArtifacts = new Dictionary<string, string>();
                 foreach (var artifact in request.GenerateArtifacts ?? new List<string>())
                 {
-                    var artifactId = $"{artifact.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
                     generatedArtifacts[artifact] = artifactId;
 
                     await _auditTrail.LogAsync($"KipResyncArtifactGenerated_{artifact}", new

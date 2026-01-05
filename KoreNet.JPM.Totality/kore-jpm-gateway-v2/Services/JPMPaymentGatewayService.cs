@@ -596,11 +596,40 @@ namespace KoreNet.JPM.Gateway.Services
                 TimeSpan.FromHours(24));
         }
 
-        private string GeneratePaymentId() => $"JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
-        private string GenerateUETR() => Guid.NewGuid().ToString();
-        private string GenerateIMAD() => $"{DateTime.UtcNow:yyyyMMdd}KORENET{new Random().Next(100000, 999999)}";
-        private string GenerateACHTraceNumber() => $"{_config.DefaultABA?.Substring(0, 8) ?? "02100002"}{new Random().Next(1000000, 9999999)}";
-        private string GenerateEndToEndId() => $"E2E{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(100000, 999999)}";
+        private string GeneratePaymentId()
+        {
+            // PRODUCTION: Payment ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GeneratePaymentId requires real KoreID service for payment ID generation");
+            throw new InvalidOperationException("Payment ID generation requires real KoreID service integration. No Guid.NewGuid() payment IDs allowed in production.");
+        }
+        
+        private string GenerateUETR()
+        {
+            // PRODUCTION: UETR generation requires real SWIFT network integration
+            _logger.LogError("PRODUCTION: GenerateUETR requires real SWIFT network for UETR generation");
+            throw new InvalidOperationException("UETR generation requires real SWIFT network integration. No Guid.NewGuid() UETRs allowed in production.");
+        }
+        
+        private string GenerateIMAD()
+        {
+            // PRODUCTION: IMAD generation requires real Fedwire network integration
+            _logger.LogError("PRODUCTION: GenerateIMAD requires real Fedwire network for IMAD generation");
+            throw new InvalidOperationException("IMAD generation requires real Fedwire network integration. No Random() IMADs allowed in production.");
+        }
+        
+        private string GenerateACHTraceNumber()
+        {
+            // PRODUCTION: ACH trace number generation requires real ACH network integration
+            _logger.LogError("PRODUCTION: GenerateACHTraceNumber requires real ACH network for trace number generation");
+            throw new InvalidOperationException("ACH trace number generation requires real ACH network integration. No Random() trace numbers allowed in production.");
+        }
+        
+        private string GenerateEndToEndId()
+        {
+            // PRODUCTION: End-to-end ID generation requires real RTP network integration
+            _logger.LogError("PRODUCTION: GenerateEndToEndId requires real RTP network for end-to-end ID generation");
+            throw new InvalidOperationException("End-to-end ID generation requires real RTP network integration. No Random() end-to-end IDs allowed in production.");
+        }
 
         private string GenerateMT103Message(JPMSwiftPaymentRequest request, string uetr)
         {

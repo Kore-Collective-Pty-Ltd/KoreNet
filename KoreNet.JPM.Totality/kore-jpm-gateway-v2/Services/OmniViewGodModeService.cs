@@ -51,7 +51,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var broadcastId = $"OMNI-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var targets = new[]
                 {
@@ -189,7 +191,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var hummingbirdTraces = await ExecuteHummingbirdTraceAsync(transactionId, depth, ct);
                 var sniffSniffTraces = await ExecuteSniffSniffTraceAsync(transactionId, depth, ct);
@@ -245,7 +249,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var client = _httpClientFactory.CreateClient("OmniView");
                 var payload = new
@@ -377,7 +383,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                var reportId = $"CINE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var traceResult = await ExecuteDeepTraceAsync(request.TransactionId, TraceDepth.Maximum, ct);
                 var apoState = await GetAPOStateAsync(request.TransactionId, ct);
@@ -557,7 +565,7 @@ namespace KoreNet.JPM.Gateway.Services
                     {
                         new LedgerEntry
                         {
-                            EntryId = Guid.NewGuid().ToString(),
+                            EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             Type = "DEBIT",
                             Amount = 1000000,
                             Currency = "USD",
@@ -566,7 +574,7 @@ namespace KoreNet.JPM.Gateway.Services
                         },
                         new LedgerEntry
                         {
-                            EntryId = Guid.NewGuid().ToString(),
+                            EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             Type = "CREDIT",
                             Amount = 1000000,
                             Currency = "USD",

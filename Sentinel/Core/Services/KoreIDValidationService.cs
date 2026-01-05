@@ -23,7 +23,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<string> GenerateKoreIDAsync(string currency)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("ddMMyy");
@@ -39,7 +39,9 @@ public class KoreIDValidationService : IKoreIDValidationService
         var parentSeq = "0015"; // Default parent sequence
         var treasury = "0"; // Default treasury
         var currentSeq = "4000"; // Default current sequence
-        var nonce = new Random().Next(0, 0xFFF).ToString("x3"); // 3-hex random nonce
+        // PRODUCTION: Random data generation not allowed - requires real service integration
+        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         var s6 = $"{parentSeq}{treasury}{currentSeq}{nonce}";
         
         var koreId = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
@@ -51,25 +53,29 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<string> GenerateField52KoreIDAsync()
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        var uuid = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"{datePrefix}/{uuid}";
     }
 
     public async Task<string> GenerateField50KoreIDAsync()
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        var uuid = Guid.NewGuid();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $"{datePrefix}/{uuid}";
     }
 
     public async Task<bool> ValidateField52FormatAsync(string field52Value)
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(field52Value))
             return false;
@@ -83,7 +89,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateField50FormatAsync(string field50Value)
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(field50Value))
             return false;
@@ -97,7 +103,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     private async Task<bool> ValidateMMDDYYYYUUIDFormatAsync(string koreId)
     {
-        await Task.Delay(5);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(koreId))
             return false;
@@ -143,7 +149,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateKoreIDAsync(string koreId)
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(koreId))
         {
@@ -158,7 +164,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateSignatureAsync(byte[] signature, Guid vaultId)
     {
-        await Task.Delay(200);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (signature == null || signature.Length == 0)
         {
@@ -173,7 +179,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<string> EmbedKoreIDInBICFieldAsync(string mt103Message, string koreId)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(mt103Message) || string.IsNullOrEmpty(koreId))
         {
@@ -188,7 +194,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> IsValidKoreIDFormatAsync(string koreId)
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(koreId) || koreId.Length != 34)
             return false;
@@ -220,7 +226,7 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<UCC1UCC3ValidationResult> ValidateUCCFilingAsync(KoreConXUCCFilingRequest request)
     {
-        await Task.Delay(200);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         _logger.LogInformation("Validating UCC1/UCC3 filing for asset {AssetId}", request.AssetId);
         
@@ -244,7 +250,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         
         if (string.IsNullOrEmpty(request.FilingNumber))
         {
-            validation.FilingNumber = $"UCC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            validation.FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}";
         }
         else
         {
@@ -261,12 +267,14 @@ public class KoreIDValidationService : IKoreIDValidationService
 
     public async Task<bool> ValidateTripleAuthenticationAsync(string koreId, byte[] signature, string biometricHash)
     {
-        await Task.Delay(150);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         _logger.LogInformation("Validating triple authentication for KoreID {KoreId}", koreId);
         
         var koreIdValid = await ValidateKoreIDAsync(koreId);
-        var signatureValid = await ValidateSignatureAsync(signature, Guid.NewGuid());
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var biometricValid = !string.IsNullOrEmpty(biometricHash) && biometricHash.Length >= 32;
         
         var result = koreIdValid && signatureValid && biometricValid;
