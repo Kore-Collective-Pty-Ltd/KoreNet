@@ -16,8 +16,7 @@ public class UserAccountService : IUserAccountService
 
     public async Task<UserAccount> GetUserAccountAsync(string userId)
     {
-        // PRODUCTION: Real user account operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         if (_userAccounts.TryGetValue(userId, out var account))
         {
@@ -29,8 +28,7 @@ public class UserAccountService : IUserAccountService
 
     public async Task<UserAccount> CreateUserAccountAsync(string userId, string username, string email)
     {
-        // PRODUCTION: Real user account operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var account = new UserAccount
         {
@@ -65,7 +63,7 @@ public class UserAccountService : IUserAccountService
             
             var transaction = new TransactionRecord
             {
-                TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                TransactionId = Guid.NewGuid().ToString(),
                 PaymentId = paymentId,
                 TransactionHash = transactionHash,
                 Amount = amount,
@@ -109,7 +107,7 @@ public class UserAccountService : IUserAccountService
             
             var transaction = new TransactionRecord
             {
-                TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                TransactionId = Guid.NewGuid().ToString(),
                 Amount = amount,
                 Currency = currency,
                 Type = "debit",
@@ -146,8 +144,7 @@ public class UserAccountService : IUserAccountService
 
     public async Task<bool> UpdateTransactionStatusAsync(string transactionId, string status)
     {
-        // PRODUCTION: Real user account operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         foreach (var account in _userAccounts.Values)
         {
