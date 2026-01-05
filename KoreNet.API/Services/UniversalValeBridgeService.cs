@@ -579,9 +579,9 @@ namespace KoreNet.API.Services
                     {
                         Success = true,
                         OperationId = operationId,
-                        BridgeTransactionId = result.GetProperty("bridgeTransactionId"PRODUCTION_KOREID_REQUIRED"
-                        ValeRoute = result.GetProperty("valeRoute").GetString() ?? "unknown",
-                        LiquidityProvider = result.GetProperty("liquidityProvider").GetString() ?? "Vale Multi-Pool",
+                        BridgeTransactionId = result.TryGetProperty("bridgeTransactionId", out var btid) ? btid.GetString() ?? operationId : operationId,
+                        ValeRoute = result.TryGetProperty("valeRoute", out var vr) ? vr.GetString() ?? "unknown" : "unknown",
+                        LiquidityProvider = result.TryGetProperty("liquidityProvider", out var lp) ? lp.GetString() ?? "Vale Multi-Pool" : "Vale Multi-Pool",
                         Timestamp = DateTime.UtcNow
                     };
                 }
