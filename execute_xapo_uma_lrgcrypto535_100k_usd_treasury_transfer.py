@@ -343,7 +343,7 @@ class PaymentResult:
     error_message: Optional[str] = None
 
 
-class XapoUMASarah663TreasuryTransferExecutor:
+class XapoUMALrgcrypto535TreasuryTransferExecutor:
     """Executes 100K USD payment from Xapo treasury to $lrgcrypto535@mx.uma.me with full authentication"""
     
     def __init__(self):
@@ -1531,7 +1531,7 @@ def main():
     print("# T+0 SETTLEMENT WITH ALL LICK/UV, FORCE MT910, DYNAMICS OPS RELEASE")
     print("#"*100)
     
-    executor = XapoUMASarah663TreasuryTransferExecutor()
+    executor = XapoUMALrgcrypto535TreasuryTransferExecutor()
     result = executor.execute()
     
     if result.success:
