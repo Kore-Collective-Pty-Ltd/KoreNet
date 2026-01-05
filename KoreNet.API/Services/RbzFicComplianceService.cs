@@ -208,6 +208,7 @@ namespace KoreNet.API.Services
 
             var isValid = request.TotalAmount <= 10000000000m; // 10B limit
             var reason = isValid ? "Approved" : "Exceeds RBZ transaction limits";
+            var authCode = isValid ? $"RBZ_{DateTime.UtcNow:yyyyMMddHHmmss}" : string.Empty;
 
             return (isValid, authCode, reason);
         }
@@ -219,6 +220,7 @@ namespace KoreNet.API.Services
 
             var isValid = !request.OriginCountry.Equals("SANCTIONED_COUNTRY");
             var reason = isValid ? "Cleared" : "Failed sanctions screening";
+            var clearanceCode = isValid ? $"FIC_{DateTime.UtcNow:yyyyMMddHHmmss}" : string.Empty;
 
             return (isValid, clearanceCode, reason);
         }
