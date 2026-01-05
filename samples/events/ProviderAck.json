@@ -1,0 +1,21 @@
+{
+  "eventId": "evt-sample-provider-ack-001",
+  "eventType": "ProviderAck",
+  "eventVersion": "1.0",
+  "timestampUtc": "2026-01-05T10:05:00.000Z",
+  "source": "provider-gateway",
+  "severity": "INFO",
+  "koreId": "050126TX/12345678-1234-1234-1234-123456789012",
+  "correlationId": "corr-sample-001",
+  "stateHint": "PROVIDER_ACKED",
+  "payload": {
+    "providerId": "wise-za",
+    "providerReference": "WISE-TXN-2026-001234",
+    "status": "ACCEPTED",
+    "estimatedCompletionTime": "2026-01-05T14:00:00.000Z",
+    "fees": {
+      "amount": "150.00",
+      "currency": "ZAR"
+    }
+  }
+}
