@@ -51,6 +51,7 @@ namespace KoreNet.API.Services
             try
             {
                 var scope = string.Join(" ", permissions.Select(p => p.ToLowerInvariant()));
+                var state = Guid.NewGuid().ToString("N");
 
                 consent.RedirectState = state;
                 consent.RedirectNonce = nonce;

@@ -50,6 +50,7 @@ namespace KoreNet.API.Services
             string governingLaw,
             string presentmentInstructions)
         {
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var certificateNumber = $"PB-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
             var certificateHash = bondId.Replace("-", "")[..32];
             var secureCode = certificateHash[..8].ToUpper();
