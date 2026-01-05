@@ -27,6 +27,7 @@ namespace KoreNet.API.Services
 
         public async Task<LloydsInsurancePolicy> CreateInsurancePolicyAsync(string bondId, decimal bondAmount, string bondType, string currency, decimal payoutMultiplier = 2.0m)
         {
+            var policyId = $"POL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var coverageAmount = bondAmount * payoutMultiplier;
