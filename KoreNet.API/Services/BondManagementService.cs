@@ -158,6 +158,8 @@ namespace KoreNet.API.Services
 
         public async Task<BondCreationResult> CreatePromissoryBondAsync(PromissoryBondRequest request)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var bondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
 

@@ -104,6 +104,7 @@ namespace KoreNet.API.Services
 
         public async Task<CreditLineActivationResult> ActivateCreditLineAsync(CreditLineActivationRequest request)
         {
+            var activationId = $"ACT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("CreditLineActivationStarted", new
             {

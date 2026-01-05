@@ -120,6 +120,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> StopWatchAsync(string watchId)
         {
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -190,6 +191,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> ProcessEventAsync(LedgerEventRequest request)
         {
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {

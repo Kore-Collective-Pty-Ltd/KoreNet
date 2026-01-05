@@ -181,6 +181,7 @@ namespace KoreNet.API.Services
 
         public async Task<ExchangeBalanceResult> GetBalanceAsync(string exchangeName, string currency)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedExchanges.ContainsKey(exchangeName))
@@ -264,6 +265,7 @@ namespace KoreNet.API.Services
 
         public async Task<ExchangeHealthResult> CheckExchangeHealthAsync(string exchangeName)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedExchanges.ContainsKey(exchangeName))
