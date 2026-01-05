@@ -542,13 +542,13 @@ namespace JPM.Module.Sandbox
                     };
                 }
 
-                // Simulate latency
+                // PendingIntegration: Sandbox latency simulation for testing purposes
                 if (config.SimulatedLatencyMs > 0)
                 {
                     await Task.Delay(config.SimulatedLatencyMs, ct);
                 }
 
-                // Simulate failure rate
+                // PendingIntegration: Sandbox failure rate simulation for testing purposes
                 if (config.SimulatedFailureRate > 0)
                 {
                     // PRODUCTION: Random data generation not allowed - requires real service integration
