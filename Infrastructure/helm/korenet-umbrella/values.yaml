@@ -1192,3 +1192,36 @@ uma:
     enableBlockchainAnalysis: true
   fabric:
     grpcEndpoint: "fabric-data.default.svc.cluster.local:50051"
+
+# Sentinel Worker - Autonomous Ops Control Plane Monitoring Service
+# Implements 16-state transaction state machine, SLA engine, and action matrix
+sentinel-worker:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/sentinel-worker
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    httpPort: 8080
+  sentinel:
+    serviceBus:
+      namespace: "korenet-servicebus.servicebus.windows.net"
+      topicName: "korenet-events"
+      subscriptionName: "sentinel-worker"
+    fabricGrpc:
+      endpoint: "fabric-grpc.korenet-prod.svc.cluster.local:50051"
+    slaTimer:
+      intervalSeconds: 60
+      batchSize: 100
+    outboxDispatcher:
+      intervalSeconds: 30
+      batchSize: 50
+      maxRetries: 3
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
