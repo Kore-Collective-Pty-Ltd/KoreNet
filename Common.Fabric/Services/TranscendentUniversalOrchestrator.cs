@@ -508,7 +508,7 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
     {
         _logger.LogInformation("Starting Genesis Phase 8 execution with parallel {Concurrency} concurrency", PARALLEL_CONCURRENCY);
         var startTime = DateTime.UtcNow;
-        var stepResults = new List<GenesisStepResult>();
+        var stepResults = new List<TranscendentGenesisStepResult>();
 
         // Step 1: Initialize Transcendent Universal State
         stepResults.Add(await ExecuteGenesisStepAsync("Step 1: Initialize Transcendent Universal State", async () =>
@@ -613,13 +613,13 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
         return result;
     }
 
-    private async Task<GenesisStepResult> ExecuteGenesisStepAsync(string stepName, Func<Task<string>> stepAction, CancellationToken ct)
+    private async Task<TranscendentGenesisStepResult> ExecuteGenesisStepAsync(string stepName, Func<Task<string>> stepAction, CancellationToken ct)
     {
         var stepStart = DateTime.UtcNow;
         try
         {
             var message = await stepAction();
-            return new GenesisStepResult
+            return new TranscendentGenesisStepResult
             {
                 StepName = stepName,
                 Status = "Completed",
@@ -631,7 +631,7 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
         catch (Exception ex)
         {
             _logger.LogError(ex, "Genesis step failed: {StepName}", stepName);
-            return new GenesisStepResult
+            return new TranscendentGenesisStepResult
             {
                 StepName = stepName,
                 Status = "Failed",
@@ -841,7 +841,7 @@ public class TranscendentModeResult
 }
 
 // Genesis Phase 8 Models
-public class GenesisStepResult
+public class TranscendentGenesisStepResult
 {
     public string StepName { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
@@ -855,7 +855,7 @@ public class GenesisPhase8Result
     public int TotalSteps { get; set; }
     public int CompletedSteps { get; set; }
     public int FailedSteps { get; set; }
-    public List<GenesisStepResult> StepResults { get; set; } = new();
+    public List<TranscendentGenesisStepResult> StepResults { get; set; } = new();
     public string Phase { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public double ExecutionTimeMs { get; set; }
