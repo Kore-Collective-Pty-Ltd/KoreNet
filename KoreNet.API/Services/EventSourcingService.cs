@@ -57,6 +57,7 @@ namespace KoreNet.API.Services
 
         public async Task<string> StoreEventAsync(string aggregateId, string eventType, object eventData)
         {
+            var eventId = $"EVT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var storedEvent = new StoredEvent
             {
                 EventId = eventId,
