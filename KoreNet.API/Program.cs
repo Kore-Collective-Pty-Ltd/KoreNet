@@ -51,13 +51,13 @@ builder.Services.AddOpenTelemetry()
     {
         tracerProviderBuilder
             .AddSource("KoreNet.Orchestration")
-            .AddAspNetCoreInstrumentation()
-            // .AddHttpClientInstrumentation() // Commented out - missing OpenTelemetry.Instrumentation.Http package
-            .AddJaegerExporter(options =>
-            {
-                options.AgentHost = builder.Configuration["OpenTelemetry:JaegerHost"] ?? "localhost";
-                options.AgentPort = int.Parse(builder.Configuration["OpenTelemetry:JaegerPort"] ?? "6831");
-            });
+            .AddAspNetCoreInstrumentation();
+            // Jaeger exporter disabled - use Azure Application Insights for telemetry
+            // .AddJaegerExporter(options =>
+            // {
+            //     options.AgentHost = builder.Configuration["OpenTelemetry:JaegerHost"] ?? "localhost";
+            //     options.AgentPort = int.Parse(builder.Configuration["OpenTelemetry:JaegerPort"] ?? "6831");
+            // });
     });
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
