@@ -964,11 +964,13 @@ GIBRALTAR
         stamp_section.append(Paragraph("Bryan Maiden - Governor", normal_style))
         elements.append(KeepTogether(stamp_section))
         
-        # Footer
-        elements.append(Spacer(1, 0.3*inch))
-        elements.append(Paragraph("_" * 80, normal_style))
-        elements.append(Paragraph("This document is digitally signed and blockchain-anchored.", normal_style))
-        elements.append(Paragraph(f"Verification Hash: {hashlib.sha256(json.dumps(result.__dict__, default=str).encode()).hexdigest()}", normal_style))
+        # Footer - Keep together as a section
+        footer_section = []
+        footer_section.append(Spacer(1, 0.2*inch))
+        footer_section.append(Paragraph("_" * 80, normal_style))
+        footer_section.append(Paragraph("This document is digitally signed and blockchain-anchored.", normal_style))
+        footer_section.append(Paragraph(f"Verification Hash: {hashlib.sha256(json.dumps(result.__dict__, default=str).encode()).hexdigest()}", normal_style))
+        elements.append(KeepTogether(footer_section))
         
         doc.build(elements, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
         print(f"\nContent PDF generated: {content_pdf_path}")
@@ -1045,8 +1047,9 @@ GIBRALTAR
         elements.append(Paragraph(f"Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}", normal_style))
         elements.append(Spacer(1, 0.2*inch))
         
-        # Settlement Finality
-        elements.append(Paragraph("<b>SETTLEMENT FINALITY</b>", heading_style))
+        # Settlement Finality - Keep together as a section
+        finality_section = []
+        finality_section.append(Paragraph("<b>SETTLEMENT FINALITY</b>", heading_style))
         finality_data = [
             ["Status:", "IRREVOCABLE"],
             ["Settlement ID:", result.settlement_id],
@@ -1070,11 +1073,13 @@ GIBRALTAR
             ('BOX', (0, 0), (-1, -1), 1, colors.black),
             ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey),
         ]))
-        elements.append(finality_table)
-        elements.append(Spacer(1, 0.2*inch))
+        finality_section.append(finality_table)
+        finality_section.append(Spacer(1, 0.2*inch))
+        elements.append(KeepTogether(finality_section))
         
-        # Ledger Reconciliation
-        elements.append(Paragraph("<b>LEDGER RECONCILIATION</b>", heading_style))
+        # Ledger Reconciliation - Keep together as a section
+        recon_section = []
+        recon_section.append(Paragraph("<b>LEDGER RECONCILIATION</b>", heading_style))
         recon_data = [
             ["Sender Ledger Status:", "DEBITED"],
             ["Sender Ledger Balance:", "RECONCILED"],
@@ -1096,11 +1101,13 @@ GIBRALTAR
             ('BOX', (0, 0), (-1, -1), 1, colors.black),
             ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey),
         ]))
-        elements.append(recon_table)
-        elements.append(Spacer(1, 0.2*inch))
+        recon_section.append(recon_table)
+        recon_section.append(Spacer(1, 0.2*inch))
+        elements.append(KeepTogether(recon_section))
         
-        # Exception Monitoring
-        elements.append(Paragraph("<b>EXCEPTION MONITORING</b>", heading_style))
+        # Exception Monitoring - Keep together as a section
+        exception_section = []
+        exception_section.append(Paragraph("<b>EXCEPTION MONITORING</b>", heading_style))
         exception_data = [
             ["Exceptions Detected:", "NONE"],
             ["Alerts Triggered:", "NONE"],
@@ -1117,11 +1124,13 @@ GIBRALTAR
             ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
             ('TOPPADDING', (0, 0), (-1, -1), 4),
         ]))
-        elements.append(exception_table)
-        elements.append(Spacer(1, 0.2*inch))
+        exception_section.append(exception_table)
+        exception_section.append(Spacer(1, 0.2*inch))
+        elements.append(KeepTogether(exception_section))
         
-        # Compliance Surveillance
-        elements.append(Paragraph("<b>COMPLIANCE SURVEILLANCE</b>", heading_style))
+        # Compliance Surveillance - Keep together as a section
+        surveillance_section = []
+        surveillance_section.append(Paragraph("<b>COMPLIANCE SURVEILLANCE</b>", heading_style))
         surveillance_data = [
             ["AML Monitoring:", "ACTIVE"],
             ["Sanctions Re-screening:", "PASSED"],
@@ -1139,11 +1148,13 @@ GIBRALTAR
             ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
             ('TOPPADDING', (0, 0), (-1, -1), 4),
         ]))
-        elements.append(surveillance_table)
-        elements.append(Spacer(1, 0.2*inch))
+        surveillance_section.append(surveillance_table)
+        surveillance_section.append(Spacer(1, 0.2*inch))
+        elements.append(KeepTogether(surveillance_section))
         
-        # Beneficiary Confirmation
-        elements.append(Paragraph("<b>BENEFICIARY CONFIRMATION</b>", heading_style))
+        # Beneficiary Confirmation - Keep together as a section
+        beneficiary_section = []
+        beneficiary_section.append(Paragraph("<b>BENEFICIARY CONFIRMATION</b>", heading_style))
         beneficiary_data = [
             ["Beneficiary Name:", result.receiving_account.account_holder],
             ["Account Number:", result.receiving_account.account_number],
@@ -1163,11 +1174,13 @@ GIBRALTAR
             ('BOX', (0, 0), (-1, -1), 1, colors.black),
             ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey),
         ]))
-        elements.append(beneficiary_table)
-        elements.append(Spacer(1, 0.2*inch))
+        beneficiary_section.append(beneficiary_table)
+        beneficiary_section.append(Spacer(1, 0.2*inch))
+        elements.append(KeepTogether(beneficiary_section))
         
-        # ULL Broadcast Status
-        elements.append(Paragraph("<b>ULL BROADCAST STATUS</b>", heading_style))
+        # ULL Broadcast Status - Keep together as a section
+        ull_section = []
+        ull_section.append(Paragraph("<b>ULL BROADCAST STATUS</b>", heading_style))
         ull_data = [
             ["KoreNetwork:", "SYNCED"],
             ["KorePulse:", "SYNCED"],
@@ -1187,16 +1200,19 @@ GIBRALTAR
             ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
             ('TOPPADDING', (0, 0), (-1, -1), 4),
         ]))
-        elements.append(ull_table)
-        elements.append(Spacer(1, 0.3*inch))
+        ull_section.append(ull_table)
+        ull_section.append(Spacer(1, 0.3*inch))
+        elements.append(KeepTogether(ull_section))
         
-        # Company Stamp - Generate stamp dynamically with current date
+        # Company Stamp - Keep together as a section
+        stamp_section = []
         stamp_path = generate_dynamic_stamp(self.execution_id)
         if stamp_path and os.path.exists(stamp_path):
             stamp_img = Image(stamp_path, width=3*inch, height=2*inch)
-            elements.append(stamp_img)
-        elements.append(Spacer(1, 0.1*inch))
-        elements.append(Paragraph("Bryan Maiden - Governor", normal_style))
+            stamp_section.append(stamp_img)
+        stamp_section.append(Spacer(1, 0.1*inch))
+        stamp_section.append(Paragraph("Bryan Maiden - Governor", normal_style))
+        elements.append(KeepTogether(stamp_section))
         
         doc.build(elements, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
         print(f"\nContent PDF generated: {content_pdf_path}")
