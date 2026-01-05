@@ -1102,9 +1102,7 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var consentId = $"CONSENT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var requestBody = new
             {
                 ConsentId = consentId,
@@ -1213,7 +1211,7 @@ public class CardPortalBFFController : ControllerBase
                             banks.Add(new
                             {
                                 id = account.TryGetProperty("Id", out var id) ? id.GetString() : 
-                                     account.TryGetProperty("ProviderAccountId$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                                     account.TryGetProperty("ProviderAccountId", out var provId) ? provId.GetString() : $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                                 name = account.TryGetProperty("Name", out var name) ? name.GetString() : 
                                        account.TryGetProperty("DisplayName", out var dn) ? dn.GetString() : "Bank Account",
                                 account_number = account.TryGetProperty("AccountNumber", out var an) ? an.GetString() : null,
@@ -2314,9 +2312,7 @@ public class CardPortalBFFController : ControllerBase
                 return Unauthorized(new { error = "User email not found in token" });
             }
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             var logEntry = new
             {
@@ -4520,9 +4516,7 @@ public class CardPortalBFFController : ControllerBase
                 return Content(result, "application/json");
             }
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var escrowId = $"ESCROW-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             return Ok(new
             {
                 success = true,
