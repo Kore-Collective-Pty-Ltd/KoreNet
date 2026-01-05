@@ -164,7 +164,8 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Military-Sovereign health aggregation completed: {healthyBridges}/{BlockchainBridges.Count} bridges, {healthyCompliance}/{ComplianceFrameworks.Count} compliance frameworks healthy in {duration.TotalMilliseconds:F0}ms", new { koreId, healthyBridges, healthyCompliance, duration = duration.TotalMilliseconds });
+
+        await _auditTrail.LogAsync($"[{koreId}] Military-Sovereign health aggregation completed: {healthyBridges}/{BlockchainBridges.Count} bridges, {healthyCompliance}/{ComplianceFrameworks.Count} compliance frameworks healthy in {duration.TotalMilliseconds:F0}ms", new { koreId, healthyBridges, totalBridges = BlockchainBridges.Count, healthyCompliance, totalCompliance = ComplianceFrameworks.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Military-Sovereign health aggregation completed: {HealthyBridges}/{TotalBridges} bridges, {HealthyCompliance}/{TotalCompliance} compliance frameworks healthy", 
             koreId, healthyBridges, BlockchainBridges.Count, healthyCompliance, ComplianceFrameworks.Count);
 
@@ -301,7 +302,8 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Military command {command.CommandType} executed: {successfulSteps}/{steps.Count} steps successful in {duration.TotalMilliseconds:F0}ms", new { koreId, commandType = command.CommandType, successfulSteps, totalSteps = steps.Count, duration = duration.TotalMilliseconds });
+
+        await _auditTrail.LogAsync($"[{koreId}] Military command {command.CommandType} executed: {successfulSteps}/{steps.Count} steps successful in {duration.TotalMilliseconds:F0}ms", new { koreId, commandType = command.CommandType, priority = command.Priority, successfulSteps, totalSteps = steps.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Military command {CommandType} executed: {SuccessfulSteps}/{TotalSteps} steps successful", koreId, command.CommandType, successfulSteps, steps.Count);
 
         return result;
