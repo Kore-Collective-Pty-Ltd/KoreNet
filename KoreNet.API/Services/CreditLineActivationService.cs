@@ -197,6 +197,7 @@ namespace KoreNet.API.Services
 
         public async Task<BulkCreditLineActivationResult> ActivateMultipleCreditLinesAsync(BulkCreditLineActivationRequest request)
         {
+            var consolidatedId = $"CONS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("BulkCreditLineActivationStarted", new
             {

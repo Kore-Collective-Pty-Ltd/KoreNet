@@ -38,6 +38,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
+            var userId = $"USER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.Password))
