@@ -43,6 +43,7 @@ namespace KoreNet.API.Services
             MfaMethod mfaMethod,
             CancellationToken ct = default)
         {
+            var sessionId = $"SESS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var mfaCode = GenerateMfaCode();
 
             _logger.LogInformation("Creating migration session {SessionId} for user {UserId} with MFA method {MfaMethod}",
