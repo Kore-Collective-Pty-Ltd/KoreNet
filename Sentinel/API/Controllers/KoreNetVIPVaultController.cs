@@ -4890,7 +4890,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
             throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 100_000_000m;
             
-            var vaultBalance = 100_000_000m; // Simulated vault balance check
+            var vaultBalance = 100_000_000m; // PendingIntegration: Real vault balance check requires actual vault service integration
             
             if (vaultBalance < amount)
             {
