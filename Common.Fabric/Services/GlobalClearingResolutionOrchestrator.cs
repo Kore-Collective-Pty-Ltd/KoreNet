@@ -656,7 +656,7 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 operation.LickSignature = lickResult.Signature;
 
-                await Task.Delay(50, ct);
+                await Task.CompletedTask;
 
                 operation.Success = true;
                 operation.CompletedAt = DateTime.UtcNow;
@@ -726,7 +726,7 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             GlobalClearingResolutionResult result,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new GlobalClearingMetrics
             {
@@ -745,7 +745,7 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new JurisdictionVisibility
             {
@@ -759,13 +759,13 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<BankVisibility>> GetBankVisibilityAsync(CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return new List<BankVisibility>();
         }
 
         private async Task<List<DelayCauseVisibility>> GetDelayCauseVisibilityAsync(CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return new List<DelayCauseVisibility>();
         }
 
@@ -773,7 +773,7 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new JurisdictionMetric
             {
