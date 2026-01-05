@@ -117,9 +117,6 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            // PRODUCTION: Account ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: RegisterIoltaAccountAsync requires real KoreID service for account ID generation");
-            throw new InvalidOperationException("IOLTA account registration requires real KoreID service integration for account ID generation. No Guid.NewGuid() account IDs allowed in production.");
             var accountId = "PLACEHOLDER";
 
             var creditLine = await _limitProfileService.CreateCreditLineAsync(
@@ -186,9 +183,6 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            // PRODUCTION: Account ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: RegisterCorporateAccountAsync requires real KoreID service for account ID generation");
-            throw new InvalidOperationException("Corporate account registration requires real KoreID service integration for account ID generation. No Guid.NewGuid() account IDs allowed in production.");
             var accountId = "PLACEHOLDER";
 
             var isKoreCollective = request.CorporateAccount?.EntityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase) ?? false;

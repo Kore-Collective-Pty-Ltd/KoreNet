@@ -61,7 +61,7 @@ namespace KoreNet.API.Services
                 var jsonPayload = JsonSerializer.Serialize(quantumPayload);
                 var content = new StringContent(jsonPayload, System.Text.Encoding.UTF8, "application/json");
 
-                
+                var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 var accountHolder = request.CreditorIban == "BE55 9050 5002 6644" ? "BW Maiden" : "BLACKSTONE UK";
                 

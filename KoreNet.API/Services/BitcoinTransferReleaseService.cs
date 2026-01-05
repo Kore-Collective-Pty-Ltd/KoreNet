@@ -54,7 +54,7 @@ namespace KoreNet.API.Services
             double amountBTC, 
             string fromVaultId = null)
         {
-            
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new BitcoinTransferReleaseResult
             {
                 TransferId = transferId,
@@ -384,7 +384,7 @@ namespace KoreNet.API.Services
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZAXXX0000000000}");
             mt103.AppendLine("{2:I103SOHAROMBAXXX}");
-            mt103.AppendLine($"{{3:{{108:{DateTime.UtcNow:yyyyMMddHHmmssffff}}}}}"); // UETR for gpi compliance
+            mt103.AppendLine("{3:{108:PRODUCTION_KOREID_REQUIRED}}"); // UETR for gpi compliance
             mt103.AppendLine("{4:");
             mt103.AppendLine(":20:" + result.TransferId);
             mt103.AppendLine(":23B:CRED");
@@ -460,7 +460,6 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateOTTDocumentAsync(BitcoinTransferReleaseResult result)
         {
-            
             var ottDocument = new
             {
                 OTT = ottToken,

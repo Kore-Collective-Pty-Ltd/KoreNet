@@ -38,6 +38,8 @@ namespace KoreNet.API.Services
 
         public async Task<AccountRegistrationResponse> RegisterAccountAsync(AccountRegistrationRequest request)
         {
+            var accountId = $"ACCT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var accountNumber = $"ACC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Registering Investec account for {EntityName} ({AccountType})",

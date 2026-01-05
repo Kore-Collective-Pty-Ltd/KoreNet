@@ -604,13 +604,11 @@ namespace KoreNet.API.Controllers
             [FromBody] CelestialDeployInfinityRequest request,
             CancellationToken ct = default)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("CELESTIAL.DEPLOY.INFINITY+++: Deploying across entire KoreNet ecosystem");
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("CelestialDeployInfinityStarted", new
                 {

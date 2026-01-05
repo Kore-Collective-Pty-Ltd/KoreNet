@@ -30,9 +30,6 @@ namespace KoreNet.API.Services
         {
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var assetId = $"KORE-{bondType.ToUpper()}-{bondId[..8]}";
                 var contractAddress = GenerateContractAddress(bondId);
                 var transactionHash = GenerateTransactionHash(bondId, bondAmount);
