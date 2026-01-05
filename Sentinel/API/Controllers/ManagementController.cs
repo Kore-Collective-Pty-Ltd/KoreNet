@@ -470,7 +470,7 @@ public class ManagementController : ControllerBase
             return Ok(new {
                 Success = true,
                 Message = $"Vault override executed for {request.TargetVault}",
-                OverrideId = "PRODUCTION_KOREID_REQUIRED",
+                OverrideId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -517,7 +517,7 @@ public class ManagementController : ControllerBase
             return Ok(new {
                 Success = true,
                 Message = $"Emergency payment of ${request.Amount:N0} executed",
-                PaymentId = "PRODUCTION_KOREID_REQUIRED",
+                PaymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 WeeklyUsage = weeklyUsage + request.Amount,
                 RemainingLimit = remainingLimit - request.Amount,
                 Timestamp = DateTime.UtcNow

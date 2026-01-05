@@ -182,7 +182,7 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
 
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"STANLIB-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
 
 

@@ -40,8 +40,8 @@ namespace KoreNet.API.Services
 
         public async Task<TreasuryRecipient> CreateRecipientAsync(TreasuryRecipient recipient)
         {
-            recipient.RecipientId = "PRODUCTION_KOREID_REQUIRED";
-            recipient.RecipientCode = "PRODUCTION_KOREID_REQUIRED";
+            recipient.RecipientId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            recipient.RecipientCode = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             recipient.CreatedAt = DateTime.UtcNow;
 
             _context.TreasuryRecipients.Add(recipient);

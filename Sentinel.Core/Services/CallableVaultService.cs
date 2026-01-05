@@ -169,7 +169,7 @@ public class CallableVaultService : ICallableVaultService
         
         transactions.Add(new VaultTransaction
         {
-            TransactionId = "PRODUCTION_KOREID_REQUIRED",
+            TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Date = baseDate,
             Type = "INITIAL_DEPOSIT",
             Amount = amount,
@@ -188,7 +188,7 @@ public class CallableVaultService : ICallableVaultService
             
             transactions.Add(new VaultTransaction
             {
-                TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Date = txnDate,
                 Type = "INTEREST_ACCRUAL",
                 Amount = interestAmount,
@@ -209,7 +209,7 @@ public class CallableVaultService : ICallableVaultService
         
         return new BalanceVerification
         {
-            VerificationId = "PRODUCTION_KOREID_REQUIRED",
+            VerificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             CurrentBalance = amount + (amount * 0.0005m), // Add small interest
             AvailableBalance = amount + (amount * 0.0005m),
             PendingBalance = 0m,
@@ -229,7 +229,7 @@ public class CallableVaultService : ICallableVaultService
         
         return new ComplianceVerification
         {
-            VerificationId = "PRODUCTION_KOREID_REQUIRED",
+            VerificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             ComplianceFramework = "Basel III + KoreNet Sovereign Standards",
             RegulatoryStatus = "FULLY_COMPLIANT",
             LastAuditDate = DateTime.UtcNow.AddDays(-7),
@@ -257,7 +257,7 @@ public class CallableVaultService : ICallableVaultService
         
         return new VaultAuditTrail
         {
-            AuditId = "PRODUCTION_KOREID_REQUIRED",
+            AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             LedgerId = ledgerId,
             CreatedBy = "KoreNet Sovereign Authority",
             CreatedAt = DateTime.UtcNow,

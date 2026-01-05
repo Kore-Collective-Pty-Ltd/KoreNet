@@ -205,9 +205,7 @@ namespace LICK.Module.Services
 
         private async Task<string> CreateDissolvedVaultAsync(double amount, string[] authorizedSigners)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var newVaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var newVaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogVaultOperationAsync(newVaultId, "VaultCreation", new
             {

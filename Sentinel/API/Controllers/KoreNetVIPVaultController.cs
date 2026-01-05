@@ -6162,7 +6162,7 @@ Status: COMPLETED
         {
             auditId = auditId,
             operationId = operationId,
-            auditHash = "PRODUCTION_KOREID_REQUIRED",
+            auditHash = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             blockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
             verificationUrl = $"https://vault.korenet.cloud/audit/{auditId}",
             operationSummary = new

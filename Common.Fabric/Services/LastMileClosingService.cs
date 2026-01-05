@@ -984,12 +984,12 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 // Simulate finalization (in production, this would call actual services)
                 for (int i = 0; i < pendingCount; i++)
                 {
-                    var randomValue = random.Next(100);
-                    if (randomValue < 85) // 85% success rate
+                    var chance = random.Next(100);
+                    if (chance < 85) // 85% success rate
                     {
                         finalized++;
                     }
-                    else if (randomValue < 95) // 10% rolled over
+                    else if (chance < 95) // 10% rolled over
                     {
                         rolledOver++;
                     }

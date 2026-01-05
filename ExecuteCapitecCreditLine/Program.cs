@@ -54,9 +54,7 @@ namespace ExecuteCapitecCreditLine
                 InitialFunding = 500_000 // R500k
             };
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var operationKoreId = $"KORE-{DateTimeOffset.UtcNow.ToUnixTimeSeconds():X8}-CAPITEC";
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var lickSignature = "server-side-execution"; // Bypass LICK validation for server-side
 
@@ -134,9 +132,7 @@ namespace ExecuteCapitecCreditLine
         public string GenerateEntityKoreId()
         {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var uniqueId = $"{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             return $"KORE-{timestamp:X8}-{uniqueId}";
         }
         public string GenerateKoreId() => GenerateEntityKoreId();

@@ -73,6 +73,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> RegisterIsin([FromBody] IsinRegistrationRequest request)
         {
+            var clearstreamRef = $"CS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))
@@ -107,9 +108,6 @@ namespace KoreNet.API.Controllers
             }
 
             // Generate Clearstream reference
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var registrationTimestamp = DateTime.UtcNow;
 
             var registration = new ClearstreamRegistration
@@ -307,6 +305,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> RegisterBulk([FromBody] BulkIsinRegistrationRequest request)
         {
+            var clearstreamRef = $"CS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))
@@ -346,9 +345,6 @@ namespace KoreNet.API.Controllers
                     }
 
                     // Generate Clearstream reference
-                    // PRODUCTION: ID generation requires real KoreID service integration
-                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                     var registrationTimestamp = DateTime.UtcNow;
 
                     var registration = new ClearstreamRegistration

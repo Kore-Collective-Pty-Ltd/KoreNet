@@ -296,7 +296,7 @@ public class OmegaOrchestrationController : ControllerBase
         try
         {
             var result = await _omegaOrchestrator.BroadcastToAllSystemsAsync(
-                request.CorrelationId ?? "PRODUCTION_KOREID_REQUIRED",
+                request.CorrelationId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 request.EventType,
                 request.EventData,
                 cancellationToken);
