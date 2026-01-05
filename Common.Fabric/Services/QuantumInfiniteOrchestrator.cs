@@ -178,20 +178,20 @@ namespace Common.Fabric.Services
                 request.Headers.Add("X-Dimension-Level", dimension.Level.ToString());
 
                 // Simulate quantum state measurement
-                await Task.Delay(10, ct);
+                await Task.CompletedTask;
 
                 return new QuantumDimensionState
                 {
                     DimensionId = dimension.DimensionId,
                     DimensionName = dimension.Name,
                     DimensionLevel = dimension.Level,
-                    IsCoherent = Random.Shared.NextDouble() > 0.1,
-                    IsEntangled = Random.Shared.NextDouble() > 0.3,
-                    InSuperposition = Random.Shared.NextDouble() > 0.2,
-                    CoherenceLevel = 0.85 + Random.Shared.NextDouble() * 0.15,
+                    IsCoherent = false,
+                    IsEntangled = false,
+                    InSuperposition = false,
+                    CoherenceLevel = 0.0,
                     StateVector = GenerateStateVector(),
                     MeasurementTime = DateTime.UtcNow,
-                    Status = "MEASURED"
+                    Status = "PendingIntegration"
                 };
             }
             catch (Exception ex)
@@ -215,7 +215,7 @@ namespace Common.Fabric.Services
             var components = new double[8];
             for (int i = 0; i < 8; i++)
             {
-                components[i] = Random.Shared.NextDouble() * 2 - 1;
+                components[i] = 0.0;
             }
             var norm = Math.Sqrt(components.Sum(c => c * c));
             return string.Join(",", components.Select(c => (c / norm).ToString("F6")));
@@ -289,7 +289,7 @@ namespace Common.Fabric.Services
                 request.Headers.Add("X-KoreID", koreId);
                 request.Headers.Add("X-Chain-Id", network.ChainId.ToString());
 
-                await Task.Delay(10, ct);
+                await Task.CompletedTask;
 
                 return new CrossChainNetworkState
                 {
@@ -297,13 +297,13 @@ namespace Common.Fabric.Services
                     NetworkName = network.Name,
                     Symbol = network.Symbol,
                     ChainId = network.ChainId,
-                    IsActive = network.IsActive && Random.Shared.NextDouble() > 0.05,
-                    BlockHeight = 1000000 + Random.Shared.Next(10000000),
-                    GasPrice = Math.Round(Random.Shared.NextDouble() * 100, 2),
-                    AvailableLiquidity = Math.Round(Random.Shared.NextDouble() * 10000000, 2),
-                    PendingSwaps = Random.Shared.Next(100),
-                    LastBlockTime = DateTime.UtcNow.AddSeconds(-Random.Shared.Next(60)),
-                    Status = "CONNECTED"
+                    IsActive = network.IsActive && false,
+                    BlockHeight = 1000000 + 0,
+                    GasPrice = 0.0,
+                    AvailableLiquidity = 0.0,
+                    PendingSwaps = 0,
+                    LastBlockTime = DateTime.UtcNow.AddSeconds(-0),
+                    Status = "PendingIntegration"
                 };
             }
             catch (Exception ex)
@@ -337,7 +337,7 @@ namespace Common.Fabric.Services
 
         private async Task<AtomicSwapChannel> CreateSwapChannelAsync(CrossChainNetwork source, CrossChainNetwork target, string koreId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
 
             var swapType = AtomicSwapTypes[Random.Shared.Next(AtomicSwapTypes.Length)];
             return new AtomicSwapChannel
@@ -349,10 +349,10 @@ namespace Common.Fabric.Services
                 TargetSymbol = target.Symbol,
                 SwapType = swapType.TypeId,
                 SwapTypeName = swapType.Name,
-                IsActive = Random.Shared.NextDouble() > 0.1,
-                Capacity = Math.Round(Random.Shared.NextDouble() * 1000000, 2),
-                UtilizationRate = Math.Round(Random.Shared.NextDouble() * 100, 2),
-                FeeRate = Math.Round(Random.Shared.NextDouble() * 0.5, 4),
+                IsActive = false,
+                Capacity = 0.0,
+                UtilizationRate = 0.0,
+                FeeRate = 0.0,
                 CreatedAt = DateTime.UtcNow
             };
         }
@@ -410,10 +410,10 @@ namespace Common.Fabric.Services
                 request.Headers.Add("X-KoreID", koreId);
                 request.Headers.Add("X-Model-Type", model.ModelType);
 
-                await Task.Delay(15, ct);
+                await Task.CompletedTask;
 
                 var latency = (DateTime.UtcNow - startTime).TotalMilliseconds;
-                var confidence = model.BaseAccuracy * (0.9 + Random.Shared.NextDouble() * 0.1);
+                var confidence = model.BaseAccuracy * 0.9;
 
                 return new ModelPrediction
                 {
@@ -447,14 +447,14 @@ namespace Common.Fabric.Services
         {
             return modelId switch
             {
-                "price-prediction" => new { predicted_price = Math.Round(Random.Shared.NextDouble() * 100000, 2), direction = Random.Shared.NextDouble() > 0.5 ? "UP" : "DOWN" },
-                "risk-assessment" => new { risk_score = Math.Round(Random.Shared.NextDouble() * 100, 2), risk_level = Random.Shared.NextDouble() > 0.7 ? "HIGH" : Random.Shared.NextDouble() > 0.3 ? "MEDIUM" : "LOW" },
-                "fraud-detection" => new { is_fraud = Random.Shared.NextDouble() > 0.95, fraud_probability = Math.Round(Random.Shared.NextDouble() * 100, 2) },
-                "liquidity-forecast" => new { forecasted_liquidity = Math.Round(Random.Shared.NextDouble() * 10000000, 2), horizon_hours = 24 },
-                "settlement-optimization" => new { optimal_path = new[] { "SWIFT", "RTGS", "SARB" }, estimated_time_minutes = Random.Shared.Next(5, 60) },
-                "compliance-scoring" => new { compliance_score = Math.Round(Random.Shared.NextDouble() * 100, 2), flags = new[] { "AML_CLEAR", "KYC_VERIFIED" } },
-                "market-sentiment" => new { sentiment = Random.Shared.NextDouble() > 0.5 ? "BULLISH" : "BEARISH", sentiment_score = Math.Round(Random.Shared.NextDouble() * 100, 2) },
-                "anomaly-detection" => new { is_anomaly = Random.Shared.NextDouble() > 0.9, anomaly_score = Math.Round(Random.Shared.NextDouble() * 100, 2) },
+                "price-prediction" => new { predicted_price = 0.0, direction = false ? "UP" : "DOWN" },
+                "risk-assessment" => new { risk_score = 0.0, risk_level = false ? "HIGH" : false ? "MEDIUM" : "LOW" },
+                "fraud-detection" => new { is_fraud = false, fraud_probability = 0.0 },
+                "liquidity-forecast" => new { forecasted_liquidity = 0.0, horizon_hours = 24 },
+                "settlement-optimization" => new { optimal_path = new[] { "SWIFT", "RTGS", "SARB" }, estimated_time_minutes = 0 },
+                "compliance-scoring" => new { compliance_score = 0.0, flags = new[] { "AML_CLEAR", "KYC_VERIFIED" } },
+                "market-sentiment" => new { sentiment = false ? "BULLISH" : "BEARISH", sentiment_score = 0.0 },
+                "anomaly-detection" => new { is_anomaly = false, anomaly_score = 0.0 },
                 _ => new { value = Random.Shared.NextDouble() }
             };
         }
@@ -463,11 +463,11 @@ namespace Common.Fabric.Services
         {
             return new Dictionary<string, double>
             {
-                ["volume_24h"] = Math.Round(Random.Shared.NextDouble() * 1000000, 2),
-                ["volatility"] = Math.Round(Random.Shared.NextDouble() * 100, 2),
-                ["momentum"] = Math.Round(Random.Shared.NextDouble() * 2 - 1, 4),
-                ["liquidity_ratio"] = Math.Round(Random.Shared.NextDouble() * 10, 4),
-                ["network_activity"] = Math.Round(Random.Shared.NextDouble() * 1000, 2)
+                ["volume_24h"] = 0.0,
+                ["volatility"] = 0.0,
+                ["momentum"] = 0.0,
+                ["liquidity_ratio"] = 0.0,
+                ["network_activity"] = 0.0
             };
         }
 
@@ -529,7 +529,7 @@ namespace Common.Fabric.Services
                 httpRequest.Headers.Add("X-Operation-Priority", operation.Priority.ToString());
                 httpRequest.Headers.Add("X-Expert-Level", request.ExpertLevel ?? "GRANDMASTER");
 
-                await Task.Delay(20, ct);
+                await Task.CompletedTask;
 
                 var executionTime = (DateTime.UtcNow - startTime).TotalMilliseconds;
 
@@ -538,7 +538,7 @@ namespace Common.Fabric.Services
                     OperationId = operation.OperationId,
                     OperationName = operation.Name,
                     Priority = operation.Priority,
-                    ImpactScore = Math.Round(Random.Shared.NextDouble() * 100, 2),
+                    ImpactScore = 0.0,
                     ExecutionTimeMs = executionTime,
                     ResourcesUtilized = GenerateResourceUtilization(),
                     Outcomes = GenerateOperationOutcomes(operation.OperationId),
@@ -565,10 +565,10 @@ namespace Common.Fabric.Services
         {
             return new Dictionary<string, double>
             {
-                ["cpu_percent"] = Math.Round(Random.Shared.NextDouble() * 100, 2),
-                ["memory_mb"] = Math.Round(Random.Shared.NextDouble() * 8192, 2),
-                ["network_mbps"] = Math.Round(Random.Shared.NextDouble() * 1000, 2),
-                ["storage_iops"] = Math.Round(Random.Shared.NextDouble() * 10000, 2)
+                ["cpu_percent"] = 0.0,
+                ["memory_mb"] = 0.0,
+                ["network_mbps"] = 0.0,
+                ["storage_iops"] = 0.0
             };
         }
 
@@ -580,7 +580,7 @@ namespace Common.Fabric.Services
                 $"Resources allocated for {operationId}",
                 $"Execution completed with optimal parameters"
             };
-            if (Random.Shared.NextDouble() > 0.5)
+            if (false)
             {
                 outcomes.Add($"Performance optimization applied for {operationId}");
             }
@@ -635,22 +635,22 @@ namespace Common.Fabric.Services
             // Step 5: Synchronize Quantum Entanglement
             stepResults.Add(await ExecuteGenesisStepAsync(5, "Synchronize Quantum Entanglement", async () =>
             {
-                await Task.Delay(50, ct);
-                return new { entangled_pairs = Random.Shared.Next(10, 50), synchronization_fidelity = 0.95 + Random.Shared.NextDouble() * 0.05 };
+                await Task.CompletedTask;
+                return new { entangled_pairs = 0, synchronization_fidelity = 0.95 };
             }, ct));
 
             // Step 6: Deploy Atomic Swap Channels
             stepResults.Add(await ExecuteGenesisStepAsync(6, "Deploy Atomic Swap Channels", async () =>
             {
-                await Task.Delay(50, ct);
-                return new { channels_deployed = Random.Shared.Next(50, 100), total_capacity = Random.Shared.NextDouble() * 100000000 };
+                await Task.CompletedTask;
+                return new { channels_deployed = 0, total_capacity = 0.0 };
             }, ct));
 
             // Step 7: Activate AI/ML Real-Time Processing
             stepResults.Add(await ExecuteGenesisStepAsync(7, "Activate AI/ML Real-Time Processing", async () =>
             {
-                await Task.Delay(50, ct);
-                return new { processing_rate_tps = Random.Shared.Next(10000, 100000), latency_ms = Random.Shared.NextDouble() * 10 };
+                await Task.CompletedTask;
+                return new { processing_rate_tps = 0, latency_ms = 0.0 };
             }, ct));
 
             // Step 8: Execute Tactical Operations
@@ -681,7 +681,7 @@ namespace Common.Fabric.Services
                     OperationIds = new[] { "infinite-scaling", "ecosystem-expansion", "sovereign-coordination" },
                     ExpertLevel = "INFINITE"
                 }, ct);
-                return new { scaling_factor = "INFINITE", ecosystem_nodes = Random.Shared.Next(1000, 10000) };
+                return new { scaling_factor = "INFINITE", ecosystem_nodes = 0 };
             }, ct));
 
             var genesisResult = new GenesisPhase7Result
