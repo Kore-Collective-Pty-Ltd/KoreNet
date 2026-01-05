@@ -374,7 +374,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<CheckResult> CheckLedgerBucketAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real ledger bucket check requires actual ledger service integration
             return new CheckResult
             {
                 CheckType = IntegrityCheckType.LEDGER_BUCKET,
@@ -387,7 +387,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<CheckResult> CheckComplianceFlagsAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real compliance flags check requires actual compliance service integration
             return new CheckResult
             {
                 CheckType = IntegrityCheckType.COMPLIANCE_FLAGS,
@@ -400,7 +400,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<CheckResult> CheckUtilisationCapsAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real utilisation caps check requires actual utilisation service integration
             return new CheckResult
             {
                 CheckType = IntegrityCheckType.UTILISATION_CAPS,
@@ -413,7 +413,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<CheckResult> CheckPostingStatusAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real posting status check requires actual posting service integration
             return new CheckResult
             {
                 CheckType = IntegrityCheckType.POSTING_STATUS,
@@ -426,7 +426,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<CheckResult> CheckCorrespondentAckAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real correspondent ack check requires actual correspondent service integration
             return new CheckResult
             {
                 CheckType = IntegrityCheckType.CORRESPONDENT_ACK,
@@ -439,31 +439,31 @@ namespace Common.Fabric.GAPA
 
         private async Task<AnomalyRecord> DetectLedgerBucketChangedAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real ledger bucket change detection requires actual ledger service integration
             return null;
         }
 
         private async Task<AnomalyRecord> DetectComplianceFlagReintroducedAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real compliance flag detection requires actual compliance service integration
             return null;
         }
 
         private async Task<AnomalyRecord> DetectUtilisationCapAppliedAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real utilisation cap detection requires actual utilisation service integration
             return null;
         }
 
         private async Task<AnomalyRecord> DetectPostingReversedAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real posting reversal detection requires actual posting service integration
             return null;
         }
 
         private async Task<AnomalyRecord> DetectCorrespondentRejectedAsync(string globalOperationId, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real correspondent rejection detection requires actual correspondent service integration
             return null;
         }
 
