@@ -33,7 +33,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                
+                var creditId = $"CREDIT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 return Ok(new
                 {
                     success = true,
