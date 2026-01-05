@@ -876,7 +876,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("QUANTUM FLOW: Executing valuation and liquidity calculations for {TripleFlowId}", tripleFlowId);
                 await Task.CompletedTask;
 
-                // Simulate valuation calculations
+                // PendingIntegration: Real valuation calculations require actual valuation service integration
                 result.TotalValuation = 500_000_000_000_000m; // $500T USD
                 result.ValuationCurrency = "USD";
                 result.AssetValuations = new Dictionary<string, decimal>
@@ -929,7 +929,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("GLOBAL FLOW: Executing routing and bridge selection for {TripleFlowId}", tripleFlowId);
                 await Task.CompletedTask;
 
-                // Simulate routing
+                // PendingIntegration: Real routing requires actual routing service integration
                 result.SelectedRoute = "OPTIMAL_MULTI_HOP";
                 result.SelectedBridge = "KoreBridge-2.0";
                 result.RoutingPath = new List<string> { "KoreNet", "KoreBridge", "SWIFT", "TARGET_BANK" };
