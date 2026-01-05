@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/events/v1/CaseCreated.json",
+  "title": "CaseCreated Event",
+  "description": "Event emitted when a CRM case is created",
+  "allOf": [
+    { "$ref": "EventEnvelope.json" }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "CaseCreated"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "caseId",
+        "caseType",
+        "caseTitle",
+        "casePriority",
+        "createdAt",
+        "slaDeadline"
+      ],
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "description": "Unique identifier for this case"
+        },
+        "externalCaseId": {
+          "type": "string",
+          "description": "External CRM system case ID"
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Related transaction identifier (if applicable)"
+        },
+        "mismatchId": {
+          "type": "string",
+          "description": "Related mismatch identifier (if applicable)"
+        },
+        "freezeId": {
+          "type": "string",
+          "description": "Related freeze identifier (if applicable)"
+        },
+        "caseType": {
+          "type": "string",
+          "enum": [
+            "MISMATCH_INVESTIGATION",
+            "SLA_BREACH",
+            "FRAUD_INVESTIGATION",
+            "COMPLIANCE_REVIEW",
+            "DISPUTE_RESOLUTION",
+            "BENEFICIARY_VERIFICATION",
+            "PROVIDER_ISSUE",
+            "BANK_ISSUE",
+            "GENERAL_INQUIRY"
+          ],
+          "description": "Type of case"
+        },
+        "caseTitle": {
+          "type": "string",
+          "description": "Title of the case"
+        },
+        "caseDescription": {
+          "type": "string",
+          "description": "Detailed description of the case"
+        },
+        "casePriority": {
+          "type": "string",
+          "enum": ["LOW", "NORMAL", "HIGH", "URGENT", "CRITICAL"],
+          "description": "Priority of the case"
+        },
+        "caseStatus": {
+          "type": "string",
+          "enum": ["OPEN", "IN_PROGRESS", "PENDING_INFO", "ESCALATED", "RESOLVED", "CLOSED"],
+          "default": "OPEN",
+          "description": "Current status of the case"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when case was created"
+        },
+        "createdBy": {
+          "type": "object",
+          "properties": {
+            "system": {
+              "type": "string"
+            },
+            "component": {
+              "type": "string"
+            },
+            "userId": {
+              "type": "string"
+            },
+            "userName": {
+              "type": "string"
+            }
+          },
+          "description": "Who/what created the case"
+        },
+        "assignedTo": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string"
+            },
+            "userName": {
+              "type": "string"
+            },
+            "team": {
+              "type": "string"
+            }
+          },
+          "description": "Who the case is assigned to"
+        },
+        "slaDeadline": {
+          "type": "string",
+          "format": "date-time",
+          "description": "SLA deadline for case resolution"
+        },
+        "escalationLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Current escalation level"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount involved (if applicable)"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "Currency (if applicable)"
+        },
+        "relatedEntities": {
+          "type": "object",
+          "properties": {
+            "vaultId": {
+              "type": "string"
+            },
+            "beneficiaryId": {
+              "type": "string"
+            },
+            "providerId": {
+              "type": "string"
+            },
+            "bankCode": {
+              "type": "string"
+            }
+          },
+          "description": "Related entities"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tags for categorization"
+        },
+        "evidencePackId": {
+          "type": "string",
+          "description": "ID of associated evidence pack (if any)"
+        }
+      }
+    }
+  }
+}
