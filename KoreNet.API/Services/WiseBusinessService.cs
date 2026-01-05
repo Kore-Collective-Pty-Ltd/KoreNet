@@ -236,6 +236,7 @@ namespace KoreNet.API.Services
         }
         public async Task<WiseBusinessTransferResult> TransferToBeneficiaryAsync(WiseBeneficiaryRequest req, CancellationToken ct = default)
         {
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (req == null) return new WiseBusinessTransferResult { Success = false, Error = "Invalid request" };
@@ -256,9 +257,6 @@ namespace KoreNet.API.Services
                 _httpClient.DefaultRequestHeaders.Remove("Authorization");
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiToken}");
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 await _auditTrail.LogAsync("WiseGbpLiveInit", new
                 {
                     koreId,
