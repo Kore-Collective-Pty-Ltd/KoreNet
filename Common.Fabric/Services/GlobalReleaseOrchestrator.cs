@@ -837,7 +837,17 @@ namespace Common.Fabric.Services
                 }
 
                 // Execute escrow release
-                result.ReleaseExecutionResult = await _escrowService.ReleaseEscrowAsync(request.EscrowId, ct);
+                var smartContractResult = await _escrowService.ReleaseEscrowAsync(request.EscrowId, ct);
+                result.ReleaseExecutionResult = new EscrowReleaseResult
+                {
+                    Success = smartContractResult.Success,
+                    EscrowId = smartContractResult.EscrowId,
+                    TransactionHash = smartContractResult.TransactionHash,
+                    SettlementId = smartContractResult.SettlementId,
+                    ReleasedAt = smartContractResult.ReleasedAt,
+                    NewState = smartContractResult.NewState,
+                    ErrorMessage = smartContractResult.ErrorMessage
+                };
 
                 // Broadcast escrow release to ULL
                 result.ULLBroadcastResult = await BroadcastEscrowReleaseAsync(result.EscrowReleaseId, request.EscrowId, ct);
@@ -1078,8 +1088,8 @@ namespace Common.Fabric.Services
             {
                 BroadcastId = $"BROADCAST-{syncId}",
                 Success = broadcastResult.Success,
-                SuccessfulBroadcasts = broadcastResult.SuccessfulTargets,
-                FailedBroadcasts = broadcastResult.FailedTargets,
+                SuccessfulBroadcasts = broadcastResult.HubsNotified,
+                FailedBroadcasts = 0,
                 CompletedAt = DateTime.UtcNow
             };
         }
@@ -1208,7 +1218,7 @@ namespace Common.Fabric.Services
             {
                 ReleaseId = releaseId,
                 Success = recordResult.Success,
-                LedgerEntryId = recordResult.EntryId,
+                LedgerEntryId = recordResult.LedgerEntryId,
                 RecordedAt = DateTime.UtcNow
             };
         }
@@ -1223,7 +1233,7 @@ namespace Common.Fabric.Services
             {
                 ReleaseId = releaseId,
                 Success = recordResult.Success,
-                LedgerEntryId = recordResult.EntryId,
+                LedgerEntryId = recordResult.LedgerEntryId,
                 RecordedAt = DateTime.UtcNow
             };
         }
@@ -1234,15 +1244,15 @@ namespace Common.Fabric.Services
             _logger.LogInformation("Verifying available balance for {AccountId}: {Amount} {Currency}",
                 accountId, expectedAmount, currency);
 
-            var balanceResult = await _ullService.GetAvailableBalanceAsync(accountId, currency, ct);
+            var availableBalance = await _ullService.GetAvailableBalanceAsync(accountId, currency, ct);
 
             return new BalanceVerificationResult
             {
                 AccountId = accountId,
                 ExpectedAmount = expectedAmount,
-                ActualAmount = balanceResult.AvailableBalance,
+                ActualAmount = availableBalance,
                 Currency = currency,
-                Success = balanceResult.AvailableBalance >= expectedAmount,
+                Success = availableBalance >= expectedAmount,
                 VerifiedAt = DateTime.UtcNow
             };
         }
@@ -1453,8 +1463,8 @@ namespace Common.Fabric.Services
             {
                 BroadcastId = $"ESCROW-BROADCAST-{releaseId}",
                 Success = broadcastResult.Success,
-                SuccessfulBroadcasts = broadcastResult.SuccessfulTargets,
-                FailedBroadcasts = broadcastResult.FailedTargets,
+                SuccessfulBroadcasts = broadcastResult.NotifiedParties,
+                FailedBroadcasts = 0,
                 CompletedAt = DateTime.UtcNow
             };
         }
@@ -1519,7 +1529,7 @@ namespace Common.Fabric.Services
             {
                 OrchestrationId = orchestrationId,
                 Success = syncResult.Success,
-                FinalSyncHash = syncResult.SyncHash,
+                FinalSyncHash = syncResult.FinalSyncHash,
                 SyncedAt = DateTime.UtcNow
             };
         }
