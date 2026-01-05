@@ -218,7 +218,7 @@ namespace LICK.Module.Services
 
         public async Task<StressTestResult> RunStressTestAsync(StressTestRequest request)
         {
-            var testId = $"STRESS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var testId = $"TEST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("StressTestStarted", new

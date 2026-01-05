@@ -378,7 +378,7 @@ namespace Fabric.Data.Services
                 var archive = new KRPTArchiveEntity
                 {
                     Id = Guid.Empty,
-                    ArchiveId = $"ARCHIVE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    ArchiveId = $"ARCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     OriginalId = trigger.Id,
                     OriginalRecordId = trigger.TriggerId,
                     RecordType = "TRIGGER",
@@ -429,7 +429,7 @@ namespace Fabric.Data.Services
                 var archive = new KRPTArchiveEntity
                 {
                     Id = Guid.Empty,
-                    ArchiveId = $"ARCHIVE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    ArchiveId = $"ARCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     OriginalId = evt.Id,
                     OriginalRecordId = evt.EventId,
                     RecordType = "EVENT",
@@ -479,7 +479,7 @@ namespace Fabric.Data.Services
                 var archive = new KRPTArchiveEntity
                 {
                     Id = Guid.Empty,
-                    ArchiveId = $"ARCHIVE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    ArchiveId = $"ARCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     OriginalId = item.Id,
                     OriginalRecordId = item.QueueItemId,
                     RecordType = "QUEUE_ITEM",
