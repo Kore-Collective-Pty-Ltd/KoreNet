@@ -16,7 +16,6 @@ public sealed class KrptPublisher : IKrptPublisher
     private readonly IVisibilityRepairEngine _repairEngine;
     private readonly IKrptSentinelNotifier _sentinelNotifier;
     private readonly IKrptEventPublisher _eventPublisher;
-    private readonly IKrptKoreChainAnchor _koreChainAnchor;
     private readonly IKrptSentinelForwarder _sentinelForwarder;
     private readonly ILogger<KrptPublisher>? _logger;
 
@@ -25,16 +24,14 @@ public sealed class KrptPublisher : IKrptPublisher
         IVisibilityRepairEngine repairEngine,
         IKrptSentinelNotifier sentinelNotifier,
         IKrptEventPublisher eventPublisher,
-        IKrptKoreChainAnchor koreChainAnchor,
-        IKrptSentinelForwarder sentinelForwarder,
+        IKrptSentinelForwarder? sentinelForwarder = null,
         ILogger<KrptPublisher>? logger = null)
     {
         _visibilityService = visibilityService;
         _repairEngine = repairEngine;
         _sentinelNotifier = sentinelNotifier;
         _eventPublisher = eventPublisher;
-        _koreChainAnchor = koreChainAnchor;
-        _sentinelForwarder = sentinelForwarder;
+        _sentinelForwarder = sentinelForwarder ?? new NullKrptSentinelForwarder();
         _logger = logger;
 
         _logger?.LogInformation(

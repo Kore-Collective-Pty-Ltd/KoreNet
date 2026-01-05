@@ -304,7 +304,7 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
             {
                 var fatfRequest = new Common.Fabric.Compliance.FatfTravelRuleRequest
                 {
-                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionAmount = transaction.Amount,
                     Currency = transaction.Currency,
                     OriginatorInfo = new Common.Fabric.Compliance.OriginatorInfo
@@ -324,7 +324,7 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
 
             var ofacRequest = new Common.Fabric.Compliance.OfacSanctionsRequest
             {
-                RequestId = Guid.NewGuid().ToString(),
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Entities = new List<Common.Fabric.Compliance.EntityInfo>
                 {
                     new Common.Fabric.Compliance.EntityInfo

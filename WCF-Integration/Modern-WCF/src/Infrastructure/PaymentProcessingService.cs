@@ -30,7 +30,9 @@ public class PaymentProcessingService : IPaymentProcessingService
             _logger.LogInformation("Processing {Type} payment: {Amount} {Currency}",
                 request.PaymentType, request.Amount, request.Currency);
             
-            var transactionId = $"PAY-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             string? mt103 = null;
             if (request.PaymentType?.ToUpperInvariant() == "SWIFT")
@@ -115,7 +117,7 @@ public class PaymentProcessingService : IPaymentProcessingService
     {
         _logger.LogInformation("Generating PDF for payment {PaymentId}", paymentId);
         
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var pdfContent = $"Payment Receipt\nTransaction ID: {paymentId}\nDate: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}";
         return Encoding.UTF8.GetBytes(pdfContent);
@@ -123,7 +125,7 @@ public class PaymentProcessingService : IPaymentProcessingService
     
     public async Task<string> GenerateSWIFTMT103Async(PaymentRequest request, string transactionId)
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var mt103 = new StringBuilder();
         mt103.AppendLine("{1:F01KORENETZAXXX0000000000}");

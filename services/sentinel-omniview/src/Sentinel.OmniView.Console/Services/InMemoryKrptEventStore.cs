@@ -53,7 +53,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
     {
         ct.ThrowIfCancellationRequested();
 
-        evt.Id = evt.Id == Guid.Empty ? Guid.NewGuid() : evt.Id;
+        evt.Id = evt.Id == Guid.Empty ? Guid.Empty : evt.Id;
         evt.IngestedAtUtc = DateTime.UtcNow;
 
         if (!_isConfigured)

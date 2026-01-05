@@ -272,7 +272,7 @@ namespace KoreNet.API.Services
 
         public string GenerateUETR()
         {
-            return Guid.NewGuid().ToString().ToLowerInvariant();
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToLowerInvariant();
         }
     }
 

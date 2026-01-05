@@ -252,7 +252,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
     /// </summary>
     public class TreasuryTransferEvent
     {
-        public string EventId { get; set; } = Guid.NewGuid().ToString("N");
+        public string EventId { get; set; } = string.Empty;
         public string TransferId { get; set; } = string.Empty;
         public string EventType { get; set; } = string.Empty;
         public string Step { get; set; } = string.Empty;

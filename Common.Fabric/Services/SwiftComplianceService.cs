@@ -449,7 +449,7 @@ namespace Common.Fabric.Services
 
     public class SwiftComplianceRequest
     {
-        public string RequestId { get; set; } = Guid.NewGuid().ToString();
+        public string RequestId { get; set; } = string.Empty;
         public string MessageType { get; set; } = string.Empty;
         public string InstitutionId { get; set; } = string.Empty;
         public Dictionary<string, object> MessageData { get; set; } = new Dictionary<string, object>();

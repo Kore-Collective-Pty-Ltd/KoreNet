@@ -61,6 +61,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<LatticeKeyPair> GenerateKeyPairAsync(KeyGenerationParameters parameters, CancellationToken ct = default)
         {
+            var keyId = $"KEY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var n = parameters.N ?? DEFAULT_N;
@@ -69,7 +70,6 @@ namespace Common.Fabric.Services
 
                 _logger.LogInformation("Generating quantum-resistant key pair with n={N}, m={M}, q={Q}", n, m, q);
 
-                var keyId = $"QR-KEY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 var publicMatrix = GenerateRandomMatrix(n, m, q);
                 var privateMatrix = GenerateSmallMatrix(n, n, 3);
@@ -141,12 +141,12 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<LatticeEncryptionResult> EncryptAsync(LatticeEncryptionRequest request, CancellationToken ct = default)
         {
+            var encryptionId = $"ENC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Encrypting data with quantum-resistant encryption for key {KeyId}", 
                     request.PublicKey.KeyId);
 
-                var encryptionId = $"QR-ENC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 var publicMatrix = DeserializeMatrix(request.PublicKey.Matrix);
                 var b = DeserializeVector(request.PublicKey.Vector);
@@ -254,12 +254,12 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<LatticeSignatureResult> SignAsync(LatticeSignatureRequest request, CancellationToken ct = default)
         {
+            var signatureId = $"SIG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Signing data with quantum-resistant signature for key {KeyId}", 
                     request.PrivateKey.KeyId);
 
-                var signatureId = $"QR-SIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 var messageHash = ComputeSha256Hash(request.Message);
                 var privateMatrix = DeserializeMatrix(request.PrivateKey.Matrix);
@@ -365,12 +365,12 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<KeyEncapsulationResult> EncapsulateKeyAsync(KeyEncapsulationRequest request, CancellationToken ct = default)
         {
+            var kemId = $"KEM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Encapsulating key with quantum-resistant KEM for key {KeyId}", 
                     request.PublicKey.KeyId);
 
-                var kemId = $"QR-KEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 var sharedSecretBytes = new byte[32];
                 RandomNumberGenerator.Fill(sharedSecretBytes);
@@ -473,12 +473,12 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<HybridEncryptionResult> HybridEncryptAsync(HybridEncryptionRequest request, CancellationToken ct = default)
         {
+            var hybridId = $"HYBRID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Performing hybrid quantum-resistant encryption for key {KeyId}", 
                     request.LatticePublicKey.KeyId);
 
-                var hybridId = $"QR-HYB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 var kemResult = await EncapsulateKeyAsync(new KeyEncapsulationRequest
                 {

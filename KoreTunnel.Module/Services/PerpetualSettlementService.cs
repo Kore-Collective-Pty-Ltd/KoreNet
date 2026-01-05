@@ -33,7 +33,7 @@ namespace KoreTunnel.Module.Services
 
         public async Task<PerpetualSettlementResponse> ProcessPerpetualSettlementAsync(PerpetualSettlementRequest request)
         {
-            var settlementId = Guid.NewGuid().ToString();
+            var settlementId = $"SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
             
             await _auditTrail.LogAsync("PerpetualSettlementStarted", new
@@ -85,7 +85,7 @@ namespace KoreTunnel.Module.Services
 
         public async Task<ZkProofResponse> GenerateZkProofAsync(ZkProofRequest request)
         {
-            var proofId = Guid.NewGuid().ToString();
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("ZkProofGenerationStarted", new
             {
@@ -127,7 +127,7 @@ namespace KoreTunnel.Module.Services
 
         public async Task<QuantumAtomicProofResult> ProcessQuantumAtomicProofCascadeAsync(QuantumAtomicProofRequest request)
         {
-            var cascadeId = Guid.NewGuid().ToString();
+            var cascadeId = $"CASCADE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("QuantumAtomicProofCascadeStarted", new
             {

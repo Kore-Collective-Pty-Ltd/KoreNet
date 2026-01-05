@@ -550,7 +550,7 @@ namespace Common.Fabric.GAPA
 
                 var evidencePack = new GapaEvidencePack
                 {
-                    EvidenceId = $"GAPA-EVID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                    EvidenceId = "PENDING-ID",
                     GlobalOperationId = inputs.GlobalOperationId,
                     PatchType = result.PatchType,
                     BeforeSnapshot = result.BeforeSnapshot,
@@ -753,7 +753,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string GenerateCorrespondentRef(GapaInputs inputs, GapaContext context)
@@ -781,7 +781,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<Dictionary<string, object>> CaptureGovernanceSnapshotAsync(GapaInputs inputs, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real governance snapshot requires actual governance service integration
             return new Dictionary<string, object>
             {
                 ["ComplianceHold"] = false,
@@ -794,7 +794,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<Dictionary<string, object>> CaptureLedgerBucketSnapshotAsync(GapaInputs inputs, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real ledger bucket snapshot requires actual ledger service integration
             return new Dictionary<string, object>
             {
                 ["LedgerBucket"] = "PendingSettlement",
@@ -804,7 +804,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<Dictionary<string, object>> CapturePostingSnapshotAsync(GapaInputs inputs, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real posting snapshot requires actual posting service integration
             return new Dictionary<string, object>
             {
                 ["PostingStatus"] = "DEFERRED",
@@ -814,7 +814,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<Dictionary<string, object>> CaptureCorrespondentSnapshotAsync(GapaInputs inputs, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real correspondent snapshot requires actual correspondent service integration
             return new Dictionary<string, object>
             {
                 ["CorrespondentRef"] = null,
@@ -825,7 +825,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<Dictionary<string, object>> CaptureUtilisationSnapshotAsync(GapaInputs inputs, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real utilisation snapshot requires actual utilisation service integration
             return new Dictionary<string, object>
             {
                 ["UtilisationCap"] = true,
@@ -836,7 +836,7 @@ namespace Common.Fabric.GAPA
 
         private async Task<Dictionary<string, object>> CaptureFundStateSnapshotAsync(GapaInputs inputs, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask; // PendingIntegration: Real fund state snapshot requires actual fund state service integration
             return new Dictionary<string, object>
             {
                 ["FundState"] = "PENDING",
@@ -847,28 +847,28 @@ namespace Common.Fabric.GAPA
         private async Task<bool> ClearComplianceHoldAsync(GapaInputs inputs, CancellationToken ct)
         {
             _logger.LogInformation("Clearing ComplianceHold for {GlobalOperationId}", inputs.GlobalOperationId);
-            await Task.Delay(20, ct);
+            await Task.CompletedTask; // PendingIntegration: Real compliance hold clearing requires actual compliance service integration
             return true;
         }
 
         private async Task<bool> ClearEDDFlagAsync(GapaInputs inputs, CancellationToken ct)
         {
             _logger.LogInformation("Clearing EDDFlag for {GlobalOperationId}", inputs.GlobalOperationId);
-            await Task.Delay(20, ct);
+            await Task.CompletedTask; // PendingIntegration: Real EDD flag clearing requires actual EDD service integration
             return true;
         }
 
         private async Task<bool> ClearLVTReviewAsync(GapaInputs inputs, CancellationToken ct)
         {
             _logger.LogInformation("Clearing LVTReview for {GlobalOperationId}", inputs.GlobalOperationId);
-            await Task.Delay(20, ct);
+            await Task.CompletedTask; // PendingIntegration: Real LVT review clearing requires actual LVT service integration
             return true;
         }
 
         private async Task<bool> ClearCreditAuthorityPendingAsync(GapaInputs inputs, CancellationToken ct)
         {
             _logger.LogInformation("Clearing CreditAuthorityPending for {GlobalOperationId}", inputs.GlobalOperationId);
-            await Task.Delay(20, ct);
+            await Task.CompletedTask; // PendingIntegration: Real credit authority clearing requires actual credit authority service integration
             return true;
         }
 
@@ -876,14 +876,14 @@ namespace Common.Fabric.GAPA
         {
             _logger.LogInformation("Reclassifying ledger bucket to {TargetBucket} for {GlobalOperationId}",
                 targetBucket, inputs.GlobalOperationId);
-            await Task.Delay(30, ct);
+            await Task.CompletedTask; // PendingIntegration: Real ledger bucket reclassification requires actual ledger service integration
             return true;
         }
 
         private async Task<bool> ForceRealtimePostingAsync(GapaInputs inputs, CancellationToken ct)
         {
             _logger.LogInformation("Forcing realtime posting for {GlobalOperationId}", inputs.GlobalOperationId);
-            await Task.Delay(30, ct);
+            await Task.CompletedTask; // PendingIntegration: Real realtime posting requires actual posting service integration
             return true;
         }
 
@@ -891,21 +891,21 @@ namespace Common.Fabric.GAPA
         {
             _logger.LogInformation("Binding GlobalOpId to correspondent ref {CorrespondentRef} for {GlobalOperationId}",
                 correspondentRef, inputs.GlobalOperationId);
-            await Task.Delay(30, ct);
+            await Task.CompletedTask; // PendingIntegration: Real correspondent binding requires actual correspondent service integration
             return true;
         }
 
         private async Task<bool> MarkOpsCleanAsync(GapaInputs inputs, CancellationToken ct)
         {
             _logger.LogInformation("Marking ops clean for {GlobalOperationId}", inputs.GlobalOperationId);
-            await Task.Delay(20, ct);
+            await Task.CompletedTask; // PendingIntegration: Real ops marking requires actual ops service integration
             return true;
         }
 
         private async Task<bool> LiftTemporaryUtilisationCapsAsync(GapaInputs inputs, CancellationToken ct)
         {
             _logger.LogInformation("Lifting temporary utilisation caps for {GlobalOperationId}", inputs.GlobalOperationId);
-            await Task.Delay(30, ct);
+            await Task.CompletedTask; // PendingIntegration: Real utilisation cap lifting requires actual utilisation service integration
             return true;
         }
 
@@ -913,7 +913,7 @@ namespace Common.Fabric.GAPA
         {
             _logger.LogInformation("Enforcing fund states {States} for {GlobalOperationId}",
                 string.Join("|", targetStates), inputs.GlobalOperationId);
-            await Task.Delay(40, ct);
+            await Task.CompletedTask; // PendingIntegration: Real fund state enforcement requires actual fund state service integration
             return true;
         }
     }

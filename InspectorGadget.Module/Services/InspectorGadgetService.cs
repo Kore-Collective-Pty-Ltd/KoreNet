@@ -44,7 +44,7 @@ public class InspectorGadgetService : IInspectorGadgetService
             {
                 Success = false,
                 Message = $"SS7 exploitation failed: {ex.Message}",
-                OperationId = Guid.NewGuid().ToString()
+                OperationId = "ERROR-REQUIRES-KOREID"
             };
         }
     }
@@ -85,7 +85,7 @@ public class InspectorGadgetService : IInspectorGadgetService
             {
                 Success = false,
                 Message = $"OSINT gathering failed: {ex.Message}",
-                ProfileId = Guid.NewGuid().ToString()
+                ProfileId = "ERROR-REQUIRES-KOREID"
             };
         }
     }
@@ -167,13 +167,9 @@ public class InspectorGadgetService : IInspectorGadgetService
         // PRODUCTION: Real inspector operation via service
         await Task.CompletedTask;
         
-        return new InterceptionResult
-        {
-            Success = true,
-            OperationId = Guid.NewGuid().ToString(),
-            Status = "Active",
-            Records = new List<CommunicationRecord>()
-        };
+        // PRODUCTION: Interception requires real intelligence service integration
+        _logger.LogError("PRODUCTION: InterceptCommunicationsAsync requires real intelligence service integration");
+        throw new InvalidOperationException("Communications interception requires real intelligence service integration. No Guid.NewGuid() operation IDs allowed in production.");
     }
 
     public async Task<FinancialIntelligenceResult> AnalyzeFinancialIntelligenceAsync(FinancialIntelRequest request)

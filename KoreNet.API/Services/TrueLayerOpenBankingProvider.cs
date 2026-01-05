@@ -45,16 +45,16 @@ namespace KoreNet.API.Services
 
         public async Task<ConsentAuthorizationResult> CreateConsentAsync(BankConsent consent, string[] permissions)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             EnsureConfigured();
 
             try
             {
                 var scope = string.Join(" ", permissions.Select(p => p.ToLowerInvariant()));
                 var state = Guid.NewGuid().ToString("N");
-                var nonce = Guid.NewGuid().ToString("N");
 
                 consent.RedirectState = state;
-                consent.RedirectNonce = nonce;
+                consent.RedirectNonce = nonce.ToString();
                 consent.Scope = scope;
 
                 var authUrl = $"{_baseUrl}/?response_type=code&client_id={_clientId}&scope={Uri.EscapeDataString(scope)}&redirect_uri={Uri.EscapeDataString(_redirectUri!)}&state={state}&nonce={nonce}&enable_mock=false";

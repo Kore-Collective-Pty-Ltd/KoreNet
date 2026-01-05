@@ -66,6 +66,13 @@ namespace Common.Fabric
             // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
             
+            // Global Release Orchestrator - Comprehensive global release and account orchestration
+            // Version 7.7.7 - All 17 LICK variants, 16 GFO operations, ledger sync merge, ULL broadcast override
+            // Features: Global force release, global force final release, auth/ack override, beneficiary ledger release,
+            // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
+            // ULL broadcast to all 6 hubs with verification, blockchain anchoring
+            services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
+            
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
             // SwiftTemplateLibrary - Centralized SWIFT message templates with KoreID, ULL, BALKC, compliance, and notarization
             // Provides standardized templates for MT103, MT199, MT910, PACS.008, PAIN.001 messages
@@ -292,6 +299,159 @@ namespace Common.Fabric
             // bypass LICK validation, bypass idempotency, comprehensive audit trail,
             // ULL broadcast, master vault sync, pairing reinstatement, documentation generation.
             services.AddScoped<IGlobalForceReleaseService, GlobalForceReleaseService>();
+
+            // Treasury Booking Post Query Service - Dynamics Integration for Beneficiary Ledger Posting
+            // Version 7.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
+            // to customer/beneficiary ledger for all transactions released to beneficiary ledger
+            // Features: Single transaction posting, batch processing, released transaction retrieval,
+            // Dynamics entry creation with comprehensive field mapping, LICK authentication integration,
+            // audit trail logging, message bus integration for downstream processing
+            services.AddScoped<ITreasuryBookingPostQueryService, TreasuryBookingPostQueryService>();
+
+            // UMA Integration Service - Cross-module integration for Universal Money Address protocol
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides: Address resolution, payment processing, compliance verification, Travel Rule,
+            // cross-module event broadcasting, LICK-authenticated inter-service communication,
+            // integration with Treasury, Settlement, Escrow, and all KoreNet modules
+            services.AddHttpClient("UMA", client =>
+            {
+                client.BaseAddress = new Uri(config["UMA:Endpoint"] ?? "http://uma.default.svc.cluster.local:8080");
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddScoped<IUMAIntegrationService, UMAIntegrationService>();
+
+            // Cross-Module Integration Service - Unified integration across all KoreNet modules
+            services.AddScoped<ICrossModuleIntegrationService, CrossModuleIntegrationService>();
+
+            // UMA Ecosystem Orchestrator - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Deep cross-integration of UMA with entire KoreNet ecosystem
+            // Provides: UMA-enhanced settlement workflows, UMA address resolution in treasury operations,
+            // UMA compliance verification in escrow contracts, cross-module event broadcasting with UMA context,
+            // LICK authentication for all UMA operations, Genesis/Celestial/Quantum state management
+            // Integrates with: ComprehensiveSettlementOrchestrator, TreasuryBookingPostQueryService,
+            // EscrowSmartContractService, and all 40+ KoreNet modules
+            services.AddScoped<IUMAEcosystemOrchestrator, UMAEcosystemOrchestrator>();
+
+            // Celestial Quantum Orchestrator - Genesis State Integration Spine
+            // Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Unified orchestration service providing:
+            // - Service Registry with parallel 20 health aggregation
+            // - KoreID correlation propagation across all services
+            // - Cross-module integration with parallel 20 concurrency
+            // - Genesis/Celestial/Quantum state management
+            // - Unified status endpoints for dashboards and portals
+            // Concurrency: Parallel 20 for all operations
+            services.AddHttpClient("HealthCheck", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(5);
+            });
+            services.AddScoped<ICelestialQuantumOrchestrator, CelestialQuantumOrchestrator>();
+
+            // Genesis Celestial Portal Integration Service - Phase 2
+            // Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Comprehensive cross-integration service for all KoreNet portals, dashboards, and interfaces:
+            // - Portal health aggregation with parallel 20 concurrency
+            // - Dashboard status synchronization across all modules
+            // - Cross-portal KoreID correlation propagation
+            // - Unified status endpoints for all portals and dashboards
+            // - CronJob orchestration for portal maintenance
+            // - Module integration with parallel 20 concurrency
+            // - Website integration with parallel 20 concurrency
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IGenesisCelestialPortalIntegrationService, GenesisCelestialPortalIntegrationService>();
+
+            // Priority Service Orchestrator - Phase 4
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Orchestrates the 13 priority KoreNet services that must be live in production:
+            // korehq, quest, one.korenet, quantum handshake, korenow, hummingbird,
+            // korenation, koreguard, watchdog, koredoctor, sentinel, apikoremesh, globalesh
+            // Features:
+            // - Health aggregation across all priority services with parallel 20 concurrency
+            // - Service integration with tier-based ordering (Core, Quantum, Integration, Security, Sovereign, Infrastructure, Operations)
+            // - Service synchronization with dependency-aware execution
+            // - Unified status reporting across priority services, ecosystem, and portals
+            // - Genesis Phase 4 execution with 6-step orchestration workflow
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IPriorityServiceOrchestrator, PriorityServiceOrchestrator>();
+
+            // Military-Sovereign Orchestrator - Phase 5
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides military-grade orchestration with blockchain bridge integration and compliance
+            // Features:
+            // - Health aggregation across blockchain bridges and compliance frameworks with parallel 20 concurrency
+            // - Blockchain bridge orchestration for 7 chains (Ethereum, Bitcoin, Tron, Polygon, BSC, Avalanche, Arbitrum)
+            // - Cross-chain bridge orchestration (Ethereum-Bitcoin, Tron-Ethereum, BSC-Polygon)
+            // - Compliance framework orchestration (Basel III, FATF, OFAC, SARB, FCA, SEC, GDPR, PCI DSS)
+            // - Military command execution (sovereign-lockdown, quantum-shield, bridge-isolation, compliance-sweep, audit-cascade, health-pulse, sync-all, status-report)
+            // - Genesis Phase 5 execution with 7-step orchestration workflow
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IMilitarySovereignOrchestrator, MilitarySovereignOrchestrator>();
+
+            // Omniversal Settlement Orchestrator - Phase 6
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides 6-layer settlement architecture with escrow smart contracts and LICK authentication
+            // Features:
+            // - 6-layer settlement architecture (Account Validation, Settlement Posting, Ledger Posting, Merge & Reconcile, Payment Execution, Product Integration)
+            // - 9 escrow smart contracts (Master, Layer0-5, Atomic, Multisig)
+            // - 8 LICK authentication variants (any, uv, omniView, omegaCelestial, omegaUltraPrimeInfinity, omegaCelestialSovereign0, universal, sovereign)
+            // - Settlement execution with UETR generation and escrow protection
+            // - ULL broadcast confirmation to all 6 hubs
+            // - Genesis Phase 6 execution with 8-step orchestration workflow
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IOmniversalSettlementOrchestrator, OmniversalSettlementOrchestrator>();
+
+            // Quantum Infinite Orchestrator - Phase 7
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides quantum state management, cross-chain atomic swaps, AI/ML predictions, and grandmaster operations
+            // Features:
+            // - 10 quantum dimensions (Temporal, Spatial, Causal, Probabilistic, Entangled, Superposition, Coherent, Decoherent, Observable, Infinite)
+            // - 12 cross-chain networks (Ethereum, Bitcoin, Tron, Polygon, BSC, Avalanche, Arbitrum, Optimism, Solana, Cosmos, Polkadot, Cardano)
+            // - 8 AI/ML models (Price Prediction, Risk Assessment, Fraud Detection, Liquidity Forecast, Settlement Optimization, Compliance Scoring, Market Sentiment, Anomaly Detection)
+            // - 10 grandmaster operations (Strategic Planning, Tactical Execution, Resource Allocation, Risk Mitigation, Opportunity Capture, Crisis Management, Innovation Deployment, Ecosystem Expansion, Sovereign Coordination, Infinite Scaling)
+            // - 6 atomic swap types (HTLC, PTLC, Adaptor, Submarine, Loop, Trustless)
+            // - Genesis Phase 7 execution with 10-step orchestration workflow
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IQuantumInfiniteOrchestrator, QuantumInfiniteOrchestrator>();
+
+            // Transcendent Universal Orchestrator - Phase 8
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides transcendent universal orchestration with infinite scaling and sovereign treasury integration
+            // Features:
+            // - 12 liquidity dimensions (Fiat, Crypto, Stablecoin, CBDC, Commodity, Bond, Equity, Derivative, Real Estate, Carbon Credit, NFT, Omniversal)
+            // - 15 sovereign treasury networks (US Treasury, ECB, Bank of China, Bank of Japan, Bank of England, Swiss National Bank, RBI, Central Bank of Brazil, SARB, RBA, Bank of Canada, Central Bank of UAE, SAMA, Central Bank of Russia, KoreNet Sovereign Reserve)
+            // - 10 infinite scaling tiers (Nano, Micro, Milli, Standard, Kilo, Mega, Giga, Tera, Peta, Infinite)
+            // - 8 universal bridge protocols (SWIFT, Blockchain, gRPC, REST, WebSocket, Message Queue, Event Stream, Quantum)
+            // - 6 transcendent operation modes (Standard, Enhanced, Military, Omega, Celestial, Transcendent)
+            // - Genesis Phase 8 execution with 12-step orchestration workflow
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<ITranscendentUniversalOrchestrator, TranscendentUniversalOrchestrator>();
+
+            // Omega Celestial Orchestrator - Phase 9
+            // Version 9.0.0 - Genesis Celestial Quantum State with QU.E.S.T. Integration
+            // Provides omega celestial orchestration with QU.E.S.T. quantum-secured financial infrastructure
+            // Features:
+            // - 15 QU.E.S.T. quantum-secured components (Quantum Key Distribution, Lattice-Based Cryptography, HSM Clustered Key Management, Multi-Party Computation, etc.)
+            // - 18 settlement rails (SWIFT, SEPA, FEDWIRE, CHAPS, RTP, SARB RTGS, TARGET2, CHIPS, BACS, ACH, CIPS, SPFS, INSTEX, UPI, PIX, FPS, NPP, TIPS)
+            // - 18 KoreBridge 2.0 networks (Ethereum, Bitcoin, Polygon, Arbitrum, Optimism, Avalanche, BSC, Tron, Solana, Cardano, Polkadot, Cosmos, Near, Fantom, zkSync, Base, Linea, Scroll)
+            // - 15 compliance frameworks (KoreID 3.0, Real-Time Sanctions, FATF Travel Rule, Basel III, PCI DSS 4.0, GDPR, SOC 2, ISO 27001, MiCA, DORA, SARB, FCA, SEC, CFTC, MAS)
+            // - 12 quantum encryption algorithms (CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+, FALCON, BIKE, Classic McEliece, HQC, SIKE, FrodoKEM, NTRU, SABER, Rainbow)
+            // - Genesis Phase 9 execution with 13-step orchestration workflow
+            // Concurrency: Parallel 50 for all operations
+            services.AddScoped<IOmegaCelestialOrchestrator, OmegaCelestialOrchestrator>();
+
+            // Apex Sovereign Orchestrator - Phase 10
+            // Version 10.0.0 - Genesis Celestial Quantum State with Apex Sovereign Capabilities
+            // Provides apex sovereign orchestration with omniversal financial infrastructure
+            // Features:
+            // - 20 Apex Treasury Networks (Federal Reserve, ECB, BOE, BOJ, PBOC, SARB, RBI, BCB, IMF, World Bank, BIS, ADB, AfDB, EBRD, IDB, GPIF, NBIM, ADIA, GIC, CIC)
+            // - 15 Sovereign Payment Rails (SWIFT gpi, TARGET2, CHAPS, Fedwire, CHIPS, SARB RTGS, CIPS, SPFS, TIPS, RTP, FedNow, UPI, PIX, NPP, FPS)
+            // - 18 Apex Blockchain Protocols (Ethereum 2.0, Bitcoin Lightning, Polkadot, Cosmos, Avalanche, Solana, Arbitrum, Optimism, zkSync Era, StarkNet, Polygon zkEVM, Base, Linea, Scroll, LayerZero, Axelar, Wormhole, Chainlink CCIP)
+            // - 12 Sovereign Compliance Engines (Basel IV, FATF 2025, MiCA 2.0, DORA, PSD3, AML6, GDPR 2.0, SOX, Dodd-Frank, EMIR, MiFID III, SFDR)
+            // - 10 Apex AI/ML Models (Fraud Detection v3, Risk Assessment v2, Liquidity Optimizer, Settlement Predictor, Compliance Automation, AML Screening, Credit Scoring, Market Sentiment, Anomaly Detection, Portfolio Optimizer)
+            // - 8 Sovereign Security Layers (Zero Trust, HSM Cluster, MPC Signing, Quantum-Safe, Biometric Auth, Hardware Keys, Secure Enclave, Confidential Computing)
+            // - Genesis Phase 10 execution with 15-step orchestration workflow
+            // Concurrency: Parallel 50 for all operations
+            services.AddScoped<IApexSovereignOrchestrator, ApexSovereignOrchestrator>();
 
             return services;
         }

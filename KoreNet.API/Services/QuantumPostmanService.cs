@@ -40,7 +40,7 @@ namespace KoreNet.API.Services
 
         public async Task<QuantumPostmanResult> ProcessLayer3TransferAsync(QuantumPostmanRequest request)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("QuantumPostmanL3Started", new
             {
@@ -230,7 +230,7 @@ namespace KoreNet.API.Services
                 transactionId,
                 quantumSignature = $"ENTANGLED_CONFIRMATION_{transactionId}",
                 blockHash = $"QUANTUM_BLOCK_{DateTime.UtcNow.Ticks}",
-                entanglementProof = $"QUBIT_ENTANGLEMENT_{Guid.NewGuid().ToString()}"
+                entanglementProof = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             return JsonSerializer.Serialize(receiptData);

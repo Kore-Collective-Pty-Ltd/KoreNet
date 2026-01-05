@@ -26,78 +26,26 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating AI insights for context: {Context}", context);
 
-            var insight = new AIInsight
+            // PRODUCTION: AI insights requires real AI/ML model integration
+            _logger.LogError("PRODUCTION: GetAIInsightsAsync requires real AI/ML model integration");
+            
+            return await Task.FromResult(new AIInsight
             {
                 Context = context,
                 GeneratedAt = DateTime.UtcNow,
-                Confidence = 0.85 + (Random.Shared.NextDouble() * 0.15),
-                Insights = new List<string>()
-            };
-
-            switch (context.ToLower())
-            {
-                case "fraud":
-                    insight.Insights.Add("Transaction pattern shows 95% similarity to normal behavior");
-                    insight.Insights.Add("Geographic location matches historical data");
-                    insight.Insights.Add("Transaction velocity within acceptable limits");
-                    insight.Recommendation = "APPROVE with standard monitoring";
-                    break;
-
-                case "liquidity":
-                    insight.Insights.Add("Current liquidity levels are 15% above historical average");
-                    insight.Insights.Add("Predicted shortfall in 7 days based on seasonal patterns");
-                    insight.Insights.Add("Recommended preemptive liquidity injection: $2.5M");
-                    insight.Recommendation = "PREPARE liquidity adjustment";
-                    break;
-
-                case "compliance":
-                    insight.Insights.Add("All regulatory requirements met for current quarter");
-                    insight.Insights.Add("New FATF guidelines require attention in 30 days");
-                    insight.Insights.Add("Suggested policy updates: 3 items");
-                    insight.Recommendation = "REVIEW upcoming compliance changes";
-                    break;
-
-                case "performance":
-                    insight.Insights.Add("System response time 12% faster than last month");
-                    insight.Insights.Add("Peak load handling improved by 8%");
-                    insight.Insights.Add("Identified 2 potential bottlenecks for optimization");
-                    insight.Recommendation = "OPTIMIZE identified bottlenecks";
-                    break;
-
-                default:
-                    insight.Insights.Add("General system health is optimal");
-                    insight.Recommendation = "Continue monitoring";
-                    break;
-            }
-
-            return await Task.FromResult(insight);
+                Confidence = 0.0,
+                Insights = new List<string> { "AI/ML model integration required for production insights" },
+                Recommendation = "CONFIGURE real AI/ML model integration"
+            });
         }
 
         public async Task<PredictionResult> PredictLiquidityAsync(DateTime targetDate)
         {
             _logger.LogInformation("Predicting liquidity for date: {TargetDate}", targetDate);
 
-            var daysAhead = (targetDate - DateTime.UtcNow).Days;
-            var baseValue = 10000000.0;
-            var variation = Random.Shared.NextDouble() * 2000000 - 1000000;
-
-            var prediction = new PredictionResult
-            {
-                TargetDate = targetDate,
-                PredictedValue = baseValue + variation,
-                Confidence = Math.Max(0.6, 0.95 - (daysAhead * 0.01)),
-                LowerBound = baseValue + variation - 1000000,
-                UpperBound = baseValue + variation + 1000000,
-                Factors = new Dictionary<string, double>
-                {
-                    { "SeasonalTrend", 0.25 },
-                    { "HistoricalPattern", 0.35 },
-                    { "MarketConditions", 0.20 },
-                    { "PendingTransactions", 0.20 }
-                }
-            };
-
-            return await Task.FromResult(prediction);
+            // PRODUCTION: Liquidity prediction requires real ML model integration
+            _logger.LogError("PRODUCTION: PredictLiquidityAsync requires real ML model integration");
+            throw new InvalidOperationException("Liquidity prediction requires real ML model integration with historical data analysis. No Random() predictions allowed in production.");
         }
 
         public async Task<OptimizationResult> OptimizeRoutingAsync(dynamic parameters)

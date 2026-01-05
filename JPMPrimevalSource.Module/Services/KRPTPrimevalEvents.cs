@@ -72,7 +72,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var krptEvent = new PrimevalKRPTEvent
             {
-                EventId = Guid.NewGuid().ToString("N").ToUpper(),
+                EventId = Guid.Empty.ToString("N").ToUpper(),
                 EventType = eventType,
                 FlowInstanceId = flowInstanceId,
                 StepIndex = stepIndex,
@@ -83,7 +83,7 @@ namespace JPMPrimevalSource.Module.Services
                 {
                     ["source"] = "KRPTPrimevalEvents",
                     ["version"] = "7.7.7",
-                    ["correlationId"] = Guid.NewGuid().ToString("N")
+                    ["correlationId$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")
                 }
             };
 

@@ -53,7 +53,9 @@ namespace OmniView.Module.Services
         {
             _logger.LogInformation("Generating Omni-View visibility dashboard");
 
-            var dashboardId = $"DASH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: Dashboard ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GetVisibilityDashboardAsync requires real KoreID service for dashboard ID generation");
+            throw new InvalidOperationException("Dashboard ID generation requires real KoreID service integration. No Guid.NewGuid() dashboard IDs allowed in production.");
 
             var systemHealthTask = GetSystemHealthAsync(ct);
             var vaultVisibilityTask = _vaultBankTraceService.GetVaultVisibilitySummaryAsync(ct);
@@ -99,7 +101,9 @@ namespace OmniView.Module.Services
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            var reconstructionId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: Reconstruction ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ReconstructVisibilityAsync requires real KoreID service for reconstruction ID generation");
+            throw new InvalidOperationException("Reconstruction ID generation requires real KoreID service integration. No Guid.NewGuid() reconstruction IDs allowed in production.");
             _logger.LogInformation("Starting visibility reconstruction {ReconstructionId} from {FromDate} to {ToDate}", 
                 reconstructionId, fromDate, toDate);
 
@@ -262,7 +266,8 @@ namespace OmniView.Module.Services
                 {
                     var repairJob = await _repairJobService.CreateRepairJobAsync(new RepairJob
                     {
-                        JobId = $"REPAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                        // PRODUCTION: Job ID generation requires real KoreID service integration
+                        JobId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         JobType = "MissingPostingRepair",
                         Description = $"Repair missing posting: {missing.PostingId}",
                         Status = RepairJobStatus.Pending,

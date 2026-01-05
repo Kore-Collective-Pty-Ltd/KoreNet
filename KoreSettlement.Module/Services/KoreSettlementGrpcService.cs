@@ -179,9 +179,9 @@ namespace KoreSettlement.Module.Services;
         // PRODUCTION: Generate real MT910 via SWIFT Alliance Gateway
         _logger.LogInformation("PRODUCTION: Issuing MT910 confirmation message via SWIFT Alliance Gateway");
         
-        var messageId = $"MT910-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        var messageId = $"MT910-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+        var complianceId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         var settlementReference = $"SREF-{DateTime.UtcNow:yyyyMMddHHmmss}-{request.TransactionId.Substring(0, Math.Min(8, request.TransactionId.Length))}";
-        var complianceId = $"COMP-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
         
         var mt910 = new Protos.MT910
         {
@@ -233,7 +233,7 @@ namespace KoreSettlement.Module.Services;
             paymentMethod = request.PaymentMethod.ToString()
         });
 
-        var paymentId = string.IsNullOrEmpty(request.PaymentId) ? $"PAY-{Guid.NewGuid():N}" : request.PaymentId;
+        var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         return new Protos.PaymentInitiationResponse
         {
@@ -241,7 +241,7 @@ namespace KoreSettlement.Module.Services;
             PaymentId = paymentId,
             Status = "INITIATED",
             ApprovalUrl = $"https://api.korenet.cloud/settlement/approve/{paymentId}",
-            ClientSecret = $"cs_{Guid.NewGuid():N}",
+            ClientSecret = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             ExpiresAt = Timestamp.FromDateTime(DateTime.UtcNow.AddHours(24))
         };
     }
@@ -255,7 +255,7 @@ namespace KoreSettlement.Module.Services;
             settlementReference = request.SettlementReference
         });
 
-        var batchId = string.IsNullOrEmpty(request.BatchId) ? $"BATCH-{Guid.NewGuid():N}" : request.BatchId;
+        var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         var results = new List<Protos.PaymentInitiationResponse>();
         var successCount = 0;
         var failCount = 0;

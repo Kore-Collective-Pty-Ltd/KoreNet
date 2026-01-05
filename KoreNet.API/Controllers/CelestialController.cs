@@ -498,7 +498,7 @@ namespace KoreNet.API.Controllers
                 // Execute all CELESTIAL operations in sequence for full system correction
                 var results = new SentinelGodmodeResponse
                 {
-                    GodmodeId = $"SENTINEL-GODMODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    GodmodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     StartedAt = DateTime.UtcNow
                 };
 
@@ -604,11 +604,11 @@ namespace KoreNet.API.Controllers
             [FromBody] CelestialDeployInfinityRequest request,
             CancellationToken ct = default)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("CELESTIAL.DEPLOY.INFINITY+++: Deploying across entire KoreNet ecosystem");
 
-                var deploymentId = $"CELESTIAL-DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
 
                 await _auditTrail.LogAsync("CelestialDeployInfinityStarted", new
                 {

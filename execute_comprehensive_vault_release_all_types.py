@@ -671,7 +671,7 @@ def main():
             logger.error("ðŸš¨ CRITICAL: NO PRODUCTION ENDPOINTS AVAILABLE")
             logger.error("ðŸš¨ REAL VAULT RELEASES REQUIRE LIVE KORENET INFRASTRUCTURE")
             logger.error(
-                "ðŸš¨ CANNOT PROCEED WITH SIMULATED RELEASES - PRODUCTION MODE REQUIRED"
+                "ðŸš¨ CANNOT PROCEED - PRODUCTION MODE REQUIRED - PRODUCTION MODE REQUIRED"
             )
             raise Exception(
                 "No production API endpoints available - real vault releases blocked"

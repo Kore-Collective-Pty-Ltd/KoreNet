@@ -38,6 +38,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
+            var userId = $"USER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.Password))
@@ -63,7 +64,6 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Generate session token
-                var userId = Guid.NewGuid().ToString();
                 var sessionToken = GenerateSessionToken(userId, request.Email);
 
                 _logger.LogInformation("Successful login for {Email}", request.Email);

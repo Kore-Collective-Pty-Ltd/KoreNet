@@ -61,7 +61,7 @@ namespace KoreNet.API.Services
                 var jsonPayload = JsonSerializer.Serialize(quantumPayload);
                 var content = new StringContent(jsonPayload, System.Text.Encoding.UTF8, "application/json");
 
-                var transactionId = Guid.NewGuid().ToString();
+                var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 var accountHolder = request.CreditorIban == "BE55 9050 5002 6644" ? "BW Maiden" : "BLACKSTONE UK";
                 
@@ -278,7 +278,7 @@ namespace KoreNet.API.Services
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, barclaysOpenBankingUrl);
                 httpRequest.Headers.Add("x-lick-ts", timestamp);
                 httpRequest.Headers.Add("x-lick-sig", lickSignature);
-                httpRequest.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+                httpRequest.Headers.Add("x-sentinel-trace", $"BARCLAYS-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 httpRequest.Headers.Add("Authorization", $"Bearer {await GetJwtTokenAsync()}");
                 httpRequest.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
 

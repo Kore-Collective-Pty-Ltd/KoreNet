@@ -339,7 +339,7 @@ namespace Fabric.Data.Services
                 }
                 var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
                 var paymentId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                var uetr = Guid.NewGuid().ToString();
+                var uetr = _koreIdService.GenerateKoreId(KoreIdType.Message);
 
                 var transaction = new NostroTransactionEntity
                 {

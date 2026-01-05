@@ -91,7 +91,7 @@ namespace Common.Fabric.Services
 
                 // Generate unique identifiers using KoreIdService (synchronous method)
                 result.KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                result.EscrowId = $"OMEGA-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                result.EscrowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 // Initialize omniversal integration if enabled
                 if (request.EnableOmniversalOrchestration)
@@ -432,7 +432,7 @@ namespace Common.Fabric.Services
 
             try
             {
-                result.TreasuryHoldId = $"THOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                result.TreasuryHoldId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _settlementService.ReserveVaultFundsAsync(
                     request.SourceVaultId,
@@ -462,21 +462,21 @@ namespace Common.Fabric.Services
 
         private async Task<StepResult> ExecuteStep4_ComposeBankPaymentInstructionsAsync(OmegaEscrowRequest request, OmegaEscrowResult result, CancellationToken ct)
         {
+            var complianceCertNumber = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var primaryPidCode = $"PPID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var secondaryPidCode = $"SPID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("OMEGA ESCROW Step 4: Composing bank payment instructions for {EscrowId}", result.EscrowId);
 
             try
             {
-                result.Uetr = Guid.NewGuid().ToString();
-                var complianceCertNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-                var primaryPidCode = $"PID-P-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
-                var secondaryPidCode = $"PID-S-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+                result.Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 var mt103Message = ComposeMT103Message(request, result);
                 var pacs008Message = ComposePACS008Message(request, result);
 
                 var bankInstruction = new BankPaymentInstruction
                 {
-                    InstructionId = $"BINST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    InstructionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Uetr = result.Uetr,
                     KoreId = result.KoreId,
                     PaymentType = "RTGS",
@@ -613,7 +613,7 @@ namespace Common.Fabric.Services
 
                 var auditEntry = new OmegaEscrowAuditEntry
                 {
-                    AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     EscrowId = result.EscrowId,
                     Operation = "UETR_ATTACHMENT",
                     Step = "Step6",
@@ -713,7 +713,7 @@ namespace Common.Fabric.Services
                 }
 
                 result.SettlementId = releaseResult.SettlementId;
-                result.ReleaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                result.ReleaseCode = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.ClientPortalRef = $"PORTAL-{result.EscrowId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.FundsVisibleAt = DateTime.UtcNow;
 
@@ -755,7 +755,7 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("OMEGA ESCROW: Monitoring bank confirmation for UETR {Uetr} with timeout {Timeout} minutes", uetr, timeoutMinutes);
 
-            await Task.Delay(TimeSpan.FromSeconds(2), ct);
+            await Task.CompletedTask;
 
             await _auditTrail.LogAsync("OmegaEscrowBankConfirmationReceived", new
             {
@@ -835,7 +835,7 @@ namespace Common.Fabric.Services
             {
                 result.RollbackExecuted = true;
                 result.RollbackReason = reason;
-                result.IncidentRecordId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                result.IncidentRecordId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 if (result.StepStatus.Step3_TreasuryFundReservation == StepState.Completed)
                 {

@@ -178,38 +178,16 @@ public class DashboardController : ControllerBase
 
     private List<ModuleStatusData> GetModuleStatuses()
     {
-        var modules = new[] {
-            "GlobalPassport", "Symbolic", "Quest", "OneKore", "KoreHQ", "KESF", "Portal", "ITT", "Release",
-            "MASS", "SaharaSands", "RRR", "GetBack", "AfriCommodityNexus", "KoreNation", "KoreSociety",
-            "Treasury", "Governance", "Compliance", "KoreNow", "KorePulse", "KoreGuard", "Watchdog",
-            "KoreDoctor", "ApiKoreMesh", "GlobalMesh", "Swift", "SwiftCom"
-        };
-
-        return modules.Select(m => new ModuleStatusData
-        {
-            ModuleName = m,
-            Status = "OPERATIONAL",
-            LastHealthCheck = DateTime.UtcNow.AddMinutes(-Random.Shared.Next(1, 5)),
-            RequestsProcessed = Random.Shared.Next(100, 1000),
-            ErrorCount = Random.Shared.Next(0, 5),
-            AverageResponseTimeMs = Random.Shared.Next(50, 500),
-            Version = "7.7.7"
-        }).ToList();
+        // PRODUCTION: Module status requires real health check integration
+        _logger.LogError("PRODUCTION: GetModuleStatuses requires real module health check integration");
+        throw new InvalidOperationException("Module status retrieval requires real health check integration. No Random() metrics allowed in production.");
     }
 
     private List<TransactionMetrics> GetRecentTransactions()
     {
-        return Enumerable.Range(1, 10).Select(i => new TransactionMetrics
-        {
-            TransactionId = $"TXN-{Guid.NewGuid().ToString()[..8]}",
-            TransactionType = new[] { "Payment", "Transfer", "Escrow", "Compliance" }[Random.Shared.Next(4)],
-            Timestamp = DateTime.UtcNow.AddMinutes(-i * 5),
-            Status = "COMPLETED",
-            Amount = Random.Shared.Next(1000, 1000000),
-            Currency = "USD",
-            ProcessingTimeMs = Random.Shared.Next(100, 1000),
-            ModulesInvolved = new List<string> { "Treasury", "Compliance", "Settlement" }
-        }).ToList();
+        // PRODUCTION: Recent transactions requires real database integration
+        _logger.LogError("PRODUCTION: GetRecentTransactions requires real database integration");
+        throw new InvalidOperationException("Recent transactions retrieval requires real database integration. No Guid.NewGuid() transaction IDs or Random() metrics allowed in production.");
     }
 
     private List<AlertDetail> GetRecentAlerts()
@@ -235,12 +213,8 @@ public class DashboardController : ControllerBase
 
     private Dictionary<string, object> GetModuleMetrics(string moduleName)
     {
-        return new Dictionary<string, object>
-        {
-            ["RequestsPerMinute"] = Random.Shared.Next(10, 100),
-            ["AverageLatencyMs"] = Random.Shared.Next(50, 300),
-            ["ErrorRate"] = Random.Shared.NextDouble() * 2,
-            ["Uptime"] = "99.97%"
-        };
+        // PRODUCTION: Module metrics requires real metrics integration (Prometheus, OpenTelemetry)
+        _logger.LogError("PRODUCTION: GetModuleMetrics requires real metrics integration");
+        throw new InvalidOperationException($"Module metrics retrieval for '{moduleName}' requires real metrics integration (Prometheus, OpenTelemetry). No Random() metrics allowed in production.");
     }
 }

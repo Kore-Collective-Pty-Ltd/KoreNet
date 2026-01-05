@@ -17,6 +17,7 @@ namespace KoreNet.API.Middleware
         private static string? _bhbApiKey;
         private static string? _jpmApiKey;
         private static string? _barclaysApiKey;
+        private static string? _boaApiKey;
         private static DateTime _lastKeyRefresh = DateTime.MinValue;
         private static readonly TimeSpan KeyRefreshInterval = TimeSpan.FromHours(1);
 
@@ -33,13 +34,13 @@ namespace KoreNet.API.Middleware
             var host = context.Request.Host.Host.ToLowerInvariant();
 
             // Only apply to bank subdomains
-            if (!host.Contains("prologis.korenet.cloud") && 
-                !host.Contains("prologis.bank.korenet.cloud") && 
+            if (!host.Contains("prologis.bank.korenet.cloud") && 
                 !host.Contains("dstar.bank.korenet.cloud") &&
                 !host.Contains("nvc.bank.korenet.cloud") &&
                 !host.Contains("bhb.bank.korenet.cloud") &&
                 !host.Contains("jpm.bank.korenet.cloud") &&
-                !host.Contains("barclays.bank.korenet.cloud"))
+                !host.Contains("barclays.bank.korenet.cloud") &&
+                !host.Contains("boa.korenet.cloud"))
             {
                 await _next(context);
                 return;
@@ -75,10 +76,15 @@ namespace KoreNet.API.Middleware
             string? expectedApiKey = null;
             string accountType = "";
 
-            if (host.Contains("prologis.korenet.cloud") || host.Contains("prologis.bank.korenet.cloud"))
+            if (host.Contains("prologis.bank.korenet.cloud"))
             {
                 expectedApiKey = _prologisApiKey;
                 accountType = "PROLOGIS";
+            }
+            else if (host.Contains("boa.korenet.cloud"))
+            {
+                expectedApiKey = _boaApiKey;
+                accountType = "BOA";
             }
             else if (host.Contains("dstar.bank.korenet.cloud"))
             {
@@ -154,7 +160,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BOFA-AUTH] Could not fetch BOFA-PROLOGIS-API-KEY, using fallback");
                     _prologisApiKey = Environment.GetEnvironmentVariable("BOFA_PROLOGIS_API_KEY") 
-                        ?? "prologis-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                        ?? $"prologis-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch DSTAR API key
@@ -168,7 +174,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BOFA-AUTH] Could not fetch BOFA-DSTAR-API-KEY, using fallback");
                     _dstarApiKey = Environment.GetEnvironmentVariable("BOFA_DSTAR_API_KEY") 
-                        ?? "dstar-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                        ?? $"dstar-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch NVC API key
@@ -182,7 +188,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch NVC-API-KEY, using fallback");
                     _nvcApiKey = Environment.GetEnvironmentVariable("NVC_API_KEY") 
-                        ?? "nvc-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                        ?? $"nvc-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch BHB API key
@@ -196,7 +202,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch BHB-API-KEY, using fallback");
                     _bhbApiKey = Environment.GetEnvironmentVariable("BHB_API_KEY") 
-                        ?? "bhb-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                        ?? $"bhb-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch JPM API key
@@ -210,7 +216,7 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch JPM-API-KEY, using fallback");
                     _jpmApiKey = Environment.GetEnvironmentVariable("JPM_API_KEY") 
-                        ?? "jpm-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                        ?? $"jpm-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 // Fetch Barclays API key
@@ -224,7 +230,21 @@ namespace KoreNet.API.Middleware
                 {
                     _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch BARCLAYS-API-KEY, using fallback");
                     _barclaysApiKey = Environment.GetEnvironmentVariable("BARCLAYS_API_KEY") 
-                        ?? "barclays-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                        ?? $"barclays-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                }
+
+                // Fetch BOA (Bank of America) API key
+                try
+                {
+                    var boaSecret = await client.GetSecretAsync("BOA-API-KEY");
+                    _boaApiKey = boaSecret.Value.Value;
+                    _logger.LogInformation("[BOFA-AUTH] Refreshed BOA API key from Key Vault");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[BOFA-AUTH] Could not fetch BOA-API-KEY, using fallback");
+                    _boaApiKey = Environment.GetEnvironmentVariable("BOA_API_KEY") 
+                        ?? $"boa-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
                 _lastKeyRefresh = DateTime.UtcNow;
@@ -235,17 +255,19 @@ namespace KoreNet.API.Middleware
                 
                 // Use environment variables as fallback
                 _prologisApiKey ??= Environment.GetEnvironmentVariable("BOFA_PROLOGIS_API_KEY") 
-                    ?? "prologis-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                    ?? $"prologis-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _dstarApiKey ??= Environment.GetEnvironmentVariable("BOFA_DSTAR_API_KEY") 
-                    ?? "dstar-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                    ?? $"dstar-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _nvcApiKey ??= Environment.GetEnvironmentVariable("NVC_API_KEY") 
-                    ?? "nvc-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                    ?? $"nvc-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _bhbApiKey ??= Environment.GetEnvironmentVariable("BHB_API_KEY") 
-                    ?? "bhb-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                    ?? $"bhb-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _jpmApiKey ??= Environment.GetEnvironmentVariable("JPM_API_KEY") 
-                    ?? "jpm-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                    ?? $"jpm-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _barclaysApiKey ??= Environment.GetEnvironmentVariable("BARCLAYS_API_KEY") 
-                    ?? "barclays-dev-key-" + Guid.NewGuid().ToString("N")[..16];
+                    ?? $"barclays-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                _boaApiKey ??= Environment.GetEnvironmentVariable("BOA_API_KEY") 
+                    ?? $"boa-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
         }
     }

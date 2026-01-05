@@ -50,7 +50,7 @@ namespace Common.Fabric.Services
         {
             var result = new ValidationPipelineResult
             {
-                ValidationId = Guid.NewGuid().ToString(),
+                ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartTime = DateTime.UtcNow,
                 Layers = new List<ValidationLayer>()
             };
@@ -171,7 +171,7 @@ namespace Common.Fabric.Services
         {
             var result = new ValidationPipelineResult
             {
-                ValidationId = Guid.NewGuid().ToString(),
+                ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartTime = DateTime.UtcNow
             };
             
@@ -225,7 +225,7 @@ namespace Common.Fabric.Services
         {
             var result = new ValidationPipelineResult
             {
-                ValidationId = Guid.NewGuid().ToString(),
+                ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartTime = DateTime.UtcNow
             };
             
@@ -270,7 +270,7 @@ namespace Common.Fabric.Services
         {
             var result = new ValidationPipelineResult
             {
-                ValidationId = Guid.NewGuid().ToString(),
+                ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartTime = DateTime.UtcNow
             };
             
@@ -323,7 +323,7 @@ namespace Common.Fabric.Services
         {
             var result = new ValidationPipelineResult
             {
-                ValidationId = Guid.NewGuid().ToString(),
+                ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartTime = DateTime.UtcNow
             };
             
@@ -393,7 +393,7 @@ namespace Common.Fabric.Services
         {
             var result = new ValidationPipelineResult
             {
-                ValidationId = Guid.NewGuid().ToString(),
+                ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartTime = DateTime.UtcNow
             };
             

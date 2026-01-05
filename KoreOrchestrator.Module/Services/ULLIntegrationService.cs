@@ -96,9 +96,7 @@ public class ULLIntegrationService : IULLIntegrationService
 
     private string GenerateAnchorHash(ULLBroadcastRequest request)
     {
-        var data = $"{request.KoreId}|{request.EventType}|{request.Timestamp}";
-        using var sha256 = System.Security.Cryptography.SHA256.Create();
-        var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(data));
-        return Convert.ToHexString(hashBytes).ToLower();
+        _logger.LogError("PRODUCTION: GenerateAnchorHash requires real blockchain anchoring");
+        throw new InvalidOperationException($"ULL anchor hash generation requires real blockchain anchoring integration. No local SHA256 hash generation allowed in production. KoreId: {request.KoreId}");
     }
 }

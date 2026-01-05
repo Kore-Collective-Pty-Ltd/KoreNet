@@ -146,9 +146,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("activate-existing")]
         public async Task<IActionResult> ActivateExistingAccountCreditLine([FromBody] ExistingAccountCreditLineRequest request)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var operationId = Guid.NewGuid().ToString();
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
 
                 _logger.LogInformation("Activating credit line on existing account: {BankName} {AccountNumber} - {Amount} {Currency}",

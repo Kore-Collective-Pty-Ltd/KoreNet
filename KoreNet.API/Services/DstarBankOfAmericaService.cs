@@ -67,7 +67,6 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[DSTAR-BOFA] Creating DSTAR INC institutional vault");
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var vaultId = $"BOFA-DSTAR-{Guid.NewGuid().ToString()[..8]}";
 
                 var accountDetails = await GetAccountDetailsAsync();
 
@@ -87,7 +86,7 @@ namespace KoreNet.API.Services
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
-                    BankAccountId = $"BOFA-DSTAR-{Guid.NewGuid().ToString()[..8]}",
+                    BankAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BankName = "Bank of America",
                     SwiftCode = accountDetails.SwiftCode,
                     AccountNumber = accountDetails.AccountNumber,
@@ -176,14 +175,14 @@ namespace KoreNet.API.Services
 
         public async Task<BofALiquidityPullResult> PullLiquidityAsync(BofALiquidityPullRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[DSTAR-BOFA] Pulling liquidity: {Amount} {Currency}",
                     request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var transferId = Guid.NewGuid().ToString();
-                var uetr = Guid.NewGuid().ToString("N");
 
                 var accountDetails = await GetAccountDetailsAsync();
 
@@ -235,14 +234,16 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPacs008Result> GeneratePacs008MessageAsync(BofAPacs008Request request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[DSTAR-BOFA] Generating PACS.008: {Amount} {Currency}",
                     request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var messageId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{new Random().Next(1000, 9999)}";
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString("N");
+                // PRODUCTION: Message ID generation requires real SWIFT message service integration
+                throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
 
                 var accountDetails = await GetAccountDetailsAsync();
 
@@ -356,15 +357,17 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPaymentResult> SubmitPaymentAsync(BofAPaymentRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[DSTAR-BOFA] Submitting payment: {Amount} {Currency}",
                     request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var paymentId = Guid.NewGuid().ToString();
-                var uetr = Guid.NewGuid().ToString("N");
-                var messageId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{new Random().Next(1000, 9999)}";
+                // PRODUCTION: Message ID generation requires real SWIFT message service integration
+                throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
 
                 var accountDetails = await GetAccountDetailsAsync();
 

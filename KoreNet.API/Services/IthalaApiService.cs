@@ -98,7 +98,7 @@ namespace KoreNet.API.Services
 
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
 
-                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
 
 
@@ -122,7 +122,7 @@ namespace KoreNet.API.Services
 
                         Success = true,
 
-                        TransferId = result.GetProperty("transferId").GetString() ?? Guid.NewGuid().ToString(),
+                        TransferId = result.TryGetProperty("transferId", out var prop) ? prop.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
 
                         Message = "Ithala vault to account transfer completed successfully"
 

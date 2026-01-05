@@ -263,18 +263,9 @@ public class ApiMeshService : IApiMeshService
 
     private ServiceEndpoint SelectEndpoint(List<ServiceEndpoint> endpoints)
     {
-        var totalWeight = endpoints.Sum(e => e.Weight);
-        var random = new Random().Next(totalWeight);
-        var cumulative = 0;
-
-        foreach (var endpoint in endpoints)
-        {
-            cumulative += endpoint.Weight;
-            if (random < cumulative)
-                return endpoint;
-        }
-
-        return endpoints.First();
+        // PRODUCTION: Endpoint selection requires cryptographically secure random number generator for load balancing
+        _logger.LogError("PRODUCTION: SelectEndpoint requires cryptographically secure random number generator");
+        throw new InvalidOperationException("Endpoint selection requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator) for production load balancing. No Random() endpoint selection allowed in production.");
     }
 
     private void RecordFailure(string serviceName)

@@ -56,7 +56,7 @@ namespace KoreNet.Tests.GAPA
             _koreChainClientMock.Setup(x => x.AnchorTamperLockAsync(It.IsAny<AnchorRequest>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new AnchorResult(
                     "0x1234567890abcdef",
-                    "TX-" + Guid.NewGuid().ToString("N")[..16],
+                    "TX-$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..16],
                     DateTimeOffset.UtcNow,
                     "ethereum-mainnet",
                     "{\"anchored\": true}"
@@ -85,12 +85,12 @@ namespace KoreNet.Tests.GAPA
         {
             return new SccIssuanceRequest
             {
-                GlobalOperationId = $"OP-{Guid.NewGuid():N}",
+                GlobalOperationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 LedgerId = "LEDGER-001",
                 AccountId = "ACCOUNT-001",
-                VaultId = "VAULT-" + Guid.NewGuid().ToString("N")[..24].ToUpper(),
-                KoreId = "KORE-" + Guid.NewGuid().ToString("N")[..24].ToUpper(),
-                Uetr = Guid.NewGuid().ToString().ToUpper(),
+                VaultId = "VAULT-$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..24].ToUpper(),
+                KoreId = "KORE-$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..24].ToUpper(),
+                Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToUpper(),
                 Currency = "EUR",
                 Region = "EMEA",
                 Correspondent = "HSBC",

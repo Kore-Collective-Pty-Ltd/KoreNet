@@ -136,6 +136,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentInitiationResult> InitiatePaymentAsync(PaymentInitiationRequest request, string region)
         {
+            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 await _auditTrail.LogAsync("open_banking_payment_initiation", new
@@ -146,7 +147,6 @@ namespace KoreNet.API.Services
                     region
                 });
 
-                var paymentId = Guid.NewGuid().ToString();
                 var settlementReference = $"OB_{region}_{DateTime.UtcNow:yyyyMMdd}_{paymentId[..8]}";
 
                 var quantumRequest = new BarclaysWiseRoutingRequest
@@ -230,7 +230,7 @@ namespace KoreNet.API.Services
 
                 var consent = new BankConsent
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Guid.Empty,
                     UserId = request.UserId,
                     ConsentId = request.ConsentId,
                     Provider = _provider.ProviderName,

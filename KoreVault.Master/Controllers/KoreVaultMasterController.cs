@@ -298,7 +298,7 @@ namespace KoreVault.Master.Controllers
         {
             var validationReport = new SystemValidationReport
             {
-                ValidationId = Guid.NewGuid().ToString(),
+                ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 ValidationTime = DateTime.UtcNow,
                 ModulesValidated = modules == "all" ? new[] { "payment", "compliance", "arbitrage", "quantum" } : modules.Split(','),
                 ComplianceLevel = compliance,
@@ -331,7 +331,7 @@ namespace KoreVault.Master.Controllers
 
                 var result = new ForceCreditResponse
                 {
-                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "COMPLETED",
                     Reference = request.Reference,
                     Amount = request.Amount,

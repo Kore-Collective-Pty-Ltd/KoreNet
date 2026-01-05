@@ -24,43 +24,11 @@ namespace KoreCard.Module.Services
             _logger = logger;
         }
 
-        public async Task<Dictionary<string, object>> ProvisionTokenAsync(ProvisionTokenRequest request)
+        public Task<Dictionary<string, object>> ProvisionTokenAsync(ProvisionTokenRequest request)
         {
-            try
-            {
-                var tokenId = _koreIdService.GenerateTransactionKoreId();
-
-                _logger.LogInformation("Provisioning token {TokenId} for card {CardKoreId} on device {DeviceType}",
-                    tokenId, request.CardKoreId, request.DeviceType);
-
-                var tokenData = new Dictionary<string, object>
-                {
-                    ["tokenId"] = tokenId,
-                    ["cardKoreId"] = request.CardKoreId,
-                    ["deviceType"] = request.DeviceType,
-                    ["status"] = "active",
-                    ["provisionedAt"] = DateTime.UtcNow,
-                    ["expiresAt"] = DateTime.UtcNow.AddYears(2),
-                    ["tokenReferenceId"] = $"TKN-{Guid.NewGuid().ToString()[..8].ToUpper()}"
-                };
-
-                await _auditTrail.LogAsync("TokenProvisioned", new
-                {
-                    tokenId,
-                    cardKoreId = request.CardKoreId,
-                    deviceType = request.DeviceType,
-                    certificateFingerprint = request.CertificateFingerprint,
-                    metadata = request.Metadata
-                });
-
-                return tokenData;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error provisioning token for card {CardKoreId}: {Message}", request.CardKoreId, ex.Message);
-                await _auditTrail.LogAsync("TokenProvisioningError", new { error = ex.Message, request });
-                throw;
-            }
+            // PRODUCTION: Token provisioning requires real tokenization service integration (Visa VTS, Mastercard MDES)
+            _logger.LogError("PRODUCTION: ProvisionTokenAsync requires real tokenization service integration");
+            throw new InvalidOperationException($"Token provisioning requires real tokenization service integration (Visa VTS, Mastercard MDES). No Guid.NewGuid() token reference ID generation allowed in production. CardKoreId: {request.CardKoreId}");
         }
 
         public async Task SuspendTokenAsync(string tokenId)
@@ -83,36 +51,11 @@ namespace KoreCard.Module.Services
             }
         }
 
-        public async Task<Dictionary<string, object>> ValidateTokenTransactionAsync(string tokenId, Dictionary<string, object> cryptogram)
+        public Task<Dictionary<string, object>> ValidateTokenTransactionAsync(string tokenId, Dictionary<string, object> cryptogram)
         {
-            try
-            {
-                _logger.LogInformation("Validating token transaction for token {TokenId}", tokenId);
-
-                var validationResult = new Dictionary<string, object>
-                {
-                    ["tokenId"] = tokenId,
-                    ["valid"] = true,
-                    ["validatedAt"] = DateTime.UtcNow,
-                    ["cryptogramValid"] = true,
-                    ["transactionAllowed"] = true
-                };
-
-                await _auditTrail.LogAsync("TokenTransactionValidated", new
-                {
-                    tokenId,
-                    cryptogramPresent = cryptogram.Count > 0,
-                    validationResult = "approved"
-                });
-
-                return validationResult;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error validating token transaction for token {TokenId}: {Message}", tokenId, ex.Message);
-                await _auditTrail.LogAsync("TokenTransactionValidationError", new { error = ex.Message, tokenId });
-                throw;
-            }
+            // PRODUCTION: Token transaction validation requires real tokenization service cryptogram validation
+            _logger.LogError("PRODUCTION: ValidateTokenTransactionAsync requires real tokenization service cryptogram validation");
+            throw new InvalidOperationException($"Token transaction validation requires real tokenization service cryptogram validation (Visa VTS, Mastercard MDES). No hardcoded validation results allowed in production. TokenId: {tokenId}");
         }
     }
 }

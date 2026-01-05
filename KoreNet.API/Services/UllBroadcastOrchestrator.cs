@@ -51,7 +51,7 @@ namespace KoreNet.API.Services
             {
                 KoreId = request.KoreId,
                 BroadcastedAt = DateTime.UtcNow,
-                SystemResults = new List<SystemBroadcastResult>(),
+                SystemResults = new List<Models.SystemBroadcastResult>(),
                 Errors = new List<string>()
             };
 
@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+                var uetr = request.Uetr ?? $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var pid = request.Pid ?? request.KoreId;
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -128,14 +128,14 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<SystemBroadcastResult> BroadcastToSystemAsync(
+        private async Task<Models.SystemBroadcastResult> BroadcastToSystemAsync(
             UllBroadcastRequest request,
             string systemName,
             CancellationToken ct)
         {
             _logger.LogInformation("Broadcasting to system: {SystemName}", systemName);
 
-            var systemResult = new SystemBroadcastResult
+            var systemResult = new Models.SystemBroadcastResult
             {
                 SystemName = systemName,
                 BroadcastedAt = DateTime.UtcNow
@@ -143,7 +143,7 @@ namespace KoreNet.API.Services
 
             try
             {
-                var messageId = $"MSG-{systemName.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 systemResult.MessageId = messageId;
 
                 var broadcastData = new

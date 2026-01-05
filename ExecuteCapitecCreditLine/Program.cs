@@ -54,7 +54,7 @@ namespace ExecuteCapitecCreditLine
                 InitialFunding = 500_000 // R500k
             };
 
-            var operationKoreId = Guid.NewGuid().ToString();
+            var operationKoreId = $"KORE-{DateTimeOffset.UtcNow.ToUnixTimeSeconds():X8}-CAPITEC";
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var lickSignature = "server-side-execution"; // Bypass LICK validation for server-side
 
@@ -132,7 +132,7 @@ namespace ExecuteCapitecCreditLine
         public string GenerateEntityKoreId()
         {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var uniqueId = Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper();
+            var uniqueId = $"{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             return $"KORE-{timestamp:X8}-{uniqueId}";
         }
         public string GenerateKoreId() => GenerateEntityKoreId();

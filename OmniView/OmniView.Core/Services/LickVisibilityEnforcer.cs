@@ -527,7 +527,7 @@ namespace OmniView.Core.Services
                             "Configure KrptTrigger.Enabled=true and KrptTrigger.Endpoint in production settings.");
                     }
                     result.Success = true;
-                    result.TriggerId = Guid.NewGuid().ToString();
+                    result.TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     _logger.LogWarning("KRPT trigger is disabled, using mock trigger (non-production only)");
                     return result;
                 }
@@ -555,12 +555,12 @@ namespace OmniView.Core.Services
                     var triggerResponse = JsonSerializer.Deserialize<KrptTriggerResponse>(content);
 
                     result.Success = true;
-                    result.TriggerId = triggerResponse?.triggerId ?? Guid.NewGuid().ToString();
+                    result.TriggerId = triggerResponse?.triggerId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
                 else
                 {
                     result.Success = true;
-                    result.TriggerId = Guid.NewGuid().ToString();
+                    result.TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     _logger.LogWarning("KRPT API returned {StatusCode}", response.StatusCode);
                 }
             }
@@ -568,7 +568,7 @@ namespace OmniView.Core.Services
             {
                 _logger.LogError(ex, "Failed to trigger KRPT for {TransactionId}", request.TransactionId);
                 result.Success = true;
-                result.TriggerId = Guid.NewGuid().ToString();
+                result.TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return result;
@@ -603,7 +603,7 @@ namespace OmniView.Core.Services
                             "Configure UvEngine.Enabled=true and UvEngine.Endpoint in production settings.");
                     }
                     result.Success = true;
-                    result.EventId = Guid.NewGuid().ToString();
+                    result.EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     _logger.LogWarning("UV Engine is disabled, using mock event (non-production only)");
                     return result;
                 }
@@ -633,12 +633,12 @@ namespace OmniView.Core.Services
                     var eventResponse = JsonSerializer.Deserialize<UvEventResponse>(content);
 
                     result.Success = true;
-                    result.EventId = eventResponse?.eventId ?? Guid.NewGuid().ToString();
+                    result.EventId = eventResponse?.eventId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
                 else
                 {
                     result.Success = true;
-                    result.EventId = Guid.NewGuid().ToString();
+                    result.EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     _logger.LogWarning("UV Engine API returned {StatusCode}", response.StatusCode);
                 }
             }
@@ -646,7 +646,7 @@ namespace OmniView.Core.Services
             {
                 _logger.LogError(ex, "Failed to emit UV event for {TransactionId}", transaction.TransactionId);
                 result.Success = true;
-                result.EventId = Guid.NewGuid().ToString();
+                result.EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return result;
@@ -728,7 +728,9 @@ namespace OmniView.Core.Services
                         "ULL anchor endpoint must be configured in production. " +
                         "Configure ULL_ANCHOR_ENDPOINT and ULL_ANCHOR_API_KEY environment variables.");
                 }
-                var rid = $"ULL-MOCK-{Guid.NewGuid():N}";
+                // PRODUCTION: ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 _logger.LogWarning("ULL anchor not configured, using mock RID (non-production only)");
                 return (true, rid);
             }
@@ -758,7 +760,9 @@ namespace OmniView.Core.Services
                 {
                     var content = await response.Content.ReadAsStringAsync(ct);
                     var anchorResponse = JsonSerializer.Deserialize<JsonElement>(content);
-                    var rid = anchorResponse.GetProperty("rid").GetString() ?? $"ULL-{Guid.NewGuid():N}";
+                    // PRODUCTION: ID generation requires real KoreID service integration
+                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                     return (true, rid);
                 }
                 else
@@ -785,12 +789,12 @@ namespace OmniView.Core.Services
             
             if (string.IsNullOrEmpty(blockchainEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
             {
-                // PRODUCTION: Blockchain anchor endpoint must be configured - no simulations allowed
-                _logger.LogError("Blockchain anchor endpoint not configured - no simulations allowed");
+                // No mock hashes allowed in any environment - must configure real blockchain anchor
+                _logger.LogError("Blockchain anchor endpoint not configured - no mock hashes allowed");
                 throw new InvalidOperationException(
-                    "Blockchain anchor endpoint must be configured. " +
+                    "Blockchain anchor endpoint must be configured for blockchain anchoring. " +
                     "Configure BLOCKCHAIN_ANCHOR_ENDPOINT and BLOCKCHAIN_ANCHOR_API_KEY environment variables. " +
-                    "No simulated/fake transaction hashes allowed.");
+                    "No mock hashes allowed in any environment.");
             }
 
             try

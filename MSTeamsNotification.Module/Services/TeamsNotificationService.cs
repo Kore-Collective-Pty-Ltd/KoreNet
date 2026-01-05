@@ -98,7 +98,9 @@ public class TeamsNotificationService : ITeamsNotificationService
     {
         _logger.LogInformation("Registering channel {Name}", registration.Name);
         
-        var channelId = $"CH-{Guid.NewGuid():N}".Substring(0, 12);
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var channel = new NotificationChannel(
             channelId,
             registration.Name,
@@ -249,7 +251,7 @@ public class TeamsNotificationService : ITeamsNotificationService
             
             var success = response.IsSuccessStatusCode;
             _history.Add(new NotificationRecord(
-                $"NOT-{Guid.NewGuid():N}".Substring(0, 16),
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 16),
                 channel.ChannelId,
                 title,
                 DateTime.UtcNow,
@@ -264,7 +266,7 @@ public class TeamsNotificationService : ITeamsNotificationService
         {
             _logger.LogError(ex, "Failed to send notification to channel {ChannelId}", channel.ChannelId);
             _history.Add(new NotificationRecord(
-                $"NOT-{Guid.NewGuid():N}".Substring(0, 16),
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 16),
                 channel.ChannelId,
                 title,
                 DateTime.UtcNow,

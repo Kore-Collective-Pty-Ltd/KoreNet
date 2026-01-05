@@ -315,7 +315,7 @@ namespace Common.Fabric.GBCC
 
         public static string Generate()
         {
-            return $"GBCC-REF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
     }
 

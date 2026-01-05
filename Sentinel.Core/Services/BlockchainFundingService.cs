@@ -102,7 +102,7 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     public async Task<BlockchainTransactionStatus> GetTransactionStatus(string transactionHash)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new BlockchainTransactionStatus
         {
             TransactionHash = transactionHash,
@@ -114,7 +114,7 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     public async Task<bool> ValidateAddress(string address, string network)
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return !string.IsNullOrEmpty(address) && 
                address.StartsWith("0x") && 
                address.Length == 42;

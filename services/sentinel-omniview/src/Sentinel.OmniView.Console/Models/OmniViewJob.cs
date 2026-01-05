@@ -2,7 +2,9 @@ namespace Sentinel.OmniView.Console.Models;
 
 public sealed class OmniViewJob
 {
-    public string JobRunId { get; set; } = Guid.NewGuid().ToString("N").ToUpper();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string KrptId { get; set; } = string.Empty;
     public OmniViewJobMode Mode { get; set; } = OmniViewJobMode.STANDARD;
     public OmniViewJobStatus Status { get; set; } = OmniViewJobStatus.Pending;

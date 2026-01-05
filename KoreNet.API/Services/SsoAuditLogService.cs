@@ -52,7 +52,7 @@ namespace KoreNet.API.Services
             {
                 var logEntry = new SsoAuditLogEntry
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Timestamp = DateTime.UtcNow,
                     Email = email,
                     EventType = eventType,
@@ -123,7 +123,7 @@ namespace KoreNet.API.Services
             {
                 var logEntry = new SsoAuditLogEntry
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Timestamp = DateTime.UtcNow,
                     Email = email,
                     EventType = transactionType,

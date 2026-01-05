@@ -255,7 +255,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                         "Source of Funds Verification"
                     },
                     Flags = new List<AMLFlag>(),
-                    CertificateNumber = $"AML-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
+                    CertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     ValidatedAt = DateTime.UtcNow
                 };
 

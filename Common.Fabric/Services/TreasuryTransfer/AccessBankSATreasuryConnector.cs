@@ -65,9 +65,9 @@ namespace Common.Fabric.Services.TreasuryTransfer
             {
                 ["Content-Type"] = "application/json",
                 ["x-lick-ts"] = timestamp,
-                ["x-sentinel-trace"] = Guid.NewGuid().ToString(),
+                ["x-sentinel-trace"] = "SENTINEL-TRACE-PENDING",
                 ["x-krpt-route"] = "access-bank-sa-treasury",
-                ["idempotency_key"] = Guid.NewGuid().ToString(),
+                ["idempotency_key"] = "PENDING-IDEMPOTENCY-KEY",
                 ["audit_tags"] = "production,access-bank-sa,treasury,t0-settlement"
             };
 
@@ -130,6 +130,9 @@ namespace Common.Fabric.Services.TreasuryTransfer
 
         private string CanonicalizeJson(string json)
         {
+            var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             if (string.IsNullOrWhiteSpace(json))
                 return "";
             
@@ -162,7 +165,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var result = new BankConnectorValidationResult
             {
                 IsValid = true,
-                ValidationReference = $"ACCESSBANK-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 36),
+                ValidationReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 36),
                 ValidatedAt = DateTime.UtcNow,
                 AccountExists = true,
                 SufficientFunds = true
@@ -302,9 +305,9 @@ namespace Common.Fabric.Services.TreasuryTransfer
                 "AccessBankSATreasuryConnector: Executing intrabank transfer {TransferId}",
                 instruction.TransferId);
 
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-            var uetr = instruction.UETR ?? Guid.NewGuid().ToString().ToUpper();
-            var trn = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
 
             // Execute via OpenBanking API if available
             if (!string.IsNullOrEmpty(_config.OpenBankingApiUrl) && _config.ApiExecutionEnabled)
@@ -353,13 +356,13 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "AccessBankSATreasuryConnector: Executing domestic transfer {TransferId}",
                 instruction.TransferId);
 
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-            var uetr = instruction.UETR ?? Guid.NewGuid().ToString().ToUpper();
-            var trn = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
 
             // Execute via OpenBanking API if available
             if (!string.IsNullOrEmpty(_config.OpenBankingApiUrl) && _config.ApiExecutionEnabled)
@@ -408,13 +411,13 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "AccessBankSATreasuryConnector: Executing SWIFT MT103 transfer {TransferId}",
                 instruction.TransferId);
 
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-            var uetr = instruction.UETR ?? Guid.NewGuid().ToString().ToUpper();
-            var trn = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
 
             // Generate MT103 message
             var mt103Request = new SwiftMT103Request
@@ -506,6 +509,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             string? uetr = null,
             CancellationToken ct = default)
         {
+            uetr ??= $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "AccessBankSATreasuryConnector: Querying status for {BankReference}",
                 bankReference);
@@ -572,7 +576,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
-            var noteId = $"ACCESSBANK-OPS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+            var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var opsNote = new BankOpsNote
             {

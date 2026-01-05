@@ -26,7 +26,7 @@ public class ApiKoreMeshIntegrationService : FabricIntegrationBase, IApiKoreMesh
 
         var response = new ApiKoreMeshResponse
         {
-            RouteId = $"APIKOREMESH-{Guid.NewGuid():N}",
+            RouteId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "ROUTED",
             TargetService = "korenet-api",
             ResponseTimeMs = 45
@@ -43,7 +43,7 @@ public class ApiKoreMeshIntegrationService : FabricIntegrationBase, IApiKoreMesh
 
         var response = new ApiKoreMeshResponse
         {
-            RouteId = $"APIKOREMESH-STATUS-{Guid.NewGuid():N}",
+            RouteId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "OPERATIONAL",
             TargetService = "ALL",
             ResponseTimeMs = 15

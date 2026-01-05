@@ -71,51 +71,11 @@ namespace KoreCard.Module.Services
             }
         }
 
-        public async Task<Dictionary<string, object>> ReconcileSettlementAsync(Dictionary<string, object> reconciliationData)
+        public Task<Dictionary<string, object>> ReconcileSettlementAsync(Dictionary<string, object> reconciliationData)
         {
-            try
-            {
-                _logger.LogInformation("Reconciling settlement data");
-
-                var reconciliationId = Guid.NewGuid().ToString();
-                var date = DateTime.UtcNow.Date;
-
-                var transactions = await _dbContext.CardTransactions
-                    .Where(t => t.SettledAt.HasValue && t.SettledAt.Value.Date == date)
-                    .ToListAsync();
-
-                var totalSettled = transactions.Sum(t => t.Amount);
-                var transactionCount = transactions.Count;
-
-                var reconciliationResult = new Dictionary<string, object>
-                {
-                    ["reconciliationId"] = reconciliationId,
-                    ["date"] = date.ToString("yyyy-MM-dd"),
-                    ["status"] = "completed",
-                    ["totalTransactions"] = transactionCount,
-                    ["totalAmount"] = totalSettled,
-                    ["matchedTransactions"] = transactionCount,
-                    ["unmatchedTransactions"] = 0,
-                    ["discrepancies"] = new List<object>(),
-                    ["reconciledAt"] = DateTime.UtcNow
-                };
-
-                await _auditTrail.LogAsync("SettlementReconciled", new
-                {
-                    reconciliationId,
-                    date = date.ToString("yyyy-MM-dd"),
-                    totalTransactions = transactionCount,
-                    totalAmount = totalSettled
-                });
-
-                return reconciliationResult;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error reconciling settlement: {Message}", ex.Message);
-                await _auditTrail.LogAsync("SettlementReconciliationError", new { error = ex.Message, reconciliationData });
-                throw;
-            }
+            // PRODUCTION: Settlement reconciliation requires real card network reconciliation service integration
+            _logger.LogError("PRODUCTION: ReconcileSettlementAsync requires real card network reconciliation service");
+            throw new InvalidOperationException("Settlement reconciliation requires real card network reconciliation service integration (Visa/Mastercard settlement APIs). No Guid.NewGuid() reconciliation ID generation or hardcoded match results allowed in production.");
         }
 
         public async Task<Dictionary<string, object>> GetDailySettlementReportAsync(string? date)

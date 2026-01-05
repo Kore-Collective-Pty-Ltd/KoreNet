@@ -129,7 +129,7 @@ public class AdminController : ControllerBase
         {
             var newUser = new
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Username = request.Username,
                 Email = request.Email,
                 Role = request.Role,

@@ -91,7 +91,7 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Clear();
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
             var response = await _httpClient.PostAsync(transferUrl, content);
 
@@ -113,7 +113,7 @@ namespace KoreNet.API.Services
                 return new AbsaTransferResult
                 {
                     Success = true,
-                    TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : Guid.NewGuid().ToString(),
+                    TransferId = result.TryGetProperty("transfer_id", out var tid) ? tid.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     Message = "Transfer completed successfully"
                 };
             }
@@ -136,4 +136,5 @@ namespace KoreNet.API.Services
             }
         }
     }
-}
+}
+

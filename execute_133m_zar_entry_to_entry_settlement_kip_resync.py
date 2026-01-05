@@ -232,7 +232,7 @@ class Marjorie133MEntryToEntryWorkflow:
                 logger.warning(f"❌ Request failed for {endpoint}: {e}")
                 continue
 
-        # PRODUCTION: Simulation fallback must not be used in production
+        # PRODUCTION: PRODUCTION ERROR must not be used in production
         _is_production = (
             os.getenv("ENVIRONMENT", "").lower() == "production"
             or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
@@ -296,7 +296,7 @@ class Marjorie133MEntryToEntryWorkflow:
                     "timestamp": self.timestamp.isoformat(),
                 }
             else:
-                # PRODUCTION: Simulation fallback must not be used in production
+                # PRODUCTION: PRODUCTION ERROR must not be used in production
                 _is_production = (
                     os.getenv("ENVIRONMENT", "").lower() == "production"
                     or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
@@ -392,7 +392,7 @@ class Marjorie133MEntryToEntryWorkflow:
                     "timestamp": self.timestamp.isoformat(),
                 }
             else:
-                # PRODUCTION: Simulation fallback must not be used in production
+                # PRODUCTION: PRODUCTION ERROR must not be used in production
                 _is_production = (
                     os.getenv("ENVIRONMENT", "").lower() == "production"
                     or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"

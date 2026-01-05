@@ -47,7 +47,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var result = new BankConnectorValidationResult
             {
                 IsValid = true,
-                ValidationReference = $"MANUAL-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32),
+                ValidationReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32),
                 ValidatedAt = DateTime.UtcNow,
                 AccountExists = true,
                 SufficientFunds = true
@@ -181,6 +181,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "GenericManualOpsConnector: SWIFT MT103 transfer {TransferId} requires manual execution",
                 instruction.TransferId);
@@ -189,7 +190,6 @@ namespace Common.Fabric.Services.TreasuryTransfer
             opsNote.Instructions = GenerateSwiftInstructions(instruction);
 
             var koreId = instruction.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-            var uetr = instruction.UETR ?? Guid.NewGuid().ToString().ToUpper();
 
             var mt103Request = new SwiftMT103Request
             {
@@ -301,11 +301,11 @@ namespace Common.Fabric.Services.TreasuryTransfer
             TreasuryTransferInstruction instruction,
             CancellationToken ct = default)
         {
+            var noteId = $"NOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "GenericManualOpsConnector: Generating Ops Note for {TransferId}",
                 instruction.TransferId);
 
-            var noteId = $"OPS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32);
 
             var opsNote = new BankOpsNote
             {

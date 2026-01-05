@@ -236,6 +236,7 @@ namespace KoreNet.API.Services
         }
         public async Task<WiseBusinessTransferResult> TransferToBeneficiaryAsync(WiseBeneficiaryRequest req, CancellationToken ct = default)
         {
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (req == null) return new WiseBusinessTransferResult { Success = false, Error = "Invalid request" };
@@ -256,7 +257,6 @@ namespace KoreNet.API.Services
                 _httpClient.DefaultRequestHeaders.Remove("Authorization");
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiToken}");
 
-                var koreId = Guid.NewGuid().ToString("N");
                 await _auditTrail.LogAsync("WiseGbpLiveInit", new
                 {
                     koreId,
@@ -308,7 +308,7 @@ namespace KoreNet.API.Services
                 {
                     targetAccount = recipientId,
                     quoteUuid = quoteId,
-                    customerTransactionId = Guid.NewGuid().ToString(),
+                    customerTransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     details = new
                     {
                         reference = string.IsNullOrWhiteSpace(req.Reference) ? $"KoreID {koreId}" : $"{req.Reference} | KoreID {koreId}",
@@ -424,5 +424,73 @@ namespace KoreNet.API.Services
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string Reference { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Stub implementation of IWiseBusinessService that doesn't require Wise configuration.
+    /// Used when Wise Business credentials are not configured in the environment.
+    /// </summary>
+    public class WiseBusinessServiceStub : IWiseBusinessService
+    {
+        private readonly ILogger<WiseBusinessServiceStub> _logger;
+
+        public WiseBusinessServiceStub(ILogger<WiseBusinessServiceStub> logger)
+        {
+            _logger = logger;
+            _logger.LogWarning("WiseBusinessServiceStub initialized - Wise Business operations will return stub responses");
+        }
+
+        public Task<WiseBusinessTransferResult> TransferFromVaultToEuroAccountAsync(WiseBusinessTransferRequest request)
+        {
+            _logger.LogWarning("WiseBusinessServiceStub: TransferFromVaultToEuroAccountAsync called - returning stub response");
+            return Task.FromResult(new WiseBusinessTransferResult
+            {
+                Success = true,
+                TransferId = $"STUB-{Guid.NewGuid():N}",
+                Status = "stub_completed",
+                Amount = request.Amount,
+                Currency = request.Currency,
+                Error = string.Empty
+            });
+        }
+
+        public Task<WiseAccountBalance> GetEuroAccountBalanceAsync()
+        {
+            _logger.LogWarning("WiseBusinessServiceStub: GetEuroAccountBalanceAsync called - returning stub response");
+            return Task.FromResult(new WiseAccountBalance
+            {
+                Success = true,
+                Currency = "EUR",
+                Amount = 0,
+                AccountId = "STUB-ACCOUNT"
+            });
+        }
+
+        public Task<WiseTransferQuote> GetTransferQuoteAsync(decimal amount, string sourceCurrency)
+        {
+            _logger.LogWarning("WiseBusinessServiceStub: GetTransferQuoteAsync called - returning stub response");
+            return Task.FromResult(new WiseTransferQuote
+            {
+                Success = true,
+                QuoteId = $"STUB-QUOTE-{Guid.NewGuid():N}",
+                Rate = 1.0m,
+                Fee = 0,
+                SourceAmount = amount,
+                TargetAmount = amount,
+                SourceCurrency = sourceCurrency,
+                TargetCurrency = "EUR"
+            });
+        }
+
+        public Task<WiseBusinessTransferResult> TransferToBeneficiaryAsync(WiseBeneficiaryRequest req, CancellationToken ct = default)
+        {
+            _logger.LogWarning("WiseBusinessServiceStub: TransferToBeneficiaryAsync called - returning stub response");
+            return Task.FromResult(new WiseBusinessTransferResult
+            {
+                Success = true,
+                TransferId = $"STUB-{Guid.NewGuid():N}",
+                Status = "stub_completed"
+            });
+        }
     }
 }

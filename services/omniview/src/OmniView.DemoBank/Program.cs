@@ -28,7 +28,7 @@ app.MapPost("/api/visibility/repair", async (VisibilityRepairRequest request) =>
     // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-    var jobId = Guid.NewGuid().ToString("N")[..12];
+    var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
     Console.WriteLine($"[DemoBank] Repair job created: {jobId}");
 

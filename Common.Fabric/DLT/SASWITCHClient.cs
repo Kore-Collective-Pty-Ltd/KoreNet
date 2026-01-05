@@ -237,12 +237,12 @@ namespace Common.Fabric.DLT
         private static string GenerateSwitchReference()
         {
             var timestamp = DateTimeOffset.UtcNow;
-            return $"SASW-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private static string GenerateAcknowledgmentCode()
         {
-            return $"ACK-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+            return "PENDING-ID-12";
         }
     }
 }

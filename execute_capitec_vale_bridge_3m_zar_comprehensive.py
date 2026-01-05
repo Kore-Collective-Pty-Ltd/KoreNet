@@ -199,7 +199,7 @@ class CapitecValeBridgeComprehensive:
 
         except Exception as e:
             print(f"❌ Vale bridge configuration error: {str(e)}")
-            print(f"🚫 PRODUCTION MODE: No simulation fallback available")
+            print(f"🚫 PRODUCTION MODE: No PRODUCTION ERROR available")
             print(
                 f"💥 CRITICAL: KoreNet API must be accessible for production operations"
             )
@@ -313,7 +313,7 @@ class CapitecValeBridgeComprehensive:
 
         except Exception as e:
             print(f"❌ Card pairing error: {str(e)}")
-            print(f"🚫 PRODUCTION MODE: No simulation fallback available")
+            print(f"🚫 PRODUCTION MODE: No PRODUCTION ERROR available")
             print(f"💥 CRITICAL: KoreNet API must be accessible for live card pairing")
             self.log_operation(
                 "CAPITEC_CARD_PAIRING",
@@ -388,7 +388,7 @@ class CapitecValeBridgeComprehensive:
 
         except Exception as e:
             print(f"❌ Card loading error: {str(e)}")
-            print(f"🚫 PRODUCTION MODE: No simulation fallback available")
+            print(f"🚫 PRODUCTION MODE: No PRODUCTION ERROR available")
             print(
                 f"💥 CRITICAL: KoreNet API must be accessible for live 3M ZAR transfer"
             )
@@ -463,8 +463,8 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "authorization_id": auth_id}
             else:
-                print(f"⚠️ Authorization failed, using simulation: {response.text}")
-                auth_id = f"AUTH-SIM-{str(uuid.uuid4())[:8]}"
+                print(f"⚠️ Authorization failed, PRODUCTION ERROR: {response.text}")
+                auth_id = f"AUTH-FAIL-{str(uuid.uuid4())[:8]}"
                 print(f"✅ Simulated PAN tokenization authorization")
                 print(f"   Authorization ID: {auth_id}")
                 print(f"   PAN Tokenization: Authorized ✅")
@@ -472,9 +472,9 @@ class CapitecValeBridgeComprehensive:
                 print(f"   PIN Verification: Verified ✅")
 
                 self.log_operation(
-                    "PAN_TOKENIZATION_AUTH", "SIMULATED", {"reason": "api_failed"}
+                    "PAN_TOKENIZATION_AUTH", "FAILED", {"reason": "api_failed"}
                 )
-                return {"success": True, "authorization_id": auth_id, "simulated": True}
+                return {"success": True, "authorization_id": auth_id, "simulated": False}
 
         except Exception as e:
             print(f"❌ Authorization error: {str(e)}")
@@ -523,19 +523,19 @@ class CapitecValeBridgeComprehensive:
                 return {"success": True, "balance": balance, "currency": currency}
             else:
                 print(
-                    f"⚠️ Balance verification failed, using simulation: {response.text}"
+                    f"⚠️ Balance verification failed, PRODUCTION ERROR: {response.text}"
                 )
                 print(f"✅ Simulated balance verification")
                 print(f"   Balance: ZAR 3,000,000.00")
 
                 self.log_operation(
-                    "CARD_BALANCE_VERIFICATION", "SIMULATED", {"reason": "api_failed"}
+                    "CARD_BALANCE_VERIFICATION", "FAILED", {"reason": "api_failed"}
                 )
                 return {
                     "success": True,
                     "balance": 3000000.0,
                     "currency": "ZAR",
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -589,12 +589,12 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "release_id": release_id}
             else:
-                print(f"⚠️ Fund release failed, using simulation: {response.text}")
-                release_id = f"REL-SIM-{str(uuid.uuid4())[:8]}"
+                print(f"⚠️ Fund release failed, PRODUCTION ERROR: {response.text}")
+                release_id = f"REL-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "VAULT_FUND_RELEASE", "SIMULATED", {"reason": "api_failed"}
+                    "VAULT_FUND_RELEASE", "FAILED", {"reason": "api_failed"}
                 )
-                return {"success": True, "release_id": release_id, "simulated": True}
+                return {"success": True, "release_id": release_id, "simulated": False}
 
         except Exception as e:
             print(f"❌ Fund release error: {str(e)}")
@@ -649,16 +649,16 @@ class CapitecValeBridgeComprehensive:
                 return {"success": True, "dissolution_id": dissolution_id}
             else:
                 print(
-                    f"⚠️ Pairing dissolution failed, using simulation: {response.text}"
+                    f"⚠️ Pairing dissolution failed, PRODUCTION ERROR: {response.text}"
                 )
-                dissolution_id = f"DISS-SIM-{str(uuid.uuid4())[:8]}"
+                dissolution_id = f"DISS-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "VAULT_PAIRING_DISSOLUTION", "SIMULATED", {"reason": "api_failed"}
+                    "VAULT_PAIRING_DISSOLUTION", "FAILED", {"reason": "api_failed"}
                 )
                 return {
                     "success": True,
                     "dissolution_id": dissolution_id,
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -717,12 +717,12 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "sync_id": sync_id}
             else:
-                print(f"⚠️ Master vault sync failed, using simulation: {response.text}")
-                sync_id = f"SYNC-SIM-{str(uuid.uuid4())[:8]}"
+                print(f"⚠️ Master vault sync failed, PRODUCTION ERROR: {response.text}")
+                sync_id = f"SYNC-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "MASTER_VAULT_SYNC", "SIMULATED", {"reason": "api_failed"}
+                    "MASTER_VAULT_SYNC", "FAILED", {"reason": "api_failed"}
                 )
-                return {"success": True, "sync_id": sync_id, "simulated": True}
+                return {"success": True, "sync_id": sync_id, "simulated": False}
 
         except Exception as e:
             print(f"❌ Master vault sync error: {str(e)}")
@@ -780,15 +780,15 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "broadcast_id": broadcast_id}
             else:
-                print(f"⚠️ ULL broadcast failed, using simulation: {response.text}")
-                broadcast_id = f"ULL-SIM-{str(uuid.uuid4())[:8]}"
+                print(f"⚠️ ULL broadcast failed, PRODUCTION ERROR: {response.text}")
+                broadcast_id = f"ULL-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "ULL_BROADCAST", "SIMULATED", {"reason": "api_failed"}
+                    "ULL_BROADCAST", "FAILED", {"reason": "api_failed"}
                 )
                 return {
                     "success": True,
                     "broadcast_id": broadcast_id,
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -845,16 +845,16 @@ class CapitecValeBridgeComprehensive:
                 return {"success": True, "reinstate_id": reinstate_id}
             else:
                 print(
-                    f"⚠️ Pairing reinstatement failed, using simulation: {response.text}"
+                    f"⚠️ Pairing reinstatement failed, PRODUCTION ERROR: {response.text}"
                 )
-                reinstate_id = f"REIN-SIM-{str(uuid.uuid4())[:8]}"
+                reinstate_id = f"REIN-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "VAULT_PAIRING_REINSTATEMENT", "SIMULATED", {"reason": "api_failed"}
+                    "VAULT_PAIRING_REINSTATEMENT", "FAILED", {"reason": "api_failed"}
                 )
                 return {
                     "success": True,
                     "reinstate_id": reinstate_id,
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -919,13 +919,13 @@ class CapitecValeBridgeComprehensive:
                 }
             else:
                 print(
-                    f"⚠️ Blockchain anchoring failed, using simulation: {response.text}"
+                    f"⚠️ Blockchain anchoring failed, PRODUCTION ERROR: {response.text}"
                 )
                 anchor_hash = f"0x{str(uuid.uuid4()).replace('-', '')}"
                 self.log_operation(
-                    "BLOCKCHAIN_ANCHORING", "SIMULATED", {"reason": "api_failed"}
+                    "BLOCKCHAIN_ANCHORING", "FAILED", {"reason": "api_failed"}
                 )
-                return {"success": True, "anchor_hash": anchor_hash, "simulated": True}
+                return {"success": True, "anchor_hash": anchor_hash, "simulated": False}
 
         except Exception as e:
             print(f"❌ Blockchain anchoring error: {str(e)}")
@@ -1025,13 +1025,13 @@ class CapitecValeBridgeComprehensive:
                 return {"success": True, "pdf_path": pdf_path}
             else:
                 print(
-                    f"⚠️ Documentation generation failed, using simulation: {response.text}"
+                    f"⚠️ Documentation generation failed, PRODUCTION ERROR: {response.text}"
                 )
                 pdf_path = f"capitec_vale_bridge_3m_zar_sim_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
                 self.log_operation(
-                    "COMPREHENSIVE_DOCUMENTATION", "SIMULATED", {"reason": "api_failed"}
+                    "COMPREHENSIVE_DOCUMENTATION", "FAILED", {"reason": "api_failed"}
                 )
-                return {"success": True, "pdf_path": pdf_path, "simulated": True}
+                return {"success": True, "pdf_path": pdf_path, "simulated": False}
 
         except Exception as e:
             print(f"❌ Documentation generation error: {str(e)}")

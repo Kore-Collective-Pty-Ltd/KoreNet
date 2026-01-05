@@ -10,10 +10,10 @@ namespace KoreNet.JPM.LedgerOracle.Services
 {
     public interface IBalanceService
     {
-        Task<BalanceResult> GetBalanceAsync(string accountId, string currency, CancellationToken ct = default);
-        Task<List<BalanceResult>> GetAllBalancesAsync(string accountId, CancellationToken ct = default);
+        Task<AccountBalance> GetBalanceAsync(string accountId, string currency, CancellationToken ct = default);
+        Task<List<AccountBalance>> GetAllBalancesAsync(string accountId, CancellationToken ct = default);
         Task<bool> UpdateBalanceAsync(string accountId, string currency, decimal amount, string transactionId, CancellationToken ct = default);
-        Task<BalanceHistoryResult> GetBalanceHistoryAsync(string accountId, string currency, DateTime fromDate, DateTime toDate, CancellationToken ct = default);
+        Task<BalanceHistory> GetBalanceHistoryAsync(string accountId, string currency, DateTime fromDate, DateTime toDate, CancellationToken ct = default);
     }
 
     public class BalanceService : IBalanceService
@@ -29,7 +29,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             _db = redis.GetDatabase();
         }
 
-        public async Task<BalanceResult> GetBalanceAsync(string accountId, string currency, CancellationToken ct = default)
+        public async Task<AccountBalance> GetBalanceAsync(string accountId, string currency, CancellationToken ct = default)
         {
             try
             {
@@ -38,9 +38,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 
                 if (data.IsNullOrEmpty)
                 {
-                    return new BalanceResult
+                    return new AccountBalance
                     {
-                        Success = true,
                         AccountId = accountId,
                         Currency = currency,
                         AvailableBalance = 0m,
@@ -51,26 +50,13 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     };
                 }
 
-                var balance = JsonSerializer.Deserialize<BalanceData>(data!);
-                return new BalanceResult
-                {
-                    Success = true,
-                    AccountId = accountId,
-                    Currency = currency,
-                    AvailableBalance = balance?.AvailableBalance ?? 0m,
-                    CurrentBalance = balance?.CurrentBalance ?? 0m,
-                    PendingBalance = balance?.PendingBalance ?? 0m,
-                    HoldBalance = balance?.HoldBalance ?? 0m,
-                    LastUpdated = balance?.LastUpdated ?? DateTime.UtcNow,
-                    LastTransactionId = balance?.LastTransactionId
-                };
+                return JsonSerializer.Deserialize<AccountBalance>(data!) ?? new AccountBalance { AccountId = accountId, Currency = currency };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get balance for account {AccountId} currency {Currency}", accountId, currency);
-                return new BalanceResult
+                return new AccountBalance
                 {
-                    Success = false,
                     AccountId = accountId,
                     Currency = currency,
                     ErrorMessage = ex.Message
@@ -78,7 +64,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             }
         }
 
-        public async Task<List<BalanceResult>> GetAllBalancesAsync(string accountId, CancellationToken ct = default)
+        public async Task<List<AccountBalance>> GetAllBalancesAsync(string accountId, CancellationToken ct = default)
         {
             try
             {
@@ -86,35 +72,14 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 var data = await _db.StringGetAsync(key);
                 
                 if (data.IsNullOrEmpty)
-                    return new List<BalanceResult>();
+                    return new List<AccountBalance>();
 
-                var balances = JsonSerializer.Deserialize<List<BalanceData>>(data!);
-                var results = new List<BalanceResult>();
-                
-                if (balances != null)
-                {
-                    foreach (var b in balances)
-                    {
-                        results.Add(new BalanceResult
-                        {
-                            Success = true,
-                            AccountId = b.AccountId,
-                            Currency = b.Currency,
-                            AvailableBalance = b.AvailableBalance,
-                            CurrentBalance = b.CurrentBalance,
-                            PendingBalance = b.PendingBalance,
-                            HoldBalance = b.HoldBalance,
-                            LastUpdated = b.LastUpdated
-                        });
-                    }
-                }
-                
-                return results;
+                return JsonSerializer.Deserialize<List<AccountBalance>>(data!) ?? new List<AccountBalance>();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get all balances for account {AccountId}", accountId);
-                return new List<BalanceResult>();
+                return new List<AccountBalance>();
             }
         }
 
@@ -126,21 +91,14 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     accountId, currency, amount, transactionId);
                 
                 var key = $"balance:{accountId}:{currency}";
-                var currentResult = await GetBalanceAsync(accountId, currency, ct);
+                var currentBalance = await GetBalanceAsync(accountId, currency, ct);
                 
-                var balance = new BalanceData
-                {
-                    AccountId = accountId,
-                    Currency = currency,
-                    CurrentBalance = currentResult.CurrentBalance + amount,
-                    AvailableBalance = currentResult.AvailableBalance + amount,
-                    PendingBalance = currentResult.PendingBalance,
-                    HoldBalance = currentResult.HoldBalance,
-                    LastUpdated = DateTime.UtcNow,
-                    LastTransactionId = transactionId
-                };
+                currentBalance.CurrentBalance += amount;
+                currentBalance.AvailableBalance += amount;
+                currentBalance.LastUpdated = DateTime.UtcNow;
+                currentBalance.LastTransactionId = transactionId;
 
-                await _db.StringSetAsync(key, JsonSerializer.Serialize(balance));
+                await _db.StringSetAsync(key, JsonSerializer.Serialize(currentBalance));
                 return true;
             }
             catch (Exception ex)
@@ -150,16 +108,15 @@ namespace KoreNet.JPM.LedgerOracle.Services
             }
         }
 
-        public async Task<BalanceHistoryResult> GetBalanceHistoryAsync(string accountId, string currency, DateTime fromDate, DateTime toDate, CancellationToken ct = default)
+        public async Task<BalanceHistory> GetBalanceHistoryAsync(string accountId, string currency, DateTime fromDate, DateTime toDate, CancellationToken ct = default)
         {
             try
             {
                 var key = $"balance:history:{accountId}:{currency}";
                 var data = await _db.StringGetAsync(key);
                 
-                var history = new BalanceHistoryResult
+                var history = new BalanceHistory
                 {
-                    Success = true,
                     AccountId = accountId,
                     Currency = currency,
                     FromDate = fromDate,
@@ -181,9 +138,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get balance history for account {AccountId}", accountId);
-                return new BalanceHistoryResult
+                return new BalanceHistory
                 {
-                    Success = false,
                     AccountId = accountId,
                     Currency = currency,
                     FromDate = fromDate,
@@ -194,22 +150,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
         }
     }
 
-    // Internal data class for Redis storage
-    internal class BalanceData
+    public class AccountBalance
     {
-        public string AccountId { get; set; } = string.Empty;
-        public string Currency { get; set; } = string.Empty;
-        public decimal AvailableBalance { get; set; }
-        public decimal CurrentBalance { get; set; }
-        public decimal PendingBalance { get; set; }
-        public decimal HoldBalance { get; set; }
-        public DateTime LastUpdated { get; set; }
-        public string? LastTransactionId { get; set; }
-    }
-
-    public class BalanceResult
-    {
-        public bool Success { get; set; }
         public string AccountId { get; set; } = string.Empty;
         public string Currency { get; set; } = string.Empty;
         public decimal AvailableBalance { get; set; }
@@ -221,9 +163,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
         public string? ErrorMessage { get; set; }
     }
 
-    public class BalanceHistoryResult
+    public class BalanceHistory
     {
-        public bool Success { get; set; }
         public string AccountId { get; set; } = string.Empty;
         public string Currency { get; set; } = string.Empty;
         public DateTime FromDate { get; set; }

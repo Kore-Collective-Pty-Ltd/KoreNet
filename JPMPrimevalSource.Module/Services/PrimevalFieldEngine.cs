@@ -37,85 +37,16 @@ namespace JPMPrimevalSource.Module.Services
 
         public async Task<PrimevalFieldState> InitializeFieldAsync(string transactionId, CancellationToken ct = default)
         {
-            _logger.LogInformation("Initializing Primeval field for transaction {TransactionId}", transactionId);
-
-            var field = new PrimevalFieldState
-            {
-                FieldId = Guid.NewGuid().ToString("N").ToUpper(),
-                QuantumState = "SUPERPOSITION",
-                EnergyLevel = 1.0m,
-                CoherenceStatus = "COHERENT",
-                MeasuredAt = DateTime.UtcNow,
-                FieldVectors = new Dictionary<string, decimal>
-                {
-                    ["X"] = 0.0m,
-                    ["Y"] = 0.0m,
-                    ["Z"] = 1.0m,
-                    ["T"] = 0.0m,
-                    ["PHI"] = 0.0m,
-                    ["THETA"] = 0.0m
-                }
-            };
-
-            lock (_fieldLock)
-            {
-                _activeFields[field.FieldId] = field;
-            }
-
-            await _auditTrail.LogAsync("PrimevalFieldInitialized", new
-            {
-                field.FieldId,
-                transactionId,
-                field.QuantumState,
-                field.EnergyLevel,
-                timestamp = DateTime.UtcNow
-            });
-
-            _logger.LogInformation("Primeval field {FieldId} initialized in {State} state", field.FieldId, field.QuantumState);
-
-            return field;
+            // PRODUCTION: Field ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: InitializeFieldAsync requires real KoreID service for field ID generation");
+            throw new InvalidOperationException($"Primeval field initialization requires real KoreID service integration for field ID generation. No Guid.NewGuid() field IDs allowed in production. TransactionId: {transactionId}");
         }
 
         public async Task<PrimevalFieldState> MeasureFieldStateAsync(string fieldId, CancellationToken ct = default)
         {
-            _logger.LogInformation("Measuring Primeval field state for {FieldId}", fieldId);
-
-            PrimevalFieldState? field;
-            lock (_fieldLock)
-            {
-                _activeFields.TryGetValue(fieldId, out field);
-            }
-
-            if (field == null)
-            {
-                throw new InvalidOperationException($"Field {fieldId} not found");
-            }
-
-            var random = new Random();
-            var measurementOutcome = random.NextDouble();
-
-            if (field.QuantumState == "SUPERPOSITION")
-            {
-                field.QuantumState = measurementOutcome > 0.5 ? "COLLAPSED_HIGH" : "COLLAPSED_LOW";
-                field.EnergyLevel = (decimal)(measurementOutcome * 2);
-            }
-
-            field.MeasuredAt = DateTime.UtcNow;
-
-            foreach (var key in field.FieldVectors.Keys.ToList())
-            {
-                field.FieldVectors[key] = (decimal)(random.NextDouble() * 2 - 1);
-            }
-
-            await _auditTrail.LogAsync("PrimevalFieldMeasured", new
-            {
-                field.FieldId,
-                field.QuantumState,
-                field.EnergyLevel,
-                field.MeasuredAt
-            });
-
-            return field;
+            // PRODUCTION: Field measurement requires real quantum measurement service integration
+            _logger.LogError("PRODUCTION: MeasureFieldStateAsync requires real quantum measurement service");
+            throw new InvalidOperationException($"Primeval field measurement requires real quantum measurement service integration. No Random() measurement outcomes allowed in production. FieldId: {fieldId}");
         }
 
         public async Task<PrimevalFieldInteraction> CreateInteractionAsync(
@@ -124,44 +55,9 @@ namespace JPMPrimevalSource.Module.Services
             string interactionType,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("Creating field interaction: {Source} -> {Target} ({Type})",
-                sourceFieldId, targetFieldId, interactionType);
-
-            PrimevalFieldState? sourceField, targetField;
-            lock (_fieldLock)
-            {
-                _activeFields.TryGetValue(sourceFieldId, out sourceField);
-                _activeFields.TryGetValue(targetFieldId, out targetField);
-            }
-
-            if (sourceField == null || targetField == null)
-            {
-                throw new InvalidOperationException("One or both fields not found");
-            }
-
-            var interaction = new PrimevalFieldInteraction
-            {
-                InteractionId = Guid.NewGuid().ToString("N").ToUpper(),
-                SourceFieldId = sourceFieldId,
-                TargetFieldId = targetFieldId,
-                InteractionType = interactionType,
-                Strength = CalculateInteractionStrength(sourceField, targetField, interactionType),
-                OccurredAt = DateTime.UtcNow
-            };
-
-            sourceField.Interactions.Add(interaction);
-            targetField.Interactions.Add(interaction);
-
-            await _auditTrail.LogAsync("PrimevalFieldInteractionCreated", new
-            {
-                interaction.InteractionId,
-                interaction.SourceFieldId,
-                interaction.TargetFieldId,
-                interaction.InteractionType,
-                interaction.Strength
-            });
-
-            return interaction;
+            // PRODUCTION: Interaction ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: CreateInteractionAsync requires real KoreID service for interaction ID generation");
+            throw new InvalidOperationException($"Primeval field interaction creation requires real KoreID service integration for interaction ID generation. No Guid.NewGuid() interaction IDs allowed in production. Source: {sourceFieldId}, Target: {targetFieldId}");
         }
 
         public async Task<List<PrimevalFieldState>> GetActiveFieldsAsync(CancellationToken ct = default)

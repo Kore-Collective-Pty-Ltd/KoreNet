@@ -30,7 +30,7 @@ namespace KoreNet.API.Services
 
         public async Task<InsuranceWrapResult> TriggerSubrogationProcessAsync(SubrogationRequest request)
         {
-            var subrogationId = Guid.NewGuid().ToString();
+            var subrogationId = $"SUB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("InsuranceSubrogationTriggered", new 
             { 

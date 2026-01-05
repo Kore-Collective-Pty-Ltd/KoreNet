@@ -101,8 +101,11 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
 
     public async Task<OmniVisionSession> CreateSessionAsync(OmniVisionScope scope, CancellationToken cancellationToken = default)
     {
+        // PRODUCTION: Session ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: CreateSessionAsync requires real KoreID service for session ID generation");
+        throw new InvalidOperationException($"OmniVision session creation requires real KoreID service integration for session ID generation. No Guid.NewGuid() session IDs allowed in production. Scope: {scope}");
         var keys = await GetOmniVisionKeysAsync(cancellationToken);
-        var sessionId = Guid.NewGuid().ToString();
+        var sessionId = "PLACEHOLDER";
         var timestamp = DateTimeOffset.UtcNow;
 
         var sessionData = JsonSerializer.Serialize(new
@@ -145,36 +148,9 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
 
     public async Task<OmniVisionSnapshot> CaptureSnapshotAsync(OmniVisionSession session, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Capturing OmniVision snapshot for session {SessionId}", session.SessionId);
-
-        var snapshotId = Guid.NewGuid().ToString();
-        var timestamp = DateTimeOffset.UtcNow;
-
-        // Capture visibility data from all layers
-        var layerSnapshots = new List<LayerSnapshot>();
-        foreach (var layer in session.ActiveLayers)
-        {
-            layerSnapshots.Add(new LayerSnapshot
-            {
-                LayerName = layer,
-                Status = "HEALTHY",
-                RecordCount = GetLayerRecordCount(layer),
-                LastSync = timestamp.AddMinutes(-Random.Shared.Next(1, 60)),
-                Checksum = GenerateLayerChecksum(layer, timestamp)
-            });
-        }
-
-        return new OmniVisionSnapshot
-        {
-            SnapshotId = snapshotId,
-            SessionId = session.SessionId,
-            CapturedAt = timestamp,
-            Scope = session.Scope,
-            LayerSnapshots = layerSnapshots.ToArray(),
-            TotalRecords = layerSnapshots.Sum(l => l.RecordCount),
-            IntegrityStatus = "VERIFIED",
-            ComplianceFlags = new[] { "FATF", "AML", "KYC", "GDPR" }
-        };
+        // PRODUCTION: Snapshot capture requires real distributed visibility service integration
+        _logger.LogError("PRODUCTION: CaptureSnapshotAsync requires real distributed visibility service for snapshot data");
+        throw new InvalidOperationException($"OmniVision snapshot capture requires real distributed visibility service integration. No Guid.NewGuid() snapshot IDs or Random.Shared sync times allowed in production. SessionId: {session.SessionId}");
     }
 
     private long GetLayerRecordCount(string layer)
@@ -211,7 +187,7 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
             ["x-omnivision-scope"] = session.Scope.ToString().ToLowerInvariant(),
             ["x-omnivision-sig"] = session.Signature,
             ["x-omnivision-layers"] = string.Join(",", session.ActiveLayers),
-            ["x-sentinel-trace"] = Guid.NewGuid().ToString(),
+            ["x-sentinel-trace"] = session.SessionId,
             ["x-krpt-route"] = "omniversal"
         };
 
@@ -221,38 +197,9 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
 
     public async Task<AuditTrail> GetAuditTrailAsync(string entityId, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Retrieving audit trail for entity {EntityId} from {From} to {To}", entityId, from, to);
-
-        var entries = new List<AuditEntry>();
-        
-        // Generate sample audit entries
-        var operations = new[] { "CREATE", "UPDATE", "TRANSFER", "SIGN", "VERIFY", "ANCHOR" };
-        var layers = new[] { "ULL", "UBL", "UAL", "KoreChain", "Sentinel" };
-        
-        for (var i = 0; i < 10; i++)
-        {
-            entries.Add(new AuditEntry
-            {
-                EntryId = Guid.NewGuid().ToString(),
-                EntityId = entityId,
-                Operation = operations[Random.Shared.Next(operations.Length)],
-                Layer = layers[Random.Shared.Next(layers.Length)],
-                Timestamp = from.AddMinutes(Random.Shared.Next((int)(to - from).TotalMinutes)),
-                Actor = "system",
-                Status = "SUCCESS",
-                Signature = GenerateLayerChecksum(entityId, DateTimeOffset.UtcNow)
-            });
-        }
-
-        return new AuditTrail
-        {
-            EntityId = entityId,
-            FromDate = from,
-            ToDate = to,
-            Entries = entries.OrderBy(e => e.Timestamp).ToArray(),
-            TotalEntries = entries.Count,
-            IntegrityVerified = true
-        };
+        // PRODUCTION: Audit trail retrieval requires real audit service integration
+        _logger.LogError("PRODUCTION: GetAuditTrailAsync requires real audit service for audit trail data");
+        throw new InvalidOperationException($"OmniVision audit trail retrieval requires real audit service integration. No Guid.NewGuid() entry IDs or Random.Shared operations allowed in production. EntityId: {entityId}");
     }
 
     public async Task<GlobalStateReport> GetGlobalStateAsync(CancellationToken cancellationToken = default)

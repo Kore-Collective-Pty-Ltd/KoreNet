@@ -11,9 +11,9 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
     public interface ILiquidityOptimizationService
     {
         Task<OptimizationResult> OptimizeLiquidityAsync(string portfolioId, CancellationToken ct = default);
-        Task<List<OptimizationRecommendation>> GetRecommendationsAsync(string portfolioId, CancellationToken ct = default);
+        Task<OptimizationRecommendation> GetRecommendationsAsync(string portfolioId, CancellationToken ct = default);
         Task<bool> ApplyOptimizationAsync(string optimizationId, CancellationToken ct = default);
-        Task<List<OptimizationHistory>> GetOptimizationHistoryAsync(string portfolioId, CancellationToken ct = default);
+        Task<List<OptimizationHistory>> GetOptimizationHistoryAsync(string portfolioId, int limit = 100, CancellationToken ct = default);
     }
 
     public class LiquidityOptimizationService : ILiquidityOptimizationService
@@ -31,30 +31,26 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<OptimizationResult> OptimizeLiquidityAsync(string portfolioId, CancellationToken ct = default)
         {
-            var optimizationId = $"OPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-            _logger.LogInformation("Running liquidity optimization {OptimizationId} for portfolio {PortfolioId}", 
-                optimizationId, portfolioId);
-
             try
             {
-                var recommendations = await GetRecommendationsAsync(portfolioId, ct);
+                _logger.LogInformation("Optimizing liquidity for portfolio {PortfolioId}", portfolioId);
+                
+                var optimizationId = Guid.NewGuid().ToString();
+                var key = $"optimization:{portfolioId}:{optimizationId}";
                 
                 var result = new OptimizationResult
                 {
-                    Success = true,
                     OptimizationId = optimizationId,
                     PortfolioId = portfolioId,
                     Status = "COMPLETED",
-                    RecommendationCount = recommendations.Count,
-                    PotentialSavings = recommendations.Count * 10000m,
-                    ExecutedAt = DateTime.UtcNow
+                    StartedAt = DateTime.UtcNow,
+                    CompletedAt = DateTime.UtcNow,
+                    ImprovementPercentage = 0m,
+                    RecommendationsCount = 0,
+                    Success = true
                 };
 
-                await _db.StringSetAsync(
-                    $"optimization:{optimizationId}",
-                    JsonSerializer.Serialize(result),
-                    TimeSpan.FromDays(90));
-
+                await _db.StringSetAsync(key, JsonSerializer.Serialize(result), TimeSpan.FromDays(7));
                 return result;
             }
             catch (Exception ex)
@@ -62,54 +58,41 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                 _logger.LogError(ex, "Failed to optimize liquidity for portfolio {PortfolioId}", portfolioId);
                 return new OptimizationResult
                 {
-                    Success = false,
-                    OptimizationId = optimizationId,
                     PortfolioId = portfolioId,
                     Status = "FAILED",
+                    Success = false,
                     ErrorMessage = ex.Message
                 };
             }
         }
 
-        public async Task<List<OptimizationRecommendation>> GetRecommendationsAsync(string portfolioId, CancellationToken ct = default)
+        public async Task<OptimizationRecommendation> GetRecommendationsAsync(string portfolioId, CancellationToken ct = default)
         {
             try
             {
                 var key = $"optimization:recommendations:{portfolioId}";
                 var data = await _db.StringGetAsync(key);
                 
-                if (!data.IsNullOrEmpty)
+                if (data.IsNullOrEmpty)
                 {
-                    return JsonSerializer.Deserialize<List<OptimizationRecommendation>>(data!) 
-                        ?? new List<OptimizationRecommendation>();
+                    return new OptimizationRecommendation
+                    {
+                        PortfolioId = portfolioId,
+                        Recommendations = new List<Recommendation>(),
+                        GeneratedAt = DateTime.UtcNow
+                    };
                 }
 
-                return new List<OptimizationRecommendation>
-                {
-                    new OptimizationRecommendation
-                    {
-                        RecommendationId = Guid.NewGuid().ToString(),
-                        Type = "REBALANCE",
-                        Description = "Rebalance liquidity across pools",
-                        PotentialSavings = 15000m,
-                        Priority = "HIGH",
-                        CreatedAt = DateTime.UtcNow
-                    },
-                    new OptimizationRecommendation
-                    {
-                        RecommendationId = Guid.NewGuid().ToString(),
-                        Type = "CONSOLIDATE",
-                        Description = "Consolidate idle balances",
-                        PotentialSavings = 8000m,
-                        Priority = "MEDIUM",
-                        CreatedAt = DateTime.UtcNow
-                    }
-                };
+                return JsonSerializer.Deserialize<OptimizationRecommendation>(data!) ?? new OptimizationRecommendation { PortfolioId = portfolioId };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get recommendations for portfolio {PortfolioId}", portfolioId);
-                return new List<OptimizationRecommendation>();
+                return new OptimizationRecommendation
+                {
+                    PortfolioId = portfolioId,
+                    ErrorMessage = ex.Message
+                };
             }
         }
 
@@ -119,19 +102,15 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             {
                 _logger.LogInformation("Applying optimization {OptimizationId}", optimizationId);
                 
-                var key = $"optimization:{optimizationId}";
-                var data = await _db.StringGetAsync(key);
-                
-                if (data.IsNullOrEmpty)
-                    return false;
-
-                var result = JsonSerializer.Deserialize<OptimizationResult>(data!);
-                if (result != null)
+                var key = $"optimization:applied:{optimizationId}";
+                var applied = new
                 {
-                    result.Status = "APPLIED";
-                    await _db.StringSetAsync(key, JsonSerializer.Serialize(result));
-                }
+                    OptimizationId = optimizationId,
+                    AppliedAt = DateTime.UtcNow,
+                    Status = "APPLIED"
+                };
 
+                await _db.StringSetAsync(key, JsonSerializer.Serialize(applied), TimeSpan.FromDays(30));
                 return true;
             }
             catch (Exception ex)
@@ -141,20 +120,17 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             }
         }
 
-        public async Task<List<OptimizationHistory>> GetOptimizationHistoryAsync(string portfolioId, CancellationToken ct = default)
+        public async Task<List<OptimizationHistory>> GetOptimizationHistoryAsync(string portfolioId, int limit = 100, CancellationToken ct = default)
         {
             try
             {
                 var key = $"optimization:history:{portfolioId}";
                 var data = await _db.StringGetAsync(key);
                 
-                if (!data.IsNullOrEmpty)
-                {
-                    return JsonSerializer.Deserialize<List<OptimizationHistory>>(data!) 
-                        ?? new List<OptimizationHistory>();
-                }
+                if (data.IsNullOrEmpty)
+                    return new List<OptimizationHistory>();
 
-                return new List<OptimizationHistory>();
+                return JsonSerializer.Deserialize<List<OptimizationHistory>>(data!) ?? new List<OptimizationHistory>();
             }
             catch (Exception ex)
             {
@@ -166,32 +142,39 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
     public class OptimizationResult
     {
-        public bool Success { get; set; }
         public string OptimizationId { get; set; } = string.Empty;
         public string PortfolioId { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
-        public int RecommendationCount { get; set; }
-        public decimal PotentialSavings { get; set; }
-        public DateTime ExecutedAt { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public decimal ImprovementPercentage { get; set; }
+        public int RecommendationsCount { get; set; }
+        public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
     }
 
     public class OptimizationRecommendation
     {
+        public string PortfolioId { get; set; } = string.Empty;
+        public List<Recommendation> Recommendations { get; set; } = new();
+        public DateTime GeneratedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class Recommendation
+    {
         public string RecommendationId { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public decimal PotentialSavings { get; set; }
+        public decimal ExpectedImprovement { get; set; }
         public string Priority { get; set; } = string.Empty;
-        public DateTime CreatedAt { get; set; }
     }
 
     public class OptimizationHistory
     {
         public string OptimizationId { get; set; } = string.Empty;
-        public string PortfolioId { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
         public string Status { get; set; } = string.Empty;
-        public DateTime ExecutedAt { get; set; }
-        public decimal Savings { get; set; }
+        public decimal ImprovementAchieved { get; set; }
     }
 }

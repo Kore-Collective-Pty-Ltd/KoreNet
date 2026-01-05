@@ -21,13 +21,13 @@ namespace KoreBridge.Module.Services
         {
             try
             {
+                var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                
                 _logger.LogInformation(
                     "Transfer called: {SourceChain} -> {DestChain}, Amount={Amount}",
                     request.SourceChain?.ChainName,
                     request.DestinationChain?.ChainName,
                     request.Amount);
-
-                var transactionId = $"BRIDGE-{Guid.NewGuid():N}"[..16];
 
                 var response = new BridgeTransferResponse
                 {

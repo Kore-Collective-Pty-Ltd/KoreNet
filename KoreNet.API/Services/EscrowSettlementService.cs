@@ -76,6 +76,7 @@ namespace KoreNet.API.Services
             EscrowSettlementRequest request, 
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new EscrowSettlementResult
             {
                 InitiatedAt = DateTime.UtcNow,
@@ -231,7 +232,6 @@ namespace KoreNet.API.Services
                 await AddExecutionStep(result, 4, "Compose Bank Payment Instruction", "IN_PROGRESS", 
                     "Generating SWIFT payment instruction with UETR");
 
-                var uetr = Guid.NewGuid().ToString();
                 result.Uetr = uetr;
 
                 var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
@@ -536,11 +536,11 @@ namespace KoreNet.API.Services
                     request.PreExecutionChecks = new PreExecutionChecks();
                 }
                 
-                request.PreExecutionChecks.KycDocId ??= $"KYC-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                request.PreExecutionChecks.KycDocId ??= $"KYC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 request.PreExecutionChecks.SanctionsScreeningResult ??= "CLEARED-AUTO";
-                request.PreExecutionChecks.SourceOfFundsDocId ??= $"SOF-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                request.PreExecutionChecks.TreasuryBalanceProofId ??= $"TBP-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                request.PreExecutionChecks.BoardApprovalDocId ??= $"BOARD-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                request.PreExecutionChecks.SourceOfFundsDocId ??= $"SOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                request.PreExecutionChecks.TreasuryBalanceProofId ??= $"TBP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                request.PreExecutionChecks.BoardApprovalDocId ??= $"BA-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 request.PreExecutionChecks.CorrespondentBankConfirmed = true;
                 request.PreExecutionChecks.AutoApproved = true;
                 

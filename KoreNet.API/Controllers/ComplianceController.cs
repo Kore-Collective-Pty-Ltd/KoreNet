@@ -14,9 +14,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("verify")]
         public async Task<IActionResult> VerifyCompliance([FromBody] ComplianceVerificationRequest request)
         {
+            var verificationId = $"VER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var verificationId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
                 
                 var checkResults = request.Checks.Select(check => new
                 {
