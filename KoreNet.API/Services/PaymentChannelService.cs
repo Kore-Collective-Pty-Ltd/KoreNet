@@ -35,6 +35,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessSwiftToErc7689Async(SwiftToErc7689Request request)
         {
+            var channelId = $"CHAN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("SwiftToErc7689Started", new
@@ -96,6 +97,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessUsdcToFedNowAsync(UsdcToFedNowRequest request)
         {
+            var channelId = $"CHAN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("UsdcToFedNowStarted", new
@@ -157,6 +159,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessVisaToSkrXAsync(VisaToSkrXRequest request)
         {
+            var channelId = $"CHAN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("VisaToSkrXStarted", new

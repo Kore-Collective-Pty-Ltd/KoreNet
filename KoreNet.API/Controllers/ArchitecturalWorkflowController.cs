@@ -44,6 +44,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("execute-complete-workflow")]
         public async Task<IActionResult> ExecuteCompleteWorkflow([FromBody] CompleteWorkflowRequest request)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
 

@@ -247,6 +247,7 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPacs008Result> GeneratePacs008MessageAsync(BofAPacs008Request request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
@@ -369,6 +370,8 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPaymentResult> SubmitPaymentAsync(BofAPaymentRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {

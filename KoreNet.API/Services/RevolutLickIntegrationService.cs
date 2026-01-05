@@ -360,6 +360,7 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutLickResult> BroadcastRevolutEventUniversalAsync(RevolutEventRequest request)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             var operationId = $"revolut-event-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
             var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
@@ -458,6 +459,7 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutDualSignResult> ExecuteHighValueTransferWithDualSignAsync(RevolutHighValueTransferRequest request)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var operationId = $"revolut-highvalue-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
 
             try
@@ -697,6 +699,7 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutSovereignSignature> GenerateSovereignLickSignatureAsync(string payload, string signerId)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             try
             {
                 _logger.LogInformation("Generating Sovereign LICK signature for Revolut operation");
@@ -843,6 +846,7 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutAccountsResult> GetRevolutAccountsWithLickAsync()
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var operationId = $"revolut-accounts-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
 
             try

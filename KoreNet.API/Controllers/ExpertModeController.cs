@@ -296,6 +296,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("deployment/prepare")]
         public async Task<IActionResult> PrepareDeployment([FromBody] DeploymentPrepareRequest request)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
 

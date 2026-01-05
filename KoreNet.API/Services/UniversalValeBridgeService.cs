@@ -491,6 +491,7 @@ namespace KoreNet.API.Services
 
         public async Task<ValeBridgeHealthResult> CheckValeBridgeHealthAsync()
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Checking Vale bridge health");
@@ -546,6 +547,7 @@ namespace KoreNet.API.Services
 
         private async Task<ValeBridgeTransferResult> ExecuteValeBridgeRequestAsync(object payload, string operationId)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var jsonPayload = JsonSerializer.Serialize(payload);

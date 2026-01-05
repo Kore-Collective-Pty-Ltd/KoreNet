@@ -73,6 +73,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> CreateDeposit([FromBody] CreateDepositRequest request)
         {
+            var depositId = $"DEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
@@ -398,6 +399,8 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> CreateBulkDeposits([FromBody] BulkDepositRequest request)
         {
+            var depositId = $"DEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))
