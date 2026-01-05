@@ -847,5 +847,55 @@ namespace KoreNet.API.Controllers
         public string Message { get; set; } = string.Empty;
     }
 
+    public class CorrelationDetail
+    {
+        public string PortalName { get; set; } = string.Empty;
+        public string PortalUrl { get; set; } = string.Empty;
+        public bool Correlated { get; set; }
+        public string CorrelationId { get; set; } = string.Empty;
+        public DateTime CorrelatedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class ModuleIntegrationDetail
+    {
+        public string ModuleName { get; set; } = string.Empty;
+        public string ModuleVersion { get; set; } = string.Empty;
+        public bool Integrated { get; set; }
+        public string IntegrationId { get; set; } = string.Empty;
+        public DateTime IntegratedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class CronJobDetail
+    {
+        public string JobName { get; set; } = string.Empty;
+        public string JobSchedule { get; set; } = string.Empty;
+        public bool Executed { get; set; }
+        public string ExecutionId { get; set; } = string.Empty;
+        public DateTime ExecutedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class PortalIntegrationDetail
+    {
+        public string PortalName { get; set; } = string.Empty;
+        public string PortalUrl { get; set; } = string.Empty;
+        public bool Integrated { get; set; }
+        public string IntegrationId { get; set; } = string.Empty;
+        public DateTime IntegratedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class WebsiteIntegrationDetail
+    {
+        public string WebsiteName { get; set; } = string.Empty;
+        public string WebsiteUrl { get; set; } = string.Empty;
+        public bool Integrated { get; set; }
+        public string IntegrationId { get; set; } = string.Empty;
+        public DateTime IntegratedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
     #endregion
 }
