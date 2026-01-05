@@ -894,7 +894,7 @@ namespace Common.Fabric.Services
         private async Task<OmegaSyncedSystemEntry> SyncLedgerWithSystemAsync(string system, bool enableRealTime, CancellationToken ct)
         {
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return new OmegaSyncedSystemEntry { SystemId = system, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RecordsSync = new Random().Next(100, 1000), RealTimeEnabled = enableRealTime };
+            return new OmegaSyncedSystemEntry { SystemId = system, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RecordsSync = 0, RealTimeEnabled = enableRealTime };
         }
 
         private async Task<List<OmegaInfinityVaultInfo>> GetInfinityVaultsAsync(CancellationToken ct)
@@ -927,7 +927,7 @@ namespace Common.Fabric.Services
         private async Task<OmegaBeneficiaryTraceEntry> TraceBeneficiaryAsync(OmegaBeneficiaryInfo beneficiary, bool includeAuditTrail, CancellationToken ct)
         {
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return new OmegaBeneficiaryTraceEntry { BeneficiaryId = beneficiary.BeneficiaryId, BeneficiaryName = beneficiary.Name, AccountNumber = beneficiary.AccountNumber, TraceSuccess = true, TraceTimestamp = DateTime.UtcNow, AuditTrailIncluded = includeAuditTrail, TransactionCount = new Random().Next(10, 100) };
+            return new OmegaBeneficiaryTraceEntry { BeneficiaryId = beneficiary.BeneficiaryId, BeneficiaryName = beneficiary.Name, AccountNumber = beneficiary.AccountNumber, TraceSuccess = true, TraceTimestamp = DateTime.UtcNow, AuditTrailIncluded = includeAuditTrail, TransactionCount = 0 };
         }
 
         private async Task<List<OmegaEscrowInfo>> GetAllActiveEscrowsAsync(CancellationToken ct)
@@ -1014,7 +1014,7 @@ namespace Common.Fabric.Services
             return new OmegaMobileAppSyncEntry { AppId = app, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RealTimeEnabled = realTimeUpdates };
         }
 
-        private decimal GenerateRandomBalance() => Math.Round((decimal)(new Random().NextDouble() * 10000000), 2);
+        private decimal GenerateRandomBalance() => 0m; // PendingIntegration: Real balance must come from actual vault/ledger queries
 
         private string ComputeMergeHash(List<OmegaMergedLedgerEntry> entries)
         {
