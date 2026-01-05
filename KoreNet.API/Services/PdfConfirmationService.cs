@@ -239,6 +239,11 @@ namespace KoreNet.API.Services
             var filePath = Path.Combine(outDir, fileName);
 
             var now = DateTime.UtcNow;
+            var settlementTxId = $"STX-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var complianceCertNumber = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var pidPrimary = $"PID-P-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var pidSecondary = $"PID-S-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var releaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var certificates = _complianceService.GetRegulatoryComplianceCertificates();
             var linkedCertificates = _complianceService.GetLinkedFundCertificates();
 
