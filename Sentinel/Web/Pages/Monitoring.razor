@@ -330,7 +330,7 @@
             var anomaliesResponse = await Http.GetAsync("/api/monitoring/anomalies?hours=1");
             if (anomaliesResponse.IsSuccessStatusCode)
             {
-                // Simulate anomaly data
+                // PendingIntegration: Real anomaly data requires actual monitoring service integration
                 recentAnomalies = new List<AnomalyInfo>
                 {
                     new() { Type = "Performance", Description = "CPU spike detected on GPU node 3", Severity = 0.75, DetectedAt = DateTime.UtcNow.AddMinutes(-15) },
@@ -342,7 +342,7 @@
             var alertsResponse = await Http.GetAsync("/api/monitoring/alerts");
             if (alertsResponse.IsSuccessStatusCode)
             {
-                // Simulate alert data
+                // PendingIntegration: Real alert data requires actual monitoring service integration
                 activeAlertsList = new List<AlertInfo>
                 {
                     new() { Type = "Resource", Message = "High memory usage on node pool", Severity = "Medium", DetectedAt = DateTime.UtcNow.AddMinutes(-20) },
@@ -391,7 +391,7 @@
         
         try
         {
-            await Task.Delay(2000); // Simulate API call
+            await Task.CompletedTask; // PendingIntegration: Real refresh requires actual monitoring API integration
             await LoadInitialData();
             await UpdateRealTimeMetrics();
         }
