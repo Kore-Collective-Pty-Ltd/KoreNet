@@ -182,7 +182,7 @@ namespace KoreNet.API.Services
 
             return new SettlementResult
             {
-                Reference = "PRODUCTION_KOREID_REQUIRED",
+                Reference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Status = "SETTLED",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
@@ -190,12 +190,12 @@ namespace KoreNet.API.Services
 
         private string GenerateNostroAccountNumber(string currency)
         {
-            return "PRODUCTION_KOREID_REQUIRED";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         private string GenerateSadcReference()
         {
-            return "PRODUCTION_KOREID_REQUIRED";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
     }
 }

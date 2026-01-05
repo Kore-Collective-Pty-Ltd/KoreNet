@@ -178,7 +178,7 @@ namespace KoreNetMobileApp.Services
                 request.Headers.Add("x-lick-timestamp", timestamp);
             }
 
-            request.Headers.Add("x-sentinel-trace", "PRODUCTION_KOREID_REQUIRED");
+            request.Headers.Add("x-sentinel-trace", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             request.Headers.Add("x-module-source", "KoreNetMobileApp");
             request.Headers.Add("x-ecosystem-version", "7.7.7");
 
@@ -204,7 +204,7 @@ namespace KoreNetMobileApp.Services
         {
             var result = new CrossModuleWorkflowResult
             {
-                WorkflowId = "PRODUCTION_KOREID_REQUIRED",
+                WorkflowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 WorkflowType = request.WorkflowType,
                 Status = "INITIATED",
                 StartedAt = DateTime.UtcNow,
@@ -267,7 +267,7 @@ namespace KoreNetMobileApp.Services
                 {
                     return new
                     {
-                        AuditId = "PRODUCTION_KOREID_REQUIRED",
+                        AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         BlockchainAnchor = string.Empty,  // No fake anchor - must come from real KoreChain integration
                         Timestamp = DateTime.UtcNow
                     };
@@ -314,14 +314,14 @@ namespace KoreNetMobileApp.Services
         {
             return request.WorkflowType switch
             {
-                "vault-transfer"PRODUCTION_KOREID_REQUIRED"COMPLETED" },
-                "escrow-settlement"PRODUCTION_KOREID_REQUIRED"SETTLED" },
-                "cross-chain-swap"PRODUCTION_KOREID_REQUIRED"SWAPPED" },
-                "compliance-check"PRODUCTION_KOREID_REQUIRED"PASSED" },
-                "oracle-integration"PRODUCTION_KOREID_REQUIRED"INTEGRATED" },
-                "quantum-sync"PRODUCTION_KOREID_REQUIRED"SYNCHRONIZED" },
-                "omniversal-broadcast"PRODUCTION_KOREID_REQUIRED"BROADCASTED" },
-                _ => new { GenericId = "PRODUCTION_KOREID_REQUIRED", Status = "EXECUTED" }
+                "vault-transfer$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"COMPLETED" },
+                "escrow-settlement$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SETTLED" },
+                "cross-chain-swap$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SWAPPED" },
+                "compliance-check$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"PASSED" },
+                "oracle-integration$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"INTEGRATED" },
+                "quantum-sync$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"SYNCHRONIZED" },
+                "omniversal-broadcast$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"BROADCASTED" },
+                _ => new { GenericId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "EXECUTED" }
             };
         }
 

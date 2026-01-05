@@ -1427,7 +1427,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
 
         return new TreasuryOperationAuditTrail
         {
-            AuditId = "PRODUCTION_KOREID_REQUIRED",
+            AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             OperationId = operationId,
             OperationType = request.OperationType,
             InitiatedBy = "system",

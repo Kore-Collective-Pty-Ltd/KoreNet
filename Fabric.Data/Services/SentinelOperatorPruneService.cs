@@ -64,7 +64,7 @@ namespace Fabric.Data.Services
         {
             var result = new SentinelPruneResult
             {
-                PruneJobId = $"PRUNE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                PruneJobId = $"PRUNE-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow,
                 IsDryRun = request.DryRun,
                 RequestedBy = request.RequestedBy,

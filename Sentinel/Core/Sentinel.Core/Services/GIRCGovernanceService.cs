@@ -162,7 +162,7 @@ namespace Sentinel.Core.Services
         {
             try
             {
-                proposal.ProposalId = "PRODUCTION_KOREID_REQUIRED";
+                proposal.ProposalId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 proposal.SubmissionDate = DateTime.UtcNow;
                 proposal.Status = ProposalStatus.Active;
                 proposal.VotingDeadline = DateTime.UtcNow.AddDays(30);
@@ -228,7 +228,7 @@ namespace Sentinel.Core.Services
 
             var vote = new Vote
             {
-                VoteId = "PRODUCTION_KOREID_REQUIRED",
+                VoteId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 ProposalId = request.ProposalId,
                 VoterId = request.VoterId,
                 VoteType = request.VoteType,
@@ -304,7 +304,7 @@ namespace Sentinel.Core.Services
 
             return new ComplianceReport
             {
-                ReportId = "PRODUCTION_KOREID_REQUIRED",
+                ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Jurisdiction = jurisdiction,
                 GenerationDate = DateTime.UtcNow,
                 TotalValidations = totalRecords,

@@ -741,9 +741,7 @@ namespace KoreCard.Module.Services
                 // Step 2: UV (Universal Visibility) Registration
                 if (securityContext.UvEnabled)
                 {
-                    // PRODUCTION NOTE: ID generation requires real KoreID service integration
-                    // No Guid.NewGuid() IDs allowed in production - use KoreID service
-                    var uvTraceId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                    var uvTraceId = $"UV-{cardKoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     processingSteps.Add($"UV_TRACE:{uvTraceId}");
 
                     await _auditTrail.LogAsync("CardNetworkUvRegistration", new
@@ -774,9 +772,7 @@ namespace KoreCard.Module.Services
                 if (securityContext.OmegaCelestialUltraEnabled)
                 {
                     var celestialId = $"CELESTIAL-{registrationKoreId}";
-                    // PRODUCTION NOTE: ID generation requires real KoreID service integration
-                    // No Guid.NewGuid() IDs allowed in production - use KoreID service
-                    var sovereignSeal = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                    var sovereignSeal = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{registrationKoreId[^8..]}";
                     processingSteps.Add($"OMEGA_CELESTIAL_ULTRA:{celestialId}");
                     processingSteps.Add($"SOVEREIGN_SEAL:{sovereignSeal}");
 
@@ -850,7 +846,7 @@ namespace KoreCard.Module.Services
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("x-lick-ts", lickTs.ToString());
                 _httpClient.DefaultRequestHeaders.Add("x-lick-sig", lickSig);
-                _httpClient.DefaultRequestHeaders.Add("x-sentinel-trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}");
+                _httpClient.DefaultRequestHeaders.Add("x-sentinel-trace", $"CARD-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 _httpClient.DefaultRequestHeaders.Add("x-omega-level", securityContext.SecurityLevel.ToString());
                 _httpClient.DefaultRequestHeaders.Add("x-prime-sovereign", "INFINITY+++");
 

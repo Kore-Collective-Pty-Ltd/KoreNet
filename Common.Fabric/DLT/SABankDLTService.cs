@@ -103,7 +103,7 @@ namespace Common.Fabric.DLT
 
                 var result = new DLTAnchorResult
                 {
-                    AnchorId = "PRODUCTION_KOREID_REQUIRED",
+                    AnchorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AnchorHash = anchorResult.AnchorHash,
                     TransactionId = anchorResult.TxId,
                     KoreId = koreId,
@@ -194,7 +194,7 @@ namespace Common.Fabric.DLT
 
                 var result = new DLTAnchorResult
                 {
-                    AnchorId = "PRODUCTION_KOREID_REQUIRED",
+                    AnchorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AnchorHash = anchorResult.AnchorHash,
                     TransactionId = anchorResult.TxId,
                     KoreId = koreId,

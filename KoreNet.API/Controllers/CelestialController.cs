@@ -498,7 +498,7 @@ namespace KoreNet.API.Controllers
                 // Execute all CELESTIAL operations in sequence for full system correction
                 var results = new SentinelGodmodeResponse
                 {
-                    GodmodeId = "PRODUCTION_KOREID_REQUIRED",
+                    GodmodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     StartedAt = DateTime.UtcNow
                 };
 

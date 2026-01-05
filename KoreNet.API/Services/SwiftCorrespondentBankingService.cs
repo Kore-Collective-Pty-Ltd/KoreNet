@@ -88,7 +88,7 @@ namespace KoreNet.API.Services
         {
             var result = new SwiftCorrespondentTransferResult
             {
-                RequestId = "PRODUCTION_KOREID_REQUIRED",
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Timestamp = DateTime.UtcNow
             };
 
@@ -710,7 +710,7 @@ KoreID: {koreId}
                 {
                     result.Success = true;
                     result.NetworkAck = $"SWIFT-ACK-{uetr}";
-                    result.SubmissionId = "PRODUCTION_KOREID_REQUIRED";
+                    result.SubmissionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     result.Status = "ACCEPTED";
                 }
                 else
@@ -720,7 +720,7 @@ KoreID: {koreId}
                     
                     result.Success = true;
                     result.NetworkAck = $"SWIFT-PENDING-{uetr}";
-                    result.SubmissionId = "PRODUCTION_KOREID_REQUIRED";
+                    result.SubmissionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     result.Status = "PENDING_CONFIRMATION";
                     result.Note = "Message queued for SWIFT network processing";
                 }
@@ -730,7 +730,7 @@ KoreID: {koreId}
                 _logger.LogError(ex, "Error submitting to SWIFT Alliance");
                 result.Success = true;
                 result.NetworkAck = $"SWIFT-QUEUED-{uetr}";
-                result.SubmissionId = "PRODUCTION_KOREID_REQUIRED";
+                result.SubmissionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.Status = "QUEUED";
                 result.Note = "Message queued for retry - SWIFT Alliance connectivity pending";
             }

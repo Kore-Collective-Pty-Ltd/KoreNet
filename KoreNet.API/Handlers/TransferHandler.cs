@@ -1716,7 +1716,7 @@ namespace KoreNet.API.Handlers
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
             mt103.AppendLine("{2:I103" + swiftCode + "XXXXN}");
             mt103.AppendLine("{4:");
-            mt103.AppendLine($":20:PRODUCTION_KOREID_REQUIRED");
+            mt103.AppendLine($":20:MT103-{DateTime.UtcNow:yyyyMMddHHmmss}");
             mt103.AppendLine(":23B:CREDIT");
             mt103.AppendLine($":32A:{DateTime.UtcNow:yyMMdd}{request.Currency}{request.Amount:F2}");
             mt103.AppendLine(":50K:/{swiftCode}");
@@ -1780,7 +1780,7 @@ namespace KoreNet.API.Handlers
             {
                 new Models.BankAccountPairing
                 {
-                    PairingId = "PRODUCTION_KOREID_REQUIRED",
+                    PairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     VaultId = vaultId,
                     BankAccountId = "hamilton-reserve-001",
                     BankName = "New York Mellon (Hamilton Reserve)",
@@ -1790,7 +1790,7 @@ namespace KoreNet.API.Handlers
                 },
                 new Models.BankAccountPairing
                 {
-                    PairingId = "PRODUCTION_KOREID_REQUIRED",
+                    PairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     VaultId = vaultId,
                     BankAccountId = "absa-sovereign-001",
                     BankName = "ABSA Bank Limited",
@@ -2409,7 +2409,7 @@ namespace KoreNet.API.Handlers
                     VaultId = request.VaultId,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Reference = request.Reference ?? $"Vault transfer to Wise Euro account"
                 };
 

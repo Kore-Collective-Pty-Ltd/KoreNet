@@ -91,7 +91,7 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Clear();
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"ABSA-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
             var response = await _httpClient.PostAsync(transferUrl, content);
 
