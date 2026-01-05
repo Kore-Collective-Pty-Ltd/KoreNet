@@ -50,6 +50,7 @@ namespace KoreNet.API.Controllers
                 }
 
 
+                var nudgeId = $"NUDGE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var response = new MT199NudgeResponse
                 {
                     Success = true,
