@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "celestial-quantum-orchestrator.fullname" . }}
+  labels:
+    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "celestial-quantum-orchestrator.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+            - name: grpc
+              containerPort: {{ .Values.service.grpcPort }}
+              protocol: TCP
+          env:
+            {{- toYaml .Values.env | nindent 12 }}
+            - name: FABRIC_DATA_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.fabricData.endpoint | quote }}
+            - name: FABRIC_DATA_GRPC_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.fabricData.grpcEndpoint | quote }}
+            - name: KORENET_API_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.korenetApi.endpoint | quote }}
+            - name: SENTINEL_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.sentinel.endpoint | quote }}
+            - name: ULL_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.ull.endpoint | quote }}
+            - name: KORE_ROUTER_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.koreRouter.endpoint | quote }}
+            - name: KORE_ORACLE_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.koreOracle.endpoint | quote }}
+            - name: KORE_BRIDGE_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.koreBridge.endpoint | quote }}
+            - name: ESCROW_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.escrow.endpoint | quote }}
+            - name: TREASURY_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.treasury.endpoint | quote }}
+            - name: KORE_SETTLEMENT_ENDPOINT
+              value: {{ .Values.crossModuleIntegration.koreSettlement.endpoint | quote }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
