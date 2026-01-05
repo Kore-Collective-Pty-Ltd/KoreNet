@@ -284,6 +284,14 @@ namespace Common.Fabric
             // certificate_issued+funds_not_callable, elapsed_time>30min+not_settled
             services.AddScoped<IGBCCOperationalAuthorityService, GBCCOperationalAuthorityService>();
 
+            // Treasury Booking Post Query Service - Dynamics Integration for Beneficiary Ledger Posting
+            // Version 7.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
+            // to customer/beneficiary ledger for all transactions released to beneficiary ledger
+            // Features: Single transaction posting, batch processing, released transaction retrieval,
+            // Dynamics entry creation with comprehensive field mapping, LICK authentication integration,
+            // audit trail logging, message bus integration for downstream processing
+            services.AddScoped<ITreasuryBookingPostQueryService, TreasuryBookingPostQueryService>();
+
             return services;
         }
     }
