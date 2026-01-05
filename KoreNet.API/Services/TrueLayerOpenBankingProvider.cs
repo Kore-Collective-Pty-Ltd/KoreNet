@@ -50,12 +50,6 @@ namespace KoreNet.API.Services
             try
             {
                 var scope = string.Join(" ", permissions.Select(p => p.ToLowerInvariant()));
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 consent.RedirectState = state;
                 consent.RedirectNonce = nonce;
