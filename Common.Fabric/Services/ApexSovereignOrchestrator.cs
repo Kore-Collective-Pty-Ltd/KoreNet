@@ -270,7 +270,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     {
         var startTime = DateTime.UtcNow;
         var status = "Active";
-        double latencyMs = 0;
+        int latencyMs = 0;
         
         try
         {
@@ -281,7 +281,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
                     var response = await _httpClient.GetAsync($"{endpoint.Value}/health", cancellationToken);
                     if (response.IsSuccessStatusCode)
                     {
-                        latencyMs = (DateTime.UtcNow - startTime).TotalMilliseconds;
+                        latencyMs = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
                         _logger.LogInformation("Treasury service {Service} connected for network {Network}", endpoint.Key, network.Name);
                         break;
                     }
@@ -421,8 +421,8 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     private async Task<ApexBlockchainProtocolState> OrchestrateApexBlockchainProtocolAsync(ApexBlockchainProtocol protocol, CancellationToken cancellationToken)
     {
         var status = "Active";
-        long blockHeight = 0;
-        decimal gasPrice = 0;
+        int blockHeight = 0;
+        int gasPrice = 0;
         
         try
         {
@@ -433,8 +433,8 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
                     var response = await _httpClient.GetAsync($"{endpoint.Value}/health", cancellationToken);
                     if (response.IsSuccessStatusCode)
                     {
-                        blockHeight = DateTime.UtcNow.Ticks % 1000000;
-                        gasPrice = protocol.Layer == "Layer2" ? 0.001m : 0.01m;
+                        blockHeight = (int)(DateTime.UtcNow.Ticks % 1000000);
+                        gasPrice = protocol.Layer == "Layer2" ? 1 : 10;
                         _logger.LogInformation("Blockchain service {Service} connected for protocol {Protocol}", endpoint.Key, protocol.Name);
                         break;
                     }
