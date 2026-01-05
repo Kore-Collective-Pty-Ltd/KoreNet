@@ -1076,7 +1076,35 @@ UMA Network
         
         pdf_path = os.path.join(OUTPUT_DIR, f"xapo_sarah663_100k_usd_comprehensive_{self.execution_id}.pdf")
         
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=1*inch, bottomMargin=0.8*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
+        # Letterhead assets
+        letterhead_dir = os.path.join(ASSETS_DIR, "letterhead")
+        header_img_path = os.path.join(letterhead_dir, "header_with_logo.png")
+        footer_img_path = os.path.join(letterhead_dir, "footer_with_logo.png")
+        logo_path = os.path.join(letterhead_dir, "kore_collective_logo_cropped.png")
+        
+        # Custom page template with letterhead
+        def add_letterhead(canvas, doc):
+            """Add letterhead header and footer to each page"""
+            canvas.saveState()
+            page_width, page_height = A4
+            
+            # Header with logo
+            if os.path.exists(header_img_path):
+                canvas.drawImage(header_img_path, 0, page_height - 60, width=page_width, height=60, preserveAspectRatio=True, mask='auto')
+            elif os.path.exists(logo_path):
+                canvas.drawImage(logo_path, 30, page_height - 50, width=100, height=40, preserveAspectRatio=True, mask='auto')
+            
+            # Footer with logo
+            if os.path.exists(footer_img_path):
+                canvas.drawImage(footer_img_path, 0, 0, width=page_width, height=40, preserveAspectRatio=True, mask='auto')
+            
+            # Page number
+            canvas.setFont('Helvetica', 8)
+            canvas.drawRightString(page_width - 30, 15, f"Page {doc.page}")
+            
+            canvas.restoreState()
+        
+        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=1.2*inch, bottomMargin=0.8*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
         
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=16, spaceAfter=12, alignment=TA_CENTER)
@@ -1087,7 +1115,7 @@ UMA Network
         elements = []
         now = datetime.now(timezone.utc)
         
-        # Header
+        # Header - Company info (letterhead image added via page template)
         elements.append(Paragraph(f"<b>{KORE_COLLECTIVE['name']}</b>", title_style))
         elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']}", normal_style))
         elements.append(Paragraph(f"{KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}", normal_style))
@@ -1355,7 +1383,7 @@ UMA Network
         elements.append(Paragraph("This document is digitally signed and blockchain-anchored.", normal_style))
         elements.append(Paragraph(f"Verification Hash: {audit_trail['verification_hash']}", small_style))
         
-        doc.build(elements)
+        doc.build(elements, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
         print(f"\nComprehensive PDF generated: {pdf_path}")
         
         normalize_pdf(pdf_path)
