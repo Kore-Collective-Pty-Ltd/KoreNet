@@ -349,41 +349,15 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<List<Anomaly>> SimulateAnomalyDetection()
     {
-        await Task.Delay(500);
+        await Task.CompletedTask; // PendingIntegration: Real anomaly detection requires actual monitoring service integration
         
-        var random = Random.Shared;
-        var anomalies = new List<Anomaly>();
-
-        if (random.NextDouble() < 0.3) // 30% chance of anomaly
-        {
-            anomalies.Add(new Anomaly
-            {
-                Type = "PerformanceAnomaly",
-                Description = "Unusual CPU spike detected in GPU cluster",
-                Severity = random.NextDouble() * 0.5 + 0.5, // 0.5 to 1.0
-                DetectedAt = DateTime.UtcNow,
-                Data = JsonSerializer.SerializeToElement(new { CpuUsage = 95.2, NodeId = "gpu-node-3" })
-            });
-        }
-
-        if (random.NextDouble() < 0.2) // 20% chance of security anomaly
-        {
-            anomalies.Add(new Anomaly
-            {
-                Type = "SecurityAnomaly",
-                Description = "Suspicious authentication pattern detected",
-                Severity = random.NextDouble() * 0.4 + 0.6, // 0.6 to 1.0
-                DetectedAt = DateTime.UtcNow,
-                Data = JsonSerializer.SerializeToElement(new { FailedAttempts = 15, SourceIP = "192.168.1.100" })
-            });
-        }
-
-        return anomalies;
+        // PRODUCTION: Anomaly detection requires real monitoring service integration - returning empty list
+        return new List<Anomaly>();
     }
 
     private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)
     {
-        await Task.Delay(300);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var suspiciousFactors = 0;
         
@@ -412,19 +386,20 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private TelemetryReport GenerateSimulatedReport(TimeSpan period)
     {
+        // PendingIntegration: Real telemetry report requires actual monitoring service integration
         return new TelemetryReport
         {
             Period = period,
             GeneratedAt = DateTime.UtcNow,
-            TotalTriggers = Random.Shared.Next(100, 1000),
+            TotalTriggers = 0, // PendingIntegration: Requires real telemetry service
             AnomaliesDetected = _detectedAnomalies.Count,
             ActiveAlerts = _activeAlerts.Count(a => a.IsActive),
-            SystemHealth = Random.Shared.NextDouble() * 0.2 + 0.8, // 80-100%
+            SystemHealth = 1.0, // PendingIntegration: Requires real health monitoring service
             Metrics = new Dictionary<string, object>
             {
-                ["AvgResponseTime"] = Random.Shared.Next(50, 200),
-                ["ThroughputPerSecond"] = Random.Shared.Next(10, 100),
-                ["ErrorRate"] = Random.Shared.NextDouble() * 0.05 // 0-5%
+                ["AvgResponseTime"] = 0, // PendingIntegration: Requires real metrics service
+                ["ThroughputPerSecond"] = 0, // PendingIntegration: Requires real metrics service
+                ["ErrorRate"] = 0.0 // PendingIntegration: Requires real metrics service
             }
         };
     }

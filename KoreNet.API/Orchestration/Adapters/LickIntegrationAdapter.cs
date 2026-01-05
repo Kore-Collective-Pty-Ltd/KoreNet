@@ -101,13 +101,13 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> UniversalSignAsync(UniversalLickRequest request)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             _logger.LogInformation("Processing Universal LICK request");
             
             try
             {
                 var key = await _lickKeyService.GetLickKeyAsync(request.SignerId);
                 var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
-                var nonce = Guid.NewGuid().ToString("N");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 
                 // Use canonical LICK format: body + newline + timestamp, hex output

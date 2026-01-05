@@ -44,7 +44,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             
             request.Headers.Add("x-lick-ts", timestamp);
             request.Headers.Add("x-lick-sig", signature);
-            request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+            request.Headers.Add("x-sentinel-trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
             request.Headers.Add("x-krpt-route", "omega-portal");
             
             var jwtToken = Environment.GetEnvironmentVariable("KORENET_JWT_TOKEN");

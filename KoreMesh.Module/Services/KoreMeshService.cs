@@ -4,20 +4,27 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreMesh.Module.Services;
 
+/// <summary>
+/// PRODUCTION KoreMesh Service
+/// All methods require real service mesh integration - no hardcoded data or Guid.NewGuid() allowed
+/// </summary>
 public class KoreMeshService : IKoreMeshService
 {
     private readonly ILogger<KoreMeshService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     public KoreMeshService(
         ILogger<KoreMeshService> logger,
         IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger)
+        IStructuredLogger structuredLogger,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
@@ -25,108 +32,207 @@ public class KoreMeshService : IKoreMeshService
 
     // Service Discovery
     public Task<ServiceInstance> RegisterServiceAsync(ServiceRegistration registration)
-        => Task.FromResult(new ServiceInstance(Guid.NewGuid().ToString(), registration.ServiceName, registration.Address, registration.Port, registration.Tags, registration.Metadata, true, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: RegisterServiceAsync requires real service mesh integration (Consul, Kubernetes, etc.)");
+        throw new InvalidOperationException("Service registration requires real service mesh integration. No Guid.NewGuid() ID generation allowed in production.");
+    }
 
     public Task<bool> DeregisterServiceAsync(string instanceId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: DeregisterServiceAsync requires real service mesh integration");
+        throw new InvalidOperationException("Service deregistration requires real service mesh integration. No simulated deregistration allowed in production.");
+    }
 
     public Task<ServiceInstance> GetServiceAsync(string instanceId)
-        => Task.FromResult(new ServiceInstance(instanceId, "service", "0.0.0.0", 8080, Array.Empty<string>(), new Dictionary<string, string>(), true, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetServiceAsync requires real service mesh integration");
+        throw new InvalidOperationException("Service retrieval requires real service mesh integration. No hardcoded service data allowed in production.");
+    }
 
     public Task<IEnumerable<ServiceInstance>> DiscoverServicesAsync(string serviceName)
-        => Task.FromResult<IEnumerable<ServiceInstance>>(Array.Empty<ServiceInstance>());
+    {
+        _logger.LogError("PRODUCTION: DiscoverServicesAsync requires real service mesh integration");
+        throw new InvalidOperationException("Service discovery requires real service mesh integration. No empty array returns allowed in production.");
+    }
 
     public Task<IEnumerable<ServiceInstance>> GetAllServicesAsync()
-        => Task.FromResult<IEnumerable<ServiceInstance>>(Array.Empty<ServiceInstance>());
+    {
+        _logger.LogError("PRODUCTION: GetAllServicesAsync requires real service mesh integration");
+        throw new InvalidOperationException("Get all services requires real service mesh integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> UpdateServiceHealthAsync(string instanceId, HealthStatus status)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UpdateServiceHealthAsync requires real service mesh integration");
+        throw new InvalidOperationException("Service health update requires real service mesh integration. No simulated updates allowed in production.");
+    }
 
     // Load Balancing
     public Task<ServiceInstance> GetNextInstanceAsync(string serviceName, LoadBalancingStrategy strategy = LoadBalancingStrategy.RoundRobin)
-        => Task.FromResult(new ServiceInstance(Guid.NewGuid().ToString(), serviceName, "0.0.0.0", 8080, Array.Empty<string>(), new Dictionary<string, string>(), true, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetNextInstanceAsync requires real load balancer integration");
+        throw new InvalidOperationException("Load balancing requires real load balancer integration. No Guid.NewGuid() ID generation allowed in production.");
+    }
 
     public Task<bool> ConfigureLoadBalancingAsync(string serviceName, LoadBalancingConfig config)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigureLoadBalancingAsync requires real load balancer integration");
+        throw new InvalidOperationException("Load balancing configuration requires real load balancer integration. No simulated configuration allowed in production.");
+    }
 
     public Task<LoadBalancingConfig> GetLoadBalancingConfigAsync(string serviceName)
-        => Task.FromResult(new LoadBalancingConfig(LoadBalancingStrategy.RoundRobin, null));
+    {
+        _logger.LogError("PRODUCTION: GetLoadBalancingConfigAsync requires real load balancer integration");
+        throw new InvalidOperationException("Load balancing config retrieval requires real load balancer integration. No hardcoded config allowed in production.");
+    }
 
     public Task<InstanceMetrics> GetInstanceMetricsAsync(string instanceId)
-        => Task.FromResult(new InstanceMetrics(instanceId, 0, 0, TimeSpan.Zero, 0m, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetInstanceMetricsAsync requires real metrics integration");
+        throw new InvalidOperationException("Instance metrics requires real metrics integration. No hardcoded metrics allowed in production.");
+    }
 
     // Traffic Management
     public Task<bool> ConfigureTrafficRulesAsync(string serviceName, TrafficRules rules)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigureTrafficRulesAsync requires real traffic management integration");
+        throw new InvalidOperationException("Traffic rules configuration requires real traffic management integration. No simulated configuration allowed in production.");
+    }
 
     public Task<TrafficRules> GetTrafficRulesAsync(string serviceName)
-        => Task.FromResult(new TrafficRules(serviceName, Array.Empty<TrafficRule>(), true));
+    {
+        _logger.LogError("PRODUCTION: GetTrafficRulesAsync requires real traffic management integration");
+        throw new InvalidOperationException("Traffic rules retrieval requires real traffic management integration. No hardcoded rules allowed in production.");
+    }
 
     public Task<bool> SetTrafficWeightAsync(string instanceId, decimal weight)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: SetTrafficWeightAsync requires real traffic management integration");
+        throw new InvalidOperationException("Traffic weight setting requires real traffic management integration. No simulated setting allowed in production.");
+    }
 
     public Task<bool> EnableCanaryDeploymentAsync(string serviceName, CanaryConfig config)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: EnableCanaryDeploymentAsync requires real deployment integration");
+        throw new InvalidOperationException("Canary deployment requires real deployment integration. No simulated deployment allowed in production.");
+    }
 
     public Task<bool> DisableCanaryDeploymentAsync(string serviceName)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: DisableCanaryDeploymentAsync requires real deployment integration");
+        throw new InvalidOperationException("Canary deployment disable requires real deployment integration. No simulated disable allowed in production.");
+    }
 
     // Circuit Breaker
     public Task<CircuitBreakerStatus> GetCircuitBreakerStatusAsync(string serviceName)
-        => Task.FromResult(new CircuitBreakerStatus(serviceName, CircuitState.Closed, 0, null, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetCircuitBreakerStatusAsync requires real circuit breaker integration");
+        throw new InvalidOperationException("Circuit breaker status requires real circuit breaker integration. No hardcoded status allowed in production.");
+    }
 
     public Task<bool> ConfigureCircuitBreakerAsync(string serviceName, CircuitBreakerConfig config)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigureCircuitBreakerAsync requires real circuit breaker integration");
+        throw new InvalidOperationException("Circuit breaker configuration requires real circuit breaker integration. No simulated configuration allowed in production.");
+    }
 
     public Task<bool> ResetCircuitBreakerAsync(string serviceName)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ResetCircuitBreakerAsync requires real circuit breaker integration");
+        throw new InvalidOperationException("Circuit breaker reset requires real circuit breaker integration. No simulated reset allowed in production.");
+    }
 
     public Task<IEnumerable<CircuitBreakerEvent>> GetCircuitBreakerEventsAsync(string serviceName)
-        => Task.FromResult<IEnumerable<CircuitBreakerEvent>>(Array.Empty<CircuitBreakerEvent>());
+    {
+        _logger.LogError("PRODUCTION: GetCircuitBreakerEventsAsync requires real circuit breaker integration");
+        throw new InvalidOperationException("Circuit breaker events requires real circuit breaker integration. No empty array returns allowed in production.");
+    }
 
     // Retry & Timeout
     public Task<bool> ConfigureRetryPolicyAsync(string serviceName, RetryPolicy policy)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigureRetryPolicyAsync requires real retry policy integration");
+        throw new InvalidOperationException("Retry policy configuration requires real retry policy integration. No simulated configuration allowed in production.");
+    }
 
     public Task<RetryPolicy> GetRetryPolicyAsync(string serviceName)
-        => Task.FromResult(new RetryPolicy(3, TimeSpan.FromSeconds(1), 2.0m, Array.Empty<int>()));
+    {
+        _logger.LogError("PRODUCTION: GetRetryPolicyAsync requires real retry policy integration");
+        throw new InvalidOperationException("Retry policy retrieval requires real retry policy integration. No hardcoded policy allowed in production.");
+    }
 
     public Task<bool> ConfigureTimeoutAsync(string serviceName, TimeoutConfig config)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigureTimeoutAsync requires real timeout configuration integration");
+        throw new InvalidOperationException("Timeout configuration requires real timeout configuration integration. No simulated configuration allowed in production.");
+    }
 
     public Task<TimeoutConfig> GetTimeoutConfigAsync(string serviceName)
-        => Task.FromResult(new TimeoutConfig(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(60)));
+    {
+        _logger.LogError("PRODUCTION: GetTimeoutConfigAsync requires real timeout configuration integration");
+        throw new InvalidOperationException("Timeout config retrieval requires real timeout configuration integration. No hardcoded config allowed in production.");
+    }
 
     // Observability
     public Task<MeshTopology> GetMeshTopologyAsync()
-        => Task.FromResult(new MeshTopology(Array.Empty<ServiceNode>(), Array.Empty<ServiceEdge>(), DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetMeshTopologyAsync requires real service mesh integration");
+        throw new InvalidOperationException("Mesh topology requires real service mesh integration. No empty topology allowed in production.");
+    }
 
     public Task<IEnumerable<ServiceDependency>> GetServiceDependenciesAsync(string serviceName)
-        => Task.FromResult<IEnumerable<ServiceDependency>>(Array.Empty<ServiceDependency>());
+    {
+        _logger.LogError("PRODUCTION: GetServiceDependenciesAsync requires real service mesh integration");
+        throw new InvalidOperationException("Service dependencies requires real service mesh integration. No empty array returns allowed in production.");
+    }
 
     public Task<ServiceTraffic> GetServiceTrafficAsync(string serviceName, DateTime from, DateTime to)
-        => Task.FromResult(new ServiceTraffic(serviceName, 0, 0, 0, TimeSpan.Zero, from, to));
+    {
+        _logger.LogError("PRODUCTION: GetServiceTrafficAsync requires real traffic monitoring integration");
+        throw new InvalidOperationException("Service traffic requires real traffic monitoring integration. No hardcoded traffic data allowed in production.");
+    }
 
     public Task<IEnumerable<MeshAlert>> GetMeshAlertsAsync()
-        => Task.FromResult<IEnumerable<MeshAlert>>(Array.Empty<MeshAlert>());
+    {
+        _logger.LogError("PRODUCTION: GetMeshAlertsAsync requires real alerting integration");
+        throw new InvalidOperationException("Mesh alerts requires real alerting integration. No empty array returns allowed in production.");
+    }
 
     // Security
     public Task<bool> ConfigureMTLSAsync(string serviceName, MTLSConfig config)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigureMTLSAsync requires real mTLS integration");
+        throw new InvalidOperationException("mTLS configuration requires real mTLS integration. No simulated configuration allowed in production.");
+    }
 
     public Task<MTLSConfig> GetMTLSConfigAsync(string serviceName)
-        => Task.FromResult(new MTLSConfig(true, "cert", "key", "ca"));
+    {
+        _logger.LogError("PRODUCTION: GetMTLSConfigAsync requires real mTLS integration");
+        throw new InvalidOperationException("mTLS config retrieval requires real mTLS integration. No hardcoded config allowed in production.");
+    }
 
     public Task<bool> ConfigureAuthorizationPolicyAsync(string serviceName, AuthorizationPolicy policy)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigureAuthorizationPolicyAsync requires real authorization integration");
+        throw new InvalidOperationException("Authorization policy configuration requires real authorization integration. No simulated configuration allowed in production.");
+    }
 
     public Task<AuthorizationPolicy> GetAuthorizationPolicyAsync(string serviceName)
-        => Task.FromResult(new AuthorizationPolicy(serviceName, Array.Empty<AuthorizationRule>(), true));
+    {
+        _logger.LogError("PRODUCTION: GetAuthorizationPolicyAsync requires real authorization integration");
+        throw new InvalidOperationException("Authorization policy retrieval requires real authorization integration. No hardcoded policy allowed in production.");
+    }
 
     // Configuration
     public Task<MeshConfig> GetMeshConfigAsync()
-        => Task.FromResult(new MeshConfig("7.7.7", true, true, true, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetMeshConfigAsync requires real service mesh integration");
+        throw new InvalidOperationException("Mesh config requires real service mesh integration. No hardcoded config allowed in production.");
+    }
 
     public Task<bool> UpdateMeshConfigAsync(MeshConfigUpdate update)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UpdateMeshConfigAsync requires real service mesh integration");
+        throw new InvalidOperationException("Mesh config update requires real service mesh integration. No simulated updates allowed in production.");
+    }
 }

@@ -56,7 +56,7 @@ public class EnhancedEscrowOrchestrationService : IEnhancedEscrowOrchestrationSe
         EnhancedEscrowRequest request,
         CancellationToken cancellationToken = default)
     {
-        var orchestrationId = Guid.NewGuid().ToString();
+        var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         await _structuredLogger.LogAsync("EnhancedEscrow.Start", new
         {
             OrchestrationId = orchestrationId,

@@ -70,6 +70,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> WireTransfer([FromBody] WireTransferRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[WIRE-TRANSFER] Processing wire: {Amount} {Currency} to {Beneficiary}",
@@ -86,8 +87,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
-                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
-                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("WireTransferInitiated", new
                 {
@@ -104,20 +104,18 @@ namespace KoreNet.API.Controllers
 
                 var pidCodes = new
                 {
-                    primaryPid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
-                    secondaryPid = $"SPID-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    primaryPid = "PRODUCTION_KOREID_REQUIRED",
+                    secondaryPid = "PRODUCTION_KOREID_REQUIRED",
                     koreId
                 };
 
                 var releaseCodes = new
                 {
-                    certificateHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                        System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")))[..32],
-                    settlementTxId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8]}",
-                    releaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}",
-                    complianceCertificate = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8]}",
-                    verificationHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                        System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")))
+                    certificateHash = "PRODUCTION_KOREID_REQUIRED",
+                    settlementTxId = "PRODUCTION_KOREID_REQUIRED",
+                    releaseId = "PRODUCTION_KOREID_REQUIRED",
+                    complianceCertificate = "PRODUCTION_KOREID_REQUIRED",
+                    verificationHash = "PRODUCTION_KOREID_REQUIRED"
                 };
 
                 var forcedOpsResults = new Dictionary<string, bool>();

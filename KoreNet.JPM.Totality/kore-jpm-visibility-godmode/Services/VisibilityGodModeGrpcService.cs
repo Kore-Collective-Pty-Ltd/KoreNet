@@ -1,7 +1,6 @@
 using System.Threading.Tasks;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
-using KoreNet.JPM.VisibilityGodMode.Models;
 
 namespace KoreNet.JPM.VisibilityGodMode.Services
 {
@@ -33,55 +32,55 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             _logger = logger;
         }
 
-        public async Task<GrpcVisibilityStatusResponse> GetVisibilityStatus(GrpcVisibilityStatusRequest request, ServerCallContext context)
+        public async Task<VisibilityStatusResponse> GetVisibilityStatus(VisibilityStatusRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC GetVisibilityStatus called for {TransactionId}", request.TransactionId);
             
-            var result = await _visibilityService.GetTransactionVisibilityAsync(request.TransactionId, context.CancellationToken);
+            var status = await _visibilityService.GetVisibilityStatusAsync(request.TransactionId, context.CancellationToken);
             
-            return new GrpcVisibilityStatusResponse
+            return new VisibilityStatusResponse
             {
-                Success = result.Success,
+                Success = status != null,
                 TransactionId = request.TransactionId,
-                Status = result.Visibility?.Level.ToString() ?? "UNKNOWN"
+                Status = status?.Status ?? "UNKNOWN"
             };
         }
 
-        public async Task<GrpcAPOPipelineResponse> GetAPOPipeline(GrpcAPOPipelineRequest request, ServerCallContext context)
+        public async Task<APOPipelineResponse> GetAPOPipeline(APOPipelineRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC GetAPOPipeline called for {TransactionId}", request.TransactionId);
             
             var pipeline = await _apoService.GetAPOPipelineAsync(request.TransactionId, context.CancellationToken);
             
-            return new GrpcAPOPipelineResponse
+            return new APOPipelineResponse
             {
-                Success = pipeline.Success,
+                Success = pipeline != null,
                 TransactionId = request.TransactionId,
-                CurrentState = pipeline.Pipeline?.CurrentState.ToString() ?? "UNKNOWN"
+                CurrentState = pipeline?.CurrentState ?? "UNKNOWN"
             };
         }
 
-        public async Task<GrpcDeepTraceResponse> GetDeepTrace(GrpcDeepTraceRequest request, ServerCallContext context)
+        public async Task<DeepTraceResponse> GetDeepTrace(DeepTraceRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC GetDeepTrace called for {TransactionId}", request.TransactionId);
             
-            var trace = await _traceService.GetAllTracesAsync(request.TransactionId, context.CancellationToken);
+            var trace = await _traceService.GetDeepTraceAsync(request.TransactionId, context.CancellationToken);
             
-            return new GrpcDeepTraceResponse
+            return new DeepTraceResponse
             {
-                Success = trace.Success,
+                Success = trace != null,
                 TransactionId = request.TransactionId,
-                TraceId = trace.TransactionId
+                TraceId = trace?.TraceId ?? string.Empty
             };
         }
 
-        public async Task<GrpcDashboardResponse> GetDashboard(GrpcDashboardRequest request, ServerCallContext context)
+        public async Task<DashboardResponse> GetDashboard(DashboardRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC GetDashboard called for {UserId}", request.UserId);
             
             var dashboard = await _dashboardService.GetDashboardDataAsync(request.UserId, context.CancellationToken);
             
-            return new GrpcDashboardResponse
+            return new DashboardResponse
             {
                 Success = string.IsNullOrEmpty(dashboard.ErrorMessage),
                 UserId = dashboard.UserId,
@@ -89,13 +88,13 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             };
         }
 
-        public async Task<GrpcAlertsResponse> GetActiveAlerts(GrpcAlertsRequest request, ServerCallContext context)
+        public async Task<AlertsResponse> GetActiveAlerts(AlertsRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC GetActiveAlerts called");
             
             var alerts = await _alertService.GetActiveAlertsAsync(request.UserId, context.CancellationToken);
             
-            return new GrpcAlertsResponse
+            return new AlertsResponse
             {
                 Success = true,
                 AlertCount = alerts.Count
@@ -103,19 +102,19 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         }
     }
 
-    // gRPC Request/Response DTOs (prefixed with Grpc to avoid conflicts with Models)
-    public class GrpcVisibilityStatusRequest { public string TransactionId { get; set; } = string.Empty; }
-    public class GrpcVisibilityStatusResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string Status { get; set; } = string.Empty; }
+    // Request/Response DTOs for gRPC
+    public class VisibilityStatusRequest { public string TransactionId { get; set; } = string.Empty; }
+    public class VisibilityStatusResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string Status { get; set; } = string.Empty; }
     
-    public class GrpcAPOPipelineRequest { public string TransactionId { get; set; } = string.Empty; }
-    public class GrpcAPOPipelineResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string CurrentState { get; set; } = string.Empty; }
+    public class APOPipelineRequest { public string TransactionId { get; set; } = string.Empty; }
+    public class APOPipelineResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string CurrentState { get; set; } = string.Empty; }
     
-    public class GrpcDeepTraceRequest { public string TransactionId { get; set; } = string.Empty; }
-    public class GrpcDeepTraceResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string TraceId { get; set; } = string.Empty; }
+    public class DeepTraceRequest { public string TransactionId { get; set; } = string.Empty; }
+    public class DeepTraceResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string TraceId { get; set; } = string.Empty; }
     
-    public class GrpcDashboardRequest { public string UserId { get; set; } = string.Empty; }
-    public class GrpcDashboardResponse { public bool Success { get; set; } public string UserId { get; set; } = string.Empty; public int TotalTransactions { get; set; } }
+    public class DashboardRequest { public string UserId { get; set; } = string.Empty; }
+    public class DashboardResponse { public bool Success { get; set; } public string UserId { get; set; } = string.Empty; public int TotalTransactions { get; set; } }
     
-    public class GrpcAlertsRequest { public string? UserId { get; set; } }
-    public class GrpcAlertsResponse { public bool Success { get; set; } public int AlertCount { get; set; } }
+    public class AlertsRequest { public string? UserId { get; set; } }
+    public class AlertsResponse { public bool Success { get; set; } public int AlertCount { get; set; } }
 }

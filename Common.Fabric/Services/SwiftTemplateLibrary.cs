@@ -96,15 +96,16 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GenerateMT103Template(MT103TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating MT103 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var uetr = data.UETR ?? Guid.NewGuid().ToString().ToUpper();
                 var riskClassification = GetRiskAssessmentClassification(data.BeneficiaryCountry);
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
@@ -214,13 +215,14 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GenerateMT199Template(MT199TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating MT199 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
@@ -272,7 +274,7 @@ namespace Common.Fabric.Services
                 }
                 
                 mt199.AppendLine($"/NARRATIVE/{data.NarrativeText}");
-                mt199.AppendLine($"/AUDIT/{data.AuditHash ?? Guid.NewGuid().ToString("N").ToUpper()}");
+                mt199.AppendLine($"/TRACE/{Guid.NewGuid().ToString("N").ToUpper()}");
                 mt199.AppendLine($"/BLOCKCHAIN/{blockchainAnchor}");
                 mt199.AppendLine($"/ULL/{ullReference}");
                 mt199.AppendLine($"/BALKC/{balkReference}");
@@ -311,13 +313,14 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GenerateMT910Template(MT910TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating MT910 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
@@ -387,15 +390,16 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GeneratePACS008Template(PACS008TemplateData data)
         {
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var msgId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating PACS.008 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var uetr = data.UETR ?? Guid.NewGuid().ToString().ToUpper();
-                var msgId = data.MessageId ?? $"PACS008{DateTime.UtcNow:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
@@ -518,7 +522,7 @@ namespace Common.Fabric.Services
                 pacs008.AppendLine($"              <AMLStatus>{data.Compliance?.AmlStatus ?? "CLEARED"}</AMLStatus>");
                 pacs008.AppendLine($"              <KYCStatus>{data.Compliance?.KycStatus ?? "VERIFIED"}</KYCStatus>");
                 pacs008.AppendLine($"              <SanctionsStatus>{data.Compliance?.SanctionsStatus ?? "CLEARED"}</SanctionsStatus>");
-                pacs008.AppendLine($"              <ComplianceCert>{data.Compliance?.CertificateNumber ?? $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}"}</ComplianceCert>");
+                pacs008.AppendLine($"              <ComplianceCert>{data.Compliance?.CertificateNumber ?? "PENDING-ID"}</ComplianceCert>");
                 pacs008.AppendLine($"              <NotarisedBy>{string.Join(", ", GetAuthorizedSignatories())}</NotarisedBy>");
                 pacs008.AppendLine($"              <VerificationURL>{VERIFICATION_BASE_URL}/{koreIdReference}</VerificationURL>");
                 pacs008.AppendLine($"              <KoreCollectiveReg>{KORE_COLLECTIVE_REGISTRATION}</KoreCollectiveReg>");
@@ -562,14 +566,15 @@ namespace Common.Fabric.Services
 
         public SwiftTemplateResult GeneratePAIN001Template(PAIN001TemplateData data)
         {
+            var msgId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var ullReference = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            var balkReference = $"BALK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating PAIN.001 template for transaction {TransactionRef}", data.TransactionReference);
 
                 var koreIdReference = _koreIdService.FormatKoreIdForSwiftReference(data.KoreId);
-                var msgId = data.MessageId ?? $"PAIN001{DateTime.UtcNow:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var ullReference = data.ULLReference ?? $"ULL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var balkReference = data.BALKCReference ?? $"BALKC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {

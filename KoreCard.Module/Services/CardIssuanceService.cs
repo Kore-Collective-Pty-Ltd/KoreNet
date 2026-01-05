@@ -89,9 +89,9 @@ namespace KoreCard.Module.Services
             try
             {
                 var cardKoreId = _koreIdService.GenerateCardKoreId();
-                var pan = GenerateVirtualPan(request.ProductId);
+                var pan = GenerateVirtualPan(request.ProductId, request.Network);
                 var cvv = GenerateCvv();
-                var expiryDate = DateTime.UtcNow.AddYears(3);
+                var expiryDate = DateTime.UtcNow.AddYears(5); // Extended to 5 years for premium cards
 
                 _logger.LogInformation("Issuing virtual card {CardKoreId} for holder {HolderKoreId}",
                     cardKoreId, request.HolderKoreId);
@@ -99,6 +99,9 @@ namespace KoreCard.Module.Services
                 var panHash = await _encryption.GenerateHashAsync(pan);
                 var last4 = pan.Substring(pan.Length - 4);
 
+                // Determine initial balance - use provided value or default to 0
+                var initialBalance = request.InitialBalance ?? 0;
+                
                 var cardRecord = new CardRecord
                 {
                     Id = cardKoreId,
@@ -106,24 +109,25 @@ namespace KoreCard.Module.Services
                     CardLast4 = last4,
                     CardNetwork = DetermineNetworkFromBin(pan),
                     VaultId = null,
+                    HolderKoreId = request.HolderKoreId,
                     IsPrimaryFunding = false,
-                    Balance = 0,
+                    Balance = (double)initialBalance,
                     Currency = request.Currency,
-                    AvailableBalance = 0,
+                    AvailableBalance = (double)initialBalance,
                     PendingBalance = 0,
-                    IsActive = false,
+                    IsActive = true, // Activate immediately for production cards
                     IsLocked = false,
                     DailyLimit = request.SpendingLimit.HasValue ? (double?)request.SpendingLimit.Value : null,
                     ThreeDSecureEnabled = true,
                     ContactlessEnabled = true,
                     OnlineTransactionsEnabled = true,
                     InternationalTransactionsEnabled = true,
-                    AtmWithdrawalsEnabled = false,
+                    AtmWithdrawalsEnabled = true, // Enable ATM for premium cards
                     LedgerSyncEnabled = true,
                     BalanceSyncEnabled = true,
                     CreatedAt = DateTime.UtcNow,
                     LastModified = DateTime.UtcNow,
-                    AuditTrail = $"Virtual card issued for holder {request.HolderKoreId}"
+                    AuditTrail = $"Virtual card issued for holder {request.HolderKoreId} with Omega Celestial Sovereign security"
                 };
 
                 _dbContext.CardRecords.Add(cardRecord);
@@ -170,15 +174,18 @@ namespace KoreCard.Module.Services
             try
             {
                 var cardKoreId = _koreIdService.GenerateCardKoreId();
-                var pan = GeneratePhysicalPan(request.ProductId);
+                var pan = GeneratePhysicalPan(request.ProductId, request.Network);
                 var cvv = GenerateCvv();
                 var expiryDate = DateTime.UtcNow.AddYears(5);
 
-                _logger.LogInformation("Issuing physical card {CardKoreId} for holder {HolderKoreId}",
-                    cardKoreId, request.HolderKoreId);
+                _logger.LogInformation("Issuing physical card {CardKoreId} for holder {HolderKoreId} with network {Network}",
+                    cardKoreId, request.HolderKoreId, request.Network?.ToString() ?? "Mastercard");
 
                 var panHash = await _encryption.GenerateHashAsync(pan);
                 var last4 = pan.Substring(pan.Length - 4);
+                
+                // Determine initial balance - use provided value or default to 0
+                var initialBalance = request.InitialBalance ?? 0;
 
                 var cardRecord = new CardRecord
                 {
@@ -187,12 +194,13 @@ namespace KoreCard.Module.Services
                     CardLast4 = last4,
                     CardNetwork = DetermineNetworkFromBin(pan),
                     VaultId = null,
+                    HolderKoreId = request.HolderKoreId,
                     IsPrimaryFunding = false,
-                    Balance = 0,
+                    Balance = (double)initialBalance,
                     Currency = request.Currency,
-                    AvailableBalance = 0,
+                    AvailableBalance = (double)initialBalance,
                     PendingBalance = 0,
-                    IsActive = false,
+                    IsActive = true, // Activate immediately for production cards
                     IsLocked = false,
                     ThreeDSecureEnabled = true,
                     ContactlessEnabled = true,
@@ -203,7 +211,7 @@ namespace KoreCard.Module.Services
                     BalanceSyncEnabled = true,
                     CreatedAt = DateTime.UtcNow,
                     LastModified = DateTime.UtcNow,
-                    AuditTrail = $"Physical card issued for holder {request.HolderKoreId}, shipping to {request.ShippingAddress.City}, {request.ShippingAddress.Country}"
+                    AuditTrail = $"Physical card issued for holder {request.HolderKoreId} with Omega Celestial Sovereign security, shipping to {request.ShippingAddress.City}, {request.ShippingAddress.Country}"
                 };
 
                 _dbContext.CardRecords.Add(cardRecord);
@@ -247,30 +255,38 @@ namespace KoreCard.Module.Services
             }
         }
 
-        private string GenerateVirtualPan(string productId)
+        private string GenerateVirtualPan(string productId, CardNetwork? network = null)
         {
-            var random = new Random();
-            var bin = "4532";
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation must be done by card network/issuer processor with HSM
+            _logger.LogError("PRODUCTION: GenerateVirtualPan requires real card issuer processor HSM integration");
+            throw new InvalidOperationException("PAN generation requires real card issuer processor HSM integration. No Random() PAN generation allowed in production.");
         }
 
-        private string GeneratePhysicalPan(string productId)
+        private string GeneratePhysicalPan(string productId, CardNetwork? network = null)
         {
-            var random = new Random();
-            var bin = "5425";
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation must be done by card network/issuer processor with HSM
+            _logger.LogError("PRODUCTION: GeneratePhysicalPan requires real card issuer processor HSM integration");
+            throw new InvalidOperationException("PAN generation requires real card issuer processor HSM integration. No Random() PAN generation allowed in production.");
+        }
+        
+        private string GetBinForNetwork(CardNetwork network)
+        {
+            return network switch
+            {
+                CardNetwork.Visa => "4532",           // Visa BIN
+                CardNetwork.Mastercard => "5425",     // Mastercard BIN
+                CardNetwork.Amex => "3782",           // Amex BIN
+                CardNetwork.Discover => "6011",       // Discover BIN
+                CardNetwork.UnionPay => "6221",       // UnionPay BIN
+                _ => "4532"                           // Default to Visa
+            };
         }
 
         private string GenerateCvv()
         {
-            var random = new Random();
-            return random.Next(100, 999).ToString();
+            // PRODUCTION: CVV generation must be done by card network/issuer processor with HSM
+            _logger.LogError("PRODUCTION: GenerateCvv requires real card issuer processor HSM integration");
+            throw new InvalidOperationException("CVV generation requires real card issuer processor HSM integration. No Random() CVV generation allowed in production.");
         }
 
         private int CalculateLuhnChecksum(string number)
@@ -717,7 +733,7 @@ namespace KoreCard.Module.Services
                 // Step 2: UV (Universal Visibility) Registration
                 if (securityContext.UvEnabled)
                 {
-                    var uvTraceId = Guid.NewGuid().ToString();
+                    var uvTraceId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                     processingSteps.Add($"UV_TRACE:{uvTraceId}");
 
                     await _auditTrail.LogAsync("CardNetworkUvRegistration", new
@@ -748,7 +764,7 @@ namespace KoreCard.Module.Services
                 if (securityContext.OmegaCelestialUltraEnabled)
                 {
                     var celestialId = $"CELESTIAL-{registrationKoreId}";
-                    var sovereignSeal = $"SOVEREIGN-SEAL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+                    var sovereignSeal = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                     processingSteps.Add($"OMEGA_CELESTIAL_ULTRA:{celestialId}");
                     processingSteps.Add($"SOVEREIGN_SEAL:{sovereignSeal}");
 
@@ -822,7 +838,7 @@ namespace KoreCard.Module.Services
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("x-lick-ts", lickTs.ToString());
                 _httpClient.DefaultRequestHeaders.Add("x-lick-sig", lickSig);
-                _httpClient.DefaultRequestHeaders.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+                _httpClient.DefaultRequestHeaders.Add("x-sentinel-trace", $"CARD-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 _httpClient.DefaultRequestHeaders.Add("x-omega-level", securityContext.SecurityLevel.ToString());
                 _httpClient.DefaultRequestHeaders.Add("x-prime-sovereign", "INFINITY+++");
 

@@ -2,7 +2,9 @@ namespace KoreNet.AccountsOrchestrator.Module.Models;
 
 public class BankCase
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string BankName { get; set; } = string.Empty;
     public string BIC { get; set; } = string.Empty;
     public string ConnectorName { get; set; } = string.Empty;
@@ -38,7 +40,9 @@ public class BankCase
 
 public class CapabilityProofArtifact
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string BankName { get; set; } = string.Empty;
     public string ConnectorName { get; set; } = string.Empty;
     public DateTime ProofTimestamp { get; set; } = DateTime.UtcNow;
@@ -63,7 +67,9 @@ public class IntrospectionResult
 
 public class ProfileLinkReport
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public bool ProfileFound { get; set; }
     public string? CustomerId { get; set; }
     public string? CIF { get; set; }
@@ -84,7 +90,9 @@ public class ExistingAccount
 
 public class ProfileCreationPack
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string EntityName { get; set; } = "Kore Collective Pty Ltd";
     public string EntityType { get; set; } = "Private Company";
     public string RegistrationNumber { get; set; } = string.Empty;
@@ -107,7 +115,9 @@ public class SignatoryInfo
 
 public class AccountPlan
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public List<PlannedAccount> PlannedAccounts { get; set; } = new();
     public List<AccountAmendment> Amendments { get; set; } = new();
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -131,7 +141,9 @@ public class AccountAmendment
 
 public class BankPackage
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string BankCaseId { get; set; } = string.Empty;
     public string BankName { get; set; } = string.Empty;
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
@@ -149,7 +161,9 @@ public class BankPackage
 
 public class AccountOpeningRequest
 {
-    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string EntityName { get; set; } = "Kore Collective Pty Ltd";
     public string EntityType { get; set; } = "Private Company";
     public string RegistrationNumber { get; set; } = string.Empty;
@@ -162,7 +176,9 @@ public class AccountOpeningRequest
 
 public class MandateLetter
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string IssuingEntity { get; set; } = string.Empty;
     public string MandateType { get; set; } = string.Empty;
     public List<string> AuthorizedSignatories { get; set; } = new();
@@ -177,7 +193,9 @@ public class MandateLetter
 
 public class SignatoryMatrix
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public List<SignatoryMatrixEntry> Entries { get; set; } = new();
 }
 
@@ -284,7 +302,9 @@ public class DirectorInfo
 
 public class SubmissionRecord
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public SubmissionChannel Channel { get; set; }
     public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
     public string? SubmittedBy { get; set; }
@@ -297,7 +317,9 @@ public class SubmissionRecord
 
 public class BankConfirmation
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public EvidenceSourceType SourceType { get; set; }
     public DateTime ReceivedAt { get; set; } = DateTime.UtcNow;
     public string? CIF { get; set; }
@@ -347,7 +369,9 @@ public class ConfirmedFacility
 
 public class VerifiedAccount
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string AccountNumber { get; set; } = string.Empty;
     public string? IBAN { get; set; }
     public AccountType Type { get; set; }
@@ -362,7 +386,9 @@ public class VerifiedAccount
 
 public class CourtesyCommitment
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string BankCaseId { get; set; } = string.Empty;
     public string SourceAccountId { get; set; } = string.Empty;
     public string TargetAccountId { get; set; } = string.Empty;
@@ -379,7 +405,9 @@ public class CourtesyCommitment
 
 public class CreditFacilityRequest
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string BankCaseId { get; set; } = string.Empty;
     public string FacilityType { get; set; } = string.Empty;
     public decimal RequestedLimit { get; set; }
@@ -399,7 +427,9 @@ public class CreditFacilityRequest
 
 public class LiquidityPool
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public LiquidityPoolType PoolType { get; set; }
     public string Name { get; set; } = string.Empty;
     public List<string> LinkedAccountIds { get; set; } = new();
@@ -412,7 +442,9 @@ public class LiquidityPool
 
 public class ReconciliationReport
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string BankCaseId { get; set; } = string.Empty;
     public DateTime ReconciledAt { get; set; } = DateTime.UtcNow;
     public string ReportHash { get; set; } = string.Empty;
@@ -472,7 +504,9 @@ public class MergedLedgerRecord
 
 public class BroadcastReport
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string BankCaseId { get; set; } = string.Empty;
     public DateTime BroadcastedAt { get; set; } = DateTime.UtcNow;
     public string ReportHash { get; set; } = string.Empty;
@@ -514,7 +548,9 @@ public class BroadcastAccountRecord
 
 public class AnchorReceipt
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string ArtifactType { get; set; } = string.Empty;
     public string ArtifactId { get; set; } = string.Empty;
     public string Hash { get; set; } = string.Empty;
@@ -527,7 +563,9 @@ public class AnchorReceipt
 
 public class UVEvent
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public UVEventType EventType { get; set; }
     public string BankCaseId { get; set; } = string.Empty;
     public string? DeltaId { get; set; }

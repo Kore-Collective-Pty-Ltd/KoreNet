@@ -17,47 +17,15 @@ public class KoreHQIntegrationService : FabricIntegrationBase, IKoreHQIntegratio
     {
     }
 
-    public async Task<KoreHQResponse> ExecuteKoreHQCommandAsync(KoreHQRequest request, CancellationToken ct = default)
+    public Task<KoreHQResponse> ExecuteKoreHQCommandAsync(KoreHQRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreHQ: Executing command {CommandType} for KoreId={KoreId}", 
-            request.CommandType, request.KoreId);
-
-        await PublishEventAsync("KOREHQ_COMMAND_REQUESTED", request, ct);
-
-        var response = new KoreHQResponse
-        {
-            CommandId = $"KOREHQ-{Guid.NewGuid():N}",
-            Status = "EXECUTED",
-            Success = true,
-            Results = new Dictionary<string, object>
-            {
-                ["command_type"] = request.CommandType,
-                ["executed_at"] = DateTime.UtcNow
-            }
-        };
-
-        await PublishEventAsync("KOREHQ_COMMAND_EXECUTED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ExecuteKoreHQCommandAsync requires real KoreHQ command execution service");
+        throw new InvalidOperationException($"KoreHQ command execution requires real KoreHQ command execution service. No Guid.NewGuid() command ID generation or hardcoded results allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<KoreHQResponse> GetKoreHQStatusAsync(KoreHQRequest request, CancellationToken ct = default)
+    public Task<KoreHQResponse> GetKoreHQStatusAsync(KoreHQRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("KoreHQ: Getting status for KoreId={KoreId}", request.KoreId);
-
-        var response = new KoreHQResponse
-        {
-            CommandId = request.CorrelationId,
-            Status = "OPERATIONAL",
-            Success = true,
-            Results = new Dictionary<string, object>
-            {
-                ["system_health"] = "HEALTHY",
-                ["active_commands"] = 5,
-                ["queued_commands"] = 2
-            }
-        };
-
-        return response;
+        _logger.LogError("PRODUCTION: GetKoreHQStatusAsync requires real KoreHQ status service");
+        throw new InvalidOperationException($"KoreHQ status retrieval requires real KoreHQ status service. No hardcoded system health or command counts allowed in production. KoreId: {request.KoreId}");
     }
 }

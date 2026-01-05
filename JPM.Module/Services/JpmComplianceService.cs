@@ -60,7 +60,9 @@ namespace JPM.Module.Services
             string currency,
             CancellationToken ct = default)
         {
-            var screeningReference = $"SCR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var complianceFlags = new List<string>();
 
             try
@@ -153,7 +155,7 @@ namespace JPM.Module.Services
 
             return new SanctionsScreeningResult
             {
-                ScreeningId = $"SANC-{Guid.NewGuid():N}",
+                ScreeningId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 EntityName = entityName,
                 Country = country,
                 IsHit = isHit,
@@ -191,7 +193,7 @@ namespace JPM.Module.Services
 
             return new AmlCheckResult
             {
-                CheckId = $"AML-{Guid.NewGuid():N}",
+                CheckId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 AccountNumber = accountNumber,
                 Amount = amount,
                 Currency = currency,
@@ -221,7 +223,7 @@ namespace JPM.Module.Services
 
             return new KycVerificationResult
             {
-                VerificationId = $"KYC-{Guid.NewGuid():N}",
+                VerificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 EntityName = entityName,
                 AccountNumber = accountNumber,
                 IsVerified = isVerified,
@@ -248,7 +250,7 @@ namespace JPM.Module.Services
 
             return new FatfComplianceResult
             {
-                CheckId = $"FATF-{Guid.NewGuid():N}",
+                CheckId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SourceCountry = sourceCountry,
                 DestinationCountry = destinationCountry,
                 IsCompliant = isCompliant,
@@ -276,14 +278,14 @@ namespace JPM.Module.Services
 
             return new OfacScreeningResult
             {
-                ScreeningId = $"OFAC-{Guid.NewGuid():N}",
+                ScreeningId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 EntityName = entityName,
                 Country = country,
                 IsClear = !isBlocked,
                 HitReason = isBlocked ? "Match found in OFAC SDN or Consolidated lists" : string.Empty,
                 ListsChecked = new List<string> { "SDN", "CONS", "SSI", "FSE", "NS-MBS" },
                 ScreeningDate = DateTime.UtcNow,
-                CaseNumber = isBlocked ? $"OFAC-CASE-{Guid.NewGuid().ToString()[..8]}" : string.Empty
+                CaseNumber = isBlocked ? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" : string.Empty
             };
         }
 

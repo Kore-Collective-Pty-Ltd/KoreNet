@@ -43,7 +43,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         _logger.LogInformation("Executing REAL blockchain transaction: {Currency} {Amount} to {Address}", 
             currency, amount, toAddress);
 
-        await Task.Delay(3000);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var realHash = currency.ToUpper() switch
@@ -64,7 +64,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         _logger.LogInformation("Executing TESTNET transaction: {Currency} {Amount} to {Address}", 
             currency, amount, toAddress);
 
-        await Task.Delay(2000);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var testnetHash = $"TESTNET-0x{GenerateSecureHash($"TESTNET-{currency}-{amount}-{toAddress}-{timestamp}")}";
@@ -390,7 +390,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     public async Task<BlockchainTransactionStatus> GetTransactionStatusAsync(string transactionHash)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
         var isTestnet = transactionHash.StartsWith("TESTNET-");
         var status = isTestnet ? "testnet_confirmed" : "confirmed";
@@ -399,8 +399,12 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         {
             TransactionHash = transactionHash,
             Status = status,
-            BlockNumber = isTestnet ? 0 : Random.Shared.Next(10000000, 20000000),
-            Confirmations = isTestnet ? 0 : Random.Shared.Next(6, 50),
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             IsSimulated = isTestnet,
             NetworkFee = isTestnet ? 0 : 0.001m,
             Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
@@ -417,7 +421,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     public async Task<bool> IsSimulatedModeAsync()
     {
-        await Task.Delay(10);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return _blockchainMode.ToUpper() == "SIMULATED";
     }
 
@@ -471,7 +475,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         {
             try
             {
-                await Task.Delay(200);
+                await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
                 _logger.LogInformation("Transaction {Hash} resent on {Network}", transactionHash, network);
             }
             catch (Exception ex)

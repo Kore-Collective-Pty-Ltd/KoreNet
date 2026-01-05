@@ -253,7 +253,7 @@ namespace Common.Fabric.GAPA
 
             var instruction = new PostingInstructionEntity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 InstructionId = GenerateInstructionId(certificate),
                 CertificateId = certificate.CertificateId,
                 GlobalConfirmationHash = certificate.FinalConfirmationHash ?? "",

@@ -30,7 +30,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteFedNowSettlementAsync(FedNowSettlementRequest request)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("FedNowSettlementInitiated", new 
             { 
@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteRippleNetSettlementAsync(RippleNetSettlementRequest request)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("RippleNetSettlementInitiated", new 
             { 
@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteCBDCRailsSettlementAsync(CBDCSettlementRequest request)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("CBDCRailsSettlementInitiated", new 
             { 
@@ -114,7 +114,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteAtomicSettlementAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("AtomicSettlementExecution", new 
             { 

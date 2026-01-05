@@ -17,42 +17,15 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
     {
     }
 
-    public async Task<GovernanceResponse> ValidateGovernanceAsync(GovernanceRequest request, CancellationToken ct = default)
+    public Task<GovernanceResponse> ValidateGovernanceAsync(GovernanceRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Governance: Validating governance for KoreId={KoreId}, Type={GovernanceType}", 
-            request.KoreId, request.GovernanceType);
-
-        await PublishEventAsync("GOVERNANCE_VALIDATION_REQUESTED", request, ct);
-
-        var response = new GovernanceResponse
-        {
-            GovernanceId = $"GOVERNANCE-{Guid.NewGuid():N}",
-            Status = "VALIDATED",
-            Approved = true,
-            ApprovalLevel = "EXECUTIVE"
-        };
-
-        await PublishEventAsync("GOVERNANCE_VALIDATED", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: ValidateGovernanceAsync requires real governance service integration");
+        throw new InvalidOperationException($"Governance validation requires real governance service integration. No Guid.NewGuid() governance ID generation or hardcoded approval status allowed in production. KoreId: {request.KoreId}");
     }
 
-    public async Task<GovernanceResponse> RequestApprovalAsync(GovernanceRequest request, CancellationToken ct = default)
+    public Task<GovernanceResponse> RequestApprovalAsync(GovernanceRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("Governance: Requesting approval for KoreId={KoreId}", request.KoreId);
-
-        await PublishEventAsync("GOVERNANCE_APPROVAL_REQUESTED", request, ct);
-
-        var response = new GovernanceResponse
-        {
-            GovernanceId = $"GOVERNANCE-APPROVAL-{Guid.NewGuid():N}",
-            Status = "PENDING_APPROVAL",
-            Approved = false,
-            ApprovalLevel = "BOARD"
-        };
-
-        await PublishEventAsync("GOVERNANCE_APPROVAL_PENDING", response, ct);
-
-        return response;
+        _logger.LogError("PRODUCTION: RequestApprovalAsync requires real governance approval workflow service");
+        throw new InvalidOperationException($"Governance approval request requires real governance approval workflow service. No Guid.NewGuid() governance ID generation or hardcoded approval status allowed in production. KoreId: {request.KoreId}");
     }
 }

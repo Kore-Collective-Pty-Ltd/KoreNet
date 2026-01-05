@@ -88,13 +88,8 @@ namespace KoreNetMobileApp.ViewModels
 
         private void LoadModules()
         {
-            AllModules.Clear();
-            var random = new Random();
-
-            // Core Services
-            AddModule("KoreNet API Gateway", "Core", "https://api.korenet.cloud", true, random.Next(50, 200));
-            AddModule("Fabric Data gRPC", "Core", "https://fabric.korenet.cloud", true, random.Next(30, 150));
-            AddModule("KoreVault", "Core", "https://vault.korenet.cloud", true, random.Next(40, 180));
+            // PRODUCTION: Module health data requires real monitoring service integration
+            throw new InvalidOperationException("Module health dashboard requires real monitoring service integration. No Random() response time simulation allowed in production.");
 
             // Identity
             AddModule("KoreID Identity", "Identity", "https://id.korenet.cloud", true, random.Next(50, 200));

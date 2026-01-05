@@ -72,7 +72,7 @@ public class VaultOrchestrationService : IVaultOrchestrationService
                 return new VaultOperationResponse
                 {
                     Success = true,
-                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Message = "Vault created successfully",
                     NewBalance = initialBalance,
                     Timestamp = DateTime.UtcNow
@@ -119,7 +119,7 @@ public class VaultOrchestrationService : IVaultOrchestrationService
                 toVaultId,
                 amount,
                 currency,
-                reference = $"WCF-Transfer-{Guid.NewGuid():N}"
+                reference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
             
             var json = System.Text.Json.JsonSerializer.Serialize(requestPayload);
@@ -137,7 +137,7 @@ public class VaultOrchestrationService : IVaultOrchestrationService
                 return new VaultOperationResponse
                 {
                     Success = true,
-                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Message = "Transfer completed successfully",
                     NewBalance = 0, // Would be retrieved from API response
                     Timestamp = DateTime.UtcNow
@@ -198,7 +198,7 @@ public class VaultOrchestrationService : IVaultOrchestrationService
                 return new VaultOperationResponse
                 {
                     Success = true,
-                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Message = "Vault synced with master successfully",
                     Timestamp = DateTime.UtcNow
                 };

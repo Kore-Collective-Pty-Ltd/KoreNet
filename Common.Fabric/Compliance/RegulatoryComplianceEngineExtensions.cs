@@ -39,7 +39,7 @@ namespace Common.Fabric.Compliance
         {
             var request = new FatfTravelRuleRequest
             {
-                TransactionId = $"TXN-{System.Guid.NewGuid():N}",
+                TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionAmount = amount,
                 Currency = currency,
                 OriginatorInfo = new OriginatorInfo
@@ -63,7 +63,7 @@ namespace Common.Fabric.Compliance
         {
             var request = new OfacSanctionsRequest
             {
-                RequestId = $"OFAC-{System.Guid.NewGuid():N}",
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Entities = new System.Collections.Generic.List<EntityInfo>
                 {
                     new EntityInfo

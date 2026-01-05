@@ -155,11 +155,11 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                // PRODUCTION: No simulation allowed - fail explicitly
-                var errorContent = await response.Content.ReadAsStringAsync();
-                _logger.LogError("Bitcoin RPC call failed with status {StatusCode}: {Error}", response.StatusCode, errorContent);
+                // PRODUCTION: No simulation allowed - must have real Bitcoin RPC connectivity
+                _logger.LogError("Bitcoin RPC call failed - no simulation allowed in production");
                 throw new InvalidOperationException(
-                    $"Bitcoin RPC validation failed with status {response.StatusCode}. Configure valid Bitcoin node credentials. No simulations allowed in production.");
+                    "Bitcoin RPC validation failed. Configure valid Bitcoin node credentials. " +
+                    "No simulated validation allowed in production mode.");
             }
 
             var validation = new BitcoinValidation
@@ -183,7 +183,10 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error validating Bitcoin transaction - no simulations allowed in production");
+            _logger.LogError(ex, "Error validating Bitcoin transaction");
+            
+            // PRODUCTION: No simulation allowed - must have real Bitcoin RPC connectivity
+            _logger.LogError("Bitcoin validation exception - no simulation allowed in production");
             throw;
         }
     }
@@ -227,11 +230,10 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                // PRODUCTION: No simulation allowed - return actual failure state
-                var errorContent = await response.Content.ReadAsStringAsync();
-                _logger.LogError("SWIFT gateway call failed with status {StatusCode}: {Error}", response.StatusCode, errorContent);
+                // PRODUCTION: No simulation allowed - must have real SWIFT gateway connectivity
+                _logger.LogError("SWIFT gateway call failed - no simulation allowed in production");
                 ackReceived = false;
-                settlementStatus = "validation_failed";
+                settlementStatus = "gateway_error";
                 ackHash = string.Empty;
             }
 
@@ -255,7 +257,10 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error validating SWIFT settlement - no simulations allowed in production");
+            _logger.LogError(ex, "Error validating SWIFT settlement");
+            
+            // PRODUCTION: No simulation allowed - must have real SWIFT gateway connectivity
+            _logger.LogError("SWIFT validation exception - no simulation allowed in production");
             throw;
         }
     }

@@ -16,7 +16,7 @@ namespace KoreNet.API.Orchestration.Interfaces
         public CommandType CommandType { get; set; }
         public object Payload { get; set; }
         public SecurityLevel SecurityLevel { get; set; }
-        public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
+        public string CorrelationId { get; set; } = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         public string IdempotencyKey { get; set; } = string.Empty;
         public Dictionary<string, string> Metadata { get; set; } = new();
     }

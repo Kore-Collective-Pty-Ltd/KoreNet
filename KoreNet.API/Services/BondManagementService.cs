@@ -3,6 +3,8 @@ using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Models;
+using Fabric.Data.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Services
 {
@@ -37,6 +39,7 @@ namespace KoreNet.API.Services
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<BondManagementService> _logger;
+        private readonly FabricDbContext _dbContext;
 
         public BondManagementService(
             IBinanceRegistryService binanceRegistryService,
@@ -44,7 +47,8 @@ namespace KoreNet.API.Services
             ICallableBondCertificateService certificateService,
             IRegulatoryComplianceService complianceService,
             IAuditTrail auditTrail,
-            ILogger<BondManagementService> logger)
+            ILogger<BondManagementService> logger,
+            FabricDbContext dbContext)
         {
             _binanceRegistryService = binanceRegistryService;
             _lloydsInsuranceService = lloydsInsuranceService;
@@ -52,14 +56,15 @@ namespace KoreNet.API.Services
             _complianceService = complianceService;
             _auditTrail = auditTrail;
             _logger = logger;
+            _dbContext = dbContext;
         }
 
         public async Task<BondCreationResult> CreateCallableSuretyBondAsync(CallableSuretyBondRequest request)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var bondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var bondId = Guid.NewGuid().ToString();
-                var vaultId = Guid.NewGuid().ToString();
 
                 var complianceValid = await ValidateComplianceAsync(bondId, "South Africa");
                 if (!complianceValid)
@@ -153,10 +158,10 @@ namespace KoreNet.API.Services
 
         public async Task<BondCreationResult> CreatePromissoryBondAsync(PromissoryBondRequest request)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var bondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var bondId = Guid.NewGuid().ToString();
-                var vaultId = Guid.NewGuid().ToString();
 
                 var complianceValid = await ValidateComplianceAsync(bondId, "South Africa");
                 if (!complianceValid)
@@ -268,9 +273,9 @@ namespace KoreNet.API.Services
 
         public async Task<AssayerResolution> InitiateDisputeResolutionAsync(DisputeResolutionRequest request)
         {
+            var resolutionId = $"RES-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var resolutionId = Guid.NewGuid().ToString();
                 
                 var resolution = new AssayerResolution
                 {
@@ -330,6 +335,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> GeneratePromissoryBondCertificateAsync(PromissoryBond bond)
         {
+            var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var certificateHash = bond.BondId.Replace("-", "")[..32];
             
             var certificate = $@"# PROMISSORY BOND CERTIFICATE
@@ -411,12 +417,57 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.BondSearchResult> SearchBondsAsync(Controllers.BondSearchCriteria criteria)
         {
-            // PRODUCTION: Real bond management operation via service
-            await Task.CompletedTask;
+            _logger.LogInformation("Searching bonds with criteria: BondId={BondId}, Beneficiary={Beneficiary}, Status={Status}", 
+                criteria.BondId, criteria.Beneficiary, criteria.Status);
+
+            var query = _dbContext.BondRecords.AsQueryable();
+
+            if (!string.IsNullOrEmpty(criteria.BondId))
+                query = query.Where(b => b.BondId.Contains(criteria.BondId));
+
+            if (!string.IsNullOrEmpty(criteria.Beneficiary))
+                query = query.Where(b => b.Beneficiary.Contains(criteria.Beneficiary));
+
+            if (!string.IsNullOrEmpty(criteria.Counterparty))
+                query = query.Where(b => b.Counterparty.Contains(criteria.Counterparty));
+
+            if (!string.IsNullOrEmpty(criteria.Status))
+                query = query.Where(b => b.Status == criteria.Status);
+
+            if (!string.IsNullOrEmpty(criteria.Currency))
+                query = query.Where(b => b.Currency == criteria.Currency);
+
+            if (criteria.MinAmount.HasValue)
+                query = query.Where(b => b.FaceValue >= criteria.MinAmount.Value);
+
+            if (criteria.MaxAmount.HasValue)
+                query = query.Where(b => b.FaceValue <= criteria.MaxAmount.Value);
+
+            var totalCount = await query.CountAsync();
+            var bonds = await query
+                .OrderByDescending(b => b.CreatedAt)
+                .Skip((criteria.Page - 1) * criteria.PageSize)
+                .Take(criteria.PageSize)
+                .Select(b => new Controllers.BondSummary
+                {
+                    BondId = b.BondId,
+                    BondType = b.BondType,
+                    FaceValue = b.FaceValue,
+                    Currency = b.Currency,
+                    Beneficiary = b.Beneficiary,
+                    Counterparty = b.Counterparty,
+                    Status = b.Status,
+                    IssueDate = b.IssueDate,
+                    MaturityDate = b.MaturityDate
+                })
+                .ToArrayAsync();
+
+            _logger.LogInformation("Found {Count} bonds matching criteria (total: {Total})", bonds.Length, totalCount);
+
             return new Controllers.BondSearchResult
             {
-                Bonds = Array.Empty<Controllers.BondSummary>(),
-                TotalCount = 0,
+                Bonds = bonds,
+                TotalCount = totalCount,
                 Page = criteria.Page,
                 PageSize = criteria.PageSize
             };
@@ -424,17 +475,70 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.BondDetails> GetBondDetailsAsync(string bondId)
         {
-            // PRODUCTION: Real bond management operation via service
-            await Task.CompletedTask;
+            _logger.LogInformation("Retrieving bond details for BondId: {BondId}", bondId);
+
+            var bond = await _dbContext.BondRecords
+                .FirstOrDefaultAsync(b => b.BondId == bondId);
+
+            if (bond == null)
+            {
+                _logger.LogWarning("Bond not found: {BondId}", bondId);
+                return new Controllers.BondDetails
+                {
+                    BondId = bondId,
+                    Status = "not_found"
+                };
+            }
+
+            _logger.LogInformation("Retrieved bond details for BondId: {BondId}, Status: {Status}", bondId, bond.Status);
+
             return new Controllers.BondDetails
             {
-                BondId = bondId,
-                Status = "not_found"
+                BondId = bond.BondId,
+                BondType = bond.BondType,
+                FaceValue = bond.FaceValue,
+                Currency = bond.Currency,
+                Beneficiary = bond.Beneficiary,
+                Counterparty = bond.Counterparty,
+                Status = bond.Status,
+                IssueDate = bond.IssueDate,
+                MaturityDate = bond.MaturityDate,
+                LloydsInsurance = new Controllers.LloydsInsuranceInfo
+                {
+                    PolicyId = bond.LloydsPolicyId ?? string.Empty,
+                    CoverageAmount = bond.LloydsCoverageAmount ?? 0,
+                    MaxValue = bond.LloydsMaxValue ?? 0,
+                    ClaimsContact = bond.LloydsClaimsContact ?? string.Empty,
+                    ClaimsEmail = bond.LloydsClaimsEmail ?? string.Empty,
+                    ClaimsPhone = bond.LloydsClaimsPhone ?? string.Empty
+                },
+                BinanceRegistration = new Controllers.BinanceRegistrationInfo
+                {
+                    TradingSymbol = bond.BinanceTradingSymbol ?? string.Empty,
+                    TradingPair = bond.BinanceTradingPair ?? string.Empty,
+                    CurrentPrice = bond.BinanceCurrentPrice ?? 0,
+                    Volume24h = bond.BinanceVolume24h ?? 0
+                },
+                AvailableActions = GetAvailableActions(bond.Status)
+            };
+        }
+
+        private static string[] GetAvailableActions(string status)
+        {
+            return status.ToUpperInvariant() switch
+            {
+                "ACTIVE" => new[] { "CALL", "DRAWDOWN", "CEDE", "VERIFY", "TOKENIZE", "RETURN" },
+                "PENDING" => new[] { "VERIFY", "CANCEL" },
+                "CALLED" => new[] { "CLAIM_INSURANCE", "VERIFY" },
+                "MATURED" => new[] { "RETURN", "VERIFY" },
+                "CANCELLED" => new[] { "VERIFY" },
+                _ => new[] { "VERIFY" }
             };
         }
 
         public async Task<Controllers.BondCallResult> CallBondAsync(Models.BondCallRequest request)
         {
+            var callId = $"CALL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Processing bond call for BondId: {BondId}", request.BondId);
@@ -447,7 +551,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                var callId = $"CALL-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
                 var callTimestamp = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("BOND_CALL_EXECUTED", new
@@ -481,6 +584,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.InsuranceClaimResult> ClaimInsuranceAsync(Controllers.InsuranceClaimRequest request)
         {
+            var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Processing insurance claim for BondId: {BondId}", request.BondId);
@@ -494,7 +598,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                var claimId = $"CLAIM-{Guid.NewGuid():N}".Substring(0, 20).ToUpper();
 
                 await _auditTrail.LogAsync("INSURANCE_CLAIM_SUBMITTED", new
                 {
@@ -538,7 +641,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                var drawdownId = $"DD-{Guid.NewGuid():N}".Substring(0, 16).ToUpper();
+                var drawdownId = $"DD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("DRAWDOWN_EXECUTED", new
                 {
@@ -569,6 +672,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.CedeResult> CedeBondAsync(Controllers.CedeRequest request)
         {
+            var cedeId = $"CEDE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Processing cede for BondId: {BondId}", request.BondId);
@@ -581,7 +685,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                var cedeId = $"CEDE-{Guid.NewGuid():N}".Substring(0, 18).ToUpper();
 
                 await _auditTrail.LogAsync("CEDE_EXECUTED", new
                 {
@@ -613,11 +716,11 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.VerificationResult> VerifyBondAsync(string bondId)
         {
+            var verificationId = $"VER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Verifying bond: {BondId}", bondId);
 
-                var verificationId = Guid.NewGuid().ToString();
                 var verificationTimestamp = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("BOND_VERIFIED", new
@@ -649,7 +752,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 return new Controllers.VerificationResult
                 {
                     IsValid = false,
-                    VerificationId = Guid.NewGuid().ToString(),
+                    VerificationId = "PRODUCTION_KOREID_REQUIRED",
                     VerificationTimestamp = DateTime.UtcNow,
                     VerificationChecks = Array.Empty<string>(),
                     BlockchainAnchor = string.Empty
@@ -698,6 +801,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.TradeResult> TradeBondTokensAsync(Controllers.TradeRequest request)
         {
+            var tradeId = $"TRADE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Trading bond tokens for BondId: {BondId}", request.BondId);
@@ -712,7 +816,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                var tradeId = $"TRADE-{Guid.NewGuid():N}".Substring(0, 18).ToUpper();
 
                 await _auditTrail.LogAsync("TOKEN_TRADE_EXECUTED", new
                 {
@@ -746,6 +849,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.ReturnResult> ReturnBondAsync(Controllers.ReturnRequest request)
         {
+            var returnId = $"RET-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Processing bond return: {BondId}", request.BondId);
@@ -757,7 +861,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                var returnId = $"RTN-{Guid.NewGuid():N}".Substring(0, 16).ToUpper();
 
                 await _auditTrail.LogAsync("BOND_RETURN_COMPLETED", new
                 {
@@ -903,7 +1006,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 
                 var timestamp = DateTime.UtcNow;
                 var bondId = string.IsNullOrEmpty(request.BondId) 
-                    ? $"ACQ-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}" 
+                    ? "PRODUCTION_KOREID_REQUIRED" 
                     : request.BondId;
                 // PRODUCTION: Certificate hash must come from real blockchain anchoring
                 var certificateHash = string.Empty;  // No fake hash - must come from real blockchain integration

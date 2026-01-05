@@ -38,7 +38,7 @@ namespace KoreNet.API.Services
 
         public Task<string> EnqueuePromptAsync(PromptExecutionRequest request, CancellationToken ct = default)
         {
-            request.ExecutionId = Guid.NewGuid().ToString();
+            request.ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             request.EnqueuedAt = DateTime.UtcNow;
 
             _queue.Enqueue(request);

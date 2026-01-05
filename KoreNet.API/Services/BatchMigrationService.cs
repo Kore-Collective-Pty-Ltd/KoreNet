@@ -40,7 +40,7 @@ namespace KoreNet.API.Services
 
         public async Task<BatchMigrationResult> MigrateBatchAsync(BatchMigrationRequest request, CancellationToken ct = default)
         {
-            var batchId = Guid.NewGuid().ToString();
+            var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting batch migration {BatchId} with {Count} users",
                 batchId, request.Users.Count);
 

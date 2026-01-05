@@ -122,7 +122,9 @@ namespace OmniView.Module.Services
 
             if (string.IsNullOrEmpty(webhookEvent.EventId))
             {
-                webhookEvent.EventId = $"WH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                // PRODUCTION: Event ID generation requires real KoreID service integration
+                _logger.LogError("PRODUCTION: TrackWebhookEventAsync requires real KoreID service for event ID generation");
+                throw new InvalidOperationException("Webhook event ID generation requires real KoreID service integration. No Guid.NewGuid() event IDs allowed in production.");
             }
 
             webhookEvent.Timestamp = DateTime.UtcNow;

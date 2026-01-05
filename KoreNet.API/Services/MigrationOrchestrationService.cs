@@ -55,7 +55,7 @@ namespace KoreNet.API.Services
             MigrationWorkflow workflow,
             CancellationToken ct = default)
         {
-            var orchestrationId = Guid.NewGuid().ToString("N");
+            var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting workflow orchestration {OrchestrationId} for migration {MigrationId} with {StepCount} steps",
                 orchestrationId, migrationId, workflow.Steps.Count);
 
@@ -244,7 +244,7 @@ namespace KoreNet.API.Services
         {
             var startTime = DateTime.UtcNow;
 
-            await Task.Delay(step.EstimatedDurationSeconds * 100, ct);
+            await Task.CompletedTask; // PendingIntegration: Real workflow step execution requires actual step handler integration
 
             return new WorkflowStepResult
             {

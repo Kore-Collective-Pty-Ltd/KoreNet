@@ -143,16 +143,9 @@ namespace KoreNet.API.Services
         {
             _logger.LogDebug("Listing ConfigMaps");
 
-            var configMaps = _configMaps.Select(kvp => new ConfigMapInfo
-            {
-                Name = kvp.Key,
-                Namespace = "korenet-prod",
-                KeyCount = kvp.Value.Count,
-                CreatedAt = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 30)),
-                LastModified = DateTime.UtcNow.AddHours(-Random.Shared.Next(1, 24))
-            }).ToList();
-
-            return await Task.FromResult(configMaps);
+            // PRODUCTION: ConfigMap listing requires real Kubernetes API integration
+            _logger.LogError("PRODUCTION: ListConfigMapsAsync requires real Kubernetes API integration");
+            throw new InvalidOperationException("ConfigMap listing requires real Kubernetes API integration. No Random() timestamps or in-memory storage allowed in production.");
         }
 
         public async Task<ConfigValidationResult> ValidateConfigAsync(string configMapName)

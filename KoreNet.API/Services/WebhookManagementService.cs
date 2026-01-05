@@ -43,7 +43,7 @@ namespace KoreNet.API.Services
             WebhookDeliveryOptions options,
             CancellationToken ct = default)
         {
-            var webhookId = Guid.NewGuid().ToString("N");
+            var webhookId = $"WH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Delivering webhook {WebhookId} to {Url} with {MaxRetries} max retries",
                 webhookId, MaskUrl(url), options.MaxRetries);
 

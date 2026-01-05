@@ -205,7 +205,7 @@ namespace KoreNet.API.Services
 
         public async Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config)
         {
-            var krptId = $"KRPT-{Guid.NewGuid().ToString()}";
+            var krptId = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             var krptPayload = new
             {
@@ -356,4 +356,5 @@ namespace KoreNet.API.Services
         public string Action { get; set; } = string.Empty;
         public object Payload { get; set; }
     }
-}
+}
+

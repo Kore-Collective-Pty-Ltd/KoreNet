@@ -100,7 +100,7 @@ namespace KoreNet.API.Services
         {
             if (string.IsNullOrWhiteSpace(koreId))
             {
-                return "REF" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+                return $"REF{DateTime.UtcNow:yyyyMMddHHmmssffff}"[..16].ToUpperInvariant();
             }
 
             var compact = koreId.Replace("/", "").Replace("-", "").Replace(" ", "");

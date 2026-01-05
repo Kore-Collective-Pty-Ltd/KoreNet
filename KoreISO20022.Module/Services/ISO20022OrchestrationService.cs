@@ -33,7 +33,9 @@ public class ISO20022OrchestrationService : IISO20022OrchestrationService
 
     public async Task<ISO20022OrchestrationResult> OrchestrateISO20022PaymentAsync(ISO20022OrchestrationRequest request)
     {
-        var orchestrationId = $"ISO-ORCH-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var startTime = DateTime.UtcNow;
 
         try

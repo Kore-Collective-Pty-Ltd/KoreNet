@@ -106,7 +106,7 @@ namespace KoreNet.API.Services
                         Success = true,
                         Route = route,
                         LiquidityProvider = liquidityProvider,
-                        TransactionId = result.GetProperty("transactionId").GetString() ?? Guid.NewGuid().ToString()
+                        TransactionId = result.TryGetProperty("transactionId", out var tid) ? tid.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}"
                     };
                 }
                 else
@@ -198,7 +198,7 @@ namespace KoreNet.API.Services
                         VaultId = vaultId,
                         Route = route,
                         ExchangeRate = exchangeRate,
-                        TransactionId = result.GetProperty("transactionId").GetString() ?? Guid.NewGuid().ToString()
+                        TransactionId = result.TryGetProperty("transactionId", out var tid) ? tid.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}"
                     };
                 }
                 else

@@ -44,13 +44,13 @@ namespace KoreNet.API.Services
 
         public async Task<BankVaultCreationResult> CreateVaultAsync(BankVaultCreationRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[JPM-BANK] Creating institutional vault for JPMorgan Chase Bank");
 
                 var accountDetails = await GetAccountDetailsAsync();
                 
-                var operationKoreId = $"JPM-VAULT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
 
                 // Create institutional vault with JPMorgan Chase Bank pairing - use double for amounts
                 var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(
@@ -68,7 +68,7 @@ namespace KoreNet.API.Services
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
-                    BankAccountId = $"JPM-{Guid.NewGuid().ToString()[..8]}",
+                    BankAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BankName = "JPMorgan Chase Bank",
                     SwiftCode = accountDetails.SwiftCode,
                     AccountNumber = accountDetails.AccountNumber,
@@ -133,11 +133,11 @@ namespace KoreNet.API.Services
 
         public async Task<BankLiquidityPullResult> PullLiquidityAsync(BankLiquidityPullRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[JPM-BANK] Pulling liquidity: {Amount} {Currency}", request.Amount, request.Currency);
 
-                var operationKoreId = $"JPM-LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
 
                 // Update vault balance
                 await _vaultHandler.UpdateBalanceAsync(request.VaultId, (double)request.Amount);
@@ -171,7 +171,7 @@ namespace KoreNet.API.Services
                     VaultId = request.VaultId,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    TransactionId = $"JPM-TXN-{Guid.NewGuid().ToString()[..12]}",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "COMPLETED",
                     CompletedAt = DateTime.UtcNow
                 };
@@ -218,11 +218,11 @@ namespace KoreNet.API.Services
 
         public async Task<BankBroadcastResult> BroadcastWalletSubmissionAsync(BankBroadcastRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[JPM-BANK] Broadcasting wallet submission");
 
-                var operationKoreId = $"JPM-BROADCAST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
 
                 var broadcastData = new Dictionary<string, object>
                 {
@@ -260,12 +260,12 @@ namespace KoreNet.API.Services
 
         public async Task<BankPaymentResult> SubmitPaymentAsync(BankPaymentSubmissionRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[JPM-BANK] Submitting payment: {Amount} {Currency}", request.Amount, request.Currency);
 
                 var accountDetails = await GetAccountDetailsAsync();
-                var operationKoreId = $"JPM-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
 
                 // Generate PACS.008 for payment
                 var pacs008 = await GeneratePacs008MessageAsync(new BankPacs008Request
@@ -302,7 +302,7 @@ namespace KoreNet.API.Services
                 {
                     Success = true,
                     OperationKoreId = operationKoreId,
-                    PaymentId = $"JPM-PMT-{Guid.NewGuid().ToString()[..12]}",
+                    PaymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Pacs008MessageId = pacs008.MessageId,
                     Status = "SUBMITTED",
                     SubmittedAt = DateTime.UtcNow

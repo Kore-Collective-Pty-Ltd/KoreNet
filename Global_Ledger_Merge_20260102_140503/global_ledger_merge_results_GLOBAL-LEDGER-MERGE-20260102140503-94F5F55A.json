@@ -1,0 +1,109 @@
+{
+  "workflow_id": "GLOBAL-LEDGER-MERGE-20260102140503-94F5F55A",
+  "timestamp": "2026-01-02T14:05:03.524977+00:00",
+  "visibility_blanket_lifted": true,
+  "ledgers_discovered": 10,
+  "ledgers_merged": 10,
+  "sync_operations": [
+    {
+      "sync_id": "SYNC-MASTER-20260102140506-38EE26",
+      "status": "SYNCED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:06.807829+00:00"
+    },
+    {
+      "sync_id": "SYNC-DL-20260102140506-109996",
+      "status": "SYNCED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.039331+00:00"
+    }
+  ],
+  "ull_broadcasts": [
+    {
+      "broadcast_id": "BROADCAST-KorePulse-8EBA13",
+      "system": "KorePulse",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.408197+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-KoreRouter-45A8F5",
+      "system": "KoreRouter",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.458014+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-KoreNetwork-D13F9E",
+      "system": "KoreNetwork",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.506106+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-KoreSettlement-BF0C7B",
+      "system": "KoreSettlement",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.522047+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-KoreCompliance-9BF42F",
+      "system": "KoreCompliance",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.522204+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-KoreGuard-FB998B",
+      "system": "KoreGuard",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.536175+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-TreasuryLedger-7B2304",
+      "system": "TreasuryLedger",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.546782+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-BALKC-1C0ED6",
+      "system": "BALKC",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.586301+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-KoreLedger-4233A9",
+      "system": "KoreLedger",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.587713+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-MasterVault-43C8A3",
+      "system": "MasterVault",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.590084+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-CoreLedger-B28F57",
+      "system": "CoreLedger",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.600068+00:00"
+    },
+    {
+      "broadcast_id": "BROADCAST-KoreVault-E6A8B5",
+      "system": "KoreVault",
+      "status": "DELIVERED_LOCAL",
+      "via_api": false,
+      "timestamp": "2026-01-02T14:05:07.601519+00:00"
+    }
+  ],
+  "authentication_chain_verified": true,
+  "overall_status": "IN_PROGRESS"
+}

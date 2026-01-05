@@ -59,9 +59,9 @@ namespace Common.Fabric.RetroOps.Idempotency
 
         public async Task<bool> AcquireLockAsync(string key, TimeSpan ttl, CancellationToken cancellationToken = default)
         {
+            var lockHolder = $"HOLDER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var lockHolder = $"{Environment.MachineName}:{Guid.NewGuid():N}";
                 var expiresAt = DateTime.UtcNow.Add(ttl);
 
                 var sql = $@"

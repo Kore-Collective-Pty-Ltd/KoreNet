@@ -203,21 +203,11 @@ namespace Common.Fabric.Services
             return Convert.ToBase64String(proofBytes);
         }
 
-        private async Task<string> GenerateRegulatoryTraceAsync(InheritanceChainRequest request)
+        private Task<string> GenerateRegulatoryTraceAsync(InheritanceChainRequest request)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
-            await Task.CompletedTask;
-            
-            var traceData = JsonSerializer.Serialize(new
-            {
-                inheritanceType = request.InheritanceType,
-                jurisdiction = "GLOBAL",
-                compliance = new[] { "FATF", "AML", "KYC" },
-                timestamp = DateTime.UtcNow,
-                traceId = Guid.NewGuid()
-            });
-            
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(traceData));
+            // PRODUCTION: Regulatory trace generation requires real compliance service integration
+            _logger.LogError("PRODUCTION: GenerateRegulatoryTraceAsync requires real compliance service integration");
+            throw new InvalidOperationException($"Regulatory trace generation requires real compliance service integration (FATF, AML, KYC systems). No Guid.NewGuid() trace ID generation allowed in production. InheritanceType: {request.InheritanceType}");
         }
 
         private async Task<string> GenerateSovereignAssetHashAsync(SovereignAssetProofRequest request)
@@ -239,21 +229,11 @@ namespace Common.Fabric.Services
             return Convert.ToHexString(hashBytes).ToLower();
         }
 
-        private async Task<string> GenerateTimestampedHistoryAsync(string assetKoreId)
+        private Task<string> GenerateTimestampedHistoryAsync(string assetKoreId)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
-            await Task.CompletedTask;
-            
-            var historyData = JsonSerializer.Serialize(new
-            {
-                assetKoreId = assetKoreId,
-                genesisBlock = "0x000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
-                timestamp = DateTime.UtcNow,
-                blockHeight = new Random().Next(800000, 900000),
-                globalHistory = true
-            });
-            
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(historyData));
+            // PRODUCTION: Timestamped history generation requires real blockchain integration
+            _logger.LogError("PRODUCTION: GenerateTimestampedHistoryAsync requires real blockchain integration");
+            throw new InvalidOperationException($"Timestamped history generation requires real blockchain integration (Bitcoin, Ethereum, etc.). No Random() block height generation allowed in production. AssetKoreId: {assetKoreId}");
         }
 
         private async Task<string> GenerateWalletAuthorizationAsync(SovereignAssetProofRequest request)

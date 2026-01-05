@@ -58,7 +58,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var node = new PrimevalLatticeNode
             {
-                NodeId = Guid.NewGuid().ToString("N").ToUpper(),
+                NodeId = Guid.Empty.ToString("N").ToUpper(),
                 X = x,
                 Y = y,
                 Z = z,

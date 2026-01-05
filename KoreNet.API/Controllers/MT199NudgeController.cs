@@ -49,8 +49,8 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "BeneficiarySwift is required" });
                 }
 
-                var nudgeId = $"MT199-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
+                var nudgeId = $"NUDGE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var response = new MT199NudgeResponse
                 {
                     Success = true,

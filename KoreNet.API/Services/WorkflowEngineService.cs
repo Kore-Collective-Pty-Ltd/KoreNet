@@ -57,11 +57,11 @@ namespace KoreNet.API.Services
 
         public async Task<string> StartWorkflowAsync(WorkflowEngineDefinition workflow)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Starting workflow: {WorkflowType}", workflow.WorkflowType);
 
-                var workflowId = Guid.NewGuid().ToString();
                 var execution = new WorkflowEngineExecution
                 {
                     WorkflowId = workflowId,

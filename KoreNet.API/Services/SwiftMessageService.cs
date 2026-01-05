@@ -37,13 +37,13 @@ namespace KoreNet.API.Services
 
         public async Task<MT199Response> ProcessMT199Async(MT199Request request)
         {
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var transactionId = Guid.NewGuid().ToString();
                 
                 var stagedTransaction = new StagedTransactionEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Guid.Empty,
                     VaultId = "SWIFT-MT199-MESSAGES",
                     Type = "MT199",
                     Amount = 0,
@@ -161,11 +161,11 @@ namespace KoreNet.API.Services
             string koreId, 
             CancellationToken ct = default)
         {
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Generating PACS.008 message for UETR: {Uetr}, KoreID: {KoreId}", 
                 instruction.Uetr, koreId);
 
             var valueDate = DateTime.Parse(instruction.ValueDate);
-            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
 
             var pacs008 = $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">

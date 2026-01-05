@@ -113,7 +113,7 @@ namespace LICKSovereign.Module.Services
                             ResponseTimeMs = r.ResponseTimeMs,
                             Endpoint = r.Endpoint,
                             TicketCreated = true,
-                            TicketId = $"SLA-{Guid.NewGuid():N}"
+                            TicketId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                         })
                         .ToList();
                 }
@@ -134,7 +134,7 @@ namespace LICKSovereign.Module.Services
                 violation.ViolationType, violation.Endpoint, violation.ResponseTimeMs);
 
             violation.TicketCreated = true;
-            violation.TicketId = $"SLA-{Guid.NewGuid():N}";
+            violation.TicketId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
             await Task.CompletedTask;
         }

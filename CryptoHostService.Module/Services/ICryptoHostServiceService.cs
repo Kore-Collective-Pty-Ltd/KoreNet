@@ -11,8 +11,8 @@ public interface ICryptoHostServiceService
     Task<IEnumerable<Wallet>> ListWalletsAsync(WalletQuery query);
     Task<bool> UpdateWalletAsync(string walletId, WalletUpdate update);
     Task<bool> DeleteWalletAsync(string walletId);
-    Task<WalletBalance> GetWalletBalanceAsync(string walletId);
-    Task<IEnumerable<WalletBalance>> GetAllBalancesAsync(string walletId);
+    Task<WalletAssetBalance> GetWalletBalanceAsync(string walletId);
+    Task<IEnumerable<WalletAssetBalance>> GetAllBalancesAsync(string walletId);
     
     // Key Management
     Task<KeyPair> GenerateKeyPairAsync(GenerateKeyRequest request);
@@ -62,7 +62,7 @@ public record CreateWalletRequest(string Name, string ChainId, WalletType Type, 
 public record Wallet(string WalletId, string Name, string ChainId, WalletType Type, string PrimaryAddress, DateTime CreatedAt, bool IsActive, Dictionary<string, object>? Metadata);
 public record WalletQuery(string? ChainId = null, WalletType? Type = null, bool? IsActive = null, int Limit = 100);
 public record WalletUpdate(string? Name = null, Dictionary<string, object>? Metadata = null);
-public record WalletBalance(string WalletId, string Asset, decimal Balance, decimal PendingBalance, decimal LockedBalance, DateTime LastUpdated);
+public record WalletAssetBalance(string WalletId, string Asset, decimal Balance, decimal PendingBalance, decimal LockedBalance, DateTime LastUpdated);
 public enum WalletType { Standard, MultiSig, HD, Hardware, Custodial }
 
 // Key Types

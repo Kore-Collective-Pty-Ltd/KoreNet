@@ -110,7 +110,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
 
             var request = new SettlementRequest
             {
-                TransactionKoreId = Guid.NewGuid().ToString(),
+                TransactionKoreId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Amount = 100000,
                 Currency = "USD",
                 SettlementRail = "BLOCKCHAIN",
@@ -138,7 +138,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
             {
                 var request = new SettlementRequest
                 {
-                    TransactionKoreId = Guid.NewGuid().ToString(),
+                    TransactionKoreId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Amount = random.Next(1000, 1000000),
                     Currency = GetRandomCurrency(random),
                     SettlementRail = "BLOCKCHAIN",

@@ -39,7 +39,7 @@ namespace KoreNet.API.Services
             string infinityAccountId,
             List<CurrencyDrawdown> drawdowns)
         {
-            var drawdownId = Guid.NewGuid().ToString();
+            var drawdownId = $"DD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new InfinityDrawdownResult
             {
                 DrawdownId = drawdownId,
@@ -110,7 +110,7 @@ namespace KoreNet.API.Services
             CurrencyDrawdown drawdown,
             string parentDrawdownId)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new DrawdownTransactionResult
             {
                 TransactionId = transactionId,

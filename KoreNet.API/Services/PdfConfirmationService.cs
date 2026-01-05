@@ -239,13 +239,13 @@ namespace KoreNet.API.Services
             var filePath = Path.Combine(outDir, fileName);
 
             var now = DateTime.UtcNow;
+            var settlementTxId = $"STX-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var complianceCertNumber = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var pidPrimary = $"PID-P-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var pidSecondary = $"PID-S-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var releaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var certificates = _complianceService.GetRegulatoryComplianceCertificates();
             var linkedCertificates = _complianceService.GetLinkedFundCertificates();
-            var releaseCode = $"RC-{now:yyyyMMdd}-{Guid.NewGuid():N}";
-            var settlementTxId = $"KESF-{now:yyyyMMdd}-{Guid.NewGuid():N}";
-            var complianceCertNumber = $"CC-{now:yyyyMMdd}-{Guid.NewGuid():N}";
-            var pidPrimary = $"PID-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-            var pidSecondary = $"PID-SEC-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
             var document = Document.Create(container =>
             {
@@ -417,7 +417,7 @@ namespace KoreNet.API.Services
                             conf.Item().PaddingTop(10).Text("OTT (One Time Token)").SemiBold().FontSize(12);
                             conf.Item().Border(1).BorderColor(Colors.Orange.Lighten3).Padding(8).Column(ott =>
                             {
-                                ott.Item().Text($"Token: OTT-{Guid.NewGuid():N}");
+                                ott.Item().Text($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
                                 ott.Item().Text($"Valid Until: {now.AddHours(24):yyyy-MM-dd HH:mm:ss UTC}");
                                 ott.Item().Text($"Purpose: Transaction Verification");
                             });
@@ -435,7 +435,7 @@ namespace KoreNet.API.Services
                                 notary.Item().Text("3. General Benjii");
                                 notary.Item().Text("4. Notary Public");
                                 notary.Item().Text($"Notarization Timestamp: {now:yyyy-MM-dd HH:mm:ss UTC}");
-                                notary.Item().Text($"Certificate Hash: {Guid.NewGuid():N}");
+                                notary.Item().Text($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
                             });
 
                             assure.Item().PaddingTop(10).Text("BLOCKCHAIN ANCHOR").SemiBold().FontSize(12);
@@ -451,7 +451,7 @@ namespace KoreNet.API.Services
                             assure.Item().PaddingTop(10).Text("VERIFICATION").SemiBold().FontSize(12);
                             assure.Item().Border(1).BorderColor(Colors.Green.Lighten3).Padding(8).Column(verify =>
                             {
-                                verify.Item().Text($"Verification Hash: {Guid.NewGuid():N}");
+                                verify.Item().Text($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
                                 verify.Item().Text($"QR Code: [QR Code Would Appear Here]");
                                 verify.Item().Text("Tamper Protection: ACTIVE");
                                 verify.Item().Text("Diversion Protection: ACTIVE");
