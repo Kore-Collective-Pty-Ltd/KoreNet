@@ -975,16 +975,14 @@ namespace Common.Fabric.GBCC
 
             try
             {
-                // In production, this would make actual HTTP calls to the checkpoint endpoints
-                // For now, we simulate the visibility check
+                // PendingIntegration: Real checkpoint visibility requires actual HTTP calls to checkpoint endpoints
                 var startTime = DateTime.UtcNow;
 
-                // Simulate checkpoint check
-                await Task.Delay(10, ct); // Minimal delay for simulation
+                await Task.CompletedTask; // PendingIntegration: Real checkpoint check requires actual endpoint integration
 
                 status.LatencyMs = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
-                status.IsVisible = true;
-                status.State = TransactionVisibilityState.VISIBLE;
+                status.IsVisible = false; // PendingIntegration: Real visibility status requires actual checkpoint response
+                status.State = TransactionVisibilityState.INVISIBLE; // PendingIntegration: Real state requires actual checkpoint integration
 
                 return status;
             }

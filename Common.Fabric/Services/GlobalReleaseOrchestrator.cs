@@ -839,7 +839,7 @@ namespace Common.Fabric.Services
                 // Execute escrow release
                 var smartContractResult = await _escrowService.ReleaseEscrowAsync(request.EscrowId, ct);
 
-                result.ReleaseExecutionResult = new EscrowReleaseResult
+                result.ReleaseExecutionResult = new SmartContractEscrowReleaseResult
                 {
                     Success = smartContractResult.Success,
                     EscrowId = smartContractResult.EscrowId,
@@ -1251,6 +1251,7 @@ namespace Common.Fabric.Services
             {
                 AccountId = accountId,
                 ExpectedAmount = expectedAmount,
+
                 ActualAmount = availableBalance,
                 Currency = currency,
                 Success = availableBalance >= expectedAmount,
@@ -1792,7 +1793,7 @@ namespace Common.Fabric.Services
         public TimeSpan Duration { get; set; }
         public Dictionary<string, EscrowSignatureResult> EscrowSignatures { get; set; } = new();
         public GlobalReleaseEscrowConditionVerificationResult? ConditionVerificationResult { get; set; }
-        public EscrowReleaseResult? ReleaseExecutionResult { get; set; }
+        public SmartContractEscrowReleaseResult? ReleaseExecutionResult { get; set; }
         public GlobalReleaseULLBroadcastResult? ULLBroadcastResult { get; set; }
         public List<string> Errors { get; set; } = new();
     }
