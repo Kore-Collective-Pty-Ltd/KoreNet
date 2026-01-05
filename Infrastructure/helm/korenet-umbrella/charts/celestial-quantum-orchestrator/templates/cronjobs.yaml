@@ -794,7 +794,7 @@ spec:
 
 # Military-Sovereign Health Aggregation CronJob
 # Aggregates health across blockchain bridges and compliance frameworks
-{{- if .Values.cronjobs.militaryHealth.enabled }}
+{{- if .Values.cronJobs.militaryHealth.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -805,10 +805,10 @@ metadata:
     korenet.cloud/cronjob: military-health
     korenet.cloud/phase: "5"
 spec:
-  schedule: {{ .Values.cronjobs.militaryHealth.schedule | quote }}
-  concurrencyPolicy: {{ .Values.cronjobs.militaryHealth.concurrencyPolicy }}
-  successfulJobsHistoryLimit: {{ .Values.cronjobs.militaryHealth.successfulJobsHistoryLimit }}
-  failedJobsHistoryLimit: {{ .Values.cronjobs.militaryHealth.failedJobsHistoryLimit }}
+  schedule: {{ .Values.cronJobs.militaryHealth.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.militaryHealth.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.militaryHealth.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.militaryHealth.failedJobsHistoryLimit }}
   jobTemplate:
     spec:
       template:
@@ -853,7 +853,7 @@ spec:
 
 # Blockchain Bridge Orchestration CronJob
 # Orchestrates all blockchain bridges with parallel 20 concurrency
-{{- if .Values.cronjobs.blockchainBridges.enabled }}
+{{- if .Values.cronJobs.blockchainBridges.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -864,10 +864,10 @@ metadata:
     korenet.cloud/cronjob: blockchain-bridges
     korenet.cloud/phase: "5"
 spec:
-  schedule: {{ .Values.cronjobs.blockchainBridges.schedule | quote }}
-  concurrencyPolicy: {{ .Values.cronjobs.blockchainBridges.concurrencyPolicy }}
-  successfulJobsHistoryLimit: {{ .Values.cronjobs.blockchainBridges.successfulJobsHistoryLimit }}
-  failedJobsHistoryLimit: {{ .Values.cronjobs.blockchainBridges.failedJobsHistoryLimit }}
+  schedule: {{ .Values.cronJobs.blockchainBridges.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.blockchainBridges.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.blockchainBridges.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.blockchainBridges.failedJobsHistoryLimit }}
   jobTemplate:
     spec:
       template:
@@ -916,7 +916,7 @@ spec:
 
 # Compliance Orchestration CronJob
 # Orchestrates all compliance frameworks (Basel III, FATF, OFAC, etc.)
-{{- if .Values.cronjobs.complianceOrchestration.enabled }}
+{{- if .Values.cronJobs.complianceOrchestration.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -927,10 +927,10 @@ metadata:
     korenet.cloud/cronjob: compliance-orchestration
     korenet.cloud/phase: "5"
 spec:
-  schedule: {{ .Values.cronjobs.complianceOrchestration.schedule | quote }}
-  concurrencyPolicy: {{ .Values.cronjobs.complianceOrchestration.concurrencyPolicy }}
-  successfulJobsHistoryLimit: {{ .Values.cronjobs.complianceOrchestration.successfulJobsHistoryLimit }}
-  failedJobsHistoryLimit: {{ .Values.cronjobs.complianceOrchestration.failedJobsHistoryLimit }}
+  schedule: {{ .Values.cronJobs.complianceOrchestration.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.complianceOrchestration.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.complianceOrchestration.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.complianceOrchestration.failedJobsHistoryLimit }}
   jobTemplate:
     spec:
       template:
@@ -975,7 +975,7 @@ spec:
 
 # Military Command Execution CronJob
 # Executes scheduled military commands (compliance-sweep, audit-cascade)
-{{- if .Values.cronjobs.militaryCommands.enabled }}
+{{- if .Values.cronJobs.militaryCommands.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -986,10 +986,10 @@ metadata:
     korenet.cloud/cronjob: military-commands
     korenet.cloud/phase: "5"
 spec:
-  schedule: {{ .Values.cronjobs.militaryCommands.schedule | quote }}
-  concurrencyPolicy: {{ .Values.cronjobs.militaryCommands.concurrencyPolicy }}
-  successfulJobsHistoryLimit: {{ .Values.cronjobs.militaryCommands.successfulJobsHistoryLimit }}
-  failedJobsHistoryLimit: {{ .Values.cronjobs.militaryCommands.failedJobsHistoryLimit }}
+  schedule: {{ .Values.cronJobs.militaryCommands.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.militaryCommands.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.militaryCommands.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.militaryCommands.failedJobsHistoryLimit }}
   jobTemplate:
     spec:
       template:
@@ -1035,7 +1035,7 @@ spec:
 
 # Genesis Phase 5 Execution CronJob
 # Executes full Genesis Phase 5 orchestration workflow
-{{- if .Values.cronjobs.genesisPhase5Execution.enabled }}
+{{- if .Values.cronJobs.genesisPhase5Execution.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1046,10 +1046,10 @@ metadata:
     korenet.cloud/cronjob: genesis-phase5
     korenet.cloud/phase: "5"
 spec:
-  schedule: {{ .Values.cronjobs.genesisPhase5Execution.schedule | quote }}
-  concurrencyPolicy: {{ .Values.cronjobs.genesisPhase5Execution.concurrencyPolicy }}
-  successfulJobsHistoryLimit: {{ .Values.cronjobs.genesisPhase5Execution.successfulJobsHistoryLimit }}
-  failedJobsHistoryLimit: {{ .Values.cronjobs.genesisPhase5Execution.failedJobsHistoryLimit }}
+  schedule: {{ .Values.cronJobs.genesisPhase5Execution.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.genesisPhase5Execution.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.genesisPhase5Execution.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.genesisPhase5Execution.failedJobsHistoryLimit }}
   jobTemplate:
     spec:
       template:
