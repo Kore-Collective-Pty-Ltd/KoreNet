@@ -244,7 +244,7 @@ namespace KoreNet.API.Services
         {
             var startTime = DateTime.UtcNow;
 
-            await Task.Delay(step.EstimatedDurationSeconds * 100, ct);
+            await Task.CompletedTask; // PendingIntegration: Real workflow step execution requires actual step handler integration
 
             return new WorkflowStepResult
             {
