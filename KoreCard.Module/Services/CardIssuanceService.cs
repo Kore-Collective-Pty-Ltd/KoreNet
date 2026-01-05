@@ -257,24 +257,16 @@ namespace KoreCard.Module.Services
 
         private string GenerateVirtualPan(string productId, CardNetwork? network = null)
         {
-            var random = new Random();
-            // Select BIN based on network - default to Visa for virtual cards
-            var bin = GetBinForNetwork(network ?? CardNetwork.Visa);
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation must be done by card network/issuer processor with HSM
+            _logger.LogError("PRODUCTION: GenerateVirtualPan requires real card issuer processor HSM integration");
+            throw new InvalidOperationException("PAN generation requires real card issuer processor HSM integration. No Random() PAN generation allowed in production.");
         }
 
         private string GeneratePhysicalPan(string productId, CardNetwork? network = null)
         {
-            var random = new Random();
-            // Select BIN based on network - default to Mastercard for physical cards
-            var bin = GetBinForNetwork(network ?? CardNetwork.Mastercard);
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation must be done by card network/issuer processor with HSM
+            _logger.LogError("PRODUCTION: GeneratePhysicalPan requires real card issuer processor HSM integration");
+            throw new InvalidOperationException("PAN generation requires real card issuer processor HSM integration. No Random() PAN generation allowed in production.");
         }
         
         private string GetBinForNetwork(CardNetwork network)

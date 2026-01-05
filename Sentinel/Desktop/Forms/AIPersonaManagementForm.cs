@@ -625,11 +625,12 @@ namespace SentinelDesktop.Forms
             {
                 _metricsGrid.Rows.Clear();
                 
-                _metricsGrid.Rows.Add("Reliability Score", $"{Random.Shared.Next(85, 100)}%", "Good");
-                _metricsGrid.Rows.Add("Efficiency Score", $"{Random.Shared.Next(80, 98)}%", "Excellent");
-                _metricsGrid.Rows.Add("Expertise Score", $"{Random.Shared.Next(88, 100)}%", "Outstanding");
-                _metricsGrid.Rows.Add("Response Time", $"{Random.Shared.Next(50, 200)}ms", "Fast");
-                _metricsGrid.Rows.Add("Success Rate", $"{Random.Shared.Next(95, 100)}%", "Excellent");
+                // PendingIntegration: Real persona metrics require actual AI service integration
+                _metricsGrid.Rows.Add("Reliability Score", "N/A", "PendingIntegration");
+                _metricsGrid.Rows.Add("Efficiency Score", "N/A", "PendingIntegration");
+                _metricsGrid.Rows.Add("Expertise Score", "N/A", "PendingIntegration");
+                _metricsGrid.Rows.Add("Response Time", "N/A", "PendingIntegration");
+                _metricsGrid.Rows.Add("Success Rate", "N/A", "PendingIntegration");
             }
             catch (Exception ex)
             {
@@ -662,7 +663,7 @@ namespace SentinelDesktop.Forms
                 }
                 
                 AddTrainingLog($"✅ Training completed for module: {moduleName}");
-                AddTrainingLog($"📈 Module performance improved by {Random.Shared.Next(5, 15)}%");
+                AddTrainingLog($"📈 Module training submitted - performance metrics pending real AI service integration");
             }
             catch (Exception ex)
             {
