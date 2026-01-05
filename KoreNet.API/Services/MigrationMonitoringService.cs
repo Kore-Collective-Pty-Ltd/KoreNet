@@ -138,6 +138,7 @@ namespace KoreNet.API.Services
             AlertSeverity severity,
             CancellationToken ct = default)
         {
+            var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}";
             _logger.LogInformation("Creating alert {AlertId} for migration {MigrationId} with severity {Severity}",
                 alertId, migrationId, severity);
 
