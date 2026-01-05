@@ -166,8 +166,8 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
     {
         _logger.LogDebug("Executing step {StepNumber}: {StepName}", step.StepNumber, step.StepName);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask; // Simulate step execution
+        // PendingIntegration: Real step execution requires actual genesis flow service integration
+        await Task.CompletedTask;
 
         return new
         {
