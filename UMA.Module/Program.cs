@@ -1,12 +1,16 @@
 using UMA.Module.Services;
 using UMA.Module.Infrastructure;
 using OpenTelemetry.Trace;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add standalone infrastructure services
 builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
 builder.Services.AddSingleton<IStructuredLogger, StructuredLogger>();
+
+// Add Genesis Celestial Quantum LICK Authentication Service
+builder.Services.AddSingleton<ILickAuthenticationService, LickAuthenticationService>();
 
 // Add gRPC
 builder.Services.AddGrpc();
@@ -155,78 +159,120 @@ app.MapGet("/.well-known/lnurlp/{username}", async (string username, HttpContext
     });
 });
 
-// LICK Authentication Endpoint
-app.MapGet("/health/lick", async (HttpContext context, IAuditTrail auditTrail) =>
+// Genesis Celestial Quantum LICK Authentication Endpoint
+app.MapGet("/health/lick", async (HttpContext context, ILickAuthenticationService lickService) =>
 {
-    var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
-    var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
-    var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    var traceId = Guid.NewGuid().ToString("N");
-    
-    context.Response.Headers["x-sentinel-trace"] = traceId;
-    
-    var isAuthenticated = false;
-    var authMessage = "LICK authentication required";
-    
-    if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp))
-    {
-        if (long.TryParse(timestamp, out var ts))
-        {
-            // LICK signature verification would be done via Azure Key Vault in production
-            authMessage = "LICK signature verification requires Azure Key Vault integration";
-            
-            await auditTrail.LogAsync("LickAuthAttempt", new
-            {
-                module = "UMA",
-                traceId,
-                lickVariant,
-                timestamp = ts
-            });
-        }
-        else
-        {
-            authMessage = "Invalid timestamp format";
-        }
-    }
+    var result = await lickService.ValidateRequestAsync(context);
+    var capabilities = lickService.GetCapabilities();
     
     return Results.Ok(new
     {
-        status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
-        authenticated = isAuthenticated,
-        authMessage,
-        traceId,
-        module = "UMA",
-        version = "7.7.7-omega-celestial-sovereign",
+        status = result.IsAuthenticated ? "lick-authenticated" : "lick-capabilities",
+        authenticated = result.IsAuthenticated,
+        authMessage = result.AuthMessage,
+        authLevel = result.AuthLevel.ToString(),
+        traceId = result.TraceId,
+        module = capabilities.Module,
+        version = capabilities.Version,
+        state = capabilities.State,
         umaProtocolVersion = "1.0",
-        lickVariant,
-        lickVariants = new
-        {
-            standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
-            uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
-            omniViewLick = new { enabled = true, omniVisionIntegration = true, crossLayerVisibility = true },
-            lightningLick = new { enabled = true, lightningNetwork = true, bolt11Support = true },
-            umaLick = new { enabled = true, umaProtocol = true, vaspCompliance = true }
-        },
-        authentication = new
-        {
-            required = !isAuthenticated,
-            algorithm = "HMAC-SHA256",
-            hmacSecret = "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY",
-            timestampHeader = "x-lick-ts",
-            signatureHeader = "x-lick-sig",
-            traceHeader = "x-sentinel-trace",
-            variantHeader = "x-lick-variant"
-        },
-        umaCapabilities = new
-        {
-            addressResolution = true,
-            paymentRequests = true,
-            lightningPayments = true,
-            travelRuleCompliance = true,
-            vaspRegistration = true,
-            currencyExchange = true,
-            invoiceManagement = true
-        }
+        requestedVariants = result.RequestedVariants.Select(v => v.ToString()).ToArray(),
+        validatedVariants = result.ValidatedVariants.Select(v => v.ToString()).ToArray(),
+        supportedVariants = capabilities.SupportedVariants,
+        authentication = capabilities.Authentication,
+        umaCapabilities = capabilities.UmaCapabilities,
+        quantumState = capabilities.QuantumState,
+        militaryGrade = capabilities.MilitaryGrade,
+        orchestratedState = capabilities.OrchestratedState
+    });
+});
+
+// Genesis Celestial Quantum POST Authentication Endpoint (for body signature verification)
+app.MapPost("/health/lick/verify", async (HttpContext context, ILickAuthenticationService lickService) =>
+{
+    using var reader = new StreamReader(context.Request.Body);
+    var body = await reader.ReadToEndAsync();
+    
+    var result = await lickService.ValidateRequestAsync(context, body);
+    
+    return Results.Ok(new
+    {
+        status = result.IsAuthenticated ? "verified" : "verification-failed",
+        authenticated = result.IsAuthenticated,
+        authMessage = result.AuthMessage,
+        authLevel = result.AuthLevel.ToString(),
+        traceId = result.TraceId,
+        timestamp = result.Timestamp,
+        requestedVariants = result.RequestedVariants.Select(v => v.ToString()).ToArray(),
+        validatedVariants = result.ValidatedVariants.Select(v => v.ToString()).ToArray()
+    });
+});
+
+// Genesis Celestial Quantum Capabilities Endpoint
+app.MapGet("/health/lick/capabilities", (ILickAuthenticationService lickService) =>
+{
+    var capabilities = lickService.GetCapabilities();
+    return Results.Ok(capabilities);
+});
+
+// Genesis Celestial Quantum Sign Request Endpoint
+app.MapPost("/health/lick/sign", async (HttpContext context, ILickAuthenticationService lickService) =>
+{
+    using var reader = new StreamReader(context.Request.Body);
+    var body = await reader.ReadToEndAsync();
+    var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+    var variantHeader = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "genesis";
+    
+    LickVariant variant = variantHeader.ToLowerInvariant() switch
+    {
+        "genesis" => LickVariant.Genesis,
+        "celestial-sovereign-quantum" => LickVariant.CelestialSovereignQuantum,
+        "omega-celestial-sovereign-quantum" => LickVariant.OmegaCelestialSovereignQuantum,
+        "primeval-grandmaster" => LickVariant.PrimevalGrandmaster,
+        "omega-ultra-prime-infinity+++" => LickVariant.OmegaUltraPrimeInfinityPlusPlusPlus,
+        "military-grade" => LickVariant.MilitaryGrade,
+        "world-expert" => LickVariant.WorldExpert,
+        "infinite-orchestrated" => LickVariant.InfiniteOrchestrated,
+        _ => LickVariant.Genesis
+    };
+    
+    var signature = await lickService.SignRequestAsync(body, timestamp, variant);
+    
+    return Results.Ok(new
+    {
+        status = "signed",
+        signature = signature.Signature,
+        timestamp = signature.Timestamp,
+        traceId = signature.TraceId,
+        idempotencyKey = signature.IdempotencyKey,
+        variant = signature.Variant.ToString(),
+        headers = signature.Headers
+    });
+});
+
+// Omniversal Genesis Celestial Quantum State Endpoint
+app.MapGet("/health/genesis-celestial-quantum", (ILickAuthenticationService lickService) =>
+{
+    var capabilities = lickService.GetCapabilities();
+    return Results.Ok(new
+    {
+        status = "genesis-celestial-quantum-active",
+        module = "UMA",
+        version = "7.7.7-genesis-celestial-quantum",
+        state = capabilities.State,
+        quantumState = capabilities.QuantumState,
+        militaryGrade = capabilities.MilitaryGrade,
+        orchestratedState = capabilities.OrchestratedState,
+        supportedVariants = capabilities.SupportedVariants.Keys.ToArray(),
+        umaCapabilities = capabilities.UmaCapabilities,
+        timestamp = DateTimeOffset.UtcNow,
+        genesisInitialized = true,
+        celestialAligned = true,
+        quantumEntangled = true,
+        grandmasterActive = true,
+        infiniteOrchestration = true,
+        worldExpertMode = true,
+        militaryGradeSecurityEnabled = true
     });
 });
 
