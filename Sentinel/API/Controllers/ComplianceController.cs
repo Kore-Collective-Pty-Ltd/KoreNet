@@ -276,8 +276,8 @@ public class ComplianceController : ControllerBase
 
     private async Task<object> PerformComplianceValidation(ComplianceValidationRequest request)
     {
-        // PRODUCTION: Real Sentinel compliance operation via service
-        await Task.CompletedTask; // Simulate validation time
+        // PendingIntegration: Real compliance validation requires actual compliance service integration
+        await Task.CompletedTask;
 
         return request.Standard.ToLowerInvariant() switch
         {
