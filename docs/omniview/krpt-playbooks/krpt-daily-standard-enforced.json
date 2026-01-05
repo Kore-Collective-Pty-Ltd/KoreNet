@@ -1,0 +1,26 @@
+{
+  "krpt_type": "OMNIVIEW.UV.VISIBILITY.SWEEP",
+  "profile": "STANDARD",
+  "description": "Daily visibility enforcement \u2013 last 24 hours, enforce visibility where safe.",
+  "date_range_mode": "RELATIVE",
+  "relative_from": "-24h",
+  "relative_to": "now",
+  "mode": "ALL",
+  "accounts": [],
+  "dry_run": false,
+  "enforce_visibility": true,
+  "options": {
+    "include_internal_ledgers": true,
+    "include_korevault": true,
+    "include_korechain": true,
+    "include_gateways": true,
+    "include_swift_iso": true,
+    "include_bank_core_apis": true,
+    "include_open_banking": true,
+    "include_card_processors": true
+  },
+  "metadata": {
+    "playbook_id": "OMNIVIEW_DAILY_STANDARD_ENFORCED",
+    "created_at": "2025-11-30T11:56:48.342574Z"
+  }
+}
