@@ -257,6 +257,39 @@ cronJobs:
     concurrencyPolicy: Forbid
     successfulJobsHistoryLimit: 5
     failedJobsHistoryLimit: 3
+  # Phase 4 CronJobs - Priority Service Orchestration with Parallel 20 Concurrency
+  # Orchestrates the 13 priority KoreNet services: korehq, quest, one.korenet, quantum handshake,
+  # korenow, hummingbird, korenation, koreguard, watchdog, koredoctor, sentinel, apikoremesh, globalesh
+  priorityHealthAggregation:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  priorityServiceIntegration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  priorityServiceSync:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  priorityUnifiedStatus:
+    enabled: true
+    schedule: "*/1 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  genesisPhase4Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
 
 # Environment Variables
 env:
