@@ -191,7 +191,7 @@ public class OmniversalSettlementController : ControllerBase
     {
         _logger.LogInformation("Executing settlement: {SettlementType} for {Amount} {Currency}", request.SettlementType, request.Amount, request.Currency);
 
-        var settlementRequest = new SettlementRequest
+        var settlementRequest = new OmniversalSettlementRequest
         {
             KoreId = request.KoreId,
             SettlementType = request.SettlementType,

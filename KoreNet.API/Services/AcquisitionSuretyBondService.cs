@@ -782,7 +782,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-
+                var lloydsReference = $"LLOYDS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 _logger.LogInformation("Submitted claim to Lloyd's: {LloydsReference}", lloydsReference);
 
                 await Task.CompletedTask;
@@ -954,7 +954,7 @@ namespace KoreNet.API.Services
 
                 var drawdownAmount = request.Amount ?? (bond.BondAmount * (request.Percentage ?? 0) / 100m);
                 var drawdownId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
-                var drawdownId = $"DD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var drawdownTransactionRef = $"TXREF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("bond_drawdown", new
                 {
@@ -1230,6 +1230,7 @@ namespace KoreNet.API.Services
                 }
 
                 var cashAmount = request.TokenAmount; // 1:1 ratio for simplicity
+                var cashOutId = $"CASHOUT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("bond_tokens_cashed_out", new
                 {

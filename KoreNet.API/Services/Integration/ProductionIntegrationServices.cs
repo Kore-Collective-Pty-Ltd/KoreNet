@@ -274,10 +274,8 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
     
     private string GenerateUETR()
     {
-        var guid = $"GUID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-        return guid.ToString("N")[..8] + "-" + guid.ToString("N").Substring(8, 4) + "-" + 
-               guid.ToString("N").Substring(12, 4) + "-" + guid.ToString("N").Substring(16, 4) + "-" + 
-               guid.ToString("N").Substring(20, 12);
+        var guid = Guid.NewGuid();
+        return guid.ToString("D");
     }
     
     private string GenerateTRN()
