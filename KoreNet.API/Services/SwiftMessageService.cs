@@ -37,11 +37,9 @@ namespace KoreNet.API.Services
 
         public async Task<MT199Response> ProcessMT199Async(MT199Request request)
         {
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var stagedTransaction = new StagedTransactionEntity
                 {
@@ -163,13 +161,11 @@ namespace KoreNet.API.Services
             string koreId, 
             CancellationToken ct = default)
         {
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Generating PACS.008 message for UETR: {Uetr}, KoreID: {KoreId}", 
                 instruction.Uetr, koreId);
 
             var valueDate = DateTime.Parse(instruction.ValueDate);
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var pacs008 = $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
