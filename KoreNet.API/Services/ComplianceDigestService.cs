@@ -45,6 +45,7 @@ namespace KoreNet.API.Services
 
         public async Task<ComplianceDigestResult> GenerateComplianceDigestAsync()
         {
+            var digestId = $"DIG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var timestamp = DateTime.UtcNow;
 
             var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();

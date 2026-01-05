@@ -181,6 +181,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("sync")]
         public async Task<IActionResult> SyncLedger([FromBody] LedgerSyncRequest request)
         {
+            var systemResults = new List<object>();
             try
             {
                 // PRODUCTION: Sync ID generation and metrics require real KoreID service and monitoring integration
