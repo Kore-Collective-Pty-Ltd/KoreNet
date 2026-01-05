@@ -511,3 +511,278 @@ spec:
                   cpu: 50m
                   memory: 64Mi
 {{- end }}
+---
+# Phase 4 CronJobs - Priority Service Orchestration with Parallel 20 Concurrency
+# Orchestrates the 13 priority KoreNet services: korehq, quest, one.korenet, quantum handshake,
+# korenow, hummingbird, korenation, koreguard, watchdog, koredoctor, sentinel, apikoremesh, globalesh
+{{- if .Values.cronJobs.priorityHealthAggregation.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "celestial-quantum-orchestrator.fullname" . }}-priority-health
+  labels:
+    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+    korenet.cloud/cronjob: priority-health
+    korenet.cloud/phase: "4"
+spec:
+  schedule: {{ .Values.cronJobs.priorityHealthAggregation.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.priorityHealthAggregation.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.priorityHealthAggregation.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.priorityHealthAggregation.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+            korenet.cloud/cronjob: priority-health
+            korenet.cloud/phase: "4"
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "celestial-quantum-orchestrator.serviceAccountName" . }}
+          restartPolicy: OnFailure
+          containers:
+            - name: priority-health
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  curl -X POST http://{{ include "celestial-quantum-orchestrator.fullname" . }}:{{ .Values.service.port }}/api/priority/health/aggregate \
+                    -H "Content-Type: application/json" \
+                    -H "X-KoreID: CRON-PRIORITY-HEALTH-$(date +%Y%m%d%H%M%S)"
+              env:
+                - name: PARALLEL_CONCURRENCY
+                  value: "20"
+                - name: ORCHESTRATION_LEVEL
+                  value: "Military"
+              resources:
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+{{- end }}
+---
+{{- if .Values.cronJobs.priorityServiceIntegration.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "celestial-quantum-orchestrator.fullname" . }}-priority-integrate
+  labels:
+    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+    korenet.cloud/cronjob: priority-integrate
+    korenet.cloud/phase: "4"
+spec:
+  schedule: {{ .Values.cronJobs.priorityServiceIntegration.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.priorityServiceIntegration.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.priorityServiceIntegration.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.priorityServiceIntegration.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+            korenet.cloud/cronjob: priority-integrate
+            korenet.cloud/phase: "4"
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "celestial-quantum-orchestrator.serviceAccountName" . }}
+          restartPolicy: OnFailure
+          containers:
+            - name: priority-integrate
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  curl -X POST http://{{ include "celestial-quantum-orchestrator.fullname" . }}:{{ .Values.service.port }}/api/priority/integrate \
+                    -H "Content-Type: application/json" \
+                    -H "X-KoreID: CRON-PRIORITY-INTEGRATE-$(date +%Y%m%d%H%M%S)"
+              env:
+                - name: PARALLEL_CONCURRENCY
+                  value: "20"
+                - name: ORCHESTRATION_LEVEL
+                  value: "Military"
+              resources:
+                limits:
+                  cpu: 300m
+                  memory: 384Mi
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+{{- end }}
+---
+{{- if .Values.cronJobs.priorityServiceSync.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "celestial-quantum-orchestrator.fullname" . }}-priority-sync
+  labels:
+    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+    korenet.cloud/cronjob: priority-sync
+    korenet.cloud/phase: "4"
+spec:
+  schedule: {{ .Values.cronJobs.priorityServiceSync.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.priorityServiceSync.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.priorityServiceSync.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.priorityServiceSync.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+            korenet.cloud/cronjob: priority-sync
+            korenet.cloud/phase: "4"
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "celestial-quantum-orchestrator.serviceAccountName" . }}
+          restartPolicy: OnFailure
+          containers:
+            - name: priority-sync
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  curl -X POST http://{{ include "celestial-quantum-orchestrator.fullname" . }}:{{ .Values.service.port }}/api/priority/sync \
+                    -H "Content-Type: application/json" \
+                    -H "X-KoreID: CRON-PRIORITY-SYNC-$(date +%Y%m%d%H%M%S)"
+              env:
+                - name: PARALLEL_CONCURRENCY
+                  value: "20"
+                - name: ORCHESTRATION_LEVEL
+                  value: "Military"
+              resources:
+                limits:
+                  cpu: 300m
+                  memory: 384Mi
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+{{- end }}
+---
+{{- if .Values.cronJobs.priorityUnifiedStatus.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "celestial-quantum-orchestrator.fullname" . }}-priority-status
+  labels:
+    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+    korenet.cloud/cronjob: priority-status
+    korenet.cloud/phase: "4"
+spec:
+  schedule: {{ .Values.cronJobs.priorityUnifiedStatus.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.priorityUnifiedStatus.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.priorityUnifiedStatus.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.priorityUnifiedStatus.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+            korenet.cloud/cronjob: priority-status
+            korenet.cloud/phase: "4"
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "celestial-quantum-orchestrator.serviceAccountName" . }}
+          restartPolicy: OnFailure
+          containers:
+            - name: priority-status
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  curl -X GET http://{{ include "celestial-quantum-orchestrator.fullname" . }}:{{ .Values.service.port }}/api/priority/status/unified \
+                    -H "Content-Type: application/json" \
+                    -H "X-KoreID: CRON-PRIORITY-STATUS-$(date +%Y%m%d%H%M%S)"
+              env:
+                - name: PARALLEL_CONCURRENCY
+                  value: "20"
+                - name: ORCHESTRATION_LEVEL
+                  value: "Military"
+              resources:
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+{{- end }}
+---
+{{- if .Values.cronJobs.genesisPhase4Execution.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "celestial-quantum-orchestrator.fullname" . }}-genesis-phase4
+  labels:
+    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+    korenet.cloud/cronjob: genesis-phase4
+    korenet.cloud/phase: "4"
+spec:
+  schedule: {{ .Values.cronJobs.genesisPhase4Execution.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJobs.genesisPhase4Execution.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJobs.genesisPhase4Execution.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJobs.genesisPhase4Execution.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+            korenet.cloud/cronjob: genesis-phase4
+            korenet.cloud/phase: "4"
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          serviceAccountName: {{ include "celestial-quantum-orchestrator.serviceAccountName" . }}
+          restartPolicy: OnFailure
+          containers:
+            - name: genesis-phase4
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  curl -X POST http://{{ include "celestial-quantum-orchestrator.fullname" . }}:{{ .Values.service.port }}/api/priority/genesis/phase4/execute \
+                    -H "Content-Type: application/json" \
+                    -H "X-KoreID: CRON-GENESIS-PHASE4-$(date +%Y%m%d%H%M%S)"
+              env:
+                - name: PARALLEL_CONCURRENCY
+                  value: "20"
+                - name: ORCHESTRATION_LEVEL
+                  value: "Military"
+                - name: GENESIS_PHASE
+                  value: "4"
+              resources:
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+                requests:
+                  cpu: 200m
+                  memory: 256Mi
+{{- end }}
