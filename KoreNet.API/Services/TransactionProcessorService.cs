@@ -549,8 +549,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("reference_id"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("bank_transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("reference_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("bank_transaction_id", "")?.ToString() ?? ""
                 };
             }
             
@@ -583,8 +583,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("paymentId"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("bankTransactionId", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("paymentId", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("bankTransactionId", "")?.ToString() ?? ""
                 };
             }
             
@@ -617,8 +617,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("payment_id"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("payment_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
                 };
             }
             
@@ -651,8 +651,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("paymentReference"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("absaTransactionId", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("paymentReference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("absaTransactionId", "")?.ToString() ?? ""
                 };
             }
             
@@ -685,8 +685,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("fnb_reference"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("transaction_number", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("fnb_reference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_number", "")?.ToString() ?? ""
                 };
             }
             
@@ -719,8 +719,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("capitec_ref"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("capitec_ref", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
                 };
             }
             
