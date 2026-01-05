@@ -1029,7 +1029,6 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1043,7 +1042,6 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -1122,7 +1120,6 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1136,7 +1133,6 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
