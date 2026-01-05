@@ -493,8 +493,8 @@ namespace SentinelDesktop.Forms
             
             try
             {
-                // PRODUCTION: Real compliance audit operation via service
-                await Task.CompletedTask; // Simulate validation time
+                // PendingIntegration: Real compliance validation requires actual compliance service integration
+                await Task.CompletedTask;
                 
                 AddValidationResult("✅ PCI-DSS 4.0 validation completed - 98.5% compliant");
                 AddValidationResult("✅ GDPR validation completed - 96.8% compliant");
@@ -521,8 +521,8 @@ namespace SentinelDesktop.Forms
             
             try
             {
-                // PRODUCTION: Real compliance audit operation via service
-                await Task.CompletedTask; // Simulate report generation
+                // PendingIntegration: Real compliance report generation requires actual compliance service integration
+                await Task.CompletedTask;
                 
                 var saveDialog = new SaveFileDialog
                 {
@@ -549,8 +549,8 @@ namespace SentinelDesktop.Forms
             
             try
             {
-                // PRODUCTION: Real compliance audit operation via service
-                await Task.CompletedTask; // Simulate export
+                // PendingIntegration: Real compliance data export requires actual compliance service integration
+                await Task.CompletedTask;
                 
                 var saveDialog = new SaveFileDialog
                 {
