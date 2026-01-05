@@ -383,7 +383,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             StepNumber = 5,
             StepName = "Priority Service Health Check",
             Success = priorityHealth.HealthyServices > 0,
-            Duration = priorityHealth.Duration,
+            Duration = TimeSpan.FromMilliseconds(priorityHealth.DurationMs),
             Details = $"Services: {priorityHealth.HealthyServices}/{priorityHealth.TotalServices}"
         });
 
@@ -395,7 +395,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             StepNumber = 6,
             StepName = "Celestial Quantum Health Check",
             Success = celestialHealth.HealthyServices > 0,
-            Duration = celestialHealth.Duration,
+            Duration = TimeSpan.FromMilliseconds(celestialHealth.DurationMs),
             Details = $"Services: {celestialHealth.HealthyServices}/{celestialHealth.TotalServices}"
         });
 
