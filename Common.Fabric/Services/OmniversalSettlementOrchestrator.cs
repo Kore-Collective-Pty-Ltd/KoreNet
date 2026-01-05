@@ -14,6 +14,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Audit;
 
 namespace Common.Fabric.Services;
 
@@ -25,8 +26,8 @@ public interface IOmniversalSettlementOrchestrator
 {
     Task<SettlementLayerHealthResult> AggregateLayerHealthAsync(CancellationToken ct = default);
     Task<EscrowOrchestrationResult> OrchestrateEscrowContractsAsync(CancellationToken ct = default);
-    Task<LickAuthenticationResult> OrchestrateLickAuthenticationAsync(CancellationToken ct = default);
-    Task<SettlementExecutionResult> ExecuteSettlementAsync(SettlementRequest request, CancellationToken ct = default);
+    Task<OmniversalLickAuthenticationResult> OrchestrateLickAuthenticationAsync(CancellationToken ct = default);
+    Task<SettlementExecutionResult> ExecuteSettlementAsync(OmniversalSettlementRequest request, CancellationToken ct = default);
     Task<GenesisPhase6Result> ExecuteGenesisPhase6Async(CancellationToken ct = default);
 }
 
@@ -166,7 +167,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Settlement layer health aggregation completed: {healthyLayers}/{SettlementLayers.Count} layers, {healthyEscrows}/{EscrowContracts.Count} escrows healthy in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Settlement layer health aggregation completed: {healthyLayers}/{SettlementLayers.Count} layers, {healthyEscrows}/{EscrowContracts.Count} escrows healthy in {duration.TotalMilliseconds:F0}ms", new { koreId, healthyLayers, totalLayers = SettlementLayers.Count, healthyEscrows, totalEscrows = EscrowContracts.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Settlement layer health aggregation completed: {HealthyLayers}/{TotalLayers} layers, {HealthyEscrows}/{TotalEscrows} escrows healthy", 
             koreId, healthyLayers, SettlementLayers.Count, healthyEscrows, EscrowContracts.Count);
 
@@ -211,7 +212,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Escrow contract orchestration completed: {successfulEscrows}/{EscrowContracts.Count} escrows successful in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Escrow contract orchestration completed: {successfulEscrows}/{EscrowContracts.Count} escrows successful in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulEscrows, totalEscrows = EscrowContracts.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Escrow contract orchestration completed: {SuccessfulEscrows}/{TotalEscrows} escrows successful", koreId, successfulEscrows, EscrowContracts.Count);
 
         return result;
@@ -220,7 +221,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     /// <summary>
     /// Orchestrate LICK authentication across all 8 variants with parallel 20 concurrency
     /// </summary>
-    public async Task<LickAuthenticationResult> OrchestrateLickAuthenticationAsync(CancellationToken ct = default)
+    public async Task<OmniversalLickAuthenticationResult> OrchestrateLickAuthenticationAsync(CancellationToken ct = default)
     {
         var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting LICK authentication orchestration with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
@@ -241,7 +242,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         var duration = DateTime.UtcNow - startTime;
         var successfulVariants = lickResults.Count(l => l.Success);
 
-        var result = new LickAuthenticationResult
+        var result = new OmniversalLickAuthenticationResult
         {
             KoreId = koreId,
             Version = VERSION,
@@ -255,7 +256,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] LICK authentication orchestration completed: {successfulVariants}/{LickVariants.Count} variants successful in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] LICK authentication orchestration completed: {successfulVariants}/{LickVariants.Count} variants successful in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulVariants, totalVariants = LickVariants.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] LICK authentication orchestration completed: {SuccessfulVariants}/{TotalVariants} variants successful", koreId, successfulVariants, LickVariants.Count);
 
         return result;
@@ -264,7 +265,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     /// <summary>
     /// Execute a settlement through all 6 layers with escrow protection
     /// </summary>
-    public async Task<SettlementExecutionResult> ExecuteSettlementAsync(SettlementRequest request, CancellationToken ct = default)
+    public async Task<SettlementExecutionResult> ExecuteSettlementAsync(OmniversalSettlementRequest request, CancellationToken ct = default)
     {
         var koreId = request.KoreId ?? Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting settlement execution: {SettlementType} for {Amount} {Currency}", koreId, request.SettlementType, request.Amount, request.Currency);
@@ -309,7 +310,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Settlement execution completed: {successfulLayers}/{SettlementLayers.Count} layers, UETR: {uetr}, Escrow: {escrowAddress} in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Settlement execution completed: {successfulLayers}/{SettlementLayers.Count} layers, UETR: {uetr}, Escrow: {escrowAddress} in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulLayers, totalLayers = SettlementLayers.Count, uetr, escrowAddress, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Settlement execution completed: {SuccessfulLayers}/{TotalLayers} layers, UETR: {UETR}", koreId, successfulLayers, SettlementLayers.Count, uetr);
 
         return result;
@@ -400,7 +401,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
 
         // Step 7: Execute test settlement
         _logger.LogInformation("[{KoreId}] Phase 6 Step 7: Executing test settlement", koreId);
-        var testSettlement = new SettlementRequest
+        var testSettlement = new OmniversalSettlementRequest
         {
             KoreId = koreId,
             SettlementType = "instant",
@@ -449,7 +450,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             GenesisState = successfulSteps == phaseResults.Count ? "OMNIVERSAL_SETTLEMENT_ACTIVE" : "OMNIVERSAL_SETTLEMENT_PARTIAL"
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Genesis Phase 6 execution completed: {successfulSteps}/{phaseResults.Count} steps successful, state: {result.GenesisState} in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Genesis Phase 6 execution completed: {successfulSteps}/{phaseResults.Count} steps successful, state: {result.GenesisState} in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulSteps, totalSteps = phaseResults.Count, genesisState = result.GenesisState, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Genesis Phase 6 execution completed: {SuccessfulSteps}/{TotalSteps} steps successful, state: {GenesisState}", 
             koreId, successfulSteps, phaseResults.Count, result.GenesisState);
 
@@ -606,7 +607,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         }
     }
 
-    private async Task<SettlementLayerExecutionResult> ExecuteLayerAsync(SettlementLayerDefinition layer, SettlementRequest request, string koreId, CancellationToken ct)
+    private async Task<SettlementLayerExecutionResult> ExecuteLayerAsync(SettlementLayerDefinition layer, OmniversalSettlementRequest request, string koreId, CancellationToken ct)
     {
         try
         {
@@ -733,7 +734,7 @@ public record SettlementTypeDefinition(
 
 // Request/Response Models
 
-public class SettlementRequest
+public class OmniversalSettlementRequest
 {
     public string? KoreId { get; set; }
     public string SettlementType { get; set; } = "instant";
@@ -808,7 +809,7 @@ public class EscrowContractOperationResult
     public DateTime OrchestratedAt { get; set; }
 }
 
-public class LickAuthenticationResult
+public class OmniversalLickAuthenticationResult
 {
     public string KoreId { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
