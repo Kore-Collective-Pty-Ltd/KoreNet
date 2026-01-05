@@ -291,6 +291,15 @@ namespace Common.Fabric
             // certificate_issued+funds_not_callable, elapsed_time>30min+not_settled
             services.AddScoped<IGBCCOperationalAuthorityService, GBCCOperationalAuthorityService>();
 
+            // Global Force Release Service - Version 7.7.7
+            // Implements global force release operations with override auth/ack for all vault types.
+            // Supports: Standard, PayLockX, Institutional, Sovereign, Reserve, Perpetual, Callable,
+            // Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
+            // Features: Bypass preservation rules, bypass gate authorization, bypass human ACK,
+            // bypass LICK validation, bypass idempotency, comprehensive audit trail,
+            // ULL broadcast, master vault sync, pairing reinstatement, documentation generation.
+            services.AddScoped<IGlobalForceReleaseService, GlobalForceReleaseService>();
+
             // Treasury Booking Post Query Service - Dynamics Integration for Beneficiary Ledger Posting
             // Version 7.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
             // to customer/beneficiary ledger for all transactions released to beneficiary ledger
