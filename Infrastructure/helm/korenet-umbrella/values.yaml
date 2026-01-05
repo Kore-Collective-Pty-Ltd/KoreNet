@@ -1225,3 +1225,47 @@ sentinel-worker:
     requests:
       cpu: 250m
       memory: 256Mi
+
+# Swift Dashboard Configuration
+swiftDashboard:
+  enabled: true
+
+# Ops Dashboard Configuration
+opsDashboard:
+  enabled: true
+
+# Liquidity Dashboard Configuration
+liquidityDashboard:
+  enabled: true
+
+# Treasury Dashboard Configuration
+treasuryDashboard:
+  enabled: true
+
+# Compliance Dashboard Configuration
+complianceDashboard:
+  enabled: true
+
+# Risk Dashboard Configuration
+riskDashboard:
+  enabled: true
+
+# Analytics Dashboard Configuration
+analyticsDashboard:
+  enabled: true
+
+# Service Bus Configuration
+serviceBus:
+  topicName: korenet-events
+  subscriptionName: korenet-subscription
+  connectionString: ""
+
+# Blockchain Configuration for templates
+blockchainConfig:
+  enabled: true
+  networks:
+    ethereum: true
+    bitcoin: true
+    polygon: true
+    bsc: true
+    tron: true
