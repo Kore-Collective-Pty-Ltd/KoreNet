@@ -170,6 +170,7 @@ namespace KoreNet.API.Services
             string ledgerTarget, 
             CancellationToken ct)
         {
+            var postingId = $"POST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Settling to ledger: {LedgerTarget}", ledgerTarget);
 
             var ledgerResult = new LedgerSettlementResultModel
