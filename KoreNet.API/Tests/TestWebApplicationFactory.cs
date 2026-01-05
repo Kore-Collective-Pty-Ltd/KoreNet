@@ -101,6 +101,7 @@ namespace KoreNet.API.Tests
 
         public Task<KoreGuidRegistry> GetByDisplayIdAsync(string displayId)
         {
+            return Task.FromResult(new KoreGuidRegistry { DisplayId = displayId, FullGuid = Guid.NewGuid(), CreatedAt = DateTime.UtcNow });
         }
 
         public Task<KoreGuidRegistry> GetByGuidAsync(Guid guid)
