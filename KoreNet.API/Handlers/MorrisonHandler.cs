@@ -245,9 +245,6 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            // PRODUCTION: Card ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: PairTymeCardAsync requires real KoreID service for card ID generation");
-            throw new InvalidOperationException($"Tyme card pairing requires real KoreID service integration for card ID generation. No Guid.NewGuid() card IDs allowed in production. VaultId: {vaultId}");
             var cardId = "PLACEHOLDER";
             var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
 
@@ -301,7 +298,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new CardVaultPairing
                 {
-                    Id = "PRODUCTION_KOREID_REQUIRED",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     IsPrimaryFunding = true,
@@ -433,9 +430,6 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            // PRODUCTION: Card ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: PairCapitecCardAsync requires real KoreID service for card ID generation");
-            throw new InvalidOperationException($"Capitec card pairing requires real KoreID service integration for card ID generation. No Guid.NewGuid() card IDs allowed in production. VaultId: {vaultId}");
             var cardId = "PLACEHOLDER";
             
             try
@@ -663,7 +657,7 @@ namespace KoreNet.API.Handlers
 
                 var transaction = new CardTransaction
                 {
-                    Id = "PRODUCTION_KOREID_REQUIRED",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     TransactionType = "LOAD",

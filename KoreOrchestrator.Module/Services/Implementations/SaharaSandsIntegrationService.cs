@@ -26,7 +26,7 @@ public class SaharaSandsIntegrationService : FabricIntegrationBase, ISaharaSands
 
         var response = new SaharaSandsResponse
         {
-            TransactionId = "PRODUCTION_KOREID_REQUIRED",
+            TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "PROCESSED",
             ComplianceValid = true
         };
@@ -44,7 +44,7 @@ public class SaharaSandsIntegrationService : FabricIntegrationBase, ISaharaSands
 
         var response = new SaharaSandsResponse
         {
-            TransactionId = "PRODUCTION_KOREID_REQUIRED",
+            TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "VALIDATED",
             ComplianceValid = true
         };

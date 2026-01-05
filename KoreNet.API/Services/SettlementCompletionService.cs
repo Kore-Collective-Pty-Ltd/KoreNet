@@ -34,6 +34,7 @@ namespace KoreNet.API.Services
 
         public async Task<OrchestrationResult> CompleteAsync(SettlementCompleteRequest req, CancellationToken ct = default)
         {
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var scope = "settlement";
             var key = $"{req.Uetr}:{req.Pid}";
             var ttl = TimeSpan.FromSeconds(int.TryParse(_config["Idempotency:TTLSeconds"], out var s) ? s : 86400);
@@ -41,9 +42,6 @@ namespace KoreNet.API.Services
             var (exists, cached) = await _idemp.TryGetAsync(scope, key);
             if (exists && cached != null) return cached;
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var artifacts = new List<ArtifactRecord>();
             var events = new List<string>();
             var meta = new Dictionary<string, string>

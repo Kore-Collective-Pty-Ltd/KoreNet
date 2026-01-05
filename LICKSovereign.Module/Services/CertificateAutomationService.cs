@@ -41,7 +41,7 @@ namespace LICKSovereign.Module.Services
 
             var certificateInfo = new CertificateInfo
             {
-                CertificateId = "PRODUCTION_KOREID_REQUIRED",
+                CertificateId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IssuedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddYears(1),
                 Status = "Active",

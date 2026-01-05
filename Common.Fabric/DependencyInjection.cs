@@ -284,6 +284,38 @@ namespace Common.Fabric
             // certificate_issued+funds_not_callable, elapsed_time>30min+not_settled
             services.AddScoped<IGBCCOperationalAuthorityService, GBCCOperationalAuthorityService>();
 
+            // Treasury Booking Post Query Service - Dynamics Integration for Beneficiary Ledger Posting
+            // Version 7.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
+            // to customer/beneficiary ledger for all transactions released to beneficiary ledger
+            // Features: Single transaction posting, batch processing, released transaction retrieval,
+            // Dynamics entry creation with comprehensive field mapping, LICK authentication integration,
+            // audit trail logging, message bus integration for downstream processing
+            services.AddScoped<ITreasuryBookingPostQueryService, TreasuryBookingPostQueryService>();
+
+            // UMA Integration Service - Cross-module integration for Universal Money Address protocol
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides: Address resolution, payment processing, compliance verification, Travel Rule,
+            // cross-module event broadcasting, LICK-authenticated inter-service communication,
+            // integration with Treasury, Settlement, Escrow, and all KoreNet modules
+            services.AddHttpClient("UMA", client =>
+            {
+                client.BaseAddress = new Uri(config["UMA:Endpoint"] ?? "http://uma.default.svc.cluster.local:8080");
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddScoped<IUMAIntegrationService, UMAIntegrationService>();
+
+            // Cross-Module Integration Service - Unified integration across all KoreNet modules
+            services.AddScoped<ICrossModuleIntegrationService, CrossModuleIntegrationService>();
+
+            // UMA Ecosystem Orchestrator - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Deep cross-integration of UMA with entire KoreNet ecosystem
+            // Provides: UMA-enhanced settlement workflows, UMA address resolution in treasury operations,
+            // UMA compliance verification in escrow contracts, cross-module event broadcasting with UMA context,
+            // LICK authentication for all UMA operations, Genesis/Celestial/Quantum state management
+            // Integrates with: ComprehensiveSettlementOrchestrator, TreasuryBookingPostQueryService,
+            // EscrowSmartContractService, and all 40+ KoreNet modules
+            services.AddScoped<IUMAEcosystemOrchestrator, UMAEcosystemOrchestrator>();
+
             return services;
         }
     }

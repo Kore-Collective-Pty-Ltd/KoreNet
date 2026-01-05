@@ -52,7 +52,7 @@ namespace KoreNet.API.Services.Payments
                     Amount = (decimal)request.Amount,
                     Currency = request.Currency,
                     VaultId = request.FromAccount,
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Reference = request.Description ?? "Wise Euro transfer"
                 };
 

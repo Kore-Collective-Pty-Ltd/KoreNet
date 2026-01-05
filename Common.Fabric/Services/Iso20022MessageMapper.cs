@@ -178,7 +178,7 @@ namespace Common.Fabric.Services
                 new XElement(ns + "Document",
                     new XElement(ns + "FIToFIPmtStsRpt",
                         new XElement(ns + "GrpHdr",
-                            new XElement(ns + "MsgId", "PRODUCTION_KOREID_REQUIRED".Substring(0, 35)),
+                            new XElement(ns + "MsgId", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 35)),
                             new XElement(ns + "CreDtTm", DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"))
                         ),
                         new XElement(ns + "TxInfAndSts",

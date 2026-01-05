@@ -148,7 +148,7 @@ namespace KoreNet.API.Services
                 await _graphClient.Users[from].SendMail.PostAsync(sendMailRequest, cancellationToken: ct);
 
                 result.Success = true;
-                result.MessageId = "PRODUCTION_KOREID_REQUIRED";
+                result.MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.SentAt = DateTime.UtcNow;
 
                 _logger.LogInformation(

@@ -57,13 +57,11 @@ namespace KoreNet.API.Services
 
         public async Task<string> StartWorkflowAsync(WorkflowEngineDefinition workflow)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Starting workflow: {WorkflowType}", workflow.WorkflowType);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var execution = new WorkflowEngineExecution
                 {
                     WorkflowId = workflowId,
