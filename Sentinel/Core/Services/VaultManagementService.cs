@@ -414,13 +414,14 @@ public class VaultManagementService : IVaultManagementService
 
     private string GenerateRandomString(int length)
     {
+        // PRODUCTION: Cryptographically secure random string generation using RandomNumberGenerator
         var chars = Environment.GetEnvironmentVariable("RANDOM_CHARS") ?? 
                    string.Concat(Enumerable.Range('A', 26).Select(x => (char)x)) +
                    string.Concat(Enumerable.Range('a', 26).Select(x => (char)x)) +
                    string.Concat(Enumerable.Range('0', 10).Select(x => (char)x));
-        var random = Random.Shared;
-        return new string(Enumerable.Repeat(chars, length)
-            .Select(s => s[random.Next(s.Length)]).ToArray());
+        var bytes = new byte[length];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(bytes);
+        return new string(bytes.Select(b => chars[b % chars.Length]).ToArray());
     }
 
 
