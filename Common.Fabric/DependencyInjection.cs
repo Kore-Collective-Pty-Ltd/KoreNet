@@ -307,6 +307,15 @@ namespace Common.Fabric
             // Cross-Module Integration Service - Unified integration across all KoreNet modules
             services.AddScoped<ICrossModuleIntegrationService, CrossModuleIntegrationService>();
 
+            // UMA Ecosystem Orchestrator - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Deep cross-integration of UMA with entire KoreNet ecosystem
+            // Provides: UMA-enhanced settlement workflows, UMA address resolution in treasury operations,
+            // UMA compliance verification in escrow contracts, cross-module event broadcasting with UMA context,
+            // LICK authentication for all UMA operations, Genesis/Celestial/Quantum state management
+            // Integrates with: ComprehensiveSettlementOrchestrator, TreasuryBookingPostQueryService,
+            // EscrowSmartContractService, and all 40+ KoreNet modules
+            services.AddScoped<IUMAEcosystemOrchestrator, UMAEcosystemOrchestrator>();
+
             return services;
         }
     }
