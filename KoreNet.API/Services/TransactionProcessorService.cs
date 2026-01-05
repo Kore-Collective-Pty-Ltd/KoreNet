@@ -53,7 +53,9 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessTransactionBatchAsync(ProcessTransactionBatchRequest request)
         {
-            
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var stopwatch = Stopwatch.StartNew();
 
             var processingStatus = new ProcessingStatus
@@ -148,7 +150,9 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessFromDocumentsAsync(ProcessFromDocumentsRequest request)
         {
-            
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             try
             {
@@ -305,7 +309,7 @@ namespace KoreNet.API.Services
             {
                 new TransactionItem
                 {
-                    Id = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    Id = $"TX-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Currency = "USD",
                     Amount = 10000,
                     Status = "pending"
@@ -545,8 +549,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("reference_id", "")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData.GetValueOrDefault("bank_transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("reference_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("bank_transaction_id", "")?.ToString() ?? ""
                 };
             }
             
@@ -579,8 +583,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("paymentId", "")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData.GetValueOrDefault("bankTransactionId", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("paymentId", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("bankTransactionId", "")?.ToString() ?? ""
                 };
             }
             
@@ -613,8 +617,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("payment_id", "")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData.GetValueOrDefault("transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("payment_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
                 };
             }
             
@@ -647,8 +651,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("paymentReference", "")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData.GetValueOrDefault("absaTransactionId", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("paymentReference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("absaTransactionId", "")?.ToString() ?? ""
                 };
             }
             
@@ -681,8 +685,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("fnb_reference", "")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData.GetValueOrDefault("transaction_number", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("fnb_reference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_number", "")?.ToString() ?? ""
                 };
             }
             
@@ -715,8 +719,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData?.GetValueOrDefault("capitec_ref", "")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData.GetValueOrDefault("transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("capitec_ref", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
                 };
             }
             

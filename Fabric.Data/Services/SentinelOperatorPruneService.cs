@@ -389,7 +389,7 @@ namespace Fabric.Data.Services
                 var auditRecord = new AuditSentinelOperatorEntity
                 {
                     Id = Guid.Empty,
-                    AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                    AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     PruneJobId = pruneJobId,
                     OperatorId = op.OperatorId,
                     OperatorName = op.OperatorName,

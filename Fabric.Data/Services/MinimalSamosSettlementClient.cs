@@ -59,10 +59,10 @@ namespace Fabric.Data.Services
                     bearerToken.Length, lickHmacKey.Length);
 
                 // Step 2: Build comprehensive settlement payload with full LICK chain
-                var transferId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var sentinelTrace = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var idempotencyKey = $"IDEMP-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
+                var sentinelTrace = $"SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var idempotencyKey = $"IDEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
                 
                 // Generate all LICK chain signatures (Standard, Universal, Sovereign, Infinity, Omega Omega Prime Infinity++)
                 var standardLickSig = _lickSigner.Sign($"{transferId}|{request.Amount}|{request.CreditAccount}", timestamp);
