@@ -2484,7 +2484,6 @@ namespace KoreNet.API.Handlers
         {
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var utcNow = DateTime.UtcNow;
 
             try
@@ -2880,13 +2879,14 @@ namespace KoreNet.API.Handlers
             try
             {
                 var koreId = _koreIdService.GenerateTransactionKoreId();
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var pid = $"PID-{DateTime.UtcNow:yyyyMMdd}-{transferId.Substring(0, 8)}";
+                var anchorTransferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var pid = $"PID-{DateTime.UtcNow:yyyyMMdd}-{anchorTransferId.Substring(0, 8)}";
+                var uetr = Guid.NewGuid().ToString();
 
                 var bankConfig = _saBankRegistry.GetBankBySwiftCode(bankSwiftCode);
                 if (bankConfig == null)
                 {
-                    await _auditTrail.LogAsync("dlt_anchor_bank_not_found", new { bankSwiftCode, transferId });
+                    await _auditTrail.LogAsync("dlt_anchor_bank_not_found", new { bankSwiftCode, anchorTransferId });
                     return new DLTAnchorResult
                     {
                         Success = false,
@@ -2899,22 +2899,22 @@ namespace KoreNet.API.Handlers
                     new DLTArtifact
                     {
                         Type = "transfer_request",
-                        Uri = $"korenet://transfers/{transferId}",
-                        Hash = GenerateLedgerHash(transferId, (double)amount, currency),
+                        Uri = $"korenet://transfers/{anchorTransferId}",
+                        Hash = GenerateLedgerHash(anchorTransferId, (double)amount, currency),
                         Description = $"Transfer request for {amount} {currency} to {bankSwiftCode}"
                     },
                     new DLTArtifact
                     {
                         Type = "compliance_certificate",
-                        Uri = $"korenet://compliance/{transferId}",
-                        Hash = GenerateLedgerHash($"compliance:{transferId}", 0, bankSwiftCode),
+                        Uri = $"korenet://compliance/{anchorTransferId}",
+                        Hash = GenerateLedgerHash($"compliance:{anchorTransferId}", 0, bankSwiftCode),
                         Description = $"Compliance certificate for {bankSwiftCode} transfer"
                     },
                     new DLTArtifact
                     {
                         Type = "settlement_instruction",
-                        Uri = $"korenet://settlement/{settlementRail}/{transferId}",
-                        Hash = GenerateLedgerHash($"settlement:{settlementRail}", (double)amount, transferId),
+                        Uri = $"korenet://settlement/{settlementRail}/{anchorTransferId}",
+                        Hash = GenerateLedgerHash($"settlement:{settlementRail}", (double)amount, anchorTransferId),
                         Description = $"Settlement instruction via {settlementRail}"
                     }
                 };
@@ -2935,7 +2935,7 @@ namespace KoreNet.API.Handlers
 
                     await _auditTrail.LogAsync("dlt_anchor_completed", new
                     {
-                        transferId,
+                        anchorTransferId,
                         koreId,
                         uetr,
                         pid,
@@ -2955,7 +2955,7 @@ namespace KoreNet.API.Handlers
                 {
                     await _auditTrail.LogAsync("dlt_anchor_failed", new
                     {
-                        transferId,
+                        anchorTransferId,
                         bankSwiftCode,
                         error = anchorResult.Error,
                         timestamp = DateTime.UtcNow
@@ -2968,7 +2968,6 @@ namespace KoreNet.API.Handlers
             {
                 await _auditTrail.LogAsync("dlt_anchor_error", new
                 {
-                    transferId,
                     bankSwiftCode,
                     error = ex.Message,
                     timestamp = DateTime.UtcNow
