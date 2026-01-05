@@ -217,6 +217,8 @@ namespace KoreNet.API.Services
 
         public async Task<IbanTransferResponse> PrepareIbanParcelAsync(IbanTransferRequest request)
         {
+            var endToEndId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var instructionId = $"INST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
