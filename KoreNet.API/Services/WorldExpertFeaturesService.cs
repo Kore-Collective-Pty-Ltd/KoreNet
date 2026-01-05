@@ -29,8 +29,8 @@ namespace KoreNet.API.Services
             
             try
             {
-                // PRODUCTION: Real world expert features operation via service
-                await Task.CompletedTask; // Simulate processing
+                // PendingIntegration: Real world expert analysis requires actual AI/ML service integration
+                await Task.CompletedTask;
                 
                 return new WorldExpertResult
                 {
