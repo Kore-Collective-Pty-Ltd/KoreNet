@@ -1473,7 +1473,6 @@ namespace KoreNet.API.Handlers
         {
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var utcNow = DateTime.UtcNow;
 
             try
@@ -1985,7 +1984,9 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-JPMC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"JPMC-COLOGNE-{Guid.NewGuid():N}".Substring(0, 20);
+                var accountNumber = $"DE{DateTime.UtcNow:yyyyMMdd}{new Random().Next(100000, 999999)}";
                 // PRODUCTION: Random data generation not allowed - requires real service integration
                 _logger.LogError("PRODUCTION: Random data generation not allowed in production");
                 throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
@@ -2113,7 +2114,8 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-HSBC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"HSBC-UK-{Guid.NewGuid():N}".Substring(0, 20);
                 
                 var (vaultSortCode, vaultAccountNum, vaultIBAN) = GenerateValidUKAccountNumber("HBUK");
                 var (premiereSortCode, premiereAccountNum, premiereIBAN) = GenerateValidUKAccountNumber("HBUK");
@@ -2300,8 +2302,9 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-BOB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"BOB-{Guid.NewGuid():N}".Substring(0, 20);
+                var vaultAccountNumber = $"BW{DateTime.UtcNow:yyyyMMdd}{new Random().Next(100000, 999999)}";
 
                 await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationStarted", new
                 {
@@ -2434,9 +2437,10 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-5BZAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var operationId = $"OP-{Guid.NewGuid():N}".Substring(0, 20);
+                var vaultAccountNumber = accountNumber;
 
                 await _auditTrail.LogAsync("5BZARInstitutionalVaultCreationStarted", new
                 {
@@ -2747,7 +2751,8 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-SOV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"{swiftCode}-{Guid.NewGuid():N}".Substring(0, 20);
                 
                 await _auditTrail.LogAsync("CreateSovereignPerpetualVault", new
                 {
@@ -3264,16 +3269,6 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("EscrowDrawdownInitiated", new
                 {
@@ -3699,7 +3694,6 @@ namespace KoreNet.API.Handlers
             var blockchainAnchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var escrowContractAddress = $"0x{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -3796,8 +3790,6 @@ namespace KoreNet.API.Handlers
                 }
 
                 // Generate Deutsche Bank account number
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 // Pair with Deutsche Bank
                 var bankPairingRequest = new BankAccountPairingRequest
@@ -3868,7 +3860,6 @@ namespace KoreNet.API.Handlers
 
                 // Create blockchain escrow smart contract for the vault
                 var escrowId = $"ESC-{vaultId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var escrowAnchorHash = $"0x{System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"escrow-{vaultId}-{DateTime.UtcNow:O}")).Select(b => b.ToString("x2")).Aggregate((a, b) => a + b)}";
 
                 await _auditTrail.LogAsync("CreateDeutscheBankUSDTVault.EscrowSmartContractCreated", new
@@ -3889,8 +3880,6 @@ namespace KoreNet.API.Handlers
                 });
 
                 // Anchor vault creation to blockchain via KoreChain
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("CreateDeutscheBankUSDTVault.BlockchainAnchored", new
                 {
@@ -4146,8 +4135,6 @@ namespace KoreNet.API.Handlers
             try
             {
                 // Generate destination address for the vault
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 // Log the drawdown execution
                 await _auditTrail.LogAsync("InfinityDrawdown.Executing", new
@@ -4164,7 +4151,6 @@ namespace KoreNet.API.Handlers
                 });
 
                 // Generate transaction hash (in production, this would come from blockchain service)
-                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("InfinityDrawdown.Completed", new
                 {
