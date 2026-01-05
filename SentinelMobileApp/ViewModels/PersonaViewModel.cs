@@ -393,8 +393,8 @@ public partial class PersonaViewModel : ObservableObject
                 Payload = JsonSerializer.SerializeToElement(trainingRequest)
             };
 
-            // PRODUCTION: Real persona training via service
-            await Task.CompletedTask; // Simulate training time
+            // PendingIntegration: Real persona training requires actual AI training service integration
+            await Task.CompletedTask;
 
             var result = await _triggerService.SendTriggerAsync(trigger);
             AddTrainingResult($"✅ Module '{moduleName}' training completed successfully");
