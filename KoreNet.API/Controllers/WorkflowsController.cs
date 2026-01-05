@@ -210,6 +210,7 @@ namespace KoreNet.API.Controllers
             [FromBody] AbsaSovereignEscrowWorkflowRequest req, 
             CancellationToken ct)
         {
+            var idempotencyKey = $"IDEM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try

@@ -273,6 +273,7 @@ namespace KoreNet.API.Services
 
         public async Task<AssayerResolution> InitiateDisputeResolutionAsync(DisputeResolutionRequest request)
         {
+            var resolutionId = $"RES-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 
@@ -537,6 +538,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.BondCallResult> CallBondAsync(Models.BondCallRequest request)
         {
+            var callId = $"CALL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Processing bond call for BondId: {BondId}", request.BondId);
@@ -582,6 +584,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.InsuranceClaimResult> ClaimInsuranceAsync(Controllers.InsuranceClaimRequest request)
         {
+            var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Processing insurance claim for BondId: {BondId}", request.BondId);
@@ -669,6 +672,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.CedeResult> CedeBondAsync(Controllers.CedeRequest request)
         {
+            var cedeId = $"CEDE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Processing cede for BondId: {BondId}", request.BondId);
@@ -712,6 +716,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.VerificationResult> VerifyBondAsync(string bondId)
         {
+            var verificationId = $"VER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Verifying bond: {BondId}", bondId);
@@ -796,6 +801,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.TradeResult> TradeBondTokensAsync(Controllers.TradeRequest request)
         {
+            var tradeId = $"TRADE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Trading bond tokens for BondId: {BondId}", request.BondId);
@@ -843,6 +849,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
 
         public async Task<Controllers.ReturnResult> ReturnBondAsync(Controllers.ReturnRequest request)
         {
+            var returnId = $"RET-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Processing bond return: {BondId}", request.BondId);
