@@ -59,6 +59,22 @@ logger = logging.getLogger(__name__)
 # Excluded KoreID - DO NOT process this transaction
 EXCLUDED_KORE_ID = "KORE-TXN-DOM-ZAR-20250829105749"
 
+# Excluded banks for Dynamics notes - DO NOT create Dynamics notes for these banks
+# User requirement: "where NOT in HSBC HK"
+EXCLUDED_DYNAMICS_NOTE_BANKS = {
+    # HSBC Hong Kong SWIFT codes (with and without XXX suffix)
+    "HSBCHKHH",
+    "HSBCHKHHXXX",
+    "HSBCHKHHHKH",
+    # Bank name patterns (lowercase for case-insensitive matching)
+    "hsbc hong kong",
+    "hsbc hk",
+    "hongkong shanghai banking corporation hk",
+}
+
+# HSBC HK jurisdiction codes
+EXCLUDED_DYNAMICS_NOTE_JURISDICTIONS = {"HK"}
+
 # Parallel execution workers
 PARALLEL_WORKERS = 10
 
@@ -685,6 +701,69 @@ class GlobalForceReleaseOrchestrator:
                 return True
         return False
 
+    def is_hsbc_hk_transaction(self, txn: Dict[str, Any]) -> bool:
+        """
+        Check if transaction is from/to HSBC Hong Kong.
+        Used to exclude HSBC HK transactions from Dynamics note creation.
+        
+        Checks:
+        - Beneficiary BIC/SWIFT code (HSBCHKHH, HSBCHKHHXXX, etc.)
+        - Beneficiary bank name (HSBC Hong Kong, HSBC HK, etc.)
+        - Source bank BIC if available
+        - Jurisdiction code (HK)
+        
+        Returns:
+            True if transaction involves HSBC HK, False otherwise
+        """
+        # Check beneficiary BIC/SWIFT code
+        beneficiary_bic = txn.get("beneficiary_bic", "").upper().strip()
+        if beneficiary_bic:
+            # Normalize: remove XXX suffix for comparison
+            normalized_bic = beneficiary_bic.replace("XXX", "")
+            for excluded_bic in EXCLUDED_DYNAMICS_NOTE_BANKS:
+                if excluded_bic.upper().replace("XXX", "") == normalized_bic:
+                    logger.info(f"HSBC HK detected via BIC: {beneficiary_bic} for {txn.get('kore_id', 'UNKNOWN')}")
+                    return True
+            # Also check if BIC starts with HSBCHK (HSBC Hong Kong pattern)
+            if normalized_bic.startswith("HSBCHK"):
+                logger.info(f"HSBC HK detected via BIC prefix: {beneficiary_bic} for {txn.get('kore_id', 'UNKNOWN')}")
+                return True
+        
+        # Check beneficiary bank name
+        beneficiary_name = txn.get("beneficiary_name", "").lower().strip()
+        beneficiary_bank = txn.get("beneficiary_bank", "").lower().strip()
+        
+        for name_to_check in [beneficiary_name, beneficiary_bank]:
+            if name_to_check:
+                for excluded_pattern in EXCLUDED_DYNAMICS_NOTE_BANKS:
+                    if excluded_pattern.lower() in name_to_check:
+                        logger.info(f"HSBC HK detected via bank name: {name_to_check} for {txn.get('kore_id', 'UNKNOWN')}")
+                        return True
+        
+        # Check source/originator BIC if available
+        source_bic = txn.get("source_bic", "").upper().strip()
+        originator_bic = txn.get("originator_bic", "").upper().strip()
+        
+        for bic in [source_bic, originator_bic]:
+            if bic:
+                normalized_bic = bic.replace("XXX", "")
+                if normalized_bic.startswith("HSBCHK"):
+                    logger.info(f"HSBC HK detected via source/originator BIC: {bic} for {txn.get('kore_id', 'UNKNOWN')}")
+                    return True
+        
+        # Check jurisdiction code
+        jurisdiction = txn.get("jurisdiction", "").upper().strip()
+        country_code = txn.get("country_code", "").upper().strip()
+        
+        for code in [jurisdiction, country_code]:
+            if code in EXCLUDED_DYNAMICS_NOTE_JURISDICTIONS:
+                # Only exclude if it's specifically HSBC in HK
+                if "hsbc" in beneficiary_name.lower() or "hsbc" in beneficiary_bank.lower():
+                    logger.info(f"HSBC HK detected via jurisdiction + bank name for {txn.get('kore_id', 'UNKNOWN')}")
+                    return True
+        
+        return False
+
     def discover_transactions(self) -> List[Dict[str, Any]]:
         """Discover all transactions in the repository for global force release"""
         logger.info("Discovering all transactions for global force release...")
@@ -790,15 +869,22 @@ class GlobalForceReleaseOrchestrator:
         # Execute all 16 GFO operations
         gfo_operations = self.execute_all_gfo_operations(kore_id, release_id)
         
-        # Create Dynamics note
-        dynamics_note = self.create_dynamics_note(
-            kore_id=kore_id,
-            uetr=txn["uetr"],
-            amount=txn["amount"],
-            currency=txn["currency"],
-            beneficiary_name=txn["beneficiary_name"],
-            beneficiary_account=txn["beneficiary_account"]
-        )
+        # Create Dynamics note ONLY if NOT HSBC HK
+        # User requirement: "treasury ops add a note to dynamics for Release To Beneficiary Ledger where NOT in hsbc hk"
+        dynamics_note = None
+        if self.is_hsbc_hk_transaction(txn):
+            logger.info(f"SKIPPING Dynamics note for HSBC HK transaction: {kore_id}")
+            self.results["hsbc_hk_excluded_from_dynamics"] = self.results.get("hsbc_hk_excluded_from_dynamics", 0) + 1
+        else:
+            dynamics_note = self.create_dynamics_note(
+                kore_id=kore_id,
+                uetr=txn["uetr"],
+                amount=txn["amount"],
+                currency=txn["currency"],
+                beneficiary_name=txn["beneficiary_name"],
+                beneficiary_account=txn["beneficiary_account"]
+            )
+            logger.info(f"Created Dynamics note for: {kore_id} - Note ID: {dynamics_note.note_id}")
         
         # Execute all ledger syncs
         ledger_sync_results = self.execute_all_ledger_syncs(kore_id)
@@ -945,7 +1031,8 @@ class GlobalForceReleaseOrchestrator:
         logger.info("GLOBAL FORCE RELEASE SUMMARY")
         logger.info("=" * 80)
         logger.info(f"Transactions Processed: {self.results['transactions_processed']}")
-        logger.info(f"Transactions Excluded: {self.results['transactions_excluded']}")
+        logger.info(f"Transactions Excluded (KoreID): {self.results['transactions_excluded']}")
+        logger.info(f"HSBC HK Excluded from Dynamics: {self.results.get('hsbc_hk_excluded_from_dynamics', 0)}")
         logger.info(f"Dynamics Notes Created: {len(self.results['dynamics_notes_created'])}")
         logger.info(f"MT910 Releases: {len(self.results['mt910_releases'])}")
         logger.info(f"Escrow Releases: {len(self.results['escrow_releases'])}")
