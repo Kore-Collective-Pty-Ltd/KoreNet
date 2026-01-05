@@ -795,7 +795,7 @@ namespace KoreNet.API.Services
 
     public class UniversalOperationRequest
     {
-        
+        public string OperationId { get; set; } = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         public string OperationType { get; set; } = string.Empty;
         public string OperationContext { get; set; } = string.Empty;
         public Dictionary<string, object> Parameters { get; set; } = new();
