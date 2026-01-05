@@ -14,6 +14,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("production")]
         public async Task<IActionResult> DeployProduction([FromBody] ProductionDeploymentRequest request)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 

@@ -604,6 +604,7 @@ namespace KoreNet.API.Controllers
             [FromBody] CelestialDeployInfinityRequest request,
             CancellationToken ct = default)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("CELESTIAL.DEPLOY.INFINITY+++: Deploying across entire KoreNet ecosystem");

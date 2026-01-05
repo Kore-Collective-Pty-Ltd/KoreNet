@@ -55,6 +55,7 @@ namespace KoreNet.API.Services
             MigrationWorkflow workflow,
             CancellationToken ct = default)
         {
+            var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting workflow orchestration {OrchestrationId} for migration {MigrationId} with {StepCount} steps",
                 orchestrationId, migrationId, workflow.Steps.Count);
 

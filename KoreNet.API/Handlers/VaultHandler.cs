@@ -897,6 +897,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<VaultCreationResult> CreateSasfinBankVaultAsync(string accountNumber, double initialBalance, string vaultType)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -1006,6 +1007,7 @@ namespace KoreNet.API.Handlers
             string[] authorizedSigners,
             int multiSignatureThreshold)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var insurancePolicyId = $"INS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var suretyBondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -1098,6 +1100,9 @@ namespace KoreNet.API.Handlers
             string[] authorizedSigners,
             int multiSignatureThreshold)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var insurancePolicyId = $"INS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var suretyBondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("CitibankInstitutionalVaultCreation", new
@@ -1389,6 +1394,8 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairBankAccountAsync(string vaultKoreId, BankAccountPairingRequest request)
         {
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
@@ -2942,6 +2949,7 @@ namespace KoreNet.API.Handlers
 
         private string GenerateAccountNumber(string jurisdiction, string bankName)
         {
+            var random = new Random();
             // PRODUCTION: Random data generation not allowed - requires real service integration
             _logger.LogError("PRODUCTION: Random data generation not allowed in production");
             throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");

@@ -85,6 +85,7 @@ namespace KoreNet.API.Services
             string userId,
             CancellationToken ct = default)
         {
+            var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Generating KYC/AML report for user {UserId}", userId);
 
             var documentContent = GenerateKycAmlReportContent(userId, reportId);
@@ -122,6 +123,7 @@ namespace KoreNet.API.Services
             string migrationId,
             CancellationToken ct = default)
         {
+            var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Generating audit trail report for migration {MigrationId}", migrationId);
 
             var documentContent = GenerateAuditTrailContent(migrationId, reportId);

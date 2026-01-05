@@ -53,6 +53,7 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessTransactionBatchAsync(ProcessTransactionBatchRequest request)
         {
+            var processingId = $"PROC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var stopwatch = Stopwatch.StartNew();
 
             var processingStatus = new ProcessingStatus
@@ -147,6 +148,7 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessFromDocumentsAsync(ProcessFromDocumentsRequest request)
         {
+            var processingId = $"PROC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
