@@ -1,0 +1,262 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "fabricGrpcEndpoint": {
+      "type": "string",
+      "defaultValue": "https://fabric.korenet.cloud:443"
+    }
+  },
+  "triggers": {
+    "When_reconciliation_requested": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "parameters": {
+          "topicName": "sentinel-events",
+          "subscriptionName": "reconciliation-router"
+        }
+      }
+    }
+  },
+  "actions": {
+    "Parse_Reconciliation_Request": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@triggerBody()?['ContentData']",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "koreId": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "reconciliationType": { "type": "string" },
+            "bankCode": { "type": "string" },
+            "providerId": { "type": "string" },
+            "amount": { "type": "number" },
+            "currency": { "type": "string" }
+          }
+        }
+      },
+      "runAfter": {}
+    },
+    "Initialize_ReconciliationResult": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "reconciliationResult",
+            "type": "object",
+            "value": {
+              "status": "PENDING",
+              "matches": [],
+              "mismatches": []
+            }
+          }
+        ]
+      },
+      "runAfter": {
+        "Parse_Reconciliation_Request": ["Succeeded"]
+      }
+    },
+    "Fetch_Internal_Record": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/state/@{body('Parse_Reconciliation_Request')?['koreId']}"
+      },
+      "runAfter": {
+        "Initialize_ReconciliationResult": ["Succeeded"]
+      }
+    },
+    "Fetch_Provider_Record": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/providers/@{body('Parse_Reconciliation_Request')?['providerId']}/transactions/@{body('Parse_Reconciliation_Request')?['correlationId']}"
+      },
+      "runAfter": {
+        "Initialize_ReconciliationResult": ["Succeeded"]
+      }
+    },
+    "Fetch_Bank_Record": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/banks/@{body('Parse_Reconciliation_Request')?['bankCode']}/transactions/@{body('Parse_Reconciliation_Request')?['correlationId']}"
+      },
+      "runAfter": {
+        "Initialize_ReconciliationResult": ["Succeeded"]
+      }
+    },
+    "Compare_Internal_Provider": {
+      "type": "If",
+      "expression": {
+        "and": [
+          {
+            "equals": [
+              "@body('Fetch_Internal_Record')?['amount']",
+              "@body('Fetch_Provider_Record')?['amount']"
+            ]
+          },
+          {
+            "equals": [
+              "@body('Fetch_Internal_Record')?['currency']",
+              "@body('Fetch_Provider_Record')?['currency']"
+            ]
+          }
+        ]
+      },
+      "actions": {
+        "Record_Internal_Provider_Match": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "reconciliationResult",
+            "value": {
+              "status": "@variables('reconciliationResult')?['status']",
+              "matches": "@union(variables('reconciliationResult')?['matches'], array(createObject('type', 'INTERNAL_PROVIDER', 'matched', true)))",
+              "mismatches": "@variables('reconciliationResult')?['mismatches']"
+            }
+          },
+          "runAfter": {}
+        }
+      },
+      "else": {
+        "actions": {
+          "Record_Internal_Provider_Mismatch": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "reconciliationResult",
+              "value": {
+                "status": "MISMATCH",
+                "matches": "@variables('reconciliationResult')?['matches']",
+                "mismatches": "@union(variables('reconciliationResult')?['mismatches'], array(createObject('type', 'INTERNAL_PROVIDER', 'internalAmount', body('Fetch_Internal_Record')?['amount'], 'providerAmount', body('Fetch_Provider_Record')?['amount'])))"
+              }
+            },
+            "runAfter": {}
+          }
+        }
+      },
+      "runAfter": {
+        "Fetch_Internal_Record": ["Succeeded"],
+        "Fetch_Provider_Record": ["Succeeded"]
+      }
+    },
+    "Compare_Internal_Bank": {
+      "type": "If",
+      "expression": {
+        "and": [
+          {
+            "equals": [
+              "@body('Fetch_Internal_Record')?['amount']",
+              "@body('Fetch_Bank_Record')?['amount']"
+            ]
+          },
+          {
+            "equals": [
+              "@body('Fetch_Internal_Record')?['currency']",
+              "@body('Fetch_Bank_Record')?['currency']"
+            ]
+          }
+        ]
+      },
+      "actions": {
+        "Record_Internal_Bank_Match": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "reconciliationResult",
+            "value": {
+              "status": "@variables('reconciliationResult')?['status']",
+              "matches": "@union(variables('reconciliationResult')?['matches'], array(createObject('type', 'INTERNAL_BANK', 'matched', true)))",
+              "mismatches": "@variables('reconciliationResult')?['mismatches']"
+            }
+          },
+          "runAfter": {}
+        }
+      },
+      "else": {
+        "actions": {
+          "Record_Internal_Bank_Mismatch": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "reconciliationResult",
+              "value": {
+                "status": "MISMATCH",
+                "matches": "@variables('reconciliationResult')?['matches']",
+                "mismatches": "@union(variables('reconciliationResult')?['mismatches'], array(createObject('type', 'INTERNAL_BANK', 'internalAmount', body('Fetch_Internal_Record')?['amount'], 'bankAmount', body('Fetch_Bank_Record')?['amount'])))"
+              }
+            },
+            "runAfter": {}
+          }
+        }
+      },
+      "runAfter": {
+        "Fetch_Internal_Record": ["Succeeded"],
+        "Fetch_Bank_Record": ["Succeeded"]
+      }
+    },
+    "Determine_Final_Status": {
+      "type": "If",
+      "expression": {
+        "equals": ["@length(variables('reconciliationResult')?['mismatches'])", 0]
+      },
+      "actions": {
+        "Emit_Reconciliation_Matched": {
+          "type": "ServiceBusTopicMessage",
+          "inputs": {
+            "parameters": {
+              "topicName": "sentinel-events"
+            },
+            "body": {
+              "eventId": "@guid()",
+              "eventType": "ReconciliationMatched",
+              "eventVersion": "1.0",
+              "timestampUtc": "@utcNow()",
+              "source": "reconciliation-router",
+              "severity": "INFO",
+              "koreId": "@body('Parse_Reconciliation_Request')?['koreId']",
+              "correlationId": "@body('Parse_Reconciliation_Request')?['correlationId']",
+              "payload": {
+                "reconciliationType": "@body('Parse_Reconciliation_Request')?['reconciliationType']",
+                "matches": "@variables('reconciliationResult')?['matches']",
+                "reconciledAt": "@utcNow()"
+              }
+            }
+          },
+          "runAfter": {}
+        }
+      },
+      "else": {
+        "actions": {
+          "Emit_Reconciliation_Mismatch": {
+            "type": "ServiceBusTopicMessage",
+            "inputs": {
+              "parameters": {
+                "topicName": "sentinel-events"
+              },
+              "body": {
+                "eventId": "@guid()",
+                "eventType": "ReconciliationMismatch",
+                "eventVersion": "1.0",
+                "timestampUtc": "@utcNow()",
+                "source": "reconciliation-router",
+                "severity": "WARNING",
+                "koreId": "@body('Parse_Reconciliation_Request')?['koreId']",
+                "correlationId": "@body('Parse_Reconciliation_Request')?['correlationId']",
+                "payload": {
+                  "reconciliationType": "@body('Parse_Reconciliation_Request')?['reconciliationType']",
+                  "mismatches": "@variables('reconciliationResult')?['mismatches']",
+                  "detectedAt": "@utcNow()"
+                }
+              }
+            },
+            "runAfter": {}
+          }
+        }
+      },
+      "runAfter": {
+        "Compare_Internal_Provider": ["Succeeded"],
+        "Compare_Internal_Bank": ["Succeeded"]
+      }
+    }
+  },
+  "outputs": {}
+}
