@@ -164,7 +164,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Military-Sovereign health aggregation completed: {healthyBridges}/{BlockchainBridges.Count} bridges, {healthyCompliance}/{ComplianceFrameworks.Count} compliance frameworks healthy in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Military-Sovereign health aggregation completed: {healthyBridges}/{BlockchainBridges.Count} bridges, {healthyCompliance}/{ComplianceFrameworks.Count} compliance frameworks healthy in {duration.TotalMilliseconds:F0}ms", new { koreId, healthyBridges, totalBridges = BlockchainBridges.Count, healthyCompliance, totalCompliance = ComplianceFrameworks.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Military-Sovereign health aggregation completed: {HealthyBridges}/{TotalBridges} bridges, {HealthyCompliance}/{TotalCompliance} compliance frameworks healthy", 
             koreId, healthyBridges, BlockchainBridges.Count, healthyCompliance, ComplianceFrameworks.Count);
 
@@ -209,7 +209,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Blockchain bridge orchestration completed: {successfulBridges}/{BlockchainBridges.Count} bridges successful in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Blockchain bridge orchestration completed: {successfulBridges}/{BlockchainBridges.Count} bridges successful in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulBridges, totalBridges = BlockchainBridges.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Blockchain bridge orchestration completed: {SuccessfulBridges}/{TotalBridges} bridges successful", koreId, successfulBridges, BlockchainBridges.Count);
 
         return result;
@@ -253,7 +253,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Compliance orchestration completed: {successfulFrameworks}/{ComplianceFrameworks.Count} frameworks compliant in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Compliance orchestration completed: {successfulFrameworks}/{ComplianceFrameworks.Count} frameworks compliant in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulFrameworks, totalFrameworks = ComplianceFrameworks.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Compliance orchestration completed: {SuccessfulFrameworks}/{TotalFrameworks} frameworks compliant", koreId, successfulFrameworks, ComplianceFrameworks.Count);
 
         return result;
@@ -301,7 +301,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             ParallelConcurrency = PARALLEL_CONCURRENCY
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Military command {command.CommandType} executed: {successfulSteps}/{steps.Count} steps successful in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Military command {command.CommandType} executed: {successfulSteps}/{steps.Count} steps successful in {duration.TotalMilliseconds:F0}ms", new { koreId, commandType = command.CommandType, priority = command.Priority, successfulSteps, totalSteps = steps.Count, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Military command {CommandType} executed: {SuccessfulSteps}/{TotalSteps} steps successful", koreId, command.CommandType, successfulSteps, steps.Count);
 
         return result;
@@ -424,7 +424,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
             GenesisState = successfulSteps == phaseResults.Count ? "MILITARY_SOVEREIGN_ACTIVE" : "MILITARY_SOVEREIGN_PARTIAL"
         };
 
-        await _auditTrail.LogAsync($"[{koreId}] Genesis Phase 5 execution completed: {successfulSteps}/{phaseResults.Count} steps successful, state: {result.GenesisState} in {duration.TotalMilliseconds:F0}ms");
+        await _auditTrail.LogAsync($"[{koreId}] Genesis Phase 5 execution completed: {successfulSteps}/{phaseResults.Count} steps successful, state: {result.GenesisState} in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulSteps, totalSteps = phaseResults.Count, genesisState = result.GenesisState, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Genesis Phase 5 execution completed: {SuccessfulSteps}/{TotalSteps} steps successful, state: {GenesisState}", 
             koreId, successfulSteps, phaseResults.Count, result.GenesisState);
 
