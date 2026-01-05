@@ -14,6 +14,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("verify")]
         public async Task<IActionResult> VerifyCompliance([FromBody] ComplianceVerificationRequest request)
         {
+            var verificationId = $"VER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 
