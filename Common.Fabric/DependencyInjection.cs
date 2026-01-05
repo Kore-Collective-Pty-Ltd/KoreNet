@@ -371,6 +371,19 @@ namespace Common.Fabric
             // Concurrency: Parallel 20 for all operations
             services.AddScoped<IMilitarySovereignOrchestrator, MilitarySovereignOrchestrator>();
 
+            // Omniversal Settlement Orchestrator - Phase 6
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides 6-layer settlement architecture with escrow smart contracts and LICK authentication
+            // Features:
+            // - 6-layer settlement architecture (Account Validation, Settlement Posting, Ledger Posting, Merge & Reconcile, Payment Execution, Product Integration)
+            // - 9 escrow smart contracts (Master, Layer0-5, Atomic, Multisig)
+            // - 8 LICK authentication variants (any, uv, omniView, omegaCelestial, omegaUltraPrimeInfinity, omegaCelestialSovereign0, universal, sovereign)
+            // - Settlement execution with UETR generation and escrow protection
+            // - ULL broadcast confirmation to all 6 hubs
+            // - Genesis Phase 6 execution with 8-step orchestration workflow
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IOmniversalSettlementOrchestrator, OmniversalSettlementOrchestrator>();
+
             return services;
         }
     }
