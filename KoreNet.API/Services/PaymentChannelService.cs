@@ -221,6 +221,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessQuantumAtomicSwapAsync(QuantumAtomicSwapRequest request)
         {
+            var swapId = $"SWAP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("QuantumAtomicSwapStarted", new

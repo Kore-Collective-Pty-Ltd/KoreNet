@@ -39,6 +39,7 @@ namespace KoreNet.API.Services
 
         public async Task<E2EInitiationResult> BeginE2ETransactionAsync(E2EInitiationRequest request)
         {
+            var e2eId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("E2ETransactionInitiated", new
             {
