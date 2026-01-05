@@ -190,7 +190,9 @@ public class PrivacyPreservingService : IPrivacyPreservingService
 
     private double PerformSecretSharingComputation(string[] shares)
     {
-        return 0.75 + (new Random().NextDouble() * 0.2);
+        // PRODUCTION: Secret sharing computation requires real MPC service integration
+        _logger.LogError("PRODUCTION: PerformSecretSharingComputation requires real MPC service integration");
+        throw new InvalidOperationException("Secret sharing computation requires real MPC service integration. No Random simulation allowed in production.");
     }
 
     private double AddLaplaceNoise(decimal originalValue, double epsilon)
