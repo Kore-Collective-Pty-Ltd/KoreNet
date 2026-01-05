@@ -110,9 +110,7 @@ namespace KoreVault.Master.Services
 
         public async Task<VaultInitializationResult> InitializeMasterVaultAsync(MasterVaultRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var initId = $"INIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var initId = $"INIT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("MasterVaultInitializationStarted", new
             {
@@ -158,9 +156,7 @@ namespace KoreVault.Master.Services
 
         public async Task<CrossVaultArbitrageResult> ExecuteArbitrageAsync(ArbitrageRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var arbitrageId = $"ARB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var arbitrageId = $"ARB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("CrossVaultArbitrageStarted", new
             {
@@ -223,9 +219,7 @@ namespace KoreVault.Master.Services
 
         public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var validationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var validationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("ComplianceValidationStarted", new
             {

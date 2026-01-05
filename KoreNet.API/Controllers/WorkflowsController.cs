@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = "PRODUCTION_KOREID_REQUIRED";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = "PRODUCTION_KOREID_REQUIRED";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -196,7 +196,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = "PRODUCTION_KOREID_REQUIRED";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -210,12 +210,8 @@ namespace KoreNet.API.Controllers
             [FromBody] AbsaSovereignEscrowWorkflowRequest req, 
             CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var idempotencyKey = $"IDEM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {

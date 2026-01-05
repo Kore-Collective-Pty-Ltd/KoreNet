@@ -917,7 +917,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             return await AuthenticateAsync(new UALAuthRequest
             {
-                Payload = request.OperationId ?? "PRODUCTION_KOREID_REQUIRED",
+                Payload = request.OperationId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SignerId = request.SignerId
             }, ct);
         }

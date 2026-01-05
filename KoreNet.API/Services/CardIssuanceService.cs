@@ -35,6 +35,7 @@ namespace KoreNet.API.Services
 
         public async Task<CardIssuanceResponse> IssuePhysicalCardAsync(CardIssuanceRequest request)
         {
+            var trackingNumber = $"TRACK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Issuing physical card for account {AccountId}, cardholder {CardholderName}",
@@ -52,7 +53,7 @@ namespace KoreNet.API.Services
                         registerRequest.CardNumber = cardNumber;
                         registerRequest.CardNetwork = request.CardNetwork ?? "Visa";
                         registerRequest.Issuer = "Investec Bank Limited";
-                        registerRequest.IdempotencyKey = "PRODUCTION_KOREID_REQUIRED";
+                        registerRequest.IdempotencyKey = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                         var response = await _cardOperationsClient.RegisterPANWithIssuerAsync(registerRequest);
                         

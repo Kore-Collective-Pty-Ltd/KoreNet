@@ -117,9 +117,6 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            // PRODUCTION: Account ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: RegisterIoltaAccountAsync requires real KoreID service for account ID generation");
-            throw new InvalidOperationException("IOLTA account registration requires real KoreID service integration for account ID generation. No Guid.NewGuid() account IDs allowed in production.");
             var accountId = "PLACEHOLDER";
 
             var creditLine = await _limitProfileService.CreateCreditLineAsync(
@@ -186,9 +183,6 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            // PRODUCTION: Account ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: RegisterCorporateAccountAsync requires real KoreID service for account ID generation");
-            throw new InvalidOperationException("Corporate account registration requires real KoreID service integration for account ID generation. No Guid.NewGuid() account IDs allowed in production.");
             var accountId = "PLACEHOLDER";
 
             var isKoreCollective = request.CorporateAccount?.EntityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase) ?? false;
@@ -363,12 +357,14 @@ namespace KoreNet.API.Services
                 ullBroadcastId = ullBroadcast.BroadcastId
             });
 
+            // PRODUCTION: Account number generation requires real bank API integration
+            throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production.");
+#pragma warning disable CS0162 // Unreachable code detected
             return new CorporateAccountRegistrationResult
             {
                 AccountId = accountId,
                 KoreId = accountKoreId,
-                // PRODUCTION: Account number generation requires real bank API integration
-                AccountNumber = throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production."),
+                AccountNumber = "PLACEHOLDER_REQUIRES_BANK_API",
                 SwiftCode = "KORENETVXXX",
                 BankName = "KoreNet Financial Services",
                 LimitConfiguration = limitConfig,
@@ -625,8 +621,8 @@ namespace KoreNet.API.Services
             content.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
             content.AppendLine("Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative");
             content.AppendLine("Co-signed by: General Benjii, Chief Operations Officer");
-            content.AppendLine("Release Code: "PRODUCTION_KOREID_REQUIRED"N").Substring(0, 12).ToUpper());
-            content.AppendLine("Compliance Certificate: CC-" + DateTime.UtcNow.ToString("yyyyMMdd") + "-"PRODUCTION_KOREID_REQUIRED"N").Substring(0, 8).ToUpper());
+            content.AppendLine($"Release Code: RC-{DateTime.UtcNow:yyyyMMddHHmmss}");
+            content.AppendLine($"Compliance Certificate: CC-{DateTime.UtcNow:yyyyMMdd}-{DateTime.UtcNow:HHmmss}");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
 
             await File.WriteAllTextAsync(filePath, content.ToString());

@@ -21,15 +21,13 @@ namespace KoreBridge.Module.Services
         {
             try
             {
+                var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                
                 _logger.LogInformation(
                     "Transfer called: {SourceChain} -> {DestChain}, Amount={Amount}",
                     request.SourceChain?.ChainName,
                     request.DestinationChain?.ChainName,
                     request.Amount);
-
-                // PRODUCTION NOTE: ID generation requires real KoreID service integration
-                // No Guid.NewGuid() IDs allowed in production - use KoreID service
-                var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
                 var response = new BridgeTransferResponse
                 {

@@ -33,9 +33,7 @@ namespace KoreVault.Master.Services
 
         public async Task<QuantumKeyRotationResult> ExecuteKeyRotationAsync(KeyRotationRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var rotationId = $"ROT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var rotationId = $"ROT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("QuantumKeyRotationStarted", new
             {
@@ -130,9 +128,7 @@ namespace KoreVault.Master.Services
 
         public async Task<KeyMigrationResult> ExecuteKeyMigrationAsync(KeyMigrationRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var migrationId = $"MIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var migrationId = $"MIG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("KeyMigrationStarted", new
             {

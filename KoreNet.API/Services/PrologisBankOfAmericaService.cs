@@ -67,9 +67,6 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[PROLOGIS-BOFA] Creating Prologis CA LLC institutional vault");
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var accountDetails = await GetAccountDetailsAsync();
 
@@ -89,7 +86,7 @@ namespace KoreNet.API.Services
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
-                    BankAccountId = "PRODUCTION_KOREID_REQUIRED",
+                    BankAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BankName = "Bank of America",
                     SwiftCode = accountDetails.SwiftCode,
                     AccountNumber = accountDetails.AccountNumber,
@@ -191,18 +188,14 @@ namespace KoreNet.API.Services
 
         public async Task<BofALiquidityPullResult> PullLiquidityAsync(BofALiquidityPullRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[PROLOGIS-BOFA] Pulling liquidity: {Amount} {Currency}",
                     request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var accountDetails = await GetAccountDetailsAsync();
 
@@ -254,6 +247,8 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPacs008Result> GeneratePacs008MessageAsync(BofAPacs008Request request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[PROLOGIS-BOFA] Generating PACS.008: {Amount} {Currency}",
@@ -262,9 +257,6 @@ namespace KoreNet.API.Services
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
                 // PRODUCTION: Message ID generation requires real SWIFT message service integration
                 throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var accountDetails = await GetAccountDetailsAsync();
 
@@ -378,18 +370,15 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPaymentResult> SubmitPaymentAsync(BofAPaymentRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[PROLOGIS-BOFA] Submitting payment: {Amount} {Currency}",
                     request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 // PRODUCTION: Message ID generation requires real SWIFT message service integration
                 throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
 

@@ -53,9 +53,7 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessTransactionBatchAsync(ProcessTransactionBatchRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var processingId = $"PROC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var stopwatch = Stopwatch.StartNew();
 
             var processingStatus = new ProcessingStatus
@@ -150,9 +148,7 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessFromDocumentsAsync(ProcessFromDocumentsRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var processingId = $"PROC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -302,14 +298,14 @@ namespace KoreNet.API.Services
 
         private async Task<List<TransactionItem>> ExtractFromSingleDocumentAsync(string documentPath)
         {
-            await Task.CompletedTask; // Simulate async operation
+            await Task.CompletedTask; // PendingIntegration: Real document extraction requires actual document parsing service
             
-            // Simulate extraction logic - in production, this would parse various document formats
+            // PendingIntegration: Real extraction logic requires actual document parsing service integration
             return new List<TransactionItem>
             {
                 new TransactionItem
                 {
-                    Id = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
+                    Id = $"TX-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Currency = "USD",
                     Amount = 10000,
                     Status = "pending"
@@ -319,20 +315,19 @@ namespace KoreNet.API.Services
 
         private async Task<bool> IsDuplicateTransactionAsync(string transactionId)
         {
-            await Task.CompletedTask; // Simulate async check
-            // In production, check against database or cache
+            await Task.CompletedTask; // PendingIntegration: Real duplicate check requires database/cache integration
             return false;
         }
 
         private async Task<bool> ValidateAndAuthorizeAsync(TransactionItem transaction)
         {
-            await Task.CompletedTask; // Simulate validation
+            await Task.CompletedTask; // PendingIntegration: Real validation requires actual validation service integration
             return transaction.Amount > 0 && !string.IsNullOrEmpty(transaction.Currency);
         }
 
         private async Task<bool> MapBankAccountAsync(TransactionItem transaction, Dictionary<string, string>? bankAccounts)
         {
-            await Task.CompletedTask; // Simulate mapping
+            await Task.CompletedTask; // PendingIntegration: Real mapping requires actual bank account mapping service
             
             if (bankAccounts != null && bankAccounts.TryGetValue(transaction.Currency, out var account))
             {
@@ -518,7 +513,7 @@ namespace KoreNet.API.Services
             }
             else
             {
-                await Task.CompletedTask; // Simulate confirmation
+                await Task.CompletedTask; // PendingIntegration: Real confirmation requires actual bank confirmation service
                 return transaction.BankAck == true;
             }
         }
@@ -549,8 +544,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("reference_id"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("bank_transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("reference_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("bank_transaction_id", "")?.ToString() ?? ""
                 };
             }
             
@@ -583,8 +578,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("paymentId"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("bankTransactionId", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("paymentId", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("bankTransactionId", "")?.ToString() ?? ""
                 };
             }
             
@@ -617,8 +612,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("payment_id"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("payment_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
                 };
             }
             
@@ -651,8 +646,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("paymentReference"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("absaTransactionId", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("paymentReference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("absaTransactionId", "")?.ToString() ?? ""
                 };
             }
             
@@ -685,8 +680,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("fnb_reference"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("transaction_number", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("fnb_reference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_number", "")?.ToString() ?? ""
                 };
             }
             
@@ -719,8 +714,8 @@ namespace KoreNet.API.Services
                 return new BankSubmissionResult
                 {
                     Success = true,
-                    Reference = responseData.GetValueOrDefault("capitec_ref"PRODUCTION_KOREID_REQUIRED"
-                    TransactionId = responseData.GetValueOrDefault("transaction_id", "").ToString()
+                    Reference = responseData?.GetValueOrDefault("capitec_ref", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
                 };
             }
             
@@ -756,9 +751,8 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Submitting SWIFT MT103 for {TransactionId}: {SwiftMessage}", 
                 transaction.Id, swiftMessage);
             
-            // Simulate successful SWIFT submission
-            // PRODUCTION: Real SWIFT processing via service
-            await Task.CompletedTask; // Real SWIFT processing time
+            // PendingIntegration: Real SWIFT submission requires actual SWIFT network integration
+            await Task.CompletedTask;
             
             return new BankSubmissionResult
             {

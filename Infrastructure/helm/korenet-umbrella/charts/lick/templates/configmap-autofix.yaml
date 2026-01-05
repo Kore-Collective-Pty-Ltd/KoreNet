@@ -185,6 +185,9 @@ data:
     # === OPERATION 4: LICK Signature Regeneration ===
     log "INFO" "Operation 4: Regenerating LICK signatures for all variants..."
     
+    # Install requests if not available
+    pip install requests 2>/dev/null || true
+    
     python3 <<'LICKPY' 2>&1 | tee -a "${LOG_FILE}"
     import os
     import sys
@@ -194,7 +197,8 @@ data:
     import time
     import json
     import datetime
-    import requests
+    import urllib.request
+    import urllib.error
     from typing import Dict, Any
 
     def log(level, message):
@@ -312,27 +316,35 @@ data:
             
             # Test LICK API health
             try:
-                response = requests.get(f"{lick_api_url}/healthz", headers=headers, timeout=5)
-                if response.status_code == 200:
-                    log('INFO', f'LICK API health check passed: {lick_api_url}')
-                    results["lick_api_health"] = "HEALTHY"
-                else:
-                    log('WARN', f'LICK API health check returned {response.status_code}')
-                    results["lick_api_health"] = f"HTTP_{response.status_code}"
-            except requests.exceptions.RequestException as e:
+                req = urllib.request.Request(f"{lick_api_url}/healthz", headers=headers)
+                with urllib.request.urlopen(req, timeout=5) as response:
+                    if response.status == 200:
+                        log('INFO', f'LICK API health check passed: {lick_api_url}')
+                        results["lick_api_health"] = "HEALTHY"
+                    else:
+                        log('WARN', f'LICK API health check returned {response.status}')
+                        results["lick_api_health"] = f"HTTP_{response.status}"
+            except urllib.error.HTTPError as e:
+                log('WARN', f'LICK API health check returned {e.code}')
+                results["lick_api_health"] = f"HTTP_{e.code}"
+            except urllib.error.URLError as e:
                 log('WARN', f'LICK API health check failed: {e}')
                 results["lick_api_health"] = "UNREACHABLE"
             
             # Test KoreNet API health
             try:
-                response = requests.get(f"{korenet_api_url}/health", timeout=5)
-                if response.status_code == 200:
-                    log('INFO', f'KoreNet API health check passed: {korenet_api_url}')
-                    results["korenet_api_health"] = "HEALTHY"
-                else:
-                    log('WARN', f'KoreNet API health check returned {response.status_code}')
-                    results["korenet_api_health"] = f"HTTP_{response.status_code}"
-            except requests.exceptions.RequestException as e:
+                req = urllib.request.Request(f"{korenet_api_url}/health")
+                with urllib.request.urlopen(req, timeout=5) as response:
+                    if response.status == 200:
+                        log('INFO', f'KoreNet API health check passed: {korenet_api_url}')
+                        results["korenet_api_health"] = "HEALTHY"
+                    else:
+                        log('WARN', f'KoreNet API health check returned {response.status}')
+                        results["korenet_api_health"] = f"HTTP_{response.status}"
+            except urllib.error.HTTPError as e:
+                log('WARN', f'KoreNet API health check returned {e.code}')
+                results["korenet_api_health"] = f"HTTP_{e.code}"
+            except urllib.error.URLError as e:
                 log('WARN', f'KoreNet API health check failed: {e}')
                 results["korenet_api_health"] = "UNREACHABLE"
                 

@@ -489,7 +489,7 @@ namespace Common.Fabric.Services
             {
                 positions.Add(new OmegaUltraPosition
                 {
-                    PositionId = "PRODUCTION_KOREID_REQUIRED"[..16].ToUpper(),
+                    PositionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16].ToUpper(),
                     VaultId = vaultId,
                     VaultName = vaultName,
                     AccountId = accountId,
