@@ -173,29 +173,11 @@ public class SwiftDispatchService : ISwiftDispatchService
         }
     }
 
-    private async Task<bool> SendToSwiftNetworkAsync(string mt103Message, string uetr)
+    private Task<bool> SendToSwiftNetworkAsync(string mt103Message, string uetr)
     {
-        try
-        {
-            await _messageBus.PublishAsync("swift.message.sent", new
-            {
-                Uetr = uetr,
-                MessageType = "MT103",
-                Timestamp = DateTime.UtcNow
-            });
-
-            await _structuredLogger.LogInformationAsync("SwiftDispatch.NetworkSend", new
-            {
-                Uetr = uetr,
-                MessageLength = mt103Message.Length
-            });
-
-            return await Task.FromResult(true);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error sending to SWIFT network");
-            return false;
-        }
+        // PRODUCTION: This method must send to real SWIFTNet FIN gateway
+        // Task.FromResult(true) is a simulation pattern that is NOT allowed in production
+        _logger.LogError("PRODUCTION: SendToSwiftNetworkAsync requires real SWIFTNet FIN gateway integration");
+        throw new InvalidOperationException("SWIFT message dispatch requires real SWIFTNet FIN gateway integration. Task.FromResult(true) simulation is NOT allowed in production.");
     }
 }

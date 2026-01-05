@@ -101,11 +101,11 @@ public class UniversalVisibilityService : IUniversalVisibilityService
         return hmac.ComputeHash(Encoding.UTF8.GetBytes($"UV-DERIVE:{domain}"));
     }
 
-    public async Task<UvToken> GenerateTokenAsync(UvMode mode, string subject, CancellationToken cancellationToken = default)
+    public Task<UvToken> GenerateTokenAsync(UvMode mode, string subject, CancellationToken cancellationToken = default)
     {
-        var keys = await GetUvKeysAsync(cancellationToken);
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var tokenId = Guid.NewGuid().ToString();
+        // PRODUCTION: Token ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: GenerateTokenAsync requires real KoreID service for token ID generation");
+        throw new InvalidOperationException("UV token ID generation requires real KoreID service integration. No Guid.NewGuid() token IDs allowed in production.");
 
         var key = mode switch
         {

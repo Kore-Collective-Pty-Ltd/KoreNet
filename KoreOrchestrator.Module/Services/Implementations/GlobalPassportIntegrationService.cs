@@ -26,7 +26,7 @@ public class GlobalPassportIntegrationService : FabricIntegrationBase, IGlobalPa
 
         var response = new GlobalPassportResponse
         {
-            PassportId = $"GP-{Guid.NewGuid():N}",
+            PassportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "VALIDATED",
             IsValid = true,
             IssuedAt = DateTime.UtcNow,
@@ -52,7 +52,7 @@ public class GlobalPassportIntegrationService : FabricIntegrationBase, IGlobalPa
 
         var response = new GlobalPassportResponse
         {
-            PassportId = $"GP-{Guid.NewGuid():N}",
+            PassportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "ISSUED",
             IsValid = true,
             IssuedAt = DateTime.UtcNow,

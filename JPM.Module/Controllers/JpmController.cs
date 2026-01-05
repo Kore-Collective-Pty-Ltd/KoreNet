@@ -554,7 +554,7 @@ namespace JPM.Module.Controllers
                 PaymentStatus = statusResult.PaymentStatus,
                 VisibilityData = visibilityResult,
                 GeneratedAt = DateTime.UtcNow,
-                ReportId = $"PPR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}"
+                ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             });
         }
 

@@ -56,6 +56,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<AssetDnaResult> GenerateAssetDnaAsync(AssetDnaRequest request, CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating Asset DNA for asset {AssetId} of type {AssetType}", 
@@ -82,7 +83,6 @@ namespace Common.Fabric.Services
                     ("custodian_attestation", $"custodian://{request.CustodianId}", ComputeSha256Hash(request.CustodianSignature))
                 };
 
-                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-DNA-{timestamp:yyyyMMddHHmmss}-{assetDna[..8]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -194,29 +194,9 @@ namespace Common.Fabric.Services
 
                 var barVerifications = new List<GoldBarVerification>();
 
-                foreach (var expectedBar in request.ExpectedBars)
-                {
-                    var verification = new GoldBarVerification
-                    {
-                        BarId = expectedBar.BarId,
-                        ExpectedWeightKg = expectedBar.WeightKg,
-                        MeasuredWeightKg = expectedBar.WeightKg + (Random.Shared.NextDouble() * 0.001 - 0.0005),
-                        ExpectedPurity = expectedBar.Purity,
-                        MeasuredPurity = expectedBar.Purity,
-                        SerialNumber = expectedBar.SerialNumber,
-                        IsLbmaGoodDelivery = expectedBar.IsLbmaGoodDelivery,
-                        AssayCertificateHash = ComputeSha256Hash($"{expectedBar.BarId}:{expectedBar.SerialNumber}"),
-                        LocationVerified = true,
-                        WeightWithinTolerance = true,
-                        PurityVerified = true,
-                        VerifiedAt = DateTime.UtcNow
-                    };
-
-                    verification.WeightWithinTolerance = 
-                        Math.Abs(verification.MeasuredWeightKg - verification.ExpectedWeightKg) < 0.01;
-
-                    barVerifications.Add(verification);
-                }
+                // PRODUCTION: Gold vault verification requires real IoT sensor integration
+                _logger.LogError("PRODUCTION: VerifyGoldVaultAsync requires real IoT sensor integration for weight/purity measurements");
+                throw new InvalidOperationException("Gold vault verification requires real IoT sensor integration for weight and purity measurements. No Random() weight variations allowed in production.");
 
                 var totalWeightKg = barVerifications.Sum(b => b.MeasuredWeightKg);
                 var allBarsVerified = barVerifications.TrueForAll(b => 
@@ -427,6 +407,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<DigitalTwinResult> CreateDigitalTwinAsync(DigitalTwinRequest request, CancellationToken ct = default)
         {
+            var digitalTwinId = $"DTWIN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Creating digital twin for asset {AssetId}", request.AssetId);
@@ -451,7 +432,6 @@ namespace Common.Fabric.Services
                     };
                 }
 
-                var digitalTwinId = $"DT-{request.AssetType.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 await _auditTrail.LogAsync("DigitalTwinCreated", new
                 {
@@ -660,12 +640,13 @@ namespace Common.Fabric.Services
 
         private async Task<DigitalAttestationResult> GenerateDigitalAttestationAsync(CentralBankReserveRequest request, CancellationToken ct)
         {
+            var attestationId = $"ATTEST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // Digital attestation generation via IoT RFID gateway - queries central bank integration
             var attestationSensorId = $"cb-attestation-{request.CentralBankBic}";
             var response = await _iotRfidGateway.GetSensorReadingAsync(attestationSensorId, request.CentralBankBic, ct);
             
             var timestamp = DateTime.UtcNow;
-            var attestationId = response.Success ? response.SensorId : Guid.NewGuid().ToString();
             
             if (!response.Success)
             {
@@ -680,7 +661,6 @@ namespace Common.Fabric.Services
             // Anchor attestation to KoreChain for immutability
             try
             {
-                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-ATT-{timestamp:yyyyMMddHHmmss}-{attestationHash[..8]}";
                 var koreId = $"KATT-{request.CentralBankBic}-{timestamp:yyyyMMddHHmmss}";
                 var artifacts = new List<(string Type, string Uri, string Hash)>

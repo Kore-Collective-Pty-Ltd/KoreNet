@@ -11,6 +11,7 @@ namespace Common.Fabric.Models
     
     public class OmegaUltraVisibilityRequest
     {
+        public string CorrelationId { get; set; } = string.Empty;
         public string Mode { get; set; } = "READ_ONLY";
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
@@ -21,12 +22,11 @@ namespace Common.Fabric.Models
         public bool IncludePositions { get; set; } = true;
         public bool IncludeBankSummaries { get; set; } = true;
         public string RequestedBy { get; set; } = string.Empty;
-        public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
     }
 
     public class OmegaUltraVisibilityReport
     {
-        public string ReportId { get; set; } = $"OUVR-{Guid.NewGuid():N}".ToUpper()[..24];
+        public string ReportId { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public string Mode { get; set; } = "READ_ONLY";
         public string Version { get; set; } = "7.7.7";
@@ -110,7 +110,6 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraRequiredAction
     {
-        public string ActionId { get; set; } = $"ACT-{Guid.NewGuid():N}"[..16].ToUpper();
         public string ActionType { get; set; } = string.Empty;
         public string Priority { get; set; } = "MEDIUM"; // LOW, MEDIUM, HIGH, CRITICAL
         public string Description { get; set; } = string.Empty;
@@ -139,7 +138,6 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraAuditEntry
     {
-        public string AuditId { get; set; } = $"AUD-{Guid.NewGuid():N}"[..16].ToUpper();
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public string Operation { get; set; } = string.Empty;
         public string Actor { get; set; } = string.Empty;
@@ -160,8 +158,8 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraKrptHeader
     {
+        public string KrptId { get; set; } = string.Empty;
         public string Version { get; set; } = "v1.0.0";
-        public string KrptId { get; set; } = $"KRPT-{Guid.NewGuid():N}".ToUpper()[..40];
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ExpiresAt { get; set; }
         public string Issuer { get; set; } = "OMEGA_ULTRA_ENGINE";
@@ -234,7 +232,7 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraKrptAuditMetadata
     {
-        public string AuditId { get; set; } = $"AUD-{Guid.NewGuid():N}"[..20].ToUpper();
+        public string AuditId { get; set; } = string.Empty;
         public string ComplianceFramework { get; set; } = "OMEGA_ULTRA_ENGINE_v1.0";
         public List<string> RegulatoryFlags { get; set; } = new() { "AML", "KYC", "SANCTIONS" };
         public string RetentionPeriod { get; set; } = "P7Y";
@@ -254,7 +252,7 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraBankLetter
     {
-        public string LetterId { get; set; } = $"LTR-{Guid.NewGuid():N}"[..16].ToUpper();
+        public string LetterId { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public string BankName { get; set; } = string.Empty;
         public string BankAddress { get; set; } = string.Empty;
@@ -287,7 +285,7 @@ namespace Common.Fabric.Models
             new() { Name = "Notary Public", Title = "Notary", Role = "Legal Witness" }
         };
         public DateTime SignatureDate { get; set; } = DateTime.UtcNow;
-        public string VerificationCode { get; set; } = $"OU-VER-{Guid.NewGuid():N}"[..20].ToUpper();
+        public string VerificationCode { get; set; } = string.Empty;
     }
 
     public class OmegaUltraSignatory
@@ -302,16 +300,16 @@ namespace Common.Fabric.Models
     // Sentinel KRPT Trigger Models
     public class OmegaUltraKrptTriggerRequest
     {
+        public string CorrelationId { get; set; } = string.Empty;
         public string TriggerType { get; set; } = "VISIBILITY_SWEEP";
         public string Mode { get; set; } = "READ_ONLY";
         public OmegaUltraVisibilityRequest? VisibilityRequest { get; set; }
         public string RequestedBy { get; set; } = string.Empty;
-        public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
     }
 
     public class OmegaUltraKrptTriggerResponse
     {
-        public string JobId { get; set; } = $"JOB-{Guid.NewGuid():N}"[..16].ToUpper();
+        public string JobId { get; set; } = string.Empty;
         public string Status { get; set; } = "QUEUED";
         public DateTime QueuedAt { get; set; } = DateTime.UtcNow;
         public string Mode { get; set; } = "READ_ONLY";

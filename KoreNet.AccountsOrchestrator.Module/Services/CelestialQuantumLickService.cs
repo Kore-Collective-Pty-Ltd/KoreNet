@@ -275,7 +275,9 @@ public class CelestialQuantumLickService : ILickSigningService
     {
         var keys = await GetAllHmacKeysAsync(cancellationToken);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var traceId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         var headers = new Dictionary<string, string>
         {
@@ -285,7 +287,7 @@ public class CelestialQuantumLickService : ILickSigningService
             ["x-krpt-route"] = "celestial-quantum-imax",
             ["x-omniversal-vision"] = "enabled",
             ["x-uv-mode"] = "omniversal",
-            ["idempotency_key"] = Guid.NewGuid().ToString()
+            ["idempotency_key$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
         };
 
         // Generate signatures for each tier

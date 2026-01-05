@@ -41,9 +41,10 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         _logger = logger;
     }
 
-    public async Task<TreasuryResponse> ReserveFundsAsync(TreasuryRequest request, CancellationToken ct = default)
+    public Task<TreasuryResponse> ReserveFundsAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        var operationId = $"TREASURY-RESERVE-{Guid.NewGuid():N}".ToUpper();
+        _logger.LogError("PRODUCTION: ReserveFundsAsync requires real treasury service integration");
+        throw new InvalidOperationException($"Treasury fund reservation requires real treasury service integration. No Guid.NewGuid() operation ID generation or hardcoded account balances allowed in production. KoreId: {request.KoreId}");
         
         _logger.LogInformation(
             "Treasury: Reserving funds for KoreId={KoreId}, Amount={Amount} {Currency}, VaultId={VaultId}, OperationId={OperationId}", 
@@ -105,9 +106,10 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         }
     }
 
-    public async Task<TreasuryResponse> ReleaseFundsAsync(TreasuryRequest request, CancellationToken ct = default)
+    public Task<TreasuryResponse> ReleaseFundsAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        var operationId = $"TREASURY-RELEASE-{Guid.NewGuid():N}".ToUpper();
+        _logger.LogError("PRODUCTION: ReleaseFundsAsync requires real treasury service integration");
+        throw new InvalidOperationException($"Treasury fund release requires real treasury service integration. No Guid.NewGuid() operation ID generation or hardcoded account balances allowed in production. KoreId: {request.KoreId}");
         
         _logger.LogInformation(
             "Treasury: Releasing funds for KoreId={KoreId}, Amount={Amount} {Currency}, OperationId={OperationId}", 
@@ -167,9 +169,10 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         }
     }
 
-    public async Task<TreasuryResponse> GetBalanceAsync(TreasuryRequest request, CancellationToken ct = default)
+    public Task<TreasuryResponse> GetBalanceAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        var operationId = $"TREASURY-BALANCE-{Guid.NewGuid():N}".ToUpper();
+        _logger.LogError("PRODUCTION: GetBalanceAsync requires real treasury service integration");
+        throw new InvalidOperationException($"Treasury balance retrieval requires real treasury service integration. No Guid.NewGuid() operation ID generation or hardcoded account balances allowed in production. VaultId: {request.VaultId}");
         
         _logger.LogInformation("Treasury: Getting balance for VaultId={VaultId}, OperationId={OperationId}", 
             request.VaultId, operationId);

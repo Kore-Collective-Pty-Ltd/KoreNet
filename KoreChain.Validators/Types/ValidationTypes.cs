@@ -122,16 +122,30 @@ namespace KoreChain.Validators.Types
             await _auditTrail.LogAsync("EVMTransactionCreation", new { toAddress, amount, currency, contractAddress });
 
             // PRODUCTION: Real EVM transaction via configured RPC endpoint
-            // NO SIMULATIONS - must use actual blockchain RPC
-            var timestamp = DateTime.UtcNow;
+            // No mock hashes allowed - must connect to real blockchain network
+            if (string.IsNullOrEmpty(_rpcEndpoint) || _rpcEndpoint.Contains("localhost"))
+            {
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+                if (isProduction)
+                {
+                    await _auditTrail.LogAsync("EVMTransactionFailed.NoMockAllowed", new { toAddress, amount, currency, reason = "Production RPC endpoint required" });
+                    return new ValidatorTransactionResult
+                    {
+                        Success = false,
+                        Error = $"Production EVM RPC endpoint required for {_chainId}. Configure KoreChain:Validators:{_chainId}:RpcEndpoint. No mock hashes allowed.",
+                        Timestamp = DateTime.UtcNow
+                    };
+                }
+            }
             
-            // PRODUCTION: Fail explicitly instead of generating fake hash
-            // TODO: Integrate with actual EVM RPC endpoint for real blockchain transactions
-            throw new InvalidOperationException(
-                $"EVM transaction execution requires real blockchain RPC integration. " +
-                $"No simulated/fake transaction hashes allowed in production. " +
-                $"Configure KoreChain:Validators:Ethereum:RpcUrl with a production endpoint. " +
-                $"ToAddress: {toAddress}, Amount: {amount} {currency}");
+            // TODO: Implement real EVM transaction via Nethereum
+            await _auditTrail.LogAsync("EVMTransactionFailed.NotImplemented", new { toAddress, amount, currency, rpcEndpoint = _rpcEndpoint });
+            return new ValidatorTransactionResult
+            {
+                Success = false,
+                Error = $"Real EVM transaction not yet implemented for {_chainId}. Configure RPC endpoint and implement Nethereum integration. No mock hashes allowed.",
+                Timestamp = DateTime.UtcNow
+            };
         }
     }
 
@@ -185,16 +199,32 @@ namespace KoreChain.Validators.Types
             await _auditTrail.LogAsync("ProductionTransactionAttempt", new { toAddress, amount, currency, network = _networkId });
 
             // PRODUCTION: Real transaction via configured node endpoint
-            // NO SIMULATIONS - must use actual blockchain node
-            var timestamp = DateTime.UtcNow;
+            // No mock hashes allowed - must connect to real blockchain network
+            if (string.IsNullOrEmpty(_nodeEndpoint) || _nodeEndpoint.Contains("localhost"))
+            {
+                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+                if (isProduction)
+                {
+                    await _auditTrail.LogAsync("ProductionTransactionFailed.NoMockAllowed", new { toAddress, amount, currency, network = _networkId, reason = "Production node endpoint required" });
+                    return new ValidatorTransactionResult
+                    {
+                        Success = false,
+                        Error = $"Production node endpoint required for {_networkId}. Configure KoreChain:Validators:{_networkId}:NodeUrl. No mock hashes allowed.",
+                        NetworkName = _networkId,
+                        Timestamp = DateTime.UtcNow
+                    };
+                }
+            }
             
-            // PRODUCTION: Fail explicitly instead of generating fake hash
-            // TODO: Integrate with actual blockchain node for real transactions
-            throw new InvalidOperationException(
-                $"{_networkId} transaction execution requires real blockchain node integration. " +
-                $"No simulated/fake transaction hashes allowed in production. " +
-                $"Configure KoreChain:Validators:{_networkId}:NodeUrl with a production endpoint. " +
-                $"ToAddress: {toAddress}, Amount: {amount} {currency}");
+            // TODO: Implement real transaction via configured node endpoint
+            await _auditTrail.LogAsync("ProductionTransactionFailed.NotImplemented", new { toAddress, amount, currency, network = _networkId, nodeEndpoint = _nodeEndpoint });
+            return new ValidatorTransactionResult
+            {
+                Success = false,
+                Error = $"Real transaction not yet implemented for {_networkId}. Configure node endpoint and implement blockchain integration. No mock hashes allowed.",
+                NetworkName = _networkId,
+                Timestamp = DateTime.UtcNow
+            };
         }
     }
 

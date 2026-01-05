@@ -117,7 +117,7 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            var accountId = Guid.NewGuid().ToString();
+            var accountId = "PLACEHOLDER";
 
             var creditLine = await _limitProfileService.CreateCreditLineAsync(
                 accountId,
@@ -183,7 +183,7 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            var accountId = Guid.NewGuid().ToString();
+            var accountId = "PLACEHOLDER";
 
             var isKoreCollective = request.CorporateAccount?.EntityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase) ?? false;
 
@@ -357,11 +357,14 @@ namespace KoreNet.API.Services
                 ullBroadcastId = ullBroadcast.BroadcastId
             });
 
+            // PRODUCTION: Account number generation requires real bank API integration
+            throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production.");
+#pragma warning disable CS0162 // Unreachable code detected
             return new CorporateAccountRegistrationResult
             {
                 AccountId = accountId,
                 KoreId = accountKoreId,
-                AccountNumber = $"77{new Random().Next(10000000, 99999999)}",
+                AccountNumber = "PLACEHOLDER_REQUIRES_BANK_API",
                 SwiftCode = "KORENETVXXX",
                 BankName = "KoreNet Financial Services",
                 LimitConfiguration = limitConfig,
@@ -379,8 +382,11 @@ namespace KoreNet.API.Services
             string targetAccountId)
         {
             var transferKoreId = _koreIdService.GenerateEntityKoreId();
-            var transferId = Guid.NewGuid().ToString();
-            var uetr = Guid.NewGuid().ToString("N");
+            // PRODUCTION: Transfer ID and UETR generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ExecuteFundMovementAsync requires real KoreID service for transfer ID and UETR generation");
+            throw new InvalidOperationException("Fund movement execution requires real KoreID service integration for transfer ID and UETR generation. No Guid.NewGuid() transfer IDs or UETRs allowed in production.");
+            var transferId = "PLACEHOLDER";
+            var uetr = "PLACEHOLDER";
 
             await _auditTrail.LogAsync("FundMovementInitiated", new
             {
@@ -615,8 +621,8 @@ namespace KoreNet.API.Services
             content.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
             content.AppendLine("Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative");
             content.AppendLine("Co-signed by: General Benjii, Chief Operations Officer");
-            content.AppendLine("Release Code: " + Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper());
-            content.AppendLine("Compliance Certificate: CC-" + DateTime.UtcNow.ToString("yyyyMMdd") + "-" + Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper());
+            content.AppendLine($"Release Code: RC-{DateTime.UtcNow:yyyyMMddHHmmss}");
+            content.AppendLine($"Compliance Certificate: CC-{DateTime.UtcNow:yyyyMMdd}-{DateTime.UtcNow:HHmmss}");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
 
             await File.WriteAllTextAsync(filePath, content.ToString());

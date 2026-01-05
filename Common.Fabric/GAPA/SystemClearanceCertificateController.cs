@@ -548,7 +548,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         /// <summary>

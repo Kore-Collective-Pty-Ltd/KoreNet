@@ -28,8 +28,8 @@ namespace Common.Fabric.Middleware
 
         public async Task InvokeAsync(HttpContext context, ILickSigner lickSigner, IAuditTrail auditTrail)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var path = context.Request.Path.Value ?? "";
-            var traceId = context.Request.Headers["x-sentinel-trace"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             
             // Set trace ID for visibility throughout the request
             context.Items["SentinelTraceId"] = traceId;

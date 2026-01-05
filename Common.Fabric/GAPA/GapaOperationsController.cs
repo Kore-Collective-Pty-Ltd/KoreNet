@@ -413,7 +413,7 @@ namespace Common.Fabric.GAPA
             {
                 var inputs = new GapaInputs
                 {
-                    GlobalOperationId = request.GlobalOperationId ?? Guid.NewGuid().ToString(),
+                    GlobalOperationId = request.GlobalOperationId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     LedgerId = request.LedgerId,
                     AccountId = request.AccountId,
                     Currency = request.Currency,
@@ -471,7 +471,7 @@ namespace Common.Fabric.GAPA
             {
                 var inputs = new GapaInputs
                 {
-                    GlobalOperationId = request.GlobalOperationId ?? Guid.NewGuid().ToString(),
+                    GlobalOperationId = request.GlobalOperationId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     LedgerId = request.LedgerId,
                     AccountId = request.AccountId,
                     Currency = request.Currency,
@@ -540,7 +540,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string GenerateConfirmationHash(string globalOperationId, string idempotencyKey)

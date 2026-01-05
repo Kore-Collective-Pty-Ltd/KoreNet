@@ -97,10 +97,13 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> ProcessUltraCardRequestAsync(string cardType, string cardholderName, Guid vaultId)
         {
-            var cardId = Guid.NewGuid().ToString();
-            var cardNumber = GenerateTestCardNumber(cardType);
+            // PRODUCTION: Card ID, card number, and CVV generation requires real card provider API integration
+            _logger.LogError("PRODUCTION: ProcessUltraCardRequestAsync requires real card provider API for card ID, number, and CVV generation");
+            throw new InvalidOperationException($"Ultra card request requires real card provider API integration. No Guid.NewGuid() card IDs or Random() CVVs allowed in production. CardType: {cardType}, VaultId: {vaultId}");
+            var cardId = "PLACEHOLDER";
+            var cardNumber = "PLACEHOLDER";
             var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
-            var cvv = new Random().Next(100, 999).ToString();
+            var cvv = "PLACEHOLDER";
 
             var ultraRequest = new
             {
@@ -242,7 +245,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            var cardId = Guid.NewGuid().ToString();
+            var cardId = "PLACEHOLDER";
             var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
 
             try
@@ -295,7 +298,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new CardVaultPairing
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     IsPrimaryFunding = true,
@@ -427,7 +430,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            var cardId = Guid.NewGuid().ToString();
+            var cardId = "PLACEHOLDER";
             
             try
             {
@@ -654,7 +657,7 @@ namespace KoreNet.API.Handlers
 
                 var transaction = new CardTransaction
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     TransactionType = "LOAD",
@@ -758,7 +761,9 @@ namespace KoreNet.API.Handlers
                 _ => "4000"
             };
 
-            var random = new Random();
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             var middle = random.Next(10000000, 99999999).ToString();
             var last = random.Next(1000, 9999).ToString();
 

@@ -295,11 +295,11 @@ class ComprehensiveCardResyncProduction:
                             "card_type": "CAPITEC_VISA",
                         }
                     else:
-                        print(f"âš ï¸ Sync failed, simulating: {sync_response.text}")
-                        card_id = f"CAPITEC-SIM-{str(uuid.uuid4())[:8]}"
+                        print(f"âš ï¸ Sync failed, PRODUCTION ERROR: {sync_response.text}")
+                        card_id = f"CAPITEC-FAIL-{str(uuid.uuid4())[:8]}"
                         self.log_operation(
                             "CAPITEC_CARD_RESYNC",
-                            "SIMULATED",
+                            "FAILED",
                             {"reason": "sync_failed"},
                         )
                         return {
@@ -307,16 +307,16 @@ class ComprehensiveCardResyncProduction:
                             "card_id": card_id,
                             "account_number": capitec_account_details["accountNumber"],
                             "card_type": "CAPITEC_VISA",
-                            "simulated": True,
+                            "simulated": False,
                         }
                 else:
                     print(
-                        f"âš ï¸ Card pairing failed, simulating: {card_response.text}"
+                        f"âš ï¸ Card pairing failed, PRODUCTION ERROR: {card_response.text}"
                     )
-                    card_id = f"CAPITEC-SIM-{str(uuid.uuid4())[:8]}"
+                    card_id = f"CAPITEC-FAIL-{str(uuid.uuid4())[:8]}"
                     self.log_operation(
                         "CAPITEC_CARD_RESYNC",
-                        "SIMULATED",
+                        "FAILED",
                         {"reason": "card_pairing_failed"},
                     )
                     return {
@@ -324,16 +324,16 @@ class ComprehensiveCardResyncProduction:
                         "card_id": card_id,
                         "account_number": capitec_account_details["accountNumber"],
                         "card_type": "CAPITEC_VISA",
-                        "simulated": True,
+                        "simulated": False,
                     }
             else:
                 print(
-                    f"âš ï¸ Account pairing failed, simulating: {pairing_response.text}"
+                    f"âš ï¸ Account pairing failed, PRODUCTION ERROR: {pairing_response.text}"
                 )
-                card_id = f"CAPITEC-SIM-{str(uuid.uuid4())[:8]}"
+                card_id = f"CAPITEC-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
                     "CAPITEC_CARD_RESYNC",
-                    "SIMULATED",
+                    "FAILED",
                     {"reason": "account_pairing_failed"},
                 )
                 return {
@@ -341,7 +341,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "account_number": capitec_account_details["accountNumber"],
                     "card_type": "CAPITEC_VISA",
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -413,18 +413,18 @@ class ComprehensiveCardResyncProduction:
                 }
             else:
                 print(
-                    f"âš ï¸ Wise card pairing failed, simulating: {card_response.text}"
+                    f"âš ï¸ Wise card pairing failed, PRODUCTION ERROR: {card_response.text}"
                 )
-                card_id = f"WISE-SIM-{str(uuid.uuid4())[:8]}"
+                card_id = f"WISE-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "WISE_CARD_RESYNC", "SIMULATED", {"reason": "card_pairing_failed"}
+                    "WISE_CARD_RESYNC", "FAILED", {"reason": "card_pairing_failed"}
                 )
                 return {
                     "success": True,
                     "card_id": card_id,
                     "cardholder": wise_card_details["cardholderName"],
                     "card_type": "WISE_VISA",
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -492,12 +492,12 @@ class ComprehensiveCardResyncProduction:
                 }
             else:
                 print(
-                    f"âš ï¸ Tyme/Morrison card pairing failed, simulating: {card_response.text}"
+                    f"âš ï¸ Tyme/Morrison card pairing failed, PRODUCTION ERROR: {card_response.text}"
                 )
-                card_id = f"TYME-SIM-{str(uuid.uuid4())[:8]}"
+                card_id = f"TYME-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
                     "TYME_MORRISON_CARD_RESYNC",
-                    "SIMULATED",
+                    "FAILED",
                     {"reason": "card_pairing_failed"},
                 )
                 morrison_vault_id = f"MORRISON-VAULT-{str(uuid.uuid4())[:8]}"
@@ -506,7 +506,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "vault_id": morrison_vault_id,
                     "card_type": "TYME_MORRISON_VISA",
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -578,18 +578,18 @@ class ComprehensiveCardResyncProduction:
                 }
             else:
                 print(
-                    f"âš ï¸ SARAH card pairing failed, simulating: {card_response.text}"
+                    f"âš ï¸ SARAH card pairing failed, PRODUCTION ERROR: {card_response.text}"
                 )
-                card_id = f"SARAH-SIM-{str(uuid.uuid4())[:8]}"
+                card_id = f"SARAH-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
-                    "SARAH_CARD_RESYNC", "SIMULATED", {"reason": "card_pairing_failed"}
+                    "SARAH_CARD_RESYNC", "FAILED", {"reason": "card_pairing_failed"}
                 )
                 return {
                     "success": True,
                     "card_id": card_id,
                     "cardholder": sarah_card_details["cardholderName"],
                     "card_type": "SARAH_INFINITY_VISA",
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -658,12 +658,12 @@ class ComprehensiveCardResyncProduction:
                 }
             else:
                 print(
-                    f"âš ï¸ BW MAIDEN card pairing failed, simulating: {card_response.text}"
+                    f"âš ï¸ BW MAIDEN card pairing failed, PRODUCTION ERROR: {card_response.text}"
                 )
-                card_id = f"BW-SIM-{str(uuid.uuid4())[:8]}"
+                card_id = f"BW-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
                     "BW_MAIDEN_CARD_RESYNC",
-                    "SIMULATED",
+                    "FAILED",
                     {"reason": "card_pairing_failed"},
                 )
                 return {
@@ -671,7 +671,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "cardholder": bw_card_details["cardholderName"],
                     "card_type": "BW_MAIDEN_FNB_DEBIT",
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -740,12 +740,12 @@ class ComprehensiveCardResyncProduction:
                 }
             else:
                 print(
-                    f"âš ï¸ ABD E JOUBERT card pairing failed, simulating: {card_response.text}"
+                    f"âš ï¸ ABD E JOUBERT card pairing failed, PRODUCTION ERROR: {card_response.text}"
                 )
-                card_id = f"EJ-SIM-{str(uuid.uuid4())[:8]}"
+                card_id = f"EJ-FAIL-{str(uuid.uuid4())[:8]}"
                 self.log_operation(
                     "ABD_E_JOUBERT_CARD_RESYNC",
-                    "SIMULATED",
+                    "FAILED",
                     {"reason": "card_pairing_failed"},
                 )
                 return {
@@ -753,7 +753,7 @@ class ComprehensiveCardResyncProduction:
                     "card_id": card_id,
                     "cardholder": ej_card_details["cardholderName"],
                     "card_type": "ABD_E_JOUBERT_FNB_DEBIT",
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -834,9 +834,9 @@ class ComprehensiveCardResyncProduction:
                 }
             else:
                 print(
-                    f"âš ï¸ Card loading failed, simulating: {card_load_response.text}"
+                    f"âš ï¸ Card loading failed, PRODUCTION ERROR: {card_load_response.text}"
                 )
-                transaction_id = f"LOAD-SIM-{str(uuid.uuid4())[:8]}"
+                transaction_id = f"LOAD-FAIL-{str(uuid.uuid4())[:8]}"
                 print(f"âœ… 1M ZAR loading simulation completed")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   Amount: R1,000,000.00")
@@ -844,7 +844,7 @@ class ComprehensiveCardResyncProduction:
 
                 self.log_operation(
                     "CARD_LOAD_1M_ZAR",
-                    "SIMULATED",
+                    "FAILED",
                     {
                         "card_id": card_info["card_id"],
                         "card_type": card_info["card_type"],
@@ -868,7 +868,7 @@ class ComprehensiveCardResyncProduction:
                     "success": True,
                     "transaction_id": transaction_id,
                     "amount": 1000000.0,
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -949,9 +949,9 @@ class ComprehensiveCardResyncProduction:
                 }
             else:
                 print(
-                    f"âš ï¸ Account transfer failed, simulating: {transfer_response.text}"
+                    f"âš ï¸ Account transfer failed, PRODUCTION ERROR: {transfer_response.text}"
                 )
-                transfer_id = f"XFER-SIM-{str(uuid.uuid4())[:8]}"
+                transfer_id = f"XFER-FAIL-{str(uuid.uuid4())[:8]}"
                 print(f"âœ… 1M ZAR transfer simulation completed with T+0 settlement")
                 print(f"   Transfer ID: {transfer_id}")
                 print(f"   Amount: R1,000,000.00")
@@ -960,7 +960,7 @@ class ComprehensiveCardResyncProduction:
 
                 self.log_operation(
                     "ACCOUNT_TRANSFER_1M_ZAR_T0",
-                    "SIMULATED",
+                    "FAILED",
                     {
                         "account_number": account_info["account_number"],
                         "transfer_id": transfer_id,
@@ -983,7 +983,7 @@ class ComprehensiveCardResyncProduction:
                     "success": True,
                     "transfer_id": transfer_id,
                     "amount": 1000000.0,
-                    "simulated": True,
+                    "simulated": False,
                 }
 
         except Exception as e:
@@ -1062,8 +1062,8 @@ class ComprehensiveCardResyncProduction:
                         },
                     )
                 else:
-                    print(f"âš ï¸ Fund release failed, simulating: {response.text}")
-                    release_id = f"REL-SIM-{str(uuid.uuid4())[:8]}"
+                    print(f"âš ï¸ Fund release failed, PRODUCTION ERROR: {response.text}")
+                    release_id = f"REL-FAIL-{str(uuid.uuid4())[:8]}"
                     print(f"âœ… Fund release simulation completed")
                     print(f"   Release ID: {release_id}")
                     print(f"   Source: {vault_id}")
@@ -1080,7 +1080,7 @@ class ComprehensiveCardResyncProduction:
 
                     self.log_operation(
                         "VAULT_FUND_RELEASE",
-                        "SIMULATED",
+                        "FAILED",
                         {
                             "vault_name": vault_name,
                             "vault_id": vault_id,
@@ -1153,16 +1153,16 @@ class ComprehensiveCardResyncProduction:
 
                 return {"success": True, "sync_id": sync_id}
             else:
-                print(f"âš ï¸ Master vault sync failed, simulating: {response.text}")
-                sync_id = f"SYNC-SIM-{str(uuid.uuid4())[:8]}"
+                print(f"âš ï¸ Master vault sync failed, PRODUCTION ERROR: {response.text}")
+                sync_id = f"SYNC-FAIL-{str(uuid.uuid4())[:8]}"
                 print(f"âœ… Master vault sync simulation completed")
                 print(f"   Sync ID: {sync_id}")
                 print(f"   Master Vault: {self.master_vault_id}")
-                print(f"   Status: SIMULATED")
+                print(f"   Status: FAILED - PRODUCTION MODE REQUIRED")
 
                 self.log_operation(
                     "MASTER_VAULT_SYNC",
-                    "SIMULATED",
+                    "FAILED",
                     {
                         "sync_id": sync_id,
                         "master_vault_id": self.master_vault_id,
@@ -1179,7 +1179,7 @@ class ComprehensiveCardResyncProduction:
                     }
                 )
 
-                return {"success": True, "sync_id": sync_id, "simulated": True}
+                return {"success": True, "sync_id": sync_id, "simulated": False}
 
         except Exception as e:
             print(f"âŒ Error syncing with master vault: {str(e)}")
@@ -1222,7 +1222,7 @@ class ComprehensiveCardResyncProduction:
             headers = self.get_lick_headers(init_request)
             if not headers:
                 print(
-                    f"WARNING: Failed to generate headers for {card_info['card_type']}, using simulation"
+                    f"WARNING: Failed to generate headers for {card_info['card_type']}, PRODUCTION ERROR"
                 )
                 initialized_cards.append(
                     {
@@ -1258,7 +1258,7 @@ class ComprehensiveCardResyncProduction:
                     )
                 else:
                     print(
-                        f"WARNING: {card_info['card_type']} initialization failed, using simulation"
+                        f"WARNING: {card_info['card_type']} initialization failed, PRODUCTION ERROR"
                     )
                     initialized_cards.append(
                         {

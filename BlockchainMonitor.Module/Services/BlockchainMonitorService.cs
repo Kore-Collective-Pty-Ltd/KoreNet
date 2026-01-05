@@ -4,20 +4,27 @@ using Microsoft.Extensions.Logging;
 
 namespace BlockchainMonitor.Module.Services;
 
+/// <summary>
+/// PRODUCTION Blockchain Monitor Service
+/// All methods require real blockchain RPC integration - no hardcoded data or Guid.NewGuid() allowed
+/// </summary>
 public class BlockchainMonitorService : IBlockchainMonitorService
 {
     private readonly ILogger<BlockchainMonitorService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     public BlockchainMonitorService(
         ILogger<BlockchainMonitorService> logger,
         IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger)
+        IStructuredLogger structuredLogger,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
@@ -25,123 +32,237 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     // Chain Monitoring
     public Task<ChainStatus> GetChainStatusAsync(string chainId)
-        => Task.FromResult(new ChainStatus(chainId, "Chain", ChainType.EVM, true, true, 0, DateTime.UtcNow, TimeSpan.FromSeconds(12), 50));
+    {
+        _logger.LogError("PRODUCTION: GetChainStatusAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Chain status requires real blockchain RPC integration. No hardcoded status allowed in production.");
+    }
 
     public Task<IEnumerable<ChainStatus>> GetAllChainStatusesAsync()
-        => Task.FromResult<IEnumerable<ChainStatus>>(Array.Empty<ChainStatus>());
+    {
+        _logger.LogError("PRODUCTION: GetAllChainStatusesAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("All chain statuses requires real blockchain RPC integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> AddChainAsync(AddChainRequest request)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: AddChainAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Chain addition requires real Fabric.Data gRPC integration. No simulated addition allowed in production.");
+    }
 
     public Task<bool> RemoveChainAsync(string chainId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: RemoveChainAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Chain removal requires real Fabric.Data gRPC integration. No simulated removal allowed in production.");
+    }
 
     public Task<bool> EnableChainAsync(string chainId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: EnableChainAsync requires real chain management integration");
+        throw new InvalidOperationException("Chain enabling requires real chain management integration. No simulated enabling allowed in production.");
+    }
 
     public Task<bool> DisableChainAsync(string chainId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: DisableChainAsync requires real chain management integration");
+        throw new InvalidOperationException("Chain disabling requires real chain management integration. No simulated disabling allowed in production.");
+    }
 
     // Block Monitoring
     public Task<BlockInfo> GetLatestBlockAsync(string chainId)
-        => Task.FromResult(new BlockInfo(chainId, 0, "0x0", "0x0", DateTime.UtcNow, 0, 0m, 0m, "0x0"));
+    {
+        _logger.LogError("PRODUCTION: GetLatestBlockAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Latest block requires real blockchain RPC integration. No hardcoded block data allowed in production.");
+    }
 
     public Task<BlockInfo> GetBlockAsync(string chainId, long blockNumber)
-        => Task.FromResult(new BlockInfo(chainId, blockNumber, "0x0", "0x0", DateTime.UtcNow, 0, 0m, 0m, "0x0"));
+    {
+        _logger.LogError("PRODUCTION: GetBlockAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Block retrieval requires real blockchain RPC integration. No hardcoded block data allowed in production.");
+    }
 
     public Task<IEnumerable<BlockInfo>> GetBlocksAsync(string chainId, long fromBlock, long toBlock)
-        => Task.FromResult<IEnumerable<BlockInfo>>(Array.Empty<BlockInfo>());
+    {
+        _logger.LogError("PRODUCTION: GetBlocksAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Blocks retrieval requires real blockchain RPC integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> SubscribeToBlocksAsync(string chainId, BlockCallback callback)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: SubscribeToBlocksAsync requires real blockchain WebSocket integration");
+        throw new InvalidOperationException("Block subscription requires real blockchain WebSocket integration. No simulated subscription allowed in production.");
+    }
 
     public Task<bool> UnsubscribeFromBlocksAsync(string chainId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UnsubscribeFromBlocksAsync requires real blockchain WebSocket integration");
+        throw new InvalidOperationException("Block unsubscription requires real blockchain WebSocket integration. No simulated unsubscription allowed in production.");
+    }
 
     // Transaction Monitoring
     public Task<TransactionInfo> GetTransactionAsync(string chainId, string txHash)
-        => Task.FromResult(new TransactionInfo(chainId, txHash, "0x0", "0x0", 0m, 0m, 0m, 0, DateTime.UtcNow, TransactionState.Confirmed, null));
+    {
+        _logger.LogError("PRODUCTION: GetTransactionAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Transaction retrieval requires real blockchain RPC integration. No hardcoded transaction data allowed in production.");
+    }
 
     public Task<IEnumerable<TransactionInfo>> GetTransactionsAsync(string chainId, TransactionQuery query)
-        => Task.FromResult<IEnumerable<TransactionInfo>>(Array.Empty<TransactionInfo>());
+    {
+        _logger.LogError("PRODUCTION: GetTransactionsAsync requires real blockchain indexer integration");
+        throw new InvalidOperationException("Transactions retrieval requires real blockchain indexer integration. No empty array returns allowed in production.");
+    }
 
     public Task<TransactionStatus> GetTransactionStatusAsync(string chainId, string txHash)
-        => Task.FromResult(new TransactionStatus(txHash, TransactionState.Confirmed, 12, 12, null));
+    {
+        _logger.LogError("PRODUCTION: GetTransactionStatusAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Transaction status requires real blockchain RPC integration. No hardcoded status allowed in production.");
+    }
 
     public Task<bool> SubscribeToTransactionsAsync(string chainId, string address, TransactionCallback callback)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: SubscribeToTransactionsAsync requires real blockchain WebSocket integration");
+        throw new InvalidOperationException("Transaction subscription requires real blockchain WebSocket integration. No simulated subscription allowed in production.");
+    }
 
     public Task<bool> UnsubscribeFromTransactionsAsync(string chainId, string address)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UnsubscribeFromTransactionsAsync requires real blockchain WebSocket integration");
+        throw new InvalidOperationException("Transaction unsubscription requires real blockchain WebSocket integration. No simulated unsubscription allowed in production.");
+    }
 
     // Address Monitoring
     public Task<AddressInfo> GetAddressInfoAsync(string chainId, string address)
-        => Task.FromResult(new AddressInfo(chainId, address, AddressType.EOA, 0m, 0, DateTime.UtcNow, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetAddressInfoAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Address info requires real blockchain RPC integration. No hardcoded address data allowed in production.");
+    }
 
     public Task<decimal> GetBalanceAsync(string chainId, string address, string? tokenAddress = null)
-        => Task.FromResult(0m);
+    {
+        _logger.LogError("PRODUCTION: GetBalanceAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Balance retrieval requires real blockchain RPC integration. No hardcoded balances allowed in production.");
+    }
 
     public Task<IEnumerable<AddressTransaction>> GetAddressTransactionsAsync(string chainId, string address, AddressTransactionQuery query)
-        => Task.FromResult<IEnumerable<AddressTransaction>>(Array.Empty<AddressTransaction>());
+    {
+        _logger.LogError("PRODUCTION: GetAddressTransactionsAsync requires real blockchain indexer integration");
+        throw new InvalidOperationException("Address transactions requires real blockchain indexer integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> WatchAddressAsync(string chainId, string address, AddressWatchConfig config)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: WatchAddressAsync requires real address monitoring integration");
+        throw new InvalidOperationException("Address watching requires real address monitoring integration. No simulated watching allowed in production.");
+    }
 
     public Task<bool> UnwatchAddressAsync(string chainId, string address)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UnwatchAddressAsync requires real address monitoring integration");
+        throw new InvalidOperationException("Address unwatching requires real address monitoring integration. No simulated unwatching allowed in production.");
+    }
 
     public Task<IEnumerable<WatchedAddress>> GetWatchedAddressesAsync(string? chainId = null)
-        => Task.FromResult<IEnumerable<WatchedAddress>>(Array.Empty<WatchedAddress>());
+    {
+        _logger.LogError("PRODUCTION: GetWatchedAddressesAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Watched addresses retrieval requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     // Token Monitoring
     public Task<TokenInfo> GetTokenInfoAsync(string chainId, string tokenAddress)
-        => Task.FromResult(new TokenInfo(chainId, tokenAddress, "Token", "TKN", 18, 0m, TokenStandard.ERC20));
+    {
+        _logger.LogError("PRODUCTION: GetTokenInfoAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Token info requires real blockchain RPC integration. No hardcoded token data allowed in production.");
+    }
 
     public Task<IEnumerable<TokenTransfer>> GetTokenTransfersAsync(string chainId, string tokenAddress, TokenTransferQuery query)
-        => Task.FromResult<IEnumerable<TokenTransfer>>(Array.Empty<TokenTransfer>());
+    {
+        _logger.LogError("PRODUCTION: GetTokenTransfersAsync requires real blockchain indexer integration");
+        throw new InvalidOperationException("Token transfers requires real blockchain indexer integration. No empty array returns allowed in production.");
+    }
 
     public Task<decimal> GetTokenBalanceAsync(string chainId, string tokenAddress, string holderAddress)
-        => Task.FromResult(0m);
+    {
+        _logger.LogError("PRODUCTION: GetTokenBalanceAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Token balance requires real blockchain RPC integration. No hardcoded balances allowed in production.");
+    }
 
     public Task<IEnumerable<TokenHolder>> GetTokenHoldersAsync(string chainId, string tokenAddress, int limit = 100)
-        => Task.FromResult<IEnumerable<TokenHolder>>(Array.Empty<TokenHolder>());
+    {
+        _logger.LogError("PRODUCTION: GetTokenHoldersAsync requires real blockchain indexer integration");
+        throw new InvalidOperationException("Token holders requires real blockchain indexer integration. No empty array returns allowed in production.");
+    }
 
     // Smart Contract Monitoring
     public Task<ContractInfo> GetContractInfoAsync(string chainId, string contractAddress)
-        => Task.FromResult(new ContractInfo(chainId, contractAddress, null, false, null, null, DateTime.UtcNow, "0x0"));
+    {
+        _logger.LogError("PRODUCTION: GetContractInfoAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Contract info requires real blockchain RPC integration. No hardcoded contract data allowed in production.");
+    }
 
     public Task<IEnumerable<ContractEvent>> GetContractEventsAsync(string chainId, string contractAddress, ContractEventQuery query)
-        => Task.FromResult<IEnumerable<ContractEvent>>(Array.Empty<ContractEvent>());
+    {
+        _logger.LogError("PRODUCTION: GetContractEventsAsync requires real blockchain indexer integration");
+        throw new InvalidOperationException("Contract events requires real blockchain indexer integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> SubscribeToContractEventsAsync(string chainId, string contractAddress, string? eventName, ContractEventCallback callback)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: SubscribeToContractEventsAsync requires real blockchain WebSocket integration");
+        throw new InvalidOperationException("Contract event subscription requires real blockchain WebSocket integration. No simulated subscription allowed in production.");
+    }
 
     public Task<bool> UnsubscribeFromContractEventsAsync(string chainId, string contractAddress)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: UnsubscribeFromContractEventsAsync requires real blockchain WebSocket integration");
+        throw new InvalidOperationException("Contract event unsubscription requires real blockchain WebSocket integration. No simulated unsubscription allowed in production.");
+    }
 
     // Alerts & Notifications
     public Task<Alert> CreateAlertAsync(CreateAlertRequest request)
-        => Task.FromResult(new Alert(Guid.NewGuid().ToString(), request.ChainId, request.Type, "Alert", AlertSeverity.Info, DateTime.UtcNow, false));
+    {
+        _logger.LogError("PRODUCTION: CreateAlertAsync requires real alerting integration");
+        throw new InvalidOperationException("Alert creation requires real alerting integration. No Guid.NewGuid() ID generation allowed in production.");
+    }
 
     public Task<IEnumerable<Alert>> GetActiveAlertsAsync(string? chainId = null)
-        => Task.FromResult<IEnumerable<Alert>>(Array.Empty<Alert>());
+    {
+        _logger.LogError("PRODUCTION: GetActiveAlertsAsync requires real alerting integration");
+        throw new InvalidOperationException("Active alerts requires real alerting integration. No empty array returns allowed in production.");
+    }
 
     public Task<bool> AcknowledgeAlertAsync(string alertId)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: AcknowledgeAlertAsync requires real alerting integration");
+        throw new InvalidOperationException("Alert acknowledgment requires real alerting integration. No simulated acknowledgment allowed in production.");
+    }
 
     public Task<bool> ConfigureAlertRuleAsync(AlertRule rule)
-        => Task.FromResult(true);
+    {
+        _logger.LogError("PRODUCTION: ConfigureAlertRuleAsync requires real alerting integration");
+        throw new InvalidOperationException("Alert rule configuration requires real alerting integration. No simulated configuration allowed in production.");
+    }
 
     public Task<IEnumerable<AlertRule>> GetAlertRulesAsync(string? chainId = null)
-        => Task.FromResult<IEnumerable<AlertRule>>(Array.Empty<AlertRule>());
+    {
+        _logger.LogError("PRODUCTION: GetAlertRulesAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException("Alert rules retrieval requires real Fabric.Data gRPC integration. No empty array returns allowed in production.");
+    }
 
     // Analytics
     public Task<ChainMetrics> GetChainMetricsAsync(string chainId, DateTime from, DateTime to)
-        => Task.FromResult(new ChainMetrics(chainId, 0, 0, 0m, 0m, 0m, from, to));
+    {
+        _logger.LogError("PRODUCTION: GetChainMetricsAsync requires real metrics integration");
+        throw new InvalidOperationException("Chain metrics requires real metrics integration. No hardcoded metrics allowed in production.");
+    }
 
     public Task<GasMetrics> GetGasMetricsAsync(string chainId, DateTime from, DateTime to)
-        => Task.FromResult(new GasMetrics(chainId, 0m, 0m, 0m, 0m, 0m, from, to));
+    {
+        _logger.LogError("PRODUCTION: GetGasMetricsAsync requires real blockchain analytics integration");
+        throw new InvalidOperationException("Gas metrics requires real blockchain analytics integration. No hardcoded metrics allowed in production.");
+    }
 
     public Task<NetworkHealth> GetNetworkHealthAsync(string chainId)
-        => Task.FromResult(new NetworkHealth(chainId, true, 50, TimeSpan.Zero, 0m, DateTime.UtcNow));
+    {
+        _logger.LogError("PRODUCTION: GetNetworkHealthAsync requires real blockchain RPC integration");
+        throw new InvalidOperationException("Network health requires real blockchain RPC integration. No hardcoded health data allowed in production.");
+    }
 }

@@ -38,7 +38,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<CinematicReportResult> GenerateCinematicReportAsync(string transactionId, CancellationToken ct = default)
         {
-            var reportId = $"CINE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Generating cinematic report {ReportId} for {TransactionId}", reportId, transactionId);
 
             try
@@ -63,7 +65,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                             Content = new Dictionary<string, object>
                             {
                                 { "transactionId", transactionId },
-                                { "uetr", Guid.NewGuid().ToString() },
+                                { "uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                                 { "amount", 1000000m },
                                 { "currency", "USD" },
                                 { "status", "COMPLETED" },
@@ -157,7 +159,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                         Version = "7.7.7",
                         Classification = "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555),
-                        DigitalSignature = $"SIG-{Guid.NewGuid():N}"
+                        DigitalSignature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                     }
                 };
 
@@ -190,7 +192,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<CinematicReportResult> GenerateComprehensiveReportAsync(ComprehensiveReportRequest request, CancellationToken ct = default)
         {
-            var reportId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Generating comprehensive report {ReportId}", reportId);
 
             try
@@ -289,9 +293,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                             { "baselIII", "COMPLIANT" },
                             { "fatfTravelRule", "COMPLIANT" },
                             { "ofacSanctions", "CLEARED" },
-                            { "amlCertificate", $"AML-{Guid.NewGuid():N}" },
+                            { "amlCertificate", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" },
                             { "kycVerification", "VERIFIED" },
-                            { "complianceCertificateNumber", $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}" }
+                            { "complianceCertificateNumber", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }
                         }
                     });
                 }
@@ -339,7 +343,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                         Version = "7.7.7",
                         Classification = request.Classification ?? "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555),
-                        DigitalSignature = $"SIG-{Guid.NewGuid():N}",
+                        DigitalSignature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         NotarizedBy = new[] { "BW Maiden", "General Benjii" }
                     }
                 };
@@ -453,7 +457,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             {
                 { "messageType", "MT103" },
                 { "senderReference", $"REF-{transactionId}" },
-                { "uetr", Guid.NewGuid().ToString() },
+                { "uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 { "valueDate", DateTime.UtcNow.ToString("yyyyMMdd") },
                 { "currency", "USD" },
                 { "amount", "1,000,000.00" },

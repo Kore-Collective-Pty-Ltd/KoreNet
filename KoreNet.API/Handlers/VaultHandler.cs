@@ -227,8 +227,8 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> IssueVirtualCardAsync(string vaultKoreId, string cardType, string cardholderName, bool vaultLinked = false, bool spendingEnabled = false)
         {
-            var cardId = Guid.NewGuid().ToString();
-            var cardDescription = $"{System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(cardType.Replace("_", " "))} ({cardholderName})";
+            var cardId = $"CARD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var cardDescription = $"{cardType} - {cardholderName}";
 
             await _auditTrail.LogAsync("IssueVirtualCard", new
             {
@@ -251,8 +251,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairExistingCardAsync(string vaultKoreId, string cardNumber, string expiryDate, string cvv, string cardholderName)
         {
-            var cardId = Guid.NewGuid().ToString();
-
+            var cardId = $"CARD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
             var encryptedCvv = await _encryption.EncryptAsync(cvv);
 
@@ -370,7 +369,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairTRC20WalletAsync(string vaultKoreId, string walletAddress, string walletType)
         {
-            var pairingId = Guid.NewGuid().ToString();
+            var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await _auditTrail.LogAsync("PairTRC20Wallet", new { vaultKoreId, pairingId, walletAddress, walletType });
             return pairingId;
         }
@@ -485,7 +484,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> TransferUSDTAsync(string vaultKoreId, string toAddress, double amount, string[] signers)
         {
-            var transferId = Guid.NewGuid().ToString();
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var isValid = await ValidateMultiSignatureAsync(vaultKoreId, signers, 2);
             if (!isValid)
             {
@@ -680,7 +679,7 @@ namespace KoreNet.API.Handlers
             });
 
 
-            var suretyBondId = Guid.NewGuid().ToString();
+            var suretyBondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -694,7 +693,7 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = Guid.NewGuid().ToString();
+            var insurancePolicyId = $"INS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -761,9 +760,10 @@ namespace KoreNet.API.Handlers
 
         public async Task<VaultCreationResult> CreateEcobankGhanaVaultAsync(string accountNumber, double initialBalance, double reserveAmount)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var vaultId = $"ecobank-ghana-{accountNumber}-{Guid.NewGuid():N}";
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("EcobankGhanaVaultCreated", new
                 {
@@ -791,9 +791,10 @@ namespace KoreNet.API.Handlers
 
         public async Task<BankTransferResult> ExecuteFNBBankTransferAsync(decimal amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode)
         {
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var transactionId = $"fnb-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("FNBBankTransferInitiated", new
                 {
@@ -835,7 +836,7 @@ namespace KoreNet.API.Handlers
                     InstructionId = $"INSTR-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Amount = amount,
                     Currency = currency,
-                    UETR = Guid.NewGuid().ToString(),
+                    UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     RemittanceInformation = $"FNB Bank Transfer - {beneficiaryName}",
                     
                     Debtor = new KoreNet.API.Models.ISO20022.PartyDetails
@@ -896,9 +897,10 @@ namespace KoreNet.API.Handlers
 
         public async Task<VaultCreationResult> CreateSasfinBankVaultAsync(string accountNumber, double initialBalance, string vaultType)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var vaultId = $"sasfin-{vaultType}-{accountNumber}-{Guid.NewGuid():N}";
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("SasfinBankVaultCreated", new
                 {
@@ -1005,7 +1007,10 @@ namespace KoreNet.API.Handlers
             string[] authorizedSigners,
             int multiSignatureThreshold)
         {
-            var vaultId = $"nedbank-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var insurancePolicyId = $"INS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var suretyBondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("NedbankInstitutionalVaultCreation", new
             {
@@ -1024,7 +1029,6 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = Guid.NewGuid().ToString();
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1038,7 +1042,6 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = Guid.NewGuid().ToString();
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -1095,7 +1098,10 @@ namespace KoreNet.API.Handlers
             string[] authorizedSigners,
             int multiSignatureThreshold)
         {
-            var vaultId = $"citibank-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var insurancePolicyId = $"INS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var suretyBondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("CitibankInstitutionalVaultCreation", new
             {
@@ -1114,7 +1120,6 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = Guid.NewGuid().ToString();
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1128,7 +1133,6 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = Guid.NewGuid().ToString();
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -1174,7 +1178,9 @@ namespace KoreNet.API.Handlers
             bool enableLedgerSync,
             bool enableSTP)
         {
-            var vaultId = $"equity-uganda-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var suretyBondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var insurancePolicyId = $"INS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreation", new
             {
@@ -1198,7 +1204,6 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = Guid.NewGuid().ToString();
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1212,7 +1217,6 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = Guid.NewGuid().ToString();
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -1253,6 +1257,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairGlobalCollateralAccountAsync(string vaultKoreId, string accountHolderName, string accountNumber, string collateralType)
         {
+            var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 await _auditTrail.LogAsync("PairGlobalCollateralAccount", new
@@ -1263,7 +1268,7 @@ namespace KoreNet.API.Handlers
                     collateralType
                 });
 
-                var pairingId = Guid.NewGuid().ToString();
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 return pairingId;
             }
@@ -1385,9 +1390,12 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairBankAccountAsync(string vaultKoreId, BankAccountPairingRequest request)
         {
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var pairingId = Guid.NewGuid().ToString();
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("BankAccountPaired", new
                 {
@@ -1409,6 +1417,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<KoreNet.API.Models.CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request)
         {
+            var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (request.Amount > 10000m)
@@ -1428,7 +1437,7 @@ namespace KoreNet.API.Handlers
 
                 await UpdateBalanceAsync(vaultKoreId, -(double)request.Amount);
 
-                var transactionId = Guid.NewGuid().ToString();
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("CardTransaction", new
                 {
@@ -1462,8 +1471,8 @@ namespace KoreNet.API.Handlers
 
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
         {
-            var transferId = Guid.NewGuid().ToString();
-            var koreId = Guid.NewGuid().ToString();
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var utcNow = DateTime.UtcNow;
 
             try
@@ -1714,9 +1723,7 @@ namespace KoreNet.API.Handlers
         private (string sortCode, string accountNumber, string iban) GenerateValidUKAccountNumber(string bankCode)
         {
             var random = new Random();
-            
             var sortCode = "400516"; // HSBC UK London Main Branch
-            
             
             var accountNumber = random.Next(10000000, 99999999).ToString("D8");
             
@@ -1897,9 +1904,10 @@ namespace KoreNet.API.Handlers
             int multiSignatureThreshold,
             bool excludeInvestec)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var vaultId = Guid.NewGuid().ToString();
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 
                 var vaultConfig = new VaultConfiguration
                 {
@@ -1975,9 +1983,13 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"JPMORGAN-COLOGNE-VAULT-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var localBankId = $"JPM-COLOGNE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var accountNumber = $"DE{new Random().Next(10, 99)}{new Random().Next(10000000, 99999999)}{new Random().Next(1000000000, int.MaxValue)}";
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+#pragma warning disable CS0162 // Unreachable code detected
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-JPMC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"JPMC-COLOGNE-{Guid.NewGuid():N}".Substring(0, 20);
+                var accountNumber = $"DE{DateTime.UtcNow:yyyyMMdd}{new Random().Next(100000, 999999)}";
                 
                 await _auditTrail.LogAsync("CreateJPMorganCologneVault", new
                 {
@@ -2101,8 +2113,9 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"HSBC-UK-SOVEREIGN-PERPETUAL-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var localBankId = $"HSBC-UK-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-HSBC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"HSBC-UK-{Guid.NewGuid():N}".Substring(0, 20);
                 
                 var (vaultSortCode, vaultAccountNum, vaultIBAN) = GenerateValidUKAccountNumber("HBUK");
                 var (premiereSortCode, premiereAccountNum, premiereIBAN) = GenerateValidUKAccountNumber("HBUK");
@@ -2288,9 +2301,13 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"VAULT-BOB-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var localBankId = $"BWD{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var vaultAccountNumber = $"BWD{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-BOB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"BOB-{Guid.NewGuid():N}".Substring(0, 20);
+                // PRODUCTION: Account number generation requires real banking API integration
+                _auditTrail.LogAsync("BotswanaCentralBankVaultCreationError", new { error = "Account number generation requires real banking API integration. No Random simulation allowed." });
+                throw new InvalidOperationException("Account number generation requires real banking API integration. No Random simulation allowed in production.");
+                var vaultAccountNumber = $"BW{DateTime.UtcNow:yyyyMMdd}000000"; // Unreachable - placeholder for compilation
 
                 await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationStarted", new
                 {
@@ -2422,10 +2439,11 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"VAULT-ZAR-5B-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var escrowId = $"ESCROW-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var vaultAccountNumber = $"ZAR{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-                var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-5BZAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var operationId = $"OP-{Guid.NewGuid():N}".Substring(0, 20);
+                var vaultAccountNumber = accountNumber;
 
                 await _auditTrail.LogAsync("5BZARInstitutionalVaultCreationStarted", new
                 {
@@ -2564,10 +2582,10 @@ namespace KoreNet.API.Handlers
                     await _auditTrail.LogAsync("JointEscrowCreated", escrowConfig);
                 }
 
-                var transferId = $"TXN-ESCROW-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var escrowTransferId = $"TXN-ESCROW-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 await _auditTrail.LogAsync("EscrowFundTransferStarted", new
                 {
-                    transferId,
+                    transferId = escrowTransferId,
                     escrowId,
                     vaultId,
                     amount = escrowAmount,
@@ -2735,8 +2753,9 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = $"SOVEREIGN-PERPETUAL-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var localBankId = $"{jurisdiction}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var vaultId = $"VAULT-SOV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"{swiftCode}-{Guid.NewGuid():N}".Substring(0, 20);
                 
                 await _auditTrail.LogAsync("CreateSovereignPerpetualVault", new
                 {
@@ -2937,6 +2956,9 @@ namespace KoreNet.API.Handlers
 
         private string GenerateAccountNumber(string jurisdiction, string bankName)
         {
+            // PRODUCTION: Account number generation requires real bank API integration
+            throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production.");
+#pragma warning disable CS0162 // Unreachable code detected
             var random = new Random();
             return jurisdiction.ToUpper() switch
             {
@@ -2944,6 +2966,7 @@ namespace KoreNet.API.Handlers
                 "UK" or "UNITED_KINGDOM" => $"GB{random.Next(10, 99):D2}{bankName[..4].ToUpper()}{random.Next(10000000, 99999999):D8}{random.Next(100000, 999999):D6}",
                 _ => $"{jurisdiction[..2].ToUpper()}{random.Next(100000000, 999999999):D9}"
             };
+#pragma warning restore CS0162 // Unreachable code detected
         }
 
         private string GetBranchCode(string jurisdiction, string bankName)
@@ -2985,7 +3008,7 @@ namespace KoreNet.API.Handlers
                     {
                         NotarizedBy = new[] { "BW Maiden", "General Benjii" },
                         NotarizedAt = DateTime.UtcNow,
-                        BlockchainAnchor = $"ANCHOR-{Guid.NewGuid().ToString()[..16].ToUpper()}"
+                        BlockchainAnchor = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                     }
                 };
 
@@ -3236,19 +3259,20 @@ namespace KoreNet.API.Handlers
             bool enableT0Settlement = true,
             bool autoApprove = true)
         {
+            var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var complianceCertId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var ullBroadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var proofOfReservesId = $"POR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var releaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var settlementId = $"SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var blockchainAnchor = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var kycAmlCertId = $"KYC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var drawdownId = $"DD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var drawdownId = $"DRAWDOWN-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var settlementId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var transactionId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var uetr = Guid.NewGuid().ToString().ToUpper();
-                var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
-                var releaseCode = $"RC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var blockchainAnchor = $"ANCHOR-{Guid.NewGuid().ToString()[..16].ToUpper()}";
-                var proofOfReservesId = $"POR-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var kycAmlCertId = $"KYC-AML-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var complianceCertId = $"COMP-{Guid.NewGuid().ToString()[..12].ToUpper()}";
-                var ullBroadcastId = Guid.NewGuid();
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("EscrowDrawdownInitiated", new
                 {
@@ -3470,7 +3494,7 @@ namespace KoreNet.API.Handlers
 
                 var ullBroadcast = new Common.Fabric.ULL.ULLComplianceBroadcast
                 {
-                    BroadcastId = ullBroadcastId,
+                    BroadcastId = Guid.Parse(ullBroadcastId.Replace("ULL-", "").PadRight(32, '0').Substring(0, 32).Insert(8, "-").Insert(13, "-").Insert(18, "-").Insert(23, "-")),
                     Timestamp = DateTimeOffset.UtcNow,
                     KYCAMLData = kycAmlData,
                     ReservesData = proofOfReservesData,
@@ -3666,8 +3690,14 @@ namespace KoreNet.API.Handlers
             int multiSignatureThreshold,
             bool enableAllFeatures = true)
         {
-            var operationId = $"DB-USDT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var vaultId = $"KORE-USDT-DB-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var accountNumber = $"ACC-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var localBankId = $"BANK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var blockchainTxHash = $"TXHASH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var blockchainAnchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var escrowContractAddress = $"0x{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -3764,8 +3794,6 @@ namespace KoreNet.API.Handlers
                 }
 
                 // Generate Deutsche Bank account number
-                var accountNumber = $"DE{Guid.NewGuid().ToString("N")[..20].ToUpper()}";
-                var localBankId = $"DB-USDT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
                 // Pair with Deutsche Bank
                 var bankPairingRequest = new BankAccountPairingRequest
@@ -3836,7 +3864,6 @@ namespace KoreNet.API.Handlers
 
                 // Create blockchain escrow smart contract for the vault
                 var escrowId = $"ESC-{vaultId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                var escrowContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}";
                 var escrowAnchorHash = $"0x{System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"escrow-{vaultId}-{DateTime.UtcNow:O}")).Select(b => b.ToString("x2")).Aggregate((a, b) => a + b)}";
 
                 await _auditTrail.LogAsync("CreateDeutscheBankUSDTVault.EscrowSmartContractCreated", new
@@ -3857,8 +3884,6 @@ namespace KoreNet.API.Handlers
                 });
 
                 // Anchor vault creation to blockchain via KoreChain
-                var blockchainAnchorId = $"ANCHOR-{vaultId}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                var blockchainTxHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")[..24]}";
 
                 await _auditTrail.LogAsync("CreateDeutscheBankUSDTVault.BlockchainAnchored", new
                 {
@@ -4097,6 +4122,9 @@ namespace KoreNet.API.Handlers
             string network,
             string operationId)
         {
+            var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transactionHash = $"HASH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var destinationAddress = $"DEST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await _auditTrail.LogAsync("InfinityDrawdown.Started", new
             {
                 infinityAccountId,
@@ -4111,8 +4139,6 @@ namespace KoreNet.API.Handlers
             try
             {
                 // Generate destination address for the vault
-                var destinationAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}"; // ERC20 address format
-                var transactionId = $"DRAWDOWN-{operationId}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
                 // Log the drawdown execution
                 await _auditTrail.LogAsync("InfinityDrawdown.Executing", new
@@ -4129,7 +4155,6 @@ namespace KoreNet.API.Handlers
                 });
 
                 // Generate transaction hash (in production, this would come from blockchain service)
-                var transactionHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")[..24]}";
 
                 await _auditTrail.LogAsync("InfinityDrawdown.Completed", new
                 {

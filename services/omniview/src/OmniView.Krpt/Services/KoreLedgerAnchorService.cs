@@ -91,7 +91,7 @@ public sealed class KoreLedgerAnchorService : IKrptLedgerAnchor
                     ? refIdElement.GetString() 
                     : doc.RootElement.TryGetProperty("ledgerRefId", out var ledgerRefElement)
                         ? ledgerRefElement.GetString()
-                        : $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                        : $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..32];
 
                 _logger?.LogInformation(
                     "Anchored KRPT trigger {TriggerName} to KoreLedger with refId {RefId}",

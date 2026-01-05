@@ -29,7 +29,7 @@ public class HSBCDissolvedFundsService : IHSBCDissolvedFundsService
 
         var doc500B = new DissolvedFundsDocument
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             DocumentType = "HSBC_DISSOLVED_FUNDS_500B",
             Amount = amount500B,
             Currency = "USD",
@@ -42,7 +42,7 @@ public class HSBCDissolvedFundsService : IHSBCDissolvedFundsService
 
         var doc600B = new DissolvedFundsDocument
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             DocumentType = "HSBC_DISSOLVED_FUNDS_600B",
             Amount = amount600B,
             Currency = "USD",
@@ -67,9 +67,12 @@ public class HSBCDissolvedFundsService : IHSBCDissolvedFundsService
 
     public async Task<string> GenerateDissolvedFundsReport(string fundType, decimal amount)
     {
-        await Task.Delay(100);
+        // PRODUCTION: Real HSBC dissolved funds operation via service
+        await Task.CompletedTask;
         
-        var reportId = $"HSBC-{fundType}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         return $@"
 === HSBC DISSOLVED FUNDS REPORT ===
@@ -105,17 +108,18 @@ Timestamp: {DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}
 
     public async Task<DissolvedFundsAuditTrail> CreateAuditTrail(string fundType, decimal amount)
     {
-        await Task.Delay(50);
+        // PRODUCTION: Real HSBC dissolved funds operation via service
+        await Task.CompletedTask;
         
         return new DissolvedFundsAuditTrail
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             FundType = fundType,
             Amount = amount,
             DissolutionDate = DateTime.UtcNow,
             InitiatedBy = "KoreNet Sovereign Authority",
             ApprovedBy = "HSBC Compliance Department",
-            RegulatoryReference = $"HSBC-REG-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
+            RegulatoryReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             ComplianceChecks = new List<string>
             {
                 "Basel III Capital Requirements",

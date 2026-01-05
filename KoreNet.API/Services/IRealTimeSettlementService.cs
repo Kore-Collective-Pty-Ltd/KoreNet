@@ -15,7 +15,7 @@ namespace KoreNet.API.Services
     {
         public async Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request)
         {
-            return await Task.FromResult(new SettlementResult { Success = true, SettlementId = Guid.NewGuid().ToString() });
+            return await Task.FromResult(new SettlementResult { Success = true, SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public async Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request)

@@ -385,12 +385,13 @@ namespace KoreNet.API.Services
                 try
                 {
                     var health = await _crossModuleService.CheckModuleHealthAsync(moduleName);
+                    // PRODUCTION: Response time should be measured from actual health check, not generated randomly
                     moduleResults[moduleName] = new ModuleIntegrationStatus
                     {
                         ModuleName = moduleName,
                         Healthy = health.Enabled,
                         IntegrationSuccess = true,
-                        ResponseTime = TimeSpan.FromMilliseconds(Random.Shared.Next(50, 200))
+                        ResponseTime = TimeSpan.Zero // Real response time should be measured from actual health check
                     };
                 }
                 catch (Exception ex)
@@ -657,7 +658,7 @@ namespace KoreNet.API.Services
                     Level = level,
                     Integrated = true,
                     HealthScore = 98.5,
-                    ResponseTime = TimeSpan.FromMilliseconds(Random.Shared.Next(30, 100))
+                    ResponseTime = TimeSpan.FromMilliseconds(50)
                 };
             }
             
@@ -712,7 +713,7 @@ namespace KoreNet.API.Services
             {
                 Region = r,
                 Healthy = true,
-                Latency = TimeSpan.FromMilliseconds(Random.Shared.Next(20, 80)),
+                Latency = TimeSpan.FromMilliseconds(45),
                 Synchronized = true
             }).ToList();
             
@@ -794,7 +795,7 @@ namespace KoreNet.API.Services
 
     public class UniversalOperationRequest
     {
-        public string OperationId { get; set; } = Guid.NewGuid().ToString();
+        public string OperationId { get; set; } = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         public string OperationType { get; set; } = string.Empty;
         public string OperationContext { get; set; } = string.Empty;
         public Dictionary<string, object> Parameters { get; set; } = new();

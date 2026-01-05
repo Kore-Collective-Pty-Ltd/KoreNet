@@ -1,0 +1,359 @@
+{
+  "transfer_confirmation": {
+    "transfer_id": "PIR-BCG-1764793910",
+    "uetr": "dbb99a93-a2cf-45b2-8ef8-8aae6ad4b755",
+    "session_id": "1764793910",
+    "status": "COMPLETED",
+    "completed_at": "2025-12-03T20:31:51.025427+00:00"
+  },
+  "transfer_details": {
+    "amount": 100000.0,
+    "currency": "EUR",
+    "formatted_amount": "EUR 100,000.00",
+    "purpose": "Payment to BROOKES CAPITAL GROUP",
+    "reference": "CR-MRS-US-11"
+  },
+  "source": {
+    "vault_id": "VAULT-KORE-EUR-TREASURY-1764788178",
+    "owner": "Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB",
+    "bank": "ABSA Bank Limited",
+    "swift": "ABSAZAJJ",
+    "account": "6320051203134905"
+  },
+  "beneficiary": {
+    "name": "Commonwealth Reserve",
+    "ultimate_beneficiary": "BROOKES CAPITAL GROUP",
+    "bank": "PIRAEUS BANK SA",
+    "swift": "PIRBGRAA",
+    "iban": "GR1601714240006424147377025",
+    "country": "GR",
+    "address": "Athina, 4 Amerikis, Greece"
+  },
+  "messaging": {
+    "message_type": "pacs.008.001.08",
+    "message_id": "PACS008-PIR-BCG-1764793910",
+    "xml_file": "pacs008_PIR-BCG-1764793910_1764793910.xml"
+  },
+  "escrow": {
+    "escrow_id": "ESC-PIR-1764793910",
+    "type": "E2E_SETTLEMENT",
+    "status": "FUNDED"
+  },
+  "settlement": {
+    "settlement_id": "STTL-PIR-1764793910",
+    "type": "E2E",
+    "method": "T+0",
+    "status": "SETTLED"
+  },
+  "kip": {
+    "kip_id": "KIP-PIR-BCG-1764793910",
+    "resync_type": "FULL",
+    "blockchain_anchor": "f1e6260ddb3a2cc955496f73c223ee4980395c98c8d92c97cd935704d3dcc622"
+  },
+  "compliance": {
+    "aml_kyc": "VERIFIED",
+    "sanctions_screening": "CLEARED",
+    "risk_classification": "INTERNATIONAL",
+    "fatf_compliance": "COMPLIANT"
+  },
+  "digital_signatures": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "title": "Governor & Sovereign Architect",
+      "role": "Primary Authority"
+    },
+    {
+      "name": "Kore Society Sovereign DAO CoOperative",
+      "title": "Sovereign DAO",
+      "role": "Issuing Authority"
+    },
+    {
+      "name": "General Benjii",
+      "title": "General & Security Officer",
+      "role": "Security Authority"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Notary",
+      "role": "Republic of South Africa"
+    }
+  ],
+  "operations_log": [
+    {
+      "timestamp": "2025-12-03T20:31:50.167680+00:00",
+      "step": "VAULT_VALIDATION",
+      "status": "INITIATED",
+      "details": {
+        "vault_id": "VAULT-KORE-EUR-TREASURY-1764788178",
+        "required_amount": "EUR 100,000.00",
+        "available_balance": "EUR 350,000,000,000.00"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.167969+00:00",
+      "step": "VAULT_VALIDATION",
+      "status": "SUCCESS",
+      "details": {
+        "sufficient_funds": true,
+        "remaining_balance": "EUR 349,999,900,000.00"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.168100+00:00",
+      "step": "E2E_ESCROW_CREATION",
+      "status": "INITIATED",
+      "details": {
+        "escrow_id": "ESC-PIR-1764793910",
+        "transfer_id": "PIR-BCG-1764793910"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.512937+00:00",
+      "step": "E2E_ESCROW_CREATION",
+      "status": "SUCCESS",
+      "details": {
+        "escrow_id": "ESC-PIR-1764793910",
+        "status": "FUNDED",
+        "amount": "EUR 100,000.00",
+        "e2e_reference": "CR-MRS-US-11"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.513764+00:00",
+      "step": "PACS008_GENERATION",
+      "status": "INITIATED",
+      "details": {
+        "message_type": "pacs.008.001.08",
+        "transfer_id": "PIR-BCG-1764793910"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.514502+00:00",
+      "step": "PACS008_GENERATION",
+      "status": "SUCCESS",
+      "details": {
+        "message_id": "PACS008-PIR-BCG-1764793910",
+        "uetr": "dbb99a93-a2cf-45b2-8ef8-8aae6ad4b755",
+        "xml_file": "pacs008_PIR-BCG-1764793910_1764793910.xml",
+        "amount": "EUR 100,000.00",
+        "beneficiary": "Commonwealth Reserve",
+        "iban": "GR1601714240006424147377025"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.514810+00:00",
+      "step": "LICK_AUTHENTICATION",
+      "status": "INITIATED",
+      "details": {
+        "versions": [
+          "universal",
+          "sovereign",
+          "omega",
+          "omniversal",
+          "infinity"
+        ]
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.515061+00:00",
+      "step": "LICK_UNIVERSAL",
+      "status": "AUTHENTICATED",
+      "details": {
+        "signature": "a04a8de9b4913a55a10a25df9e1e9ba3..."
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.515329+00:00",
+      "step": "LICK_SOVEREIGN",
+      "status": "AUTHENTICATED",
+      "details": {
+        "signature": "1a5aac659779fc97f3af4ad1f4179f92..."
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.515514+00:00",
+      "step": "LICK_OMEGA",
+      "status": "AUTHENTICATED",
+      "details": {
+        "signature": "3b3a24d97574b2ea320bc925d743efee..."
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.515712+00:00",
+      "step": "LICK_OMNIVERSAL",
+      "status": "AUTHENTICATED",
+      "details": {
+        "signature": "bac83ef75b51b8892a5e5a3a01ae6ec2..."
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.515891+00:00",
+      "step": "LICK_INFINITY",
+      "status": "AUTHENTICATED",
+      "details": {
+        "signature": "0fb882fff44048fb755f9939a38cea53..."
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.515998+00:00",
+      "step": "VAULT_RELEASE",
+      "status": "INITIATED",
+      "details": {
+        "vault_id": "VAULT-KORE-EUR-TREASURY-1764788178",
+        "amount": "EUR 100,000.00"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.768677+00:00",
+      "step": "VAULT_RELEASE",
+      "status": "SUCCESS",
+      "details": {
+        "release_id": "REL-PIR-BCG-1764793910",
+        "status": "RELEASED",
+        "blanket_lifted": true
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:50.769889+00:00",
+      "step": "E2E_ESCROW_SETTLEMENT",
+      "status": "INITIATED",
+      "details": {
+        "escrow_id": "ESC-PIR-1764793910",
+        "settlement_id": "STTL-PIR-1764793910"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.022855+00:00",
+      "step": "E2E_ESCROW_SETTLEMENT",
+      "status": "SUCCESS",
+      "details": {
+        "settlement_id": "STTL-PIR-1764793910",
+        "status": "SETTLED",
+        "settlement_type": "E2E",
+        "e2e_reference": "CR-MRS-US-11"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024066+00:00",
+      "step": "ULL_BROADCAST",
+      "status": "INITIATED",
+      "details": {
+        "transfer_id": "PIR-BCG-1764793910"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024378+00:00",
+      "step": "ULL_BROADCAST_KoreNetwork",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024436+00:00",
+      "step": "ULL_BROADCAST_KorePulse",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024491+00:00",
+      "step": "ULL_BROADCAST_KoreGuard",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024539+00:00",
+      "step": "ULL_BROADCAST_KoreRouter",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024588+00:00",
+      "step": "ULL_BROADCAST_KoreSettlement",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024655+00:00",
+      "step": "ULL_BROADCAST_MasterVault",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024705+00:00",
+      "step": "ULL_BROADCAST_CoreLedger",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024749+00:00",
+      "step": "ULL_BROADCAST_SWIFT_GPI",
+      "status": "SUCCESS",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024791+00:00",
+      "step": "KIP_RESYNC",
+      "status": "INITIATED",
+      "details": {
+        "transfer_id": "PIR-BCG-1764793910"
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024888+00:00",
+      "step": "KIP_STAGE_INITIATION",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024937+00:00",
+      "step": "KIP_STAGE_COMPLIANCE_CHECK",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.024985+00:00",
+      "step": "KIP_STAGE_VAULT_OPERATIONS",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.025030+00:00",
+      "step": "KIP_STAGE_MESSAGE_DISPATCH",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.025075+00:00",
+      "step": "KIP_STAGE_SETTLEMENT",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.025120+00:00",
+      "step": "KIP_STAGE_POSTING",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.025164+00:00",
+      "step": "KIP_STAGE_PROTECTIONS",
+      "status": "SYNCED",
+      "details": {}
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.025226+00:00",
+      "step": "KIP_RESYNC",
+      "status": "COMPLETED",
+      "details": {
+        "kip_id": "KIP-PIR-BCG-1764793910",
+        "stages_synced": 7,
+        "blockchain_anchor": "f1e6260ddb3a2cc955496f73c223ee49..."
+      }
+    },
+    {
+      "timestamp": "2025-12-03T20:31:51.025382+00:00",
+      "step": "CONFIRMATION_GENERATION",
+      "status": "INITIATED",
+      "details": {}
+    }
+  ]
+}

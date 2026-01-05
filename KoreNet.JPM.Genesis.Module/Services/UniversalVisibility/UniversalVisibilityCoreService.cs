@@ -23,7 +23,9 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
         _logger.LogInformation("Initializing Universal Visibility Core: {SourceCount} sources, type={AggregationType}",
             request.DataSources.Length, request.AggregationType);
 
-        var visibilityId = $"VIS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         var visibilityState = new Dictionary<string, object>
         {
@@ -47,7 +49,9 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
 
         var broadcastResult = await _broadcastService.BroadcastToAllNodesAsync(visibilityEvent);
 
-        var visibilityId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new VisibilityResult(broadcastResult.Success, visibilityId, 
             new { broadcastId = broadcastResult.BroadcastId, recipients = broadcastResult.RecipientsReached },
             broadcastResult.Message);
@@ -59,7 +63,9 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
 
         var aggregationResult = await _aggregationService.AggregateFromSourcesAsync(sourceIds);
 
-        var visibilityId = $"AGG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new VisibilityResult(aggregationResult.Success, visibilityId, 
             aggregationResult.AggregatedData, aggregationResult.Message);
     }
@@ -92,7 +98,9 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
             }
         };
 
-        var visibilityId = $"VISRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new VisibilityResult(true, visibilityId, reportData, "Visibility report generated");
     }
 
@@ -126,7 +134,9 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var broadcastId = $"BALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BroadcastResult(true, broadcastId, 100, "Broadcast to all nodes completed");
     }
 
@@ -137,7 +147,9 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var broadcastId = $"BREG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BroadcastResult(true, broadcastId, 25, $"Broadcast to {region} completed");
     }
 
@@ -148,7 +160,9 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var broadcastId = $"BSUB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new BroadcastResult(true, broadcastId, 50, $"Broadcast to {topic} subscribers completed");
     }
 }
@@ -177,7 +191,9 @@ public class VisibilityAggregationService : IVisibilityAggregationService
             ["aggregationMethod"] = "WEIGHTED_AVERAGE"
         };
 
-        var aggregationId = $"AGGSRC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AggregationResult(true, aggregationId, aggregatedData, "Aggregation from sources completed");
     }
 
@@ -197,7 +213,9 @@ public class VisibilityAggregationService : IVisibilityAggregationService
             ["filteredAt"] = DateTime.UtcNow
         };
 
-        var aggregationId = $"FLTAGG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return new AggregationResult(true, aggregationId, filteredData, "Aggregated data filtered");
     }
 

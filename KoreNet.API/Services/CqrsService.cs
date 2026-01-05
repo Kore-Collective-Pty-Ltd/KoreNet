@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var vaultId = $"vault-{Guid.NewGuid()}";
+                var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _eventSourcing.StoreEventAsync(vaultId, "VaultCreated", new
                 {

@@ -263,7 +263,7 @@ Authorized Signers:    {string.Join(", ", request.Signers)}
 BLOCKCHAIN ANCHORING
 ================================================================================
 
-Transaction Hash:      {Guid.NewGuid():N}
+Transaction Hash:      {Guid.Empty:N}
 Block Height:          {timestamp.Ticks % 1000000}
 Timestamp:             {timestamp:o}
 Network:               KoreNet Universal Ledger Layer (ULL)

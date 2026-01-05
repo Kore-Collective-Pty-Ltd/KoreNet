@@ -1432,8 +1432,7 @@ namespace KoreNet.API.Services
             var attempts = 0;
             while (receipt == null && attempts < 60)
             {
-                // PRODUCTION: Real production blockchain operation via service
-                await Task.CompletedTask;
+                await Task.Delay(2000);
                 receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
                 attempts++;
             }

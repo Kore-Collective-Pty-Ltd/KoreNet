@@ -89,11 +89,11 @@ namespace Common.Fabric.Services
 
         public async Task<NotarizationResult> NotarizeDocumentAsync(NotarizationRequest request, CancellationToken ct = default)
         {
+            var notarizationId = $"NOTARIZE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Notarizing document {DocumentId} with four-signatory workflow", request.DocumentId);
 
-                var notarizationId = $"NOTARY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var certificateNumber = $"KC-{DateTime.UtcNow:yyyyMMdd}-{notarizationId.Substring(notarizationId.Length - 8)}";
                 var koreId = _koreIdService.GeneratePdfSpecificationKoreId("entity", "USD");
 
@@ -215,11 +215,11 @@ namespace Common.Fabric.Services
 
         public async Task<ReleaseNotesResult> GenerateReleaseNotesAsync(ReleaseNotesRequest request, CancellationToken ct = default)
         {
+            var releaseId = $"RELEASE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating release notes for transaction {TransactionId}", request.TransactionId);
 
-                var releaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var koreId = _koreIdService.GeneratePdfSpecificationKoreId("transaction", request.Currency);
 
                 var notarizationRequest = new NotarizationRequest
@@ -403,6 +403,9 @@ namespace Common.Fabric.Services
         public DateTime NotarizedAt { get; set; }
         public DateTime ExpiresAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+        public string OperationId { get; set; } = string.Empty;
+        public List<string> Signatories { get; set; } = new();
+        public Dictionary<string, string> Signatures { get; set; } = new();
     }
 
     public class NotarizationValidationResult

@@ -73,6 +73,8 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> CreateDeposit([FromBody] CreateDepositRequest request)
         {
+            var depositId = $"DEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))
@@ -98,8 +100,6 @@ namespace KoreNet.API.Controllers
             }
 
             // Generate deposit ID and transaction ID
-            var depositId = $"DEP-{request.BankId.ToUpper()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-            var transactionId = $"TXN-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
             var createdAt = DateTime.UtcNow;
 
             // Create ledger entries
@@ -399,6 +399,8 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> CreateBulkDeposits([FromBody] BulkDepositRequest request)
         {
+            var depositId = $"DEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))
@@ -431,8 +433,6 @@ namespace KoreNet.API.Controllers
             {
                 try
                 {
-                    var depositId = $"DEP-{req.BankId?.ToUpper()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-                    var transactionId = $"TXN-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
                     var createdAt = DateTime.UtcNow;
 
                     var ledgerEntries = new List<LedgerEntry>

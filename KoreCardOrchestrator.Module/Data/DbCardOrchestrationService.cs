@@ -31,8 +31,9 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Issuing {CardType} card for user {UserId} (database-backed)", request.CardType, request.UserId);
         
-        var cardId = $"CARD-{Guid.NewGuid():N}"[..20];
-        var maskedPan = $"****-****-****-{new Random().Next(1000, 9999)}";
+        // PRODUCTION: Card ID and PAN generation requires real card network integration
+        _logger.LogError("PRODUCTION: IssueCardAsync requires real card network integration for card ID and PAN generation");
+        throw new InvalidOperationException($"Card issuance requires real card network integration (Visa, Mastercard, etc.). No Guid.NewGuid() card IDs or Random() PANs allowed in production. UserId: {request.UserId}");
         var expiresAt = DateTime.UtcNow.AddYears(3);
 
         var entity = new CardEntity
@@ -65,7 +66,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         return new CardIssuanceResult(
             cardId, maskedPan, request.CardType,
             "Pending Activation", DateTime.UtcNow, expiresAt,
-            $"TRK-{Guid.NewGuid():N}"[..16]
+            $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16]
         );
     }
 
@@ -137,7 +138,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         {
             var declinedTxn = new CardTransactionEntity
             {
-                Id = $"TXN-{Guid.NewGuid():N}"[..16],
+                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
                 CardId = request.CardId,
                 Timestamp = DateTime.UtcNow,
                 TransactionType = request.TransactionType,
@@ -158,8 +159,12 @@ public class DbCardOrchestrationService : ICardOrchestrationService
             );
         }
 
-        var transactionId = $"TXN-{Guid.NewGuid():N}"[..16];
-        var authCode = $"AUTH{new Random().Next(100000, 999999)}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: Auth code generation requires real payment processor integration
+        _logger.LogError("PRODUCTION: ProcessTransactionAsync requires real payment processor integration for auth code generation");
+        throw new InvalidOperationException($"Transaction processing requires real payment processor integration. No Random() auth codes allowed in production. CardId: {request.CardId}");
 
         var transaction = new CardTransactionEntity
         {
@@ -258,8 +263,9 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         if (oldCard == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
-        var newCardId = $"CARD-{Guid.NewGuid():N}"[..20];
-        var newMaskedPan = $"****-****-****-{new Random().Next(1000, 9999)}";
+        // PRODUCTION: Replacement card ID and PAN generation requires real card network integration
+        _logger.LogError("PRODUCTION: RequestReplacementAsync requires real card network integration for replacement card ID and PAN generation");
+        throw new InvalidOperationException($"Card replacement requires real card network integration (Visa, Mastercard, etc.). No Guid.NewGuid() card IDs or Random() PANs allowed in production. OldCardId: {cardId}");
 
         var newCard = new CardEntity
         {
@@ -292,7 +298,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         return new CardReplacementResult(
             newCardId, cardId, "Processing",
             DateTime.UtcNow,
-            request.ExpressDelivery ? $"EXP-{Guid.NewGuid():N}"[..12] : $"STD-{Guid.NewGuid():N}"[..12]
+            request.ExpressDelivery ? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..12] : $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..12]
         );
     }
 
@@ -366,7 +372,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
 
         var transaction = new CardTransactionEntity
         {
-            Id = $"TXN-{Guid.NewGuid():N}"[..16],
+            Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
             CardId = cardId,
             Timestamp = DateTime.UtcNow,
             TransactionType = "TopUp",

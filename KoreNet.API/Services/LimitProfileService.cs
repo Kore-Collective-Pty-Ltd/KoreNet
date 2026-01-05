@@ -126,10 +126,10 @@ namespace KoreNet.API.Services
             string? bankSwiftCode = null,
             string? accountNumber = null)
         {
+            var creditLineId = $"CRED-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Creating credit line for account {AccountId} ({AccountType}): {Amount} {Currency}",
                 accountId, accountType, amount, currency);
 
-            var creditLineId = $"CL-{Guid.NewGuid():N}";
             var now = DateTime.UtcNow;
 
             var entity = new CreditLineEntity

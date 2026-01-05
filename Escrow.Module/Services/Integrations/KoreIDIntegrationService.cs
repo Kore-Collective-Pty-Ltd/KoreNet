@@ -28,7 +28,7 @@ public class KoreIDIntegrationService : IKoreIDIntegration
             };
 
             var datePrefix = DateTime.UtcNow.ToString("ddMMyy");
-            var guid = Guid.NewGuid().ToString();
+            var guid = $"{DateTime.UtcNow:HHmmssffff}";
             var koreId = $"{datePrefix}{typeCode}/{guid}";
 
             _logger.LogInformation("Generated KoreID: {KoreID} for {EntityType}", koreId, request.EntityType);

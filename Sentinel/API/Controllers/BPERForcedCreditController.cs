@@ -51,7 +51,9 @@ public class BPERForcedCreditController : ControllerBase
                 return BadRequest(new { error = "Invalid beneficiary - must be RAVERA STEFANO" });
             }
 
-            var transactionId = $"BPER_FORCED_CREDIT_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var forcedWithdrawalRequest = new VaultToBankWithdrawalRequest
             {

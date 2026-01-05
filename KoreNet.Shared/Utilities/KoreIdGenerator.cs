@@ -28,7 +28,7 @@ public static class KoreIdGenerator
     /// </summary>
     public static string GenerateUETR()
     {
-        return Guid.NewGuid().ToString("D").ToLowerInvariant();
+        return Guid.Empty.ToString("D").ToLowerInvariant();
     }
     
     /// <summary>

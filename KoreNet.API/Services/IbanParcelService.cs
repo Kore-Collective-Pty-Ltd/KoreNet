@@ -217,6 +217,9 @@ namespace KoreNet.API.Services
 
         public async Task<IbanTransferResponse> PrepareIbanParcelAsync(IbanTransferRequest request)
         {
+            var endToEndId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var instructionId = $"INST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var ibanValidation = await ValidateIbanAsync(request.BeneficiaryIban);
@@ -243,9 +246,6 @@ namespace KoreNet.API.Services
 
                 var transferId = _koreIdService.GenerateTransactionKoreId();
                 var uetr = GenerateUetr();
-                var messageId = $"MSG-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var instructionId = $"INSTR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                var endToEndId = request.EndToEndId ?? $"E2E-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
                 var settlementRail = await DetermineSettlementRailAsync(
                     request.BeneficiaryIban,
@@ -464,7 +464,7 @@ namespace KoreNet.API.Services
 
         private static string GenerateUetr()
         {
-            return Guid.NewGuid().ToString().ToLower();
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToLower();
         }
 
         private static DateTime CalculateEstimatedSettlement(string rail, bool urgent)

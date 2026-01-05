@@ -1,4 +1,5 @@
 using Fabric.Data.Entities;
+using Fabric.Data.Entities.Ops;
 
 using System;
 using System.Linq;
@@ -55,7 +56,7 @@ namespace Fabric.Data.Data
         public DbSet<CreditLineEntity> CreditLines { get; set; }
         public DbSet<CreditLineTransactionEntity> CreditLineTransactions { get; set; }
 
-        public DbSet<AuditVisibilityRepairEntity> AuditVisibilityRepairs { get; set; }
+        public DbSet<AuditEventEntity> AuditEvents { get; set; }
 
         public DbSet<KoreIdAnchorEntity> KoreIdAnchors { get; set; }
         public DbSet<BeneficiaryEntity> Beneficiaries { get; set; }
@@ -79,6 +80,33 @@ namespace Fabric.Data.Data
                 // Treasury Ops Contact Register entities
                 public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
                 public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
+
+                // Bond management entities
+                public DbSet<BondRecord> BondRecords { get; set; }
+
+                // Crypto wallet and transaction entities
+                public DbSet<CryptoWalletRecord> CryptoWallets { get; set; }
+                public DbSet<CryptoTransactionRecord> CryptoTransactions { get; set; }
+                public DbSet<CryptoBalanceRecord> CryptoBalances { get; set; }
+                public DbSet<CryptoDepositAddressRecord> CryptoDepositAddresses { get; set; }
+                public DbSet<CryptoExchangeQuoteRecord> CryptoExchangeQuotes { get; set; }
+                public DbSet<CryptoStakingRecord> CryptoStakingRecords { get; set; }
+
+                // Ops Control Plane entities (per KoreNet Ops Control Plane specification)
+                public DbSet<TxnStateEntity> TxnStates { get; set; }
+                public DbSet<TxnStateHistoryEntity> TxnStateHistory { get; set; }
+                public DbSet<EventInboxEntity> EventInbox { get; set; }
+                public DbSet<EventDedupeEntity> EventDedupe { get; set; }
+                public DbSet<BankProfileEntity> BankProfiles { get; set; }
+                public DbSet<BankFeedCursorEntity> BankFeedCursors { get; set; }
+                public DbSet<SentinelRuleEntity> SentinelRules { get; set; }
+                public DbSet<SentinelRuleExecutionEntity> SentinelRuleExecutions { get; set; }
+                public DbSet<ApprovalRequestEntity> ApprovalRequests { get; set; }
+                public DbSet<ApprovalStepEntity> ApprovalSteps { get; set; }
+                public DbSet<ApprovalAuditHashEntity> ApprovalAuditHashes { get; set; }
+                public DbSet<EvidencePackEntity> EvidencePacks { get; set; }
+                public DbSet<NotificationOutboxEntity> NotificationOutbox { get; set; }
+                public DbSet<EscalationRecordEntity> EscalationRecords { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -1028,6 +1056,550 @@ namespace Fabric.Data.Data
 
             model.Entity<TreasuryOpsOutreachEntity>()
                 .HasIndex(o => new { o.ContactId, o.CreatedAt });
+
+            // BondRecord configuration
+            model.Entity<BondRecord>()
+                .HasKey(b => b.Id);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.BondId)
+                .IsUnique();
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.BondType);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.Beneficiary);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.Counterparty);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.Status);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.IsActive);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.VaultId);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => b.MaturityDate);
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => new { b.Status, b.IsActive });
+
+            model.Entity<BondRecord>()
+                .HasIndex(b => new { b.Beneficiary, b.Status });
+
+            model.Entity<BondRecord>()
+                .Property(b => b.FaceValue)
+                .HasPrecision(18, 2);
+
+            model.Entity<BondRecord>()
+                .Property(b => b.LloydsCoverageAmount)
+                .HasPrecision(18, 2);
+
+            model.Entity<BondRecord>()
+                .Property(b => b.LloydsMaxValue)
+                .HasPrecision(18, 2);
+
+            model.Entity<BondRecord>()
+                .Property(b => b.BinanceCurrentPrice)
+                .HasPrecision(18, 8);
+
+            model.Entity<BondRecord>()
+                .Property(b => b.BinanceVolume24h)
+                .HasPrecision(18, 2);
+
+            // CryptoWalletRecord configuration
+            model.Entity<CryptoWalletRecord>()
+                .HasKey(w => w.Id);
+
+            model.Entity<CryptoWalletRecord>()
+                .HasIndex(w => w.WalletId)
+                .IsUnique();
+
+            model.Entity<CryptoWalletRecord>()
+                .HasIndex(w => w.UserId);
+
+            model.Entity<CryptoWalletRecord>()
+                .HasIndex(w => w.VaultId);
+
+            model.Entity<CryptoWalletRecord>()
+                .HasIndex(w => w.Status);
+
+            // CryptoTransactionRecord configuration
+            model.Entity<CryptoTransactionRecord>()
+                .HasKey(t => t.Id);
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.TransactionId)
+                .IsUnique();
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.TxHash);
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.WalletId);
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.Status);
+
+            model.Entity<CryptoTransactionRecord>()
+                .HasIndex(t => t.CreatedAt);
+
+            model.Entity<CryptoTransactionRecord>()
+                .Property(t => t.Amount)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoTransactionRecord>()
+                .Property(t => t.Fee)
+                .HasPrecision(28, 18);
+
+            // CryptoBalanceRecord configuration
+            model.Entity<CryptoBalanceRecord>()
+                .HasKey(b => b.Id);
+
+            model.Entity<CryptoBalanceRecord>()
+                .HasIndex(b => new { b.WalletId, b.Symbol })
+                .IsUnique();
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.TotalBalance)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.AvailableBalance)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.PendingBalance)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.StakedBalance)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoBalanceRecord>()
+                .Property(b => b.UsdValue)
+                .HasPrecision(18, 2);
+
+            // CryptoDepositAddressRecord configuration
+            model.Entity<CryptoDepositAddressRecord>()
+                .HasKey(a => a.Id);
+
+            model.Entity<CryptoDepositAddressRecord>()
+                .HasIndex(a => a.WalletId);
+
+            model.Entity<CryptoDepositAddressRecord>()
+                .HasIndex(a => a.Address);
+
+            model.Entity<CryptoDepositAddressRecord>()
+                .HasIndex(a => new { a.WalletId, a.Network });
+
+            // CryptoExchangeQuoteRecord configuration
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .HasKey(q => q.Id);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .HasIndex(q => q.QuoteId)
+                .IsUnique();
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .HasIndex(q => q.Status);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .Property(q => q.FromAmount)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .Property(q => q.ToAmount)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .Property(q => q.ExchangeRate)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoExchangeQuoteRecord>()
+                .Property(q => q.Fee)
+                .HasPrecision(28, 18);
+
+            // CryptoStakingRecord configuration
+            model.Entity<CryptoStakingRecord>()
+                .HasKey(s => s.Id);
+
+            model.Entity<CryptoStakingRecord>()
+                .HasIndex(s => s.StakingId)
+                .IsUnique();
+
+            model.Entity<CryptoStakingRecord>()
+                .HasIndex(s => s.WalletId);
+
+            model.Entity<CryptoStakingRecord>()
+                .HasIndex(s => s.Status);
+
+            model.Entity<CryptoStakingRecord>()
+                .Property(s => s.Amount)
+                .HasPrecision(28, 18);
+
+            model.Entity<CryptoStakingRecord>()
+                .Property(s => s.Apy)
+                .HasPrecision(10, 4);
+
+            model.Entity<CryptoStakingRecord>()
+                .Property(s => s.RewardsEarned)
+                .HasPrecision(28, 18);
+
+            // =====================================================
+            // OPS CONTROL PLANE ENTITIES (Schema: ops)
+            // Per KoreNet Ops Control Plane specification
+            // =====================================================
+
+            // TxnState configuration
+            model.Entity<TxnStateEntity>(entity =>
+            {
+                entity.ToTable("txn_state", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.KoreId).IsUnique();
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.CurrentState);
+                entity.HasIndex(e => e.TransactionId);
+                entity.HasIndex(e => e.ProviderId);
+                entity.HasIndex(e => e.BankCode);
+                entity.HasIndex(e => e.Uetr);
+                entity.HasIndex(e => e.BeneficiaryId);
+                entity.HasIndex(e => e.SourceVaultId);
+                entity.HasIndex(e => e.CaseId);
+                entity.HasIndex(e => e.FreezeId);
+                entity.HasIndex(e => e.SlaBreached);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.CurrentState, e.SlaBreached });
+                entity.HasIndex(e => new { e.BankCode, e.CurrentState });
+                entity.HasIndex(e => new { e.ProviderId, e.CurrentState });
+                entity.Property(e => e.Amount).HasPrecision(18, 4);
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.RowVersion).IsRowVersion();
+            });
+
+            // TxnStateHistory configuration
+            model.Entity<TxnStateHistoryEntity>(entity =>
+            {
+                entity.ToTable("txn_state_history", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.TxnStateId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.FromState);
+                entity.HasIndex(e => e.ToState);
+                entity.HasIndex(e => e.TriggerEventType);
+                entity.HasIndex(e => e.TransitionAt);
+                entity.HasIndex(e => e.IsValidTransition);
+                entity.HasIndex(e => e.RuleId);
+                entity.HasIndex(e => new { e.KoreId, e.TransitionAt });
+                entity.HasIndex(e => new { e.TxnStateId, e.TransitionAt });
+                entity.Property(e => e.SnapshotJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.TxnState)
+                    .WithMany()
+                    .HasForeignKey(e => e.TxnStateId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // EventInbox configuration
+            model.Entity<EventInboxEntity>(entity =>
+            {
+                entity.ToTable("event_inbox", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.EventId).IsUnique();
+                entity.HasIndex(e => e.EventType);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.ReceivedAt);
+                entity.HasIndex(e => e.ProcessedAt);
+                entity.HasIndex(e => e.DeadLettered);
+                entity.HasIndex(e => e.NextRetryAt);
+                entity.HasIndex(e => e.IdempotencyKey);
+                entity.HasIndex(e => new { e.Status, e.NextRetryAt });
+                entity.HasIndex(e => new { e.EventType, e.KoreId });
+                entity.HasIndex(e => new { e.KoreId, e.ReceivedAt });
+                entity.Property(e => e.PayloadJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.RowVersion).IsRowVersion();
+            });
+
+            // EventDedupe configuration
+            model.Entity<EventDedupeEntity>(entity =>
+            {
+                entity.ToTable("event_dedupe", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.EventId);
+                entity.HasIndex(e => e.DedupeHash).IsUnique();
+                entity.HasIndex(e => e.IdempotencyKey);
+                entity.HasIndex(e => e.FirstSeenAt);
+                entity.HasIndex(e => e.ExpiresAt);
+                entity.HasIndex(e => new { e.EventType, e.KoreId, e.CorrelationId });
+            });
+
+            // BankProfile configuration
+            model.Entity<BankProfileEntity>(entity =>
+            {
+                entity.ToTable("bank_profile", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.BankCode).IsUnique();
+                entity.HasIndex(e => e.SwiftBic);
+                entity.HasIndex(e => e.IsActive);
+                entity.HasIndex(e => e.FeedType);
+                entity.HasIndex(e => new { e.BankCode, e.IsActive });
+                entity.Property(e => e.CorrelationOrderJson).HasColumnType("jsonb");
+                entity.Property(e => e.ParsingRegexJson).HasColumnType("jsonb");
+                entity.Property(e => e.EscalationMatrixJson).HasColumnType("jsonb");
+                entity.Property(e => e.SupportedCurrenciesJson).HasColumnType("jsonb");
+                entity.Property(e => e.NotificationChannelsJson).HasColumnType("jsonb");
+                entity.Property(e => e.OperationsHoursJson).HasColumnType("jsonb");
+                entity.Property(e => e.HolidayCalendarJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MaxTransactionAmount).HasPrecision(18, 4);
+                entity.Property(e => e.DailyLimit).HasPrecision(18, 4);
+                entity.Property(e => e.RowVersion).IsRowVersion();
+            });
+
+            // BankFeedCursor configuration
+            model.Entity<BankFeedCursorEntity>(entity =>
+            {
+                entity.ToTable("bank_feed_cursor", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.BankProfileId);
+                entity.HasIndex(e => e.BankCode);
+                entity.HasIndex(e => e.AccountNumber);
+                entity.HasIndex(e => e.LastPollAt);
+                entity.HasIndex(e => e.IsPaused);
+                entity.HasIndex(e => new { e.BankCode, e.AccountNumber }).IsUnique();
+                entity.HasIndex(e => new { e.BankProfileId, e.AccountNumber });
+                entity.Property(e => e.LastClosingBalance).HasPrecision(18, 4);
+                entity.Property(e => e.CursorMetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.RowVersion).IsRowVersion();
+                entity.HasOne(e => e.BankProfile)
+                    .WithMany()
+                    .HasForeignKey(e => e.BankProfileId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // SentinelRule configuration
+            model.Entity<SentinelRuleEntity>(entity =>
+            {
+                entity.ToTable("sentinel_rule", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.RuleCode).IsUnique();
+                entity.HasIndex(e => e.RuleCategory);
+                entity.HasIndex(e => e.RuleType);
+                entity.HasIndex(e => e.IsEnabled);
+                entity.HasIndex(e => e.Priority);
+                entity.HasIndex(e => e.EffectiveFrom);
+                entity.HasIndex(e => e.EffectiveUntil);
+                entity.HasIndex(e => new { e.IsEnabled, e.Priority });
+                entity.HasIndex(e => new { e.RuleCategory, e.IsEnabled });
+                entity.Property(e => e.TriggerEventTypesJson).HasColumnType("jsonb");
+                entity.Property(e => e.ConditionParametersJson).HasColumnType("jsonb");
+                entity.Property(e => e.ActionParametersJson).HasColumnType("jsonb");
+                entity.Property(e => e.BankCodesJson).HasColumnType("jsonb");
+                entity.Property(e => e.ProviderIdsJson).HasColumnType("jsonb");
+                entity.Property(e => e.CurrenciesJson).HasColumnType("jsonb");
+                entity.Property(e => e.ApprovalRolesJson).HasColumnType("jsonb");
+                entity.Property(e => e.NotificationChannelsJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MinAmount).HasPrecision(18, 4);
+                entity.Property(e => e.MaxAmount).HasPrecision(18, 4);
+                entity.Property(e => e.RowVersion).IsRowVersion();
+            });
+
+            // SentinelRuleExecution configuration
+            model.Entity<SentinelRuleExecutionEntity>(entity =>
+            {
+                entity.ToTable("sentinel_rule_execution", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.RuleId);
+                entity.HasIndex(e => e.RuleCode);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.TxnStateId);
+                entity.HasIndex(e => e.TriggerEventId);
+                entity.HasIndex(e => e.EvaluatedAt);
+                entity.HasIndex(e => e.ConditionMet);
+                entity.HasIndex(e => e.ActionExecuted);
+                entity.HasIndex(e => e.CreatedCaseId);
+                entity.HasIndex(e => e.CreatedFreezeId);
+                entity.HasIndex(e => new { e.RuleId, e.EvaluatedAt });
+                entity.HasIndex(e => new { e.KoreId, e.EvaluatedAt });
+                entity.Property(e => e.ConditionEvaluationJson).HasColumnType("jsonb");
+                entity.Property(e => e.ActionOutputJson).HasColumnType("jsonb");
+                entity.Property(e => e.NotificationsSentJson).HasColumnType("jsonb");
+                entity.Property(e => e.ExecutionContextJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Rule)
+                    .WithMany()
+                    .HasForeignKey(e => e.RuleId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.TxnState)
+                    .WithMany()
+                    .HasForeignKey(e => e.TxnStateId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ApprovalRequest configuration
+            model.Entity<ApprovalRequestEntity>(entity =>
+            {
+                entity.ToTable("approval_request", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.ApprovalRequestId).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.TransactionId);
+                entity.HasIndex(e => e.CaseId);
+                entity.HasIndex(e => e.FreezeId);
+                entity.HasIndex(e => e.ApprovalType);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.RequestedAt);
+                entity.HasIndex(e => e.ExpiresAt);
+                entity.HasIndex(e => e.Priority);
+                entity.HasIndex(e => e.RequestedByUserId);
+                entity.HasIndex(e => new { e.Status, e.ExpiresAt });
+                entity.HasIndex(e => new { e.ApprovalType, e.Status });
+                entity.Property(e => e.ApprovalChainJson).HasColumnType("jsonb");
+                entity.Property(e => e.ContextJson).HasColumnType("jsonb");
+                entity.Property(e => e.SupportingDocumentsJson).HasColumnType("jsonb");
+                entity.Property(e => e.ResubmitRequirementsJson).HasColumnType("jsonb");
+                entity.Property(e => e.ConditionsJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.Amount).HasPrecision(18, 4);
+                entity.Property(e => e.RowVersion).IsRowVersion();
+            });
+
+            // ApprovalStep configuration
+            model.Entity<ApprovalStepEntity>(entity =>
+            {
+                entity.ToTable("approval_step", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.ApprovalRequestId);
+                entity.HasIndex(e => e.RequiredRole);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.ApproverUserId);
+                entity.HasIndex(e => e.ProcessedAt);
+                entity.HasIndex(e => new { e.ApprovalRequestId, e.StepNumber }).IsUnique();
+                entity.HasIndex(e => new { e.RequiredRole, e.Status });
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.ApprovalRequest)
+                    .WithMany()
+                    .HasForeignKey(e => e.ApprovalRequestId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ApprovalAuditHash configuration
+            model.Entity<ApprovalAuditHashEntity>(entity =>
+            {
+                entity.ToTable("approval_audit_hash", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.ApprovalRequestId);
+                entity.HasIndex(e => e.ApprovalStepId);
+                entity.HasIndex(e => e.ChainHash);
+                entity.HasIndex(e => e.ActionTimestamp);
+                entity.HasIndex(e => e.BlockchainAnchorTx);
+                entity.HasIndex(e => new { e.ApprovalRequestId, e.SequenceNumber }).IsUnique();
+                entity.Property(e => e.DataSnapshotJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.ApprovalRequest)
+                    .WithMany()
+                    .HasForeignKey(e => e.ApprovalRequestId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.ApprovalStep)
+                    .WithMany()
+                    .HasForeignKey(e => e.ApprovalStepId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // EvidencePack configuration
+            model.Entity<EvidencePackEntity>(entity =>
+            {
+                entity.ToTable("evidence_pack", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.EvidencePackId).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.TransactionId);
+                entity.HasIndex(e => e.CaseId);
+                entity.HasIndex(e => e.FreezeId);
+                entity.HasIndex(e => e.MismatchId);
+                entity.HasIndex(e => e.PackType);
+                entity.HasIndex(e => e.PackHash);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.LegalHold);
+                entity.HasIndex(e => e.ExpiresAt);
+                entity.HasIndex(e => e.BlockchainAnchorTx);
+                entity.HasIndex(e => new { e.PackType, e.CreatedAt });
+                entity.Property(e => e.ContentsManifestJson).HasColumnType("jsonb");
+                entity.Property(e => e.AuthorizedUsersJson).HasColumnType("jsonb");
+                entity.Property(e => e.AccessLogJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.RowVersion).IsRowVersion();
+            });
+
+            // NotificationOutbox configuration
+            model.Entity<NotificationOutboxEntity>(entity =>
+            {
+                entity.ToTable("notification_outbox", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.NotificationId).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.CaseId);
+                entity.HasIndex(e => e.ApprovalRequestId);
+                entity.HasIndex(e => e.NotificationType);
+                entity.HasIndex(e => e.Channel);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.Priority);
+                entity.HasIndex(e => e.ScheduledAt);
+                entity.HasIndex(e => e.SentAt);
+                entity.HasIndex(e => e.NextRetryAt);
+                entity.HasIndex(e => new { e.Status, e.ScheduledAt });
+                entity.HasIndex(e => new { e.Status, e.NextRetryAt });
+                entity.HasIndex(e => new { e.Channel, e.Status });
+                entity.Property(e => e.TemplateDataJson).HasColumnType("jsonb");
+                entity.Property(e => e.ExternalResponseJson).HasColumnType("jsonb");
+                entity.Property(e => e.AttachmentsJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.RowVersion).IsRowVersion();
+            });
+
+            // EscalationRecord configuration
+            model.Entity<EscalationRecordEntity>(entity =>
+            {
+                entity.ToTable("escalation_record", "ops");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.EscalationId).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.TxnStateId);
+                entity.HasIndex(e => e.CaseId);
+                entity.HasIndex(e => e.EscalationType);
+                entity.HasIndex(e => e.EscalationCategory);
+                entity.HasIndex(e => e.EscalatedAt);
+                entity.HasIndex(e => e.NewLevel);
+                entity.HasIndex(e => e.Resolved);
+                entity.HasIndex(e => e.SlaBreached);
+                entity.HasIndex(e => e.BankCode);
+                entity.HasIndex(e => e.ProviderId);
+                entity.HasIndex(e => new { e.EscalationType, e.EscalatedAt });
+                entity.HasIndex(e => new { e.Resolved, e.EscalatedAt });
+                entity.HasIndex(e => new { e.NewLevel, e.Resolved });
+                entity.Property(e => e.NotificationsSentJson).HasColumnType("jsonb");
+                entity.Property(e => e.ActionsTakenJson).HasColumnType("jsonb");
+                entity.Property(e => e.ContextSnapshotJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.Amount).HasPrecision(18, 4);
+                entity.HasOne(e => e.TxnState)
+                    .WithMany()
+                    .HasForeignKey(e => e.TxnStateId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
         }
     }
 }

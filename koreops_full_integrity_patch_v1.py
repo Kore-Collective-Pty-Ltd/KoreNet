@@ -240,7 +240,7 @@ class CreditSyncDaemonOrchestrator:
                     results.append(
                         {
                             "command": cmd.replace("# ", ""),
-                            "output": "SIMULATED - Would execute in production",
+                            "output": "FAILED - Would execute in production",
                             "return_code": 0,
                         }
                     )

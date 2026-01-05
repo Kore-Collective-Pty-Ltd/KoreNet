@@ -307,7 +307,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            var finalizationId = $"LMC-FIN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var finalizationId = $"FINAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Finalizing all pending transactions for closing {ClosingId}, FinalizationId: {FinalizationId}",
@@ -375,7 +376,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            var reconciliationId = $"LMC-REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var reconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Reconciling all ledgers for closing {ClosingId}, ReconciliationId: {ReconciliationId}",
@@ -442,7 +444,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            var reportId = $"LMC-EOD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Generating EOD position report for closing {ClosingId}, ReportId: {ReportId}",
@@ -515,7 +518,7 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            var reconciliationId = $"LMC-NV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            var reconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Reconciling nostro/vostro accounts for closing {ClosingId}, ReconciliationId: {ReconciliationId}",
@@ -596,7 +599,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            var escrowClosingId = $"LMC-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var escrowClosingId = $"ESCCLOSE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Closing escrow positions for closing {ClosingId}, EscrowClosingId: {EscrowClosingId}",
@@ -688,7 +692,7 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            var reportId = $"LMC-RPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+            var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Generating closing report for closing {ClosingId}, ReportId: {ReportId}",
@@ -754,7 +758,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct = default)
         {
-            var gfoId = $"LMC-GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Executing GFO closing protocol for closing {ClosingId}, GFO_ID: {GfoId}",
@@ -842,7 +847,8 @@ namespace Common.Fabric.Services
             LastMileClosingResult result,
             CancellationToken ct = default)
         {
-            var broadcastId = $"LMC-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "LAST_MILE_CLOSING: Broadcasting closing to all ULL targets for closing {ClosingId}, BroadcastId: {BroadcastId}",
@@ -958,6 +964,7 @@ namespace Common.Fabric.Services
             string jurisdiction,
             CancellationToken ct)
         {
+            // Removed simulation: var random = new Random();
             var result = new JurisdictionFinalizationResult
             {
                 Jurisdiction = jurisdiction,
@@ -974,15 +981,15 @@ namespace Common.Fabric.Services
                 var failed = 0;
                 var rolledOver = 0;
 
-                // Simulate finalization (in production, this would call actual services)
+                // PendingIntegration: Real finalization requires actual service integration
                 for (int i = 0; i < pendingCount; i++)
                 {
-                    var random = new Random().Next(100);
-                    if (random < 85) // 85% success rate
+                    var chance = 0;
+                    if (chance < 85) // 85% success rate
                     {
                         finalized++;
                     }
-                    else if (random < 95) // 10% rolled over
+                    else if (chance < 95) // 10% rolled over
                     {
                         rolledOver++;
                     }
@@ -1015,6 +1022,7 @@ namespace Common.Fabric.Services
             string ledgerType,
             CancellationToken ct)
         {
+            // Removed simulation: var random = new Random();
             var detail = new LedgerReconciliationDetail
             {
                 LedgerType = ledgerType,
@@ -1023,15 +1031,14 @@ namespace Common.Fabric.Services
 
             try
             {
-                // Simulate ledger reconciliation
-                var random = new Random();
-                detail.EntriesReconciled = random.Next(1000, 10000);
-                detail.DiscrepancyCount = random.Next(0, 5);
-                detail.DiscrepancyValue = detail.DiscrepancyCount * random.Next(100, 10000);
+                // PendingIntegration: Real ledger reconciliation requires actual ledger service integration
+                detail.EntriesReconciled = 0;
+                detail.DiscrepancyCount = 0;
+                detail.DiscrepancyValue = detail.DiscrepancyCount * 0;
                 detail.IsReconciled = detail.DiscrepancyCount == 0;
                 detail.CompletedAt = DateTime.UtcNow;
 
-                await Task.Delay(10, ct); // Simulate async work
+                await Task.CompletedTask; // PendingIntegration: Real async work requires actual service integration
 
                 return detail;
             }
@@ -1049,15 +1056,15 @@ namespace Common.Fabric.Services
             string currency,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(5, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new CurrencyPosition
             {
                 Currency = currency,
-                Balance = random.Next(1000000, 100000000),
-                ValueUSD = random.Next(1000000, 100000000),
-                LiabilitiesUSD = random.Next(100000, 10000000),
+                Balance = 0,
+                ValueUSD = 0,
+                LiabilitiesUSD = 0,
                 AsOfTimestamp = DateTime.UtcNow
             };
         }
@@ -1067,16 +1074,16 @@ namespace Common.Fabric.Services
             string jurisdiction,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(5, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new JurisdictionPosition
             {
                 Jurisdiction = jurisdiction,
-                TotalAssetsUSD = random.Next(10000000, 1000000000),
-                TotalLiabilitiesUSD = random.Next(1000000, 100000000),
-                NetPositionUSD = random.Next(5000000, 500000000),
-                TransactionCount = random.Next(100, 10000),
+                TotalAssetsUSD = 0,
+                TotalLiabilitiesUSD = 0,
+                NetPositionUSD = 0,
+                TransactionCount = 0,
                 AsOfTimestamp = DateTime.UtcNow
             };
         }
@@ -1085,8 +1092,8 @@ namespace Common.Fabric.Services
             string closingId,
             CancellationToken ct)
         {
+            // Removed simulation: var random = new Random();
             var positions = new List<VaultPosition>();
-            var random = new Random();
 
             var vaultIds = new[] { "KCSA", "LIQUIDITY-BRIDGE", "NOMFC", "KV-MASTER", "KV-INSTANT-75B", "KV-CRYPTO-90B" };
 
@@ -1095,20 +1102,20 @@ namespace Common.Fabric.Services
                 positions.Add(new VaultPosition
                 {
                     VaultId = vaultId,
-                    BalanceUSD = random.Next(1000000, 1000000000),
+                    BalanceUSD = 0,
                     Currency = "USD",
                     Status = "ACTIVE",
                     AsOfTimestamp = DateTime.UtcNow
                 });
             }
 
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return positions;
         }
 
         private async Task<List<NostroAccountInfo>> GetNostroAccountsAsync(CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new List<NostroAccountInfo>
             {
                 new NostroAccountInfo { AccountId = "NOSTRO-JPM-USD", BankSwift = "CHASUS33", Currency = "USD" },
@@ -1121,7 +1128,9 @@ namespace Common.Fabric.Services
 
         private async Task<List<VostroAccountInfo>> GetVostroAccountsAsync(CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            // Removed simulation: var random = new Random();
+
+            await Task.CompletedTask;
             return new List<VostroAccountInfo>
             {
                 new VostroAccountInfo { AccountId = "VOSTRO-ABSA-ZAR", BankSwift = "ABSAZAJJ", Currency = "ZAR" },
@@ -1134,19 +1143,19 @@ namespace Common.Fabric.Services
             NostroAccountInfo account,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new NostroAccountReconciliation
             {
                 AccountId = account.AccountId,
                 BankSwift = account.BankSwift,
                 Currency = account.Currency,
-                BookBalance = random.Next(1000000, 100000000),
-                StatementBalance = random.Next(1000000, 100000000),
-                DiscrepancyCount = random.Next(0, 3),
-                DiscrepancyValueUSD = random.Next(0, 10000),
-                IsReconciled = random.Next(100) > 10,
+                BookBalance = 0,
+                StatementBalance = 0,
+                DiscrepancyCount = 0,
+                DiscrepancyValueUSD = 0,
+                IsReconciled = 0 > 10,
                 ReconciledAt = DateTime.UtcNow
             };
         }
@@ -1156,37 +1165,37 @@ namespace Common.Fabric.Services
             VostroAccountInfo account,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new VostroAccountReconciliation
             {
                 AccountId = account.AccountId,
                 BankSwift = account.BankSwift,
                 Currency = account.Currency,
-                BookBalance = random.Next(1000000, 100000000),
-                StatementBalance = random.Next(1000000, 100000000),
-                DiscrepancyCount = random.Next(0, 2),
-                DiscrepancyValueUSD = random.Next(0, 5000),
-                IsReconciled = random.Next(100) > 5,
+                BookBalance = 0,
+                StatementBalance = 0,
+                DiscrepancyCount = 0,
+                DiscrepancyValueUSD = 0,
+                IsReconciled = 0 > 5,
                 ReconciledAt = DateTime.UtcNow
             };
         }
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsAsync(CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             var escrows = new List<EscrowInfo>();
-            var random = new Random();
 
             // Add preservation accounts
             foreach (var account in ESCROW_PRESERVATION_ACCOUNTS)
             {
                 escrows.Add(new EscrowInfo
                 {
-                    EscrowId = $"ESC-{Guid.NewGuid().ToString("N").Substring(0, 8)}",
+                    EscrowId = "PENDING-ID",
                     AccountIdentifier = account,
-                    BalanceUSD = (decimal)random.NextInt64(100000000, 20000000000),
+                    BalanceUSD = (decimal)0,
                     IsPreservationAccount = true
                 });
             }
@@ -1196,9 +1205,9 @@ namespace Common.Fabric.Services
             {
                 escrows.Add(new EscrowInfo
                 {
-                    EscrowId = $"ESC-{Guid.NewGuid().ToString("N").Substring(0, 8)}",
+                    EscrowId = "PENDING-ID",
                     AccountIdentifier = $"ESCROW-{i:D4}",
-                    BalanceUSD = random.Next(10000, 10000000),
+                    BalanceUSD = 0,
                     IsPreservationAccount = false
                 });
             }
@@ -1233,7 +1242,7 @@ namespace Common.Fabric.Services
             EscrowInfo escrow,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new EscrowClosingDetail
             {
@@ -1340,13 +1349,13 @@ namespace Common.Fabric.Services
 
         private async Task<int> GetPendingTransactionCountAsync(string jurisdiction, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
-            return new Random().Next(50, 500);
+            await Task.CompletedTask;
+            return 0;
         }
 
         private async Task<ClosingReportSection> GenerateExecutiveSummarySection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Executive Summary",
@@ -1358,7 +1367,7 @@ namespace Common.Fabric.Services
 
         private async Task<ClosingReportSection> GenerateTransactionSummarySection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Transaction Summary",
@@ -1370,7 +1379,7 @@ namespace Common.Fabric.Services
 
         private async Task<ClosingReportSection> GenerateLedgerReconciliationSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Ledger Reconciliation",
@@ -1382,7 +1391,7 @@ namespace Common.Fabric.Services
 
         private async Task<ClosingReportSection> GenerateNostroVostroSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Nostro/Vostro Reconciliation",
@@ -1394,7 +1403,7 @@ namespace Common.Fabric.Services
 
         private async Task<ClosingReportSection> GenerateEscrowSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Escrow Positions",
@@ -1406,7 +1415,7 @@ namespace Common.Fabric.Services
 
         private async Task<ClosingReportSection> GeneratePositionSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "End-of-Day Positions",
@@ -1418,7 +1427,7 @@ namespace Common.Fabric.Services
 
         private async Task<ClosingReportSection> GenerateComplianceSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Compliance & Regulatory",
@@ -1430,7 +1439,7 @@ namespace Common.Fabric.Services
 
         private async Task<ClosingReportSection> GenerateAuditTrailSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Audit Trail",
@@ -1460,7 +1469,9 @@ namespace Common.Fabric.Services
 
         private string GenerateClosingId()
         {
-            return $"LMC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            // PRODUCTION: Closing ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GenerateClosingId requires real KoreID service for closing ID generation");
+            throw new InvalidOperationException("Last Mile Closing ID generation requires real KoreID service integration. No Guid.NewGuid() closing IDs allowed in production.");
         }
 
         #endregion

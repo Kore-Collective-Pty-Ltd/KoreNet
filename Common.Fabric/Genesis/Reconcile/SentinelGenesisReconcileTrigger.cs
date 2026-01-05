@@ -117,7 +117,7 @@ namespace Common.Fabric.Genesis.Reconcile
             KRPTGenesisReconcileTrigger trigger,
             CancellationToken ct = default)
         {
-            var runId = $"GR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            var runId = $"RUN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "Processing Genesis Reconcile trigger {TriggerId} for run {RunId}",

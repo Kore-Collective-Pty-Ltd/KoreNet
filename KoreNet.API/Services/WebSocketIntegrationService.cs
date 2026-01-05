@@ -141,7 +141,7 @@ namespace KoreNet.API.Services
                     EventType = eventType,
                     Data = eventData,
                     Timestamp = DateTime.UtcNow,
-                    MessageId = Guid.NewGuid().ToString()
+                    MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 };
 
                 var subscribedClients = _clients.Values

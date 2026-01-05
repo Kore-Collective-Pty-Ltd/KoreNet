@@ -44,7 +44,7 @@ namespace KoreNet.API.Services
             DeploymentConfiguration config,
             CancellationToken ct = default)
         {
-            var deploymentId = Guid.NewGuid().ToString("N");
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting deployment {DeploymentId} for environment {Environment}",
                 deploymentId, config.Environment);
 

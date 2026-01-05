@@ -80,7 +80,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new GBCCFinalHandoverResult
             {
-                HandoverCompletionId = $"GBCC-FINAL-HANDOVER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                HandoverCompletionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -223,7 +223,7 @@ namespace Common.Fabric.GBCC
         {
             var posture = new SentinelKRPTPosture
             {
-                PostureId = $"SENTINEL-POSTURE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                PostureId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SentinelMode = SentinelMode.EXECUTE_WITH_HUMAN_ACK,
                 KRPTTiersArmed = new List<string> { "A" },
                 KRPTTiersMonitorOnly = new List<string> { "B", "C" },
@@ -265,7 +265,7 @@ namespace Common.Fabric.GBCC
         {
             var certificate = new GBCCTierAOperationalCertificate
             {
-                CertificateId = $"GBCC-CERT-TIER-A-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                CertificateId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 CertificateType = "GBCC_TIER_A_OPERATIONAL_HANDOVER",
                 CertificateStatus = "ACTIVE",
                 TiersCovered = new List<string> { "A" },
@@ -314,7 +314,7 @@ namespace Common.Fabric.GBCC
         {
             var notice = new GBCCHandoverCompletionNotice
             {
-                NoticeId = $"GBCC-NOTICE-COMPLETION-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                NoticeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NoticeType = "HANDOVER_COMPLETION",
                 Subject = "GBCC Final Handover Completion Notice",
                 Message = "GBCC Tiers C, B, and A are formally handed over. " +

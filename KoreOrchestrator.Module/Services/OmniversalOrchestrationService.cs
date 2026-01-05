@@ -51,7 +51,9 @@ public class OmniversalOrchestrationService : IOmniversalOrchestrationService
 
     public async Task<E2EPaymentResponse> ExecuteE2EPaymentAsync(E2EPaymentRequest request, CancellationToken ct = default)
     {
-        var correlationId = Guid.NewGuid().ToString();
+        // PRODUCTION: Correlation ID generation requires real KoreID service integration
+        _msLogger.LogError("PRODUCTION: ExecuteE2EPaymentAsync requires real KoreID service for correlation ID generation");
+        throw new InvalidOperationException("E2E Payment execution requires real KoreID service integration for correlation ID generation. No Guid.NewGuid() correlation IDs allowed in production.");
         var response = new E2EPaymentResponse
         {
             KoreId = request.KoreId,
@@ -191,7 +193,8 @@ public class OmniversalOrchestrationService : IOmniversalOrchestrationService
                 CorrelationId = correlationId,
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
-                Trn = $"TRN{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(1000, 9999)}",
+                // PRODUCTION: TRN generation requires real KoreID service integration
+                Trn = throw new InvalidOperationException("TRN generation requires real KoreID service integration. No Random() TRNs allowed in production."),
                 Amount = request.Amount,
                 Currency = request.Currency,
                 OriginatorAccount = request.OriginatorAccount,

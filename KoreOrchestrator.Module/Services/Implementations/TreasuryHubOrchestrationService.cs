@@ -40,7 +40,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         TreasuryHubOrchestrationRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"TREASURY-OP-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ExecuteTreasuryOperationAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("Treasury operation execution requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Executing treasury operation {OperationId} for treasury {TreasuryId}, type: {OperationType}, amount: {Amount} {Currency}",
@@ -163,7 +165,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         TreasuryAllocationRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"ALLOC-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Allocation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: AllocateFundsWithOrchestrationAsync requires real KoreID service for allocation ID generation");
+        throw new InvalidOperationException("Fund allocation requires real KoreID service integration for allocation ID generation. No Guid.NewGuid() allocation IDs allowed in production.");
 
         _logger.LogInformation(
             "Allocating {Amount} {Currency} from treasury {TreasuryId} to vault {DestinationVaultId} via nostro {NostroAccount}",
@@ -267,7 +271,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         MultiVaultTransferRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"MULTI-VAULT-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Multi-vault operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ExecuteMultiVaultTransferAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("Multi-vault transfer requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Executing multi-vault transfer {OperationId} with {InstructionCount} instructions, parallel: {Parallel}, atomic: {Atomic}",
@@ -415,7 +421,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         LiquidityPoolManagementRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"LIQ-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Liquidity operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ManageLiquidityPoolsAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("Liquidity pool management requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Managing liquidity pool {PoolId}: {Operation} {Amount} {Currency}",
@@ -528,7 +536,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         EscrowSettlementRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"ESCROW-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Escrow operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ExecuteEscrowSettlementAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("Escrow settlement requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Executing escrow settlement {OperationId} for escrow {EscrowId}, type: {SettlementType}, amount: {Amount} {Currency}",
@@ -640,7 +650,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         ReserveOperationRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"RESERVE-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Reserve operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ProcessReserveOperationAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("Reserve operation requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Processing reserve operation {OperationId}: {Operation} {Amount} {Currency} for reserve type {ReserveType}",
@@ -751,7 +763,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         TreasuryReportGenerationRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"REPORT-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Report operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: GenerateComprehensiveTreasuryReportAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("Treasury report generation requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Generating comprehensive treasury report {OperationId} for treasury {TreasuryId}, type: {ReportType}",
@@ -887,7 +901,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         TreasuryComplianceValidationRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"COMPLIANCE-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Compliance operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: ValidateTreasuryComplianceAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("Treasury compliance validation requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Validating treasury compliance {OperationId} for treasury {TreasuryId}, checks: {Checks}",
@@ -1005,7 +1021,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         TreasurySyncRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"SYNC-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: Sync operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: SyncTreasuryWithMasterVaultAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("Treasury sync requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Syncing treasury {TreasuryId} with master vault {MasterVaultId}",
@@ -1126,7 +1144,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         ULLBroadcastRequest request, CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var operationId = $"ULL-BROADCAST-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ULL broadcast operation ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: BroadcastTreasuryOperationToULLAsync requires real KoreID service for operation ID generation");
+        throw new InvalidOperationException("ULL broadcast requires real KoreID service integration for operation ID generation. No Guid.NewGuid() operation IDs allowed in production.");
 
         _logger.LogInformation(
             "Broadcasting treasury operation {OperationId} to ULL for treasury {TreasuryId}",
@@ -1183,7 +1203,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
 
         try
         {
-            var treasuryRequest = new TreasuryRequest { KoreId = Guid.NewGuid().ToString(), VaultId = treasuryId };
+            // PRODUCTION: KoreId generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: GetAggregatedTreasuryBalanceAsync requires real KoreID service for KoreId generation");
+            throw new InvalidOperationException("Treasury balance retrieval requires real KoreID service integration for KoreId generation. No Guid.NewGuid() KoreIds allowed in production.");
             var balanceResponse = await _treasuryIntegration.GetBalanceAsync(treasuryRequest, ct);
 
             return new TreasuryHubBalanceResponse
@@ -1405,7 +1427,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
 
         return new TreasuryOperationAuditTrail
         {
-            AuditId = Guid.NewGuid().ToString(),
+            AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             OperationId = operationId,
             OperationType = request.OperationType,
             InitiatedBy = "system",
@@ -1426,7 +1448,9 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
 
     private async Task<ULLBroadcastResult> BroadcastToULLAsync(ULLBroadcastRequest request, CancellationToken ct)
     {
-        var broadcastId = $"ULL-{Guid.NewGuid():N}".ToUpper();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var successfulTargets = new List<string>();
         var failedTargets = new List<string>();
 

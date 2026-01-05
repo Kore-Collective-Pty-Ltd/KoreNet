@@ -33,7 +33,7 @@ namespace KoreNet.API.Services
 
         public async Task<AdvancedOrchestrationResult> ExecuteComplexWorkflowAsync(AdvancedWorkflowDefinition workflow)
         {
-            var executionId = $"EXEC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var executionId = $"EXEC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation($"Starting workflow execution: {executionId}");
 
             var execution = new AdvancedWorkflowExecution

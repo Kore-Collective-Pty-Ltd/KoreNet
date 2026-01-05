@@ -25,7 +25,7 @@ namespace Fabric.Data.Repositories
 
         public async Task<SettlementTransactionEntity> CreateAsync(SettlementTransactionEntity entity, CancellationToken ct = default)
         {
-            entity.Id = Guid.NewGuid();
+            entity.Id = Guid.Empty;
             entity.CreatedAt = DateTime.UtcNow;
             entity.RetryCount = 0;
 

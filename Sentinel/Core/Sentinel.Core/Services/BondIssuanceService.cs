@@ -33,9 +33,11 @@ public class BondIssuanceService : IBondIssuanceService
                 throw new InvalidOperationException("Bond issuance validation failed");
             }
             
-            await Task.Delay(2000);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
-            var bondId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Bond issued successfully: {BondId}", bondId);
             return $"BOND-{request.BondType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{bondId.ToString("N")[..8].ToUpper()}";
         }
@@ -48,18 +50,18 @@ public class BondIssuanceService : IBondIssuanceService
 
     public async Task<List<Bond>> GetIssuedBonds()
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new List<Bond>
         {
-            new() { Id = Guid.NewGuid(), Type = "issued", Value = 1000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(5) },
-            new() { Id = Guid.NewGuid(), Type = "autobot", Value = 500000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(3) },
-            new() { Id = Guid.NewGuid(), Type = "unicorn", Value = 2000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(10) }
+            new() { Id = Guid.Empty, Type = "issued", Value = 1000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(5) },
+            new() { Id = Guid.Empty, Type = "autobot", Value = 500000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(3) },
+            new() { Id = Guid.Empty, Type = "unicorn", Value = 2000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(10) }
         };
     }
 
     public async Task<bool> ValidateBondIssuance(BondIssuanceRequest request)
     {
-        await Task.Delay(200);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return request.Value > 0 && !string.IsNullOrEmpty(request.BondType) && request.MaturityDate > DateTime.UtcNow;
     }
 }

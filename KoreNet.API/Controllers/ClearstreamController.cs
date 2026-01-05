@@ -73,6 +73,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> RegisterIsin([FromBody] IsinRegistrationRequest request)
         {
+            var clearstreamRef = $"CS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))
@@ -107,7 +108,6 @@ namespace KoreNet.API.Controllers
             }
 
             // Generate Clearstream reference
-            var clearstreamRef = $"CLR-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             var registrationTimestamp = DateTime.UtcNow;
 
             var registration = new ClearstreamRegistration
@@ -305,6 +305,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> RegisterBulk([FromBody] BulkIsinRegistrationRequest request)
         {
+            var clearstreamRef = $"CS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))
@@ -344,7 +345,6 @@ namespace KoreNet.API.Controllers
                     }
 
                     // Generate Clearstream reference
-                    var clearstreamRef = $"CLR-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
                     var registrationTimestamp = DateTime.UtcNow;
 
                     var registration = new ClearstreamRegistration

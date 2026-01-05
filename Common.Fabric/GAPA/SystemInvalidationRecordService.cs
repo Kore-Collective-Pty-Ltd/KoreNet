@@ -99,7 +99,7 @@ namespace Common.Fabric.GAPA
 
                 var invalidation = new SystemInvalidationRecordEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Guid.Empty,
                     InvalidationId = invalidationId,
                     CertificateId = request.CertificateId,
                     CertificateEntityId = certificate.Id,
@@ -312,7 +312,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateInvalidationId()
         {
-            return $"SIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private string ComputeInvalidationHash(SystemInvalidationRecordEntity invalidation)
@@ -400,7 +400,7 @@ namespace Common.Fabric.GAPA
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return "PENDING-ID";
         }
 
         private static string SanitizeForLog(string? input, int maxLength = 128)

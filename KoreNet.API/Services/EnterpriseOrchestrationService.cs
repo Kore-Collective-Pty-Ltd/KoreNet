@@ -34,7 +34,7 @@ namespace KoreNet.API.Services
 
             var result = new EnterpriseOrchestrationResult
             {
-                WorkflowId = Guid.NewGuid().ToString(),
+                WorkflowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 WorkflowName = request.WorkflowName,
                 StartTime = DateTime.UtcNow,
                 Phases = new List<OrchestrationPhase>()

@@ -35,11 +35,11 @@ namespace Common.Fabric.Services
 
         public async Task<HummingbirdTraceResult> GenerateHummingbirdTraceAsync(TraceRequest request, int level, CancellationToken ct = default)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating Hummingbird trace level {Level} for {TransactionId}", level, request.TransactionId);
 
-                var traceId = $"HB-L{level}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var koreId = _koreIdService.GeneratePdfSpecificationKoreId("transaction", request.Currency);
 
                 var trace = new StringBuilder();
@@ -153,11 +153,11 @@ namespace Common.Fabric.Services
 
         public async Task<SniffSniffTraceResult> GenerateSniffSniffTraceAsync(TraceRequest request, int level, CancellationToken ct = default)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating SniffSniff trace level {Level} for {TransactionId}", level, request.TransactionId);
 
-                var traceId = $"SS-L{level}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var koreId = _koreIdService.GeneratePdfSpecificationKoreId("transaction", request.Currency);
 
                 var trace = new StringBuilder();
@@ -261,11 +261,11 @@ namespace Common.Fabric.Services
 
         public async Task<DeepLedgerTraceResult> GenerateDeepLedgerTraceAsync(TraceRequest request, int level, CancellationToken ct = default)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating Deep Ledger trace level {Level} for {TransactionId}", level, request.TransactionId);
 
-                var traceId = $"DL-L{level}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var koreId = _koreIdService.GeneratePdfSpecificationKoreId("transaction", request.Currency);
 
                 var trace = new StringBuilder();
@@ -311,7 +311,7 @@ namespace Common.Fabric.Services
                     trace.AppendLine("--------------------------------------------------------------------------------");
                     trace.AppendLine("                         VAULT LOCAL BANK ID MAPPING");
                     trace.AppendLine("--------------------------------------------------------------------------------");
-                    trace.AppendLine($"Vault ID:             VLT-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}");
+                    trace.AppendLine("PENDING-ID");
                     trace.AppendLine($"Local Bank ID:        LBK-{request.SenderBank?.Substring(0, Math.Min(4, request.SenderBank?.Length ?? 0))}-{DateTime.UtcNow:yyyyMMdd}");
                     trace.AppendLine($"Fund Location:        {request.SenderBank} Settlement Account");
                     trace.AppendLine($"Custody Status:       RELEASED");
@@ -339,7 +339,7 @@ namespace Common.Fabric.Services
                     trace.AppendLine("Sanctions Check:      CLEARED");
                     trace.AppendLine("PEP Check:            CLEARED");
                     trace.AppendLine("KYC Status:           VERIFIED");
-                    trace.AppendLine($"Compliance Cert:      CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8)}");
+                    trace.AppendLine("PENDING-ID");
                     trace.AppendLine();
                 }
 
@@ -378,11 +378,11 @@ namespace Common.Fabric.Services
 
         public async Task<DeepDownstreamTraceResult> GenerateDeepDownstreamTraceAsync(TraceRequest request, CancellationToken ct = default)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Generating Deep Downstream trace for {TransactionId}", request.TransactionId);
 
-                var traceId = $"DD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var koreId = _koreIdService.GeneratePdfSpecificationKoreId("transaction", request.Currency);
 
                 var trace = new StringBuilder();
@@ -510,11 +510,12 @@ namespace Common.Fabric.Services
 
         public async Task<ComprehensiveTracePackResult> GenerateFullTracePackAsync(TraceRequest request, CancellationToken ct = default)
         {
+            var packId = $"PACK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
             try
             {
                 _logger.LogInformation("Generating comprehensive trace pack for {TransactionId}", request.TransactionId);
 
-                var packId = $"TRACE-PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
                 var hummingbirdTraces = new List<HummingbirdTraceResult>();
                 var sniffSniffTraces = new List<SniffSniffTraceResult>();
@@ -668,8 +669,8 @@ namespace Common.Fabric.Services
                     RegulatoryReference = "SARB-2024-001",
                     Jurisdiction = "ZA",
                     BlockchainTxHash = string.Empty,  // No fake hash - must come from real blockchain transaction
-                    ULLAnchor = $"ULL-{Guid.NewGuid().ToString("N").Substring(0, 16)}",
-                    QuantumSeal = $"QS-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
+                    ULLAnchor = "PENDING-ULL-ANCHOR",
+                    QuantumSeal = "PENDING-ID"
                 },
                 new SniffSniffEntry
                 {
@@ -692,8 +693,8 @@ namespace Common.Fabric.Services
                     RegulatoryReference = "SARB-2024-002",
                     Jurisdiction = "ZA",
                     BlockchainTxHash = string.Empty,  // No fake hash - must come from real blockchain transaction
-                    ULLAnchor = $"ULL-{Guid.NewGuid().ToString("N").Substring(0, 16)}",
-                    QuantumSeal = $"QS-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
+                    ULLAnchor = "PENDING-ULL-ANCHOR",
+                    QuantumSeal = "PENDING-ID"
                 }
             };
 
