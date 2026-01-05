@@ -773,11 +773,11 @@ namespace Common.Fabric.Services
                 metrics.Add(new UMAIntegrationMetrics
                 {
                     ModuleName = module,
-                    TotalRequests = new Random().Next(1000, 10000),
-                    SuccessfulRequests = new Random().Next(900, 9900),
-                    FailedRequests = new Random().Next(10, 100),
-                    AverageLatencyMs = Math.Round(new Random().NextDouble() * 50 + 5, 2),
-                    LastActivity = DateTime.UtcNow.AddMinutes(-new Random().Next(1, 60))
+                    TotalRequests = 0, // PendingIntegration: Real metrics must come from actual service monitoring
+                    SuccessfulRequests = 0,
+                    FailedRequests = 0,
+                    AverageLatencyMs = 0.0,
+                    LastActivity = DateTime.UtcNow
                 });
             }
 
