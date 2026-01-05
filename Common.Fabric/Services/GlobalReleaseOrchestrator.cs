@@ -1078,8 +1078,8 @@ namespace Common.Fabric.Services
             {
                 BroadcastId = $"BROADCAST-{syncId}",
                 Success = broadcastResult.Success,
-                SuccessfulBroadcasts = broadcastResult.SuccessfulTargets,
-                FailedBroadcasts = broadcastResult.FailedTargets,
+                SuccessfulBroadcasts = broadcastResult.HubsNotified,
+                FailedBroadcasts = 0,
                 CompletedAt = DateTime.UtcNow
             };
         }
@@ -1208,7 +1208,7 @@ namespace Common.Fabric.Services
             {
                 ReleaseId = releaseId,
                 Success = recordResult.Success,
-                LedgerEntryId = recordResult.EntryId,
+                LedgerEntryId = recordResult.LedgerEntryId,
                 RecordedAt = DateTime.UtcNow
             };
         }
@@ -1223,7 +1223,7 @@ namespace Common.Fabric.Services
             {
                 ReleaseId = releaseId,
                 Success = recordResult.Success,
-                LedgerEntryId = recordResult.EntryId,
+                LedgerEntryId = recordResult.LedgerEntryId,
                 RecordedAt = DateTime.UtcNow
             };
         }
@@ -1240,9 +1240,9 @@ namespace Common.Fabric.Services
             {
                 AccountId = accountId,
                 ExpectedAmount = expectedAmount,
-                ActualAmount = balanceResult.AvailableBalance,
+                ActualAmount = balanceResult,
                 Currency = currency,
-                Success = balanceResult.AvailableBalance >= expectedAmount,
+                Success = balanceResult >= expectedAmount,
                 VerifiedAt = DateTime.UtcNow
             };
         }
@@ -1453,8 +1453,8 @@ namespace Common.Fabric.Services
             {
                 BroadcastId = $"ESCROW-BROADCAST-{releaseId}",
                 Success = broadcastResult.Success,
-                SuccessfulBroadcasts = broadcastResult.SuccessfulTargets,
-                FailedBroadcasts = broadcastResult.FailedTargets,
+                SuccessfulBroadcasts = broadcastResult.NotifiedParties,
+                FailedBroadcasts = 0,
                 CompletedAt = DateTime.UtcNow
             };
         }
@@ -1519,7 +1519,7 @@ namespace Common.Fabric.Services
             {
                 OrchestrationId = orchestrationId,
                 Success = syncResult.Success,
-                FinalSyncHash = syncResult.SyncHash,
+                FinalSyncHash = syncResult.FinalSyncHash,
                 SyncedAt = DateTime.UtcNow
             };
         }
@@ -1781,7 +1781,7 @@ namespace Common.Fabric.Services
         public TimeSpan Duration { get; set; }
         public Dictionary<string, EscrowSignatureResult> EscrowSignatures { get; set; } = new();
         public GlobalReleaseEscrowConditionVerificationResult? ConditionVerificationResult { get; set; }
-        public EscrowReleaseResult? ReleaseExecutionResult { get; set; }
+        public SmartContractEscrowReleaseResult? ReleaseExecutionResult { get; set; }
         public GlobalReleaseULLBroadcastResult? ULLBroadcastResult { get; set; }
         public List<string> Errors { get; set; } = new();
     }
