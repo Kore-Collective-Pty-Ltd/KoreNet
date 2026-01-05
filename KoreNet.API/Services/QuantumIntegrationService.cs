@@ -100,6 +100,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         {
             await Task.CompletedTask;
             
+            var keyId = $"QKD-{DateTime.UtcNow:yyyyMMddHHmmss}";
             return new QuantumLayerResult
             {
                 LayerName = "Quantum Key Distribution",
