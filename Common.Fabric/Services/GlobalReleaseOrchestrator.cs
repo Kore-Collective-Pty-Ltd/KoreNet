@@ -839,7 +839,7 @@ namespace Common.Fabric.Services
                 // Execute escrow release
                 var smartContractResult = await _escrowService.ReleaseEscrowAsync(request.EscrowId, ct);
 
-                result.ReleaseExecutionResult = new EscrowReleaseResult
+                result.ReleaseExecutionResult = new SmartContractEscrowReleaseResult
                 {
                     Success = smartContractResult.Success,
                     EscrowId = smartContractResult.EscrowId,
