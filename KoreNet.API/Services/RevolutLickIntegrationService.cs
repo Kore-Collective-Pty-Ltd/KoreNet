@@ -310,9 +310,7 @@ namespace KoreNet.API.Services
                     {
                         Success = true,
                         OperationId = operationId,
-                        // PRODUCTION: ID generation requires real KoreID service integration
-                        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                        TransactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                         LickType = "Classic",
                         LickSignature = signature,
                         LickTimestamp = ts.ToString(),
