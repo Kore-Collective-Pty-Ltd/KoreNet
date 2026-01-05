@@ -2304,7 +2304,10 @@ namespace KoreNet.API.Handlers
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-BOB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var localBankId = $"BOB-{Guid.NewGuid():N}".Substring(0, 20);
-                var vaultAccountNumber = $"BW{DateTime.UtcNow:yyyyMMdd}{new Random().Next(100000, 999999)}";
+                // PRODUCTION: Account number generation requires real banking API integration
+                _auditTrail.LogAsync("BotswanaCentralBankVaultCreationError", new { error = "Account number generation requires real banking API integration. No Random simulation allowed." });
+                throw new InvalidOperationException("Account number generation requires real banking API integration. No Random simulation allowed in production.");
+                var vaultAccountNumber = $"BW{DateTime.UtcNow:yyyyMMdd}000000"; // Unreachable - placeholder for compilation
 
                 await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationStarted", new
                 {
