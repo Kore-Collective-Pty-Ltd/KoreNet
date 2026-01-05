@@ -841,3 +841,10 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/celestial-quantum-orchestrator"
     condition: celestial-quantum-orchestrator.enabled
+  # Sentinel Worker - Autonomous Ops Control Plane Monitoring Service
+  # Implements 16-state transaction state machine, SLA engine, and action matrix
+  # Subscribes to Service Bus events and persists state via Fabric.Data gRPC
+  - name: sentinel-worker
+    version: 7.7.7
+    repository: "file://./charts/sentinel-worker"
+    condition: sentinel-worker.enabled
