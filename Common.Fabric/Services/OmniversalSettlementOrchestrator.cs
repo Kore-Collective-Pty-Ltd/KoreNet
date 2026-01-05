@@ -656,7 +656,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         try
         {
             // Simulate ULL broadcast to all 6 hubs
-            await Task.Delay(100, ct);
+            await Task.CompletedTask;
             _logger.LogInformation("[{KoreId}] ULL broadcast confirmation sent to all 6 hubs", koreId);
             return true;
         }
