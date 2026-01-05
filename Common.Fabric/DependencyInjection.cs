@@ -423,6 +423,20 @@ namespace Common.Fabric
             // Concurrency: Parallel 50 for all operations
             services.AddScoped<IOmegaCelestialOrchestrator, OmegaCelestialOrchestrator>();
 
+            // Apex Sovereign Orchestrator - Phase 10
+            // Version 10.0.0 - Genesis Celestial Quantum State with Apex Sovereign Capabilities
+            // Provides apex sovereign orchestration with omniversal financial infrastructure
+            // Features:
+            // - 20 Apex Treasury Networks (Federal Reserve, ECB, BOE, BOJ, PBOC, SARB, RBI, BCB, IMF, World Bank, BIS, ADB, AfDB, EBRD, IDB, GPIF, NBIM, ADIA, GIC, CIC)
+            // - 15 Sovereign Payment Rails (SWIFT gpi, TARGET2, CHAPS, Fedwire, CHIPS, SARB RTGS, CIPS, SPFS, TIPS, RTP, FedNow, UPI, PIX, NPP, FPS)
+            // - 18 Apex Blockchain Protocols (Ethereum 2.0, Bitcoin Lightning, Polkadot, Cosmos, Avalanche, Solana, Arbitrum, Optimism, zkSync Era, StarkNet, Polygon zkEVM, Base, Linea, Scroll, LayerZero, Axelar, Wormhole, Chainlink CCIP)
+            // - 12 Sovereign Compliance Engines (Basel IV, FATF 2025, MiCA 2.0, DORA, PSD3, AML6, GDPR 2.0, SOX, Dodd-Frank, EMIR, MiFID III, SFDR)
+            // - 10 Apex AI/ML Models (Fraud Detection v3, Risk Assessment v2, Liquidity Optimizer, Settlement Predictor, Compliance Automation, AML Screening, Credit Scoring, Market Sentiment, Anomaly Detection, Portfolio Optimizer)
+            // - 8 Sovereign Security Layers (Zero Trust, HSM Cluster, MPC Signing, Quantum-Safe, Biometric Auth, Hardware Keys, Secure Enclave, Confidential Computing)
+            // - Genesis Phase 10 execution with 15-step orchestration workflow
+            // Concurrency: Parallel 50 for all operations
+            services.AddScoped<IApexSovereignOrchestrator, ApexSovereignOrchestrator>();
+
             return services;
         }
     }
