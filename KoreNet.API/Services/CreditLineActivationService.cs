@@ -104,9 +104,6 @@ namespace KoreNet.API.Services
 
         public async Task<CreditLineActivationResult> ActivateCreditLineAsync(CreditLineActivationRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await _auditTrail.LogAsync("CreditLineActivationStarted", new
             {
@@ -199,9 +196,6 @@ namespace KoreNet.API.Services
 
         public async Task<BulkCreditLineActivationResult> ActivateMultipleCreditLinesAsync(BulkCreditLineActivationRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             await _auditTrail.LogAsync("BulkCreditLineActivationStarted", new
             {

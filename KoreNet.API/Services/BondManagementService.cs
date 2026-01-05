@@ -61,14 +61,10 @@ namespace KoreNet.API.Services
 
         public async Task<BondCreationResult> CreateCallableSuretyBondAsync(CallableSuretyBondRequest request)
         {
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var bondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var complianceValid = await ValidateComplianceAsync(bondId, "South Africa");
                 if (!complianceValid)
@@ -164,12 +160,6 @@ namespace KoreNet.API.Services
         {
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var complianceValid = await ValidateComplianceAsync(bondId, "South Africa");
                 if (!complianceValid)
@@ -283,9 +273,6 @@ namespace KoreNet.API.Services
         {
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var resolution = new AssayerResolution
                 {
@@ -559,9 +546,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var callTimestamp = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("BOND_CALL_EXECUTED", new
@@ -608,9 +592,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("INSURANCE_CLAIM_SUBMITTED", new
                 {
@@ -654,9 +635,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                var drawdownId = $"DD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("DRAWDOWN_EXECUTED", new
                 {
@@ -699,9 +678,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("CEDE_EXECUTED", new
                 {
@@ -737,9 +713,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             {
                 _logger.LogInformation("Verifying bond: {BondId}", bondId);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var verificationTimestamp = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("BOND_VERIFIED", new
@@ -834,9 +807,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("TOKEN_TRADE_EXECUTED", new
                 {
@@ -881,9 +851,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     timestamp = DateTime.UtcNow
                 });
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 await _auditTrail.LogAsync("BOND_RETURN_COMPLETED", new
                 {

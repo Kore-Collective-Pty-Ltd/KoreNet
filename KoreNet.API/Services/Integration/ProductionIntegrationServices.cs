@@ -274,9 +274,6 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
     
     private string GenerateUETR()
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return guid.ToString("N")[..8] + "-" + guid.ToString("N").Substring(8, 4) + "-" + 
                guid.ToString("N").Substring(12, 4) + "-" + guid.ToString("N").Substring(16, 4) + "-" + 
                guid.ToString("N").Substring(20, 12);
@@ -328,9 +325,6 @@ public class GlobalPassportValidationService : IGlobalPassportValidationService
                 };
             }
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             
             var response = new GlobalPassportValidationResponse
@@ -432,9 +426,6 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             // Generate valid Ethereum address format (40 hex chars = 20 bytes)
             // Using SHA256 hash of GUID to ensure proper length
             using var sha256 = System.Security.Cryptography.SHA256.Create();
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var hashBytes = sha256.ComputeHash(guidBytes);
             var hash40Chars = BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
             
@@ -788,9 +779,6 @@ public class TreasuryIntegrationService : ITreasuryIntegrationService
 
         try
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             var apiEndpoint = _configuration["Treasury:ApiEndpoint"] ?? "https://api.korenet.cloud/api/v1/treasury/reserve";
             

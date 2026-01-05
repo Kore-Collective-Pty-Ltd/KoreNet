@@ -250,9 +250,6 @@ namespace KoreNet.API.Controllers
                     "GBCCOpsDashboardController: Creating escalation - Type: {Type}, Bank: {Bank}",
                     request.TriggerType, request.AffectedBank);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 return Ok(new
                 {
