@@ -290,6 +290,39 @@ cronJobs:
     concurrencyPolicy: Forbid
     successfulJobsHistoryLimit: 3
     failedJobsHistoryLimit: 3
+  # Phase 5 CronJobs - Military-Sovereign Orchestration with Parallel 20 Concurrency
+  # Orchestrates blockchain bridges (Ethereum, Bitcoin, Tron, Polygon, BSC, Avalanche, Arbitrum)
+  # and compliance frameworks (Basel III, FATF, OFAC, SARB, FCA, SEC, GDPR, PCI DSS)
+  militaryHealth:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  blockchainBridges:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  complianceOrchestration:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  militaryCommands:
+    enabled: true
+    schedule: "0 */4 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  genesisPhase5Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
 
 # Environment Variables
 env:
