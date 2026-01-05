@@ -32,6 +32,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteKipResyncLegacy([FromBody] KipResyncRequest request)
         {
+            var artifactId = $"ART-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Executing KIP resync workflow: {ResyncId}", request.ResyncId);
