@@ -331,6 +331,19 @@ namespace Common.Fabric
             });
             services.AddScoped<ICelestialQuantumOrchestrator, CelestialQuantumOrchestrator>();
 
+            // Genesis Celestial Portal Integration Service - Phase 2
+            // Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Comprehensive cross-integration service for all KoreNet portals, dashboards, and interfaces:
+            // - Portal health aggregation with parallel 20 concurrency
+            // - Dashboard status synchronization across all modules
+            // - Cross-portal KoreID correlation propagation
+            // - Unified status endpoints for all portals and dashboards
+            // - CronJob orchestration for portal maintenance
+            // - Module integration with parallel 20 concurrency
+            // - Website integration with parallel 20 concurrency
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IGenesisCelestialPortalIntegrationService, GenesisCelestialPortalIntegrationService>();
+
             return services;
         }
     }
