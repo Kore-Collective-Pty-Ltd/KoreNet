@@ -45,7 +45,9 @@ public class LiquidityCardService : ILiquidityCardService
     public async Task<CardResult> IssueCardAsync(IssueCardRequest request)
     {
         var cardId = string.Format("LCARD-{0:yyyyMMdd}-{1}", DateTime.UtcNow, Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper());
-        var cardNumber = string.Format("4{0}-****-****-{1}", new Random().Next(100, 999), new Random().Next(1000, 9999));
+        // PRODUCTION: Card number generation requires real card issuer API integration
+        _logger.LogError("PRODUCTION: IssueCardAsync requires real card issuer API integration for card number generation");
+        throw new InvalidOperationException("Card number generation requires real card issuer API integration. No Random simulation allowed in production.");
         
         var cardRecord = new CardRecord
         {
@@ -276,7 +278,12 @@ public class LiquidityCardService : ILiquidityCardService
     public Task<RedeemResult> RedeemRewardsAsync(string cardId, RedeemRequest request) => Task.FromResult(new RedeemResult(true, string.Format("RDM-{0}", Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()), request.Points, request.Points * 0.01m, null));
     public Task<IEnumerable<RewardsHistory>> GetRewardsHistoryAsync(string cardId, int limit = 50) => Task.FromResult<IEnumerable<RewardsHistory>>(Array.Empty<RewardsHistory>());
 
-    public Task<VirtualCardResult> CreateVirtualCardAsync(string cardId, VirtualCardRequest request) => Task.FromResult(new VirtualCardResult(true, string.Format("VCARD-{0}", Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()), string.Format("4{0}-****-****-{1}", new Random().Next(100, 999), new Random().Next(1000, 9999)), "***", string.Format("12/{0:yy}", DateTime.UtcNow.AddYears(2)), null));
+    public Task<VirtualCardResult> CreateVirtualCardAsync(string cardId, VirtualCardRequest request)
+    {
+        // PRODUCTION: Virtual card creation requires real card issuer API integration
+        _logger.LogError("PRODUCTION: CreateVirtualCardAsync requires real card issuer API integration");
+        throw new InvalidOperationException("Virtual card creation requires real card issuer API integration. No Random simulation allowed in production.");
+    }
     public Task<VirtualCardInfo> GetVirtualCardAsync(string virtualCardId) => Task.FromResult(new VirtualCardInfo(virtualCardId, "", "****-****-****-****", "GENERAL", null, "ACTIVE", DateTime.UtcNow, DateTime.UtcNow.AddYears(2)));
     public Task<bool> DeleteVirtualCardAsync(string virtualCardId) => Task.FromResult(true);
     public Task<IEnumerable<VirtualCardInfo>> GetVirtualCardsAsync(string cardId) => Task.FromResult<IEnumerable<VirtualCardInfo>>(Array.Empty<VirtualCardInfo>());
