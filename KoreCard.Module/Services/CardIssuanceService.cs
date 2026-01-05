@@ -741,7 +741,7 @@ namespace KoreCard.Module.Services
                 // Step 2: UV (Universal Visibility) Registration
                 if (securityContext.UvEnabled)
                 {
-                    var uvTraceId = $"UV-{cardKoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                    var uvTraceId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                     processingSteps.Add($"UV_TRACE:{uvTraceId}");
 
                     await _auditTrail.LogAsync("CardNetworkUvRegistration", new
@@ -772,7 +772,7 @@ namespace KoreCard.Module.Services
                 if (securityContext.OmegaCelestialUltraEnabled)
                 {
                     var celestialId = $"CELESTIAL-{registrationKoreId}";
-                    var sovereignSeal = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{registrationKoreId[^8..]}";
+                    var sovereignSeal = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                     processingSteps.Add($"OMEGA_CELESTIAL_ULTRA:{celestialId}");
                     processingSteps.Add($"SOVEREIGN_SEAL:{sovereignSeal}");
 

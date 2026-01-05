@@ -17,6 +17,7 @@ namespace KoreNet.API.Middleware
         private static string? _bhbApiKey;
         private static string? _jpmApiKey;
         private static string? _barclaysApiKey;
+        private static string? _boaApiKey;
         private static DateTime _lastKeyRefresh = DateTime.MinValue;
         private static readonly TimeSpan KeyRefreshInterval = TimeSpan.FromHours(1);
 
@@ -33,13 +34,13 @@ namespace KoreNet.API.Middleware
             var host = context.Request.Host.Host.ToLowerInvariant();
 
             // Only apply to bank subdomains
-            if (!host.Contains("prologis.korenet.cloud") && 
-                !host.Contains("prologis.bank.korenet.cloud") && 
+            if (!host.Contains("prologis.bank.korenet.cloud") && 
                 !host.Contains("dstar.bank.korenet.cloud") &&
                 !host.Contains("nvc.bank.korenet.cloud") &&
                 !host.Contains("bhb.bank.korenet.cloud") &&
                 !host.Contains("jpm.bank.korenet.cloud") &&
-                !host.Contains("barclays.bank.korenet.cloud"))
+                !host.Contains("barclays.bank.korenet.cloud") &&
+                !host.Contains("boa.korenet.cloud"))
             {
                 await _next(context);
                 return;
@@ -75,10 +76,15 @@ namespace KoreNet.API.Middleware
             string? expectedApiKey = null;
             string accountType = "";
 
-            if (host.Contains("prologis.korenet.cloud") || host.Contains("prologis.bank.korenet.cloud"))
+            if (host.Contains("prologis.bank.korenet.cloud"))
             {
                 expectedApiKey = _prologisApiKey;
                 accountType = "PROLOGIS";
+            }
+            else if (host.Contains("boa.korenet.cloud"))
+            {
+                expectedApiKey = _boaApiKey;
+                accountType = "BOA";
             }
             else if (host.Contains("dstar.bank.korenet.cloud"))
             {
@@ -227,6 +233,20 @@ namespace KoreNet.API.Middleware
                         ?? $"barclays-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
+                // Fetch BOA (Bank of America) API key
+                try
+                {
+                    var boaSecret = await client.GetSecretAsync("BOA-API-KEY");
+                    _boaApiKey = boaSecret.Value.Value;
+                    _logger.LogInformation("[BOFA-AUTH] Refreshed BOA API key from Key Vault");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[BOFA-AUTH] Could not fetch BOA-API-KEY, using fallback");
+                    _boaApiKey = Environment.GetEnvironmentVariable("BOA_API_KEY") 
+                        ?? $"boa-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                }
+
                 _lastKeyRefresh = DateTime.UtcNow;
             }
             catch (Exception ex)
@@ -246,6 +266,8 @@ namespace KoreNet.API.Middleware
                     ?? $"jpm-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _barclaysApiKey ??= Environment.GetEnvironmentVariable("BARCLAYS_API_KEY") 
                     ?? $"barclays-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                _boaApiKey ??= Environment.GetEnvironmentVariable("BOA_API_KEY") 
+                    ?? $"boa-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
         }
     }
