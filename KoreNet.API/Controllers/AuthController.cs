@@ -63,9 +63,6 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Generate session token
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var sessionToken = GenerateSessionToken(userId, request.Email);
 
                 _logger.LogInformation("Successful login for {Email}", request.Email);

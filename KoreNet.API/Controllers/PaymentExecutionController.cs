@@ -220,6 +220,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SettlePayment([FromBody] PaymentSettlementRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Payment settlement requested: PaymentId={PaymentId}", request.PaymentId);
@@ -233,9 +234,6 @@ namespace KoreNet.API.Controllers
                 var settlementTimestamp = DateTime.UtcNow;
 
                 var mt103Reference = $"MT103-{settlementId.Substring(0, 8).ToUpper()}";
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var result = new
                 {

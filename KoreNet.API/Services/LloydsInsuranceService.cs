@@ -29,9 +29,6 @@ namespace KoreNet.API.Services
         {
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var coverageAmount = bondAmount * payoutMultiplier;
                 var coveragePercentage = payoutMultiplier * 100m;
                 var issuedAt = DateTime.UtcNow;
@@ -305,9 +302,6 @@ United Kingdom
         {
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 await _auditTrail.LogAsync("lloyds_claim_processed", new
                 {

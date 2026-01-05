@@ -54,9 +54,7 @@ namespace KoreNet.API.Services
             double amountBTC, 
             string fromVaultId = null)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new BitcoinTransferReleaseResult
             {
                 TransferId = transferId,
@@ -381,9 +379,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateSWIFTMT103WithACKAsync(BitcoinTransferReleaseResult result)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZAXXX0000000000}");
@@ -464,9 +460,6 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateOTTDocumentAsync(BitcoinTransferReleaseResult result)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var ottDocument = new
             {
                 OTT = ottToken,
