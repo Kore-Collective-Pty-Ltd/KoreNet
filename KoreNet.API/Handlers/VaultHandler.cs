@@ -1983,13 +1983,13 @@ namespace KoreNet.API.Handlers
         {
             try
             {
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+#pragma warning disable CS0162 // Unreachable code detected
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-JPMC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var localBankId = $"JPMC-COLOGNE-{Guid.NewGuid():N}".Substring(0, 20);
                 var accountNumber = $"DE{DateTime.UtcNow:yyyyMMdd}{new Random().Next(100000, 999999)}";
-                // PRODUCTION: Random data generation not allowed - requires real service integration
-                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                 
                 await _auditTrail.LogAsync("CreateJPMorganCologneVault", new
                 {
@@ -2579,10 +2579,10 @@ namespace KoreNet.API.Handlers
                     await _auditTrail.LogAsync("JointEscrowCreated", escrowConfig);
                 }
 
-                var transferId = $"TXN-ESCROW-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var escrowTransferId = $"TXN-ESCROW-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 await _auditTrail.LogAsync("EscrowFundTransferStarted", new
                 {
-                    transferId,
+                    transferId = escrowTransferId,
                     escrowId,
                     vaultId,
                     amount = escrowAmount,
@@ -2953,16 +2953,17 @@ namespace KoreNet.API.Handlers
 
         private string GenerateAccountNumber(string jurisdiction, string bankName)
         {
+            // PRODUCTION: Account number generation requires real bank API integration
+            throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production.");
+#pragma warning disable CS0162 // Unreachable code detected
             var random = new Random();
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
             return jurisdiction.ToUpper() switch
             {
                 "US" => $"{random.Next(100000000, 999999999):D9}",
                 "UK" or "UNITED_KINGDOM" => $"GB{random.Next(10, 99):D2}{bankName[..4].ToUpper()}{random.Next(10000000, 99999999):D8}{random.Next(100000, 999999):D6}",
                 _ => $"{jurisdiction[..2].ToUpper()}{random.Next(100000000, 999999999):D9}"
             };
+#pragma warning restore CS0162 // Unreachable code detected
         }
 
         private string GetBranchCode(string jurisdiction, string bankName)
@@ -3490,7 +3491,7 @@ namespace KoreNet.API.Handlers
 
                 var ullBroadcast = new Common.Fabric.ULL.ULLComplianceBroadcast
                 {
-                    BroadcastId = ullBroadcastId,
+                    BroadcastId = Guid.Parse(ullBroadcastId.Replace("ULL-", "").PadRight(32, '0').Substring(0, 32).Insert(8, "-").Insert(13, "-").Insert(18, "-").Insert(23, "-")),
                     Timestamp = DateTimeOffset.UtcNow,
                     KYCAMLData = kycAmlData,
                     ReservesData = proofOfReservesData,

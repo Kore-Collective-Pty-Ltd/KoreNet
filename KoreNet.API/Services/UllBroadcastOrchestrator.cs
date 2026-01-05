@@ -51,7 +51,7 @@ namespace KoreNet.API.Services
             {
                 KoreId = request.KoreId,
                 BroadcastedAt = DateTime.UtcNow,
-                SystemResults = new List<SystemBroadcastResult>(),
+                SystemResults = new List<Models.SystemBroadcastResult>(),
                 Errors = new List<string>()
             };
 
