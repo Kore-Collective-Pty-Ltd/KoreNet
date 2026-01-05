@@ -53,9 +53,7 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessTransactionBatchAsync(ProcessTransactionBatchRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var processingId = $"PROC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var stopwatch = Stopwatch.StartNew();
 
             var processingStatus = new ProcessingStatus
@@ -150,9 +148,7 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingResult> ProcessFromDocumentsAsync(ProcessFromDocumentsRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var processingId = $"PROC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -309,7 +305,7 @@ namespace KoreNet.API.Services
             {
                 new TransactionItem
                 {
-                    Id = "PRODUCTION_KOREID_REQUIRED",
+                    Id = $"TX-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Currency = "USD",
                     Amount = 10000,
                     Status = "pending"

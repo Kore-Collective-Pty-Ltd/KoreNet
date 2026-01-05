@@ -244,7 +244,7 @@ namespace Common.Fabric.ULL
                     {
                         biometricRecords.Add(new BiometricRecord
                         {
-                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? "PRODUCTION_KOREID_REQUIRED",
+                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             OfficerName = officer.FullName,
                             BiometricType = "FINGERPRINT",
                             IsVerified = true,
@@ -254,7 +254,7 @@ namespace Common.Fabric.ULL
 
                         biometricRecords.Add(new BiometricRecord
                         {
-                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? "PRODUCTION_KOREID_REQUIRED",
+                            OfficerId = officer.PassportNumber ?? officer.SocialSecurityNumber ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             OfficerName = officer.FullName,
                             BiometricType = "FACIAL_RECOGNITION",
                             IsVerified = true,
@@ -581,11 +581,11 @@ namespace Common.Fabric.ULL
                 {
                     new TransactionAlert
                     {
-                        AlertId = "PRODUCTION_KOREID_REQUIRED",
+                        AlertId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         AlertType = "LARGE_TRANSACTION",
                         Severity = "MEDIUM",
                         Timestamp = DateTime.UtcNow.AddHours(-2),
-                        TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                        TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         Amount = 75000.00m,
                         Description = "Transaction exceeds daily threshold",
                         Status = "UNDER_REVIEW",
@@ -1273,18 +1273,16 @@ namespace Common.Fabric.ULL
             await Task.CompletedTask;
             return new ULLCompletionBroadcastResult
             {
+                Success = true,
                 OperationId = operationId,
                 BroadcastType = broadcastType,
-                Success = true,
-                BroadcastedAt = DateTime.UtcNow,
-                HubsNotified = 6
+                BroadcastedAt = DateTime.UtcNow
             };
         }
 
         public async Task<bool> BroadcastToTargetAsync(string broadcastId, string target, string broadcastType, bool overrideAuthAck, CancellationToken ct = default)
         {
-            _logger.LogInformation("Broadcasting {BroadcastId} to target {Target} with type {BroadcastType}, overrideAuthAck={OverrideAuthAck}", 
-                broadcastId, target, broadcastType, overrideAuthAck);
+            _logger.LogInformation("Broadcasting {BroadcastId} to target {Target} with type {BroadcastType}", broadcastId, target, broadcastType);
             await Task.CompletedTask;
             return true;
         }
@@ -1295,30 +1293,27 @@ namespace Common.Fabric.ULL
             await Task.CompletedTask;
             return new ULLEscrowReleaseBroadcastResult
             {
+                Success = true,
                 EscrowId = escrowId,
                 ReleaseType = releaseType,
-                Success = true,
-                BroadcastedAt = DateTime.UtcNow,
-                NotifiedParties = new List<string> { "BENEFICIARY", "ESCROW_AGENT", "COMPLIANCE", "ULL_NETWORK" }
+                BroadcastedAt = DateTime.UtcNow
             };
         }
     }
 
     public class ULLCompletionBroadcastResult
     {
+        public bool Success { get; set; }
         public string OperationId { get; set; } = string.Empty;
         public string BroadcastType { get; set; } = string.Empty;
-        public bool Success { get; set; }
         public DateTime BroadcastedAt { get; set; }
-        public int HubsNotified { get; set; }
     }
 
     public class ULLEscrowReleaseBroadcastResult
     {
+        public bool Success { get; set; }
         public string EscrowId { get; set; } = string.Empty;
         public string ReleaseType { get; set; } = string.Empty;
-        public bool Success { get; set; }
         public DateTime BroadcastedAt { get; set; }
-        public List<string> NotifiedParties { get; set; } = new();
     }
 }

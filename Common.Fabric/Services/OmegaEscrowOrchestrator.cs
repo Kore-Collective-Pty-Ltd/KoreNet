@@ -91,7 +91,7 @@ namespace Common.Fabric.Services
 
                 // Generate unique identifiers using KoreIdService (synchronous method)
                 result.KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                result.EscrowId = "PRODUCTION_KOREID_REQUIRED";
+                result.EscrowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 // Initialize omniversal integration if enabled
                 if (request.EnableOmniversalOrchestration)
@@ -432,7 +432,7 @@ namespace Common.Fabric.Services
 
             try
             {
-                result.TreasuryHoldId = "PRODUCTION_KOREID_REQUIRED";
+                result.TreasuryHoldId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _settlementService.ReserveVaultFundsAsync(
                     request.SourceVaultId,
@@ -469,14 +469,14 @@ namespace Common.Fabric.Services
 
             try
             {
-                result.Uetr = "PRODUCTION_KOREID_REQUIRED";
+                result.Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 var mt103Message = ComposeMT103Message(request, result);
                 var pacs008Message = ComposePACS008Message(request, result);
 
                 var bankInstruction = new BankPaymentInstruction
                 {
-                    InstructionId = "PRODUCTION_KOREID_REQUIRED",
+                    InstructionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Uetr = result.Uetr,
                     KoreId = result.KoreId,
                     PaymentType = "RTGS",
@@ -613,7 +613,7 @@ namespace Common.Fabric.Services
 
                 var auditEntry = new OmegaEscrowAuditEntry
                 {
-                    AuditId = "PRODUCTION_KOREID_REQUIRED",
+                    AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     EscrowId = result.EscrowId,
                     Operation = "UETR_ATTACHMENT",
                     Step = "Step6",
@@ -713,7 +713,7 @@ namespace Common.Fabric.Services
                 }
 
                 result.SettlementId = releaseResult.SettlementId;
-                result.ReleaseCode = "PRODUCTION_KOREID_REQUIRED";
+                result.ReleaseCode = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.ClientPortalRef = $"PORTAL-{result.EscrowId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.FundsVisibleAt = DateTime.UtcNow;
 
@@ -835,7 +835,7 @@ namespace Common.Fabric.Services
             {
                 result.RollbackExecuted = true;
                 result.RollbackReason = reason;
-                result.IncidentRecordId = "PRODUCTION_KOREID_REQUIRED";
+                result.IncidentRecordId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 if (result.StepStatus.Step3_TreasuryFundReservation == StepState.Completed)
                 {

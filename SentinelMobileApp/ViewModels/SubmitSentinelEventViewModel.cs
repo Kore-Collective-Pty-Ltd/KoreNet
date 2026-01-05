@@ -137,11 +137,11 @@ public class SubmitSentinelEventViewModel : INotifyPropertyChanged
         {
             var request = new SentinelEventRequest
             {
-                OperationId = "PRODUCTION_KOREID_REQUIRED",
+                OperationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 OperationType = OperationType,
                 VaultId = string.IsNullOrWhiteSpace(VaultId) ? null : VaultId,
                 TransactionId = string.IsNullOrWhiteSpace(TransactionId) ? null : TransactionId,
-                CorrelationId = string.IsNullOrWhiteSpace(CorrelationId) ? "PRODUCTION_KOREID_REQUIRED" : CorrelationId,
+                CorrelationId = string.IsNullOrWhiteSpace(CorrelationId) ? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" : CorrelationId,
                 Context = context,
                 RequireLICKVerification = RequireLickVerification,
                 RequireKRPTVerification = RequireKrptVerification

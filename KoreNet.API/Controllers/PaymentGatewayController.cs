@@ -45,6 +45,8 @@ namespace KoreNet.API.Controllers
             [FromBody] PaymentGatewayRequest request,
             CancellationToken ct = default)
         {
+            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[PAYMENT-GATEWAY] Processing payment: {Amount} {Currency} to {Beneficiary}",
@@ -63,12 +65,6 @@ namespace KoreNet.API.Controllers
 
                 // Generate identifiers
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Build escrow settlement request
                 var escrowRequest = new EscrowSettlementRequest

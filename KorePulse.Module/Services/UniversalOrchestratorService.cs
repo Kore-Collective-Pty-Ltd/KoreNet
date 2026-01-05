@@ -526,9 +526,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
 
 public class OrchestratorRequest
 {
-    // PRODUCTION NOTE: ID generation requires real KoreID service integration
-    // No Guid.NewGuid() IDs allowed in production - use KoreID service
-    public string RequestId { get; set; } = $"REQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+    public string RequestId { get; set; } = "";
     public string WorkflowType { get; set; } = "";
     public string EntityId { get; set; } = "";
     public string EntityType { get; set; } = "";

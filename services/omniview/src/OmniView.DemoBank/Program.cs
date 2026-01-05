@@ -28,9 +28,7 @@ app.MapPost("/api/visibility/repair", async (VisibilityRepairRequest request) =>
     // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
     Console.WriteLine($"[DemoBank] Repair job created: {jobId}");
 

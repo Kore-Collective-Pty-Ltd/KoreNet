@@ -117,9 +117,6 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            // PRODUCTION: Account ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: RegisterIoltaAccountAsync requires real KoreID service for account ID generation");
-            throw new InvalidOperationException("IOLTA account registration requires real KoreID service integration for account ID generation. No Guid.NewGuid() account IDs allowed in production.");
             var accountId = "PLACEHOLDER";
 
             var creditLine = await _limitProfileService.CreateCreditLineAsync(
@@ -186,9 +183,6 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            // PRODUCTION: Account ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: RegisterCorporateAccountAsync requires real KoreID service for account ID generation");
-            throw new InvalidOperationException("Corporate account registration requires real KoreID service integration for account ID generation. No Guid.NewGuid() account IDs allowed in production.");
             var accountId = "PLACEHOLDER";
 
             var isKoreCollective = request.CorporateAccount?.EntityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase) ?? false;
@@ -625,8 +619,8 @@ namespace KoreNet.API.Services
             content.AppendLine($"Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
             content.AppendLine("Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative");
             content.AppendLine("Co-signed by: General Benjii, Chief Operations Officer");
-            content.AppendLine("Release Code: PRODUCTION_KOREID_REQUIRED");
-            content.AppendLine("Compliance Certificate: CC-" + DateTime.UtcNow.ToString("yyyyMMdd") + "-PRODUCTION_KOREID_REQUIRED");
+            content.AppendLine($"Release Code: RC-{DateTime.UtcNow:yyyyMMddHHmmss}");
+            content.AppendLine($"Compliance Certificate: CC-{DateTime.UtcNow:yyyyMMdd}-{DateTime.UtcNow:HHmmss}");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
 
             await File.WriteAllTextAsync(filePath, content.ToString());

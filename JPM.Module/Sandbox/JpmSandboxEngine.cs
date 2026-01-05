@@ -489,7 +489,7 @@ namespace JPM.Module.Sandbox
                 {
                     Success = true,
                     TransactionId = request.TransactionId,
-                    ReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                    ReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     NewStatus = "RELEASED",
                     Message = "Transaction forcibly released",
                     ActionsPerformed = actionsPerformed,

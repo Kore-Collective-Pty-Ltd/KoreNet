@@ -179,7 +179,7 @@ namespace KoreNet.API.Handlers
 
             {
 
-                Id = "PRODUCTION_KOREID_REQUIRED",
+                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
 
                 VaultId = vaultId,
 
@@ -324,7 +324,7 @@ namespace KoreNet.API.Handlers
 
                 {
 
-                    Id = "PRODUCTION_KOREID_REQUIRED",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
 
                     VaultId = vaultId,
 
@@ -435,7 +435,7 @@ namespace KoreNet.API.Handlers
 
                 {
 
-                    Id = "PRODUCTION_KOREID_REQUIRED",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
 
                     VaultId = vaultId,
 

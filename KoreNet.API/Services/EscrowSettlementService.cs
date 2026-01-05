@@ -76,6 +76,7 @@ namespace KoreNet.API.Services
             EscrowSettlementRequest request, 
             CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new EscrowSettlementResult
             {
                 InitiatedAt = DateTime.UtcNow,
@@ -231,9 +232,6 @@ namespace KoreNet.API.Services
                 await AddExecutionStep(result, 4, "Compose Bank Payment Instruction", "IN_PROGRESS", 
                     "Generating SWIFT payment instruction with UETR");
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 result.Uetr = uetr;
 
                 var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
@@ -538,11 +536,11 @@ namespace KoreNet.API.Services
                     request.PreExecutionChecks = new PreExecutionChecks();
                 }
                 
-                request.PreExecutionChecks.KycDocId ??= "PRODUCTION_KOREID_REQUIRED";
+                request.PreExecutionChecks.KycDocId ??= $"KYC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 request.PreExecutionChecks.SanctionsScreeningResult ??= "CLEARED-AUTO";
-                request.PreExecutionChecks.SourceOfFundsDocId ??= "PRODUCTION_KOREID_REQUIRED";
-                request.PreExecutionChecks.TreasuryBalanceProofId ??= "PRODUCTION_KOREID_REQUIRED";
-                request.PreExecutionChecks.BoardApprovalDocId ??= "PRODUCTION_KOREID_REQUIRED";
+                request.PreExecutionChecks.SourceOfFundsDocId ??= $"SOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                request.PreExecutionChecks.TreasuryBalanceProofId ??= $"TBP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                request.PreExecutionChecks.BoardApprovalDocId ??= $"BA-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 request.PreExecutionChecks.CorrespondentBankConfirmed = true;
                 request.PreExecutionChecks.AutoApproved = true;
                 

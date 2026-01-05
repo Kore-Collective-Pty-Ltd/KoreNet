@@ -10,9 +10,7 @@ namespace Fabric.Data.Data.Models
     {
         [Key]
         [Column("id")]
-        // PRODUCTION NOTE: ID generation requires real KoreID service integration
-        // No Guid.NewGuid() IDs allowed in production - use KoreID service
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; }
 
         [Column("credit_line_id")]
         [MaxLength(50)]

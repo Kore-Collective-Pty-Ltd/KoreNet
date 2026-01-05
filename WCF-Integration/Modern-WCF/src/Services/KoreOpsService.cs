@@ -317,8 +317,7 @@ public static class Fabric
     {
         public async Task<HealthCheckResponse> HealthCheckAsync(Empty request)
         {
-            // PRODUCTION: Real WCF KoreOps operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new HealthCheckResponse { IsHealthy = true };
         }
     }

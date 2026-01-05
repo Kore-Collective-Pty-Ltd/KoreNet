@@ -59,7 +59,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
         var job = new OmniViewJob
         {
             JobRunId = Guid.Empty.ToString("N").ToUpper(),
-            KrptId = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
+            KrptId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}",
             Mode = request.Mode,
             Status = OmniViewJobStatus.Pending,
             CreatedAt = DateTime.UtcNow,
