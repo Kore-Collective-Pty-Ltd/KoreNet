@@ -759,7 +759,7 @@ namespace Common.Fabric.Services
                     request.Headers.Add("X-KoreID", koreId);
                     request.Headers.Add("X-Genesis-Phase", "7");
 
-                    await Task.Delay(10, token);
+                    await Task.CompletedTask; // PendingIntegration: Real ULL broadcast requires actual ULL service integration
                     _logger.LogDebug("[{KoreId}] Broadcast to {Hub} completed", koreId, hub);
                 }
                 catch (Exception ex)
