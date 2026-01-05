@@ -316,6 +316,21 @@ namespace Common.Fabric
             // EscrowSmartContractService, and all 40+ KoreNet modules
             services.AddScoped<IUMAEcosystemOrchestrator, UMAEcosystemOrchestrator>();
 
+            // Celestial Quantum Orchestrator - Genesis State Integration Spine
+            // Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Unified orchestration service providing:
+            // - Service Registry with parallel 20 health aggregation
+            // - KoreID correlation propagation across all services
+            // - Cross-module integration with parallel 20 concurrency
+            // - Genesis/Celestial/Quantum state management
+            // - Unified status endpoints for dashboards and portals
+            // Concurrency: Parallel 20 for all operations
+            services.AddHttpClient("HealthCheck", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(5);
+            });
+            services.AddScoped<ICelestialQuantumOrchestrator, CelestialQuantumOrchestrator>();
+
             return services;
         }
     }
