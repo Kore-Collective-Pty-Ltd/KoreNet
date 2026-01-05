@@ -326,7 +326,7 @@ public class GlobalPassportValidationService : IGlobalPassportValidationService
                 };
             }
 
-            
+            var passportId = $"PASSPORT-{request.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
             
             var response = new GlobalPassportValidationResponse
             {
@@ -427,6 +427,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             // Generate valid Ethereum address format (40 hex chars = 20 bytes)
             // Using SHA256 hash of GUID to ensure proper length
             using var sha256 = System.Security.Cryptography.SHA256.Create();
+            var guidBytes = Guid.NewGuid().ToByteArray();
             var hashBytes = sha256.ComputeHash(guidBytes);
             var hash40Chars = BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
             

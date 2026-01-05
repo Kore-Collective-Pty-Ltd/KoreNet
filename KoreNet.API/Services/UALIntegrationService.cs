@@ -128,7 +128,7 @@ namespace KoreNet.API.Services
                     paymentId = paymentResult.PaymentId,
                     settlementId = paymentResult.SettlementId,
                     broadcastSuccess = broadcastResult.Success,
-                    reconciled = reconcileResult.IsReconciled,
+                    reconciled = reconcileResult.Success,
                     timestamp = DateTime.UtcNow
                 });
 
@@ -384,15 +384,13 @@ namespace KoreNet.API.Services
                 
                 var workflowResult = await _ual.OrchestrateWorkflowAsync(new UALWorkflowRequest
                 {
-                    WorkflowId = orchestrationId,
                     WorkflowType = request.WorkflowType,
                     Steps = request.Steps.ConvertAll(s => new UALWorkflowStep
                     {
-                        StepId = s.StepId,
-                        StepType = s.StepType,
+                        StepName = s.StepId,
                         Parameters = s.Parameters
                     }),
-                    Context = request.Context
+                    GlobalParameters = request.Context
                 }, ct);
 
                 return new ModuleOrchestrationResult

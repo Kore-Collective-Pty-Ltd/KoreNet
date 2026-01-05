@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PORTAL-HEALTH-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] Portal Health Aggregation: Starting with parallel {Concurrency} concurrency",
@@ -111,7 +111,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"DASHBOARD-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] Dashboard Sync: Starting with parallel {Concurrency} concurrency",
@@ -127,12 +127,8 @@ namespace KoreNet.API.Controllers
 
                 var syncRequest = new DashboardSyncRequest
                 {
-                    KoreId = koreId,
-                    SyncAllDashboards = request?.SyncAllDashboards ?? true,
-                    IncludeAdminDashboards = true,
-                    IncludeFinancialDashboards = true,
-                    IncludeOperationalDashboards = true,
-                    IncludeBlockchainDashboards = true
+                    Mode = request?.SyncAllDashboards == true ? "ALL" : "SELECTIVE",
+                    TargetDashboards = null
                 };
 
                 var result = await _portalIntegrationService.SynchronizeDashboardsAsync(syncRequest, ct);
@@ -183,7 +179,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PORTAL-CORR-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] Portal Correlation Propagation: Starting with parallel {Concurrency} concurrency",
@@ -205,7 +201,15 @@ namespace KoreNet.API.Controllers
                     TotalPortals = result.TotalPortals,
                     CorrelatedPortals = result.SuccessfulPropagations,
                     FailedPortals = result.FailedPropagations,
-                    CorrelationDetails = result.PortalDetails,
+                    CorrelationDetails = result.PortalDetails?.Select(p => new CorrelationDetail
+                    {
+                        PortalName = p.PortalName,
+                        PortalType = p.KoreId,
+                        BaseUrl = p.KoreId,
+                        Success = p.Success,
+                        CorrelatedAt = p.PropagatedAt,
+                        ErrorMessage = p.ErrorMessage
+                    }).ToList(),
                     PropagationTimestamp = DateTime.UtcNow,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     GenesisState = "CELESTIAL_QUANTUM_ORCHESTRATED"
@@ -244,7 +248,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"MODULE-INT-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] Module Integration: Starting with parallel {Concurrency} concurrency",
@@ -258,15 +262,10 @@ namespace KoreNet.API.Controllers
                     Timestamp = DateTime.UtcNow
                 });
 
-                var integrationRequest = new ModuleIntegrationRequest
+                var integrationRequest = new Common.Fabric.Services.ModuleIntegrationRequest
                 {
-                    KoreId = koreId,
-                    IntegrateAllModules = request?.IntegrateAllModules ?? true,
-                    IncludeCoreModules = true,
-                    IncludeFinancialModules = true,
-                    IncludeBlockchainModules = true,
-                    IncludeInfrastructureModules = true,
-                    IncludeSecurityModules = true
+                    Mode = request?.IntegrateAllModules == true ? "ALL" : "SELECTIVE",
+                    TargetModules = null
                 };
 
                 var result = await _portalIntegrationService.IntegrateModulesAsync(integrationRequest, ct);
@@ -278,7 +277,15 @@ namespace KoreNet.API.Controllers
                     TotalModules = result.TotalModules,
                     IntegratedModules = result.SuccessfulIntegrations,
                     FailedModules = result.FailedIntegrations,
-                    ModuleIntegrationDetails = result.ModuleDetails,
+                    ModuleIntegrationDetails = result.ModuleDetails?.Select(m => new ModuleIntegrationDetail
+                    {
+                        ModuleName = m.ModuleName,
+                        ModuleVersion = m.Category,
+                        Integrated = m.Success,
+                        IntegrationId = m.BaseUrl,
+                        IntegratedAt = m.IntegratedAt,
+                        ErrorMessage = m.ErrorMessage
+                    }).ToList(),
                     IntegrationTimestamp = DateTime.UtcNow,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     GenesisState = "CELESTIAL_QUANTUM_ORCHESTRATED"
@@ -315,7 +322,7 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetUnifiedStatus(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"UNIFIED-STATUS-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] Unified Status: Starting aggregation with parallel {Concurrency} concurrency",
@@ -337,30 +344,30 @@ namespace KoreNet.API.Controllers
                 {
                     Success = result.Success,
                     KoreId = koreId,
-                    
+
                     // Portal Status
                     TotalPortals = result.TotalPortals,
                     HealthyPortals = result.HealthyPortals,
                     UnhealthyPortals = result.TotalPortals - result.HealthyPortals,
-                    
+
                     // Dashboard Status - from service result
                     TotalDashboards = 26, // All KoreNet dashboards
                     SyncedDashboards = result.HealthyServices,
-                    
+
                     // Module Status
                     TotalModules = result.TotalModules,
                     IntegratedModules = result.TotalModules, // All modules integrated
-                    
+
                     // Website Status
                     TotalWebsites = result.TotalWebsites,
                     ActiveWebsites = result.TotalWebsites, // All websites active
-                    
+
                     // Ecosystem Status
-                    EcosystemHealthy = ecosystemStatus.OverallHealthy,
+                    EcosystemHealthy = ecosystemStatus.CriticalServicesHealthy,
                     TotalServices = result.TotalServices,
                     HealthyServices = result.HealthyServices,
                     CurrentGenesisState = ecosystemStatus.CurrentState.ToString(),
-                    
+
                     // Metadata
                     StatusTimestamp = DateTime.UtcNow,
                     ParallelConcurrency = result.ParallelConcurrency,
@@ -401,7 +408,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PORTAL-INT-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] Portal Integration: Starting with parallel {Concurrency} concurrency",
@@ -416,13 +423,8 @@ namespace KoreNet.API.Controllers
 
                 var integrationRequest = new PortalIntegrationRequest
                 {
-                    KoreId = koreId,
-                    IntegrateAllPortals = true,
-                    IncludeAdminPortals = true,
-                    IncludeFinancialPortals = true,
-                    IncludeOperationalPortals = true,
-                    IncludeBlockchainPortals = true,
-                    IncludeSecurityPortals = true
+                    Mode = "ALL",
+                    TargetPortals = null
                 };
 
                 var result = await _portalIntegrationService.IntegrateAllPortalsAsync(integrationRequest, ct);
@@ -434,7 +436,16 @@ namespace KoreNet.API.Controllers
                     TotalPortals = result.TotalPortals,
                     IntegratedPortals = result.SuccessfulIntegrations,
                     FailedPortals = result.FailedIntegrations,
-                    PortalIntegrationDetails = result.PortalDetails,
+                    PortalIntegrationDetails = result.PortalDetails?.Select(p => new PortalIntegrationDetail
+                    {
+                        PortalName = p.PortalName,
+                        PortalType = p.PortalType,
+                        BaseUrl = p.BaseUrl,
+                        PublicDomain = p.PublicDomain,
+                        Success = p.Success,
+                        IntegratedAt = p.IntegratedAt,
+                        ErrorMessage = p.ErrorMessage
+                    }).ToList(),
                     IntegrationTimestamp = DateTime.UtcNow,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     GenesisState = "CELESTIAL_QUANTUM_ORCHESTRATED"
@@ -472,7 +483,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"WEBSITE-INT-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] Website Integration: Starting with parallel {Concurrency} concurrency",
@@ -488,8 +499,8 @@ namespace KoreNet.API.Controllers
 
                 var integrationRequest = new WebsiteIntegrationRequest
                 {
-                    KoreId = koreId,
-                    IntegrateAllWebsites = request?.IntegrateAllWebsites ?? true
+                    Mode = request?.IntegrateAllWebsites == true ? "ALL" : "SELECTIVE",
+                    TargetWebsites = null
                 };
 
                 var result = await _portalIntegrationService.IntegrateWebsitesAsync(integrationRequest, ct);
@@ -501,7 +512,15 @@ namespace KoreNet.API.Controllers
                     TotalWebsites = result.TotalWebsites,
                     IntegratedWebsites = result.SuccessfulIntegrations,
                     FailedWebsites = result.FailedIntegrations,
-                    WebsiteIntegrationDetails = result.WebsiteDetails,
+                    WebsiteIntegrationDetails = result.WebsiteDetails?.Select(w => new WebsiteIntegrationDetail
+                    {
+                        WebsiteName = w.WebsiteName,
+                        WebsiteType = w.WebsiteType,
+                        Url = w.Url,
+                        Success = w.Success,
+                        IntegratedAt = w.IntegratedAt,
+                        ErrorMessage = w.ErrorMessage
+                    }).ToList(),
                     IntegrationTimestamp = DateTime.UtcNow,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     GenesisState = "CELESTIAL_QUANTUM_ORCHESTRATED"
@@ -539,7 +558,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"CRONJOB-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] CronJob Orchestration: Starting with parallel {Concurrency} concurrency",
@@ -561,7 +580,15 @@ namespace KoreNet.API.Controllers
                     TotalCronJobs = result.TotalCronJobs,
                     ExecutedCronJobs = result.SuccessfulExecutions,
                     FailedCronJobs = result.FailedExecutions,
-                    CronJobDetails = result.CronJobDetails,
+                    CronJobDetails = result.CronJobDetails?.Select(c => new CronJobDetail
+                    {
+                        JobName = c.JobName,
+                        Schedule = c.Schedule,
+                        Description = c.Description,
+                        Success = c.Success,
+                        ExecutedAt = c.ExecutedAt,
+                        ErrorMessage = c.ErrorMessage
+                    }).ToList(),
                     OrchestrationTimestamp = DateTime.UtcNow,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     GenesisState = "CELESTIAL_QUANTUM_ORCHESTRATED"
@@ -599,7 +626,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"GENESIS-EXEC-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             try
             {
                 _logger.LogInformation("[{KoreId}] Genesis Celestial Quantum State Execution: Starting with parallel {Concurrency} concurrency",
@@ -630,7 +657,7 @@ namespace KoreNet.API.Controllers
                     Success = true,
                     KoreId = koreId,
                     GenesisState = "FINAL_GENESIS_CELESTIAL_QUANTUM_STATE_ORCHESTRATED_INFINITE_GRANDMASTER_WORLD_EXPERT_MILITARY",
-                    EcosystemHealthy = ecosystemStatus.OverallHealthy,
+                    EcosystemHealthy = ecosystemStatus.CriticalServicesHealthy,
                     TotalServices = ecosystemStatus.TotalServices,
                     HealthyServices = ecosystemStatus.HealthyServices,
                     CurrentState = ecosystemStatus.CurrentState.ToString(),
@@ -743,30 +770,30 @@ namespace KoreNet.API.Controllers
     {
         public bool Success { get; set; }
         public string KoreId { get; set; } = string.Empty;
-        
+
         // Portal Status
         public int TotalPortals { get; set; }
         public int HealthyPortals { get; set; }
         public int UnhealthyPortals { get; set; }
-        
+
         // Dashboard Status
         public int TotalDashboards { get; set; }
         public int SyncedDashboards { get; set; }
-        
+
         // Module Status
         public int TotalModules { get; set; }
         public int IntegratedModules { get; set; }
-        
+
         // Website Status
         public int TotalWebsites { get; set; }
         public int ActiveWebsites { get; set; }
-        
+
         // Ecosystem Status
         public bool EcosystemHealthy { get; set; }
         public int TotalServices { get; set; }
         public int HealthyServices { get; set; }
         public string CurrentGenesisState { get; set; } = string.Empty;
-        
+
         // Metadata
         public DateTime StatusTimestamp { get; set; }
         public int ParallelConcurrency { get; set; }
@@ -850,9 +877,9 @@ namespace KoreNet.API.Controllers
     public class CorrelationDetail
     {
         public string PortalName { get; set; } = string.Empty;
-        public string PortalUrl { get; set; } = string.Empty;
-        public bool Correlated { get; set; }
-        public string CorrelationId { get; set; } = string.Empty;
+        public string PortalType { get; set; } = string.Empty;
+        public string BaseUrl { get; set; } = string.Empty;
+        public bool Success { get; set; }
         public DateTime CorrelatedAt { get; set; }
         public string? ErrorMessage { get; set; }
     }
@@ -870,9 +897,9 @@ namespace KoreNet.API.Controllers
     public class CronJobDetail
     {
         public string JobName { get; set; } = string.Empty;
-        public string JobSchedule { get; set; } = string.Empty;
-        public bool Executed { get; set; }
-        public string ExecutionId { get; set; } = string.Empty;
+        public string Schedule { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public bool Success { get; set; }
         public DateTime ExecutedAt { get; set; }
         public string? ErrorMessage { get; set; }
     }
@@ -880,9 +907,10 @@ namespace KoreNet.API.Controllers
     public class PortalIntegrationDetail
     {
         public string PortalName { get; set; } = string.Empty;
-        public string PortalUrl { get; set; } = string.Empty;
-        public bool Integrated { get; set; }
-        public string IntegrationId { get; set; } = string.Empty;
+        public string PortalType { get; set; } = string.Empty;
+        public string BaseUrl { get; set; } = string.Empty;
+        public string PublicDomain { get; set; } = string.Empty;
+        public bool Success { get; set; }
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
     }
@@ -890,9 +918,9 @@ namespace KoreNet.API.Controllers
     public class WebsiteIntegrationDetail
     {
         public string WebsiteName { get; set; } = string.Empty;
-        public string WebsiteUrl { get; set; } = string.Empty;
-        public bool Integrated { get; set; }
-        public string IntegrationId { get; set; } = string.Empty;
+        public string WebsiteType { get; set; } = string.Empty;
+        public string Url { get; set; } = string.Empty;
+        public bool Success { get; set; }
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
     }
