@@ -323,6 +323,38 @@ cronJobs:
     concurrencyPolicy: Forbid
     successfulJobsHistoryLimit: 3
     failedJobsHistoryLimit: 3
+  # Phase 6 CronJobs - Omniversal Settlement Orchestration with Parallel 20 Concurrency
+  # Orchestrates 6-layer settlement architecture, 9 escrow contracts, and 8 LICK variants
+  settlementLayerHealth:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  escrowOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  lickOrchestration:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  ullBroadcastSync:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  genesisPhase6Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
 
 # Environment Variables
 env:
