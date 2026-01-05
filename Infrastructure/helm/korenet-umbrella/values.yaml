@@ -1269,3 +1269,26 @@ blockchainConfig:
     polygon: true
     bsc: true
     tron: true
+
+# Fabric gRPC Configuration
+fabricGrpc:
+  endpoint: "http://fabric-data.default.svc.cluster.local:50051"
+  timeoutSeconds: 30
+  useTls: false
+
+# Sentinel Configuration
+sentinel:
+  enabled: true
+  slaTimerIntervalSeconds: 60
+  outboxDispatcherIntervalSeconds: 30
+  maxEventsPerBatch: 100
+  maxRetryAttempts: 3
+  retryDelayMs: 1000
+  enableSlaTimer: true
+  enableOutboxDispatcher: true
+
+# RabbitMQ Configuration (Note: KoreNet uses Azure Service Bus, not RabbitMQ)
+rabbitmq:
+  auth:
+    username: korenet
+    password: ""
