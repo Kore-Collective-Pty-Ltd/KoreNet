@@ -1,0 +1,278 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "fabricGrpcEndpoint": {
+      "type": "string",
+      "defaultValue": "https://fabric.korenet.cloud:443"
+    },
+    "blobStorageConnection": {
+      "type": "string"
+    }
+  },
+  "triggers": {
+    "When_evidence_requested": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "parameters": {
+          "topicName": "sentinel-events",
+          "subscriptionName": "evidence-builder"
+        }
+      }
+    }
+  },
+  "actions": {
+    "Parse_Evidence_Request": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@triggerBody()?['ContentData']",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "koreId": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "packType": { "type": "string" },
+            "requestedBy": { "type": "string" }
+          }
+        }
+      },
+      "runAfter": {}
+    },
+    "Initialize_EvidenceItems": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "evidenceItems",
+            "type": "array",
+            "value": []
+          }
+        ]
+      },
+      "runAfter": {
+        "Parse_Evidence_Request": ["Succeeded"]
+      }
+    },
+    "Fetch_Transaction_State": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/state/@{body('Parse_Evidence_Request')?['koreId']}"
+      },
+      "runAfter": {
+        "Initialize_EvidenceItems": ["Succeeded"]
+      }
+    },
+    "Fetch_Timeline": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/timeline/@{body('Parse_Evidence_Request')?['koreId']}"
+      },
+      "runAfter": {
+        "Initialize_EvidenceItems": ["Succeeded"]
+      }
+    },
+    "Fetch_Events": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/events/@{body('Parse_Evidence_Request')?['koreId']}"
+      },
+      "runAfter": {
+        "Initialize_EvidenceItems": ["Succeeded"]
+      }
+    },
+    "Fetch_Approvals": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/approvals?koreId=@{body('Parse_Evidence_Request')?['koreId']}"
+      },
+      "runAfter": {
+        "Initialize_EvidenceItems": ["Succeeded"]
+      }
+    },
+    "Fetch_Escalations": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/escalations?koreId=@{body('Parse_Evidence_Request')?['koreId']}"
+      },
+      "runAfter": {
+        "Initialize_EvidenceItems": ["Succeeded"]
+      }
+    },
+    "Add_State_Evidence": {
+      "type": "AppendToArrayVariable",
+      "inputs": {
+        "name": "evidenceItems",
+        "value": {
+          "type": "TRANSACTION_STATE",
+          "content": "@body('Fetch_Transaction_State')",
+          "fetchedAt": "@utcNow()"
+        }
+      },
+      "runAfter": {
+        "Fetch_Transaction_State": ["Succeeded"]
+      }
+    },
+    "Add_Timeline_Evidence": {
+      "type": "AppendToArrayVariable",
+      "inputs": {
+        "name": "evidenceItems",
+        "value": {
+          "type": "STATE_TIMELINE",
+          "content": "@body('Fetch_Timeline')",
+          "fetchedAt": "@utcNow()"
+        }
+      },
+      "runAfter": {
+        "Fetch_Timeline": ["Succeeded"]
+      }
+    },
+    "Add_Events_Evidence": {
+      "type": "AppendToArrayVariable",
+      "inputs": {
+        "name": "evidenceItems",
+        "value": {
+          "type": "EVENT_LOG",
+          "content": "@body('Fetch_Events')",
+          "fetchedAt": "@utcNow()"
+        }
+      },
+      "runAfter": {
+        "Fetch_Events": ["Succeeded"]
+      }
+    },
+    "Add_Approvals_Evidence": {
+      "type": "AppendToArrayVariable",
+      "inputs": {
+        "name": "evidenceItems",
+        "value": {
+          "type": "APPROVAL_CHAIN",
+          "content": "@body('Fetch_Approvals')",
+          "fetchedAt": "@utcNow()"
+        }
+      },
+      "runAfter": {
+        "Fetch_Approvals": ["Succeeded"]
+      }
+    },
+    "Add_Escalations_Evidence": {
+      "type": "AppendToArrayVariable",
+      "inputs": {
+        "name": "evidenceItems",
+        "value": {
+          "type": "ESCALATION_HISTORY",
+          "content": "@body('Fetch_Escalations')",
+          "fetchedAt": "@utcNow()"
+        }
+      },
+      "runAfter": {
+        "Fetch_Escalations": ["Succeeded"]
+      }
+    },
+    "Create_Evidence_Pack": {
+      "type": "Compose",
+      "inputs": {
+        "packId": "@guid()",
+        "koreId": "@body('Parse_Evidence_Request')?['koreId']",
+        "correlationId": "@body('Parse_Evidence_Request')?['correlationId']",
+        "packType": "@body('Parse_Evidence_Request')?['packType']",
+        "requestedBy": "@body('Parse_Evidence_Request')?['requestedBy']",
+        "createdAt": "@utcNow()",
+        "items": "@variables('evidenceItems')"
+      },
+      "runAfter": {
+        "Add_State_Evidence": ["Succeeded"],
+        "Add_Timeline_Evidence": ["Succeeded"],
+        "Add_Events_Evidence": ["Succeeded"],
+        "Add_Approvals_Evidence": ["Succeeded"],
+        "Add_Escalations_Evidence": ["Succeeded"]
+      }
+    },
+    "Compute_Pack_Hash": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/hash",
+        "body": {
+          "content": "@string(outputs('Create_Evidence_Pack'))",
+          "algorithm": "SHA256"
+        }
+      },
+      "runAfter": {
+        "Create_Evidence_Pack": ["Succeeded"]
+      }
+    },
+    "Store_Evidence_Pack_Blob": {
+      "type": "ApiConnection",
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('blobStorageConnection')"
+          }
+        },
+        "method": "post",
+        "path": "/datasets/default/files",
+        "queries": {
+          "folderPath": "/evidence-packs/@{body('Parse_Evidence_Request')?['koreId']}",
+          "name": "@{outputs('Create_Evidence_Pack')?['packId']}.json"
+        },
+        "body": "@outputs('Create_Evidence_Pack')"
+      },
+      "runAfter": {
+        "Compute_Pack_Hash": ["Succeeded"]
+      }
+    },
+    "Record_Evidence_Pack": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/evidence-packs",
+        "body": {
+          "packId": "@outputs('Create_Evidence_Pack')?['packId']",
+          "koreId": "@body('Parse_Evidence_Request')?['koreId']",
+          "packType": "@body('Parse_Evidence_Request')?['packType']",
+          "blobPath": "/evidence-packs/@{body('Parse_Evidence_Request')?['koreId']}/@{outputs('Create_Evidence_Pack')?['packId']}.json",
+          "contentHash": "@body('Compute_Pack_Hash')?['hash']",
+          "itemCount": "@length(variables('evidenceItems'))",
+          "createdAt": "@utcNow()"
+        }
+      },
+      "runAfter": {
+        "Store_Evidence_Pack_Blob": ["Succeeded"]
+      }
+    },
+    "Emit_Evidence_Pack_Ready": {
+      "type": "ServiceBusTopicMessage",
+      "inputs": {
+        "parameters": {
+          "topicName": "sentinel-events"
+        },
+        "body": {
+          "eventId": "@guid()",
+          "eventType": "EvidencePackReady",
+          "eventVersion": "1.0",
+          "timestampUtc": "@utcNow()",
+          "source": "evidence-pack-builder",
+          "severity": "INFO",
+          "koreId": "@body('Parse_Evidence_Request')?['koreId']",
+          "correlationId": "@body('Parse_Evidence_Request')?['correlationId']",
+          "payload": {
+            "packId": "@outputs('Create_Evidence_Pack')?['packId']",
+            "packType": "@body('Parse_Evidence_Request')?['packType']",
+            "contentHash": "@body('Compute_Pack_Hash')?['hash']",
+            "itemCount": "@length(variables('evidenceItems'))",
+            "blobPath": "/evidence-packs/@{body('Parse_Evidence_Request')?['koreId']}/@{outputs('Create_Evidence_Pack')?['packId']}.json"
+          }
+        }
+      },
+      "runAfter": {
+        "Record_Evidence_Pack": ["Succeeded"]
+      }
+    }
+  },
+  "outputs": {}
+}
