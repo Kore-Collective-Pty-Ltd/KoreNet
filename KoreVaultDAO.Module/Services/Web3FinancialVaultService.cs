@@ -326,9 +326,11 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<NodeSyncResult> SynchronizeNodeAsync(string node, LedgerSyncRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
+            // PRODUCTION: Real Web3 vault operation via service - block height requires real blockchain query
+            _auditTrail.LogAsync("Web3SyncError", new { node, error = "Block height requires real blockchain query. No Random simulation allowed." });
+            throw new InvalidOperationException("Block height synchronization requires real blockchain query. No Random simulation allowed in production.");
             await Task.CompletedTask;
-            var blockHeight = new Random().Next(1000000, 2000000);
+            var blockHeight = 0; // Unreachable - placeholder for compilation
             var syncHash = await _encryption.GenerateHashAsync($"{node}_{blockHeight}_{DateTime.UtcNow.Ticks}");
 
             return new NodeSyncResult
