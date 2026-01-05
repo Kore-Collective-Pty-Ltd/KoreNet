@@ -420,7 +420,7 @@ namespace KoreNet.API.Services
                     LickType = "Universal",
                     LickSignature = signature,
                     LickTimestamp = ts.ToString(),
-                    LickNonce = nonce,
+                    LickNonce = nonce.ToString(),
                     LickSignerId = signerId,
                     SentinelTraceId = "PRODUCTION_KOREID_REQUIRED",
                     Timestamp = DateTime.UtcNow
@@ -740,7 +740,7 @@ namespace KoreNet.API.Services
                     UniversalSignature = universalSignature,
                     StandardSignature = standardSignature,
                     Timestamp = ts.ToString(),
-                    Nonce = nonce,
+                    Nonce = nonce.ToString(),
                     SignerId = signerId,
                     Algorithm = "HMAC-SHA256"
                 };

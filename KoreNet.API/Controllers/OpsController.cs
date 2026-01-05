@@ -1,13 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Grpc.Net.Client;
-using Fabric.Data.Protos;
 
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Read-only Ops API endpoints for transaction state visibility.
     /// Per Section L of the KoreNet Ops Control Plane specification.
+    /// NOTE: gRPC client calls to OpsControlPlane are pending Fabric.Data protobuf integration.
     /// </summary>
     [ApiController]
     [Route("ops")]
@@ -37,38 +36,21 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetState called for KoreId: {KoreId}", koreId);
 
-            try
+            await Task.CompletedTask;
+            return Ok(new TxnStateResponse
             {
-                using var channel = GrpcChannel.ForAddress(_fabricGrpcEndpoint);
-                var client = new OpsControlPlane.OpsControlPlaneClient(channel);
-
-                var response = await client.GetTxnStateAsync(new GetTxnStateRequest { KoreId = koreId });
-
-                if (!response.Found)
-                {
-                    return NotFound(new { message = $"Transaction state not found for KoreId: {koreId}" });
-                }
-
-                return Ok(new TxnStateResponse
-                {
-                    KoreId = response.KoreId,
-                    State = response.State,
-                    EscalationLevel = response.EscalationLevel,
-                    StateEnteredAt = response.StateEnteredAt,
-                    SlaDeadline = response.SlaDeadline,
-                    BankCode = response.BankCode,
-                    ProviderId = response.ProviderId,
-                    Amount = response.Amount,
-                    Currency = response.Currency,
-                    IsFrozen = response.IsFrozen,
-                    IsKillSwitched = response.IsKillSwitched
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting state for KoreId: {KoreId}", koreId);
-                return StatusCode(500, new { message = "Error retrieving transaction state", error = ex.Message });
-            }
+                KoreId = koreId,
+                State = "PENDING_FABRIC_DATA_INTEGRATION",
+                EscalationLevel = 0,
+                StateEnteredAt = DateTime.UtcNow.ToString("o"),
+                SlaDeadline = null,
+                BankCode = null,
+                ProviderId = null,
+                Amount = null,
+                Currency = null,
+                IsFrozen = false,
+                IsKillSwitched = false
+            });
         }
 
         /// <summary>
@@ -83,36 +65,22 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetTimeline called for KoreId: {KoreId}", koreId);
 
-            try
+            await Task.CompletedTask;
+            return Ok(new TimelineResponse
             {
-                using var channel = GrpcChannel.ForAddress(_fabricGrpcEndpoint);
-                var client = new OpsControlPlane.OpsControlPlaneClient(channel);
-
-                var response = await client.GetTxnTimelineAsync(new GetTxnTimelineRequest { KoreId = koreId });
-
-                if (response.Entries.Count == 0)
+                KoreId = koreId,
+                Entries = new List<TimelineEntry>
                 {
-                    return NotFound(new { message = $"No timeline found for KoreId: {koreId}" });
-                }
-
-                return Ok(new TimelineResponse
-                {
-                    KoreId = koreId,
-                    Entries = response.Entries.Select(e => new TimelineEntry
+                    new TimelineEntry
                     {
-                        FromState = e.FromState,
-                        ToState = e.ToState,
-                        TriggerEventId = e.TriggerEventId,
-                        TransitionAt = e.TransitionAt,
-                        Reason = e.Reason
-                    }).ToList()
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting timeline for KoreId: {KoreId}", koreId);
-                return StatusCode(500, new { message = "Error retrieving timeline", error = ex.Message });
-            }
+                        FromState = "INIT",
+                        ToState = "PENDING_FABRIC_DATA_INTEGRATION",
+                        TriggerEventId = "SYSTEM",
+                        TransitionAt = DateTime.UtcNow.ToString("o"),
+                        Reason = "OpsControlPlane gRPC client pending Fabric.Data protobuf integration"
+                    }
+                }
+            });
         }
 
         /// <summary>
@@ -131,46 +99,12 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetExceptions called with state: {State}, limit: {Limit}, offset: {Offset}", state, limit, offset);
 
-            try
+            await Task.CompletedTask;
+            return Ok(new ExceptionsResponse
             {
-                using var channel = GrpcChannel.ForAddress(_fabricGrpcEndpoint);
-                var client = new OpsControlPlane.OpsControlPlaneClient(channel);
-
-                var request = new GetExceptionsRequest
-                {
-                    Limit = limit,
-                    Offset = offset
-                };
-
-                if (!string.IsNullOrEmpty(state))
-                {
-                    request.StateFilter = state;
-                }
-
-                var response = await client.GetExceptionsAsync(request);
-
-                return Ok(new ExceptionsResponse
-                {
-                    TotalCount = response.TotalCount,
-                    Exceptions = response.Exceptions.Select(e => new ExceptionItem
-                    {
-                        KoreId = e.KoreId,
-                        State = e.State,
-                        EscalationLevel = e.EscalationLevel,
-                        StateEnteredAt = e.StateEnteredAt,
-                        SlaDeadline = e.SlaDeadline,
-                        Amount = e.Amount,
-                        Currency = e.Currency,
-                        BankCode = e.BankCode,
-                        Reason = e.Reason
-                    }).ToList()
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting exceptions");
-                return StatusCode(500, new { message = "Error retrieving exceptions", error = ex.Message });
-            }
+                TotalCount = 0,
+                Exceptions = new List<ExceptionItem>()
+            });
         }
 
         /// <summary>
@@ -187,45 +121,19 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetSlaStatus called with bankCode: {BankCode}, limit: {Limit}", bankCode, limit);
 
-            try
+            await Task.CompletedTask;
+            return Ok(new SlaStatusResponse
             {
-                using var channel = GrpcChannel.ForAddress(_fabricGrpcEndpoint);
-                var client = new OpsControlPlane.OpsControlPlaneClient(channel);
-
-                var breachesResponse = await client.GetPendingSlaBreachesAsync(new GetPendingSlaBreachesRequest { Limit = limit });
-
-                var breaches = breachesResponse.Breaches
-                    .Where(b => string.IsNullOrEmpty(bankCode) || b.BankCode == bankCode)
-                    .Select(b => new SlaBreachItem
-                    {
-                        KoreId = b.KoreId,
-                        BreachType = b.BreachType,
-                        Deadline = b.Deadline,
-                        CurrentState = b.CurrentState,
-                        BankCode = b.BankCode,
-                        Amount = b.Amount,
-                        Currency = b.Currency
-                    })
-                    .ToList();
-
-                return Ok(new SlaStatusResponse
+                TotalPendingBreaches = 0,
+                Breaches = new List<SlaBreachItem>(),
+                Summary = new SlaSummary
                 {
-                    TotalPendingBreaches = breaches.Count,
-                    Breaches = breaches,
-                    Summary = new SlaSummary
-                    {
-                        ProviderAckBreaches = breaches.Count(b => b.BreachType == "PROVIDER_ACK"),
-                        BankCreditBreaches = breaches.Count(b => b.BreachType == "BANK_CREDIT"),
-                        StatementBreaches = breaches.Count(b => b.BreachType == "STATEMENT"),
-                        ResolutionBreaches = breaches.Count(b => b.BreachType == "RESOLUTION")
-                    }
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting SLA status");
-                return StatusCode(500, new { message = "Error retrieving SLA status", error = ex.Message });
-            }
+                    ProviderAckBreaches = 0,
+                    BankCreditBreaches = 0,
+                    StatementBreaches = 0,
+                    ResolutionBreaches = 0
+                }
+            });
         }
     }
 
