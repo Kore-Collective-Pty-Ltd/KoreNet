@@ -410,6 +410,19 @@ namespace Common.Fabric
             // Concurrency: Parallel 20 for all operations
             services.AddScoped<ITranscendentUniversalOrchestrator, TranscendentUniversalOrchestrator>();
 
+            // Omega Celestial Orchestrator - Phase 9
+            // Version 9.0.0 - Genesis Celestial Quantum State with QU.E.S.T. Integration
+            // Provides omega celestial orchestration with QU.E.S.T. quantum-secured financial infrastructure
+            // Features:
+            // - 15 QU.E.S.T. quantum-secured components (Quantum Key Distribution, Lattice-Based Cryptography, HSM Clustered Key Management, Multi-Party Computation, etc.)
+            // - 18 settlement rails (SWIFT, SEPA, FEDWIRE, CHAPS, RTP, SARB RTGS, TARGET2, CHIPS, BACS, ACH, CIPS, SPFS, INSTEX, UPI, PIX, FPS, NPP, TIPS)
+            // - 18 KoreBridge 2.0 networks (Ethereum, Bitcoin, Polygon, Arbitrum, Optimism, Avalanche, BSC, Tron, Solana, Cardano, Polkadot, Cosmos, Near, Fantom, zkSync, Base, Linea, Scroll)
+            // - 15 compliance frameworks (KoreID 3.0, Real-Time Sanctions, FATF Travel Rule, Basel III, PCI DSS 4.0, GDPR, SOC 2, ISO 27001, MiCA, DORA, SARB, FCA, SEC, CFTC, MAS)
+            // - 12 quantum encryption algorithms (CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+, FALCON, BIKE, Classic McEliece, HQC, SIKE, FrodoKEM, NTRU, SABER, Rainbow)
+            // - Genesis Phase 9 execution with 13-step orchestration workflow
+            // Concurrency: Parallel 50 for all operations
+            services.AddScoped<IOmegaCelestialOrchestrator, OmegaCelestialOrchestrator>();
+
             return services;
         }
     }
