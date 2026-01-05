@@ -160,7 +160,7 @@ namespace OmniView.Module.Services
             var result = new InvisibleCreditDetectionResult
             {
                 // PRODUCTION: Detection ID generation requires real KoreID service integration
-                DetectionId = "PRODUCTION_KOREID_REQUIRED",
+                DetectionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -475,7 +475,7 @@ namespace OmniView.Module.Services
                 {
                     Credit = credit,
                     // PRODUCTION: Correlation ID generation requires real KoreID service integration
-                    CorrelationId = "PRODUCTION_KOREID_REQUIRED"
+                    CorrelationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 };
 
                 try
@@ -773,7 +773,7 @@ namespace OmniView.Module.Services
                 // Create ledger event
                 var ledgerEvent = new LedgerEvent
                 {
-                    EventId = "PRODUCTION_KOREID_REQUIRED",
+                    EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = credit.KoreId ?? string.Empty,
                     UETR = credit.Uetr ?? string.Empty,
                     PID = credit.PaymentId ?? string.Empty,
@@ -1180,7 +1180,7 @@ namespace OmniView.Module.Services
 
                     var report = new BankOfficerReport
                     {
-                        ReportId = "PRODUCTION_KOREID_REQUIRED",
+                        ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         BankCode = bankCode,
                         BankName = bankRecords.FirstOrDefault()?.BankName ?? bankCode,
                         GeneratedAt = DateTime.UtcNow,
@@ -1227,7 +1227,7 @@ namespace OmniView.Module.Services
             {
                 var trigger = new KRPTTrigger
                 {
-                    TriggerId = "PRODUCTION_KOREID_REQUIRED",
+                    TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TriggerType = TriggerType.VisibilityRepair,
                     Name = "Universal Visibility Repair - Scheduled",
                     Description = "Scheduled execution of Universal Visibility Repair across all banks, vaults, rails and ledgers",

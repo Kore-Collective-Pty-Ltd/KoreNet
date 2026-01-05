@@ -1,0 +1,986 @@
+syntax = "proto3";
+
+package korenet.ops;
+
+option csharp_namespace = "Fabric.Data.Protos.Ops";
+option go_package = "github.com/korenet/ops/proto";
+
+// Ops Control Plane gRPC Service
+// Per KoreNet Ops Control Plane specification
+// Provides operations for Sentinel state machine, SLA engine, approvals, and monitoring
+service OpsControlPlaneService {
+    // Transaction State operations
+    rpc GetTxnState(GetTxnStateRequest) returns (TxnStateResponse);
+    rpc GetTxnStateByKoreId(GetTxnStateByKoreIdRequest) returns (TxnStateResponse);
+    rpc CreateTxnState(CreateTxnStateRequest) returns (TxnStateResponse);
+    rpc TransitionState(TransitionStateRequest) returns (TransitionStateResponse);
+    rpc GetTxnStateHistory(GetTxnStateHistoryRequest) returns (TxnStateHistoryResponse);
+    rpc GetTxnTimeline(GetTxnTimelineRequest) returns (TxnTimelineResponse);
+    
+    // Event operations
+    rpc IngestEvent(IngestEventRequest) returns (IngestEventResponse);
+    rpc GetEventById(GetEventByIdRequest) returns (EventResponse);
+    rpc GetEventsByKoreId(GetEventsByKoreIdRequest) returns (EventListResponse);
+    rpc CheckEventDedupe(CheckEventDedupeRequest) returns (CheckEventDedupeResponse);
+    rpc MarkEventProcessed(MarkEventProcessedRequest) returns (StatusResponse);
+    rpc DeadLetterEvent(DeadLetterEventRequest) returns (StatusResponse);
+    
+    // Bank Profile operations
+    rpc GetBankProfile(GetBankProfileRequest) returns (BankProfileResponse);
+    rpc ListBankProfiles(ListBankProfilesRequest) returns (BankProfileListResponse);
+    rpc UpdateBankProfile(UpdateBankProfileRequest) returns (BankProfileResponse);
+    rpc GetBankFeedCursor(GetBankFeedCursorRequest) returns (BankFeedCursorResponse);
+    rpc UpdateBankFeedCursor(UpdateBankFeedCursorRequest) returns (BankFeedCursorResponse);
+    
+    // Sentinel Rule operations
+    rpc GetSentinelRule(GetSentinelRuleRequest) returns (SentinelRuleResponse);
+    rpc ListSentinelRules(ListSentinelRulesRequest) returns (SentinelRuleListResponse);
+    rpc CreateSentinelRule(CreateSentinelRuleRequest) returns (SentinelRuleResponse);
+    rpc UpdateSentinelRule(UpdateSentinelRuleRequest) returns (SentinelRuleResponse);
+    rpc EnableSentinelRule(EnableSentinelRuleRequest) returns (StatusResponse);
+    rpc DisableSentinelRule(DisableSentinelRuleRequest) returns (StatusResponse);
+    rpc RecordRuleExecution(RecordRuleExecutionRequest) returns (StatusResponse);
+    
+    // Approval operations
+    rpc CreateApprovalRequest(CreateApprovalRequestRequest) returns (ApprovalRequestResponse);
+    rpc GetApprovalRequest(GetApprovalRequestRequest) returns (ApprovalRequestResponse);
+    rpc ListApprovalRequests(ListApprovalRequestsRequest) returns (ApprovalRequestListResponse);
+    rpc ProcessApprovalStep(ProcessApprovalStepRequest) returns (ApprovalStepResponse);
+    rpc GetApprovalAuditChain(GetApprovalAuditChainRequest) returns (ApprovalAuditChainResponse);
+    
+    // Evidence Pack operations
+    rpc CreateEvidencePack(CreateEvidencePackRequest) returns (EvidencePackResponse);
+    rpc GetEvidencePack(GetEvidencePackRequest) returns (EvidencePackResponse);
+    rpc ListEvidencePacks(ListEvidencePacksRequest) returns (EvidencePackListResponse);
+    rpc ApplyLegalHold(ApplyLegalHoldRequest) returns (StatusResponse);
+    
+    // Notification operations
+    rpc QueueNotification(QueueNotificationRequest) returns (NotificationResponse);
+    rpc GetNotification(GetNotificationRequest) returns (NotificationResponse);
+    rpc ListPendingNotifications(ListPendingNotificationsRequest) returns (NotificationListResponse);
+    rpc MarkNotificationSent(MarkNotificationSentRequest) returns (StatusResponse);
+    rpc MarkNotificationFailed(MarkNotificationFailedRequest) returns (StatusResponse);
+    
+    // Escalation operations
+    rpc CreateEscalation(CreateEscalationRequest) returns (EscalationResponse);
+    rpc GetEscalation(GetEscalationRequest) returns (EscalationResponse);
+    rpc ListEscalations(ListEscalationsRequest) returns (EscalationListResponse);
+    rpc ResolveEscalation(ResolveEscalationRequest) returns (StatusResponse);
+    
+    // SLA operations
+    rpc GetSlaStatus(GetSlaStatusRequest) returns (SlaStatusResponse);
+    rpc ListSlaBreaches(ListSlaBreachesRequest) returns (SlaBreachListResponse);
+    rpc ComputeSlaDeadlines(ComputeSlaDeadlinesRequest) returns (SlaDeadlinesResponse);
+    
+    // Ops Dashboard operations
+    rpc GetOpsExceptions(GetOpsExceptionsRequest) returns (OpsExceptionsResponse);
+    rpc GetOpsMetrics(GetOpsMetricsRequest) returns (OpsMetricsResponse);
+    
+    // Health check
+    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+// =====================================================
+// Transaction State Messages
+// =====================================================
+
+message GetTxnStateRequest {
+    string id = 1;
+}
+
+message GetTxnStateByKoreIdRequest {
+    string kore_id = 1;
+}
+
+message CreateTxnStateRequest {
+    string kore_id = 1;
+    string correlation_id = 2;
+    string transaction_id = 3;
+    string provider_id = 4;
+    string bank_code = 5;
+    string amount = 6;
+    string currency = 7;
+    string beneficiary_id = 8;
+    string source_vault_id = 9;
+    string uetr = 10;
+    string trn = 11;
+    map<string, string> metadata = 12;
+}
+
+message TxnStateResponse {
+    string id = 1;
+    string kore_id = 2;
+    string correlation_id = 3;
+    string current_state = 4;
+    string previous_state = 5;
+    string state_entered_at = 6;
+    string transaction_id = 7;
+    string provider_id = 8;
+    string provider_reference = 9;
+    string bank_code = 10;
+    string bank_reference = 11;
+    string uetr = 12;
+    string trn = 13;
+    string amount = 14;
+    string currency = 15;
+    string beneficiary_id = 16;
+    string source_vault_id = 17;
+    int32 escalation_level = 18;
+    string sla_deadline_provider_ack = 19;
+    string sla_deadline_bank_credit = 20;
+    string sla_deadline_statement = 21;
+    string sla_deadline_resolution = 22;
+    bool sla_breached = 23;
+    string sla_breach_type = 24;
+    string freeze_id = 25;
+    string kill_switch_id = 26;
+    string case_id = 27;
+    int32 transition_count = 28;
+    string created_at = 29;
+    string updated_at = 30;
+    map<string, string> metadata = 31;
+}
+
+message TransitionStateRequest {
+    string kore_id = 1;
+    string target_state = 2;
+    string trigger_event_id = 3;
+    string trigger_event_type = 4;
+    string triggered_by_system = 5;
+    string triggered_by_component = 6;
+    string triggered_by_user = 7;
+    string rule_id = 8;
+    map<string, string> metadata = 9;
+}
+
+message TransitionStateResponse {
+    bool success = 1;
+    string from_state = 2;
+    string to_state = 3;
+    bool is_valid_transition = 4;
+    string rejection_reason = 5;
+    string transition_id = 6;
+    string message = 7;
+}
+
+message GetTxnStateHistoryRequest {
+    string kore_id = 1;
+    int32 limit = 2;
+    int32 offset = 3;
+}
+
+message TxnStateHistoryResponse {
+    repeated TxnStateHistoryEntry entries = 1;
+    int32 total_count = 2;
+}
+
+message TxnStateHistoryEntry {
+    string id = 1;
+    string kore_id = 2;
+    string from_state = 3;
+    string to_state = 4;
+    string trigger_event_type = 5;
+    string trigger_event_id = 6;
+    string transition_at = 7;
+    bool is_valid_transition = 8;
+    string rejection_reason = 9;
+    string triggered_by_system = 10;
+    string triggered_by_user = 11;
+    string rule_name = 12;
+}
+
+message GetTxnTimelineRequest {
+    string kore_id = 1;
+}
+
+message TxnTimelineResponse {
+    string kore_id = 1;
+    TxnStateResponse current_state = 2;
+    repeated TxnStateHistoryEntry history = 3;
+    repeated EventSummary events = 4;
+    repeated EscalationSummary escalations = 5;
+    repeated ApprovalSummary approvals = 6;
+}
+
+message EventSummary {
+    string event_id = 1;
+    string event_type = 2;
+    string timestamp_utc = 3;
+    string source = 4;
+    string severity = 5;
+}
+
+message EscalationSummary {
+    string escalation_id = 1;
+    string escalation_type = 2;
+    int32 level = 3;
+    string escalated_at = 4;
+    bool resolved = 5;
+}
+
+message ApprovalSummary {
+    string approval_request_id = 1;
+    string approval_type = 2;
+    string status = 3;
+    string requested_at = 4;
+}
+
+// =====================================================
+// Event Messages
+// =====================================================
+
+message IngestEventRequest {
+    string event_id = 1;
+    string event_type = 2;
+    string event_version = 3;
+    string kore_id = 4;
+    string correlation_id = 5;
+    string timestamp_utc = 6;
+    string source_system = 7;
+    string source_component = 8;
+    string severity = 9;
+    string state_hint = 10;
+    string payload_json = 11;
+    string idempotency_key = 12;
+    string causation_id = 13;
+    string trace_id = 14;
+    map<string, string> metadata = 15;
+}
+
+message IngestEventResponse {
+    bool success = 1;
+    string inbox_id = 2;
+    bool is_duplicate = 3;
+    string message = 4;
+}
+
+message GetEventByIdRequest {
+    string event_id = 1;
+}
+
+message GetEventsByKoreIdRequest {
+    string kore_id = 1;
+    int32 limit = 2;
+    int32 offset = 3;
+    string event_type_filter = 4;
+}
+
+message EventResponse {
+    string id = 1;
+    string event_id = 2;
+    string event_type = 3;
+    string event_version = 4;
+    string kore_id = 5;
+    string correlation_id = 6;
+    string timestamp_utc = 7;
+    string source_system = 8;
+    string source_component = 9;
+    string severity = 10;
+    string state_hint = 11;
+    string payload_json = 12;
+    string status = 13;
+    string processed_at = 14;
+    int32 processing_attempts = 15;
+    string last_error = 16;
+    bool dead_lettered = 17;
+}
+
+message EventListResponse {
+    repeated EventResponse events = 1;
+    int32 total_count = 2;
+}
+
+message CheckEventDedupeRequest {
+    string event_id = 1;
+    string event_type = 2;
+    string kore_id = 3;
+    string correlation_id = 4;
+    string idempotency_key = 5;
+}
+
+message CheckEventDedupeResponse {
+    bool is_duplicate = 1;
+    string first_seen_at = 2;
+    int32 occurrence_count = 3;
+    bool already_processed = 4;
+    string processing_result = 5;
+}
+
+message MarkEventProcessedRequest {
+    string event_id = 1;
+    string processing_result = 2;
+    string result_state = 3;
+}
+
+message DeadLetterEventRequest {
+    string event_id = 1;
+    string reason = 2;
+}
+
+// =====================================================
+// Bank Profile Messages
+// =====================================================
+
+message GetBankProfileRequest {
+    string bank_code = 1;
+}
+
+message ListBankProfilesRequest {
+    bool active_only = 1;
+}
+
+message BankProfileResponse {
+    string id = 1;
+    string bank_code = 2;
+    string bank_name = 3;
+    string swift_bic = 4;
+    string country_code = 5;
+    string feed_type = 6;
+    string feed_source = 7;
+    int32 feed_polling_interval_minutes = 8;
+    int32 sla_provider_ack_minutes = 9;
+    int32 sla_bank_credit_minutes = 10;
+    int32 sla_statement_minutes = 11;
+    int32 sla_resolution_minutes = 12;
+    string correlation_order_json = 13;
+    string escalation_matrix_json = 14;
+    bool circuit_breaker_enabled = 15;
+    string circuit_breaker_state = 16;
+    int32 circuit_breaker_failure_count = 17;
+    bool is_active = 18;
+    string created_at = 19;
+    string updated_at = 20;
+}
+
+message BankProfileListResponse {
+    repeated BankProfileResponse profiles = 1;
+    int32 total_count = 2;
+}
+
+message UpdateBankProfileRequest {
+    string bank_code = 1;
+    optional int32 sla_provider_ack_minutes = 2;
+    optional int32 sla_bank_credit_minutes = 3;
+    optional int32 sla_statement_minutes = 4;
+    optional int32 sla_resolution_minutes = 5;
+    optional string escalation_matrix_json = 6;
+    optional bool circuit_breaker_enabled = 7;
+    optional bool is_active = 8;
+    string updated_by = 9;
+}
+
+message GetBankFeedCursorRequest {
+    string bank_code = 1;
+    string account_number = 2;
+}
+
+message BankFeedCursorResponse {
+    string id = 1;
+    string bank_code = 2;
+    string account_number = 3;
+    string feed_type = 4;
+    string last_statement_date = 5;
+    string last_statement_number = 6;
+    string last_transaction_date = 7;
+    string last_closing_balance = 8;
+    string cursor_position = 9;
+    string last_poll_at = 10;
+    string last_poll_status = 11;
+    int32 consecutive_failures = 12;
+    int64 total_statements_processed = 13;
+    int64 total_transactions_processed = 14;
+    bool is_paused = 15;
+}
+
+message UpdateBankFeedCursorRequest {
+    string bank_code = 1;
+    string account_number = 2;
+    string last_statement_date = 3;
+    string last_statement_number = 4;
+    string last_transaction_date = 5;
+    string last_closing_balance = 6;
+    string cursor_position = 7;
+    string poll_status = 8;
+    string poll_error = 9;
+}
+
+// =====================================================
+// Sentinel Rule Messages
+// =====================================================
+
+message GetSentinelRuleRequest {
+    string rule_id = 1;
+    string rule_code = 2;
+}
+
+message ListSentinelRulesRequest {
+    bool enabled_only = 1;
+    string category_filter = 2;
+    string type_filter = 3;
+}
+
+message SentinelRuleResponse {
+    string id = 1;
+    string rule_code = 2;
+    string rule_name = 3;
+    string rule_description = 4;
+    string rule_category = 5;
+    string rule_type = 6;
+    string trigger_event_types_json = 7;
+    string condition_expression = 8;
+    string action_type = 9;
+    string action_parameters_json = 10;
+    string target_state = 11;
+    int32 priority = 12;
+    string severity = 13;
+    bool requires_approval = 14;
+    bool is_enabled = 15;
+    int64 execution_count = 16;
+    string last_executed_at = 17;
+    string created_at = 18;
+    string updated_at = 19;
+}
+
+message SentinelRuleListResponse {
+    repeated SentinelRuleResponse rules = 1;
+    int32 total_count = 2;
+}
+
+message CreateSentinelRuleRequest {
+    string rule_code = 1;
+    string rule_name = 2;
+    string rule_description = 3;
+    string rule_category = 4;
+    string rule_type = 5;
+    string trigger_event_types_json = 6;
+    string condition_expression = 7;
+    string action_type = 8;
+    string action_parameters_json = 9;
+    string target_state = 10;
+    int32 priority = 11;
+    string severity = 12;
+    bool requires_approval = 13;
+    string created_by = 14;
+}
+
+message UpdateSentinelRuleRequest {
+    string rule_id = 1;
+    optional string rule_name = 2;
+    optional string rule_description = 3;
+    optional string condition_expression = 4;
+    optional string action_parameters_json = 5;
+    optional int32 priority = 6;
+    optional string severity = 7;
+    optional bool requires_approval = 8;
+    string updated_by = 9;
+}
+
+message EnableSentinelRuleRequest {
+    string rule_id = 1;
+    string enabled_by = 2;
+}
+
+message DisableSentinelRuleRequest {
+    string rule_id = 1;
+    string disabled_by = 2;
+    string reason = 3;
+}
+
+message RecordRuleExecutionRequest {
+    string rule_id = 1;
+    string kore_id = 2;
+    string correlation_id = 3;
+    string txn_state_id = 4;
+    string trigger_event_id = 5;
+    string trigger_event_type = 6;
+    bool condition_met = 7;
+    string condition_evaluation_json = 8;
+    bool action_executed = 9;
+    string action_result = 10;
+    string action_output_json = 11;
+    string action_error = 12;
+    int64 action_duration_ms = 13;
+    bool suppressed = 14;
+    string suppression_reason = 15;
+}
+
+// =====================================================
+// Approval Messages
+// =====================================================
+
+message CreateApprovalRequestRequest {
+    string kore_id = 1;
+    string correlation_id = 2;
+    string transaction_id = 3;
+    string case_id = 4;
+    string freeze_id = 5;
+    string approval_type = 6;
+    string approval_reason = 7;
+    string requested_by_user_id = 8;
+    string requested_by_user_name = 9;
+    string requested_by_role = 10;
+    string approval_chain_json = 11;
+    int32 expiry_minutes = 12;
+    string priority = 13;
+    string amount = 14;
+    string currency = 15;
+    string context_json = 16;
+}
+
+message GetApprovalRequestRequest {
+    string approval_request_id = 1;
+}
+
+message ListApprovalRequestsRequest {
+    string status_filter = 1;
+    string type_filter = 2;
+    string kore_id = 3;
+    bool pending_only = 4;
+    int32 limit = 5;
+    int32 offset = 6;
+}
+
+message ApprovalRequestResponse {
+    string id = 1;
+    string approval_request_id = 2;
+    string kore_id = 3;
+    string correlation_id = 4;
+    string transaction_id = 5;
+    string case_id = 6;
+    string approval_type = 7;
+    string approval_reason = 8;
+    string requested_by_user_id = 9;
+    string requested_by_user_name = 10;
+    string requested_at = 11;
+    string status = 12;
+    int32 current_step = 13;
+    int32 total_steps = 14;
+    string approval_chain_json = 15;
+    string expires_at = 16;
+    string priority = 17;
+    string amount = 18;
+    string currency = 19;
+    string context_hash = 20;
+    string final_approver_user_name = 21;
+    string completed_at = 22;
+    string final_approval_hash = 23;
+    string rejection_reason = 24;
+    repeated ApprovalStepResponse steps = 25;
+}
+
+message ApprovalRequestListResponse {
+    repeated ApprovalRequestResponse requests = 1;
+    int32 total_count = 2;
+}
+
+message ProcessApprovalStepRequest {
+    string approval_request_id = 1;
+    int32 step_number = 2;
+    string decision = 3;
+    string approver_user_id = 4;
+    string approver_user_name = 5;
+    string approver_role = 6;
+    string comments = 7;
+}
+
+message ApprovalStepResponse {
+    string id = 1;
+    int32 step_number = 2;
+    string required_role = 3;
+    string status = 4;
+    string approver_user_id = 5;
+    string approver_user_name = 6;
+    string processed_at = 7;
+    string decision = 8;
+    string comments = 9;
+}
+
+message GetApprovalAuditChainRequest {
+    string approval_request_id = 1;
+}
+
+message ApprovalAuditChainResponse {
+    string approval_request_id = 1;
+    repeated ApprovalAuditHashEntry entries = 2;
+    bool chain_valid = 3;
+}
+
+message ApprovalAuditHashEntry {
+    int32 sequence_number = 1;
+    string action_type = 2;
+    string action_timestamp = 3;
+    string actor_user_name = 4;
+    string data_hash = 5;
+    string chain_hash = 6;
+    bool verified = 7;
+}
+
+// =====================================================
+// Evidence Pack Messages
+// =====================================================
+
+message CreateEvidencePackRequest {
+    string kore_id = 1;
+    string correlation_id = 2;
+    string transaction_id = 3;
+    string case_id = 4;
+    string freeze_id = 5;
+    string mismatch_id = 6;
+    string pack_type = 7;
+    string pack_description = 8;
+    string blob_container = 9;
+    string blob_path = 10;
+    string pack_hash = 11;
+    int64 pack_size_bytes = 12;
+    string pack_format = 13;
+    string contents_manifest_json = 14;
+    string time_range_from = 15;
+    string time_range_to = 16;
+    string created_by_system = 17;
+    string triggered_by_user = 18;
+}
+
+message GetEvidencePackRequest {
+    string evidence_pack_id = 1;
+}
+
+message ListEvidencePacksRequest {
+    string kore_id = 1;
+    string case_id = 2;
+    string pack_type_filter = 3;
+    int32 limit = 4;
+    int32 offset = 5;
+}
+
+message EvidencePackResponse {
+    string id = 1;
+    string evidence_pack_id = 2;
+    string kore_id = 3;
+    string transaction_id = 4;
+    string case_id = 5;
+    string pack_type = 6;
+    string pack_description = 7;
+    string blob_container = 8;
+    string blob_path = 9;
+    string pack_hash = 10;
+    int64 pack_size_bytes = 11;
+    string pack_format = 12;
+    int32 document_count = 13;
+    string time_range_from = 14;
+    string time_range_to = 15;
+    bool legal_hold = 16;
+    string expires_at = 17;
+    string blockchain_anchor_tx = 18;
+    string created_at = 19;
+}
+
+message EvidencePackListResponse {
+    repeated EvidencePackResponse packs = 1;
+    int32 total_count = 2;
+}
+
+message ApplyLegalHoldRequest {
+    string evidence_pack_id = 1;
+    string applied_by = 2;
+    string reason = 3;
+}
+
+// =====================================================
+// Notification Messages
+// =====================================================
+
+message QueueNotificationRequest {
+    string kore_id = 1;
+    string correlation_id = 2;
+    string case_id = 3;
+    string approval_request_id = 4;
+    string notification_type = 5;
+    string channel = 6;
+    string recipient = 7;
+    string recipient_name = 8;
+    string subject = 9;
+    string body = 10;
+    string body_format = 11;
+    string template_id = 12;
+    string template_data_json = 13;
+    string priority = 14;
+    string scheduled_at = 15;
+}
+
+message GetNotificationRequest {
+    string notification_id = 1;
+}
+
+message ListPendingNotificationsRequest {
+    string channel_filter = 1;
+    int32 limit = 2;
+}
+
+message NotificationResponse {
+    string id = 1;
+    string notification_id = 2;
+    string kore_id = 3;
+    string notification_type = 4;
+    string channel = 5;
+    string recipient = 6;
+    string subject = 7;
+    string status = 8;
+    string priority = 9;
+    string scheduled_at = 10;
+    string sent_at = 11;
+    int32 retry_count = 12;
+    string last_error = 13;
+    string created_at = 14;
+}
+
+message NotificationListResponse {
+    repeated NotificationResponse notifications = 1;
+    int32 total_count = 2;
+}
+
+message MarkNotificationSentRequest {
+    string notification_id = 1;
+    string external_message_id = 2;
+}
+
+message MarkNotificationFailedRequest {
+    string notification_id = 1;
+    string failure_reason = 2;
+    bool should_retry = 3;
+}
+
+// =====================================================
+// Escalation Messages
+// =====================================================
+
+message CreateEscalationRequest {
+    string kore_id = 1;
+    string correlation_id = 2;
+    string txn_state_id = 3;
+    string case_id = 4;
+    string escalation_type = 5;
+    string escalation_reason = 6;
+    string escalation_category = 7;
+    int32 previous_level = 8;
+    int32 new_level = 9;
+    string escalated_by_system = 10;
+    string escalated_by_component = 11;
+    string escalated_by_user = 12;
+    string escalated_by_rule_id = 13;
+    string trigger_event_id = 14;
+    string trigger_event_type = 15;
+    string new_assignee_user_id = 16;
+    string new_assignee_team = 17;
+    string new_priority = 18;
+    string new_sla_deadline = 19;
+    bool sla_breached = 20;
+    string sla_breach_type = 21;
+    string amount = 22;
+    string currency = 23;
+    string bank_code = 24;
+    string provider_id = 25;
+}
+
+message GetEscalationRequest {
+    string escalation_id = 1;
+}
+
+message ListEscalationsRequest {
+    string kore_id = 1;
+    string case_id = 2;
+    bool unresolved_only = 3;
+    string type_filter = 4;
+    int32 min_level = 5;
+    int32 limit = 6;
+    int32 offset = 7;
+}
+
+message EscalationResponse {
+    string id = 1;
+    string escalation_id = 2;
+    string kore_id = 3;
+    string case_id = 4;
+    string escalation_type = 5;
+    string escalation_reason = 6;
+    string escalation_category = 7;
+    int32 previous_level = 8;
+    int32 new_level = 9;
+    string escalated_at = 10;
+    string escalated_by_system = 11;
+    string escalated_by_user = 12;
+    string new_assignee_team = 13;
+    string new_priority = 14;
+    bool sla_breached = 15;
+    string sla_breach_type = 16;
+    string amount = 17;
+    string currency = 18;
+    bool resolved = 19;
+    string resolved_at = 20;
+    string resolution_summary = 21;
+}
+
+message EscalationListResponse {
+    repeated EscalationResponse escalations = 1;
+    int32 total_count = 2;
+}
+
+message ResolveEscalationRequest {
+    string escalation_id = 1;
+    string resolved_by = 2;
+    string resolution_summary = 3;
+}
+
+// =====================================================
+// SLA Messages
+// =====================================================
+
+message GetSlaStatusRequest {
+    string kore_id = 1;
+}
+
+message SlaStatusResponse {
+    string kore_id = 1;
+    string current_state = 2;
+    SlaDeadline provider_ack_sla = 3;
+    SlaDeadline bank_credit_sla = 4;
+    SlaDeadline statement_sla = 5;
+    SlaDeadline resolution_sla = 6;
+    bool any_breached = 7;
+    string most_urgent_deadline = 8;
+}
+
+message SlaDeadline {
+    string deadline = 1;
+    bool breached = 2;
+    string breached_at = 3;
+    int64 remaining_ms = 4;
+    int64 breach_duration_ms = 5;
+}
+
+message ListSlaBreachesRequest {
+    string bank_code_filter = 1;
+    string provider_id_filter = 2;
+    string breach_type_filter = 3;
+    string date_from = 4;
+    string date_to = 5;
+    int32 limit = 6;
+    int32 offset = 7;
+}
+
+message SlaBreachListResponse {
+    repeated SlaBreachEntry breaches = 1;
+    int32 total_count = 2;
+}
+
+message SlaBreachEntry {
+    string kore_id = 1;
+    string transaction_id = 2;
+    string breach_type = 3;
+    string deadline = 4;
+    string breached_at = 5;
+    int64 breach_duration_ms = 6;
+    string bank_code = 7;
+    string provider_id = 8;
+    string amount = 9;
+    string currency = 10;
+    int32 escalation_level = 11;
+}
+
+message ComputeSlaDeadlinesRequest {
+    string kore_id = 1;
+    string bank_code = 2;
+    string state_entered_at = 3;
+}
+
+message SlaDeadlinesResponse {
+    string provider_ack_deadline = 1;
+    string bank_credit_deadline = 2;
+    string statement_deadline = 3;
+    string resolution_deadline = 4;
+}
+
+// =====================================================
+// Ops Dashboard Messages
+// =====================================================
+
+message GetOpsExceptionsRequest {
+    string state_filter = 1;
+    string bank_code_filter = 2;
+    string provider_id_filter = 3;
+    bool sla_breached_only = 4;
+    int32 limit = 5;
+    int32 offset = 6;
+}
+
+message OpsExceptionsResponse {
+    repeated OpsExceptionEntry exceptions = 1;
+    int32 total_count = 2;
+    OpsExceptionSummary summary = 3;
+}
+
+message OpsExceptionEntry {
+    string kore_id = 1;
+    string transaction_id = 2;
+    string current_state = 3;
+    string bank_code = 4;
+    string provider_id = 5;
+    string amount = 6;
+    string currency = 7;
+    bool sla_breached = 8;
+    string sla_breach_type = 9;
+    int32 escalation_level = 10;
+    string state_entered_at = 11;
+    string case_id = 12;
+}
+
+message OpsExceptionSummary {
+    int32 total_exceptions = 1;
+    int32 sla_breaches = 2;
+    int32 escalated = 3;
+    int32 frozen = 4;
+    int32 mismatches = 5;
+    map<string, int32> by_state = 6;
+    map<string, int32> by_bank = 7;
+}
+
+message GetOpsMetricsRequest {
+    string date_from = 1;
+    string date_to = 2;
+    string bank_code_filter = 3;
+}
+
+message OpsMetricsResponse {
+    int64 total_transactions = 1;
+    int64 successful_reconciliations = 2;
+    int64 mismatches = 3;
+    int64 sla_breaches = 4;
+    int64 escalations = 5;
+    int64 approvals_requested = 6;
+    int64 approvals_granted = 7;
+    int64 approvals_rejected = 8;
+    double avg_resolution_time_ms = 9;
+    double sla_compliance_rate = 10;
+    map<string, int64> transactions_by_state = 11;
+    map<string, int64> transactions_by_bank = 12;
+}
+
+// =====================================================
+// Common Messages
+// =====================================================
+
+message StatusResponse {
+    bool success = 1;
+    string message = 2;
+    string error_code = 3;
+}
+
+message HealthCheckRequest {
+    string service = 1;
+}
+
+message HealthCheckResponse {
+    string status = 1;
+    string version = 2;
+    string timestamp = 3;
+    map<string, string> dependencies = 4;
+}

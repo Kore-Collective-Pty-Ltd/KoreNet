@@ -315,7 +315,7 @@ namespace Common.Fabric.GBCC
 
         public static string Generate()
         {
-            return "PRODUCTION_KOREID_REQUIRED";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
     }
 

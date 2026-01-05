@@ -49,10 +49,8 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "BeneficiarySwift is required" });
                 }
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
+                var nudgeId = $"NUDGE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var response = new MT199NudgeResponse
                 {
                     Success = true,

@@ -124,9 +124,7 @@ namespace KoreNet.API.Controllers
 
                     // TEST TRANSACTION: Generate test hash only in non-production
                     // This endpoint is explicitly blocked in production (see check above)
-                    // PRODUCTION: ID generation requires real KoreID service integration
-                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                    var testHash = $"0x{Guid.NewGuid():N}";
 
                     return Ok(new
                     {

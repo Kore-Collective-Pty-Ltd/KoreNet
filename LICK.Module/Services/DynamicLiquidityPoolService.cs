@@ -34,9 +34,7 @@ namespace LICK.Module.Services
 
         public async Task<LiquidityPoolResult> CalculateDynamicPoolAsync(DynamicPoolRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var calculationId = $"CALC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var calculationId = $"CALC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("DynamicPoolCalculationStarted", new
             {
@@ -126,9 +124,7 @@ namespace LICK.Module.Services
 
         public async Task<RebalancingResult> ExecuteRebalancingAsync(RebalancingRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var rebalancingId = $"REBAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var rebalancingId = $"REBAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("RebalancingStarted", new
@@ -222,9 +218,7 @@ namespace LICK.Module.Services
 
         public async Task<StressTestResult> RunStressTestAsync(StressTestRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var testId = $"TEST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var testId = $"TEST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("StressTestStarted", new
@@ -295,9 +289,7 @@ namespace LICK.Module.Services
 
         public async Task<LiquidityOptimizationResult> OptimizeLiquidityAsync(LiquidityOptimizationRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var optimizationId = $"OPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var optimizationId = $"OPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("LiquidityOptimizationStarted", new

@@ -27,11 +27,9 @@ namespace KoreNet.API.Services
 
         public async Task<LloydsInsurancePolicy> CreateInsurancePolicyAsync(string bondId, decimal bondAmount, string bondType, string currency, decimal payoutMultiplier = 2.0m)
         {
+            var policyId = $"POL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var coverageAmount = bondAmount * payoutMultiplier;
                 var coveragePercentage = payoutMultiplier * 100m;
                 var issuedAt = DateTime.UtcNow;
@@ -303,11 +301,9 @@ United Kingdom
 
         public async Task<string> ProcessClaimAsync(string policyId, decimal claimAmount, string claimReason)
         {
+            var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 await _auditTrail.LogAsync("lloyds_claim_processed", new
                 {

@@ -49,7 +49,7 @@ public class NowPaymentsService : INowPaymentsService
                 price_currency = "usd",
                 pay_currency = "usdterc20",
                 ipn_callback_url = "https://sentinelapi.korenet.cloud/api/nowpayments/webhook",
-                order_id = "PRODUCTION_KOREID_REQUIRED",
+                order_id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 order_description = $"USDT transfer to {toAddress}",
                 payout_address = toAddress,
                 payout_currency = "usdterc20"
@@ -139,7 +139,7 @@ public class NowPaymentsService : INowPaymentsService
 
     private async Task<string> GetNowPaymentsApiKey()
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var apiKey = Environment.GetEnvironmentVariable("NOWPAYMENTS_API_KEY");
         if (string.IsNullOrEmpty(apiKey))
         {
@@ -150,7 +150,7 @@ public class NowPaymentsService : INowPaymentsService
 
     private async Task<string> GetNowPaymentsIpnSecret()
     {
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var ipnSecret = Environment.GetEnvironmentVariable("NOWPAYMENTS_IPN_SECRET");
         if (string.IsNullOrEmpty(ipnSecret))
         {

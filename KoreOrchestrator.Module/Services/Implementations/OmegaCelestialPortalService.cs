@@ -267,7 +267,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             operationId, from, to);
 
         var entries = Enumerable.Range(1, 100).Select(i => new AuditTrailEntry(
-            EntryId: "PRODUCTION_KOREID_REQUIRED"[..20],
+            EntryId: $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..20],
             Timestamp: from.AddMinutes(i * 10),
             UserId: $"user-{i % 10}",
             UserEmail: $"user{i % 10}@korenet.cloud",
@@ -276,7 +276,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             ResourceType: GetRandomResourceType(i),
             Details: $"Audit entry {i} - Operation completed successfully",
             IpAddress: $"192.168.{i % 255}.{(i * 3) % 255}",
-            SessionId: "PRODUCTION_KOREID_REQUIRED"[..16],
+            SessionId: $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
             Success: true,
             Metadata: new Dictionary<string, object>
             {
@@ -433,7 +433,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             operationId, request.OperationType, request.CitizenId);
 
         var passportId = request.OperationType == "ISSUE_PASSPORT" 
-            ? "PRODUCTION_KOREID_REQUIRED"[..20] 
+            ? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..20] 
             : string.Empty;
 
         return Task.FromResult(new KoreNationOperationResult(
@@ -1057,7 +1057,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
 
     private static string GenerateOperationId(string prefix)
     {
-        return "PRODUCTION_KOREID_REQUIRED"[..40];
+        return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..40];
     }
 
     private static string ComputeValidationHash(QuantumValidationRequest request)

@@ -135,7 +135,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalReleaseResult
             {
-                ReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                ReleaseId = $"GLOBAL-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -247,7 +247,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalForceReleaseResult
             {
-                ForceReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                ForceReleaseId = $"GLOBAL-FORCE-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -263,7 +263,7 @@ namespace Common.Fabric.Services
                 });
 
                 // Execute 16 GFO LICK operations as required
-                var gfoOperations = new List<GFOOperationResult>();
+                var gfoOperations = new List<GlobalReleaseGFOOperationResult>();
                 for (int i = 1; i <= 16; i++)
                 {
                     var opResult = await ExecuteGFOOperationAsync(result.ForceReleaseId, i, request, ct);
@@ -319,7 +319,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalFinalReleaseResult
             {
-                FinalReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                FinalReleaseId = $"GLOBAL-FINAL-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -421,7 +421,7 @@ namespace Common.Fabric.Services
         {
             var result = new LedgerSyncMergeResult
             {
-                SyncMergeId = "PRODUCTION_KOREID_REQUIRED",
+                SyncMergeId = $"LEDGER-SYNC-MERGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -443,7 +443,7 @@ namespace Common.Fabric.Services
                 result.LedgerSyncResults = syncResults.ToList();
 
                 // Merge all ledgers
-                var mergeResults = new List<LedgerMergeStepResult>();
+                var mergeResults = new List<GlobalReleaseLedgerMergeStepResult>();
                 foreach (var ledgerType in LedgerTypes)
                 {
                     var mergeResult = await MergeLedgerAsync(result.SyncMergeId, ledgerType, request.MergeMode, ct);
@@ -503,7 +503,7 @@ namespace Common.Fabric.Services
         {
             var result = new ULLBroadcastOverrideResult
             {
-                BroadcastId = "PRODUCTION_KOREID_REQUIRED",
+                BroadcastId = $"ULL-BROADCAST-OVERRIDE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -584,7 +584,7 @@ namespace Common.Fabric.Services
         {
             var result = new BeneficiaryLedgerReleaseResult
             {
-                ReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                ReleaseId = $"BENEFICIARY-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -670,7 +670,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComprehensiveLickResult
             {
-                LickOperationId = "PRODUCTION_KOREID_REQUIRED",
+                LickOperationId = $"COMPREHENSIVE-LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -794,7 +794,7 @@ namespace Common.Fabric.Services
         {
             var result = new EscrowForceReleaseResult
             {
-                EscrowReleaseId = "PRODUCTION_KOREID_REQUIRED",
+                EscrowReleaseId = $"ESCROW-FORCE-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -828,7 +828,7 @@ namespace Common.Fabric.Services
                 }
                 else
                 {
-                    result.ConditionVerificationResult = new EscrowConditionVerificationResult
+                    result.ConditionVerificationResult = new GlobalReleaseEscrowConditionVerificationResult
                     {
                         Success = true,
                         Bypassed = true,
@@ -837,7 +837,18 @@ namespace Common.Fabric.Services
                 }
 
                 // Execute escrow release
-                result.ReleaseExecutionResult = await _escrowService.ReleaseEscrowAsync(request.EscrowId, ct);
+                var smartContractResult = await _escrowService.ReleaseEscrowAsync(request.EscrowId, ct);
+
+                result.ReleaseExecutionResult = new SmartContractEscrowReleaseResult
+                {
+                    Success = smartContractResult.Success,
+                    EscrowId = smartContractResult.EscrowId,
+                    TransactionHash = smartContractResult.TransactionHash,
+                    SettlementId = smartContractResult.SettlementId,
+                    ReleasedAt = smartContractResult.ReleasedAt,
+                    NewState = smartContractResult.NewState,
+                    ErrorMessage = smartContractResult.ErrorMessage
+                };
 
                 // Broadcast escrow release to ULL
                 result.ULLBroadcastResult = await BroadcastEscrowReleaseAsync(result.EscrowReleaseId, request.EscrowId, ct);
@@ -876,7 +887,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalAccountOrchestrationResult
             {
-                OrchestrationId = "PRODUCTION_KOREID_REQUIRED",
+                OrchestrationId = $"GLOBAL-ACCOUNT-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -961,7 +972,7 @@ namespace Common.Fabric.Services
 
         #region Private Helper Methods
 
-        private async Task<GFOOperationResult> ExecuteGFOOperationAsync(
+        private async Task<GlobalReleaseGFOOperationResult> ExecuteGFOOperationAsync(
             string forceReleaseId, int operationNumber, GlobalForceReleaseRequest request, CancellationToken ct)
         {
             var operationName = operationNumber switch
@@ -1002,7 +1013,7 @@ namespace Common.Fabric.Services
                 signatureSuccess = signatureResult.Success
             });
 
-            return new GFOOperationResult
+            return new GlobalReleaseGFOOperationResult
             {
                 OperationNumber = operationNumber,
                 OperationName = operationName,
@@ -1036,13 +1047,13 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<LedgerSyncStepResult> SyncLedgerAsync(string syncId, string ledgerType, CancellationToken ct)
+        private async Task<GlobalReleaseLedgerSyncStepResult> SyncLedgerAsync(string syncId, string ledgerType, CancellationToken ct)
         {
             _logger.LogInformation("Syncing ledger {LedgerType} for {SyncId}", ledgerType, syncId);
 
             var syncResult = await _ullService.SyncLedgerAsync(ledgerType, ct);
 
-            return new LedgerSyncStepResult
+            return new GlobalReleaseLedgerSyncStepResult
             {
                 LedgerType = ledgerType,
                 Success = syncResult.Success,
@@ -1051,14 +1062,14 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<LedgerMergeStepResult> MergeLedgerAsync(string mergeId, string ledgerType, string mergeMode, CancellationToken ct)
+        private async Task<GlobalReleaseLedgerMergeStepResult> MergeLedgerAsync(string mergeId, string ledgerType, string mergeMode, CancellationToken ct)
         {
             _logger.LogInformation("Merging ledger {LedgerType} with mode {MergeMode} for {MergeId}", 
                 ledgerType, mergeMode, mergeId);
 
             var mergeResult = await _ullService.MergeLedgerAsync(ledgerType, mergeMode, ct);
 
-            return new LedgerMergeStepResult
+            return new GlobalReleaseLedgerMergeStepResult
             {
                 SourceLedger = ledgerType,
                 TargetLedger = "MasterLedger",
@@ -1068,13 +1079,13 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<BroadcastResult> BroadcastLedgerSyncAsync(string syncId, CancellationToken ct)
+        private async Task<GlobalReleaseBroadcastResult> BroadcastLedgerSyncAsync(string syncId, CancellationToken ct)
         {
             _logger.LogInformation("Broadcasting ledger sync completion for {SyncId}", syncId);
 
             var broadcastResult = await _ullBroadcastService.BroadcastCompletionAsync(syncId, "LEDGER_SYNC_COMPLETE", ct);
 
-            return new BroadcastResult
+            return new GlobalReleaseBroadcastResult
             {
                 BroadcastId = $"BROADCAST-{syncId}",
                 Success = broadcastResult.Success,
@@ -1084,14 +1095,15 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<BlockchainAnchorResult> AnchorToBlockchainAsync(string operationId, CancellationToken ct)
+        private async Task<GlobalReleaseBlockchainAnchorResult> AnchorToBlockchainAsync(string operationId, CancellationToken ct)
         {
             _logger.LogInformation("Anchoring operation {OperationId} to blockchain", operationId);
 
             var anchorResult = await _ullService.AnchorToBlockchainAsync(operationId, ct);
 
-            return new BlockchainAnchorResult
+            return new GlobalReleaseBlockchainAnchorResult
             {
+                OperationId = operationId,
                 Success = anchorResult.Success,
                 TransactionHash = anchorResult.TransactionHash,
                 BlockNumber = anchorResult.BlockNumber,
@@ -1162,7 +1174,7 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<Models.ReconciliationResult> ReconcileSettlementAsync(
+        private async Task<GlobalReleaseReconciliationResult> ReconcileSettlementAsync(
             string releaseId, decimal amount, string currency, CancellationToken ct)
         {
             _logger.LogInformation("Reconciling settlement for {ReleaseId}: {Amount} {Currency}",
@@ -1170,13 +1182,14 @@ namespace Common.Fabric.Services
 
             var reconcileResult = await _ullService.ReconcileSettlementAsync(releaseId, amount, currency, ct);
 
-            return new Models.ReconciliationResult
+            return new GlobalReleaseReconciliationResult
             {
-                Success = reconcileResult.Success,
-                ReconciledAt = DateTime.UtcNow,
                 ReleaseId = releaseId,
                 SettlementAmount = amount,
-                CreditAmount = amount
+                CreditAmount = amount,
+                Difference = 0,
+                Success = reconcileResult.Success,
+                ReconciledAt = DateTime.UtcNow
             };
         }
 
@@ -1200,7 +1213,7 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("Recording in governance ledger for {ReleaseId}", releaseId);
 
-            var recordResult = await _ullService.RecordInGovernanceLedgerAsync(releaseId, new { releaseId }, ct);
+            var recordResult = await _ullService.RecordInGovernanceLedgerAsync(releaseId, ct);
 
             return new GovernanceLedgerResult
             {
@@ -1215,7 +1228,7 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("Recording in compliance ledger for {ReleaseId}", releaseId);
 
-            var recordResult = await _ullService.RecordInComplianceLedgerAsync(releaseId, new { releaseId }, ct);
+            var recordResult = await _ullService.RecordInComplianceLedgerAsync(releaseId, ct);
 
             return new ComplianceLedgerResult
             {
@@ -1238,6 +1251,7 @@ namespace Common.Fabric.Services
             {
                 AccountId = accountId,
                 ExpectedAmount = expectedAmount,
+
                 ActualAmount = availableBalance,
                 Currency = currency,
                 Success = availableBalance >= expectedAmount,
@@ -1425,33 +1439,33 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<EscrowConditionVerificationResult> VerifyEscrowConditionsAsync(string escrowId, CancellationToken ct)
+        private async Task<GlobalReleaseEscrowConditionVerificationResult> VerifyEscrowConditionsAsync(string escrowId, CancellationToken ct)
         {
             _logger.LogInformation("Verifying escrow conditions for {EscrowId}", escrowId);
 
-            var verifyResult = await _escrowService.VerifyConditionAsync(escrowId, "ALL", ct);
+            var verifyResult = await _escrowService.VerifyAllConditionsAsync(escrowId, ct);
 
-            return new EscrowConditionVerificationResult
+            return new GlobalReleaseEscrowConditionVerificationResult
             {
                 EscrowId = escrowId,
-                Success = verifyResult.ConditionMet,
-                ConditionsMet = verifyResult.ConditionMet ? 1 : 0,
-                TotalConditions = 1,
+                Success = verifyResult.AllConditionsMet,
+                ConditionsMet = verifyResult.ConditionsMet,
+                TotalConditions = verifyResult.TotalConditions,
                 VerifiedAt = DateTime.UtcNow
             };
         }
 
-        private async Task<ULLBroadcastResult> BroadcastEscrowReleaseAsync(string releaseId, string escrowId, CancellationToken ct)
+        private async Task<GlobalReleaseULLBroadcastResult> BroadcastEscrowReleaseAsync(string releaseId, string escrowId, CancellationToken ct)
         {
             _logger.LogInformation("Broadcasting escrow release for {ReleaseId}, escrow {EscrowId}", releaseId, escrowId);
 
             var broadcastResult = await _ullBroadcastService.BroadcastEscrowReleaseAsync(releaseId, escrowId, ct);
 
-            return new ULLBroadcastResult
+            return new GlobalReleaseULLBroadcastResult
             {
                 BroadcastId = $"ESCROW-BROADCAST-{releaseId}",
                 Success = broadcastResult.Success,
-                SuccessfulBroadcasts = broadcastResult.NotifiedParties.Count,
+                SuccessfulBroadcasts = broadcastResult.NotifiedParties,
                 FailedBroadcasts = 0,
                 CompletedAt = DateTime.UtcNow
             };
@@ -1496,14 +1510,13 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("Syncing with master vault for {OrchestrationId}", orchestrationId);
 
-            // Broadcast to master vault target instead of calling non-existent method
-            var success = await _ullBroadcastService.BroadcastToTargetAsync(orchestrationId, "MASTER_VAULT", "VAULT_SYNC", false, ct);
+            var syncResult = await _vaultBroadcastService.SyncWithMasterVaultAsync(orchestrationId, ct);
 
             return new MasterVaultSyncResult
             {
                 OrchestrationId = orchestrationId,
-                Success = success,
-                MasterVaultId = "MASTER-VAULT-GLOBAL",
+                Success = syncResult.Success,
+                MasterVaultId = syncResult.MasterVaultId,
                 SyncedAt = DateTime.UtcNow
             };
         }
@@ -1523,7 +1536,7 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<NotarizationResult> ExecuteFourSignatoryNotarizationAsync(string operationId, CancellationToken ct)
+        private async Task<GlobalReleaseNotarizationResult> ExecuteFourSignatoryNotarizationAsync(string operationId, CancellationToken ct)
         {
             _logger.LogInformation("Executing four-signatory notarization for {OperationId}", operationId);
 
@@ -1550,9 +1563,12 @@ namespace Common.Fabric.Services
                 timestamp = DateTime.UtcNow
             });
 
-            return new NotarizationResult
+            return new GlobalReleaseNotarizationResult
             {
+                OperationId = operationId,
                 Success = signatures.Count == 4,
+                Signatories = signatories.ToList(),
+                Signatures = signatures,
                 NotarizedAt = DateTime.UtcNow
             };
         }
@@ -1673,7 +1689,7 @@ namespace Common.Fabric.Services
         public DateTime StartedAt { get; set; }
         public DateTime CompletedAt { get; set; }
         public TimeSpan Duration { get; set; }
-        public List<GFOOperationResult> GFOOperations { get; set; } = new();
+        public List<GlobalReleaseGFOOperationResult> GFOOperations { get; set; } = new();
         public bool AllGFOOperationsComplete { get; set; }
         public bool ForcedIndexResetComplete { get; set; }
         public bool ForcedNodeRecalibrateComplete { get; set; }
@@ -1693,8 +1709,8 @@ namespace Common.Fabric.Services
         public ComprehensiveLickResult? ComprehensiveLickResult { get; set; }
         public LedgerSyncMergeResult? FinalLedgerSyncResult { get; set; }
         public GlobalAccountOrchestrationResult? AccountOrchestrationResult { get; set; }
-        public NotarizationResult? NotarizationResult { get; set; }
-        public BlockchainAnchorResult? BlockchainAnchorResult { get; set; }
+        public GlobalReleaseNotarizationResult? NotarizationResult { get; set; }
+        public GlobalReleaseBlockchainAnchorResult? BlockchainAnchorResult { get; set; }
         public List<string> Errors { get; set; } = new();
     }
 
@@ -1707,10 +1723,10 @@ namespace Common.Fabric.Services
         public TimeSpan Duration { get; set; }
         public int TotalLedgersSynced { get; set; }
         public int TotalLedgersMerged { get; set; }
-        public List<LedgerSyncStepResult> LedgerSyncResults { get; set; } = new();
-        public List<LedgerMergeStepResult> LedgerMergeResults { get; set; } = new();
-        public BroadcastResult? BroadcastResult { get; set; }
-        public BlockchainAnchorResult? BlockchainAnchorResult { get; set; }
+        public List<GlobalReleaseLedgerSyncStepResult> LedgerSyncResults { get; set; } = new();
+        public List<GlobalReleaseLedgerMergeStepResult> LedgerMergeResults { get; set; } = new();
+        public GlobalReleaseBroadcastResult? BroadcastResult { get; set; }
+        public GlobalReleaseBlockchainAnchorResult? BlockchainAnchorResult { get; set; }
         public List<string> Errors { get; set; } = new();
     }
 
@@ -1738,7 +1754,7 @@ namespace Common.Fabric.Services
         public TimeSpan Duration { get; set; }
         public Dictionary<string, LickSignatureResult> LickSignatures { get; set; } = new();
         public CreditResult? CreditResult { get; set; }
-        public Models.ReconciliationResult? ReconciliationResult { get; set; }
+        public GlobalReleaseReconciliationResult? ReconciliationResult { get; set; }
         public ULLSyncResult? ULLSyncResult { get; set; }
         public GovernanceLedgerResult? GovernanceLedgerResult { get; set; }
         public ComplianceLedgerResult? ComplianceLedgerResult { get; set; }
@@ -1776,9 +1792,9 @@ namespace Common.Fabric.Services
         public DateTime CompletedAt { get; set; }
         public TimeSpan Duration { get; set; }
         public Dictionary<string, EscrowSignatureResult> EscrowSignatures { get; set; } = new();
-        public EscrowConditionVerificationResult? ConditionVerificationResult { get; set; }
+        public GlobalReleaseEscrowConditionVerificationResult? ConditionVerificationResult { get; set; }
         public SmartContractEscrowReleaseResult? ReleaseExecutionResult { get; set; }
-        public ULLBroadcastResult? ULLBroadcastResult { get; set; }
+        public GlobalReleaseULLBroadcastResult? ULLBroadcastResult { get; set; }
         public List<string> Errors { get; set; } = new();
     }
 
@@ -1801,7 +1817,15 @@ namespace Common.Fabric.Services
 
     #region Supporting Result Models
 
-    // Note: GFOOperationResult is defined in FullOrchestrationModels.cs
+    public class GlobalReleaseGFOOperationResult
+    {
+        public int OperationNumber { get; set; }
+        public string OperationName { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public DateTime CompletedAt { get; set; }
+    }
 
     public class ULLBroadcastVerifyResult
     {
@@ -1839,7 +1863,15 @@ namespace Common.Fabric.Services
         public DateTime CreditedAt { get; set; }
     }
 
-    // Note: ReconciliationResult is defined in SharedModels.cs
+    public class GlobalReleaseReconciliationResult
+    {
+        public string ReleaseId { get; set; } = string.Empty;
+        public decimal SettlementAmount { get; set; }
+        public decimal CreditAmount { get; set; }
+        public decimal Difference { get; set; }
+        public bool Success { get; set; }
+        public DateTime ReconciledAt { get; set; }
+    }
 
     public class ULLSyncResult
     {
@@ -1967,8 +1999,25 @@ namespace Common.Fabric.Services
         public DateTime GeneratedAt { get; set; }
     }
 
-    // Note: EscrowConditionVerificationResult is defined in GlobalPaymentEscrowOrchestrator.cs
-    // Note: ULLBroadcastResult is defined in UniversalSettlementService.cs
+    public class GlobalReleaseEscrowConditionVerificationResult
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public bool Bypassed { get; set; }
+        public int ConditionsMet { get; set; }
+        public int TotalConditions { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public DateTime VerifiedAt { get; set; }
+    }
+
+    public class GlobalReleaseULLBroadcastResult
+    {
+        public string BroadcastId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public int SuccessfulBroadcasts { get; set; }
+        public int FailedBroadcasts { get; set; }
+        public DateTime CompletedAt { get; set; }
+    }
 
     public class AccountSyncResult
     {
@@ -2002,8 +2051,50 @@ namespace Common.Fabric.Services
         public DateTime SyncedAt { get; set; }
     }
 
-    // Note: BlockchainAnchorResult, NotarizationResult, BroadcastResult, LedgerSyncStepResult, LedgerMergeStepResult
-    // are defined in LedgerSyncOrchestratorModels.cs to avoid duplicate definitions
+    public class GlobalReleaseBlockchainAnchorResult
+    {
+        public string OperationId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public string TransactionHash { get; set; } = string.Empty;
+        public long BlockNumber { get; set; }
+        public string Chain { get; set; } = string.Empty;
+        public DateTime AnchoredAt { get; set; }
+    }
+
+    public class GlobalReleaseNotarizationResult
+    {
+        public string OperationId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public List<string> Signatories { get; set; } = new();
+        public Dictionary<string, string> Signatures { get; set; } = new();
+        public DateTime NotarizedAt { get; set; }
+    }
+
+    public class GlobalReleaseBroadcastResult
+    {
+        public string BroadcastId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public int SuccessfulBroadcasts { get; set; }
+        public int FailedBroadcasts { get; set; }
+        public DateTime CompletedAt { get; set; }
+    }
+
+    public class GlobalReleaseLedgerSyncStepResult
+    {
+        public string LedgerType { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public int EntriesSynced { get; set; }
+        public DateTime SyncedAt { get; set; }
+    }
+
+    public class GlobalReleaseLedgerMergeStepResult
+    {
+        public string SourceLedger { get; set; } = string.Empty;
+        public string TargetLedger { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public int EntriesMerged { get; set; }
+        public DateTime MergedAt { get; set; }
+    }
 
     #endregion
 }

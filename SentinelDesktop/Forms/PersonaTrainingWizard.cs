@@ -368,8 +368,8 @@ public class PersonaTrainingView : UserControl
             }
 
             _progressBar.Value++;
-            // PRODUCTION: Real persona training operation via service
-            await Task.CompletedTask; // Simulate processing time
+            // PendingIntegration: Real persona training requires actual AI training service integration
+            await Task.CompletedTask;
         }
 
         AppendOutput($"\nTraining completed for {_persona.Name}!\n", Color.Cyan);
