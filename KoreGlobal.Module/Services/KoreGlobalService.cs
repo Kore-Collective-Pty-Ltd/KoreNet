@@ -71,8 +71,8 @@ public class KoreGlobalService : IKoreGlobalService
     {
         _logger.LogInformation("Executing flow {Flow} for token {Token} on post {PostId}", flow, token, postId);
         
-        // Simulate flow processing
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        // PendingIntegration: Real flow processing requires actual routing service integration
+        await Task.CompletedTask;
         
         _logger.LogInformation("Flow {Flow} completed for post {PostId}", flow, postId);
     }
