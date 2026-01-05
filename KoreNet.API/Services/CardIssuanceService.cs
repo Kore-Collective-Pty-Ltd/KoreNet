@@ -35,6 +35,7 @@ namespace KoreNet.API.Services
 
         public async Task<CardIssuanceResponse> IssuePhysicalCardAsync(CardIssuanceRequest request)
         {
+            var trackingNumber = $"TRACK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Issuing physical card for account {AccountId}, cardholder {CardholderName}",

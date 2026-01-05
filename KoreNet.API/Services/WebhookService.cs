@@ -62,6 +62,7 @@ namespace KoreNet.API.Services
 
         public async Task RegisterWebhookEndpointAsync(string url, string[] events, string secret, CancellationToken ct = default)
         {
+            var endpointId = $"EP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             _webhookEndpoints[endpointId] = new WebhookEndpoint
             {
