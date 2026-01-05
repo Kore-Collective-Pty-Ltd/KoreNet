@@ -36,7 +36,7 @@ namespace Common.Fabric.Services
         Task<UnifiedStatusResult> GetUnifiedStatusAsync(CancellationToken ct = default);
         Task<CrossPortalCorrelationResult> PropagatePortalCorrelationAsync(string koreId, CancellationToken ct = default);
         Task<CronJobOrchestrationResult> OrchestratePortalCronJobsAsync(CancellationToken ct = default);
-        Task<ModuleIntegrationResult> IntegrateModulesAsync(ModuleIntegrationRequest request, CancellationToken ct = default);
+        Task<CelestialModuleIntegrationResult> IntegrateModulesAsync(ModuleIntegrationRequest request, CancellationToken ct = default);
         Task<WebsiteIntegrationResult> IntegrateWebsitesAsync(WebsiteIntegrationRequest request, CancellationToken ct = default);
     }
 
@@ -246,11 +246,7 @@ namespace Common.Fabric.Services
             {
                 // Generate LICK signature for portal integration
                 var lickPayload = $"PORTAL_INTEGRATION|{integrationId}|{DateTime.UtcNow:O}";
-                var lickResult = await _lickService.GenerateLickSignatureAsync(new LickSignatureRequest
-                {
-                    Payload = lickPayload,
-                    SignatureType = "omegaCelestialSovereign0"
-                });
+                var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "omegaCelestialSovereign0", ct);
 
                 // Integrate all portals with parallel 20 concurrency
                 var parallelOptions = new ParallelOptions
@@ -650,7 +646,7 @@ namespace Common.Fabric.Services
         /// <summary>
         /// Integrate all modules with parallel 20 concurrency
         /// </summary>
-        public async Task<ModuleIntegrationResult> IntegrateModulesAsync(
+        public async Task<CelestialModuleIntegrationResult> IntegrateModulesAsync(
             ModuleIntegrationRequest request,
             CancellationToken ct = default)
         {
@@ -661,7 +657,7 @@ namespace Common.Fabric.Services
                 "GENESIS-CELESTIAL-PORTAL: Integrating modules {IntegrationId} with parallel {Concurrency}",
                 integrationId, PARALLEL_CONCURRENCY);
 
-            var moduleResults = new ConcurrentBag<ModuleIntegrationDetail>();
+            var moduleResults = new ConcurrentBag<CelestialModuleIntegrationDetail>();
             var successCount = 0;
             var failureCount = 0;
 
@@ -686,7 +682,7 @@ namespace Common.Fabric.Services
 
                 stopwatch.Stop();
 
-                return new ModuleIntegrationResult
+                return new CelestialModuleIntegrationResult
                 {
                     Success = failureCount == 0,
                     IntegrationId = integrationId,
@@ -702,7 +698,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogError(ex, "Module integration failed for {IntegrationId}", integrationId);
                 
-                return new ModuleIntegrationResult
+                return new CelestialModuleIntegrationResult
                 {
                     Success = false,
                     IntegrationId = integrationId,
@@ -952,7 +948,7 @@ namespace Common.Fabric.Services
             }
         }
 
-        private async Task<ModuleIntegrationDetail> IntegrateModuleAsync(
+        private async Task<CelestialModuleIntegrationDetail> IntegrateModuleAsync(
             ModuleDefinition module,
             string integrationId,
             CancellationToken ct)
@@ -962,7 +958,7 @@ namespace Common.Fabric.Services
                 var client = _httpClientFactory.CreateClient("HealthCheck");
                 var response = await client.GetAsync($"{module.BaseUrl}/health", ct);
                 
-                return new ModuleIntegrationDetail
+                return new CelestialModuleIntegrationDetail
                 {
                     ModuleName = module.Name,
                     Category = module.Category.ToString(),
@@ -974,7 +970,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                return new ModuleIntegrationDetail
+                return new CelestialModuleIntegrationDetail
                 {
                     ModuleName = module.Name,
                     Category = module.Category.ToString(),
@@ -1230,20 +1226,20 @@ namespace Common.Fabric.Services
         public List<string>? TargetModules { get; set; }
     }
 
-    public class ModuleIntegrationResult
+    public class CelestialModuleIntegrationResult
     {
         public bool Success { get; set; }
         public string IntegrationId { get; set; } = string.Empty;
         public int TotalModules { get; set; }
         public int SuccessfulIntegrations { get; set; }
         public int FailedIntegrations { get; set; }
-        public List<ModuleIntegrationDetail>? ModuleDetails { get; set; }
+        public List<CelestialModuleIntegrationDetail>? ModuleDetails { get; set; }
         public DateTime IntegratedAt { get; set; }
         public double DurationMs { get; set; }
         public string? ErrorMessage { get; set; }
     }
 
-    public class ModuleIntegrationDetail
+    public class CelestialModuleIntegrationDetail
     {
         public string ModuleName { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
