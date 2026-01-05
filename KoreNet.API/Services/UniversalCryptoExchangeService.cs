@@ -104,9 +104,9 @@ namespace KoreNet.API.Services
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{config.BaseUrl}/v1/withdraw");
                 httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 httpRequest.Headers.Add("X-LICK-SIG", lickSignature);
-                httpRequest.Headers.Add("X-Sentinel-Trace"PRODUCTION_KOREID_REQUIRED"
+                httpRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{timestamp}");
                 httpRequest.Headers.Add("X-KRPT-Route", $"{request.Exchange}-production");
-                httpRequest.Headers.Add("Idempotency-Key"PRODUCTION_KOREID_REQUIRED"
+                httpRequest.Headers.Add("Idempotency-Key", operationId);
 
                 if (!string.IsNullOrEmpty(config.ApiKey))
                 {
@@ -265,7 +265,7 @@ namespace KoreNet.API.Services
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{config.BaseUrl}/v1/balance/{currency}");
                 httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 httpRequest.Headers.Add("X-LICK-SIG", lickSignature);
-                httpRequest.Headers.Add("X-Sentinel-Trace"PRODUCTION_KOREID_REQUIRED"
+                httpRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{timestamp}");
 
                 if (!string.IsNullOrEmpty(config.ApiKey))
                 {
@@ -356,7 +356,7 @@ namespace KoreNet.API.Services
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{config.BaseUrl}/v1/health");
                 httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 httpRequest.Headers.Add("X-LICK-SIG", lickSignature);
-                httpRequest.Headers.Add("X-Sentinel-Trace"PRODUCTION_KOREID_REQUIRED"
+                httpRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{timestamp}");
 
                 var response = await _httpClient.SendAsync(httpRequest);
 
