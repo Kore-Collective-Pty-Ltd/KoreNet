@@ -292,6 +292,21 @@ namespace Common.Fabric
             // audit trail logging, message bus integration for downstream processing
             services.AddScoped<ITreasuryBookingPostQueryService, TreasuryBookingPostQueryService>();
 
+            // UMA Integration Service - Cross-module integration for Universal Money Address protocol
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides: Address resolution, payment processing, compliance verification, Travel Rule,
+            // cross-module event broadcasting, LICK-authenticated inter-service communication,
+            // integration with Treasury, Settlement, Escrow, and all KoreNet modules
+            services.AddHttpClient("UMA", client =>
+            {
+                client.BaseAddress = new Uri(config["UMA:Endpoint"] ?? "http://uma.default.svc.cluster.local:8080");
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddScoped<IUMAIntegrationService, UMAIntegrationService>();
+
+            // Cross-Module Integration Service - Unified integration across all KoreNet modules
+            services.AddScoped<ICrossModuleIntegrationService, CrossModuleIntegrationService>();
+
             return services;
         }
     }
