@@ -36,7 +36,14 @@ namespace KoreNet.API.Services
 
         public async Task<MasterOrchestrationResult> ExecuteMasterWorkflowAsync(MasterWorkflowDefinition workflow)
         {
-            var result = new { Success = true, Timestamp = DateTime.UtcNow };
+            var result = new MasterOrchestrationResult
+            {
+                WorkflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                WorkflowName = workflow.WorkflowName,
+                StartTime = DateTime.UtcNow,
+                Status = "Running",
+                Phases = new List<WorkflowPhase>()
+            };
             _logger.LogInformation("Executing master workflow: {WorkflowName}", workflow.WorkflowName);
 
 
