@@ -44,6 +44,7 @@ namespace KoreNet.API.Services
 
         public async Task<BankVaultCreationResult> CreateVaultAsync(BankVaultCreationRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[NVC-TRUST-BANK] Creating institutional vault for NVC Trust Bank");
@@ -132,6 +133,7 @@ namespace KoreNet.API.Services
 
         public async Task<BankLiquidityPullResult> PullLiquidityAsync(BankLiquidityPullRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[NVC-TRUST-BANK] Pulling liquidity: {Amount} {Currency}", request.Amount, request.Currency);
@@ -216,6 +218,7 @@ namespace KoreNet.API.Services
 
         public async Task<BankBroadcastResult> BroadcastWalletSubmissionAsync(BankBroadcastRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[NVC-TRUST-BANK] Broadcasting wallet submission");
@@ -257,6 +260,7 @@ namespace KoreNet.API.Services
 
         public async Task<BankPaymentResult> SubmitPaymentAsync(BankPaymentSubmissionRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[NVC-TRUST-BANK] Submitting payment: {Amount} {Currency}", request.Amount, request.Currency);

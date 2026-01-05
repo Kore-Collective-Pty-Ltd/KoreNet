@@ -45,6 +45,7 @@ namespace KoreNet.API.Services
 
         public async Task<ConsentAuthorizationResult> CreateConsentAsync(BankConsent consent, string[] permissions)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             EnsureConfigured();
 
             try

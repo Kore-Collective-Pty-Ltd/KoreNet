@@ -89,6 +89,7 @@ namespace KoreNet.API.Services
 
         public async Task<string> GenerateLickSignature(string data, string authorizedBy)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
