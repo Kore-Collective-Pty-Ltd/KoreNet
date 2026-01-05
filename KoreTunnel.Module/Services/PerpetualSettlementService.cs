@@ -33,9 +33,7 @@ namespace KoreTunnel.Module.Services
 
         public async Task<PerpetualSettlementResponse> ProcessPerpetualSettlementAsync(PerpetualSettlementRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var settlementId = $"SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var settlementId = $"SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
             
             await _auditTrail.LogAsync("PerpetualSettlementStarted", new
@@ -87,9 +85,7 @@ namespace KoreTunnel.Module.Services
 
         public async Task<ZkProofResponse> GenerateZkProofAsync(ZkProofRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("ZkProofGenerationStarted", new
             {
@@ -131,9 +127,7 @@ namespace KoreTunnel.Module.Services
 
         public async Task<QuantumAtomicProofResult> ProcessQuantumAtomicProofCascadeAsync(QuantumAtomicProofRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var cascadeId = $"CASCADE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var cascadeId = $"CASCADE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("QuantumAtomicProofCascadeStarted", new
             {

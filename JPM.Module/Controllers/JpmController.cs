@@ -554,7 +554,7 @@ namespace JPM.Module.Controllers
                 PaymentStatus = statusResult.PaymentStatus,
                 VisibilityData = visibilityResult,
                 GeneratedAt = DateTime.UtcNow,
-                ReportId = "PRODUCTION_KOREID_REQUIRED"
+                ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             });
         }
 

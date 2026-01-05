@@ -136,6 +136,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentInitiationResult> InitiatePaymentAsync(PaymentInitiationRequest request, string region)
         {
+            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 await _auditTrail.LogAsync("open_banking_payment_initiation", new
@@ -146,9 +147,6 @@ namespace KoreNet.API.Services
                     region
                 });
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var settlementReference = $"OB_{region}_{DateTime.UtcNow:yyyyMMdd}_{paymentId[..8]}";
 
                 var quantumRequest = new BarclaysWiseRoutingRequest

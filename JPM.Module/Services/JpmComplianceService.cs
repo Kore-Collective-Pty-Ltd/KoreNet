@@ -155,7 +155,7 @@ namespace JPM.Module.Services
 
             return new SanctionsScreeningResult
             {
-                ScreeningId = "PRODUCTION_KOREID_REQUIRED",
+                ScreeningId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 EntityName = entityName,
                 Country = country,
                 IsHit = isHit,
@@ -193,7 +193,7 @@ namespace JPM.Module.Services
 
             return new AmlCheckResult
             {
-                CheckId = "PRODUCTION_KOREID_REQUIRED",
+                CheckId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 AccountNumber = accountNumber,
                 Amount = amount,
                 Currency = currency,
@@ -223,7 +223,7 @@ namespace JPM.Module.Services
 
             return new KycVerificationResult
             {
-                VerificationId = "PRODUCTION_KOREID_REQUIRED",
+                VerificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 EntityName = entityName,
                 AccountNumber = accountNumber,
                 IsVerified = isVerified,
@@ -250,7 +250,7 @@ namespace JPM.Module.Services
 
             return new FatfComplianceResult
             {
-                CheckId = "PRODUCTION_KOREID_REQUIRED",
+                CheckId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SourceCountry = sourceCountry,
                 DestinationCountry = destinationCountry,
                 IsCompliant = isCompliant,
@@ -278,14 +278,14 @@ namespace JPM.Module.Services
 
             return new OfacScreeningResult
             {
-                ScreeningId = "PRODUCTION_KOREID_REQUIRED",
+                ScreeningId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 EntityName = entityName,
                 Country = country,
                 IsClear = !isBlocked,
                 HitReason = isBlocked ? "Match found in OFAC SDN or Consolidated lists" : string.Empty,
                 ListsChecked = new List<string> { "SDN", "CONS", "SSI", "FSE", "NS-MBS" },
                 ScreeningDate = DateTime.UtcNow,
-                CaseNumber = isBlocked ? "PRODUCTION_KOREID_REQUIRED" : string.Empty
+                CaseNumber = isBlocked ? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" : string.Empty
             };
         }
 

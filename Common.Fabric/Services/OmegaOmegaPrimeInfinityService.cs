@@ -58,6 +58,8 @@ namespace Common.Fabric.Services
 
     public class OmegaOmegaPrimeInfinityService : IOmegaOmegaPrimeInfinityService
     {
+        private const int PARALLEL_CONCURRENCY = 20;
+        
         private readonly ILogger<OmegaOmegaPrimeInfinityService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
@@ -168,7 +170,7 @@ namespace Common.Fabric.Services
 
                 await Parallel.ForEachAsync(
                     targetModules,
-                    new ParallelOptions { MaxDegreeOfParallelism = 10, CancellationToken = ct },
+                    new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = ct },
                     async (module, token) =>
                     {
                         var result = await EnhanceModuleAsync(module, new OmegaEnhancementOptions
@@ -562,11 +564,11 @@ namespace Common.Fabric.Services
             _logger.LogInformation("OMEGA: Cross-integrating {SourceCount} source modules with {TargetCount} target modules",
                 sourceModules.Count, targetModules.Count);
 
-            var integrationResults = new ConcurrentBag<ModuleIntegrationResult>();
+            var integrationResults = new ConcurrentBag<OmegaModuleIntegrationResult>();
 
             await Parallel.ForEachAsync(
                 sourceModules,
-                new ParallelOptions { MaxDegreeOfParallelism = 10, CancellationToken = ct },
+                new ParallelOptions { MaxDegreeOfParallelism = PARALLEL_CONCURRENCY, CancellationToken = ct },
                 async (sourceModule, token) =>
                 {
                     foreach (var targetModule in targetModules.Where(t => t != sourceModule))
@@ -574,7 +576,7 @@ namespace Common.Fabric.Services
                         var syncResult = await _crossModuleService.SyncModulesAsync(
                             sourceModule, targetModule, new { integrationId, timestamp = DateTime.UtcNow });
 
-                        integrationResults.Add(new ModuleIntegrationResult
+                        integrationResults.Add(new OmegaModuleIntegrationResult
                         {
                             SourceModule = sourceModule,
                             TargetModule = targetModule,
@@ -811,14 +813,14 @@ namespace Common.Fabric.Services
         public int TotalIntegrations { get; set; }
         public int SuccessfulIntegrations { get; set; }
         public int FailedIntegrations { get; set; }
-        public List<ModuleIntegrationResult>? IntegrationResults { get; set; }
+        public List<OmegaModuleIntegrationResult>? IntegrationResults { get; set; }
         public DateTime StartedAt { get; set; }
         public DateTime CompletedAt { get; set; }
         public double DurationMs { get; set; }
         public string? ErrorMessage { get; set; }
     }
 
-    public class ModuleIntegrationResult
+    public class OmegaModuleIntegrationResult
     {
         public string SourceModule { get; set; } = string.Empty;
         public string TargetModule { get; set; } = string.Empty;

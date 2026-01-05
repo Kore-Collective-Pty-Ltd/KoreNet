@@ -50,7 +50,7 @@ public class MessageBrokerService : IMessageBrokerService
         PublishAsync(topic, message, options, cancellationToken).Wait();
         return Task.FromResult(new MessagePublishResult
         {
-            MessageId = "PRODUCTION_KOREID_REQUIRED",
+            MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Published = true,
             PublishedAt = DateTime.UtcNow
         });
@@ -87,7 +87,7 @@ public class MessageBrokerService : IMessageBrokerService
     {
         public Subscription(string topic)
         {
-            SubscriptionId = "PRODUCTION_KOREID_REQUIRED";
+            SubscriptionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             Topic = topic;
         }
 

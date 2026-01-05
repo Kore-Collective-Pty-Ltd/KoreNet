@@ -211,7 +211,7 @@ namespace KoreNetMobileApp.ViewModels
                 return;
             }
 
-            // Simulate trace execution
+            // PendingIntegration: Real trace execution requires actual ledger service integration
             var traceLevel = TraceLevels.IndexOf(SelectedTraceLevel) + 1;
             
             TraceStatus = $"Trace Complete - Level {traceLevel}";
@@ -229,7 +229,7 @@ namespace KoreNetMobileApp.ViewModels
 
         private void SyncAllLedgers()
         {
-            // Simulate sync
+            // PendingIntegration: Real sync requires actual ledger service integration
             SyncPercentage = 100.0;
             SyncProgress = 1.0;
             

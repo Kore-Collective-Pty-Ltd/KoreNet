@@ -257,24 +257,16 @@ namespace KoreCard.Module.Services
 
         private string GenerateVirtualPan(string productId, CardNetwork? network = null)
         {
-            var random = new Random();
-            // Select BIN based on network - default to Visa for virtual cards
-            var bin = GetBinForNetwork(network ?? CardNetwork.Visa);
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation must be done by card network/issuer processor with HSM
+            _logger.LogError("PRODUCTION: GenerateVirtualPan requires real card issuer processor HSM integration");
+            throw new InvalidOperationException("PAN generation requires real card issuer processor HSM integration. No Random() PAN generation allowed in production.");
         }
 
         private string GeneratePhysicalPan(string productId, CardNetwork? network = null)
         {
-            var random = new Random();
-            // Select BIN based on network - default to Mastercard for physical cards
-            var bin = GetBinForNetwork(network ?? CardNetwork.Mastercard);
-            var accountNumber = random.Next(100000000, 999999999).ToString();
-            var panWithoutChecksum = bin + accountNumber;
-            var checksum = CalculateLuhnChecksum(panWithoutChecksum);
-            return panWithoutChecksum + checksum;
+            // PRODUCTION: PAN generation must be done by card network/issuer processor with HSM
+            _logger.LogError("PRODUCTION: GeneratePhysicalPan requires real card issuer processor HSM integration");
+            throw new InvalidOperationException("PAN generation requires real card issuer processor HSM integration. No Random() PAN generation allowed in production.");
         }
         
         private string GetBinForNetwork(CardNetwork network)
@@ -741,9 +733,7 @@ namespace KoreCard.Module.Services
                 // Step 2: UV (Universal Visibility) Registration
                 if (securityContext.UvEnabled)
                 {
-                    // PRODUCTION NOTE: ID generation requires real KoreID service integration
-                    // No Guid.NewGuid() IDs allowed in production - use KoreID service
-                    var uvTraceId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                    var uvTraceId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                     processingSteps.Add($"UV_TRACE:{uvTraceId}");
 
                     await _auditTrail.LogAsync("CardNetworkUvRegistration", new
@@ -774,9 +764,7 @@ namespace KoreCard.Module.Services
                 if (securityContext.OmegaCelestialUltraEnabled)
                 {
                     var celestialId = $"CELESTIAL-{registrationKoreId}";
-                    // PRODUCTION NOTE: ID generation requires real KoreID service integration
-                    // No Guid.NewGuid() IDs allowed in production - use KoreID service
-                    var sovereignSeal = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                    var sovereignSeal = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                     processingSteps.Add($"OMEGA_CELESTIAL_ULTRA:{celestialId}");
                     processingSteps.Add($"SOVEREIGN_SEAL:{sovereignSeal}");
 
@@ -850,7 +838,7 @@ namespace KoreCard.Module.Services
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("x-lick-ts", lickTs.ToString());
                 _httpClient.DefaultRequestHeaders.Add("x-lick-sig", lickSig);
-                _httpClient.DefaultRequestHeaders.Add("x-sentinel-trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}");
+                _httpClient.DefaultRequestHeaders.Add("x-sentinel-trace", $"CARD-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 _httpClient.DefaultRequestHeaders.Add("x-omega-level", securityContext.SecurityLevel.ToString());
                 _httpClient.DefaultRequestHeaders.Add("x-prime-sovereign", "INFINITY+++");
 

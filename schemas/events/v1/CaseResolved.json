@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/events/v1/CaseResolved.json",
+  "title": "CaseResolved Event",
+  "description": "Event emitted when a case is resolved",
+  "allOf": [
+    { "$ref": "EventEnvelope.json" }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "CaseResolved"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "caseId",
+        "resolutionType",
+        "resolutionSummary",
+        "resolvedBy",
+        "resolvedAt"
+      ],
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "description": "Unique identifier for the case"
+        },
+        "externalCaseId": {
+          "type": "string",
+          "description": "External CRM system case ID"
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Related transaction identifier (if applicable)"
+        },
+        "resolutionType": {
+          "type": "string",
+          "enum": [
+            "RESOLVED_SUCCESSFULLY",
+            "RESOLVED_WITH_ACTION",
+            "RESOLVED_NO_ACTION",
+            "FALSE_POSITIVE",
+            "DUPLICATE",
+            "CANCELLED",
+            "TRANSFERRED"
+          ],
+          "description": "Type of resolution"
+        },
+        "resolutionSummary": {
+          "type": "string",
+          "description": "Summary of the resolution"
+        },
+        "resolutionDetails": {
+          "type": "string",
+          "description": "Detailed resolution notes"
+        },
+        "resolvedBy": {
+          "type": "object",
+          "required": ["userId", "userName"],
+          "properties": {
+            "userId": {
+              "type": "string"
+            },
+            "userName": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            },
+            "team": {
+              "type": "string"
+            }
+          },
+          "description": "Who resolved the case"
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when case was resolved"
+        },
+        "caseDurationMs": {
+          "type": "integer",
+          "description": "Total duration of the case in milliseconds"
+        },
+        "withinSla": {
+          "type": "boolean",
+          "description": "Whether the case was resolved within SLA"
+        },
+        "slaDeadline": {
+          "type": "string",
+          "format": "date-time",
+          "description": "SLA deadline for the case"
+        },
+        "slaBreachMs": {
+          "type": "integer",
+          "description": "Time past SLA deadline in milliseconds (if breached)"
+        },
+        "finalEscalationLevel": {
+          "type": "integer",
+          "description": "Final escalation level at resolution"
+        },
+        "actionsPerformed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "performedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "performedBy": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Actions performed during case handling"
+        },
+        "rootCause": {
+          "type": "string",
+          "description": "Root cause identified (if applicable)"
+        },
+        "preventiveMeasures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Preventive measures recommended"
+        },
+        "relatedCases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs of related cases"
+        },
+        "evidencePackId": {
+          "type": "string",
+          "description": "ID of final evidence pack"
+        },
+        "approvalRequestId": {
+          "type": "string",
+          "description": "ID of approval request (if resolution required approval)"
+        },
+        "customerNotified": {
+          "type": "boolean",
+          "description": "Whether customer was notified of resolution"
+        },
+        "customerNotificationDetails": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string"
+            },
+            "sentAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "content": {
+              "type": "string"
+            }
+          },
+          "description": "Customer notification details"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/events/v1/FreezeReleased.json",
+  "title": "FreezeReleased Event",
+  "description": "Event emitted when a freeze is released",
+  "allOf": [
+    { "$ref": "EventEnvelope.json" }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "FreezeReleased"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "freezeId",
+        "releaseReason",
+        "releasedBy",
+        "releasedAt",
+        "approvalRequestId"
+      ],
+      "properties": {
+        "freezeId": {
+          "type": "string",
+          "description": "Unique identifier for the freeze being released"
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Transaction that was frozen (if applicable)"
+        },
+        "vaultId": {
+          "type": "string",
+          "description": "Vault that was frozen (if applicable)"
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "Account that was frozen (if applicable)"
+        },
+        "releaseReason": {
+          "type": "string",
+          "description": "Reason for releasing the freeze"
+        },
+        "releaseCategory": {
+          "type": "string",
+          "enum": [
+            "INVESTIGATION_COMPLETE",
+            "FALSE_POSITIVE",
+            "COMPLIANCE_CLEARED",
+            "MANUAL_OVERRIDE",
+            "TIMEOUT_EXPIRED",
+            "REGULATORY_APPROVAL",
+            "OTHER"
+          ],
+          "description": "Category of release"
+        },
+        "releasedBy": {
+          "type": "object",
+          "required": ["userId", "userName"],
+          "properties": {
+            "userId": {
+              "type": "string"
+            },
+            "userName": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            }
+          },
+          "description": "Who released the freeze"
+        },
+        "releasedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when freeze was released"
+        },
+        "approvalRequestId": {
+          "type": "string",
+          "description": "ID of the approval that authorized this release"
+        },
+        "approvalChainHash": {
+          "type": "string",
+          "description": "Hash of the approval chain"
+        },
+        "freezeDurationMs": {
+          "type": "integer",
+          "description": "Total duration of the freeze in milliseconds"
+        },
+        "investigationSummary": {
+          "type": "string",
+          "description": "Summary of investigation findings"
+        },
+        "releasedTransactions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of transaction IDs now released"
+        },
+        "postReleaseActions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Actions to be taken after release"
+        },
+        "notificationsSent": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "recipient": {
+                "type": "string"
+              },
+              "sentAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "description": "Notifications sent about the release"
+        }
+      }
+    }
+  }
+}

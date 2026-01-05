@@ -622,7 +622,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
                     instruction.Beneficiary.BeneficiaryCountry ?? "");
 
                 result.Success = result.AmlCleared && result.SanctionsCleared;
-                result.ComplianceReference = "PRODUCTION_KOREID_REQUIRED".Substring(0, 32);
+                result.ComplianceReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32);
 
                 if (result.Success)
                 {
@@ -887,7 +887,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
 
             // Generate KoreId and UETR
             instruction.KoreId = _koreIdService.GenerateTransactionKoreId();
-            instruction.UETR = "PRODUCTION_KOREID_REQUIRED".ToUpper();
+            instruction.UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToUpper();
 
             BankConnectorResult result;
 
@@ -1275,7 +1275,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
 
         private string GenerateTransferId()
         {
-            return "PRODUCTION_KOREID_REQUIRED".Substring(0, 32).ToUpper();
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32).ToUpper();
         }
 
         private string GenerateIdempotencyKey(TreasuryTransferRequest request)
