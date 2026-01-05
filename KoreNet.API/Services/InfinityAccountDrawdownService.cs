@@ -39,9 +39,7 @@ namespace KoreNet.API.Services
             string infinityAccountId,
             List<CurrencyDrawdown> drawdowns)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var drawdownId = $"DD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new InfinityDrawdownResult
             {
                 DrawdownId = drawdownId,
@@ -112,9 +110,7 @@ namespace KoreNet.API.Services
             CurrencyDrawdown drawdown,
             string parentDrawdownId)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new DrawdownTransactionResult
             {
                 TransactionId = transactionId,

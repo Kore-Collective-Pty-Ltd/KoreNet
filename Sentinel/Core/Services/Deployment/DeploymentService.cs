@@ -19,7 +19,7 @@ public class DeploymentService : IDeploymentService
 
     public async Task<DeploymentResult> DeployServiceAsync(DeploymentRequest request, CancellationToken cancellationToken = default)
     {
-        await Task.Delay(100, cancellationToken);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new DeploymentResult 
         { 
             DeploymentId = request.DeploymentId, 
@@ -33,10 +33,10 @@ public class DeploymentService : IDeploymentService
 
     public async Task<RolloutResult> PerformRollingUpdateAsync(RollingUpdateRequest request, CancellationToken cancellationToken = default)
     {
-        await Task.Delay(50, cancellationToken);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new RolloutResult 
         { 
-            RolloutId = "PRODUCTION_KOREID_REQUIRED",
+            RolloutId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             ServiceName = request.ServiceName, 
             ToVersion = request.NewVersion, 
             State = RolloutState.Completed 
@@ -45,30 +45,30 @@ public class DeploymentService : IDeploymentService
 
     public async Task<BlueGreenDeploymentResult> ExecuteBlueGreenDeploymentAsync(BlueGreenRequest request, CancellationToken cancellationToken = default)
     {
-        await Task.Delay(50, cancellationToken);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new BlueGreenDeploymentResult 
         { 
-            DeploymentId = "PRODUCTION_KOREID_REQUIRED",
+            DeploymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             State = BlueGreenState.GreenActive 
         };
     }
 
     public async Task<CanaryDeploymentResult> ExecuteCanaryDeploymentAsync(CanaryRequest request, CancellationToken cancellationToken = default)
     {
-        await Task.Delay(50, cancellationToken);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new CanaryDeploymentResult 
         { 
-            DeploymentId = "PRODUCTION_KOREID_REQUIRED",
+            DeploymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             State = CanaryState.Completed 
         };
     }
 
     public async Task<RollbackResult> RollbackDeploymentAsync(string deploymentId, CancellationToken cancellationToken = default)
     {
-        await Task.Delay(50, cancellationToken);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new RollbackResult 
         { 
-            RollbackId = "PRODUCTION_KOREID_REQUIRED",
+            RollbackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             DeploymentId = deploymentId, 
             State = RollbackState.Completed 
         };

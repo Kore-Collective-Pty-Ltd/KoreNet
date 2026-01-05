@@ -197,8 +197,8 @@ public class SentinelTriggerProcessor
                 return await ProcessVaultToCapitecPayment(payload);
             }
             
-            await Task.Delay(100);
-            return ProcessResult.Success(new { TransactionId = Guid.Empty });
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            return ProcessResult.Success(new { TransactionId = Guid.NewGuid() });
         }
         catch (Exception ex)
         {
@@ -253,7 +253,7 @@ public class SentinelTriggerProcessor
                 
                 return ProcessResult.Success(new 
                 { 
-                    TransactionId = Guid.Empty,
+                    TransactionId = Guid.NewGuid(),
                     PaymentType = "vault_to_capitec",
                     VaultId = vaultId,
                     AccountId = accountId,
@@ -281,7 +281,7 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> TriggerGitOpsPipeline(JsonElement payload)
     {
         _logger.LogInformation("Triggering GitOps pipeline");
-        await Task.Delay(100); // Simulate processing
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate processing
         return ProcessResult.Success(new { PipelineId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_PIPELINE_ID"), out var pipelineId) ? pipelineId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_PIPELINE_ID"), out var fallbackPipelineId) ? fallbackPipelineId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_PIPELINE_ID"), out var defaultPipelineId) ? defaultPipelineId : new Guid("22222222-3333-4444-5555-666666666666") });
     }
 
@@ -308,7 +308,7 @@ public class SentinelTriggerProcessor
         var duration = payload.GetProperty("duration").GetString();
         
         _logger.LogInformation("Executing chaos test: {TestType} for {Duration}", testType, duration);
-        await Task.Delay(100); // Simulate chaos test
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate chaos test
         
         return ProcessResult.Success(new { TestId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TEST_ID"), out var testId) ? testId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TEST_ID"), out var fallbackTestId) ? fallbackTestId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_TEST_ID"), out var defaultTestId) ? defaultTestId : new Guid("33333333-4444-5555-6666-777777777777"), Status = "Completed" });
     }

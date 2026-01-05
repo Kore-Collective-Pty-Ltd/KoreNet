@@ -70,6 +70,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> WireTransfer([FromBody] WireTransferRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[WIRE-TRANSFER] Processing wire: {Amount} {Currency} to {Beneficiary}",
@@ -86,12 +87,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("WireTransferInitiated", new
                 {

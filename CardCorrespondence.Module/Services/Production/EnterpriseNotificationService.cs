@@ -95,7 +95,7 @@ public class EnterpriseNotificationService
 
     public async Task<NotificationResult> SendSmsAsync(string toPhoneNumber, string message, string? notificationId = null)
     {
-        notificationId ??= "PRODUCTION_KOREID_REQUIRED";
+        notificationId ??= $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         
         try
         {
@@ -156,7 +156,7 @@ public class EnterpriseNotificationService
         Dictionary<string, string>? data = null,
         string? notificationId = null)
     {
-        notificationId ??= "PRODUCTION_KOREID_REQUIRED";
+        notificationId ??= $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
         try
         {
@@ -245,7 +245,7 @@ public class EnterpriseNotificationService
         string? plainTextContent = null,
         string? notificationId = null)
     {
-        notificationId ??= "PRODUCTION_KOREID_REQUIRED";
+        notificationId ??= $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
         try
         {

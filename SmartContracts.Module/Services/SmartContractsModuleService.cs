@@ -560,7 +560,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     private static string GenerateEscrowId(string chain)
     {
-        return "PRODUCTION_KOREID_REQUIRED"N")[..16]}";
+        return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..16]}";
     }
 
     private static string GenerateHash(string input)
