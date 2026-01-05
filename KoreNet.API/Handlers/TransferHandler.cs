@@ -2482,6 +2482,7 @@ namespace KoreNet.API.Handlers
         }
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
         {
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var utcNow = DateTime.UtcNow;
@@ -2654,6 +2655,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<Models.WiseBeneficiaryResult> ProcessWiseBusinessTransferAsync(Models.WiseBeneficiaryRequest request)
         {
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             if (request == null)
                 return new Models.WiseBeneficiaryResult { Success = false, Error = "Invalid request" };
             if (string.IsNullOrWhiteSpace(request.Currency) || request.Currency.ToUpper() != "GBP")
