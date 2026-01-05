@@ -102,9 +102,10 @@ namespace Common.Fabric.Services
     }
 
     /// <summary>
-    /// Request for global force release operation.
+    /// Request for global force release operation with comprehensive override capabilities.
+    /// Note: Named differently from GlobalForceReleaseRequest in GlobalReleaseOrchestrator.cs to avoid conflicts.
     /// </summary>
-    public class GlobalForceReleaseRequest
+    public class GlobalForceReleaseOperationRequest
     {
         /// <summary>
         /// Unique operation ID for tracking.
@@ -193,9 +194,10 @@ namespace Common.Fabric.Services
     }
 
     /// <summary>
-    /// Result of global force release operation.
+    /// Result of global force release operation with comprehensive details.
+    /// Note: Named differently from GlobalForceReleaseResult in GlobalReleaseOrchestrator.cs to avoid conflicts.
     /// </summary>
-    public class GlobalForceReleaseResult
+    public class GlobalForceReleaseOperationResult
     {
         /// <summary>
         /// Unique operation ID.
