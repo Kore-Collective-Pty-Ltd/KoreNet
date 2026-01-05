@@ -358,6 +358,19 @@ namespace Common.Fabric
             // Concurrency: Parallel 20 for all operations
             services.AddScoped<IPriorityServiceOrchestrator, PriorityServiceOrchestrator>();
 
+            // Military-Sovereign Orchestrator - Phase 5
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Provides military-grade orchestration with blockchain bridge integration and compliance
+            // Features:
+            // - Health aggregation across blockchain bridges and compliance frameworks with parallel 20 concurrency
+            // - Blockchain bridge orchestration for 7 chains (Ethereum, Bitcoin, Tron, Polygon, BSC, Avalanche, Arbitrum)
+            // - Cross-chain bridge orchestration (Ethereum-Bitcoin, Tron-Ethereum, BSC-Polygon)
+            // - Compliance framework orchestration (Basel III, FATF, OFAC, SARB, FCA, SEC, GDPR, PCI DSS)
+            // - Military command execution (sovereign-lockdown, quantum-shield, bridge-isolation, compliance-sweep, audit-cascade, health-pulse, sync-all, status-report)
+            // - Genesis Phase 5 execution with 7-step orchestration workflow
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IMilitarySovereignOrchestrator, MilitarySovereignOrchestrator>();
+
             return services;
         }
     }
