@@ -137,7 +137,7 @@ namespace KoreNet.API.Services
             // PRODUCTION: Real fraud detection operation via service
             await Task.CompletedTask;
             
-            // Simulate geolocation check
+            // PendingIntegration: Real geolocation check requires actual IP geolocation service integration
             var highRiskIPs = new[] { "192.168.1.100", "10.0.0.1" };
             return Array.Exists(highRiskIPs, ip => ip == ipAddress);
         }
@@ -147,7 +147,7 @@ namespace KoreNet.API.Services
             // PRODUCTION: Real fraud detection operation via service
             await Task.CompletedTask;
 
-            // Simulate velocity check
+            // PendingIntegration: Real velocity check requires actual rate limiting service integration
             return new VelocityCheckResult
             {
                 ExceedsThreshold = false,
