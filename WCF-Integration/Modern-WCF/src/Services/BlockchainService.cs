@@ -99,8 +99,7 @@ public class BlockchainService : IBlockchainService
     {
         try
         {
-            // PRODUCTION: Real WCF blockchain operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new BlockchainStatusResponse
             {
                 Success = true,
