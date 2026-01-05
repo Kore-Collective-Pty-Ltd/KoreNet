@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "kore_id": "KORE-TXN-05012608/7283A12E-1641",
+  "uetr": "EB2E91B1-2973-4612-949D-391D354CE82C",
+  "trn": "TRN-XAPO-20260105085923",
+  "payment_id": "PAY-20260105-CF390DFB",
+  "mt910_id": "MT910-20260105085923-82A73DCD",
+  "dynamics_case_id": "DYN-F8E12E47",
+  "amount": 50000,
+  "currency": "USD",
+  "status": "SETTLED",
+  "settlement_time": "2026-01-05T08:59:23.150152+00:00",
+  "settlement_id": "SET-20260105085923-45E313DB",
+  "sending_account": {
+    "account_number": "XAPO-TREASURY-USD-001",
+    "account_holder": "KORE Collective Pty Ltd - Treasury",
+    "bank_name": "Xapo Bank",
+    "swift_bic": "XABORJGIX",
+    "iban": "GI75XAPO000001234567890"
+  },
+  "receiving_account": {
+    "account_number": "UMA-LARA388-001",
+    "account_holder": "Lara (lara388)",
+    "bank_name": "UMA Network",
+    "uma_address": "$lara388@uma.me"
+  }
+}
