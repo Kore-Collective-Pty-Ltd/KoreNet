@@ -251,6 +251,7 @@ namespace KoreNet.API.Controllers
                     request.TriggerType, request.AffectedBank);
 
 
+                var triggerId = $"TRIGGER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 return Ok(new
                 {
                     success = true,
