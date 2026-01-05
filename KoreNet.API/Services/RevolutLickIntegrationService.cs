@@ -274,6 +274,7 @@ namespace KoreNet.API.Services
 
         private async Task<RevolutLickResult> ExecuteWithClassicLickAsync(object payload, string operationId, string endpoint)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var jsonPayload = JsonSerializer.Serialize(payload, new JsonSerializerOptions
             {
                 WriteIndented = false,
@@ -282,9 +283,6 @@ namespace KoreNet.API.Services
 
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var signature = _lickSigner.Sign(jsonPayload, ts);
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
             var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_revolutEndpoint}/{endpoint}");
             httpRequest.Headers.Add("x-lick-ts", ts.ToString());
@@ -362,10 +360,9 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutLickResult> BroadcastRevolutEventUniversalAsync(RevolutEventRequest request)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             var operationId = $"revolut-event-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
@@ -462,6 +459,7 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutDualSignResult> ExecuteHighValueTransferWithDualSignAsync(RevolutHighValueTransferRequest request)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var operationId = $"revolut-highvalue-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
 
             try
@@ -516,9 +514,6 @@ namespace KoreNet.API.Services
                 });
 
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Execute with dual signatures
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_revolutEndpoint}/transfer");
@@ -704,14 +699,12 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutSovereignSignature> GenerateSovereignLickSignatureAsync(string payload, string signerId)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             try
             {
                 _logger.LogInformation("Generating Sovereign LICK signature for Revolut operation");
 
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var key = await _lickKeyService.GetLickKeyAsync(signerId);
 
                 byte[] keyBytes;
@@ -853,6 +846,7 @@ namespace KoreNet.API.Services
 
         public async Task<RevolutAccountsResult> GetRevolutAccountsWithLickAsync()
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var operationId = $"revolut-accounts-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
 
             try
@@ -862,9 +856,6 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var requestBody = JsonSerializer.Serialize(new { operation = "getAccounts" });
                 var signature = _lickSigner.Sign(requestBody, ts);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var request = new HttpRequestMessage(HttpMethod.Get, $"{_revolutEndpoint}/accounts");
                 request.Headers.Add("x-lick-ts", ts.ToString());

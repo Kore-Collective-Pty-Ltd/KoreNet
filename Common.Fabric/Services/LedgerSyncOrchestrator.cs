@@ -102,7 +102,7 @@ namespace Common.Fabric.Services
         {
             var result = new LedgerSyncResult
             {
-                SyncId = "PRODUCTION_KOREID_REQUIRED",
+                SyncId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -200,7 +200,7 @@ namespace Common.Fabric.Services
         {
             var result = new LedgerMergeResult
             {
-                MergeId = "PRODUCTION_KOREID_REQUIRED",
+                MergeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -272,7 +272,7 @@ namespace Common.Fabric.Services
         {
             var result = new BroadcastResult
             {
-                BroadcastId = "PRODUCTION_KOREID_REQUIRED",
+                BroadcastId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -331,7 +331,7 @@ namespace Common.Fabric.Services
         {
             var result = new OmniVisionGodModeResult
             {
-                ActivationId = "PRODUCTION_KOREID_REQUIRED",
+                ActivationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -409,7 +409,7 @@ namespace Common.Fabric.Services
         {
             var result = new GBCCLaunchResult
             {
-                LaunchId = "PRODUCTION_KOREID_REQUIRED",
+                LaunchId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -493,7 +493,7 @@ namespace Common.Fabric.Services
         {
             var result = new SovereigntyAssertionResult
             {
-                AssertionId = "PRODUCTION_KOREID_REQUIRED",
+                AssertionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -580,7 +580,7 @@ namespace Common.Fabric.Services
         {
             var result = new FullOrchestrationResult
             {
-                OrchestrationId = "PRODUCTION_KOREID_REQUIRED",
+                OrchestrationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -818,7 +818,7 @@ namespace Common.Fabric.Services
         {
             var result = new TripleFlowPhaseResult
             {
-                TripleFlowId = "PRODUCTION_KOREID_REQUIRED",
+                TripleFlowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -867,7 +867,7 @@ namespace Common.Fabric.Services
         {
             var result = new QuantumFlowResult
             {
-                FlowId = "PRODUCTION_KOREID_REQUIRED",
+                FlowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 ValuationMode = options.ValuationMode
             };
 
@@ -920,7 +920,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalFlowResult
             {
-                FlowId = "PRODUCTION_KOREID_REQUIRED",
+                FlowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RoutingMode = options.RoutingMode
             };
 
@@ -976,7 +976,7 @@ namespace Common.Fabric.Services
         {
             var result = new AuditFlowResult
             {
-                FlowId = "PRODUCTION_KOREID_REQUIRED",
+                FlowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 AuditMode = options.AuditMode
             };
 
@@ -1046,7 +1046,7 @@ namespace Common.Fabric.Services
         {
             var result = new GFOTailPhaseResult
             {
-                GFOId = "PRODUCTION_KOREID_REQUIRED"
+                GFOId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             try
@@ -1128,7 +1128,7 @@ namespace Common.Fabric.Services
         {
             var result = new FinalizationPhaseResult
             {
-                FinalizationId = "PRODUCTION_KOREID_REQUIRED"
+                FinalizationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             try
@@ -1195,7 +1195,7 @@ namespace Common.Fabric.Services
         {
             var result = new FourSignatoryNotarizationResult
             {
-                NotarizationId = "PRODUCTION_KOREID_REQUIRED"
+                NotarizationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             try
@@ -1226,7 +1226,7 @@ namespace Common.Fabric.Services
                 result.Signatories = signatoryResults;
                 result.NotarizedAt = DateTime.UtcNow;
                 result.NotarizationHash = ComputeSha256Hash($"NOTARY-{orchestrationId}-{string.Join(",", signatories)}-{DateTime.UtcNow:O}");
-                result.CertificateNumber = "PRODUCTION_KOREID_REQUIRED";
+                result.CertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.Success = signatoryResults.All(s => s.Signed);
 
                 _logger.LogInformation("NOTARIZATION: Completed {NotarizationId} - Certificate: {Certificate}",

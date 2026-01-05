@@ -272,7 +272,7 @@ namespace KoreNet.API.Services
 
         public string GenerateUETR()
         {
-            return "PRODUCTION_KOREID_REQUIRED".ToLowerInvariant();
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToLowerInvariant();
         }
     }
 

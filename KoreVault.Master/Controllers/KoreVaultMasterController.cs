@@ -298,7 +298,7 @@ namespace KoreVault.Master.Controllers
         {
             var validationReport = new SystemValidationReport
             {
-                ValidationId = "PRODUCTION_KOREID_REQUIRED",
+                ValidationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 ValidationTime = DateTime.UtcNow,
                 ModulesValidated = modules == "all" ? new[] { "payment", "compliance", "arbitrage", "quantum" } : modules.Split(','),
                 ComplianceLevel = compliance,
@@ -331,7 +331,7 @@ namespace KoreVault.Master.Controllers
 
                 var result = new ForceCreditResponse
                 {
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "COMPLETED",
                     Reference = request.Reference,
                     Amount = request.Amount,
