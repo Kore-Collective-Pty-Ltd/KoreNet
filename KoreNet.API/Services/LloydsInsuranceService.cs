@@ -300,6 +300,7 @@ United Kingdom
 
         public async Task<string> ProcessClaimAsync(string policyId, decimal claimAmount, string claimReason)
         {
+            var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 
