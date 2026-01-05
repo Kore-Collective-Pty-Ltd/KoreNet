@@ -68,9 +68,8 @@ public class CardIssuanceService : ICardIssuanceService
 
     private string GenerateCardNumber(string cardType)
     {
-        var random = new Random();
-        return cardType == "virtual" 
-            ? $"4000-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}"
-            : $"5000-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}";
+        // PRODUCTION: Card number generation requires real card issuer API integration
+        _logger.LogError("PRODUCTION: GenerateCardNumber requires real card issuer API integration");
+        throw new InvalidOperationException("Card number generation requires real card issuer API integration. No Random simulation allowed in production.");
     }
 }
