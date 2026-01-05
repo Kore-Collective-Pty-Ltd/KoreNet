@@ -337,6 +337,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating proof of reserves for: {SettlementId}", request.SettlementId);
 
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
             await _auditTrail.LogAsync("ProofOfReservesGenerated", new
             {

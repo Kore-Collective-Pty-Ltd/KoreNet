@@ -279,6 +279,7 @@ namespace KoreNet.API.Services
 
             if (request.IncludeDigitalNotarization)
             {
+                var notarizationId = $"NOTARY-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 documentIds.Add(notarizationId);
 
                 await _auditTrail.LogAsync("DigitalNotarizationGenerated", new
