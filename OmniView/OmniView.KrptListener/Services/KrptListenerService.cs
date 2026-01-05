@@ -132,7 +132,7 @@ namespace OmniView.KrptListener.Services
                 var summary = new KrptSummary
                 {
                     KrptId = payload.KrptId,
-                    JobRunId = "PRODUCTION_KOREID_REQUIRED",
+                    JobRunId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "RUNNING",
                     Mode = payload.Mode,
                     StartedAt = DateTime.UtcNow

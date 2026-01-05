@@ -6,9 +6,7 @@ namespace Fabric.Data.Data.Models
     public class UccFilingRecord
     {
         [Key]
-        // PRODUCTION NOTE: ID generation requires real KoreID service integration
-        // No Guid.NewGuid() IDs allowed in production - use KoreID service
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; }
         
         [MaxLength(34)]
         public string VaultId { get; set; } = string.Empty;

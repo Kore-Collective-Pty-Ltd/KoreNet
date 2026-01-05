@@ -470,7 +470,7 @@ namespace KoreNet.API.Services
 
         private static string GenerateUetr()
         {
-            return "PRODUCTION_KOREID_REQUIRED".ToLower();
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToLower();
         }
 
         private static DateTime CalculateEstimatedSettlement(string rail, bool urgent)

@@ -179,10 +179,8 @@ namespace KoreSettlement.Module.Services;
         // PRODUCTION: Generate real MT910 via SWIFT Alliance Gateway
         _logger.LogInformation("PRODUCTION: Issuing MT910 confirmation message via SWIFT Alliance Gateway");
         
-        // PRODUCTION NOTE: ID generation requires real KoreID service integration
-        // No Guid.NewGuid() IDs allowed in production - use KoreID service
-        var messageId = $"MT910-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-        var complianceId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var messageId = $"MT910-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+        var complianceId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         var settlementReference = $"SREF-{DateTime.UtcNow:yyyyMMddHHmmss}-{request.TransactionId.Substring(0, Math.Min(8, request.TransactionId.Length))}";
         
         var mt910 = new Protos.MT910
@@ -235,9 +233,7 @@ namespace KoreSettlement.Module.Services;
             paymentMethod = request.PaymentMethod.ToString()
         });
 
-        // PRODUCTION NOTE: ID generation requires real KoreID service integration
-        // No Guid.NewGuid() IDs allowed in production - use KoreID service
-        var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         return new Protos.PaymentInitiationResponse
         {
@@ -245,7 +241,7 @@ namespace KoreSettlement.Module.Services;
             PaymentId = paymentId,
             Status = "INITIATED",
             ApprovalUrl = $"https://api.korenet.cloud/settlement/approve/{paymentId}",
-            ClientSecret = "PRODUCTION_KOREID_REQUIRED",
+            ClientSecret = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             ExpiresAt = Timestamp.FromDateTime(DateTime.UtcNow.AddHours(24))
         };
     }
@@ -259,9 +255,7 @@ namespace KoreSettlement.Module.Services;
             settlementReference = request.SettlementReference
         });
 
-        // PRODUCTION NOTE: ID generation requires real KoreID service integration
-        // No Guid.NewGuid() IDs allowed in production - use KoreID service
-        var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         var results = new List<Protos.PaymentInitiationResponse>();
         var successCount = 0;
         var failCount = 0;

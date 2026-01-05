@@ -753,6 +753,9 @@ namespace Common.Fabric.Services
         public Dictionary<string, bool> Targets { get; set; } = new();
         public DateTime BroadcastedAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+        public int SuccessfulBroadcasts { get; set; }
+        public int FailedBroadcasts { get; set; }
+        public DateTime CompletedAt { get; set; }
     }
 
     public class TransactionResult

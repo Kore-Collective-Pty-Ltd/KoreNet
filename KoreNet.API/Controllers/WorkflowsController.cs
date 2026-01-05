@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = "PRODUCTION_KOREID_REQUIRED";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = "PRODUCTION_KOREID_REQUIRED";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -196,7 +196,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = "PRODUCTION_KOREID_REQUIRED";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });

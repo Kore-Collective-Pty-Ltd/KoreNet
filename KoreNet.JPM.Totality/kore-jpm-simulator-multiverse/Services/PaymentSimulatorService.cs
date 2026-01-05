@@ -82,7 +82,7 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                     SenderAccount = request.SenderAccount,
                     ReceiverAccount = request.ReceiverAccount,
                     Status = executionResult.Success ? "COMPLETED" : "FAILED",
-                    UETR = "PRODUCTION_KOREID_REQUIRED",
+                    UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     MT103Reference = $"REF{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CreatedAt = DateTime.UtcNow,
                     CompletedAt = executionResult.Success ? DateTime.UtcNow : null,
@@ -249,7 +249,7 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                     // PRODUCTION: Random data generation not allowed - requires real service integration
                     _logger.LogError("PRODUCTION: Random data generation not allowed in production");
                     throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
-                    InstructionId = "PRODUCTION_KOREID_REQUIRED",
+                    InstructionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CategoryPurpose = request.CategoryPurpose ?? "CASH",
                     SettlementTime = DateTime.UtcNow.AddSeconds(15)
                 };

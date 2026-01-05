@@ -116,7 +116,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 {
                     matches.Add(new SanctionsMatch
                     {
-                        MatchId = "PRODUCTION_KOREID_REQUIRED",
+                        MatchId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         MatchType = "EXACT",
                         MatchScore = 100,
                         ListName = "OFAC SDN List",
@@ -187,7 +187,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 {
                     matches.Add(new SanctionsMatch
                     {
-                        MatchId = "PRODUCTION_KOREID_REQUIRED",
+                        MatchId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         MatchType = "COUNTRY",
                         MatchScore = 100,
                         ListName = "OFAC Country Sanctions",

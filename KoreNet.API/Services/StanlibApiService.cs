@@ -182,9 +182,7 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
 
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"STANLIB-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
-
-
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
             var response = await _httpClient.PostAsync(transferUrl, content);
 
@@ -220,15 +218,10 @@ namespace KoreNet.API.Services
 
 
                 return new StanlibTransferResult
-
                 {
-
                     Success = true,
-
                     TransferId = result.TryGetProperty("transfer_id", out var tid) ? tid.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-
                     Message = "Transfer completed successfully"
-
                 };
 
             }

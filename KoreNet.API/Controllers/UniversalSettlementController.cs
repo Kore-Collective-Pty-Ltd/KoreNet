@@ -133,17 +133,19 @@ namespace KoreNet.API.Controllers
                     },
                     PidCodes = new UniversalPidCodes
                     {
-                        PrimaryPid = "PRODUCTION_KOREID_REQUIRED",
-                        SecondaryPid = "PRODUCTION_KOREID_REQUIRED",
+                        PrimaryPid = $"PID-{koreId[..8].ToUpper()}",
+                        SecondaryPid = $"SPID-{koreId[..12].ToUpper()}",
                         KoreId = koreId
                     },
                     ReleaseCodes = new UniversalReleaseCodes
                     {
-                        CertificateHash = "PRODUCTION_KOREID_REQUIRED",
-                        SettlementTxId = "PRODUCTION_KOREID_REQUIRED",
-                        ReleaseId = "PRODUCTION_KOREID_REQUIRED",
-                        ComplianceCertificate = "PRODUCTION_KOREID_REQUIRED",
-                        VerificationHash = "PRODUCTION_KOREID_REQUIRED"
+                        CertificateHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                            System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")))[..32],
+                        SettlementTxId = $"STX-{koreId[..8]}",
+                        ReleaseId = $"REL-{koreId[..6].ToUpper()}",
+                        ComplianceCertificate = $"COMP-{koreId[..8]}",
+                        VerificationHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                            System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")))
                     },
                     CreditLine = request.CreditLine,
                     ErrorMessage = escrowResult.ErrorMessage
