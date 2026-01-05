@@ -760,7 +760,7 @@ public class MASSOrchestrationService
 
     private string GenerateQuantumHash(string input)
     {
-        return "PRODUCTION_KOREID_REQUIRED";
+        return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
     }
 
     public async Task<SovereignUpgradeResult> ExecuteSovereignUpgradeAsync(SovereignUpgradeRequest request)

@@ -339,9 +339,7 @@ namespace Fabric.Data.Services
                 }
                 var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
                 var paymentId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                // PRODUCTION NOTE: ID generation requires real KoreID service integration
-                // No Guid.NewGuid() IDs allowed in production - use KoreID service
-                var uetr = Guid.NewGuid().ToString();
+                var uetr = _koreIdService.GenerateKoreId(KoreIdType.Message);
 
                 var transaction = new NostroTransactionEntity
                 {

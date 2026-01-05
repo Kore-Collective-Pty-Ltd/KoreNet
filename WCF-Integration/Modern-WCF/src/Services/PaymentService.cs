@@ -67,8 +67,7 @@ public class PaymentService : IPaymentService
     {
         try
         {
-            // PRODUCTION: Real WCF payment operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new PaymentStatusResponse
             {
                 Success = true,

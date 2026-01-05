@@ -61,14 +61,14 @@ namespace Common.Fabric.DLT
                 var evidence = new BankRailEvidence
                 {
                     EvidenceId = evidenceId,
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = koreId,
                     Uetr = uetr,
                     BankReference = bankReference,
                     MT103Payload = mt103,
                     PACS008Payload = pacs008,
                     ConfirmationDocument = GenerateConfirmationDocument(koreId, amount, currency, timestamp),
-                    WebhookCorrelationId = "PRODUCTION_KOREID_REQUIRED",
+                    WebhookCorrelationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     SettlementStatus = "EXECUTED",
                     CapturedAt = timestamp,
                     AuditTrail = new()
@@ -114,7 +114,7 @@ namespace Common.Fabric.DLT
         {
             var evidence = new BankRailEvidence
             {
-                EvidenceId = "PRODUCTION_KOREID_REQUIRED",
+                EvidenceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionId = transactionId,
                 CapturedAt = DateTimeOffset.UtcNow,
                 SettlementStatus = "CAPTURED"

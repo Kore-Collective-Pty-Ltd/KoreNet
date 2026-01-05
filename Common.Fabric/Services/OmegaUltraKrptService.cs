@@ -184,7 +184,7 @@ namespace Common.Fabric.Services
                     KrptHeader = new OmegaUltraKrptHeader
                     {
                         Version = "v1.0.0",
-                        KrptId = "PRODUCTION_KOREID_REQUIRED".ToUpper()[..40],
+                        KrptId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToUpper()[..40],
                         CreatedAt = DateTime.UtcNow,
                         ExpiresAt = DateTime.UtcNow.AddDays(30),
                         Issuer = "OMEGA_ULTRA_ENGINE"
@@ -239,7 +239,7 @@ namespace Common.Fabric.Services
                     },
                     AuditMetadata = new OmegaUltraKrptAuditMetadata
                     {
-                        AuditId = "PRODUCTION_KOREID_REQUIRED"[..20].ToUpper(),
+                        AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                         ComplianceFramework = "OMEGA_ULTRA_ENGINE_v1.0",
                         RegulatoryFlags = new List<string> { "AML", "KYC", "SANCTIONS" },
                         RetentionPeriod = "P7Y",

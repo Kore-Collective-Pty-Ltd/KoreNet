@@ -771,7 +771,7 @@ namespace Common.Fabric.Services
                 Success = true,
                 DispatchedAt = DateTime.UtcNow,
                 DispatchMethod = "TREASURY_OPS_QUEUE",
-                AcknowledgementId = "PRODUCTION_KOREID_REQUIRED"
+                AcknowledgementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
         }
 
@@ -792,7 +792,7 @@ namespace Common.Fabric.Services
             {
                 Success = true,
                 SentAt = DateTime.UtcNow,
-                MessageId = "PRODUCTION_KOREID_REQUIRED"
+                MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
         }
 

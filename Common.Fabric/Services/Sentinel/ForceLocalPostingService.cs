@@ -1023,7 +1023,7 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 {
                     new EscalationAction
                     {
-                        ActionId = "PRODUCTION_KOREID_REQUIRED"[..16],
+                        ActionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
                         ActionType = "NOTIFICATION",
                         Description = "Notified Treasury Manager and Compliance Officer",
                         PerformedAt = DateTime.UtcNow,
@@ -1033,7 +1033,7 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                     },
                     new EscalationAction
                     {
-                        ActionId = "PRODUCTION_KOREID_REQUIRED"[..16],
+                        ActionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
                         ActionType = "PRIORITY_ELEVATION",
                         Description = "Elevated priority to CRITICAL",
                         PerformedAt = DateTime.UtcNow,
@@ -1086,12 +1086,12 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private string GenerateExecutionId()
         {
-            return "PRODUCTION_KOREID_REQUIRED"[..36];
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..36];
         }
 
         private string GenerateInstructionId()
         {
-            return "PRODUCTION_KOREID_REQUIRED"[..40];
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..40];
         }
 
         private string ComputeIdempotencyKey(ForceLocalPostingRequest request)
@@ -1154,7 +1154,7 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             {
                 CertificateId = sccEntity.CertificateId,
                 TransactionId = sccEntity.GlobalOperationId,
-                UETR = sccEntity.Uetr ?? "PRODUCTION_KOREID_REQUIRED",
+                UETR = sccEntity.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 KoreId = sccEntity.KoreId ?? $"KORE-{sccEntity.CertificateId}",
                 Status = MapToCertificateStatus(sccEntity),
                 LickStatus = sccEntity.LickSignature != null ? LickAuthenticationStatus.AUTHENTICATED : LickAuthenticationStatus.PENDING,
@@ -1398,7 +1398,7 @@ PLEASE CONFIRM LOCAL POSTING WITHIN SLA
 
             return new ForcePostingAuditRecord
             {
-                AuditId = "PRODUCTION_KOREID_REQUIRED"[..40],
+                AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..40],
                 ExecutionId = result.ExecutionId,
                 CertificateId = result.CertificateId,
                 InstructionId = result.PostingInstructionId,

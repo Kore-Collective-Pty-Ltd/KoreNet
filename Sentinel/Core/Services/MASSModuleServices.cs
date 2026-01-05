@@ -227,7 +227,7 @@ public class MASSKOREMUXService
             
             return new RoutingResult
             {
-                RouteId = "PRODUCTION_KOREID_REQUIRED",
+                RouteId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TargetRoute = targetRoute,
                 Status = "ROUTED",
                 QuantumEncrypted = true
@@ -239,7 +239,7 @@ public class MASSKOREMUXService
             
             return new RoutingResult
             {
-                RouteId = "PRODUCTION_KOREID_REQUIRED",
+                RouteId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TargetRoute = targetRoute,
                 Status = "FAILED",
                 QuantumEncrypted = false
@@ -336,7 +336,7 @@ public class MASSFIATBRIDGEService
             
             return new FiatConversionResult
             {
-                ConversionId = "PRODUCTION_KOREID_REQUIRED",
+                ConversionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Amount = request.Amount,
                 FromCurrency = request.FromCurrency,
                 ToCurrency = request.ToCurrency,
@@ -349,7 +349,7 @@ public class MASSFIATBRIDGEService
             
             return new FiatConversionResult
             {
-                ConversionId = "PRODUCTION_KOREID_REQUIRED",
+                ConversionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Amount = request.Amount,
                 FromCurrency = request.FromCurrency,
                 ToCurrency = request.ToCurrency,

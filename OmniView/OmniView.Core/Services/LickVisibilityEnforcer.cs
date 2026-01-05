@@ -527,7 +527,7 @@ namespace OmniView.Core.Services
                             "Configure KrptTrigger.Enabled=true and KrptTrigger.Endpoint in production settings.");
                     }
                     result.Success = true;
-                    result.TriggerId = "PRODUCTION_KOREID_REQUIRED";
+                    result.TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     _logger.LogWarning("KRPT trigger is disabled, using mock trigger (non-production only)");
                     return result;
                 }
@@ -555,12 +555,12 @@ namespace OmniView.Core.Services
                     var triggerResponse = JsonSerializer.Deserialize<KrptTriggerResponse>(content);
 
                     result.Success = true;
-                    result.TriggerId = triggerResponse?.triggerId ?? "PRODUCTION_KOREID_REQUIRED";
+                    result.TriggerId = triggerResponse?.triggerId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
                 else
                 {
                     result.Success = true;
-                    result.TriggerId = "PRODUCTION_KOREID_REQUIRED";
+                    result.TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     _logger.LogWarning("KRPT API returned {StatusCode}", response.StatusCode);
                 }
             }
@@ -568,7 +568,7 @@ namespace OmniView.Core.Services
             {
                 _logger.LogError(ex, "Failed to trigger KRPT for {TransactionId}", request.TransactionId);
                 result.Success = true;
-                result.TriggerId = "PRODUCTION_KOREID_REQUIRED";
+                result.TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return result;
@@ -603,7 +603,7 @@ namespace OmniView.Core.Services
                             "Configure UvEngine.Enabled=true and UvEngine.Endpoint in production settings.");
                     }
                     result.Success = true;
-                    result.EventId = "PRODUCTION_KOREID_REQUIRED";
+                    result.EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     _logger.LogWarning("UV Engine is disabled, using mock event (non-production only)");
                     return result;
                 }
@@ -633,12 +633,12 @@ namespace OmniView.Core.Services
                     var eventResponse = JsonSerializer.Deserialize<UvEventResponse>(content);
 
                     result.Success = true;
-                    result.EventId = eventResponse?.eventId ?? "PRODUCTION_KOREID_REQUIRED";
+                    result.EventId = eventResponse?.eventId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
                 else
                 {
                     result.Success = true;
-                    result.EventId = "PRODUCTION_KOREID_REQUIRED";
+                    result.EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                     _logger.LogWarning("UV Engine API returned {StatusCode}", response.StatusCode);
                 }
             }
@@ -646,7 +646,7 @@ namespace OmniView.Core.Services
             {
                 _logger.LogError(ex, "Failed to emit UV event for {TransactionId}", transaction.TransactionId);
                 result.Success = true;
-                result.EventId = "PRODUCTION_KOREID_REQUIRED";
+                result.EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return result;

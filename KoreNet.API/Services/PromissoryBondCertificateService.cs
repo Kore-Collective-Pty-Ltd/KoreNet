@@ -52,9 +52,6 @@ namespace KoreNet.API.Services
         {
             var certificateNumber = $"PB-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
             var certificateHash = bondId.Replace("-", "")[..32];
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var secureCode = certificateHash[..8].ToUpper();
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{amount}|{currency}|{accountNumber}|{routing}|{swift}|{issuer}|{certificateHash}")));

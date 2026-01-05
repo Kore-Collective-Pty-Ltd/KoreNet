@@ -242,7 +242,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                             Timestamp = DateTime.UtcNow.AddMinutes(-7),
                             Details = new Dictionary<string, object>
                             {
-                                { "uetr"PRODUCTION_KOREID_REQUIRED"
+                                { "uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                                 { "messageType", "MT103" }
                             }
                         },
@@ -501,7 +501,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                 {
                     new LedgerTraceEntry
                     {
-                        EntryId = "PRODUCTION_KOREID_REQUIRED",
+                        EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         Type = "DEBIT",
                         Amount = 1000000,
                         Currency = "USD",
@@ -513,7 +513,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     },
                     new LedgerTraceEntry
                     {
-                        EntryId = "PRODUCTION_KOREID_REQUIRED",
+                        EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         Type = "CREDIT",
                         Amount = 1000000,
                         Currency = "USD",
@@ -525,7 +525,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     }
                 },
                 ReconciliationStatus = "BALANCED",
-                AuditHash = "PRODUCTION_KOREID_REQUIRED"
+                AuditHash = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
         }
     }

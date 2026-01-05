@@ -54,7 +54,7 @@ namespace KoreNet.API.Controllers
                     result.Attestation,
                     result.ModuleIntegration,
                     result.ValidatedAt,
-                    verificationId = "PRODUCTION_KOREID_REQUIRED"
+                    verificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 });
             }
             catch (Exception ex)
@@ -247,7 +247,7 @@ namespace KoreNet.API.Controllers
                     result.ValidatedAt,
                     fileName = file.FileName,
                     fileSize = file.Length,
-                    verificationId = "PRODUCTION_KOREID_REQUIRED"
+                    verificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 });
             }
             catch (Exception ex)

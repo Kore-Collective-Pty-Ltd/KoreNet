@@ -25,7 +25,7 @@ namespace KoreNet.API.Services
 
             var result = new WorldExpertWorkflowResult
             {
-                WorkflowId = "PRODUCTION_KOREID_REQUIRED",
+                WorkflowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 WorkflowName = request.WorkflowName,
                 ExpertLevel = "World Expert",
                 StartTime = DateTime.UtcNow
