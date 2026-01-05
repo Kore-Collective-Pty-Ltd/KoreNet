@@ -939,6 +939,7 @@ namespace KoreNet.API.Services
 
         public async Task<BondDrawdownResult> DrawdownBondAsync(BondDrawdownRequest request)
         {
+            var transactionRef = $"TXREF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_bonds.TryGetValue(request.BondId, out var bond))
@@ -1220,6 +1221,7 @@ namespace KoreNet.API.Services
 
         public async Task<BondTokenCashOutResult> CashOutBondTokensAsync(BondTokenCashOutRequest request)
         {
+            var transactionRef = $"TXREF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_bonds.TryGetValue(request.BondId, out var bond))
