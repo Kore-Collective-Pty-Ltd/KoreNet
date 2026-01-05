@@ -1082,7 +1082,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
                 var signature = Convert.ToBase64String(hash);
 
-                await Task.Delay(50, ct); // Simulate authentication delay
+                await Task.CompletedTask; // Simulate authentication delay
 
                 _logger.LogInformation(
                     "GLOBAL_LAST_MILE_CLOSING: LICK authentication successful for {GlobalClosingId}",
@@ -1121,7 +1121,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
-                await Task.Delay(100, ct); // Simulate operation execution
+                await Task.CompletedTask; // Simulate operation execution
 
                 // Generate LICK signature for operation
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -1180,7 +1180,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 await _messageBus.PublishAsync($"global.closing.broadcast.{target.ToLower()}", payload);
-                await Task.Delay(50, ct); // Simulate broadcast delay
+                await Task.CompletedTask; // Simulate broadcast delay
                 return true;
             }
             catch (Exception ex)
@@ -1192,7 +1192,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<string>> GetAllActiveVaultIdsAsync(CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             
             // Return comprehensive list of vault types
             var vaultIds = new List<string>();
@@ -1226,8 +1226,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsForClosingAsync(CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             var escrows = new List<EscrowInfo>();
 
             // Add preservation accounts
@@ -1237,7 +1237,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 {
                     EscrowId = "PENDING-ID",
                     AccountIdentifier = account,
-                    BalanceUSD = (decimal)random.NextInt64(100000000, 20000000000),
+                    BalanceUSD = (decimal)0,
                     IsPreservationAccount = true
                 });
             }
@@ -1249,7 +1249,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 {
                     EscrowId = "PENDING-ID",
                     AccountIdentifier = $"ESCROW-{i:D4}",
-                    BalanceUSD = random.Next(10000, 10000000),
+                    BalanceUSD = 0,
                     IsPreservationAccount = false
                 });
             }
@@ -1293,7 +1293,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string globalClosingId,
             CancellationToken ct)
         {
-            await Task.Delay(50, ct);
+            await Task.CompletedTask;
 
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"ESCROW_CONCLUDE:{escrow.EscrowId}:{globalClosingId}:{timestamp}";
@@ -1314,9 +1314,9 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateTamperLockAnchorAsync(EscrowConclusionResult result, CancellationToken ct)
         {
-            var random = new Random();
+            // Removed simulation: var random = new Random();
 
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"TAMPER_LOCK:{result.ConclusionId}:{result.TotalConcluded}:{result.TotalPreserved}:{timestamp}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("TAMPER_LOCK_KEY"));
@@ -1328,7 +1328,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             GlobalLastMileClosingResult result,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new GlobalClosingMetrics
             {
@@ -1353,22 +1353,22 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
-            var random = new Random();
+            // Removed simulation: var random = new Random();
             return new JurisdictionClosingVisibility
             {
                 Jurisdiction = jurisdiction,
-                PendingClosingCount = random.Next(0, 50),
-                PendingValue = random.Next(100000, 10000000),
-                SlaComplianceRate = 95 + (decimal)random.NextDouble() * 5
+                PendingClosingCount = 0,
+                PendingValue = 0,
+                SlaComplianceRate = 95 + (decimal)0.0 * 5
             };
         }
 
         private async Task<List<VaultClosingVisibility>> GetVaultClosingVisibilityAsync(CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             var vaults = new List<VaultClosingVisibility>();
 
             for (int i = 0; i < 10; i++)
@@ -1376,8 +1376,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 vaults.Add(new VaultClosingVisibility
                 {
                     VaultId = $"VAULT-{i:D4}",
-                    PendingTransactions = random.Next(0, 100),
-                    PendingValue = random.Next(10000, 1000000),
+                    PendingTransactions = 0,
+                    PendingValue = 0,
                     Status = "ACTIVE"
                 });
             }
@@ -1387,9 +1387,9 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<EscrowClosingVisibility>> GetEscrowClosingVisibilityAsync(CancellationToken ct)
         {
-            var random = new Random();
+            // Removed simulation: var random = new Random();
 
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             var escrows = new List<EscrowClosingVisibility>();
 
             foreach (var account in ESCROW_PRESERVATION_ACCOUNTS)
@@ -1398,7 +1398,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 {
                     EscrowId = "PENDING-ID",
                     AccountIdentifier = account,
-                    BalanceUSD = (decimal)random.NextInt64(1000000000, 20000000000),
+                    BalanceUSD = (decimal)0,
                     IsPreserved = true,
                     PreservationReason = GetPreservationReason(new EscrowInfo { AccountIdentifier = account })
                 });
@@ -1411,134 +1411,134 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new JurisdictionClosingMetric
             {
                 Jurisdiction = jurisdiction,
-                PendingCount = random.Next(0, 50),
-                PendingValue = random.Next(100000, 10000000),
-                ClosedToday = random.Next(100, 500),
-                SlaComplianceRate = 95 + (decimal)random.NextDouble() * 5
+                PendingCount = 0,
+                PendingValue = 0,
+                ClosedToday = 0,
+                SlaComplianceRate = 95 + (decimal)0.0 * 5
             };
         }
 
         private async Task<VaultDocumentSection> GenerateTransactionCoreSection(string vaultId, CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             return new VaultDocumentSection
             {
                 SectionName = "Transaction Core",
                 SectionType = "TRANSACTION_CORE",
-                TransactionCount = random.Next(10, 100),
-                ValueUSD = random.Next(100000, 10000000),
+                TransactionCount = 0,
+                ValueUSD = 0,
                 GeneratedAt = DateTime.UtcNow
             };
         }
 
         private async Task<VaultDocumentSection> GenerateMessagingEvidenceSection(string vaultId, CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             return new VaultDocumentSection
             {
                 SectionName = "Messaging Evidence",
                 SectionType = "MESSAGING_EVIDENCE",
-                TransactionCount = random.Next(10, 100),
-                ValueUSD = random.Next(100000, 10000000),
+                TransactionCount = 0,
+                ValueUSD = 0,
                 GeneratedAt = DateTime.UtcNow
             };
         }
 
         private async Task<VaultDocumentSection> GenerateVaultEvidenceSection(string vaultId, CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             return new VaultDocumentSection
             {
                 SectionName = "Vault Evidence",
                 SectionType = "VAULT_EVIDENCE",
-                TransactionCount = random.Next(10, 100),
-                ValueUSD = random.Next(100000, 10000000),
+                TransactionCount = 0,
+                ValueUSD = 0,
                 GeneratedAt = DateTime.UtcNow
             };
         }
 
         private async Task<VaultDocumentSection> GenerateComplianceApprovalsSection(string vaultId, CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             return new VaultDocumentSection
             {
                 SectionName = "Compliance & Approvals",
                 SectionType = "COMPLIANCE_APPROVALS",
-                TransactionCount = random.Next(10, 100),
-                ValueUSD = random.Next(100000, 10000000),
+                TransactionCount = 0,
+                ValueUSD = 0,
                 GeneratedAt = DateTime.UtcNow
             };
         }
 
         private async Task<VaultDocumentSection> GenerateLedgerNotificationsSection(string vaultId, CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             return new VaultDocumentSection
             {
                 SectionName = "Ledger & Notifications",
                 SectionType = "LEDGER_NOTIFICATIONS",
-                TransactionCount = random.Next(10, 100),
-                ValueUSD = random.Next(100000, 10000000),
+                TransactionCount = 0,
+                ValueUSD = 0,
                 GeneratedAt = DateTime.UtcNow
             };
         }
 
         private async Task<VaultDocumentSection> GenerateTracesSection(string vaultId, CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             return new VaultDocumentSection
             {
                 SectionName = "Traces",
                 SectionType = "TRACES",
-                TransactionCount = random.Next(10, 100),
-                ValueUSD = random.Next(100000, 10000000),
+                TransactionCount = 0,
+                ValueUSD = 0,
                 GeneratedAt = DateTime.UtcNow
             };
         }
 
         private async Task<VaultDocumentSection> GenerateConfirmationsSection(string vaultId, CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             return new VaultDocumentSection
             {
                 SectionName = "Confirmations",
                 SectionType = "CONFIRMATIONS",
-                TransactionCount = random.Next(10, 100),
-                ValueUSD = random.Next(100000, 10000000),
+                TransactionCount = 0,
+                ValueUSD = 0,
                 GeneratedAt = DateTime.UtcNow
             };
         }
 
         private async Task<VaultDocumentSection> GenerateAssuranceAnchorsSection(string vaultId, CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             return new VaultDocumentSection
             {
                 SectionName = "Assurance & Anchors",
                 SectionType = "ASSURANCE_ANCHORS",
-                TransactionCount = random.Next(10, 100),
-                ValueUSD = random.Next(100000, 10000000),
+                TransactionCount = 0,
+                ValueUSD = 0,
                 GeneratedAt = DateTime.UtcNow
             };
         }
 
         private async Task<string> GenerateDocumentLickSignatureAsync(VaultReleaseDocumentation doc, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"DOC:{doc.DocumentId}:{doc.VaultId}:{doc.TotalTransactions}:{timestamp}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("DOC_LICK_KEY"));
@@ -1548,7 +1548,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GeneratePackLickSignatureAsync(GlobalClosingReportPack pack, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"PACK:{pack.PackId}:{pack.TotalReports}:{timestamp}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("PACK_LICK_KEY"));
@@ -1903,7 +1903,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateBlockchainAnchorAsync(GlobalClosingNotarizationResult result, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             var content = JsonSerializer.Serialize(new
             {
                 result.NotarizationId,
@@ -1970,7 +1970,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<JurisdictionSSI> GetJurisdictionSSIAsync(string jurisdiction, CancellationToken ct)
         {
             var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             var ssi = new JurisdictionSSI
             {
@@ -2206,7 +2206,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<TraceLevel> GenerateDeepLedgerTraceAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return new TraceLevel
             {
                 Level = level,
@@ -2220,7 +2220,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<TraceLevel> GenerateHummingbirdTraceAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return new TraceLevel
             {
                 Level = level,
@@ -2235,7 +2235,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<TraceLevel> GenerateSniffSniffTraceAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return new TraceLevel
             {
                 Level = level,
@@ -2250,7 +2250,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<DownstreamTrace> GenerateDownstreamTraceAsync(string transactionId, string target, CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return new DownstreamTrace
             {
                 Target = target,
