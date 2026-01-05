@@ -14,5 +14,6 @@ public enum VisibilityStatus
     Posted,
     VisibleToCustomer,
     SyncPending,
-    Exception
+    Exception,
+    InternalOnly
 }

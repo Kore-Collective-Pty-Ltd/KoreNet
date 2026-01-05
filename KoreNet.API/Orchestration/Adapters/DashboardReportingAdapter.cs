@@ -57,7 +57,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 
                 var complianceReport = new
                 {
-                    ReportId = "PRODUCTION_KOREID_REQUIRED",
+                    ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     ReportType = request.ReportType,
                     GeneratedAt = DateTime.UtcNow,
                     Period = new
@@ -116,7 +116,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 
                 var dashboard = new
                 {
-                    DashboardId = "PRODUCTION_KOREID_REQUIRED",
+                    DashboardId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     GeneratedAt = DateTime.UtcNow,
                     TimeRange = request.TimeRange,
                     VaultId = request.VaultId,
@@ -184,7 +184,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 
                 var kipReportPack = new
                 {
-                    ReportPackId = "PRODUCTION_KOREID_REQUIRED",
+                    ReportPackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = request.TransactionId,
                     GeneratedAt = DateTime.UtcNow,
                     Documents = new List<object>
@@ -236,7 +236,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 
                 var traceReport = new
                 {
-                    ReportId = "PRODUCTION_KOREID_REQUIRED",
+                    ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     UETR = request.UETR,
                     TRN = request.TRN,
                     GeneratedAt = DateTime.UtcNow,
@@ -305,7 +305,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 
                 var healthDashboard = new
                 {
-                    DashboardId = "PRODUCTION_KOREID_REQUIRED",
+                    DashboardId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     GeneratedAt = DateTime.UtcNow,
                     OverallHealth = "Healthy",
                     HealthScore = 98.5,

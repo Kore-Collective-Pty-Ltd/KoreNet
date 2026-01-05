@@ -66,7 +66,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         return new CardIssuanceResult(
             cardId, maskedPan, request.CardType,
             "Pending Activation", DateTime.UtcNow, expiresAt,
-            "PRODUCTION_KOREID_REQUIRED"[..16]
+            $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16]
         );
     }
 
@@ -138,7 +138,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         {
             var declinedTxn = new CardTransactionEntity
             {
-                Id = "PRODUCTION_KOREID_REQUIRED"[..16],
+                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
                 CardId = request.CardId,
                 Timestamp = DateTime.UtcNow,
                 TransactionType = request.TransactionType,
@@ -298,7 +298,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         return new CardReplacementResult(
             newCardId, cardId, "Processing",
             DateTime.UtcNow,
-            request.ExpressDelivery ? "PRODUCTION_KOREID_REQUIRED"[..12] : "PRODUCTION_KOREID_REQUIRED"[..12]
+            request.ExpressDelivery ? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..12] : $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..12]
         );
     }
 
@@ -372,7 +372,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
 
         var transaction = new CardTransactionEntity
         {
-            Id = "PRODUCTION_KOREID_REQUIRED"[..16],
+            Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
             CardId = cardId,
             Timestamp = DateTime.UtcNow,
             TransactionType = "TopUp",

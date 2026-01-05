@@ -405,7 +405,7 @@ namespace Common.Fabric.Services
             return new ComplianceValidationResult
             {
                 IsCompliant = allCompliant,
-                ProofHash = "PRODUCTION_KOREID_REQUIRED",
+                ProofHash = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Issues = issues
             };
         }

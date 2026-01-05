@@ -177,7 +177,7 @@ namespace OmniView.Module.Services
 
                 report.Metadata["version"] = ServiceVersion;
                 report.Metadata["edition"] = ServiceEdition;
-                report.Metadata["correlationId"PRODUCTION_KOREID_REQUIRED"
+                report.Metadata["correlationId$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
 
                 _logger.LogInformation("GodMode 48 sweep completed with {TransactionCount} transactions", transactions.Count);
             }
@@ -479,7 +479,7 @@ namespace OmniView.Module.Services
             pack.ComplianceCertificate = new GodMode48ComplianceCertificate
             {
                 CertificateId = GenerateKoreId("COMPCERT"),
-                CertificateNumber = "PRODUCTION_KOREID_REQUIRED".Substring(0, 30),
+                CertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 30),
                 IssuedAt = DateTime.UtcNow,
                 IssuedBy = "KORE COMPLIANCE OFFICER",
                 AmlCleared = true,
@@ -568,7 +568,7 @@ namespace OmniView.Module.Services
                 {
                     CodeId = GenerateKoreId("RELCODE"),
                     CodeType = ReleaseCodeType.SettlementTransactionId,
-                    CodeValue = "PRODUCTION_KOREID_REQUIRED".Substring(0, 30),
+                    CodeValue = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 30),
                     GeneratedAt = DateTime.UtcNow,
                     GeneratedBy = "OmniVisionGodMode48Service"
                 },
@@ -887,7 +887,7 @@ namespace OmniView.Module.Services
                 Data = new Dictionary<string, object>
                 {
                     ["transactionId"] = transactionId,
-                    ["uetr"PRODUCTION_KOREID_REQUIRED"
+                    ["uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                     ["trn"] = GenerateKoreId("TRN"),
                     ["koreId"] = GenerateKoreId("TXN"),
                     ["amount"] = 1000000,
@@ -1131,7 +1131,7 @@ namespace OmniView.Module.Services
                 transactions.Add(new GodMode48Transaction
                 {
                     TransactionId = GenerateKoreId("TXN"),
-                    Uetr = "PRODUCTION_KOREID_REQUIRED",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Trn = GenerateKoreId("TRN"),
                     KoreId = GenerateKoreId("KORE"),
                     MessageType = i % 2 == 0 ? "MT103" : "PACS008",

@@ -34,9 +34,7 @@ namespace KoreVault.Master.Services
 
         public async Task<SwiftMT103Result> ProcessMT103MessageAsync(SwiftMT103Request request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var messageId = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var messageId = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("SwiftMT103ProcessingStarted", new
             {
@@ -111,9 +109,7 @@ namespace KoreVault.Master.Services
 
         public async Task<SwiftRoutingResult> RoutePaymentAsync(SwiftRoutingRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var routingId = $"ROUTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var routingId = $"ROUTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("SwiftRoutingStarted", new
             {

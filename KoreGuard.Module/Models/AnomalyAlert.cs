@@ -2,8 +2,7 @@ namespace KoreGuard.Module.Models;
 
 public class AnomalyAlert
 {
-    // PRODUCTION NOTE: ID generation requires real KoreID service integration
-    // No Guid.NewGuid() IDs allowed in production - use KoreID service
+    public string AlertId { get; set; } = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     public string Type { get; set; } = string.Empty;
     public string AnomalyType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;

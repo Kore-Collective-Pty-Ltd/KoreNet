@@ -343,7 +343,7 @@ class PaymentResult:
     error_message: Optional[str] = None
 
 
-class XapoUMASarah663TreasuryTransferExecutor:
+class XapoUMAJgcoit113TreasuryTransferExecutor:
     """Executes 100K USD payment from Xapo treasury to $jgcoit113@uma.me with full authentication"""
     
     def __init__(self):
@@ -577,7 +577,7 @@ class XapoUMASarah663TreasuryTransferExecutor:
         # UMA resolution for $jgcoit113@uma.me
         resolved_account = BankAccount(
             account_number="UMA-JGCOIT113-001",
-            account_holder="Sarah (UMA User)",
+            account_holder="Jgcoit113 (UMA User)",
             bank_name="UMA Network",
             swift_bic="UMANETXX",
             iban=None,
@@ -1531,7 +1531,7 @@ def main():
     print("# T+0 SETTLEMENT WITH ALL LICK/UV, FORCE MT910, DYNAMICS OPS RELEASE")
     print("#"*100)
     
-    executor = XapoUMASarah663TreasuryTransferExecutor()
+    executor = XapoUMAJgcoit113TreasuryTransferExecutor()
     result = executor.execute()
     
     if result.success:
