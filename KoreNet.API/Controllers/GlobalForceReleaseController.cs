@@ -47,7 +47,7 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<GlobalForceReleaseResult>> ExecuteGlobalForceRelease(
+        public async Task<ActionResult<GlobalForceReleaseOperationResult>> ExecuteGlobalForceRelease(
             [FromBody] GlobalForceReleaseApiRequest request,
             CancellationToken ct)
         {
@@ -121,7 +121,7 @@ namespace KoreNet.API.Controllers
                 RequestedAt = DateTime.UtcNow
             };
 
-            var serviceRequest = new GlobalForceReleaseRequest
+            var serviceRequest = new GlobalForceReleaseOperationRequest
             {
                 OperationId = operationId,
                 IdempotencyKey = request.IdempotencyKey ?? Guid.NewGuid().ToString(),
@@ -283,7 +283,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("status/{operationId}")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<GlobalForceReleaseResult>> GetOperationStatus(
+        public async Task<ActionResult<GlobalForceReleaseOperationResult>> GetOperationStatus(
             string operationId,
             CancellationToken ct)
         {
