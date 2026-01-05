@@ -142,7 +142,7 @@ public class SentinelComplianceController : ControllerBase
 
     private async Task<ComplianceCheckResult> PerformComplianceChecks(ComplianceReviewRequest request)
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate compliance check processing
+        await Task.CompletedTask; // PendingIntegration: Real compliance check requires actual compliance service integration
 
         var legalCompliance = "PASSED";
         var juristApproval = "APPROVED";
