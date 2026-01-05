@@ -284,6 +284,15 @@ namespace Common.Fabric
             // certificate_issued+funds_not_callable, elapsed_time>30min+not_settled
             services.AddScoped<IGBCCOperationalAuthorityService, GBCCOperationalAuthorityService>();
 
+            // Global Force Release Service - Version 7.7.7
+            // Implements global force release operations with override auth/ack for all vault types.
+            // Supports: Standard, PayLockX, Institutional, Sovereign, Reserve, Perpetual, Callable,
+            // Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
+            // Features: Bypass preservation rules, bypass gate authorization, bypass human ACK,
+            // bypass LICK validation, bypass idempotency, comprehensive audit trail,
+            // ULL broadcast, master vault sync, pairing reinstatement, documentation generation.
+            services.AddScoped<IGlobalForceReleaseService, GlobalForceReleaseService>();
+
             return services;
         }
     }
