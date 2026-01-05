@@ -214,8 +214,7 @@ namespace KoreNet.API.Services
                     uetr
                 });
 
-                // Simulate liquidity pull (in production, this would integrate with BofA APIs)
-                // PRODUCTION: Real Bank of America operation via service
+                // PendingIntegration: Real liquidity pull requires actual Bank of America API integration
                 await Task.CompletedTask;
 
                 var result = new BofALiquidityPullResult
