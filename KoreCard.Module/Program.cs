@@ -177,7 +177,7 @@ Log.Information("Health check available at /health");
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
 app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
-    var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+    var traceId = $"CARD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
