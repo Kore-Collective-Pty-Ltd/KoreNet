@@ -964,7 +964,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            var random = new Random();
+            // Removed simulation: var random = new Random();
             var result = new JurisdictionFinalizationResult
             {
                 Jurisdiction = jurisdiction,
@@ -984,7 +984,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 // Simulate finalization (in production, this would call actual services)
                 for (int i = 0; i < pendingCount; i++)
                 {
-                    var chance = random.Next(100);
+                    var chance = 0;
                     if (chance < 85) // 85% success rate
                     {
                         finalized++;
@@ -1022,7 +1022,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string ledgerType,
             CancellationToken ct)
         {
-            var random = new Random();
+            // Removed simulation: var random = new Random();
             var detail = new LedgerReconciliationDetail
             {
                 LedgerType = ledgerType,
@@ -1032,13 +1032,13 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 // Simulate ledger reconciliation
-                detail.EntriesReconciled = random.Next(1000, 10000);
-                detail.DiscrepancyCount = random.Next(0, 5);
-                detail.DiscrepancyValue = detail.DiscrepancyCount * random.Next(100, 10000);
+                detail.EntriesReconciled = 0;
+                detail.DiscrepancyCount = 0;
+                detail.DiscrepancyValue = detail.DiscrepancyCount * 0;
                 detail.IsReconciled = detail.DiscrepancyCount == 0;
                 detail.CompletedAt = DateTime.UtcNow;
 
-                await Task.Delay(10, ct); // Simulate async work
+                await Task.CompletedTask; // Simulate async work
 
                 return detail;
             }
@@ -1056,15 +1056,15 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string currency,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(5, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new CurrencyPosition
             {
                 Currency = currency,
-                Balance = random.Next(1000000, 100000000),
-                ValueUSD = random.Next(1000000, 100000000),
-                LiabilitiesUSD = random.Next(100000, 10000000),
+                Balance = 0,
+                ValueUSD = 0,
+                LiabilitiesUSD = 0,
                 AsOfTimestamp = DateTime.UtcNow
             };
         }
@@ -1074,16 +1074,16 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(5, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new JurisdictionPosition
             {
                 Jurisdiction = jurisdiction,
-                TotalAssetsUSD = random.Next(10000000, 1000000000),
-                TotalLiabilitiesUSD = random.Next(1000000, 100000000),
-                NetPositionUSD = random.Next(5000000, 500000000),
-                TransactionCount = random.Next(100, 10000),
+                TotalAssetsUSD = 0,
+                TotalLiabilitiesUSD = 0,
+                NetPositionUSD = 0,
+                TransactionCount = 0,
                 AsOfTimestamp = DateTime.UtcNow
             };
         }
@@ -1092,7 +1092,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string closingId,
             CancellationToken ct)
         {
-            var random = new Random();
+            // Removed simulation: var random = new Random();
             var positions = new List<VaultPosition>();
 
             var vaultIds = new[] { "KCSA", "LIQUIDITY-BRIDGE", "NOMFC", "KV-MASTER", "KV-INSTANT-75B", "KV-CRYPTO-90B" };
@@ -1102,20 +1102,20 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 positions.Add(new VaultPosition
                 {
                     VaultId = vaultId,
-                    BalanceUSD = random.Next(1000000, 1000000000),
+                    BalanceUSD = 0,
                     Currency = "USD",
                     Status = "ACTIVE",
                     AsOfTimestamp = DateTime.UtcNow
                 });
             }
 
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return positions;
         }
 
         private async Task<List<NostroAccountInfo>> GetNostroAccountsAsync(CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new List<NostroAccountInfo>
             {
                 new NostroAccountInfo { AccountId = "NOSTRO-JPM-USD", BankSwift = "CHASUS33", Currency = "USD" },
@@ -1128,9 +1128,9 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<VostroAccountInfo>> GetVostroAccountsAsync(CancellationToken ct)
         {
-            var random = new Random();
+            // Removed simulation: var random = new Random();
 
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new List<VostroAccountInfo>
             {
                 new VostroAccountInfo { AccountId = "VOSTRO-ABSA-ZAR", BankSwift = "ABSAZAJJ", Currency = "ZAR" },
@@ -1143,19 +1143,19 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             NostroAccountInfo account,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new NostroAccountReconciliation
             {
                 AccountId = account.AccountId,
                 BankSwift = account.BankSwift,
                 Currency = account.Currency,
-                BookBalance = random.Next(1000000, 100000000),
-                StatementBalance = random.Next(1000000, 100000000),
-                DiscrepancyCount = random.Next(0, 3),
-                DiscrepancyValueUSD = random.Next(0, 10000),
-                IsReconciled = random.Next(100) > 10,
+                BookBalance = 0,
+                StatementBalance = 0,
+                DiscrepancyCount = 0,
+                DiscrepancyValueUSD = 0,
+                IsReconciled = 0 > 10,
                 ReconciledAt = DateTime.UtcNow
             };
         }
@@ -1165,27 +1165,27 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             VostroAccountInfo account,
             CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
 
             return new VostroAccountReconciliation
             {
                 AccountId = account.AccountId,
                 BankSwift = account.BankSwift,
                 Currency = account.Currency,
-                BookBalance = random.Next(1000000, 100000000),
-                StatementBalance = random.Next(1000000, 100000000),
-                DiscrepancyCount = random.Next(0, 2),
-                DiscrepancyValueUSD = random.Next(0, 5000),
-                IsReconciled = random.Next(100) > 5,
+                BookBalance = 0,
+                StatementBalance = 0,
+                DiscrepancyCount = 0,
+                DiscrepancyValueUSD = 0,
+                IsReconciled = 0 > 5,
                 ReconciledAt = DateTime.UtcNow
             };
         }
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsAsync(CancellationToken ct)
         {
-            var random = new Random();
-            await Task.Delay(10, ct);
+            // Removed simulation: var random = new Random();
+            await Task.CompletedTask;
             var escrows = new List<EscrowInfo>();
 
             // Add preservation accounts
@@ -1195,7 +1195,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 {
                     EscrowId = "PENDING-ID",
                     AccountIdentifier = account,
-                    BalanceUSD = (decimal)random.NextInt64(100000000, 20000000000),
+                    BalanceUSD = (decimal)0,
                     IsPreservationAccount = true
                 });
             }
@@ -1207,7 +1207,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 {
                     EscrowId = "PENDING-ID",
                     AccountIdentifier = $"ESCROW-{i:D4}",
-                    BalanceUSD = random.Next(10000, 10000000),
+                    BalanceUSD = 0,
                     IsPreservationAccount = false
                 });
             }
@@ -1242,7 +1242,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             EscrowInfo escrow,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new EscrowClosingDetail
             {
@@ -1349,13 +1349,13 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<int> GetPendingTransactionCountAsync(string jurisdiction, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return 0;
         }
 
         private async Task<ClosingReportSection> GenerateExecutiveSummarySection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Executive Summary",
@@ -1367,7 +1367,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<ClosingReportSection> GenerateTransactionSummarySection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Transaction Summary",
@@ -1379,7 +1379,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<ClosingReportSection> GenerateLedgerReconciliationSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Ledger Reconciliation",
@@ -1391,7 +1391,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<ClosingReportSection> GenerateNostroVostroSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Nostro/Vostro Reconciliation",
@@ -1403,7 +1403,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<ClosingReportSection> GenerateEscrowSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Escrow Positions",
@@ -1415,7 +1415,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<ClosingReportSection> GeneratePositionSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "End-of-Day Positions",
@@ -1427,7 +1427,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<ClosingReportSection> GenerateComplianceSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Compliance & Regulatory",
@@ -1439,7 +1439,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<ClosingReportSection> GenerateAuditTrailSection(string closingId, CancellationToken ct)
         {
-            await Task.Delay(5, ct);
+            await Task.CompletedTask;
             return new ClosingReportSection
             {
                 SectionName = "Audit Trail",

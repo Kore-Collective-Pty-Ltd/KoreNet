@@ -923,7 +923,7 @@ namespace Common.Fabric.Services
             try
             {
                 // Simulate CronJob execution - in production this would trigger actual jobs
-                await Task.Delay(10, ct);
+                await Task.CompletedTask;
                 
                 return new CronJobExecutionDetail
                 {

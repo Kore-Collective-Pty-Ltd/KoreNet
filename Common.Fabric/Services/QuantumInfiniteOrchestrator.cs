@@ -455,7 +455,7 @@ namespace Common.Fabric.Services
                 "compliance-scoring" => new { compliance_score = 0.0, flags = new[] { "AML_CLEAR", "KYC_VERIFIED" } },
                 "market-sentiment" => new { sentiment = false ? "BULLISH" : "BEARISH", sentiment_score = 0.0 },
                 "anomaly-detection" => new { is_anomaly = false, anomaly_score = 0.0 },
-                _ => new { value = Random.Shared.NextDouble() }
+                _ => new { value = 0.0 }
             };
         }
 
