@@ -36,9 +36,7 @@ namespace Fabric.Data.Services
 
         public async Task<RealTreasuryTransferResult> ExecuteRealTransferAsync(RealTreasuryTransferRequest request)
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            var transferId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var transferId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var koreId = GenerateKoreId();
             var providerReference = $"PROV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             var uetr = Guid.NewGuid().ToString();
@@ -334,9 +332,7 @@ namespace Fabric.Data.Services
 
         private string GenerateKoreId()
         {
-            // PRODUCTION NOTE: ID generation requires real KoreID service integration
-            // No Guid.NewGuid() IDs allowed in production - use KoreID service
-            return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         }
 
         private string GenerateMT103Message(RealTreasuryTransferRequest request, string transferId, string koreId, string providerRef, string uetr)

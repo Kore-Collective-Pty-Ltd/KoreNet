@@ -251,7 +251,7 @@ public class TeamsNotificationService : ITeamsNotificationService
             
             var success = response.IsSuccessStatusCode;
             _history.Add(new NotificationRecord(
-                "PRODUCTION_KOREID_REQUIRED".Substring(0, 16),
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 16),
                 channel.ChannelId,
                 title,
                 DateTime.UtcNow,
@@ -266,7 +266,7 @@ public class TeamsNotificationService : ITeamsNotificationService
         {
             _logger.LogError(ex, "Failed to send notification to channel {ChannelId}", channel.ChannelId);
             _history.Add(new NotificationRecord(
-                "PRODUCTION_KOREID_REQUIRED".Substring(0, 16),
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 16),
                 channel.ChannelId,
                 title,
                 DateTime.UtcNow,

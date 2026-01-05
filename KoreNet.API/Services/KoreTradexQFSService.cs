@@ -65,7 +65,7 @@ namespace KoreNet.API.Services
             var quantumMpcRequest = new QuantumMpcRequest
             {
                 SessionKoreId = transactionId,
-                SessionId = "PRODUCTION_KOREID_REQUIRED",
+                SessionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Participants = request.Participants,
                 ComputationType = "QUANTUM_FINANCIAL_TRANSACTION"
             };

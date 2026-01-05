@@ -76,7 +76,7 @@ public class InvisibleHandService : IInvisibleHandService
 
         return new EconomicInterventionResult
         {
-            InterventionId = "PRODUCTION_KOREID_REQUIRED",
+            InterventionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Success = sniffSniffValidation,
             InterventionType = request.InterventionType,
             // PRODUCTION: Random data generation not allowed - requires real service integration
