@@ -1076,27 +1076,32 @@ UMA Network
         
         pdf_path = os.path.join(OUTPUT_DIR, f"xapo_sarah663_100k_usd_comprehensive_{self.execution_id}.pdf")
         
-        # Letterhead assets
+        # Letterhead assets - use full letterhead for proper branding
         letterhead_dir = os.path.join(ASSETS_DIR, "letterhead")
+        full_letterhead_path = os.path.join(letterhead_dir, "kore_collective_letterhead.png")
         header_img_path = os.path.join(letterhead_dir, "header_with_logo.png")
         footer_img_path = os.path.join(letterhead_dir, "footer_with_logo.png")
         logo_path = os.path.join(letterhead_dir, "kore_collective_logo_cropped.png")
         
-        # Custom page template with letterhead
+        # Custom page template with full letterhead background
         def add_letterhead(canvas, doc):
-            """Add letterhead header and footer to each page"""
+            """Add full letterhead background to each page for proper branding"""
             canvas.saveState()
             page_width, page_height = A4
             
-            # Header with logo
-            if os.path.exists(header_img_path):
-                canvas.drawImage(header_img_path, 0, page_height - 60, width=page_width, height=60, preserveAspectRatio=True, mask='auto')
-            elif os.path.exists(logo_path):
-                canvas.drawImage(logo_path, 30, page_height - 50, width=100, height=40, preserveAspectRatio=True, mask='auto')
-            
-            # Footer with logo
-            if os.path.exists(footer_img_path):
-                canvas.drawImage(footer_img_path, 0, 0, width=page_width, height=40, preserveAspectRatio=True, mask='auto')
+            # Use full letterhead as background (covers entire page with proper branding)
+            if os.path.exists(full_letterhead_path):
+                # Draw full letterhead as background - it's 1869x2419px which fits A4 well
+                canvas.drawImage(full_letterhead_path, 0, 0, width=page_width, height=page_height, preserveAspectRatio=False, mask='auto')
+            else:
+                # Fallback to header/footer strips if full letterhead not available
+                if os.path.exists(header_img_path):
+                    canvas.drawImage(header_img_path, 0, page_height - 60, width=page_width, height=60, preserveAspectRatio=True, mask='auto')
+                elif os.path.exists(logo_path):
+                    canvas.drawImage(logo_path, 30, page_height - 50, width=100, height=40, preserveAspectRatio=True, mask='auto')
+                
+                if os.path.exists(footer_img_path):
+                    canvas.drawImage(footer_img_path, 0, 0, width=page_width, height=40, preserveAspectRatio=True, mask='auto')
             
             # Page number
             canvas.setFont('Helvetica', 8)
@@ -1104,7 +1109,8 @@ UMA Network
             
             canvas.restoreState()
         
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=1.2*inch, bottomMargin=0.8*inch, leftMargin=0.5*inch, rightMargin=0.5*inch)
+        # Adjust margins to work with full letterhead (more space at top for header area)
+        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=2.0*inch, bottomMargin=1.2*inch, leftMargin=0.75*inch, rightMargin=0.75*inch)
         
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=16, spaceAfter=12, alignment=TA_CENTER)
