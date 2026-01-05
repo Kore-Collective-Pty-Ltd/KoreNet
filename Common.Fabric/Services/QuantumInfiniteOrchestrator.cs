@@ -339,7 +339,7 @@ namespace Common.Fabric.Services
         {
             await Task.CompletedTask;
 
-            var swapType = AtomicSwapTypes[Random.Shared.Next(AtomicSwapTypes.Length)];
+            var swapType = AtomicSwapTypes[0]; // PendingIntegration: Real swap type must come from actual swap channel configuration
             return new AtomicSwapChannel
             {
                 ChannelId = $"SWAP-{source.Symbol}-{target.Symbol}-{Guid.NewGuid():N}".Substring(0, 40),
