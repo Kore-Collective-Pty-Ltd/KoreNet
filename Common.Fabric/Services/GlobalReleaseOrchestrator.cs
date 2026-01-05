@@ -838,13 +838,16 @@ namespace Common.Fabric.Services
 
                 // Execute escrow release
                 var smartContractResult = await _escrowService.ReleaseEscrowAsync(request.EscrowId, ct);
-                result.ReleaseExecutionResult = new Models.EscrowReleaseResult
+
+                result.ReleaseExecutionResult = new EscrowReleaseResult
                 {
                     Success = smartContractResult.Success,
                     EscrowId = smartContractResult.EscrowId,
-                    SettlementId = smartContractResult.SettlementId,
                     TransactionHash = smartContractResult.TransactionHash,
-                    ReleaseType = "FORCE_RELEASE"
+                    SettlementId = smartContractResult.SettlementId,
+                    ReleasedAt = smartContractResult.ReleasedAt,
+                    NewState = smartContractResult.NewState,
+                    ErrorMessage = smartContractResult.ErrorMessage
                 };
 
                 // Broadcast escrow release to ULL
