@@ -232,7 +232,7 @@ namespace Common.Fabric.Models
 
     public class OmegaUltraKrptAuditMetadata
     {
-        public string AuditId { get; set; } = $"AUDIT-{Guid.NewGuid():N}"[..20].ToUpper();
+        public string AuditId { get; set; } = string.Empty;
         public string ComplianceFramework { get; set; } = "OMEGA_ULTRA_ENGINE_v1.0";
         public List<string> RegulatoryFlags { get; set; } = new() { "AML", "KYC", "SANCTIONS" };
         public string RetentionPeriod { get; set; } = "P7Y";
@@ -285,7 +285,7 @@ namespace Common.Fabric.Models
             new() { Name = "Notary Public", Title = "Notary", Role = "Legal Witness" }
         };
         public DateTime SignatureDate { get; set; } = DateTime.UtcNow;
-        public string VerificationCode { get; set; } = $"VC-{Guid.NewGuid():N}"[..20].ToUpper();
+        public string VerificationCode { get; set; } = string.Empty;
     }
 
     public class OmegaUltraSignatory

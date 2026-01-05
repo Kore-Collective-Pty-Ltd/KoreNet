@@ -205,7 +205,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new GBCCOperationalAuthorityResult
             {
-                ActivationId = "PRODUCTION_KOREID_REQUIRED",
+                ActivationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RequestId = request.RequestId,
                 ActivatedBy = request.RequestedBy,
                 ActivatedAt = DateTime.UtcNow
@@ -367,7 +367,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new GBCCOperationalAuthorityResult
             {
-                ActivationId = "PRODUCTION_KOREID_REQUIRED",
+                ActivationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 ActivatedBy = requestedBy,
                 ActivatedAt = DateTime.UtcNow
             };
@@ -437,7 +437,7 @@ namespace Common.Fabric.GBCC
         {
             var config = new TreasuryOpsEscalationBusConfig
             {
-                BusId = "PRODUCTION_KOREID_REQUIRED",
+                BusId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Enabled = true,
                 Routes = DefaultEscalationRoutes,
                 AuditConfig = new EscalationAuditConfig
@@ -493,7 +493,7 @@ namespace Common.Fabric.GBCC
             // Create new TOEB config with updated routes
             var newConfig = new TreasuryOpsEscalationBusConfig
             {
-                BusId = "PRODUCTION_KOREID_REQUIRED",
+                BusId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Enabled = true,
                 Routes = DefaultEscalationRoutes,
                 AuditConfig = new EscalationAuditConfig
@@ -546,7 +546,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new EscalationResult
             {
-                EscalationId = "PRODUCTION_KOREID_REQUIRED",
+                EscalationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RequestId = request.RequestId
             };
 
@@ -573,10 +573,10 @@ namespace Common.Fabric.GBCC
 
                 result.EscalatedTo = route.Tier;
                 result.TargetTeam = route.TargetTeam;
-                result.TicketReference = "PRODUCTION_KOREID_REQUIRED";
+                result.TicketReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 result.EscalatedAt = DateTime.UtcNow;
                 result.SlaDeadline = DateTime.UtcNow.AddMinutes(route.SlaMinutes);
-                result.AuditLogId = "PRODUCTION_KOREID_REQUIRED";
+                result.AuditLogId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 // Generate LICK signature
                 var lickPayload = BuildLickPayload(result);
@@ -650,7 +650,7 @@ namespace Common.Fabric.GBCC
         {
             var config = new ForcedPostingAuthorityConfig
             {
-                AuthorityId = "PRODUCTION_KOREID_REQUIRED",
+                AuthorityId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Armed = true,
                 Level = AuthorityLevel.SOVEREIGN_TREASURY_EXECUTION,
                 Capabilities = new FPACapabilities
@@ -700,7 +700,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new ManualCreditConfirmationResult
             {
-                ConfirmationId = "PRODUCTION_KOREID_REQUIRED",
+                ConfirmationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RequestId = request.RequestId
             };
 
@@ -734,8 +734,8 @@ namespace Common.Fabric.GBCC
                     result.ConfirmedBy = request.RequestedBy;
                 }
 
-                result.CreditReference = "PRODUCTION_KOREID_REQUIRED";
-                result.LedgerEntryId = "PRODUCTION_KOREID_REQUIRED";
+                result.CreditReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                result.LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 // Generate LICK signature
                 var lickPayload = BuildLickPayload(result);
@@ -784,7 +784,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new LedgerOverrideResult
             {
-                OverrideId = "PRODUCTION_KOREID_REQUIRED",
+                OverrideId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RequestId = request.RequestId
             };
 
@@ -844,7 +844,7 @@ namespace Common.Fabric.GBCC
         {
             var config = new DownstreamVisibilityMonitorConfig
             {
-                MonitorId = "PRODUCTION_KOREID_REQUIRED",
+                MonitorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Active = true,
                 Checkpoints = DefaultVisibilityCheckpoints,
                 AlertConfig = new DVMAlertConfig
@@ -879,7 +879,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new VisibilityTraceResult
             {
-                TraceId = request.TraceId ?? "PRODUCTION_KOREID_REQUIRED",
+                TraceId = request.TraceId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionId = request.TransactionId,
                 TracedAt = DateTime.UtcNow
             };
@@ -1024,7 +1024,7 @@ namespace Common.Fabric.GBCC
         {
             var config = new CorrespondentBankTraceOrchestratorConfig
             {
-                OrchestratorId = "PRODUCTION_KOREID_REQUIRED",
+                OrchestratorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Mode = "FULL",
                 MultiHopTracingEnabled = true,
                 Capabilities = new List<TraceCapability>
@@ -1061,7 +1061,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new CorrespondentTraceResult
             {
-                TraceResultId = "PRODUCTION_KOREID_REQUIRED",
+                TraceResultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TraceRequestId = request.TraceRequestId,
                 UETR = request.UETR,
                 TracedAt = DateTime.UtcNow
@@ -1132,7 +1132,7 @@ namespace Common.Fabric.GBCC
                 TransactionStatus = "ACSP", // Accepted Settlement in Process
                 StatusReason = "G000", // No reason
                 InitiationTime = DateTime.UtcNow.AddHours(-1),
-                ConfirmationReference = "PRODUCTION_KOREID_REQUIRED"
+                ConfirmationReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             return Task.FromResult(trace);
@@ -1151,7 +1151,7 @@ namespace Common.Fabric.GBCC
                     Status = "COMPLETED",
                     ReceivedAt = DateTime.UtcNow.AddHours(-1),
                     ForwardedAt = DateTime.UtcNow.AddMinutes(-55),
-                    InternalReference = "PRODUCTION_KOREID_REQUIRED"
+                    InternalReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 }
             };
 
@@ -1167,7 +1167,7 @@ namespace Common.Fabric.GBCC
                     Status = "COMPLETED",
                     ReceivedAt = DateTime.UtcNow.AddMinutes(-50 + (hopNumber * 5)),
                     ForwardedAt = DateTime.UtcNow.AddMinutes(-45 + (hopNumber * 5)),
-                    InternalReference = "PRODUCTION_KOREID_REQUIRED"
+                    InternalReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 });
             }
 
@@ -1179,7 +1179,7 @@ namespace Common.Fabric.GBCC
                 Role = "BENEFICIARY",
                 Status = "PENDING",
                 ReceivedAt = DateTime.UtcNow.AddMinutes(-10),
-                InternalReference = "PRODUCTION_KOREID_REQUIRED"
+                InternalReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             });
 
             return Task.FromResult(hops);
@@ -1195,7 +1195,7 @@ namespace Common.Fabric.GBCC
                     LedgerType = "NOSTRO",
                     PositionStatus = "CONFIRMED",
                     ConfirmedAt = DateTime.UtcNow.AddMinutes(-30),
-                    ConfirmationReference = "PRODUCTION_KOREID_REQUIRED"
+                    ConfirmationReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 }
             };
 
@@ -1222,7 +1222,7 @@ namespace Common.Fabric.GBCC
         {
             var config = new SentinelBoundAuthorityConfig
             {
-                BindingId = "PRODUCTION_KOREID_REQUIRED",
+                BindingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Bound = true,
                 AuthorityLevel = AuthorityLevel.SOVEREIGN_TREASURY_EXECUTION,
                 Capabilities = new SentinelCapabilities
@@ -1267,7 +1267,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new SentinelExecutionResult
             {
-                ExecutionId = "PRODUCTION_KOREID_REQUIRED",
+                ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RequestId = request.RequestId,
                 ActionType = request.ActionType,
                 ExecutedAt = DateTime.UtcNow
@@ -1367,7 +1367,7 @@ namespace Common.Fabric.GBCC
         {
             var config = new OpsContactResolverConfig
             {
-                ResolverId = "PRODUCTION_KOREID_REQUIRED",
+                ResolverId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Enabled = true,
                 CacheTTLMinutes = 60,
                 Categories = new List<ContactCategory>
@@ -1523,7 +1523,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new ContactResolutionResult
             {
-                ResolutionId = "PRODUCTION_KOREID_REQUIRED",
+                ResolutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RequestId = request.RequestId,
                 ResolvedAt = DateTime.UtcNow
             };
@@ -1607,7 +1607,7 @@ namespace Common.Fabric.GBCC
         {
             var config = new CertificateToCashVerifierConfig
             {
-                VerifierId = "PRODUCTION_KOREID_REQUIRED",
+                VerifierId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Enabled = true,
                 SupportedCertificates = new List<CertificateType>
                 {
@@ -1649,7 +1649,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new CertificateVerificationResult
             {
-                VerificationId = "PRODUCTION_KOREID_REQUIRED",
+                VerificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RequestId = request.RequestId,
                 CertificateId = request.CertificateId,
                 VerifiedAt = DateTime.UtcNow
@@ -1684,7 +1684,7 @@ namespace Common.Fabric.GBCC
                     result.LedgerEntryExists = true; // In production, this would check actual ledger
                     result.LedgerEntry = new LedgerEntryInfo
                     {
-                        EntryId = "PRODUCTION_KOREID_REQUIRED",
+                        EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         LedgerType = "KoreLedger",
                         Amount = request.CertificateAmount,
                         Currency = request.Currency,
@@ -1699,7 +1699,7 @@ namespace Common.Fabric.GBCC
                     result.SpendAuthorityGranted = true; // In production, this would check actual authority
                     result.SpendAuthority = new SpendAuthorityInfo
                     {
-                        AuthorityId = "PRODUCTION_KOREID_REQUIRED",
+                        AuthorityId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         IsGranted = true,
                         GrantedBy = "GBCC",
                         GrantedAt = DateTime.UtcNow,

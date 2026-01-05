@@ -267,7 +267,7 @@ namespace OmniView.Module.Services
                     var repairJob = await _repairJobService.CreateRepairJobAsync(new RepairJob
                     {
                         // PRODUCTION: Job ID generation requires real KoreID service integration
-                        JobId = "PRODUCTION_KOREID_REQUIRED",
+                        JobId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         JobType = "MissingPostingRepair",
                         Description = $"Repair missing posting: {missing.PostingId}",
                         Status = RepairJobStatus.Pending,

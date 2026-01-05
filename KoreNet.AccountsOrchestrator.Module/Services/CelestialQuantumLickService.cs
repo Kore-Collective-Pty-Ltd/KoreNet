@@ -287,7 +287,7 @@ public class CelestialQuantumLickService : ILickSigningService
             ["x-krpt-route"] = "celestial-quantum-imax",
             ["x-omniversal-vision"] = "enabled",
             ["x-uv-mode"] = "omniversal",
-            ["idempotency_key"PRODUCTION_KOREID_REQUIRED"
+            ["idempotency_key$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
         };
 
         // Generate signatures for each tier

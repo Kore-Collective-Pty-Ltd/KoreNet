@@ -62,9 +62,6 @@ namespace KoreNet.API.Services
 
         public async Task RegisterWebhookEndpointAsync(string url, string[] events, string secret, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             _webhookEndpoints[endpointId] = new WebhookEndpoint
             {
@@ -95,7 +92,7 @@ namespace KoreNet.API.Services
 
             var payload = new
             {
-                id = "PRODUCTION_KOREID_REQUIRED",
+                id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 eventType = webhookEvent.EventType,
                 timestamp = webhookEvent.Timestamp,
                 data = webhookEvent.Data

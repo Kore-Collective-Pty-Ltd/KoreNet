@@ -184,7 +184,7 @@ namespace KoreNet.API.Services
                 {
                     targetAccount = recipientId,
                     quoteUuid = quoteId,
-                    customerTransactionId = operationId,
+                    customerTransactionId = "PRODUCTION_KOREID_REQUIRED",
                     details = new
                     {
                         reference = string.IsNullOrWhiteSpace(request.Reference)
@@ -198,7 +198,7 @@ namespace KoreNet.API.Services
                 var transferRequest = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/v1/transfers");
                 transferRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 transferRequest.Headers.Add("X-LICK-SIG", lickSignature);
-                transferRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{timestamp}");
+                transferRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 transferRequest.Content = new StringContent(
                     JsonSerializer.Serialize(transferPayload),
                     Encoding.UTF8,
@@ -227,7 +227,7 @@ namespace KoreNet.API.Services
                 var fundRequest = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/v3/profiles/{_profileId}/transfers/{transferId}/payments");
                 fundRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 fundRequest.Headers.Add("X-LICK-SIG", lickSignature);
-                fundRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{timestamp}");
+                fundRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 fundRequest.Content = new StringContent(
                     JsonSerializer.Serialize(fundPayload),
                     Encoding.UTF8,
@@ -311,7 +311,7 @@ namespace KoreNet.API.Services
                 var request = new HttpRequestMessage(HttpMethod.Get, $"{_baseUrl}/v4/profiles/{_profileId}/balances?types=STANDARD");
                 request.Headers.Add("X-LICK-TS", timestamp.ToString());
                 request.Headers.Add("X-LICK-SIG", lickSignature);
-                request.Headers.Add("X-Sentinel-Trace", $"TRACE-{timestamp}");
+                request.Headers.Add("X-Sentinel-Trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
                 var response = await _httpClient.SendAsync(request);
                 var responseContent = await response.Content.ReadAsStringAsync();
@@ -401,7 +401,7 @@ namespace KoreNet.API.Services
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/v2/quotes");
                 httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 httpRequest.Headers.Add("X-LICK-SIG", lickSignature);
-                httpRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{timestamp}");
+                httpRequest.Headers.Add("X-Sentinel-Trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 httpRequest.Content = new StringContent(
                     JsonSerializer.Serialize(quotePayload),
                     Encoding.UTF8,
@@ -479,7 +479,7 @@ namespace KoreNet.API.Services
                 var request = new HttpRequestMessage(HttpMethod.Get, $"{_baseUrl}/v1/profiles/{_profileId}");
                 request.Headers.Add("X-LICK-TS", timestamp.ToString());
                 request.Headers.Add("X-LICK-SIG", lickSignature);
-                request.Headers.Add("X-Sentinel-Trace", $"TRACE-{timestamp}");
+                request.Headers.Add("X-Sentinel-Trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
                 var response = await _httpClient.SendAsync(request);
 

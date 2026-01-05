@@ -119,7 +119,7 @@ Timestamp: {DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}
             DissolutionDate = DateTime.UtcNow,
             InitiatedBy = "KoreNet Sovereign Authority",
             ApprovedBy = "HSBC Compliance Department",
-            RegulatoryReference = "PRODUCTION_KOREID_REQUIRED",
+            RegulatoryReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             ComplianceChecks = new List<string>
             {
                 "Basel III Capital Requirements",

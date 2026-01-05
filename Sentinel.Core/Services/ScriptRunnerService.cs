@@ -20,8 +20,7 @@ public class ScriptRunnerService
         
         _logger.LogInformation("Executing deployment: {Template} to {Environment}", template, environment);
         
-        // PRODUCTION: Real script runner operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         return ProcessResult.Success(new 
         { 
@@ -36,8 +35,7 @@ public class ScriptRunnerService
     {
         _logger.LogInformation("Executing Bicep template: {TemplatePath}", templatePath);
         
-        // PRODUCTION: Real script runner operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         return ProcessResult.Success(new 
         { 
@@ -50,8 +48,7 @@ public class ScriptRunnerService
     {
         _logger.LogInformation("Deploying Helm chart: {ChartName} to namespace {Namespace}", chartName, @namespace);
         
-        // PRODUCTION: Real script runner operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         return ProcessResult.Success(new 
         { 

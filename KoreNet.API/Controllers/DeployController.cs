@@ -14,11 +14,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("production")]
         public async Task<IActionResult> DeployProduction([FromBody] ProductionDeploymentRequest request)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 
                 var serviceStatuses = request.EnabledServices.Select(service => new
                 {

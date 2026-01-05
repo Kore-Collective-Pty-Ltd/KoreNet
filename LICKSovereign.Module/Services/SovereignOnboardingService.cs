@@ -56,7 +56,7 @@ namespace LICKSovereign.Module.Services
 
             var response = new SovereignRegistrationResponse
             {
-                SovereignId = "PRODUCTION_KOREID_REQUIRED",
+                SovereignId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Status = "Pending",
                 RegisteredAt = DateTime.UtcNow
             };
@@ -221,7 +221,7 @@ namespace LICKSovereign.Module.Services
 
             var response = new SettlementTestResponse
             {
-                SettlementId = "PRODUCTION_KOREID_REQUIRED",
+                SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Status = "Completed",
                 Amount = request.Amount,
                 Currency = request.Currency,
@@ -361,7 +361,7 @@ namespace LICKSovereign.Module.Services
 
         private string GenerateApiKey()
         {
-            return "PRODUCTION_KOREID_REQUIRED";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         private async Task<string> GetCertificateIdForSovereignAsync(string sovereignId)

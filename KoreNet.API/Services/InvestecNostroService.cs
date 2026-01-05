@@ -141,7 +141,7 @@ namespace KoreNet.API.Services
                 var result = await response.Content.ReadFromJsonAsync<JsonElement>();
                 
                 var executionReference = result.GetProperty("transactionReference").GetString() 
-                    ?? "PRODUCTION_KOREID_REQUIRED";
+                    ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 
                 var settlementEntity = new SettlementTransactionEntity
                 {

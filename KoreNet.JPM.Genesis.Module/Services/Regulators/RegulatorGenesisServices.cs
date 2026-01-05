@@ -23,7 +23,7 @@ public class SARBGenesisService : ISARBGenesisService
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        return new SARBGenesisResult(true, sarbId, request.SARBParameters, "SARB Genesis initialized", "PRODUCTION_KOREID_REQUIRED");
+        return new SARBGenesisResult(true, sarbId, request.SARBParameters, "SARB Genesis initialized", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
     }
 
     public async Task<SARBGenesisResult> ValidateSARBComplianceAsync(string transactionId, SARBComplianceRequest compliance)
@@ -56,7 +56,7 @@ public class SARBGenesisService : ISARBGenesisService
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new SARBGenesisResult(true, sarbId, filing, "SARB filing submitted", "PRODUCTION_KOREID_REQUIRED");
+        return new SARBGenesisResult(true, sarbId, filing, "SARB filing submitted", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
     }
 
     public async Task<SARBGenesisResult> GetSARBApprovalStatusAsync(string filingId)
@@ -122,7 +122,7 @@ public class BoARegGenesisService : IBoARegGenesisService
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        return new BoARegGenesisResult(true, boaId, request.BoAParameters, "BoA Genesis initialized", "PRODUCTION_KOREID_REQUIRED");
+        return new BoARegGenesisResult(true, boaId, request.BoAParameters, "BoA Genesis initialized", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
     }
 
     public async Task<BoARegGenesisResult> ValidateBoAComplianceAsync(string transactionId, BoAComplianceRequest compliance)
@@ -224,7 +224,7 @@ public class AFRAGenesisService : IAFRAGenesisService
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        return new AFRAGenesisResult(true, afraId, request.AFRAParameters, "AFRA Genesis initialized", "PRODUCTION_KOREID_REQUIRED");
+        return new AFRAGenesisResult(true, afraId, request.AFRAParameters, "AFRA Genesis initialized", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
     }
 
     public async Task<AFRAGenesisResult> ValidateAFRAComplianceAsync(string transactionId, AFRAComplianceRequest compliance)

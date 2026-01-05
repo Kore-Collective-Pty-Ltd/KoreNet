@@ -41,7 +41,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.SOVEREIGN_TRANSACTION,
@@ -83,7 +83,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.UCC_FILING,
                 SovereignLevel = SovereignLevel.HIGH,
@@ -95,7 +95,7 @@ namespace Sentinel.Core.Services
                     SecuredPartyName = request.SecuredPartyName,
                     CollateralDescription = request.CollateralDescription,
                     FilingJurisdiction = request.FilingJurisdiction,
-                    FilingNumber = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}"
+                    FilingNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..8].ToUpper()}"
                 },
                 ImmutableHash = await GenerateUCCHashAsync(request),
                 CreatedAt = DateTime.UtcNow,
@@ -123,7 +123,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.CBDC_TRANSACTION,
@@ -169,7 +169,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
                 TransactionId = request.TransactionId,
                 AssetId = request.AssetId,
                 EntryType = ExodusLedgerEntryType.IMF_COMPLIANCE,
@@ -215,7 +215,7 @@ namespace Sentinel.Core.Services
 
             var ledgerEntry = new ExodusLedgerEntry
             {
-                LedgerEntryId = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
+                LedgerEntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..12].ToUpper()}",
                 AssetId = request.BondId,
                 EntryType = ExodusLedgerEntryType.DIGITAL_BEARER_BOND,
                 SovereignLevel = SovereignLevel.ULTRA_CRITICAL,

@@ -522,7 +522,7 @@ public class Iso20022OrchestrationController : ControllerBase
             
             var pulseEvent = new
             {
-                event_id = "PRODUCTION_KOREID_REQUIRED",
+                event_id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 transaction_id = transactionId,
                 event_source = "ISO20022_ORCHESTRATION",
                 event_category = "PAYMENT_PROCESSING",
@@ -549,7 +549,7 @@ public class Iso20022OrchestrationController : ControllerBase
             
             var complianceEvent = new
             {
-                compliance_id = "PRODUCTION_KOREID_REQUIRED",
+                compliance_id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 transaction_id = transactionId,
                 compliance_framework = "ISO20022_MILITARY_GRADE",
                 data = complianceData,
