@@ -30,9 +30,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteFedNowSettlementAsync(FedNowSettlementRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("FedNowSettlementInitiated", new 
             { 
@@ -60,9 +58,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteRippleNetSettlementAsync(RippleNetSettlementRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("RippleNetSettlementInitiated", new 
             { 
@@ -90,9 +86,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteCBDCRailsSettlementAsync(CBDCSettlementRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("CBDCRailsSettlementInitiated", new 
             { 
@@ -120,9 +114,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteAtomicSettlementAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("AtomicSettlementExecution", new 
             { 

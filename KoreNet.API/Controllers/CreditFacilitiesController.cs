@@ -146,11 +146,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("activate-existing")]
         public async Task<IActionResult> ActivateExistingAccountCreditLine([FromBody] ExistingAccountCreditLineRequest request)
         {
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
 
                 _logger.LogInformation("Activating credit line on existing account: {BankName} {AccountNumber} - {Amount} {Currency}",

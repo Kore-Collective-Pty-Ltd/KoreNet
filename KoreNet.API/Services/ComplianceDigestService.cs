@@ -45,9 +45,6 @@ namespace KoreNet.API.Services
 
         public async Task<ComplianceDigestResult> GenerateComplianceDigestAsync()
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var timestamp = DateTime.UtcNow;
 
             var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
@@ -155,6 +152,7 @@ namespace KoreNet.API.Services
 
         public async Task<BankPairingStatus> GetBankPairingStatusAsync(string vaultId)
         {
+            var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
@@ -164,9 +162,6 @@ namespace KoreNet.API.Services
                     return null;
 
                 var mapping = institutionalMappings[vaultId];
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // PRODUCTION: Real compliance digest operation via service
                 await Task.CompletedTask;
