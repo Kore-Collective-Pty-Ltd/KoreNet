@@ -11,6 +11,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Services;
