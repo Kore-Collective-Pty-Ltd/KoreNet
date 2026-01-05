@@ -70,6 +70,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> WireTransfer([FromBody] WireTransferRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[WIRE-TRANSFER] Processing wire: {Amount} {Currency} to {Beneficiary}",
@@ -86,12 +87,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("WireTransferInitiated", new
                 {
@@ -108,20 +104,18 @@ namespace KoreNet.API.Controllers
 
                 var pidCodes = new
                 {
-                    primaryPid = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
-                    secondaryPid = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
+                    primaryPid = "PRODUCTION_KOREID_REQUIRED",
+                    secondaryPid = "PRODUCTION_KOREID_REQUIRED",
                     koreId
                 };
 
                 var releaseCodes = new
                 {
-                    certificateHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                        System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")))[..32],
-                    settlementTxId = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
-                    releaseId = "PRODUCTION_KOREID_REQUIRED"N")[..6].ToUpper()}",
-                    complianceCertificate = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
-                    verificationHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                        System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")))
+                    certificateHash = "PRODUCTION_KOREID_REQUIRED",
+                    settlementTxId = "PRODUCTION_KOREID_REQUIRED",
+                    releaseId = "PRODUCTION_KOREID_REQUIRED",
+                    complianceCertificate = "PRODUCTION_KOREID_REQUIRED",
+                    verificationHash = "PRODUCTION_KOREID_REQUIRED"
                 };
 
                 var forcedOpsResults = new Dictionary<string, bool>();

@@ -694,7 +694,7 @@ namespace Common.Fabric.Services
 
         private string GenerateResyncHash(string dealId, ReconciliationResult reconciliation)
         {
-            return "PRODUCTION_KOREID_REQUIRED";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         private async Task AnchorToULLAsync(string dealId, string resyncHash, CancellationToken ct)
@@ -720,8 +720,8 @@ namespace Common.Fabric.Services
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new List<string>
             {
-                "PRODUCTION_KOREID_REQUIRED",
-                "PRODUCTION_KOREID_REQUIRED"
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
         }
 
@@ -1064,5 +1064,11 @@ namespace Common.Fabric.Services
     public class ReconciliationResult
     {
         public bool IsReconciled { get; set; }
+        public bool Success { get; set; }
+        public string ReleaseId { get; set; } = string.Empty;
+        public decimal SettlementAmount { get; set; }
+        public decimal CreditAmount { get; set; }
+        public decimal Difference { get; set; }
+        public DateTime ReconciledAt { get; set; }
     }
 }

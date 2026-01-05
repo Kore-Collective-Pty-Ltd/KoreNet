@@ -721,8 +721,8 @@ namespace SentinelDesktop.Forms
                 var personaName = _personaComboBox.SelectedItem.ToString();
                 AddTrainingLog($"🔄 Activating persona: {personaName}");
                 
-                // PRODUCTION: Real AI persona operation via service
-                await Task.CompletedTask; // Simulate activation
+                // PendingIntegration: Real AI persona activation requires actual AI service integration
+                await Task.CompletedTask;
                 
                 _statusLabel.Text = "Status: Active";
                 _statusLabel.ForeColor = Color.Green;
@@ -747,8 +747,8 @@ namespace SentinelDesktop.Forms
                 var personaName = _personaComboBox.SelectedItem.ToString();
                 AddTrainingLog($"🛑 Deactivating persona: {personaName}");
                 
-                // PRODUCTION: Real AI persona operation via service
-                await Task.CompletedTask; // Simulate deactivation
+                // PendingIntegration: Real AI persona deactivation requires actual AI service integration
+                await Task.CompletedTask;
                 
                 _statusLabel.Text = "Status: Inactive";
                 _statusLabel.ForeColor = Color.Red;

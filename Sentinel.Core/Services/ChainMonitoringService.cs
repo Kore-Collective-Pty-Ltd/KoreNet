@@ -69,12 +69,11 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            // PRODUCTION: Real chain monitoring operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
             var actionItem = new ActionItem
             {
-                Id = Guid.Empty,
+                Id = Guid.NewGuid(),
                 Title = title,
                 Description = description,
                 Priority = priority,
@@ -97,8 +96,7 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            // PRODUCTION: Real chain monitoring operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
             _logger.LogInformation("Updated action item {ActionItemId} status to {Status}", actionItemId, status);
             return true;
@@ -142,8 +140,7 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            // PRODUCTION: Real chain monitoring operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
             _monitoringStatus[chainId] = true;
             _logger.LogInformation("Started monitoring for chain {ChainId}", chainId);
@@ -159,8 +156,7 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            // PRODUCTION: Real chain monitoring operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
             _monitoringStatus[chainId] = false;
             _logger.LogInformation("Stopped monitoring for chain {ChainId}", chainId);

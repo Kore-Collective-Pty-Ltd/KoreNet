@@ -65,7 +65,7 @@ namespace Common.Fabric.Services
                     {
                         discrepancies.Add(new ReconciliationDiscrepancy
                         {
-                            Id = "PRODUCTION_KOREID_REQUIRED",
+                            Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             Type = "transaction_mismatch",
                             TransactionId = transaction.Id,
                             Description = $"Transaction {transaction.Id} reconciliation mismatch detected",

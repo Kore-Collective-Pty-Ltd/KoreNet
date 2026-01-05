@@ -503,7 +503,7 @@ namespace Common.Fabric.Services.Sentinel
                     Amount = 1000000m + (i * 10000),
                     Currency = "USD",
                     CreatedAt = DateTime.UtcNow.AddDays(-30 + i),
-                    UETR = "PRODUCTION_KOREID_REQUIRED"
+                    UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 });
             }
 
@@ -530,7 +530,7 @@ namespace Common.Fabric.Services.Sentinel
 
             var report = new BulkFinalityReport
             {
-                ReportId = "PRODUCTION_KOREID_REQUIRED"[..24].ToUpper(),
+                ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..24].ToUpper(),
                 GlobalOperationId = result.GlobalOperationId,
                 GeneratedAt = DateTime.UtcNow,
                 TotalEnumerated = result.TotalEnumerated,
@@ -588,7 +588,7 @@ namespace Common.Fabric.Services.Sentinel
             BulkFinalityClosureResult result,
             CancellationToken ct = default)
         {
-            var certificateId = Guid.NewGuid();
+            var certificateId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation(
                 "BULK_FINALITY_CLOSURE: Generating finality certificate for operation {GlobalOperationId}",
                 result.GlobalOperationId);
@@ -890,7 +890,7 @@ END OF TREASURY OPERATIONS NOTE
 
         private string GenerateExecutionId()
         {
-            return "PRODUCTION_KOREID_REQUIRED"[..32].ToUpper();
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..32].ToUpper();
         }
 
         private string ComputeIdempotencyKey(BulkFinalityClosureRequest request)
@@ -986,7 +986,7 @@ END OF TREASURY OPERATIONS NOTE
 
     public class BulkFinalityCertificate
     {
-        public Guid CertificateId { get; set; }
+        public string CertificateId { get; set; } = string.Empty;
         public string GlobalOperationId { get; set; } = string.Empty;
         public DateTime IssuedAt { get; set; }
         public string SourceOfTruth { get; set; } = "LEDGER_INDEX";

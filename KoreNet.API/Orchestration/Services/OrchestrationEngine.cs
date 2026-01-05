@@ -68,14 +68,12 @@ namespace KoreNet.API.Orchestration.Services
         
         public async Task<OrchestrationResult> ExecuteAsync(OrchestrationCommand command)
         {
+            var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // Sanitize command type for logging to prevent log injection
             var sanitizedCommandType = SanitizeForLogging(command.CommandType.ToString());
             _logger.LogInformation("Executing orchestration command: {CommandType} at security level: {SecurityLevel}", 
                 sanitizedCommandType, command.SecurityLevel);
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             
             // Apply security level policies
             ApplySecurityLevel(command.SecurityLevel);

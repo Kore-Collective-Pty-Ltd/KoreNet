@@ -45,6 +45,8 @@ namespace KoreNet.API.Controllers
             [FromBody] UniversalSettlementRequest request,
             CancellationToken ct = default)
         {
+            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[UNIVERSAL-SETTLEMENT] Processing settlement: {Amount} {Currency} via {Workflow}",
@@ -63,12 +65,6 @@ namespace KoreNet.API.Controllers
 
                 // Generate identifiers
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Build escrow settlement request
                 var escrowRequest = new EscrowSettlementRequest
@@ -133,17 +129,17 @@ namespace KoreNet.API.Controllers
                     },
                     PidCodes = new UniversalPidCodes
                     {
-                        PrimaryPid = "PRODUCTION_KOREID_REQUIRED"N")[..8].ToUpper()}",
-                        SecondaryPid = "PRODUCTION_KOREID_REQUIRED"N")[..12].ToUpper()}",
+                        PrimaryPid = $"PID-{koreId[..8].ToUpper()}",
+                        SecondaryPid = $"SPID-{koreId[..12].ToUpper()}",
                         KoreId = koreId
                     },
                     ReleaseCodes = new UniversalReleaseCodes
                     {
                         CertificateHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                             System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")))[..32],
-                        SettlementTxId = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
-                        ReleaseId = "PRODUCTION_KOREID_REQUIRED"N")[..6].ToUpper()}",
-                        ComplianceCertificate = "PRODUCTION_KOREID_REQUIRED"N")[..8]}",
+                        SettlementTxId = $"STX-{koreId[..8]}",
+                        ReleaseId = $"REL-{koreId[..6].ToUpper()}",
+                        ComplianceCertificate = $"COMP-{koreId[..8]}",
                         VerificationHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                             System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")))
                     },

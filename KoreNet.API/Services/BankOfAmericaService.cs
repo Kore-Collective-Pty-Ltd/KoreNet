@@ -64,9 +64,6 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("[BOFA-VAULT] Creating Bank of America institutional vault for account: {AccountType}", request.AccountType);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Retrieve BofA account details from Azure Key Vault
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
@@ -87,7 +84,7 @@ namespace KoreNet.API.Services
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
-                    BankAccountId = "PRODUCTION_KOREID_REQUIRED",
+                    BankAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BankName = "Bank of America",
                     SwiftCode = accountDetails.SwiftCode,
                     AccountNumber = accountDetails.AccountNumber,
@@ -190,18 +187,14 @@ namespace KoreNet.API.Services
 
         public async Task<BofALiquidityPullResult> PullLiquidityAsync(BofALiquidityPullRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[BOFA-LIQUIDITY] Pulling liquidity from BofA account: {AccountType}, Amount: {Amount} {Currency}",
                     request.AccountType, request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Retrieve BofA account details
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
@@ -221,8 +214,7 @@ namespace KoreNet.API.Services
                     uetr
                 });
 
-                // Simulate liquidity pull (in production, this would integrate with BofA APIs)
-                // PRODUCTION: Real Bank of America operation via service
+                // PendingIntegration: Real liquidity pull requires actual Bank of America API integration
                 await Task.CompletedTask;
 
                 var result = new BofALiquidityPullResult
@@ -258,6 +250,8 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPacs008Result> GeneratePacs008MessageAsync(BofAPacs008Request request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[BOFA-PACS008] Generating PACS.008 message for transfer: {Amount} {Currency}",
@@ -266,9 +260,6 @@ namespace KoreNet.API.Services
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
                 // PRODUCTION: Message ID generation requires real SWIFT message service integration
                 throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Retrieve BofA account details
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
@@ -386,18 +377,15 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPaymentResult> SubmitPaymentToBofAAsync(BofAPaymentRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[BOFA-PAYMENT] Submitting payment to BofA account: {AccountType}, Amount: {Amount} {Currency}",
                     request.AccountType, request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 // PRODUCTION: Message ID generation requires real SWIFT message service integration
                 throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
 

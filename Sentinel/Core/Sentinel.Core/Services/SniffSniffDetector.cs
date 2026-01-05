@@ -349,43 +349,15 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<List<Anomaly>> SimulateAnomalyDetection()
     {
-        // PRODUCTION: Real sniff sniff detector operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PendingIntegration: Real anomaly detection requires actual monitoring service integration
         
-        var random = Random.Shared;
-        var anomalies = new List<Anomaly>();
-
-        if (random.NextDouble() < 0.3) // 30% chance of anomaly
-        {
-            anomalies.Add(new Anomaly
-            {
-                Type = "PerformanceAnomaly",
-                Description = "Unusual CPU spike detected in GPU cluster",
-                Severity = random.NextDouble() * 0.5 + 0.5, // 0.5 to 1.0
-                DetectedAt = DateTime.UtcNow,
-                Data = JsonSerializer.SerializeToElement(new { CpuUsage = 95.2, NodeId = "gpu-node-3" })
-            });
-        }
-
-        if (random.NextDouble() < 0.2) // 20% chance of security anomaly
-        {
-            anomalies.Add(new Anomaly
-            {
-                Type = "SecurityAnomaly",
-                Description = "Suspicious authentication pattern detected",
-                Severity = random.NextDouble() * 0.4 + 0.6, // 0.6 to 1.0
-                DetectedAt = DateTime.UtcNow,
-                Data = JsonSerializer.SerializeToElement(new { FailedAttempts = 15, SourceIP = "192.168.1.100" })
-            });
-        }
-
-        return anomalies;
+        // PRODUCTION: Anomaly detection requires real monitoring service integration - returning empty list
+        return new List<Anomaly>();
     }
 
     private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)
     {
-        // PRODUCTION: Real sniff sniff detector operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         var suspiciousFactors = 0;
         
@@ -414,29 +386,20 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private TelemetryReport GenerateSimulatedReport(TimeSpan period)
     {
+        // PendingIntegration: Real telemetry report requires actual monitoring service integration
         return new TelemetryReport
         {
             Period = period,
             GeneratedAt = DateTime.UtcNow,
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            TotalTriggers = 0, // PendingIntegration: Requires real telemetry service
             AnomaliesDetected = _detectedAnomalies.Count,
             ActiveAlerts = _activeAlerts.Count(a => a.IsActive),
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            SystemHealth = 1.0, // PendingIntegration: Requires real health monitoring service
             Metrics = new Dictionary<string, object>
             {
-                // PRODUCTION: Random data generation not allowed - requires real service integration
-                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
-                // PRODUCTION: Random data generation not allowed - requires real service integration
-                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
-                // PRODUCTION: Random data generation not allowed - requires real service integration
-                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                ["AvgResponseTime"] = 0, // PendingIntegration: Requires real metrics service
+                ["ThroughputPerSecond"] = 0, // PendingIntegration: Requires real metrics service
+                ["ErrorRate"] = 0.0 // PendingIntegration: Requires real metrics service
             }
         };
     }

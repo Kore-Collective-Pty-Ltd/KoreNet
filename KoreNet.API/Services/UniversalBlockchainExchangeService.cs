@@ -52,9 +52,8 @@ namespace KoreNet.API.Services
 
         public async Task<ExchangeTransferResult> ExecuteTransferAsync(string exchangeName, ExchangeTransferRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -91,9 +90,6 @@ namespace KoreNet.API.Services
                 var jsonPayload = JsonSerializer.Serialize(transferPayload);
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var signature = _lickSigner.Sign(jsonPayload, ts);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/withdrawals");
                 httpRequest.Headers.Add("x-lick-ts", ts.ToString());
@@ -185,6 +181,7 @@ namespace KoreNet.API.Services
 
         public async Task<ExchangeBalanceResult> GetBalanceAsync(string exchangeName, string currency)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedExchanges.ContainsKey(exchangeName))
@@ -207,9 +204,6 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var payload = JsonSerializer.Serialize(new { currency = currency });
                 var signature = _lickSigner.Sign(payload, ts);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/v1/balances/{currency}");
                 httpRequest.Headers.Add("x-lick-ts", ts.ToString());
@@ -271,6 +265,7 @@ namespace KoreNet.API.Services
 
         public async Task<ExchangeHealthResult> CheckExchangeHealthAsync(string exchangeName)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedExchanges.ContainsKey(exchangeName))
@@ -297,9 +292,6 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var payload = JsonSerializer.Serialize(new { health_check = true });
                 var signature = _lickSigner.Sign(payload, ts);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/health");
                 httpRequest.Headers.Add("x-lick-ts", ts.ToString());

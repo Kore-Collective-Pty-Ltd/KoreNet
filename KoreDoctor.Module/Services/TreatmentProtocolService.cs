@@ -50,7 +50,7 @@ namespace KoreDoctor.Module.Services
 
                 var treatmentPlan = new TreatmentPlan
                 {
-                    TreatmentId = "PRODUCTION_KOREID_REQUIRED",
+                    TreatmentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     DiagnosisId = diagnosis.DiagnosisId,
                     TreatmentType = selectedTreatment.TreatmentType,
                     Description = selectedTreatment.Description,
@@ -104,7 +104,7 @@ namespace KoreDoctor.Module.Services
                 var executionResult = new TreatmentResult
                 {
                     TreatmentId = treatmentPlan.TreatmentId,
-                    ExecutionId = "PRODUCTION_KOREID_REQUIRED",
+                    ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     StartedAt = DateTime.UtcNow,
                     Status = "EXECUTING"
                 };
@@ -161,7 +161,7 @@ namespace KoreDoctor.Module.Services
                 return new TreatmentResult
                 {
                     TreatmentId = treatmentPlan.TreatmentId,
-                    ExecutionId = "PRODUCTION_KOREID_REQUIRED",
+                    ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "ERROR",
                     Success = false,
                     FailureReason = ex.Message,
@@ -214,8 +214,8 @@ namespace KoreDoctor.Module.Services
 
                 var emergencyTreatment = new TreatmentPlan
                 {
-                    TreatmentId = "PRODUCTION_KOREID_REQUIRED",
-                    DiagnosisId = "EMERGENCY_"PRODUCTION_KOREID_REQUIRED"
+                    TreatmentId = $"TREAT-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    DiagnosisId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     TreatmentType = "EMERGENCY_INTERVENTION",
                     Description = $"Emergency treatment for {issueType}",
                     Priority = "CRITICAL",

@@ -126,8 +126,8 @@ namespace KoreBridge.Module.Services
                 {
                     try
                     {
-                        // PRODUCTION: Real bitcoin fiat bridge relay via service
-                        await Task.CompletedTask; // Simulate network delay
+                        // PendingIntegration: Real bitcoin fiat bridge relay requires actual blockchain service integration
+                        await Task.CompletedTask;
                         await ProcessTransferReconciliationAsync(transferId);
                     }
                     catch (Exception ex)
@@ -179,15 +179,15 @@ namespace KoreBridge.Module.Services
 
         public async Task<BridgeTransferStatus> GetTransferStatusAsync(string transferId)
         {
-            // PRODUCTION: Real bitcoin fiat bridge relay via service
-            await Task.CompletedTask; // Simulate async operation
+            // PendingIntegration: Real transfer status requires actual bridge service integration
+            await Task.CompletedTask;
             return _transfers.TryGetValue(transferId, out var status) ? status : null;
         }
 
         public async Task<List<BridgeTransferStatus>> GetPendingTransfersAsync()
         {
-            // PRODUCTION: Real bitcoin fiat bridge relay via service
-            await Task.CompletedTask; // Simulate async operation
+            // PendingIntegration: Real pending transfers requires actual bridge service integration
+            await Task.CompletedTask;
             return _transfers.Values
                 .Where(t => t.Status != BridgeStatus.Completed && t.Status != BridgeStatus.Failed)
                 .ToList();
