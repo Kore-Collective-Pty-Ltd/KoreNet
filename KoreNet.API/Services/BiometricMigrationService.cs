@@ -131,49 +131,25 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<LivenessDetectionResult> PerformLivenessDetectionAsync(byte[] facialImage, CancellationToken ct)
+        private Task<LivenessDetectionResult> PerformLivenessDetectionAsync(byte[] facialImage, CancellationToken ct)
         {
-            // PRODUCTION: Real biometric migration operation via service
-            await Task.CompletedTask;
-            
-            var random = new Random();
-            var livenessScore = random.NextDouble();
-
-            return new LivenessDetectionResult
-            {
-                IsLive = livenessScore > 0.7,
-                ConfidenceScore = livenessScore
-            };
+            // PRODUCTION: Liveness detection requires real biometric service integration (Azure Face API, AWS Rekognition, etc.)
+            _logger.LogError("PRODUCTION: PerformLivenessDetectionAsync requires real biometric service integration");
+            throw new InvalidOperationException("Liveness detection requires real biometric service integration (Azure Face API, AWS Rekognition, etc.). No Random() liveness score generation allowed in production.");
         }
 
-        private async Task<BiometricMatchResult> VerifyFacialBiometricAsync(string userId, byte[] facialImage, CancellationToken ct)
+        private Task<BiometricMatchResult> VerifyFacialBiometricAsync(string userId, byte[] facialImage, CancellationToken ct)
         {
-            // PRODUCTION: Real biometric migration operation via service
-            await Task.CompletedTask;
-
-            var random = new Random();
-            var matchScore = 0.85 + (random.NextDouble() * 0.14);
-
-            return new BiometricMatchResult
-            {
-                Verified = matchScore > 0.85,
-                ConfidenceScore = matchScore
-            };
+            // PRODUCTION: Facial biometric verification requires real biometric service integration
+            _logger.LogError("PRODUCTION: VerifyFacialBiometricAsync requires real biometric service integration");
+            throw new InvalidOperationException($"Facial biometric verification requires real biometric service integration (Azure Face API, AWS Rekognition, etc.). No Random() match score generation allowed in production. UserId: {userId}");
         }
 
-        private async Task<BiometricMatchResult> VerifyFingerprintBiometricAsync(string userId, byte[] fingerprintData, CancellationToken ct)
+        private Task<BiometricMatchResult> VerifyFingerprintBiometricAsync(string userId, byte[] fingerprintData, CancellationToken ct)
         {
-            // PRODUCTION: Real biometric migration operation via service
-            await Task.CompletedTask;
-
-            var random = new Random();
-            var matchScore = 0.90 + (random.NextDouble() * 0.09);
-
-            return new BiometricMatchResult
-            {
-                Verified = matchScore > 0.90,
-                ConfidenceScore = matchScore
-            };
+            // PRODUCTION: Fingerprint biometric verification requires real biometric service integration
+            _logger.LogError("PRODUCTION: VerifyFingerprintBiometricAsync requires real biometric service integration");
+            throw new InvalidOperationException($"Fingerprint biometric verification requires real biometric service integration (Azure Face API, AWS Rekognition, etc.). No Random() match score generation allowed in production. UserId: {userId}");
         }
     }
 

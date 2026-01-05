@@ -248,8 +248,7 @@ namespace KoreNet.API.Controllers
                     "OpsNotification: TransactionId={TransactionId}, Type={NotificationType}, Bank={BankProfile}",
                     request.TransactionId, request.NotificationType, request.BankProfile);
 
-                var notificationId = $"OPS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
+                var notificationId = $"NOTIF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 return Ok(new
                 {
                     success = true,

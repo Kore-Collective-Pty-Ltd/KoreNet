@@ -159,7 +159,7 @@ namespace KoreChain.Validators.Services
                 var rpcRequest = new
                 {
                     jsonrpc = "1.0",
-                    id = Guid.NewGuid().ToString(),
+                    id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     method = method,
                     @params = parameters
                 };

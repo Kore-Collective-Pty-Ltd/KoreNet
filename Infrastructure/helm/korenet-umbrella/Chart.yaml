@@ -824,3 +824,27 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/omegaomega-korenet-portal"
     condition: omegaomega-korenet-portal.enabled
+  # UMA - Universal Money Address Protocol for Lightning Network payments via uma.me
+  - name: uma
+    version: 7.7.7
+    repository: "file://./charts/uma"
+    condition: uma.enabled
+  # Celestial Quantum Orchestrator - Genesis State Integration Spine with Parallel 20 Concurrency
+  # Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+  # Unified orchestration service providing:
+  # - Service Registry with parallel 20 health aggregation
+  # - KoreID correlation propagation across all services
+  # - Cross-module integration with parallel 20 concurrency
+  # - Genesis/Celestial/Quantum state management
+  # - Unified status endpoints for dashboards and portals
+  - name: celestial-quantum-orchestrator
+    version: 7.7.7
+    repository: "file://./charts/celestial-quantum-orchestrator"
+    condition: celestial-quantum-orchestrator.enabled
+  # Sentinel Worker - Autonomous Ops Control Plane Monitoring Service
+  # Implements 16-state transaction state machine, SLA engine, and action matrix
+  # Subscribes to Service Bus events and persists state via Fabric.Data gRPC
+  - name: sentinel-worker
+    version: 7.7.7
+    repository: "file://./charts/sentinel-worker"
+    condition: sentinel-worker.enabled

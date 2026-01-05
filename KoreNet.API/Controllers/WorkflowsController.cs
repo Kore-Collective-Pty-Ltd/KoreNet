@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = $"REL-{Guid.NewGuid():N}";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = $"GREL-{Guid.NewGuid():N}";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -196,7 +196,7 @@ namespace KoreNet.API.Controllers
             }
             catch
             {
-                opId = $"KIPR-{Guid.NewGuid():N}";
+                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             return Accepted(new { operationId = opId, status = "QUEUED" });
@@ -210,8 +210,8 @@ namespace KoreNet.API.Controllers
             [FromBody] AbsaSovereignEscrowWorkflowRequest req, 
             CancellationToken ct)
         {
-            var operationId = $"ABSA-ESCROW-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid():N}";
-            var idempotencyKey = req.IdempotencyKey ?? Guid.NewGuid().ToString();
+            var idempotencyKey = $"IDEM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {

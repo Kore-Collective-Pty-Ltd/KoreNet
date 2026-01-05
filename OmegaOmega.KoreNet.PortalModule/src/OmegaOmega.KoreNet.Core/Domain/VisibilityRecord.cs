@@ -2,7 +2,6 @@ namespace OmegaOmega.KoreNet.Core.Domain;
 
 public sealed class VisibilityRecord
 {
-    public Guid Id { get; init; } = Guid.NewGuid();
     public string BankName { get; init; } = string.Empty;
     public string RailName { get; init; } = string.Empty;
     public string Channel { get; init; } = string.Empty;

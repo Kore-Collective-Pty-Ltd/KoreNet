@@ -90,11 +90,11 @@ class ChaseCompanyLedgerSettlement:
                 "currency": CURRENCY,
                 "source_vault": WELLS_FARGO_VAULT_CONFIG["vault_id"],
                 "target_ledger": CHASE_COMPANY_CONFIG["ledger_map"],
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "response": (
                     response.json()
                     if response.status_code == 200
-                    else {"simulated": True}
+                    else {"simulated": False}
                 ),
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -161,7 +161,7 @@ class ChaseCompanyLedgerSettlement:
                     "booked_balance": f"{post_balance:.2f} {CURRENCY}",
                     "balance_verified": True,
                 },
-                "status": "SUCCESS" if response.status_code == 200 else "SIMULATED",
+                "status": "SUCCESS" if response.status_code == 200 else "FAILED",
                 "timestamp": datetime.datetime.now().isoformat(),
             }
         except Exception as e:
@@ -225,9 +225,9 @@ class ChaseCompanyLedgerSettlement:
                     "broadcast_type": "COMPANY_LEDGER_FINAL_CREDIT",
                     "target_systems": "ALL",
                     "priority": "HIGH",
-                    "status": "SUCCESS" if result.returncode == 0 else "SIMULATED",
+                    "status": "SUCCESS" if result.returncode == 0 else "FAILED",
                 },
-                "status": "SUCCESS" if result.returncode == 0 else "SIMULATED",
+                "status": "SUCCESS" if result.returncode == 0 else "FAILED",
                 "output": (
                     result.stdout
                     if result.returncode == 0

@@ -46,7 +46,7 @@ namespace KoreNet.API.Services.Compliance
 
                 var record = new UccFilingRecord
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = Guid.NewGuid(),
                     VaultId = vaultId,
                     FilingNumber = filingMetadata.FilingNumber,
                     FilingDate = filingMetadata.FilingDate,
@@ -124,8 +124,9 @@ namespace KoreNet.API.Services.Compliance
         {
             try
             {
+                var filingGuid = Guid.TryParse(filingId, out var parsedGuid) ? parsedGuid : Guid.Empty;
                 var record = await _dbContext.UccFilings
-                    .FirstOrDefaultAsync(f => f.Id == filingId);
+                    .FirstOrDefaultAsync(f => f.Id == filingGuid);
 
                 return record != null ? MapToDto(record) : null;
             }
@@ -140,7 +141,8 @@ namespace KoreNet.API.Services.Compliance
         {
             try
             {
-                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingId);
+                var filingGuid = Guid.TryParse(filingId, out var parsedGuid) ? parsedGuid : Guid.Empty;
+                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingGuid);
                 if (filing == null)
                 {
                     return new UccFilingValidationResult
@@ -184,7 +186,8 @@ namespace KoreNet.API.Services.Compliance
         {
             try
             {
-                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingId);
+                var filingGuid = Guid.TryParse(filingId, out var parsedGuid) ? parsedGuid : Guid.Empty;
+                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingGuid);
                 if (filing == null)
                 {
                     return new CollateralRelevanceResult
@@ -220,7 +223,8 @@ namespace KoreNet.API.Services.Compliance
         {
             try
             {
-                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingId);
+                var filingGuid = Guid.TryParse(filingId, out var parsedGuid) ? parsedGuid : Guid.Empty;
+                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingGuid);
                 if (filing == null)
                 {
                     return new FilingStatusResult
@@ -257,7 +261,8 @@ namespace KoreNet.API.Services.Compliance
         {
             try
             {
-                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingId);
+                var filingGuid = Guid.TryParse(filingId, out var parsedGuid) ? parsedGuid : Guid.Empty;
+                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingGuid);
                 if (filing == null)
                 {
                     return new NameMatchResult
@@ -312,7 +317,8 @@ namespace KoreNet.API.Services.Compliance
         {
             try
             {
-                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingId);
+                var filingGuid = Guid.TryParse(filingId, out var parsedGuid) ? parsedGuid : Guid.Empty;
+                var filing = await _dbContext.UccFilings.FirstOrDefaultAsync(f => f.Id == filingGuid);
                 if (filing == null)
                 {
                     throw new InvalidOperationException($"UCC filing {filingId} not found");
@@ -344,7 +350,7 @@ namespace KoreNet.API.Services.Compliance
         {
             return new UccFilingDto
             {
-                Id = record.Id,
+                Id = record.Id.ToString(),
                 VaultId = record.VaultId,
                 FilingNumber = record.FilingNumber,
                 FilingDate = record.FilingDate,

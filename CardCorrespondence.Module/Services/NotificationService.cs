@@ -34,11 +34,9 @@ public class NotificationService : INotificationService
 
     public async Task<SendNotificationResponse> SendNotificationAsync(SendNotificationRequest request, CancellationToken cancellationToken = default)
     {
-        var response = new SendNotificationResponse
-        {
-            NotificationId = Guid.NewGuid().ToString(),
-            Success = true
-        };
+        // PRODUCTION: Notification ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: SendNotificationAsync requires real KoreID service for notification ID generation");
+        throw new InvalidOperationException("Notification ID generation requires real KoreID service integration. No Guid.NewGuid() notification IDs allowed in production.");
 
         foreach (var channel in request.Channels)
         {

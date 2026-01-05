@@ -98,7 +98,7 @@ namespace KorePerformance.Monitoring.Services
 
         public async Task RecordTransactionAsync(string transactionId, double latencyMs, string settlementRail)
         {
-            await Task.Delay(1);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             var metric = new TransactionMetric
             {
@@ -120,7 +120,7 @@ namespace KorePerformance.Monitoring.Services
 
         public async Task RecordComplianceCheckAsync(string transactionId, double processingTimeMs, int checksPerformed)
         {
-            await Task.Delay(1);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             var metric = new ComplianceMetric
             {
@@ -139,7 +139,7 @@ namespace KorePerformance.Monitoring.Services
 
         public async Task<PerformanceSnapshot> GetCurrentSnapshotAsync()
         {
-            await Task.Delay(1);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             var now = DateTime.UtcNow;
             var oneMinuteAgo = now.AddMinutes(-1);
@@ -185,7 +185,7 @@ namespace KorePerformance.Monitoring.Services
 
         public async Task<PerformanceReport> GenerateReportAsync(TimeSpan period)
         {
-            await Task.Delay(10);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             var now = DateTime.UtcNow;
             var startTime = now.Subtract(period);

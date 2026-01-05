@@ -262,11 +262,11 @@ namespace KoreNet.API.Services
 
         private async Task<List<string>> GenerateDocumentationAsync(ReleaseWorkflowRequestModel request, string workflowId, CancellationToken ct)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Generating documentation for release workflow: {WorkflowId}", workflowId);
 
             var documentIds = new List<string>();
 
-            var uetr = Guid.NewGuid().ToString();
             var pid = workflowId;
 
             var settlementRequest = new SettlementCompleteRequest(uetr, pid, false, false);
@@ -279,7 +279,7 @@ namespace KoreNet.API.Services
 
             if (request.IncludeDigitalNotarization)
             {
-                var notarizationId = $"NOTARIZATION-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                var notarizationId = $"NOTARY-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 documentIds.Add(notarizationId);
 
                 await _auditTrail.LogAsync("DigitalNotarizationGenerated", new

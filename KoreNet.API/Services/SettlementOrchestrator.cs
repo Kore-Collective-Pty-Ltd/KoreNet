@@ -53,6 +53,7 @@ namespace KoreNet.API.Services
 
         public async Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Executing comprehensive settlement: {SettlementId}", request.SettlementId);
 
             var result = new ComprehensiveSettlementResultModel
@@ -121,7 +122,6 @@ namespace KoreNet.API.Services
                 }
 
                 var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                var uetr = Guid.NewGuid().ToString();
                 var pid = request.SettlementId;
 
                 var artifacts = result.ReportsGenerated
@@ -170,6 +170,7 @@ namespace KoreNet.API.Services
             string ledgerTarget, 
             CancellationToken ct)
         {
+            var postingId = $"POST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Settling to ledger: {LedgerTarget}", ledgerTarget);
 
             var ledgerResult = new LedgerSettlementResultModel
@@ -187,7 +188,6 @@ namespace KoreNet.API.Services
                     case "SETTLEMENTLEDGER":
                     case "BANKLEDGER":
                     case "REGULATORYLEDGER":
-                        var postingId = $"{ledgerTarget.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
                         ledgerResult.PostingIds.Add(postingId);
                         ledgerResult.TotalPosted = request.TotalAmount;
                         ledgerResult.Status = "completed";
@@ -293,8 +293,8 @@ namespace KoreNet.API.Services
 
             var reportIds = new List<string>
             {
-                $"SETTLEMENT_REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                $"RECONCILIATION_REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             await _auditTrail.LogAsync("SettlementReportsGenerated", new
@@ -316,8 +316,8 @@ namespace KoreNet.API.Services
 
             var certificateIds = new List<string>
             {
-                $"SETTLEMENT_CERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                $"COMPLIANCE_CERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             await _auditTrail.LogAsync("SettlementCertificatesGenerated", new
@@ -337,7 +337,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating proof of reserves for: {SettlementId}", request.SettlementId);
 
-            var proofId = $"PROOF_OF_RESERVES-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
             await _auditTrail.LogAsync("ProofOfReservesGenerated", new
             {

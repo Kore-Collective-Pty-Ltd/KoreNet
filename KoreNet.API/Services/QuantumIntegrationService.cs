@@ -98,9 +98,9 @@ public class QuantumIntegrationService : IQuantumIntegrationService
     {
         try
         {
-            var keyId = Guid.NewGuid().ToString();
             await Task.CompletedTask;
             
+            var keyId = $"QKD-{DateTime.UtcNow:yyyyMMddHHmmss}";
             return new QuantumLayerResult
             {
                 LayerName = "Quantum Key Distribution",

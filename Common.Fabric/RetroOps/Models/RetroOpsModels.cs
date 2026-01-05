@@ -6,7 +6,7 @@ namespace Common.Fabric.RetroOps.Models
 {
     public class RetroOpsRunConfig
     {
-        public string RunId { get; set; } = Guid.NewGuid().ToString("N");
+        public string RunId { get; set; } = string.Empty;
         public string Environment { get; set; } = "prod";
         public DateTime FromDate { get; set; } = DateTime.MinValue;
         public DateTime ToDate { get; set; } = DateTime.UtcNow;
@@ -43,7 +43,7 @@ namespace Common.Fabric.RetroOps.Models
 
     public class RetroOpsReceipt
     {
-        public string ReceiptId { get; set; } = Guid.NewGuid().ToString("N");
+        public string ReceiptId { get; set; } = string.Empty;
         public string RunId { get; set; } = string.Empty;
         public string TxId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;
@@ -93,7 +93,7 @@ namespace Common.Fabric.RetroOps.Models
 
     public class DlqMessage
     {
-        public string MessageId { get; set; } = Guid.NewGuid().ToString("N");
+        public string MessageId { get; set; } = string.Empty;
         public string RunId { get; set; } = string.Empty;
         public string TxId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;
@@ -125,7 +125,6 @@ namespace Common.Fabric.RetroOps.Models
 
     public class OpsRunApproval
     {
-        public string ApprovalId { get; set; } = Guid.NewGuid().ToString("N");
         public string RunId { get; set; } = string.Empty;
         public string ConfigHash { get; set; } = string.Empty;
         public string ApproverId { get; set; } = string.Empty;

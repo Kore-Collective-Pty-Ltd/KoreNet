@@ -165,7 +165,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var pack = new PrimevalRegulatorPack
             {
-                PackId = Guid.NewGuid().ToString("N").ToUpper(),
+                PackId = Guid.Empty.ToString("N").ToUpper(),
                 RegulatorCode = regDef.Code,
                 RegulatorName = regDef.Name,
                 Jurisdiction = regDef.Jurisdiction,
@@ -297,7 +297,7 @@ namespace JPMPrimevalSource.Module.Services
 
             checklist.Add(new PrimevalComplianceCheck
             {
-                CheckId = Guid.NewGuid().ToString("N").ToUpper(),
+                CheckId = Guid.Empty.ToString("N").ToUpper(),
                 CheckName = "Identity Verification",
                 Category = "KYC",
                 IsMandatory = true,
@@ -306,7 +306,7 @@ namespace JPMPrimevalSource.Module.Services
 
             checklist.Add(new PrimevalComplianceCheck
             {
-                CheckId = Guid.NewGuid().ToString("N").ToUpper(),
+                CheckId = Guid.Empty.ToString("N").ToUpper(),
                 CheckName = "AML Screening",
                 Category = "AML",
                 IsMandatory = true,
@@ -315,7 +315,7 @@ namespace JPMPrimevalSource.Module.Services
 
             checklist.Add(new PrimevalComplianceCheck
             {
-                CheckId = Guid.NewGuid().ToString("N").ToUpper(),
+                CheckId = Guid.Empty.ToString("N").ToUpper(),
                 CheckName = "Sanctions Screening",
                 Category = "SANCTIONS",
                 IsMandatory = true,
@@ -324,7 +324,7 @@ namespace JPMPrimevalSource.Module.Services
 
             checklist.Add(new PrimevalComplianceCheck
             {
-                CheckId = Guid.NewGuid().ToString("N").ToUpper(),
+                CheckId = Guid.Empty.ToString("N").ToUpper(),
                 CheckName = "PEP Screening",
                 Category = "PEP",
                 IsMandatory = true,
@@ -333,7 +333,7 @@ namespace JPMPrimevalSource.Module.Services
 
             checklist.Add(new PrimevalComplianceCheck
             {
-                CheckId = Guid.NewGuid().ToString("N").ToUpper(),
+                CheckId = Guid.Empty.ToString("N").ToUpper(),
                 CheckName = $"{regDef.Code} Regulatory Compliance",
                 Category = "REGULATORY",
                 IsMandatory = true,
@@ -344,7 +344,7 @@ namespace JPMPrimevalSource.Module.Services
             {
                 checklist.Add(new PrimevalComplianceCheck
                 {
-                    CheckId = Guid.NewGuid().ToString("N").ToUpper(),
+                    CheckId = Guid.Empty.ToString("N").ToUpper(),
                     CheckName = $"Document: {doc}",
                     Category = "DOCUMENTATION",
                     IsMandatory = true,
@@ -356,7 +356,7 @@ namespace JPMPrimevalSource.Module.Services
             {
                 checklist.Add(new PrimevalComplianceCheck
                 {
-                    CheckId = Guid.NewGuid().ToString("N").ToUpper(),
+                    CheckId = Guid.Empty.ToString("N").ToUpper(),
                     CheckName = $"Threshold Check: {thresholdName}",
                     Category = "THRESHOLD",
                     IsMandatory = false,

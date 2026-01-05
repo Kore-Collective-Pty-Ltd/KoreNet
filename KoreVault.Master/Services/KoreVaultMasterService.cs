@@ -110,7 +110,7 @@ namespace KoreVault.Master.Services
 
         public async Task<VaultInitializationResult> InitializeMasterVaultAsync(MasterVaultRequest request)
         {
-            var initId = Guid.NewGuid().ToString();
+            var initId = $"INIT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("MasterVaultInitializationStarted", new
             {
@@ -156,7 +156,7 @@ namespace KoreVault.Master.Services
 
         public async Task<CrossVaultArbitrageResult> ExecuteArbitrageAsync(ArbitrageRequest request)
         {
-            var arbitrageId = Guid.NewGuid().ToString();
+            var arbitrageId = $"ARB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("CrossVaultArbitrageStarted", new
             {
@@ -219,7 +219,7 @@ namespace KoreVault.Master.Services
 
         public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
+            var validationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("ComplianceValidationStarted", new
             {

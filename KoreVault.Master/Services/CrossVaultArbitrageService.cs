@@ -30,7 +30,7 @@ namespace KoreVault.Master.Services
 
         public async Task<ArbitrageOpportunityResult> DetectOpportunityAsync(ArbitrageDetectionRequest request)
         {
-            var detectionId = Guid.NewGuid().ToString();
+            var detectionId = $"DET-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("ArbitrageOpportunityDetectionStarted", new
             {
@@ -75,7 +75,7 @@ namespace KoreVault.Master.Services
 
         public async Task<ArbitrageExecutionResult> ExecuteArbitrageAsync(ArbitrageExecutionRequest request)
         {
-            var executionId = Guid.NewGuid().ToString();
+            var executionId = $"EXEC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("ArbitrageExecutionStarted", new
             {
@@ -263,7 +263,7 @@ namespace KoreVault.Master.Services
             {
                 new AtomicSwapResult
                 {
-                    SwapId = Guid.NewGuid().ToString(),
+                    SwapId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     SourceVault = request.SourceVault,
                     TargetVault = request.TargetVault,
                     Amount = request.Amount,

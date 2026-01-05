@@ -63,7 +63,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var impulse = new PrimevalImpulse
             {
-                ImpulseId = Guid.NewGuid().ToString("N").ToUpper(),
+                ImpulseId = Guid.Empty.ToString("N").ToUpper(),
                 TransactionId = transactionId,
                 ImpulseType = impulseType,
                 Magnitude = magnitude,
@@ -157,7 +157,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var propagatedImpulse = new PrimevalImpulse
             {
-                ImpulseId = Guid.NewGuid().ToString("N").ToUpper(),
+                ImpulseId = Guid.Empty.ToString("N").ToUpper(),
                 TransactionId = sourceImpulse.TransactionId,
                 ImpulseType = $"PROPAGATED_{sourceImpulse.ImpulseType}",
                 Magnitude = sourceImpulse.Magnitude * 0.9m,

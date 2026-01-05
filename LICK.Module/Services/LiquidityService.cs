@@ -205,7 +205,7 @@ namespace LICK.Module.Services
 
         private async Task<string> CreateDissolvedVaultAsync(double amount, string[] authorizedSigners)
         {
-            var newVaultId = Guid.NewGuid().ToString();
+            var newVaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogVaultOperationAsync(newVaultId, "VaultCreation", new
             {

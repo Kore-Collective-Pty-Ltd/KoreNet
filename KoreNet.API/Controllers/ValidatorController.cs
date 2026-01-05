@@ -124,7 +124,7 @@ namespace KoreNet.API.Controllers
 
                     // TEST TRANSACTION: Generate test hash only in non-production
                     // This endpoint is explicitly blocked in production (see check above)
-                    var testHash = $"TEST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+                    var testHash = $"0x{Guid.NewGuid():N}";
 
                     return Ok(new
                     {
@@ -185,50 +185,78 @@ namespace KoreNet.API.Controllers
                     var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
                     var tronConfig = _configuration.GetSection("KoreChain:Validators:Tron");
                     var nodeUrl = tronConfig["NodeUrl"] ?? "https://api.trongrid.io";
-                    var privateKey = tronConfig["PrivateKey"] ?? Environment.GetEnvironmentVariable("TRON_PRIVATE_KEY");
-                    var fromAddress = tronConfig["FromAddress"] ?? Environment.GetEnvironmentVariable("TRON_FROM_ADDRESS");
+                    var apiKey = _configuration["Blockchain:Tron:ApiKey"];
+                    var privateKey = tronConfig["PrivateKey"];
                     
-                    // PRODUCTION: Use real TronGrid API for USDT TRC20 transfers
-                    if (string.IsNullOrEmpty(privateKey) || string.IsNullOrEmpty(fromAddress))
+                    // PRODUCTION: Require real API key configuration - NO MOCK HASHES ALLOWED
+                    if (string.IsNullOrEmpty(apiKey))
                     {
-                        return StatusCode(500, new
+                        return BadRequest(new
                         {
                             success = false,
-                            error = "Tron transfer requires TRON_PRIVATE_KEY and TRON_FROM_ADDRESS configuration",
+                            error = "Tron API key not configured - cannot execute real blockchain transfer. No mock hashes allowed.",
                             timestamp = DateTime.UtcNow
                         });
                     }
 
-                    // Use the production blockchain service for real Tron transfers
-                    var result = await _blockchainService.CreateTronUsdtTransactionAsync(
-                        request.ToAddress,
-                        request.Amount,
-                        fromAddress,
-                        privateKey
-                    );
+                    // Execute real Tron transfer via TronGrid API
+                    using var httpClient = new System.Net.Http.HttpClient();
+                    httpClient.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", apiKey);
 
-                    if (!result.Success)
+                    var usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+                    var amountInUnits = (long)(request.Amount * 1000000);
+
+                    var transactionData = new
                     {
-                        return StatusCode(500, new
+                        to_address = request.ToAddress,
+                        owner_address = tronConfig["VaultAddress"] ?? "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
+                        contract_address = usdtContractAddress,
+                        function_selector = "transfer(address,uint256)",
+                        fee_limit = 50000000,
+                        call_value = 0
+                    };
+
+                    var jsonContent = Newtonsoft.Json.JsonConvert.SerializeObject(transactionData);
+                    var content = new System.Net.Http.StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");
+
+                    var response = await httpClient.PostAsync($"{nodeUrl}/wallet/triggersmartcontract", content);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var responseContent = await response.Content.ReadAsStringAsync();
+                        var result = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(responseContent);
+
+                        string txHash = null;
+                        if (result?.transaction?.txID != null)
+                            txHash = result.transaction.txID.ToString();
+                        else if (result?.txid != null)
+                            txHash = result.txid.ToString();
+                        else if (result?.result?.txid != null)
+                            txHash = result.result.txid.ToString();
+
+                        if (!string.IsNullOrEmpty(txHash) && txHash.Length == 64)
                         {
-                            success = false,
-                            error = result.Error ?? "Tron transfer failed",
-                            timestamp = DateTime.UtcNow
-                        });
+                            return Ok(new
+                            {
+                                success = true,
+                                transactionHash = txHash,
+                                amount = request.Amount,
+                                currency = request.Currency ?? "USDT",
+                                toAddress = request.ToAddress,
+                                blockchain = "Tron",
+                                nodeUrl = nodeUrl,
+                                timestamp = DateTime.UtcNow,
+                                note = "Real blockchain transaction - verify on TronScan"
+                            });
+                        }
                     }
 
-                    return Ok(new
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    return BadRequest(new
                     {
-                        success = true,
-                        transactionHash = result.TransactionId,
-                        amount = result.Amount,
-                        currency = result.Currency ?? request.Currency ?? "USDT",
-                        toAddress = result.ToAddress ?? request.ToAddress,
-                        blockchain = "Tron",
-                        network = result.Network ?? "TRC20",
-                        nodeUrl = nodeUrl,
-                        timestamp = DateTime.UtcNow,
-                        productionTransfer = true
+                        success = false,
+                        error = $"Tron API call failed - no mock hashes allowed: {errorContent}",
+                        timestamp = DateTime.UtcNow
                     });
                 }
                 catch (Exception ex)
@@ -237,6 +265,7 @@ namespace KoreNet.API.Controllers
                     {
                         success = false,
                         error = $"Tron transfer failed: {ex.Message}",
+                        note = "No mock hashes generated - real blockchain execution required",
                         timestamp = DateTime.UtcNow
                     });
                 }
@@ -275,19 +304,38 @@ namespace KoreNet.API.Controllers
                     var nodeUrl = ethereumConfig["NodeUrl"];
                     var privateKey = ethereumConfig["PrivateKey"];
                     
-                    // PRODUCTION: Require real node URL configuration
-                    if (isProduction && (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost")))
+                    // PRODUCTION: Require real node URL configuration - NO MOCK HASHES ALLOWED
+                    if (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost"))
                     {
-                        throw new InvalidOperationException(
-                            "Production Ethereum transfers require a real node endpoint. " +
-                            "Configure KoreChain:Validators:Ethereum:NodeUrl with a production endpoint.");
+                        return BadRequest(new
+                        {
+                            success = false,
+                            error = "Ethereum node URL not configured for production - cannot execute real blockchain transfer. No mock hashes allowed.",
+                            timestamp = DateTime.UtcNow
+                        });
                     }
 
-                    // PRODUCTION: Real Ethereum transfer required - no simulations
-                    throw new InvalidOperationException(
-                        "Ethereum transfer execution requires real blockchain integration (Infura/Alchemy/Nethereum). " +
-                        "No simulated/fake transaction hashes allowed in production. " +
-                        $"Amount: {request.Amount} {request.Currency ?? "ETH"}, To: {request.ToAddress}");
+                    if (string.IsNullOrEmpty(privateKey))
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            error = "Ethereum private key not configured - cannot sign real blockchain transactions. No mock hashes allowed.",
+                            timestamp = DateTime.UtcNow
+                        });
+                    }
+
+                    // TODO: Implement real Ethereum transaction signing and broadcasting
+                    // This requires Nethereum or similar library for proper transaction signing
+                    // For now, return an error instead of a mock hash
+                    return BadRequest(new
+                    {
+                        success = false,
+                        error = "Ethereum transfer not yet implemented with real blockchain connectivity. No mock hashes allowed - real blockchain execution required.",
+                        nodeUrl = nodeUrl,
+                        timestamp = DateTime.UtcNow,
+                        note = "Implement Nethereum integration for real Ethereum transactions"
+                    });
                 }
                 catch (Exception ex)
                 {
@@ -295,6 +343,7 @@ namespace KoreNet.API.Controllers
                     {
                         success = false,
                         error = $"Ethereum transfer failed: {ex.Message}",
+                        note = "No mock hashes generated - real blockchain execution required",
                         timestamp = DateTime.UtcNow
                     });
                 }

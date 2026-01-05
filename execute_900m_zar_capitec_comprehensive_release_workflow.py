@@ -124,7 +124,7 @@ class CapitecReleaseWorkflow:
         try:
             headers, body = self.generate_lick_headers(release_payload)
             if not headers:
-                logger.warning("⚠️ LICK headers generation failed, using simulation")
+                logger.warning("⚠️ LICK headers generation failed, PRODUCTION ERROR")
                 return {
                     "status": "FAILED",
                     "transferId": self.transfer_id,

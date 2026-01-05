@@ -425,7 +425,7 @@ namespace Common.Fabric.Services.Sentinel
     /// </summary>
     public class ForcePostingEvent
     {
-        public string EventId { get; set; } = Guid.NewGuid().ToString("N");
+        public string EventId { get; set; } = string.Empty;
         public string ExecutionId { get; set; } = string.Empty;
         public string EventType { get; set; } = string.Empty;
         public ForcePostingExecutionState State { get; set; }

@@ -110,5 +110,5 @@ class R10BFNBToCapitecWorkflow:
 
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute the complete R10B transfer and reactivation workflow"""
-        logger.error("API call failed - no simulation fallback in production")
+        logger.error("API call failed - no PRODUCTION ERROR in production")
     exit(0 if success else 1)

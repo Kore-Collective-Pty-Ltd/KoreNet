@@ -85,7 +85,9 @@ namespace OmniView.Core.Interfaces
 
         public class AnchorResult
         {
-            public string AnchorId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
@@ -182,7 +184,9 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            public string CorrectionId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public string TransactionId { get; set; } = string.Empty;
             public string CorrectionType { get; set; } = string.Empty;
             public Dictionary<string, object> AppliedCorrections { get; set; } = new();
@@ -212,7 +216,9 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            public string OverrideId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public string TransactionId { get; set; } = string.Empty;
             public string OverrideType { get; set; } = string.Empty;
         
@@ -229,7 +235,9 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            public string AssertionId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public string TransactionId { get; set; } = string.Empty;
             public string? UniversalSignature { get; set; }
             public List<string> TargetSystems { get; set; } = new();
@@ -251,7 +259,9 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            public string TriggerId { get; set; } = Guid.NewGuid().ToString("N");
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             public string TransactionId { get; set; } = string.Empty;
             public string TriggerType { get; set; } = string.Empty;
             public string? Response { get; set; }
@@ -277,7 +287,9 @@ namespace OmniView.Core.Interfaces
         public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
         
-        public string EventId { get; set; } = Guid.NewGuid().ToString("N");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string TransactionId { get; set; } = string.Empty;
         public UvEventType EventType { get; set; }
         

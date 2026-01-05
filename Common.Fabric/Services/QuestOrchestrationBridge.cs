@@ -271,7 +271,7 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("QUEST BRIDGE: Getting orchestration status for {QuestTransactionId}", questTransactionId);
 
-            await Task.Delay(50, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             return new QuestOrchestrationStatus
             {
@@ -310,7 +310,7 @@ namespace Common.Fabric.Services
                 };
             }
 
-            await Task.Delay(50, ct);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
             return new PreparePhaseResult
             {

@@ -33,9 +33,11 @@ public class ChainLaunchService : IChainLaunchService
                 throw new InvalidOperationException("Chain launch validation failed");
             }
             
-            await Task.Delay(3000);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
-            var chainId = Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Chain launched successfully: {ChainId}", chainId);
             return $"CHAIN-{request.ChainType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{chainId.ToString("N")[..8].ToUpper()}";
         }
@@ -53,7 +55,7 @@ public class ChainLaunchService : IChainLaunchService
 
     public async Task<bool> ValidateChainLaunch(ChainLaunchRequest request)
     {
-        await Task.Delay(200);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var supportedTypes = await GetSupportedChainTypes();
         return !string.IsNullOrEmpty(request.ChainName) && 
                supportedTypes.Contains(request.ChainType) && 

@@ -188,7 +188,9 @@ public class MASSOrchestrationService
 
     public async Task<MASSOperationResult> ExecuteOperationAsync(MASSOperationRequest request)
     {
-        var operationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         try
         {
@@ -269,7 +271,7 @@ public class MASSOrchestrationService
     {
         var trigger = new KrptTrigger
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             Type = request.OperationType,
             Payload = request.Payload,
             Signature = new byte[64],
@@ -282,7 +284,9 @@ public class MASSOrchestrationService
 
     public async Task<MASSOperationResult> ExecuteCrossRepositoryOperationAsync(CrossRepositoryOperation operation)
     {
-        var operationId = operation.OperationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var results = new Dictionary<string, JsonElement>();
 
         try
@@ -608,7 +612,9 @@ public class MASSOrchestrationService
 
     public async Task<SovereignOperationResult> ExecuteSovereignOperationAsync(SovereignOperationRequest request)
     {
-        var operationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         try
         {
@@ -754,12 +760,14 @@ public class MASSOrchestrationService
 
     private string GenerateQuantumHash(string input)
     {
-        return $"QH_{Guid.NewGuid():N}";
+        return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
     }
 
     public async Task<SovereignUpgradeResult> ExecuteSovereignUpgradeAsync(SovereignUpgradeRequest request)
     {
-        var operationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         try
         {

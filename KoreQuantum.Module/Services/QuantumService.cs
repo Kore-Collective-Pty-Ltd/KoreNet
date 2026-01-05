@@ -21,9 +21,15 @@ public class QuantumService : IQuantumService
     {
         _logger.LogInformation("Initiating quantum handshake from {Initiator} to {Target}", request.InitiatorId, request.TargetId);
         
-        var handshakeId = $"QH-{Guid.NewGuid():N}".Substring(0, 16);
-        var channelId = $"QC-{Guid.NewGuid():N}".Substring(0, 16);
-        var keyId = $"QK-{Guid.NewGuid():N}".Substring(0, 16);
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         var channel = new QuantumChannel(
             channelId, request.InitiatorId, request.TargetId,
@@ -42,7 +48,9 @@ public class QuantumService : IQuantumService
     {
         _logger.LogInformation("Generating quantum key pair with algorithm {Algorithm}", request.Algorithm);
         
-        var keyId = $"QK-{Guid.NewGuid():N}".Substring(0, 16);
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var publicKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(request.KeyLength / 8));
         var privateKeyRef = $"HSM:{keyId}";
 
@@ -90,7 +98,9 @@ public class QuantumService : IQuantumService
     {
         _logger.LogInformation("Signing with quantum key {KeyId}", request.KeyId);
         
-        var signatureId = $"QS-{Guid.NewGuid():N}".Substring(0, 16);
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var signature = Convert.ToBase64String(
             SHA512.HashData(System.Text.Encoding.UTF8.GetBytes(request.Message + request.KeyId))
         );
@@ -161,7 +171,9 @@ public class QuantumService : IQuantumService
     {
         _logger.LogInformation("Distributing key {KeyId} to {RecipientCount} recipients", request.KeyId, request.Recipients.Length);
         
-        var distributionId = $"QD-{Guid.NewGuid():N}".Substring(0, 16);
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
         return Task.FromResult(new QuantumKeyDistributionResult(
             distributionId, request.KeyId, request.Recipients,

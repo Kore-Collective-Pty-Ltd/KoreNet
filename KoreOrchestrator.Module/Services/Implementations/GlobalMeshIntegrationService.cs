@@ -25,7 +25,7 @@ public class GlobalMeshIntegrationService : FabricIntegrationBase, IGlobalMeshIn
 
         var response = new GlobalMeshResponse
         {
-            SyncId = $"GLOBALMESH-{Guid.NewGuid():N}",
+            SyncId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "SYNCED",
             NodesSync = 150,
             DataSizeBytes = 1024000
@@ -42,7 +42,7 @@ public class GlobalMeshIntegrationService : FabricIntegrationBase, IGlobalMeshIn
 
         var response = new GlobalMeshResponse
         {
-            SyncId = $"GLOBALMESH-STATUS-{Guid.NewGuid():N}",
+            SyncId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "OPERATIONAL",
             NodesSync = 150,
             DataSizeBytes = 0

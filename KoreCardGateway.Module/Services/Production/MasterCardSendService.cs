@@ -373,9 +373,9 @@ public class MasterCardSendService : ICardNetworkService
     private string GenerateOAuthSignature(HttpRequestMessage request, string consumerKey, string? signingKey)
     {
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        var nonce = Guid.NewGuid().ToString("N");
+        var nonce = $"NONCE-{DateTime.UtcNow.Ticks}";
 
-        var signatureBaseString = $"{request.Method.Method}&{Uri.EscapeDataString(request.RequestUri?.ToString() ?? string.Empty)}&";
+        var signatureBaseString= $"{request.Method.Method}&{Uri.EscapeDataString(request.RequestUri?.ToString() ?? string.Empty)}&";
         
         var parameters = new Dictionary<string, string>
         {

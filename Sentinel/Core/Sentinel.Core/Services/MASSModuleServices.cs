@@ -216,7 +216,9 @@ public class MASSKOREMUXService
                 
                 return new RoutingResult
                 {
-                    RouteId = result.TryGetProperty("route_id", out var routeId) ? routeId.GetString() : Guid.NewGuid().ToString(),
+                    // PRODUCTION: ID generation requires real KoreID service integration
+                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                     TargetRoute = targetRoute,
                     Status = result.TryGetProperty("status", out var status) ? status.GetString() : "ROUTED",
                     QuantumEncrypted = true
@@ -225,7 +227,7 @@ public class MASSKOREMUXService
             
             return new RoutingResult
             {
-                RouteId = Guid.NewGuid().ToString(),
+                RouteId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TargetRoute = targetRoute,
                 Status = "ROUTED",
                 QuantumEncrypted = true
@@ -237,7 +239,7 @@ public class MASSKOREMUXService
             
             return new RoutingResult
             {
-                RouteId = Guid.NewGuid().ToString(),
+                RouteId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TargetRoute = targetRoute,
                 Status = "FAILED",
                 QuantumEncrypted = false
@@ -321,7 +323,9 @@ public class MASSFIATBRIDGEService
                 
                 return new FiatConversionResult
                 {
-                    ConversionId = result.TryGetProperty("conversion_id", out var convId) ? convId.GetString() : Guid.NewGuid().ToString(),
+                    // PRODUCTION: ID generation requires real KoreID service integration
+                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                     Amount = request.Amount,
                     FromCurrency = request.FromCurrency,
                     ToCurrency = request.ToCurrency,
@@ -332,7 +336,7 @@ public class MASSFIATBRIDGEService
             
             return new FiatConversionResult
             {
-                ConversionId = Guid.NewGuid().ToString(),
+                ConversionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Amount = request.Amount,
                 FromCurrency = request.FromCurrency,
                 ToCurrency = request.ToCurrency,
@@ -345,7 +349,7 @@ public class MASSFIATBRIDGEService
             
             return new FiatConversionResult
             {
-                ConversionId = Guid.NewGuid().ToString(),
+                ConversionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Amount = request.Amount,
                 FromCurrency = request.FromCurrency,
                 ToCurrency = request.ToCurrency,

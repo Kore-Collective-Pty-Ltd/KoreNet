@@ -101,7 +101,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var receipt = new TreasuryTransferExecutionReceipt
             {
                 TransferId = GenerateTransferId(),
-                CorrelationId = request.CorrelationId ?? Guid.NewGuid().ToString("N"),
+                CorrelationId = request.CorrelationId ?? Guid.Empty.ToString("N"),
                 InitiatedAt = DateTime.UtcNow,
                 Amount = request.Amount,
                 Currency = request.Currency,
@@ -622,7 +622,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
                     instruction.Beneficiary.BeneficiaryCountry ?? "");
 
                 result.Success = result.AmlCleared && result.SanctionsCleared;
-                result.ComplianceReference = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32);
+                result.ComplianceReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32);
 
                 if (result.Success)
                 {
@@ -887,7 +887,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
 
             // Generate KoreId and UETR
             instruction.KoreId = _koreIdService.GenerateTransactionKoreId();
-            instruction.UETR = Guid.NewGuid().ToString().ToUpper();
+            instruction.UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToUpper();
 
             BankConnectorResult result;
 
@@ -1275,7 +1275,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
 
         private string GenerateTransferId()
         {
-            return $"TT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32).ToUpper();
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 32).ToUpper();
         }
 
         private string GenerateIdempotencyKey(TreasuryTransferRequest request)
@@ -1402,7 +1402,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
         {
             var evt = new TreasuryTransferEvent
             {
-                EventId = Guid.NewGuid().ToString("N"),
+                EventId = Guid.Empty.ToString("N"),
                 TransferId = receipt.TransferId,
                 EventType = eventType,
                 Step = step,

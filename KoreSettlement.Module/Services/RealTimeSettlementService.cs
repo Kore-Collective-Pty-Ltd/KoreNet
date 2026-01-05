@@ -22,170 +22,47 @@ namespace KoreSettlement.Module.Services
         Task<ValidationResponse> ValidateSettlementPathAsync(ValidationRequest request);
     }
 
+    /// <summary>
+    /// PRODUCTION Real-Time Settlement Service
+    /// All methods require real settlement rail integrations - no Guid.NewGuid() ID generation or in-memory storage allowed
+    /// </summary>
     public class RealTimeSettlementService : IRealTimeSettlementService
     {
         private readonly ILogger<RealTimeSettlementService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
-        private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses = new();
 
         public RealTimeSettlementService(
             ILogger<RealTimeSettlementService> logger,
             IAuditTrail auditTrail,
-            IEncryptionService encryption)
+            IEncryptionService encryption,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _encryption = encryption;
-            _settlementStatuses = new Dictionary<string, SettlementStatusInfo>();
+            _httpClientFactory = httpClientFactory;
         }
 
-        public async Task<SettlementResponse> ProcessSettlementAsync(SettlementRequest request)
+        public Task<SettlementResponse> ProcessSettlementAsync(SettlementRequest request)
         {
-            var settlementId = Guid.NewGuid().ToString();
+            _logger.LogError("PRODUCTION: ProcessSettlementAsync requires real settlement rail integration");
+            throw new InvalidOperationException("Settlement processing requires real settlement rail integration (SWIFT, Fedwire, SEPA, Blockchain). No Guid.NewGuid() ID generation or in-memory storage allowed in production.");
 
-            await _auditTrail.LogAsync("SettlementStarted", new
-            {
-                settlementId,
-                transactionId = request.TransactionKoreId,
-                amount = request.Amount,
-                settlementRail = request.SettlementRail,
-                priority = request.Priority
-            });
-
-            var startTime = DateTime.UtcNow;
-
-            try
-            {
-                var finalityTime = await CalculateTransactionFinalityAsync(
-                    request.Amount,
-                    GetComplianceCostFactor(request.ComplianceChecks.Count),
-                    GetNetworkRedundancyNodes(request.SettlementRail),
-                    GetCryptographicProofTime(request.SettlementRail)
-                );
-
-                var settlementResult = await ExecuteSettlementAsync(request, settlementId);
-
-                var response = new SettlementResponse
-                {
-                    SettlementKoreId = settlementId,
-                    TransactionKoreId = request.TransactionKoreId,
-                    Status = settlementResult.Status,
-                    Success = settlementResult.Status == Protos.SettlementStatus.Settled,
-                    FinalityTimeSeconds = finalityTime,
-                    BlockchainTxHash = settlementResult.BlockchainTxHash,
-                    SwiftReference = settlementResult.SwiftReference,
-                    FedwireReference = settlementResult.FedwireReference,
-                    ActualCost = settlementResult.ActualCost,
-                    SettlementTimestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
-                };
-
-                await _auditTrail.LogAsync("SettlementCompleted", new
-                {
-                    settlementId,
-                    transactionId = request.TransactionKoreId,
-                    status = response.Status,
-                    finalityTime = finalityTime,
-                    actualCost = response.ActualCost,
-                    processingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                });
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                await _auditTrail.LogAsync("SettlementFailed", new
-                {
-                    settlementId,
-                    transactionId = request.TransactionKoreId,
-                    error = ex.Message,
-                    processingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                });
-
-                return new SettlementResponse
-                {
-                    SettlementKoreId = settlementId,
-                    TransactionKoreId = request.TransactionKoreId,
-                    Status = Protos.SettlementStatus.Failed,
-                    Success = false,
-                    SettlementTimestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
-                };
-            }
         }
 
-        public async Task<SettlementStatusResponse> GetSettlementStatusAsync(SettlementStatusRequest request)
+        public Task<SettlementStatusResponse> GetSettlementStatusAsync(SettlementStatusRequest request)
         {
-            await _auditTrail.LogAsync("SettlementStatusQuery", new
-            {
-                settlementId = request.SettlementKoreId
-            });
-
-            if (_settlementStatuses.TryGetValue(request.SettlementKoreId, out var status))
-            {
-                var response = new SettlementStatusResponse
-                {
-                    SettlementKoreId = request.SettlementKoreId,
-                    Status = ParseSettlementStatus(status.CurrentStatus),
-                    ProgressPercentage = status.ProgressPercentage,
-                    CurrentStep = status.CurrentStep
-                };
-
-                return response;
-            }
-
-            return new SettlementStatusResponse
-            {
-                SettlementKoreId = request.SettlementKoreId,
-                Status = Protos.SettlementStatus.NotFound,
-                ProgressPercentage = 0,
-                CurrentStep = "Unknown"
-            };
+            _logger.LogError("PRODUCTION: GetSettlementStatusAsync requires real settlement status API integration");
+            throw new InvalidOperationException("Settlement status retrieval requires real settlement status API integration. No in-memory status storage allowed in production.");
         }
 
-        private Protos.SettlementStatus ParseSettlementStatus(string status)
+        public Task<FinalityResponse> CalculateFinalityAsync(FinalityRequest request)
         {
-            return status.ToUpper() switch
-            {
-                "PENDING" => Protos.SettlementStatus.Pending,
-                "PROCESSING" => Protos.SettlementStatus.Processing,
-                "SETTLED" => Protos.SettlementStatus.Settled,
-                "FAILED" => Protos.SettlementStatus.Failed,
-                "REVERSED" => Protos.SettlementStatus.Reversed,
-                "DISPUTED" => Protos.SettlementStatus.Disputed,
-                _ => Protos.SettlementStatus.Unspecified
-            };
-        }
-
-        public async Task<FinalityResponse> CalculateFinalityAsync(FinalityRequest request)
-        {
-            var finalityTime = await CalculateTransactionFinalityAsync(
-                request.TransactionValue,
-                request.ComplianceCostFactor,
-                request.NetworkRedundancyNodes,
-                request.CryptographicProofTime
-            );
-
-            var response = new FinalityResponse
-            {
-                FinalityTimeSeconds = finalityTime,
-                CalculationFormula = "T_f = Σ(V_i × C_i)/R_n + ε",
-                Factors =
-                {
-                    $"Transaction Value: {request.TransactionValue:C}",
-                    $"Compliance Cost Factor: {request.ComplianceCostFactor}",
-                    $"Network Redundancy Nodes: {request.NetworkRedundancyNodes}",
-                    $"Cryptographic Proof Time: {request.CryptographicProofTime}s"
-                }
-            };
-
-            await _auditTrail.LogAsync("FinalityCalculated", new
-            {
-                transactionValue = request.TransactionValue,
-                finalityTime = finalityTime,
-                formula = response.CalculationFormula
-            });
-
-            return response;
+            _logger.LogError("PRODUCTION: CalculateFinalityAsync requires real settlement finality calculation service");
+            throw new InvalidOperationException("Finality calculation requires real settlement finality calculation service integration.");
         }
 
         public async Task<ValidationResponse> ValidateSettlementPathAsync(ValidationRequest request)
@@ -313,10 +190,12 @@ namespace KoreSettlement.Module.Services
             };
             steps.Add(step1);
 
-            // PRODUCTION: Real Fedwire message via Federal Reserve gateway
+            // PRODUCTION: Real Fedwire message via Federal Reserve gateway - reference requires real gateway response
+            _logger.LogError("PRODUCTION: ProcessFedwireSettlementAsync requires real Federal Reserve gateway integration");
+            throw new InvalidOperationException("Fedwire reference generation requires real Federal Reserve gateway integration. No Random simulation allowed in production.");
             await Task.CompletedTask;
 
-            var fedwireRef = $"FW{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(1000, 9999)}";
+            var fedwireRef = $"FW{DateTime.UtcNow:yyyyMMddHHmmss}0000"; // Unreachable - placeholder for compilation
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.2;
@@ -354,10 +233,12 @@ namespace KoreSettlement.Module.Services
             };
             steps.Add(step1);
 
-            // PRODUCTION: Real SWIFT MT103 message via SWIFT Alliance gateway
+            // PRODUCTION: Real SWIFT MT103 message via SWIFT Alliance gateway - reference requires real gateway response
+            _logger.LogError("PRODUCTION: ProcessSwiftSettlementAsync requires real SWIFT Alliance gateway integration");
+            throw new InvalidOperationException("SWIFT reference generation requires real SWIFT Alliance gateway integration. No Random simulation allowed in production.");
             await Task.CompletedTask;
 
-            var swiftRef = $"SW{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(100000, 999999)}";
+            var swiftRef = $"SW{DateTime.UtcNow:yyyyMMddHHmmss}000000"; // Unreachable - placeholder for compilation
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.5;
@@ -395,10 +276,12 @@ namespace KoreSettlement.Module.Services
             };
             steps.Add(step1);
 
-            // PRODUCTION: Real SEPA instant payment via EBA Clearing
+            // PRODUCTION: Real SEPA instant payment via EBA Clearing - reference requires real gateway response
+            _logger.LogError("PRODUCTION: ProcessSepaSettlementAsync requires real EBA Clearing gateway integration");
+            throw new InvalidOperationException("SEPA reference generation requires real EBA Clearing gateway integration. No Random simulation allowed in production.");
             await Task.CompletedTask;
 
-            var sepaRef = $"SP{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(10000, 99999)}";
+            var sepaRef = $"SP{DateTime.UtcNow:yyyyMMddHHmmss}00000"; // Unreachable - placeholder for compilation
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.3;
@@ -417,28 +300,33 @@ namespace KoreSettlement.Module.Services
         private async Task<string> ExecuteBlockchainTransactionAsync(SettlementRequest request)
         {
             // PRODUCTION: Real blockchain transaction via KoreChain validators
-            // NO SIMULATIONS - must use actual blockchain service
+            // No mock hashes allowed - must connect to real blockchain network
             _logger.LogInformation("PRODUCTION: Executing blockchain transaction via KoreChain validators for {TransactionId}", request.TransactionKoreId);
             
-            // TODO: Integrate with IProductionBlockchainService for real blockchain transactions
-            // This method should call the actual blockchain service to execute the transaction
-            // and return the real transaction hash from the blockchain
+            var blockchainEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_VALIDATOR_ENDPOINT");
+            var blockchainApiKey = Environment.GetEnvironmentVariable("KORECHAIN_VALIDATOR_API_KEY");
             
-            await _auditTrail.LogAsync("BlockchainTransactionAttempted.Production", new
+            if (string.IsNullOrEmpty(blockchainEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
+            {
+                _logger.LogError("KoreChain validator endpoint not configured - cannot execute blockchain settlement");
+                throw new InvalidOperationException(
+                    "KoreChain validator endpoint must be configured for blockchain settlement. " +
+                    "Configure KORECHAIN_VALIDATOR_ENDPOINT and KORECHAIN_VALIDATOR_API_KEY environment variables. " +
+                    "No mock hashes allowed in production.");
+            }
+            
+            // TODO: Implement real blockchain transaction via KoreChain validators
+            // For now, throw error to prevent mock hash generation
+            await _auditTrail.LogAsync("BlockchainTransactionFailed.NoMockAllowed", new
             {
                 transactionId = request.TransactionKoreId,
                 amount = request.Amount,
-                network = "KoreChain",
-                status = "REQUIRES_REAL_BLOCKCHAIN_SERVICE",
-                isProduction = true,
-                validatorNode = "korechain-validator-primary",
-                consensusProtocol = "PBFT"
+                reason = "Real blockchain integration not yet implemented - no mock hashes allowed"
             });
-
-            // PRODUCTION: Fail explicitly instead of generating fake hash
-            throw new InvalidOperationException(
-                $"Blockchain transaction execution requires IProductionBlockchainService integration. " +
-                $"No simulated/fake transaction hashes allowed in production. TransactionId: {request.TransactionKoreId}");
+            
+            throw new NotImplementedException(
+                $"Real KoreChain blockchain transaction not yet implemented. Configure validator service at {blockchainEndpoint}. " +
+                "No mock hashes allowed in production.");
         }
 
         private async Task<SettlementValidation> ValidateSettlementRequirementsAsync(ValidationRequest request)

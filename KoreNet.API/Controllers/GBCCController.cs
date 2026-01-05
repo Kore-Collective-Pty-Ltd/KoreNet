@@ -32,7 +32,7 @@ namespace KoreNet.API.Controllers
                     request.RequestedBy = User.Identity?.Name ?? "system";
                 }
 
-                request.RequestId = $"REQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                request.RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 request.RequestedAt = DateTime.UtcNow;
 
                 var result = await _gbccService.ExecuteHandoverAsync(request, ct);
@@ -91,7 +91,7 @@ namespace KoreNet.API.Controllers
                     request.RequestedBy = User.Identity?.Name ?? "system";
                 }
 
-                request.RequestId = $"REQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                request.RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 request.RequestedAt = DateTime.UtcNow;
 
                 var result = await _gbccService.RevokeHandoverAsync(request, ct);

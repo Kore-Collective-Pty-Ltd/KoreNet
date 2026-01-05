@@ -275,19 +275,17 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
     private string GenerateUETR()
     {
         var guid = Guid.NewGuid();
-        return guid.ToString("N")[..8] + "-" + guid.ToString("N").Substring(8, 4) + "-" + 
-               guid.ToString("N").Substring(12, 4) + "-" + guid.ToString("N").Substring(16, 4) + "-" + 
-               guid.ToString("N").Substring(20, 12);
+        return guid.ToString("D");
     }
     
     private string GenerateTRN()
     {
-        return $"KN{DateTime.UtcNow:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}";
+        return $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}";
     }
     
     private string GeneratePaymentReference()
     {
-        return $"KPAY{DateTime.UtcNow:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        return $"REF-{DateTime.UtcNow:yyyyMMddHHmmss}";
     }
 }
 
@@ -326,8 +324,7 @@ public class GlobalPassportValidationService : IGlobalPassportValidationService
                 };
             }
 
-            var passportId = $"GP-MILITARY-{Guid.NewGuid():N}";
-            
+            var passportId = $"PASSPORT-{request.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
             
             var response = new GlobalPassportValidationResponse
             {
@@ -461,14 +458,18 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             _logger.LogInformation("Escrow: SkipBlockchain={Skip}, SkipEscrow={SkipEscrow}, AnchoringEnabled={AnchoringEnabled}",
                 shouldSkipBlockchain, skipEscrow, anchoringEnabled);
             
-            // If blockchain anchoring is disabled, fail explicitly - no simulations allowed in production
+            // If blockchain anchoring is disabled, return error - no simulation allowed
             if (shouldSkipBlockchain)
             {
-                _logger.LogError("Escrow: Blockchain anchoring is disabled but no simulations allowed in production");
-                throw new InvalidOperationException(
-                    "Escrow fund locking requires real blockchain integration. " +
-                    "No simulated/fake transaction hashes allowed in production. " +
-                    "Enable blockchain anchoring or configure real blockchain integration.");
+                _logger.LogError("Escrow: Blockchain anchoring is disabled - no simulated transactions allowed in production");
+                return new EscrowLockResponse
+                {
+                    Status = "FAILED",
+                    ContractAddress = escrowAddress,
+                    TransactionHash = null,
+                    Blockchain = request.Blockchain,
+                    ErrorMessage = "Blockchain anchoring is disabled. Enable Blockchain:AnchoringEnabled=true for real blockchain transactions. No simulated transactions allowed."
+                };
             }
             
             var transferRequest = new BlockchainTransferRequest
@@ -572,7 +573,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         {
             ContractAddress = escrowId,
             KoreId = escrowId,
-            CorrelationId = Guid.NewGuid().ToString(),
+            CorrelationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Blockchain = "ethereum",
             Signatures = new Dictionary<string, string>()
         };
@@ -773,12 +774,12 @@ public class TreasuryIntegrationService : ITreasuryIntegrationService
 
     public async Task<TreasuryReservationResponse> ReserveFundsAsync(TreasuryReservationRequest request, CancellationToken ct = default)
     {
+        var reservationId = $"RES-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Treasury: Reserving {Amount} {Currency} from vault {VaultId}",
             request.Amount, request.Currency, request.VaultId);
 
         try
         {
-            var reservationId = $"TRES-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper()}";
             
             var apiEndpoint = _configuration["Treasury:ApiEndpoint"] ?? "https://api.korenet.cloud/api/v1/treasury/reserve";
             

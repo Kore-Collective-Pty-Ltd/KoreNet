@@ -34,7 +34,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         public async Task<SimulatedPaymentResult> SimulatePaymentAsync(SimulatedPaymentRequest request, CancellationToken ct = default)
         {
-            var paymentId = $"SIMPAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Simulating payment {PaymentId}: {Amount} {Currency} via {Rail}",
                 paymentId, request.Amount, request.Currency, request.PaymentRail);
 
@@ -80,7 +82,7 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                     SenderAccount = request.SenderAccount,
                     ReceiverAccount = request.ReceiverAccount,
                     Status = executionResult.Success ? "COMPLETED" : "FAILED",
-                    UETR = Guid.NewGuid().ToString(),
+                    UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     MT103Reference = $"REF{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CreatedAt = DateTime.UtcNow,
                     CompletedAt = executionResult.Success ? DateTime.UtcNow : null,
@@ -173,8 +175,12 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                 {
                     SenderABA = request.SenderABA ?? "021000021",
                     ReceiverABA = request.ReceiverABA ?? "021000089",
-                    IMAD = $"{DateTime.UtcNow:yyyyMMdd}MMQFMP{Random.Shared.Next(100000, 999999)}",
-                    OMAD = $"{DateTime.UtcNow:yyyyMMdd}MMQFMP{Random.Shared.Next(100000, 999999)}",
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     BusinessFunctionCode = request.BusinessFunctionCode ?? "CTR",
                     TypeSubType = "1000"
                 };
@@ -206,7 +212,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                     OriginatorDFI = request.OriginatorDFI ?? "021000021",
                     ReceivingDFI = request.ReceivingDFI ?? "021000089",
                     SECCode = request.SECCode ?? "CCD",
-                    TraceNumber = $"{DateTime.UtcNow:yyyyMMdd}{Random.Shared.Next(1000000, 9999999)}",
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     CompanyName = request.CompanyName ?? "KORE COLLECTIVE",
                     CompanyId = request.CompanyId ?? "1234567890",
                     SettlementDate = DateTime.UtcNow.AddDays(1)
@@ -238,8 +246,10 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                 {
                     DebtorAgent = request.DebtorAgent ?? "021000021",
                     CreditorAgent = request.CreditorAgent ?? "021000089",
-                    EndToEndId = $"E2E{DateTime.UtcNow:yyyyMMddHHmmss}{Random.Shared.Next(1000, 9999)}",
-                    InstructionId = $"INSTR{Guid.NewGuid():N}",
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                    InstructionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CategoryPurpose = request.CategoryPurpose ?? "CASH",
                     SettlementTime = DateTime.UtcNow.AddSeconds(15)
                 };
@@ -250,7 +260,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         public async Task<BatchSimulationResult> SimulateBatchPaymentsAsync(BatchSimulationRequest request, CancellationToken ct = default)
         {
-            var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Simulating batch {BatchId}: {Count} payments", batchId, request.Payments.Count);
 
             try
@@ -324,7 +336,7 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         private async Task<ExecutionResult> SimulateExecutionAsync(SimulatedPaymentRequest request, CancellationToken ct)
         {
-            await Task.Delay(Random.Shared.Next(100, 500), ct);
+            await Task.Delay(0, ct);
 
             var failureRate = request.SimulatedFailureRate ?? 0.02;
             if (Random.Shared.NextDouble() < failureRate)

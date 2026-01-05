@@ -181,18 +181,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("sync")]
         public async Task<IActionResult> SyncLedger([FromBody] LedgerSyncRequest request)
         {
+            var systemResults = new List<object>();
             try
             {
-                var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                
-                var systemResults = request.IncludeSystems.Select(system => new
-                {
-                    system,
-                    status = "SYNCED",
-                    recordsProcessed = new Random().Next(1000, 10000),
-                    syncTime = $"{new Random().Next(50, 500)}ms"
-                }).ToList();
+                // PRODUCTION: Sync ID generation and metrics require real KoreID service and monitoring integration
+                throw new InvalidOperationException("Ledger sync requires real KoreID service integration for sync ID generation and real monitoring service for metrics. No Guid.NewGuid() sync IDs or Random() metrics allowed in production.");
 
+                var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 return Ok(new
                 {
                     success = true,

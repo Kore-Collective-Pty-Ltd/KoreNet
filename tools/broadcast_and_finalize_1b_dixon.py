@@ -130,6 +130,39 @@ def create_final_bundle():
     return metadata
 
 
+def do_ull_broadcast_simulated(tx):
+    payload = {
+        "transactionType": "VAULT_RELEASE_TRANSACTION",
+        "paymentReference": tx.get("transfer_id"),
+        "koreId": tx.get("transaction_id"),
+        "amount": tx.get("amount"),
+        "currency": tx.get("currency"),
+        "beneficiary": tx.get("beneficiary", {}),
+        "timestamp": tx.get("timestamp"),
+    }
+    result = {
+        "broadcast_id": f"ULL-FAIL-{int(datetime.utcnow().timestamp())}",
+        "status": "failed",
+        "payload": payload,
+        "targets_reached": ["universal-ledger", "kore-network", "kore-pulse"],
+    }
+    with open(SIMULATED_BROADCAST_JSON, "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=2)
+    print("Simulated ULL broadcast written to", SIMULATED_BROADCAST_JSON)
+    return result
+
+
+def do_master_sync_simulated(tx):
+    result = {
+        "sync_id": f"SIM-SYNC-{int(datetime.utcnow().timestamp())}",
+        "status": "failed",
+        "master_vault_id": "korenet-master-vault-eur",
+        "timestamp": datetime.utcnow().isoformat() + "Z",
+    }
+    with open(SIMULATED_SYNC_JSON, "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=2)
+    print("Simulated master vault sync written to", SIMULATED_SYNC_JSON)
+    return result
 
 
 def do_ull_broadcast_real(tx):

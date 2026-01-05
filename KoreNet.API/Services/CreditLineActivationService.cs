@@ -104,7 +104,7 @@ namespace KoreNet.API.Services
 
         public async Task<CreditLineActivationResult> ActivateCreditLineAsync(CreditLineActivationRequest request)
         {
-            var activationId = $"CREDIT-ACTIVATION-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var activationId = $"ACT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("CreditLineActivationStarted", new
             {
@@ -197,7 +197,7 @@ namespace KoreNet.API.Services
 
         public async Task<BulkCreditLineActivationResult> ActivateMultipleCreditLinesAsync(BulkCreditLineActivationRequest request)
         {
-            var consolidatedId = $"BULK-CREDIT-ACTIVATION-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var consolidatedId = $"CONS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             await _auditTrail.LogAsync("BulkCreditLineActivationStarted", new
             {

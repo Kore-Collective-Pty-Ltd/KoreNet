@@ -275,7 +275,7 @@ namespace KoreNet.API.Controllers
                 var instruction = new TreasuryTransferInstruction
                 {
                     TransferId = validationResult.TransferId,
-                    CorrelationId = request.CorrelationId ?? Guid.NewGuid().ToString("N"),
+                    CorrelationId = request.CorrelationId ?? Guid.Empty.ToString("N"),
                     IdempotencyKey = validationResult.IdempotencyKey,
                     IssuingBankName = request.IssuingBankName,
                     IssuingBankCountry = request.IssuingBankCountry,

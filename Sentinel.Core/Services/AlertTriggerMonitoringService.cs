@@ -67,7 +67,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            alert.Id = Guid.NewGuid();
+            alert.Id = Guid.Empty;
             alert.CreatedAt = DateTime.UtcNow;
             alert.IsActive = true;
 
@@ -150,7 +150,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            trigger.Id = Guid.NewGuid();
+            trigger.Id = Guid.Empty;
             trigger.CreatedAt = DateTime.UtcNow;
             trigger.IsActive = true;
 
@@ -177,7 +177,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
 
             var execution = new TriggerExecution
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 TriggerId = triggerId,
                 ExecutedAt = DateTime.UtcNow,
                 Context = System.Text.Json.JsonSerializer.Serialize(context),
@@ -238,7 +238,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            entity.Id = Guid.NewGuid();
+            entity.Id = Guid.Empty;
             entity.AddedAt = DateTime.UtcNow;
             entity.IsActive = true;
 
@@ -279,7 +279,9 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
 
 public class AlertDefinition
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string AlertType { get; set; } = string.Empty;
@@ -292,7 +294,9 @@ public class AlertDefinition
 
 public class TriggerDefinition
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string TriggerType { get; set; } = string.Empty;
@@ -304,7 +308,9 @@ public class TriggerDefinition
 
 public class AlertExecution
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public Guid AlertId { get; set; }
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
     public string Context { get; set; } = string.Empty;
@@ -313,7 +319,9 @@ public class AlertExecution
 
 public class TriggerExecution
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public Guid TriggerId { get; set; }
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
     public string Context { get; set; } = string.Empty;
@@ -324,7 +332,9 @@ public class TriggerExecution
 
 public class WatchlistEntity
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string Name { get; set; } = string.Empty;
     public string EntityType { get; set; } = string.Empty;
     public string Identifier { get; set; } = string.Empty;

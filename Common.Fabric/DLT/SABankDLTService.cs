@@ -103,7 +103,7 @@ namespace Common.Fabric.DLT
 
                 var result = new DLTAnchorResult
                 {
-                    AnchorId = Guid.NewGuid().ToString(),
+                    AnchorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AnchorHash = anchorResult.AnchorHash,
                     TransactionId = anchorResult.TxId,
                     KoreId = koreId,
@@ -194,7 +194,7 @@ namespace Common.Fabric.DLT
 
                 var result = new DLTAnchorResult
                 {
-                    AnchorId = Guid.NewGuid().ToString(),
+                    AnchorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AnchorHash = anchorResult.AnchorHash,
                     TransactionId = anchorResult.TxId,
                     KoreId = koreId,
@@ -337,7 +337,7 @@ namespace Common.Fabric.DLT
         {
             var bank = _bankRegistry.GetBankBySwiftCode(bankSwiftCode);
             var timestamp = DateTimeOffset.UtcNow;
-            var certId = $"SARB-CERT-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var certId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var certificate = new
             {
@@ -351,8 +351,8 @@ namespace Common.Fabric.DLT
                 validUntil = timestamp.AddDays(30),
                 compliance = new
                 {
-                    sarbApproval = $"SARB-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}",
-                    ficCompliance = $"FIC-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}",
+                    sarbApproval = "PENDING-ID",
+                    ficCompliance = "PENDING-ID",
                     amlScreening = "PASSED",
                     kycVerification = "VERIFIED",
                     sanctionsCheck = "CLEARED",

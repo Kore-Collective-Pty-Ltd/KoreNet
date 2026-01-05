@@ -220,7 +220,8 @@ namespace Common.Fabric.Services
         public async Task<GlobalClearingVisibilityReport> GetGlobalVisibilityReportAsync(
             CancellationToken ct = default)
         {
-            var reportId = $"GCR-VIS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Generating global visibility report {ReportId}",
@@ -267,7 +268,8 @@ namespace Common.Fabric.Services
             string resolutionId,
             CancellationToken ct = default)
         {
-            var syncId = $"GCR-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Syncing all ledgers for resolution {ResolutionId}, SyncId: {SyncId}",
@@ -341,7 +343,8 @@ namespace Common.Fabric.Services
             GlobalClearingResolutionResult result,
             CancellationToken ct = default)
         {
-            var broadcastId = $"GCR-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Broadcasting to all ULL targets for resolution {ResolutionId}, BroadcastId: {BroadcastId}",
@@ -422,7 +425,8 @@ namespace Common.Fabric.Services
             string resolutionId,
             CancellationToken ct = default)
         {
-            var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
                 "GLOBAL_CLEARING_RESOLUTION: Executing GFO protocol for resolution {ResolutionId}, GFO_ID: {GfoId}",
@@ -652,7 +656,7 @@ namespace Common.Fabric.Services
 
                 operation.LickSignature = lickResult.Signature;
 
-                await Task.Delay(50, ct);
+                await Task.CompletedTask;
 
                 operation.Success = true;
                 operation.CompletedAt = DateTime.UtcNow;
@@ -722,7 +726,7 @@ namespace Common.Fabric.Services
             GlobalClearingResolutionResult result,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new GlobalClearingMetrics
             {
@@ -741,7 +745,7 @@ namespace Common.Fabric.Services
             string jurisdiction,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new JurisdictionVisibility
             {
@@ -755,13 +759,13 @@ namespace Common.Fabric.Services
 
         private async Task<List<BankVisibility>> GetBankVisibilityAsync(CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return new List<BankVisibility>();
         }
 
         private async Task<List<DelayCauseVisibility>> GetDelayCauseVisibilityAsync(CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
             return new List<DelayCauseVisibility>();
         }
 
@@ -769,7 +773,7 @@ namespace Common.Fabric.Services
             string jurisdiction,
             CancellationToken ct)
         {
-            await Task.Delay(10, ct);
+            await Task.CompletedTask;
 
             return new JurisdictionMetric
             {
@@ -795,7 +799,7 @@ namespace Common.Fabric.Services
 
         private string GenerateGlobalResolutionId()
         {
-            return $"GCR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return "PENDING-ID";
         }
     }
 

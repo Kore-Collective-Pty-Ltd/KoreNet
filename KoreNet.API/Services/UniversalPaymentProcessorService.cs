@@ -52,7 +52,8 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentProcessorResult> ProcessPaymentAsync(string processorName, PaymentProcessorRequest request)
         {
-            var operationId = Guid.NewGuid().ToString();
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -90,7 +91,6 @@ namespace KoreNet.API.Services
                 var jsonPayload = JsonSerializer.Serialize(paymentPayload);
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var signature = _lickSigner.Sign(jsonPayload, ts);
-                var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/payments");
                 httpRequest.Headers.Add("x-lick-ts", ts.ToString());
@@ -185,7 +185,8 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentProcessorRefundResult> ProcessRefundAsync(string processorName, string transactionId, decimal amount)
         {
-            var operationId = Guid.NewGuid().ToString();
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -219,7 +220,6 @@ namespace KoreNet.API.Services
                 var jsonPayload = JsonSerializer.Serialize(refundPayload);
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var signature = _lickSigner.Sign(jsonPayload, ts);
-                var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/refunds");
                 httpRequest.Headers.Add("x-lick-ts", ts.ToString());
@@ -280,6 +280,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentProcessorHealthResult> CheckProcessorHealthAsync(string processorName)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedProcessors.ContainsKey(processorName))
@@ -306,7 +307,6 @@ namespace KoreNet.API.Services
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var payload = JsonSerializer.Serialize(new { health_check = true });
                 var signature = _lickSigner.Sign(payload, ts);
-                var traceId = Guid.NewGuid().ToString();
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/health");
                 httpRequest.Headers.Add("x-lick-ts", ts.ToString());

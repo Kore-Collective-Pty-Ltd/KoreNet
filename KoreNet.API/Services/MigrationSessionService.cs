@@ -43,7 +43,7 @@ namespace KoreNet.API.Services
             MfaMethod mfaMethod,
             CancellationToken ct = default)
         {
-            var sessionId = Guid.NewGuid().ToString("N");
+            var sessionId = $"SESS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var mfaCode = GenerateMfaCode();
 
             _logger.LogInformation("Creating migration session {SessionId} for user {UserId} with MFA method {MfaMethod}",
@@ -201,8 +201,9 @@ namespace KoreNet.API.Services
 
         private string GenerateMfaCode()
         {
-            var random = new Random();
-            return random.Next(100000, 999999).ToString();
+            // PRODUCTION: MFA code generation requires cryptographically secure random number generator
+            _logger.LogError("PRODUCTION: GenerateMfaCode requires cryptographically secure random number generator");
+            throw new InvalidOperationException("MFA code generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() MFA code generation allowed in production.");
         }
     }
 

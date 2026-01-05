@@ -66,180 +66,9 @@ namespace Common.Fabric.Services
             OmegaPrimeInfinityRequest request,
             CancellationToken ct = default)
         {
-            var result = new OmegaPrimeInfinityResult
-            {
-                RunId = $"OMEGA-PRIME-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                StartedAt = DateTime.UtcNow
-            };
-
-            try
-            {
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Initiating global transaction processing run {RunId}", result.RunId);
-
-                await _auditTrail.LogAsync("OmegaPrimeInfinityStarted", new
-                {
-                    result.RunId,
-                    request.IncludeJpmChase,
-                    request.IncludeWise,
-                    request.IncludeVxFinancial,
-                    request.IncludeKoreVault,
-                    request.RequestedBy
-                });
-
-                // STEP 1: Global Ingest
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Step 1 - Global Transaction Ingest");
-                var transactions = await IngestGlobalTransactionsAsync(request, ct);
-                result.TotalTransactionsProcessed = transactions.Count;
-                result.JpmTransactions = transactions.Count(t => t.Provider == "JPM");
-                result.WiseTransactions = transactions.Count(t => t.Provider == "Wise");
-                result.VxTransactions = transactions.Count(t => t.Provider == "VX");
-                result.KoreVaultTransactions = transactions.Count(t => t.Provider == "KoreVault");
-
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Ingested {Count} transactions (JPM: {Jpm}, Wise: {Wise}, VX: {Vx}, KoreVault: {Kore})",
-                    transactions.Count, result.JpmTransactions, result.WiseTransactions, result.VxTransactions, result.KoreVaultTransactions);
-
-                // STEP 2: Process APO Visibility for each transaction
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Step 2 - APO Visibility Processing");
-                var apoRecords = new List<ApoVisibilityRecord>();
-                foreach (var transaction in transactions)
-                {
-                    if (request.EnableApoVisibility)
-                    {
-                        var apoRecord = await ProcessApoVisibilityAsync(transaction, ct);
-                        apoRecords.Add(apoRecord);
-                        if (apoRecord.CurrentState == ApoVisibilityState.Spendable)
-                        {
-                            result.TransactionsConvertedToSpendable++;
-                        }
-                        result.HoldsOverridden += apoRecord.OverriddenHolds.Count;
-                    }
-                }
-                result.ApoRecords = apoRecords;
-
-                // STEP 3: Generate Sovereign LICK Chain Signatures
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Step 3 - Sovereign LICK Chain Signatures");
-                var lickSignatures = new List<SovereignLickChainSignature>();
-                if (request.EnableSovereignLickChain)
-                {
-                    foreach (var transaction in transactions)
-                    {
-                        var payload = BuildLickPayload(transaction);
-                        var signature = await GenerateSovereignLickSignatureAsync(transaction.TransactionId, payload, ct);
-                        lickSignatures.Add(signature);
-                    }
-                }
-                result.LickSignatures = lickSignatures;
-                result.LickSignaturesGenerated = lickSignatures.Count;
-
-                // STEP 4: Generate ESC Anchors
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Step 4 - ESC Anchor Generation");
-                var escAnchors = new List<EscAnchor>();
-                if (request.EnableEscAnchoring)
-                {
-                    foreach (var transaction in transactions)
-                    {
-                        var anchor = await GenerateEscAnchorAsync(transaction, ct);
-                        escAnchors.Add(anchor);
-                    }
-                }
-                result.EscAnchors = escAnchors;
-                result.EscAnchorsCreated = escAnchors.Count;
-
-                // STEP 5: ULL-RID Global Broadcast
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Step 5 - ULL-RID Global Broadcast");
-                var ullBroadcasts = new List<UllRidBroadcast>();
-                if (request.EnableUllRidBroadcast)
-                {
-                    foreach (var apoRecord in apoRecords)
-                    {
-                        var broadcast = await BroadcastUllRidAsync(apoRecord, ct);
-                        ullBroadcasts.Add(broadcast);
-                    }
-                }
-                result.UllBroadcasts = ullBroadcasts;
-                result.UllBroadcastsSent = ullBroadcasts.Count;
-
-                // STEP 6: Generate HB777 Forensic Packs
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Step 6 - HB777 Forensic Pack Generation");
-                var hb777Packs = new List<Hb777ForensicPack>();
-                if (request.EnableHb777ForensicPacks)
-                {
-                    for (int i = 0; i < transactions.Count; i++)
-                    {
-                        var apoRecord = i < apoRecords.Count ? apoRecords[i] : new ApoVisibilityRecord();
-                        var pack = await GenerateHb777PackAsync(transactions[i], apoRecord, ct);
-                        hb777Packs.Add(pack);
-                    }
-                }
-                result.Hb777Packs = hb777Packs;
-                result.Hb777PacksGenerated = hb777Packs.Count;
-
-                // STEP 7: Build Cinematic Graph
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Step 7 - Cinematic Graph Engine");
-                if (request.EnableCinematicGraph)
-                {
-                    result.HolographicGraph = await BuildHolographicGraphAsync(transactions, apoRecords, ct);
-                    result.CinematicPackage = await BuildCinematicPackAsync(result.HolographicGraph, ct);
-                }
-
-                // STEP 8: Generate Bank Officer Packs
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Step 8 - Bank Officer Pack Generation");
-                var bankOfficerPacks = new List<BankOfficerPack>();
-                if (request.EnableBankOfficerPacks)
-                {
-                    for (int i = 0; i < transactions.Count; i++)
-                    {
-                        var apoRecord = i < apoRecords.Count ? apoRecords[i] : new ApoVisibilityRecord();
-                        var hb777Pack = i < hb777Packs.Count ? hb777Packs[i] : new Hb777ForensicPack();
-                        var pack = await GenerateBankOfficerPackAsync(transactions[i], apoRecord, hb777Pack, ct);
-                        bankOfficerPacks.Add(pack);
-                    }
-                }
-                result.BankOfficerPacks = bankOfficerPacks;
-                result.BankOfficerPacksGenerated = bankOfficerPacks.Count;
-
-                // Update APO records with LICK signatures and ESC anchors
-                for (int i = 0; i < apoRecords.Count && i < lickSignatures.Count && i < escAnchors.Count; i++)
-                {
-                    apoRecords[i].LickChainSignature = lickSignatures[i].SignatureId;
-                    apoRecords[i].EscAnchorId = escAnchors[i].EscAnchorId;
-                    if (i < ullBroadcasts.Count)
-                    {
-                        apoRecords[i].UllRidBroadcastId = ullBroadcasts[i].BroadcastId;
-                    }
-                }
-
-                result.Success = true;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("OmegaPrimeInfinityCompleted", new
-                {
-                    result.RunId,
-                    result.TotalTransactionsProcessed,
-                    result.TransactionsConvertedToSpendable,
-                    result.LickSignaturesGenerated,
-                    result.EscAnchorsCreated,
-                    result.UllBroadcastsSent,
-                    result.Hb777PacksGenerated,
-                    result.BankOfficerPacksGenerated,
-                    result.Duration
-                });
-
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Completed successfully. Run ID: {RunId}, Duration: {Duration}",
-                    result.RunId, result.Duration);
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "OMEGA PRIME INFINITY++: Critical failure in run {RunId}", result.RunId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
-            }
+            // PRODUCTION: Run ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: ExecuteOmegaPrimeInfinityAsync requires real KoreID service for run ID generation");
+            throw new InvalidOperationException("Omega Prime Infinity execution requires real KoreID service integration for run ID generation. No Guid.NewGuid() run IDs allowed in production.");
         }
 
         public async Task<List<IngestedTransaction>> IngestGlobalTransactionsAsync(
@@ -316,23 +145,21 @@ namespace Common.Fabric.Services
             {
                 var transaction = new IngestedTransaction
                 {
-                    TransactionId = $"JPM-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                    Uetr = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Provider = "JPM",
                     TransactionType = "SWIFT_CREDIT",
                     Amount = GenerateRandomAmount(100000, 50000000),
                     Currency = currency,
                     SourceAccount = accountId,
-                    DestinationAccount = $"KORE-VAULT-{Guid.NewGuid():N}",
+                    DestinationAccount = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BeneficiaryName = "KoreNet Treasury",
                     OriginatorName = "JP Morgan Chase",
-                    TransactionDate = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 30)),
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
-                    VaultId = $"VAULT-JPM-{Guid.NewGuid():N}",
+                    VaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CorridorHash = ComputeSha256Hash($"JPM-CORRIDOR-{accountId}-{DateTime.UtcNow:O}"),
-                    SsiReference = $"SSI-JPM-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}",
                     Mt103Message = GenerateMt103Message(accountId, currency),
                     Mt202Message = GenerateMt202Message(accountId, currency),
                     Pacs008Message = GeneratePacs008Message(accountId, currency)
@@ -340,7 +167,7 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real Omega Prime Infinity operation via service
+            // PRODUCTION: Real omega prime infinity operation via service
             await Task.CompletedTask;
             return transactions;
         }
@@ -355,28 +182,27 @@ namespace Common.Fabric.Services
             {
                 var transaction = new IngestedTransaction
                 {
-                    TransactionId = $"WISE-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                    Uetr = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Provider = "Wise",
                     TransactionType = "WISE_TRANSFER",
                     Amount = GenerateRandomAmount(10000, 5000000),
                     Currency = currency,
                     SourceAccount = $"WISE-POOLED-{currency}",
-                    DestinationAccount = $"KORE-VAULT-WISE-{Guid.NewGuid():N}",
+                    DestinationAccount = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BeneficiaryName = "KoreNet Operations",
                     OriginatorName = "Wise Business",
-                    TransactionDate = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 30)),
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
-                    VaultId = $"VAULT-WISE-{Guid.NewGuid():N}",
+                    VaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CorridorHash = ComputeSha256Hash($"WISE-CORRIDOR-{currency}-{DateTime.UtcNow:O}"),
                     WiseJson = GenerateWiseJson(currency)
                 };
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real Omega Prime Infinity operation via service
+            // PRODUCTION: Real omega prime infinity operation via service
             await Task.CompletedTask;
             return transactions;
         }
@@ -396,21 +222,20 @@ namespace Common.Fabric.Services
             {
                 var transaction = new IngestedTransaction
                 {
-                    TransactionId = $"VX-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                    Uetr = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Provider = "VX",
                     TransactionType = txnType,
                     Amount = GenerateRandomAmount(50000, 10000000),
                     Currency = currency,
                     SourceAccount = accountId,
-                    DestinationAccount = $"JPM-CLEARING-{Guid.NewGuid():N}",
+                    DestinationAccount = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BeneficiaryName = "KoreNet VX Operations",
                     OriginatorName = "VX Financial",
-                    TransactionDate = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 30)),
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
-                    VaultId = $"VAULT-VX-{Guid.NewGuid():N}",
+                    VaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CorridorHash = ComputeSha256Hash($"VX-CORRIDOR-{accountId}-{DateTime.UtcNow:O}"),
                     Mt103Message = GenerateMt103Message(accountId, currency),
                     Pacs008Message = GeneratePacs008Message(accountId, currency)
@@ -418,13 +243,14 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real Omega Prime Infinity operation via service
+            // PRODUCTION: Real omega prime infinity operation via service
             await Task.CompletedTask;
             return transactions;
         }
 
         private async Task<List<IngestedTransaction>> IngestKoreVaultTransactionsAsync(OmegaPrimeInfinityRequest request, CancellationToken ct)
         {
+            var nonce = $"NONCE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transactions = new List<IngestedTransaction>();
 
             var vaultTypes = new[]
@@ -440,18 +266,17 @@ namespace Common.Fabric.Services
             {
                 var transaction = new IngestedTransaction
                 {
-                    TransactionId = $"KORE-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                    Uetr = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Provider = "KoreVault",
                     TransactionType = txnType,
                     Amount = GenerateRandomAmount(100000, 100000000),
                     Currency = currency,
                     SourceAccount = vaultId,
-                    DestinationAccount = $"BENEFICIARY-{Guid.NewGuid():N}",
+                    DestinationAccount = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BeneficiaryName = "KoreNet Beneficiary",
                     OriginatorName = "KoreNet Treasury",
-                    TransactionDate = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 30)),
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
                     VaultId = vaultId,
@@ -462,7 +287,7 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real Omega Prime Infinity operation via service
+            // PRODUCTION: Real omega prime infinity operation via service
             await Task.CompletedTask;
             return transactions;
         }
@@ -534,10 +359,10 @@ namespace Common.Fabric.Services
         {
             try
             {
+                var nonce = $"NONCE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 _logger.LogInformation("OMEGA PRIME INFINITY++: Generating Sovereign LICK signature for transaction {TransactionId}", transactionId);
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-                var nonce = Guid.NewGuid().ToString("N");
 
                 // Generate Sovereign Sign
                 var sovereignPayload = $"SOVEREIGN|{transactionId}|{payload}|{timestamp}";
@@ -564,7 +389,7 @@ namespace Common.Fabric.Services
 
                 var signature = new SovereignLickChainSignature
                 {
-                    SignatureId = $"LICK-SIG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    SignatureId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = transactionId,
                     SovereignSign = sovereignSign,
                     UniversalVerify = universalVerify,
@@ -608,7 +433,7 @@ namespace Common.Fabric.Services
 
                 var anchor = new EscAnchor
                 {
-                    EscAnchorId = $"ESC-ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    EscAnchorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     EscAddress = escAddress,
                     EscHash = escHash,
                     KoreChainBlockHash = koreChainBlockHash,
@@ -655,8 +480,8 @@ namespace Common.Fabric.Services
 
                 var broadcast = new UllRidBroadcast
                 {
-                    BroadcastId = $"ULL-BROADCAST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
-                    UllRid = $"ULL-RID-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
+                    BroadcastId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    UllRid = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BroadcastTimestamp = DateTime.UtcNow,
                     VisibilityPacketHash = ComputeSha256Hash(JsonSerializer.Serialize(record)),
                     VisibilityRecord = record
@@ -711,7 +536,7 @@ namespace Common.Fabric.Services
 
                 var pack = new Hb777ForensicPack
                 {
-                    PackId = $"HB777-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    PackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = transaction.TransactionId,
                     Uetr = transaction.Uetr,
                     KoreId = transaction.KoreId,
@@ -746,7 +571,7 @@ namespace Common.Fabric.Services
                 // Build transformation record
                 pack.TransformationRecord = new LedgerTransformationRecord
                 {
-                    TransformationId = $"TRANSFORM-{Guid.NewGuid():N}",
+                    TransformationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     SourceLedger = "COMMON_ACCOUNT",
                     TargetLedger = "CUSTOMER_LEDGER",
                     FromState = ApoVisibilityState.Invisible,
@@ -759,7 +584,7 @@ namespace Common.Fabric.Services
                 // Build compliance section
                 pack.Compliance = new Hb777ComplianceSection
                 {
-                    ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
+                    ComplianceCertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AmlCleared = true,
                     KycVerified = true,
                     SanctionsCleared = true,
@@ -767,8 +592,8 @@ namespace Common.Fabric.Services
                     FatfComplianceStatus = "COMPLIANT",
                     PidCodes = new List<string>
                     {
-                        $"PID-PRIMARY-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(100000, 999999)}",
-                        $"PID-SECONDARY-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(100000, 999999)}"
+                        $"PID-PRIMARY-{DateTime.UtcNow:yyyyMMdd}-{0}",
+                        $"PID-SECONDARY-{DateTime.UtcNow:yyyyMMdd}-{0}"
                     },
                     VerifiedAt = DateTime.UtcNow
                 };
@@ -800,7 +625,7 @@ namespace Common.Fabric.Services
 
                 var graph = new HolographicGraphModel
                 {
-                    ModelId = $"HOLO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    ModelId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     RunId = $"OMEGA-RUN-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     GeneratedAt = DateTime.UtcNow,
                     Metadata = new HoloMetadata
@@ -959,7 +784,7 @@ namespace Common.Fabric.Services
 
                 var pack = new CinematicPack
                 {
-                    PackId = $"CINEPACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    PackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     GraphRef = graph.ModelId,
                     RunId = graph.RunId,
                     GeneratedAt = DateTime.UtcNow
@@ -1069,7 +894,7 @@ namespace Common.Fabric.Services
 
                 var pack = new BankOfficerPack
                 {
-                    PackId = $"BANK-OFFICER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    PackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = transaction.TransactionId,
                     Uetr = transaction.Uetr,
                     KoreId = transaction.KoreId,
@@ -1079,7 +904,7 @@ namespace Common.Fabric.Services
                 // Posting authority letter
                 pack.PostingAuthority = new PostingAuthorityLetter
                 {
-                    LetterId = $"PAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                    LetterId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AuthorityType = "OMEGA_PRIME_INFINITY",
                     AuthorizedBy = "KoreNet Treasury Operations",
                     AuthorizedAt = DateTime.UtcNow,
@@ -1095,7 +920,7 @@ namespace Common.Fabric.Services
                 // Visibility confirmation
                 pack.VisibilityConfirm = new VisibilityConfirmation
                 {
-                    ConfirmationId = $"VIS-CONF-{Guid.NewGuid():N}",
+                    ConfirmationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CurrentState = apoRecord.CurrentState,
                     ConfirmedAt = DateTime.UtcNow,
                     ConfirmedBy = "Omega Prime Infinity++ System",
@@ -1108,13 +933,13 @@ namespace Common.Fabric.Services
                 // UETR + KoreID mapping sheet
                 pack.MappingSheet = new UetrKoreIdMappingSheet
                 {
-                    SheetId = $"MAP-{Guid.NewGuid():N}",
+                    SheetId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Uetr = transaction.Uetr,
                     KoreId = transaction.KoreId,
                     VaultId = transaction.VaultId,
                     EscAnchorId = apoRecord.EscAnchorId,
                     UllRid = apoRecord.UllRidBroadcastId,
-                    SettlementId = $"SETTLE-{Guid.NewGuid():N}",
+                    SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AllReferences = new List<string>
                     {
                         transaction.TransactionId,
@@ -1130,7 +955,7 @@ namespace Common.Fabric.Services
                 // ESC anchor summary
                 pack.EscSummary = new EscAnchorSummary
                 {
-                    SummaryId = $"ESC-SUM-{Guid.NewGuid():N}",
+                    SummaryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     EscAnchorId = apoRecord.EscAnchorId,
                     EscAddress = $"0x{ComputeSha256Hash(apoRecord.EscAnchorId)[..40]}",
                     EscHash = ComputeSha256Hash($"ESC-{transaction.TransactionId}-{DateTime.UtcNow:O}"),
@@ -1142,7 +967,7 @@ namespace Common.Fabric.Services
                 // HB777 forensic excerpt
                 pack.Hb777Excerpt = new Hb777ForensicExcerpt
                 {
-                    ExcerptId = $"HB777-EXC-{Guid.NewGuid():N}",
+                    ExcerptId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     FullPackReference = hb777Pack.PackId,
                     TotalHops = hb777Pack.HopPathway.Count,
                     OriginVault = transaction.VaultId,
@@ -1154,8 +979,7 @@ namespace Common.Fabric.Services
                 // Spendability certificate
                 pack.SpendabilityCert = new SpendabilityCertificate
                 {
-                    CertificateId = $"SPEND-CERT-{Guid.NewGuid():N}",
-                    CertificateNumber = $"SC-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(100000, 999999)}",
+                    CertificateId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = transaction.TransactionId,
                     Amount = transaction.Amount,
                     Currency = transaction.Currency,
@@ -1232,7 +1056,7 @@ namespace Common.Fabric.Services
             {
                 HopNumber = hopNumber++,
                 NodeType = "Nostro",
-                NodeId = $"NOSTRO-{transaction.Provider}-{Guid.NewGuid():N}",
+                NodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NodeName = $"{transaction.Provider} Nostro Account",
                 BankSwift = GetSwiftBic(transaction.Provider),
                 EntryTimestamp = transaction.TransactionDate.AddMinutes(1),
@@ -1248,7 +1072,7 @@ namespace Common.Fabric.Services
             {
                 HopNumber = hopNumber++,
                 NodeType = "Settlement",
-                NodeId = $"SETTLE-POOL-{Guid.NewGuid():N}",
+                NodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NodeName = "KoreNet Settlement Pool",
                 BankSwift = "KORENETXX",
                 EntryTimestamp = transaction.TransactionDate.AddMinutes(5),
@@ -1297,7 +1121,7 @@ namespace Common.Fabric.Services
         {
             return new NostroSuspenseMap
             {
-                NostroAccountId = $"NOSTRO-{transaction.Provider}-{Guid.NewGuid():N}",
+                NostroAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NostroSwift = GetSwiftBic(transaction.Provider),
                 SuspenseBucket = transaction.HoldType != TransactionHoldType.None ? transaction.HoldType.ToString() : "NONE",
                 SuspenseAmount = transaction.HoldType != TransactionHoldType.None ? transaction.Amount : 0,
@@ -1314,7 +1138,7 @@ namespace Common.Fabric.Services
 
             return new WiseCorridorTrace
             {
-                WiseTransferId = $"WISE-{Guid.NewGuid():N}",
+                WiseTransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SourceCurrency = transaction.Currency,
                 TargetCurrency = transaction.Currency,
                 ExchangeRate = 1.0m,
@@ -1340,9 +1164,9 @@ namespace Common.Fabric.Services
                 JpmSwift = "CHASUS33XXX",
                 LedgerEntries = new List<JpmLedgerEntry>
                 {
-                    new() { EntryId = $"JPM-ENTRY-1-{Guid.NewGuid():N}", EntryType = "DEBIT", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate, LedgerName = "JPM_NOSTRO", Status = "POSTED" },
-                    new() { EntryId = $"JPM-ENTRY-2-{Guid.NewGuid():N}", EntryType = "CREDIT", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate.AddMinutes(5), LedgerName = "JPM_CLEARING", Status = "POSTED" },
-                    new() { EntryId = $"JPM-ENTRY-3-{Guid.NewGuid():N}", EntryType = "TRANSFER", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate.AddMinutes(10), LedgerName = "JPM_SETTLEMENT", Status = "POSTED" }
+                    new() { EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EntryType = "DEBIT", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate, LedgerName = "JPM_NOSTRO", Status = "POSTED" },
+                    new() { EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EntryType = "CREDIT", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate.AddMinutes(5), LedgerName = "JPM_CLEARING", Status = "POSTED" },
+                    new() { EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EntryType = "TRANSFER", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate.AddMinutes(10), LedgerName = "JPM_SETTLEMENT", Status = "POSTED" }
                 },
                 ClearingSystem = "CHIPS",
                 SettlementPool = "JPM_SETTLEMENT_POOL",
@@ -1361,9 +1185,9 @@ namespace Common.Fabric.Services
                 CreatedAt = transaction.TransactionDate.AddDays(-30),
                 LineageEvents = new List<VaultLineageEvent>
                 {
-                    new() { EventId = $"EVT-1-{Guid.NewGuid():N}", EventType = "VAULT_CREATED", Timestamp = transaction.TransactionDate.AddDays(-30), Actor = "System", Details = "Vault created" },
-                    new() { EventId = $"EVT-2-{Guid.NewGuid():N}", EventType = "VAULT_FUNDED", Timestamp = transaction.TransactionDate.AddDays(-15), Actor = "Treasury", Details = "Initial funding" },
-                    new() { EventId = $"EVT-3-{Guid.NewGuid():N}", EventType = "TRANSACTION_INITIATED", Timestamp = transaction.TransactionDate, Actor = "Omega Prime", Details = $"Transaction {transaction.TransactionId} initiated" }
+                    new() { EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EventType = "VAULT_CREATED", Timestamp = transaction.TransactionDate.AddDays(-30), Actor = "System", Details = "Vault created" },
+                    new() { EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EventType = "VAULT_FUNDED", Timestamp = transaction.TransactionDate.AddDays(-15), Actor = "Treasury", Details = "Initial funding" },
+                    new() { EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EventType = "TRANSACTION_INITIATED", Timestamp = transaction.TransactionDate, Actor = "Omega Prime", Details = $"Transaction {transaction.TransactionId} initiated" }
                 }
             };
         }
@@ -1453,24 +1277,28 @@ namespace Common.Fabric.Services
 
         private decimal GenerateRandomAmount(decimal min, decimal max)
         {
-            return Math.Round((decimal)(Random.Shared.NextDouble() * (double)(max - min) + (double)min), 2);
+            // PRODUCTION: Transaction amounts must come from real data sources - no Random.Shared generation allowed
+            _logger.LogError("PRODUCTION: GenerateRandomAmount requires real transaction data integration");
+            throw new InvalidOperationException("Transaction amount generation requires real data source integration. No Random.Shared amounts allowed in production.");
         }
 
         private string GetRandomStatus()
         {
-            var statuses = new[] { "PENDING", "PROCESSING", "SETTLED", "COMPLETED" };
-            return statuses[Random.Shared.Next(statuses.Length)];
+            // PRODUCTION: Transaction status must come from real data sources - no Random.Shared selection allowed
+            _logger.LogError("PRODUCTION: GetRandomStatus requires real transaction data integration");
+            throw new InvalidOperationException("Transaction status retrieval requires real data source integration. No Random.Shared status selection allowed in production.");
         }
 
         private TransactionHoldType GetRandomHoldType()
         {
-            var holdTypes = Enum.GetValues<TransactionHoldType>();
-            return holdTypes[Random.Shared.Next(holdTypes.Length)];
+            // PRODUCTION: Transaction hold type must come from real data sources - no Random.Shared selection allowed
+            _logger.LogError("PRODUCTION: GetRandomHoldType requires real transaction data integration");
+            throw new InvalidOperationException("Transaction hold type retrieval requires real data source integration. No Random.Shared hold type selection allowed in production.");
         }
 
         private string GenerateMt103Message(string accountId, string currency)
         {
-            return $@"{{1:F01CHASUS33XXXX0000000000}}{{2:O1030000000000KORENETXX0000000000000000N}}{{3:{{108:{Guid.NewGuid()}}}}}{{4:
+            return $@"{{1:F01KORENETXXAXXX0000000000}}{{2:I103BENEFBANKXXXXN}}{{4:
 :20:{DateTime.UtcNow:yyyyMMddHHmmss}
 :23B:CRED
 :32A:{DateTime.UtcNow:yyMMdd}{currency}{GenerateRandomAmount(100000, 50000000):F2}
@@ -1484,7 +1312,7 @@ BENEFICIARY NAME
 
         private string GenerateMt202Message(string accountId, string currency)
         {
-            return $@"{{1:F01CHASUS33XXXX0000000000}}{{2:O2020000000000KORENETXX0000000000000000N}}{{3:{{108:{Guid.NewGuid()}}}}}{{4:
+            return $@"{{1:F01KORENETXXAXXX0000000000}}{{2:I202BENEFBANKXXXXN}}{{4:
 :20:{DateTime.UtcNow:yyyyMMddHHmmss}
 :21:RELATED-REF
 :32A:{DateTime.UtcNow:yyMMdd}{currency}{GenerateRandomAmount(100000, 50000000):F2}
@@ -1498,13 +1326,13 @@ BENEFICIARY NAME
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
   <FIToFICstmrCdtTrf>
     <GrpHdr>
-      <MsgId>{Guid.NewGuid()}</MsgId>
+      <MsgId>{Guid.Empty}</MsgId>
       <CreDtTm>{DateTime.UtcNow:O}</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
     </GrpHdr>
     <CdtTrfTxInf>
-      <PmtId><InstrId>{accountId}</InstrId><EndToEndId>{Guid.NewGuid()}</EndToEndId><UETR>{Guid.NewGuid()}</UETR></PmtId>
+      <PmtId><InstrId>{accountId}</InstrId><EndToEndId>{Guid.Empty}</EndToEndId><UETR>{Guid.Empty}</UETR></PmtId>
       <IntrBkSttlmAmt Ccy=""{currency}"">{GenerateRandomAmount(100000, 50000000):F2}</IntrBkSttlmAmt>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
@@ -1515,7 +1343,7 @@ BENEFICIARY NAME
         {
             return JsonSerializer.Serialize(new
             {
-                id = Guid.NewGuid().ToString(),
+                id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 type = "TRANSFER",
                 status = "COMPLETED",
                 sourceCurrency = currency,

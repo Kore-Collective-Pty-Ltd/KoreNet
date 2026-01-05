@@ -182,7 +182,7 @@ namespace KoreNet.API.Services
 
             return new SettlementResult
             {
-                Reference = $"SC_NY_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
+                Reference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Status = "SETTLED",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
@@ -190,12 +190,12 @@ namespace KoreNet.API.Services
 
         private string GenerateNostroAccountNumber(string currency)
         {
-            return $"ZW_NOSTRO_{currency}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         private string GenerateSadcReference()
         {
-            return $"SADC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..12]}";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
     }
 }

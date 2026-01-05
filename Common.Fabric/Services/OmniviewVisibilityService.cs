@@ -66,7 +66,7 @@ namespace Common.Fabric.Services
 
             var report = new OmniviewReport
             {
-                ReportId = Guid.NewGuid().ToString("N").ToUpper(),
+                ReportId = Guid.Empty.ToString("N").ToUpper(),
                 Mode = request.Mode,
                 GeneratedAt = DateTime.UtcNow,
                 CorrelationId = request.CorrelationId
@@ -461,8 +461,8 @@ namespace Common.Fabric.Services
 
     public class OmniviewRequest
     {
+        public string CorrelationId { get; set; } = string.Empty;
         public string Mode { get; set; } = "READ_ONLY";
-        public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
         public string RequestedBy { get; set; } = string.Empty;
         public List<string>? BankFilter { get; set; }
         public List<string>? ChainFilter { get; set; }
@@ -472,7 +472,7 @@ namespace Common.Fabric.Services
 
     public class OmniviewReport
     {
-        public string ReportId { get; set; } = Guid.NewGuid().ToString("N").ToUpper();
+        public string ReportId { get; set; } = string.Empty;
         public string Mode { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; }
         public string CorrelationId { get; set; } = string.Empty;

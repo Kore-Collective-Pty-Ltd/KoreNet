@@ -34,7 +34,7 @@ namespace KoreVault.Master.Services
 
         public async Task<SwiftMT103Result> ProcessMT103MessageAsync(SwiftMT103Request request)
         {
-            var messageId = $"MT103-KORE-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var messageId = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("SwiftMT103ProcessingStarted", new
             {
@@ -109,7 +109,7 @@ namespace KoreVault.Master.Services
 
         public async Task<SwiftRoutingResult> RoutePaymentAsync(SwiftRoutingRequest request)
         {
-            var routingId = Guid.NewGuid().ToString();
+            var routingId = $"ROUTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("SwiftRoutingStarted", new
             {

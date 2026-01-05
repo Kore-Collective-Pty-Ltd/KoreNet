@@ -231,29 +231,9 @@ public class ComplianceController : ControllerBase
 
             _logger.LogInformation("Retrieving audit trail from {StartDate} to {EndDate}", start, end);
 
-            var auditTrail = new
-            {
-                Period = new { Start = start, End = end },
-                TotalEvents = Random.Shared.Next(1000, 5000),
-                EventCategories = new
-                {
-                    Authentication = Random.Shared.Next(100, 500),
-                    DataAccess = Random.Shared.Next(200, 800),
-                    SystemChanges = Random.Shared.Next(50, 200),
-                    ComplianceEvents = Random.Shared.Next(20, 100),
-                    SecurityEvents = Random.Shared.Next(10, 50)
-                },
-                RecentEvents = GenerateAuditEvents(10),
-                IntegrityVerification = new
-                {
-                    Status = "Verified",
-                    LastVerification = DateTime.UtcNow.AddHours(-1),
-                    HashVerification = "All hashes verified",
-                    TamperDetection = "No tampering detected"
-                }
-            };
-
-            return Ok(auditTrail);
+            // PRODUCTION: Audit trail must be retrieved from real audit database - no Random.Shared counts allowed
+            _logger.LogError("PRODUCTION: GetAuditTrail requires real audit database integration");
+            throw new InvalidOperationException("Audit trail retrieval requires real audit database integration. No Random.Shared event counts allowed in production.");
         }
         catch (Exception ex)
         {
@@ -325,30 +305,9 @@ public class ComplianceController : ControllerBase
 
     private List<object> GenerateAuditEvents(int count)
     {
-        var events = new List<object>();
-        var eventTypes = new[] { "Login", "DataAccess", "ConfigChange", "ComplianceCheck", "SecurityAlert" };
-        var users = new[] { 
-            Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? "admin@korenet.cloud", 
-            Environment.GetEnvironmentVariable("OPERATOR_EMAIL") ?? "operator@korenet.cloud", 
-            Environment.GetEnvironmentVariable("AUDITOR_EMAIL") ?? "auditor@korenet.cloud" 
-        };
-
-        for (int i = 0; i < count; i++)
-        {
-            events.Add(new
-            {
-                Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_EVENT_ID"), out var eventId) ? eventId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_EVENT_ID"), out var fallbackEventId) ? fallbackEventId : Guid.Parse("87654321-4321-8765-2109-876543210987"),
-                Timestamp = DateTime.UtcNow.AddMinutes(-Random.Shared.Next(0, int.Parse(Environment.GetEnvironmentVariable("DEMO_TIME_RANGE_MINUTES") ?? "43200"))), // Last 30 days
-                EventType = eventTypes[Random.Shared.Next(eventTypes.Length)],
-                User = users[Random.Shared.Next(users.Length)],
-                Resource = $"Resource_{Random.Shared.Next(1, 100)}",
-                Action = "Access",
-                Result = "Success",
-                IpAddress = $"192.168.1.{Random.Shared.Next(1, 255)}"
-            });
-        }
-
-        return events.OrderByDescending(e => ((dynamic)e).Timestamp).ToList();
+        // PRODUCTION: Audit events must be retrieved from real audit database - no Random.Shared generation allowed
+        _logger.LogError("PRODUCTION: GenerateAuditEvents requires real audit database integration");
+        throw new InvalidOperationException("Audit event generation requires real audit database integration. No Random.Shared event generation allowed in production.");
     }
 }
 

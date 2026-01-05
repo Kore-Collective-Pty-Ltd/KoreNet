@@ -37,7 +37,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
 
         public async Task<LoadTestResult> RunLoadTestAsync(LoadTestRequest request, CancellationToken ct = default)
         {
-            var loadTestId = $"LOAD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             _logger.LogInformation("Starting load test {LoadTestId}: {Users} users, {Requests} requests each",
                 loadTestId, request.ConcurrentUsers, request.RequestsPerUser);
 
@@ -69,7 +71,9 @@ namespace KoreNet.JPM.SimulatorMultiverse.Services
                                 {
                                     SandboxId = request.SandboxId,
                                     PaymentRail = request.PaymentRail,
-                                    Amount = Random.Shared.Next(1000, 100000),
+                                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                                     Currency = "USD",
                                     SenderAccount = $"SENDER-{userIndex}",
                                     ReceiverAccount = $"RECEIVER-{userIndex}"

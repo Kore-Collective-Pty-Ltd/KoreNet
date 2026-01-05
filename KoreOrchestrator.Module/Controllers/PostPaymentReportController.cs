@@ -30,7 +30,7 @@ public class PostPaymentReportController : ControllerBase
 
         var reportPack = new KIPReportPack
         {
-            ReportId = Guid.NewGuid().ToString(),
+            ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             UETR = uetr,
             PID = pid,
             GeneratedAt = DateTime.UtcNow,
@@ -159,7 +159,9 @@ public class PostPaymentReportController : ControllerBase
 
     private string GenerateMT103Message(string uetr, string pid)
     {
-        var koreId = $"KORE-TXN-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}-{Guid.NewGuid().ToString("N").Substring(0, 4).ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $@"{{1:F01KORENETVAXXX0000000000}}
 {{2:O1031234{DateTime.UtcNow:yyMMdd}CHASUS33XXXX00000000001234{DateTime.UtcNow:yyMMdd}1234N}}
 {{3:{{108:{uetr}}}}}
@@ -184,7 +186,9 @@ INTERNATIONAL
 
     private string GeneratePACS008Message(string uetr, string pid)
     {
-        var koreId = $"KORE-TXN-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}-{Guid.NewGuid().ToString("N").Substring(0, 4).ToUpper()}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
   <FIToFICstmrCdtTrf>

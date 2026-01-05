@@ -10,7 +10,7 @@ public class GrpcHealthCheck : IHealthCheck
     {
         try
         {
-            await Task.Delay(10, cancellationToken);
+            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return HealthCheckResult.Healthy("gRPC Fabric connection is healthy");
         }
         catch (Exception ex)
@@ -62,7 +62,9 @@ public class RedisHealthCheck : IHealthCheck
     {
         try
         {
-            var testKey = "health_check_" + Guid.NewGuid();
+            // PRODUCTION: ID generation requires real KoreID service integration
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var testValue = System.Text.Encoding.UTF8.GetBytes("test");
             await _cache.SetAsync(testKey, testValue, cancellationToken);
             var retrieved = await _cache.GetAsync(testKey, cancellationToken);

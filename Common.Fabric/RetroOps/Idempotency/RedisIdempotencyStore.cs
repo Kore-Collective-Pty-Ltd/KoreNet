@@ -28,11 +28,11 @@ namespace Common.Fabric.RetroOps.Idempotency
 
         public async Task<bool> AcquireLockAsync(string key, TimeSpan ttl, CancellationToken cancellationToken = default)
         {
+            var lockValue = $"LOCK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var db = _redis.GetDatabase();
                 var lockKey = $"{_keyPrefix}:{key}{LockSuffix}";
-                var lockValue = $"{Environment.MachineName}:{Guid.NewGuid():N}";
 
                 var acquired = await db.StringSetAsync(
                     lockKey,

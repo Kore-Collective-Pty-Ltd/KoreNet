@@ -115,7 +115,7 @@ public class TreasuryGenesisEnforcementTrigger
     {
         var auditEntry = new ActivityLogEntry
         {
-            Id = Guid.NewGuid().ToString(),
+            Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Type = EventType,
             Action = "TreasuryGenesisEnforcement",
             ResourceId = eventPayload.Bank,
@@ -182,7 +182,9 @@ public class TreasuryGenesisEnforcementEvent
     public string[]? ReasonCodes { get; set; }
     public string[]? RequiredBankActions { get; set; }
     public string? EscalationTarget { get; set; }
-    public Guid CorrelationId { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 }
 

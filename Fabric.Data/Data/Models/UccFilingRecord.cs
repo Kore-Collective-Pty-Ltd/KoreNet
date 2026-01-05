@@ -6,7 +6,7 @@ namespace Fabric.Data.Data.Models
     public class UccFilingRecord
     {
         [Key]
-        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public Guid Id { get; set; }
         
         [MaxLength(34)]
         public string VaultId { get; set; } = string.Empty;

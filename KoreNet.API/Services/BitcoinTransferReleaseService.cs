@@ -54,7 +54,7 @@ namespace KoreNet.API.Services
             double amountBTC, 
             string fromVaultId = null)
         {
-            var transferId = Guid.NewGuid().ToString();
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new BitcoinTransferReleaseResult
             {
                 TransferId = transferId,
@@ -379,12 +379,12 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateSWIFTMT103WithACKAsync(BitcoinTransferReleaseResult result)
         {
-            var koreId = $"KORE-TXN-{Guid.NewGuid().ToString("N")[..8].ToUpper()}-{Guid.NewGuid().ToString("N")[..4].ToUpper()}";
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZAXXX0000000000}");
             mt103.AppendLine("{2:I103SOHAROMBAXXX}");
-            mt103.AppendLine("{3:{108:" + Guid.NewGuid().ToString("N").ToUpper() + "}}"); // UETR for gpi compliance
+            mt103.AppendLine("{3:{108:PRODUCTION_KOREID_REQUIRED}}"); // UETR for gpi compliance
             mt103.AppendLine("{4:");
             mt103.AppendLine(":20:" + result.TransferId);
             mt103.AppendLine(":23B:CRED");
@@ -460,7 +460,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateOTTDocumentAsync(BitcoinTransferReleaseResult result)
         {
-            var ottToken = Guid.NewGuid().ToString("N").ToUpper();
+            var ottToken = $"OTT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var ottDocument = new
             {
                 OTT = ottToken,
@@ -514,7 +514,7 @@ namespace KoreNet.API.Services
                 <InstrId>{result.TransferId}</InstrId>
                 <EndToEndId>{result.TransferId}</EndToEndId>
                 <TxId>{result.TransactionHash}</TxId>
-                <UETR>{Guid.NewGuid()}</UETR>
+                <UETR>{Guid.Empty}</UETR>
             </PmtId>
             <IntrBkSttlmAmt Ccy=""BTC"">{result.AmountBTC}</IntrBkSttlmAmt>
             <IntrBkSttlmDt>{DateTime.UtcNow:yyyy-MM-dd}</IntrBkSttlmDt>

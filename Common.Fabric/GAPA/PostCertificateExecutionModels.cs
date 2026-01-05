@@ -512,7 +512,7 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class GlobalFinalReleaseCompletedEvent
     {
-        public string EventId { get; set; } = Guid.NewGuid().ToString("N");
+        public string EventId { get; set; } = string.Empty;
 
         public string EventType { get; set; } = "GlobalFinalReleaseCompleted";
 
@@ -532,7 +532,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class LocalPostingRequiredEvent
     {
-        public string EventId { get; set; } = Guid.NewGuid().ToString("N");
 
         public string EventType { get; set; } = "LocalPostingRequired";
 
@@ -554,7 +553,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class LocalPostingConfirmedEvent
     {
-        public string EventId { get; set; } = Guid.NewGuid().ToString("N");
 
         public string EventType { get; set; } = "LocalPostingConfirmed";
 
@@ -584,7 +582,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class PostingEscalationEvent
     {
-        public string EventId { get; set; } = Guid.NewGuid().ToString("N");
 
         public string EventType { get; set; } = "PostingEscalation";
 
@@ -616,7 +613,6 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class TreasuryOpsDispatchMessage
     {
-        public string MessageId { get; set; } = Guid.NewGuid().ToString("N");
 
         public string InstructionId { get; set; } = string.Empty;
 
@@ -646,9 +642,9 @@ namespace Common.Fabric.GAPA
     /// </summary>
     public class SentinelExecuteLocalPostingAction
     {
+        public string ActionId { get; set; } = string.Empty;
         public string ActionType { get; set; } = "EXECUTE_LOCAL_POSTING";
 
-        public string ActionId { get; set; } = Guid.NewGuid().ToString("N");
 
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
