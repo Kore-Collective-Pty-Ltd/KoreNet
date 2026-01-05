@@ -344,6 +344,20 @@ namespace Common.Fabric
             // Concurrency: Parallel 20 for all operations
             services.AddScoped<IGenesisCelestialPortalIntegrationService, GenesisCelestialPortalIntegrationService>();
 
+            // Priority Service Orchestrator - Phase 4
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Orchestrates the 13 priority KoreNet services that must be live in production:
+            // korehq, quest, one.korenet, quantum handshake, korenow, hummingbird,
+            // korenation, koreguard, watchdog, koredoctor, sentinel, apikoremesh, globalesh
+            // Features:
+            // - Health aggregation across all priority services with parallel 20 concurrency
+            // - Service integration with tier-based ordering (Core, Quantum, Integration, Security, Sovereign, Infrastructure, Operations)
+            // - Service synchronization with dependency-aware execution
+            // - Unified status reporting across priority services, ecosystem, and portals
+            // - Genesis Phase 4 execution with 6-step orchestration workflow
+            // Concurrency: Parallel 20 for all operations
+            services.AddScoped<IPriorityServiceOrchestrator, PriorityServiceOrchestrator>();
+
             return services;
         }
     }
