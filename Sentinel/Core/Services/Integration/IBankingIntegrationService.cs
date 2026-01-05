@@ -171,9 +171,12 @@ public class BankingIntegrationService : IBankingIntegrationService
     {
         _logger.LogInformation("Executing SWIFT transfer: {SWIFT}", request.SWIFTCode);
         
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        // PRODUCTION: Real SWIFT MT103 message via SWIFT Alliance gateway - reference requires real gateway response
+        _logger.LogError("PRODUCTION: ExecuteSWIFTTransferAsync requires real SWIFT Alliance gateway integration");
+        throw new InvalidOperationException("SWIFT MT103 reference generation requires real SWIFT Alliance gateway integration. No Random simulation allowed in production.");
+        await Task.CompletedTask;
         
-        var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMdd}{new Random().Next(1000, 9999)}";
+        var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMdd}0000"; // Unreachable - placeholder for compilation
         
         return new SWIFTTransferResult
         {
@@ -213,20 +216,9 @@ public class BankingIntegrationService : IBankingIntegrationService
         _logger.LogInformation("Checking balance for account {Account} at {Bank}", 
             accountNumber, bankCode);
         
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        
-        var random = new Random();
-        var balance = random.Next(1000, 1000000);
-        
-        return new BalanceCheckResult
-        {
-            Success = true,
-            AccountNumber = accountNumber,
-            BankCode = bankCode,
-            AvailableBalance = balance,
-            Currency = "ZAR",
-            CheckedTimestamp = DateTime.UtcNow
-        };
+        // PRODUCTION: Real balance check via banking API - balance requires real bank API response
+        _logger.LogError("PRODUCTION: CheckBankBalanceAsync requires real banking API integration");
+        throw new InvalidOperationException("Balance check requires real banking API integration. No Random simulation allowed in production.");
     }
 
     private async Task<QuantumEncryptionResult> ApplyNTRUEncryptionAsync(QuantumBankingRequest request)
