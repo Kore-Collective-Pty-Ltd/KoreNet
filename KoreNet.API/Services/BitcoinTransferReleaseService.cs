@@ -460,6 +460,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateOTTDocumentAsync(BitcoinTransferReleaseResult result)
         {
+            var ottToken = $"OTT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var ottDocument = new
             {
                 OTT = ottToken,
