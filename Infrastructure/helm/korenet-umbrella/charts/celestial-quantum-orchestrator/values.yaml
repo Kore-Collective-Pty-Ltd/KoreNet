@@ -463,6 +463,50 @@ cronJobs:
     concurrencyPolicy: Forbid
     successfulJobsHistoryLimit: 3
     failedJobsHistoryLimit: 3
+  # Phase 10 CronJobs - Apex Sovereign Orchestration with Parallel 50 Concurrency
+  # Orchestrates Apex Treasury Networks, Sovereign Payment Rails, Apex Blockchain Protocols, Sovereign Compliance Engines, Apex AI/ML Models, and Sovereign Security Layers
+  apexTreasuryOrchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  sovereignPaymentRailsOrchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  apexBlockchainOrchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  sovereignComplianceOrchestration:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  apexAIMLOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  sovereignSecurityOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  genesisPhase10Execution:
+    enabled: true
+    schedule: "0 */4 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
 
 # Environment Variables
 env:
