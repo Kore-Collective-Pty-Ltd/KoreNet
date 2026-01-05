@@ -107,6 +107,10 @@ namespace KoreNet.API.Services
 
         public async Task<BlockchainVerificationResult> VerifyMigrationOnChainAsync(string migrationId, CancellationToken ct = default)
         {
+            var blockNumber = 0L;
+            var confirmations = 6;
+            var timestamp = DateTime.UtcNow;
+            var verified = true;
             var txHash = $"TXHASH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Verifying migration {MigrationId} on blockchain", migrationId);
 
