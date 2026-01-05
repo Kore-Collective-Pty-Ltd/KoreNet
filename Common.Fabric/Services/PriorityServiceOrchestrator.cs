@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Services
@@ -40,25 +41,25 @@ namespace Common.Fabric.Services
         public static readonly IReadOnlyList<PriorityServiceDefinition> PriorityServices = new List<PriorityServiceDefinition>
         {
             // Tier 1: Core Platform Services
-            new PriorityServiceDefinition("korehq", "KoreHQ", "https://korehq.korenet.cloud", ServiceTier.Core, "Platform headquarters and central command"),
-            new PriorityServiceDefinition("quest", "Quest", "https://quest.korenet.cloud", ServiceTier.Core, "Quest orchestration and mission control"),
-            new PriorityServiceDefinition("one-korenet", "One.KoreNet", "https://one.korenet.cloud", ServiceTier.Core, "Unified KoreNet gateway"),
+            new PriorityServiceDefinition("korehq", "KoreHQ", "https://korehq.korenet.cloud", PriorityServiceTier.Core, "Platform headquarters and central command"),
+            new PriorityServiceDefinition("quest", "Quest", "https://quest.korenet.cloud", PriorityServiceTier.Core, "Quest orchestration and mission control"),
+            new PriorityServiceDefinition("one-korenet", "One.KoreNet", "https://one.korenet.cloud", PriorityServiceTier.Core, "Unified KoreNet gateway"),
             
             // Tier 2: Quantum & Integration Services
-            new PriorityServiceDefinition("quantum-handshake", "Quantum Handshake", "https://quantum-handshake.korenet.cloud", ServiceTier.Quantum, "Quantum-secure handshake protocol"),
-            new PriorityServiceDefinition("korenow", "KoreNow", "https://korenow.korenet.cloud", ServiceTier.Integration, "Real-time transaction processing"),
-            new PriorityServiceDefinition("hummingbird", "Hummingbird", "https://hummingbird.korenet.cloud", ServiceTier.Integration, "High-frequency trading and liquidity"),
+            new PriorityServiceDefinition("quantum-handshake", "Quantum Handshake", "https://quantum-handshake.korenet.cloud", PriorityServiceTier.Quantum, "Quantum-secure handshake protocol"),
+            new PriorityServiceDefinition("korenow", "KoreNow", "https://korenow.korenet.cloud", PriorityServiceTier.Integration, "Real-time transaction processing"),
+            new PriorityServiceDefinition("hummingbird", "Hummingbird", "https://hummingbird.korenet.cloud", PriorityServiceTier.Integration, "High-frequency trading and liquidity"),
             
             // Tier 3: Nation & Guard Services
-            new PriorityServiceDefinition("korenation", "KoreNation", "https://korenation.korenet.cloud", ServiceTier.Sovereign, "Sovereign nation-state integration"),
-            new PriorityServiceDefinition("koreguard", "KoreGuard", "https://koreguard.korenet.cloud", ServiceTier.Security, "Security and access control"),
-            new PriorityServiceDefinition("watchdog", "Watchdog", "https://watchdog.korenet.cloud", ServiceTier.Security, "System monitoring and alerting"),
-            new PriorityServiceDefinition("koredoctor", "KoreDoctor", "https://koredoctor.korenet.cloud", ServiceTier.Operations, "System health and diagnostics"),
+            new PriorityServiceDefinition("korenation", "KoreNation", "https://korenation.korenet.cloud", PriorityServiceTier.Sovereign, "Sovereign nation-state integration"),
+            new PriorityServiceDefinition("koreguard", "KoreGuard", "https://koreguard.korenet.cloud", PriorityServiceTier.Security, "Security and access control"),
+            new PriorityServiceDefinition("watchdog", "Watchdog", "https://watchdog.korenet.cloud", PriorityServiceTier.Security, "System monitoring and alerting"),
+            new PriorityServiceDefinition("koredoctor", "KoreDoctor", "https://koredoctor.korenet.cloud", PriorityServiceTier.Operations, "System health and diagnostics"),
             
             // Tier 4: Sentinel & Mesh Services
-            new PriorityServiceDefinition("sentinel", "Sentinel", "https://sentinel.korenet.cloud", ServiceTier.Security, "Sentinel API with trigger handling"),
-            new PriorityServiceDefinition("apikoremesh", "API KoreMesh", "https://apikoremesh.korenet.cloud", ServiceTier.Infrastructure, "API mesh and service discovery"),
-            new PriorityServiceDefinition("globalesh", "GlobalESH", "https://globalesh.korenet.cloud", ServiceTier.Infrastructure, "Global event sourcing hub")
+            new PriorityServiceDefinition("sentinel", "Sentinel", "https://sentinel.korenet.cloud", PriorityServiceTier.Security, "Sentinel API with trigger handling"),
+            new PriorityServiceDefinition("apikoremesh", "API KoreMesh", "https://apikoremesh.korenet.cloud", PriorityServiceTier.Infrastructure, "API mesh and service discovery"),
+            new PriorityServiceDefinition("globalesh", "GlobalESH", "https://globalesh.korenet.cloud", PriorityServiceTier.Infrastructure, "Global event sourcing hub")
         };
 
         public PriorityServiceOrchestrator(
@@ -290,7 +291,7 @@ namespace Common.Fabric.Services
                 // Ecosystem Status
                 TotalEcosystemServices = ecosystemStatus.TotalServices,
                 HealthyEcosystemServices = ecosystemStatus.HealthyServices,
-                EcosystemHealthy = ecosystemStatus.OverallHealthy,
+                EcosystemHealthy = ecosystemStatus.CriticalServicesHealthy,
                 CurrentGenesisState = ecosystemStatus.CurrentState.ToString(),
 
                 // Portal Status
@@ -299,19 +300,19 @@ namespace Common.Fabric.Services
 
                 // Service Details by Tier
                 CoreServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
-                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == ServiceTier.Core && s.IsHealthy) ?? 0,
+                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Core && s.IsHealthy) ?? 0,
                 QuantumServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
-                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == ServiceTier.Quantum && s.IsHealthy) ?? 0,
+                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Quantum && s.IsHealthy) ?? 0,
                 IntegrationServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
-                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == ServiceTier.Integration && s.IsHealthy) ?? 0,
+                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Integration && s.IsHealthy) ?? 0,
                 SecurityServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
-                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == ServiceTier.Security && s.IsHealthy) ?? 0,
+                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Security && s.IsHealthy) ?? 0,
                 SovereignServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
-                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == ServiceTier.Sovereign && s.IsHealthy) ?? 0,
+                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Sovereign && s.IsHealthy) ?? 0,
                 InfrastructureServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
-                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == ServiceTier.Infrastructure && s.IsHealthy) ?? 0,
+                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Infrastructure && s.IsHealthy) ?? 0,
                 OperationsServicesHealthy = healthResult.ServiceHealthDetails?.Count(s => 
-                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == ServiceTier.Operations && s.IsHealthy) ?? 0,
+                    PriorityServices.First(p => p.ServiceId == s.ServiceId).Tier == PriorityServiceTier.Operations && s.IsHealthy) ?? 0,
 
                 // Metadata
                 StatusTimestamp = DateTime.UtcNow,
@@ -398,7 +399,7 @@ namespace Common.Fabric.Services
             {
                 StepNumber = 4,
                 StepName = "Celestial State Transition",
-                Success = ecosystemStatus.OverallHealthy,
+                Success = ecosystemStatus.CriticalServicesHealthy,
                 DurationMs = (DateTime.UtcNow - stateTransitionStart).TotalMilliseconds,
                 Details = $"State: {ecosystemStatus.CurrentState}, {ecosystemStatus.HealthyServices}/{ecosystemStatus.TotalServices} services healthy"
             });
@@ -602,7 +603,7 @@ namespace Common.Fabric.Services
 
     #region Enums and Models
 
-    public enum ServiceTier
+    public enum PriorityServiceTier
     {
         Core = 1,
         Quantum = 2,
@@ -618,10 +619,10 @@ namespace Common.Fabric.Services
         public string ServiceId { get; }
         public string ServiceName { get; }
         public string BaseUrl { get; }
-        public ServiceTier Tier { get; }
+        public PriorityServiceTier Tier { get; }
         public string Description { get; }
 
-        public PriorityServiceDefinition(string serviceId, string serviceName, string baseUrl, ServiceTier tier, string description)
+        public PriorityServiceDefinition(string serviceId, string serviceName, string baseUrl, PriorityServiceTier tier, string description)
         {
             ServiceId = serviceId;
             ServiceName = serviceName;
@@ -651,7 +652,7 @@ namespace Common.Fabric.Services
         public string ServiceId { get; set; } = string.Empty;
         public string ServiceName { get; set; } = string.Empty;
         public string BaseUrl { get; set; } = string.Empty;
-        public ServiceTier Tier { get; set; }
+        public PriorityServiceTier Tier { get; set; }
         public bool IsHealthy { get; set; }
         public int StatusCode { get; set; }
         public double ResponseTimeMs { get; set; }
@@ -679,7 +680,7 @@ namespace Common.Fabric.Services
         public string ServiceId { get; set; } = string.Empty;
         public string ServiceName { get; set; } = string.Empty;
         public string BaseUrl { get; set; } = string.Empty;
-        public ServiceTier Tier { get; set; }
+        public PriorityServiceTier Tier { get; set; }
         public bool IsIntegrated { get; set; }
         public string IntegrationStatus { get; set; } = string.Empty;
         public double IntegrationTimeMs { get; set; }
@@ -707,7 +708,7 @@ namespace Common.Fabric.Services
         public string ServiceId { get; set; } = string.Empty;
         public string ServiceName { get; set; } = string.Empty;
         public string BaseUrl { get; set; } = string.Empty;
-        public ServiceTier Tier { get; set; }
+        public PriorityServiceTier Tier { get; set; }
         public bool IsSynced { get; set; }
         public string SyncStatus { get; set; } = string.Empty;
         public double SyncTimeMs { get; set; }
