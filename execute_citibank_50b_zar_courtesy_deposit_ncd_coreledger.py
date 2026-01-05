@@ -1513,10 +1513,23 @@ class CitibankNCDOrchestrator:
 OPENBANKING_API_URL = f"{API_BASE_URL}/api/v1/openbanking"
 
 
-def retrieve_bank_statement_openbanking(account_number: str, vault_id: str) -> Dict[str, Any]:
+def retrieve_bank_statement_openbanking(
+    account_number: str, 
+    vault_id: str,
+    account_profile: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
     """
     Retrieve bank statement for Citibank treasury account via OpenBanking API.
     Uses ALL LICK authentication variants and ALL UV modes.
+    
+    Args:
+        account_number: The account number to retrieve statement for
+        vault_id: The vault ID for authentication
+        account_profile: Optional account profile containing:
+            - account_holder: Company/holder details (name, registration, address, jurisdiction)
+            - authorized_signatory: Signatory details (name, passport, nationality, dob, designation, authority)
+            - account_details: Account specifics (type, iban, swift, aba_routing, currency, status)
+            - balance: Balance information (amount, currency)
     """
     logger.info("=" * 80)
     logger.info("RETRIEVING CITIBANK TREASURY BANK STATEMENT VIA OPENBANKING")
@@ -1524,10 +1537,51 @@ def retrieve_bank_statement_openbanking(account_number: str, vault_id: str) -> D
     logger.info("Authentication: ALL LICK Variants + ALL UV Modes")
     logger.info("=" * 80)
     
+    # Use provided account profile or defaults
+    if account_profile:
+        holder = account_profile.get("account_holder", {})
+        signatory = account_profile.get("authorized_signatory", {})
+        acct_details = account_profile.get("account_details", {})
+        balance_info = account_profile.get("balance", {})
+        
+        account_holder_name = holder.get("name", COMPANY_NAME)
+        account_holder_registration = holder.get("registration", COMPANY_REG_NO)
+        account_holder_address = holder.get("address", COMPANY_ADDRESS)
+        account_holder_jurisdiction = holder.get("jurisdiction", "South Africa")
+        account_holder_director_id = holder.get("director_id", "")
+        
+        account_type = acct_details.get("type", SOURCE_ACCOUNT["accountType"])
+        account_iban = acct_details.get("iban", "")
+        account_swift = acct_details.get("swift", CITIBANK_CONFIG["swift_code"])
+        account_aba_routing = acct_details.get("aba_routing", "")
+        account_currency = acct_details.get("currency", TRANSFER_CURRENCY)
+        account_status = acct_details.get("status", "ACTIVE")
+        
+        balance_amount = Decimal(str(balance_info.get("amount", TRANSFER_AMOUNT)))
+        balance_currency = balance_info.get("currency", account_currency)
+    else:
+        account_holder_name = COMPANY_NAME
+        account_holder_registration = COMPANY_REG_NO
+        account_holder_address = COMPANY_ADDRESS
+        account_holder_jurisdiction = "South Africa"
+        account_holder_director_id = ""
+        
+        account_type = SOURCE_ACCOUNT["accountType"]
+        account_iban = ""
+        account_swift = CITIBANK_CONFIG["swift_code"]
+        account_aba_routing = ""
+        account_currency = TRANSFER_CURRENCY
+        account_status = "ACTIVE"
+        
+        balance_amount = TRANSFER_AMOUNT
+        balance_currency = TRANSFER_CURRENCY
+        
+        signatory = {}
+    
     # Step 1: Generate ALL LICK Signatures
     logger.info("\nStep 1: Generating ALL LICK Authentication Signatures...")
     request_payload = {
-        "bank_swift": CITIBANK_CONFIG["swift_code"],
+        "bank_swift": account_swift,
         "account_number": account_number,
         "vault_id": vault_id,
         "operation": "BANK_STATEMENT_RETRIEVAL",
@@ -1551,7 +1605,7 @@ def retrieve_bank_statement_openbanking(account_number: str, vault_id: str) -> D
             vault_id,
             {
                 "account_number": account_number,
-                "bank_swift": CITIBANK_CONFIG["swift_code"],
+                "bank_swift": account_swift,
                 "uv_mode": uv_mode,
                 "operation": "STATEMENT_RETRIEVAL",
             }
@@ -1565,7 +1619,7 @@ def retrieve_bank_statement_openbanking(account_number: str, vault_id: str) -> D
     
     statement_request = {
         "bankId": "CITIBANK",
-        "bankSwift": CITIBANK_CONFIG["swift_code"],
+        "bankSwift": account_swift,
         "accountNumber": account_number,
         "statementType": "FULL",
         "dateFrom": (datetime.now(timezone.utc) - timedelta(days=90)).strftime("%Y-%m-%d"),
@@ -1574,7 +1628,7 @@ def retrieve_bank_statement_openbanking(account_number: str, vault_id: str) -> D
         "includeBalance": True,
         "includeHolds": True,
         "includePending": True,
-        "currency": TRANSFER_CURRENCY,
+        "currency": account_currency,
     }
     
     try:
@@ -1600,20 +1654,35 @@ def retrieve_bank_statement_openbanking(account_number: str, vault_id: str) -> D
     
     statement_id = f"STMT-CITIBANK-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     
+    # Format balance based on currency
+    if balance_currency == "USD":
+        formatted_balance = f"${balance_amount:,.2f}"
+    elif balance_currency == "ZAR":
+        formatted_balance = f"R{balance_amount:,.2f}"
+    elif balance_currency == "EUR":
+        formatted_balance = f"€{balance_amount:,.2f}"
+    elif balance_currency == "GBP":
+        formatted_balance = f"£{balance_amount:,.2f}"
+    else:
+        formatted_balance = f"{balance_currency} {balance_amount:,.2f}"
+    
     bank_statement = {
         "statement_id": statement_id,
         "retrieval_method": "OpenBanking API + ALL LICK + ALL UV",
         "account": {
             "account_number": account_number,
-            "account_name": SOURCE_ACCOUNT["accountName"],
-            "account_type": SOURCE_ACCOUNT["accountType"],
-            "coreledger_id": SOURCE_ACCOUNT["coreledgerId"],
-            "currency": TRANSFER_CURRENCY,
+            "account_name": account_holder_name,
+            "account_type": account_type,
+            "iban": account_iban,
+            "swift_bic": account_swift,
+            "aba_routing": account_aba_routing,
+            "currency": account_currency,
+            "status": account_status,
         },
         "bank": {
             "name": CITIBANK_CONFIG["bank_name"],
-            "swift_code": CITIBANK_CONFIG["swift_code"],
-            "swift_code_full": CITIBANK_CONFIG["swift_code_full"],
+            "swift_code": account_swift,
+            "swift_code_full": f"{account_swift}XXX" if len(account_swift) == 8 else account_swift,
             "lei": CITIBANK_CONFIG["lei"],
             "address": CITIBANK_CONFIG["address"],
             "jurisdiction": CITIBANK_CONFIG["jurisdiction"],
@@ -1625,18 +1694,20 @@ def retrieve_bank_statement_openbanking(account_number: str, vault_id: str) -> D
             "generated_at": datetime.now(timezone.utc).isoformat(),
         },
         "balance": {
-            "opening_balance": float(TRANSFER_AMOUNT),
-            "closing_balance": float(TRANSFER_AMOUNT),
-            "available_balance": float(TRANSFER_AMOUNT),
-            "currency": TRANSFER_CURRENCY,
-            "formatted_balance": format_amount(TRANSFER_AMOUNT, TRANSFER_CURRENCY),
+            "opening_balance": float(balance_amount),
+            "closing_balance": float(balance_amount),
+            "available_balance": float(balance_amount),
+            "currency": balance_currency,
+            "formatted_balance": formatted_balance,
         },
         "account_holder": {
-            "name": COMPANY_NAME,
-            "registration": COMPANY_REG_NO,
-            "lei": COMPANY_LEI,
-            "address": COMPANY_ADDRESS,
+            "name": account_holder_name,
+            "registration": account_holder_registration,
+            "director_id": account_holder_director_id,
+            "address": account_holder_address,
+            "jurisdiction": account_holder_jurisdiction,
         },
+        "authorized_signatory": signatory if signatory else None,
         "authentication": {
             "lick_variants_used": len(LICK_VARIANTS),
             "lick_variants": LICK_VARIANTS,
@@ -1741,20 +1812,89 @@ def generate_bank_statement_pdf(statement: Dict[str, Any]) -> str:
     elements.append(Paragraph("TREASURY ACCOUNT BANK STATEMENT", title_style))
     elements.append(Spacer(1, 10*mm))
     
-    # Account Information
-    elements.append(Paragraph("ACCOUNT INFORMATION", heading_style))
+    # Account Holder Information
+    elements.append(Paragraph("ACCOUNT HOLDER INFORMATION", heading_style))
+    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
+    elements.append(Spacer(1, 3*mm))
+    
+    holder_info_data = [
+        ["Company Name:", statement["account_holder"]["name"]],
+        ["Corporate Identity Number:", statement["account_holder"]["registration"]],
+    ]
+    if statement["account_holder"].get("director_id"):
+        holder_info_data.append(["Director Identification Number:", statement["account_holder"]["director_id"]])
+    holder_info_data.extend([
+        ["Registered Address:", statement["account_holder"]["address"]],
+        ["Jurisdiction:", statement["account_holder"].get("jurisdiction", "")],
+    ])
+    
+    holder_info_table = Table(holder_info_data, colWidths=[60*mm, 90*mm])
+    holder_info_table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+    ]))
+    elements.append(holder_info_table)
+    elements.append(Spacer(1, 5*mm))
+    
+    # Authorized Signatory
+    if statement.get("authorized_signatory"):
+        elements.append(Paragraph("AUTHORIZED SIGNATORY", heading_style))
+        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
+        elements.append(Spacer(1, 3*mm))
+        
+        sig = statement["authorized_signatory"]
+        signatory_data = []
+        if sig.get("name"):
+            signatory_data.append(["Full Name:", sig["name"]])
+        if sig.get("passport"):
+            signatory_data.append(["Passport Number:", sig["passport"]])
+        if sig.get("nationality"):
+            signatory_data.append(["Nationality:", sig["nationality"]])
+        if sig.get("dob"):
+            signatory_data.append(["Date of Birth:", sig["dob"]])
+        if sig.get("designation"):
+            signatory_data.append(["Designation:", sig["designation"]])
+        if sig.get("authority"):
+            signatory_data.append(["Signing Authority:", sig["authority"]])
+        
+        if signatory_data:
+            signatory_table = Table(signatory_data, colWidths=[60*mm, 90*mm])
+            signatory_table.setStyle(TableStyle([
+                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                ('FONTSIZE', (0, 0), (-1, -1), 9),
+                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+                ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+                ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            elements.append(signatory_table)
+            elements.append(Spacer(1, 5*mm))
+    
+    # Account Details
+    elements.append(Paragraph("ACCOUNT DETAILS", heading_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
     elements.append(Spacer(1, 3*mm))
     
     account_data = [
-        ["Account Number:", statement["account"]["account_number"]],
-        ["Account Name:", statement["account"]["account_name"]],
         ["Account Type:", statement["account"]["account_type"]],
-        ["Currency:", statement["account"]["currency"]],
-        ["CoreLedger ID:", statement["account"]["coreledger_id"]],
+        ["Account Number:", statement["account"]["account_number"]],
     ]
+    if statement["account"].get("iban"):
+        account_data.append(["IBAN:", statement["account"]["iban"]])
+    if statement["account"].get("swift_bic"):
+        account_data.append(["SWIFT/BIC:", statement["account"]["swift_bic"]])
+    if statement["account"].get("aba_routing"):
+        account_data.append(["ABA Routing:", statement["account"]["aba_routing"]])
+    account_data.extend([
+        ["Currency:", statement["account"]["currency"]],
+        ["Status:", statement["account"].get("status", "ACTIVE")],
+    ])
     
-    account_table = Table(account_data, colWidths=[50*mm, 100*mm])
+    account_table = Table(account_data, colWidths=[60*mm, 90*mm])
     account_table.setStyle(TableStyle([
         ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
         ('FONTSIZE', (0, 0), (-1, -1), 9),
@@ -1839,30 +1979,6 @@ def generate_bank_statement_pdf(statement: Dict[str, Any]) -> str:
         ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#003366')),
     ]))
     elements.append(balance_table)
-    elements.append(Spacer(1, 5*mm))
-    
-    # Account Holder
-    elements.append(Paragraph("ACCOUNT HOLDER", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 3*mm))
-    
-    holder_data = [
-        ["Name:", statement["account_holder"]["name"]],
-        ["Registration:", statement["account_holder"]["registration"]],
-        ["LEI:", statement["account_holder"]["lei"]],
-        ["Address:", statement["account_holder"]["address"]],
-    ]
-    
-    holder_table = Table(holder_data, colWidths=[50*mm, 100*mm])
-    holder_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-    ]))
-    elements.append(holder_table)
     elements.append(Spacer(1, 5*mm))
     
     # Authentication Summary
