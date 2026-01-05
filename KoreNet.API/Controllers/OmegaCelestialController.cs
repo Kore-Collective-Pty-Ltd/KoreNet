@@ -564,7 +564,7 @@ public class OmegaCelestialStatus
     public QuantumSecuredResult QuantumSecured { get; set; } = new();
     public SettlementRailResult SettlementRails { get; set; } = new();
     public KoreBridgeResult KoreBridge { get; set; } = new();
-    public ComplianceFrameworkResult Compliance { get; set; } = new();
+    public OmegaCelestialComplianceFrameworkResult Compliance { get; set; } = new();
     public QuantumEncryptionResult QuantumEncryption { get; set; } = new();
     public string Phase { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
