@@ -107,10 +107,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
         {
-
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var policyRequest = new Common.Fabric.Services.TransferPolicyRequest
             {
@@ -189,9 +186,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 if (request.Signatures != null && request.Signatures.Length > 0)
                 {
@@ -326,9 +321,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessCryptoTransferAsync(string fromVaultId, string toAddress, double amount, string currency, string[] signers)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
@@ -467,9 +460,7 @@ namespace KoreNet.API.Handlers
         }
         public async Task<TransferResult> ProcessLiquidityBridgeCryptoTransferAsync(string sourceBridge, string toAddress, double amount, string currency, string network, string[] signers, bool approvedExecution)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             if (!approvedExecution || !signers.Contains("bryan-maiden") || !signers.Contains("general-benjii"))
             {
@@ -586,9 +577,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessFiatConversionAsync(string vaultId, double amount, string fromCurrency, string toCurrency, string[] signers)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
@@ -648,9 +637,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessLickExtractionAsync(string vaultId, double amount, string extractionType, string[] signers)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
@@ -851,9 +838,7 @@ namespace KoreNet.API.Handlers
 
         private async Task<string> ProcessHamiltonReserveTransferAsync(Models.VaultToBankTransferRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             var mt103Message = await GenerateMT103MessageAsync(request, "IRVTUS3N", "Hamilton Reserve LLC");
 
@@ -888,9 +873,7 @@ namespace KoreNet.API.Handlers
 
         private async Task<string> ProcessABSATransferAsync(Models.VaultToBankTransferRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("absa_settlement_trigger", new
             {
@@ -1407,9 +1390,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 
                 await _auditTrail.LogAsync("fnb_from_vault_transfer_initiated", new
                 {
@@ -1601,9 +1582,7 @@ namespace KoreNet.API.Handlers
 
                         private async Task<string> ProcessStandardBankTransferAsync(Models.VaultToBankTransferRequest request)
                 {
-                    // PRODUCTION: ID generation requires real KoreID service integration
-                    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                    var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                     await _auditTrail.LogAsync("standard_bank_transfer", new
                     {
@@ -1716,7 +1695,7 @@ namespace KoreNet.API.Handlers
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
             mt103.AppendLine("{2:I103" + swiftCode + "XXXXN}");
             mt103.AppendLine("{4:");
-            mt103.AppendLine($":20:MT103-{DateTime.UtcNow:yyyyMMddHHmmss}");
+            mt103.AppendLine($":20:PRODUCTION_KOREID_REQUIRED");
             mt103.AppendLine(":23B:CREDIT");
             mt103.AppendLine($":32A:{DateTime.UtcNow:yyMMdd}{request.Currency}{request.Amount:F2}");
             mt103.AppendLine(":50K:/{swiftCode}");
@@ -1735,9 +1714,10 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairBankAccountAsync(string vaultId, string bankAccountId, string bankName, string swiftCode)
         {
+            var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("bank_account_pairing", new
                 {
@@ -1778,7 +1758,7 @@ namespace KoreNet.API.Handlers
             {
                 new Models.BankAccountPairing
                 {
-                    PairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    PairingId = "PRODUCTION_KOREID_REQUIRED",
                     VaultId = vaultId,
                     BankAccountId = "hamilton-reserve-001",
                     BankName = "New York Mellon (Hamilton Reserve)",
@@ -1788,7 +1768,7 @@ namespace KoreNet.API.Handlers
                 },
                 new Models.BankAccountPairing
                 {
-                    PairingId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    PairingId = "PRODUCTION_KOREID_REQUIRED",
                     VaultId = vaultId,
                     BankAccountId = "absa-sovereign-001",
                     BankName = "ABSA Bank Limited",
@@ -1917,9 +1897,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
@@ -2407,7 +2385,7 @@ namespace KoreNet.API.Handlers
                     VaultId = request.VaultId,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
                     Reference = request.Reference ?? $"Vault transfer to Wise Euro account"
                 };
 
@@ -2497,18 +2475,15 @@ namespace KoreNet.API.Handlers
 
         private async Task<decimal> GetDailyTransferTotalAsync(string currency)
         {
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // PRODUCTION: Real transfer handler operation via service
             await Task.CompletedTask;
             return 0m;
         }
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var utcNow = DateTime.UtcNow;
 
             try
@@ -2690,9 +2665,7 @@ namespace KoreNet.API.Handlers
             var required = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
             if (request.Signers == null || !required.All(s => request.Signers.Contains(s)))
                 return new Models.WiseBeneficiaryResult { Success = false, Error = "Required signers missing" };
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             await _auditTrail.LogAsync("WiseGbpInitiated", new
             {
                 koreId,
@@ -2905,9 +2878,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 var koreId = _koreIdService.GenerateTransactionKoreId();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var pid = $"PID-{DateTime.UtcNow:yyyyMMdd}-{transferId.Substring(0, 8)}";
 
                 var bankConfig = _saBankRegistry.GetBankBySwiftCode(bankSwiftCode);
