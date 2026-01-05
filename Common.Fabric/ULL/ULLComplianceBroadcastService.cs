@@ -1307,6 +1307,7 @@ namespace Common.Fabric.ULL
         public string OperationId { get; set; } = string.Empty;
         public string BroadcastType { get; set; } = string.Empty;
         public DateTime BroadcastedAt { get; set; }
+        public int HubsNotified { get; set; }
     }
 
     public class ULLEscrowReleaseBroadcastResult
@@ -1315,5 +1316,6 @@ namespace Common.Fabric.ULL
         public string EscrowId { get; set; } = string.Empty;
         public string ReleaseType { get; set; } = string.Empty;
         public DateTime BroadcastedAt { get; set; }
+        public int NotifiedParties { get; set; }
     }
 }

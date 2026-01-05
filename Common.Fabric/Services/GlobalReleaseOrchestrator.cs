@@ -1451,7 +1451,7 @@ namespace Common.Fabric.Services
             {
                 BroadcastId = $"ESCROW-BROADCAST-{releaseId}",
                 Success = broadcastResult.Success,
-                SuccessfulBroadcasts = broadcastResult.NotifiedParties.Count,
+                SuccessfulBroadcasts = broadcastResult.NotifiedParties,
                 FailedBroadcasts = 0,
                 CompletedAt = DateTime.UtcNow
             };
