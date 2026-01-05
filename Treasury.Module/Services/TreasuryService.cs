@@ -116,22 +116,24 @@ public class TreasuryService : ITreasuryService
     public async Task<TreasuryBalanceResult> GetTreasuryBalanceAsync(string treasuryId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("PRODUCTION: Getting balance for treasury {TreasuryId}", treasuryId);
+        
         await _auditTrail.LogAsync("Treasury.GetBalance.Production", new { treasuryId, timestamp = DateTime.UtcNow, isProduction = true });
         
-        // PRODUCTION: Treasury balance query requires real Fabric.Data gRPC integration
-        _logger.LogError("PRODUCTION: GetTreasuryBalanceAsync requires real Fabric.Data treasury integration");
+        // PRODUCTION: Real treasury balance query requires Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: GetTreasuryBalanceAsync requires real Fabric.Data gRPC integration");
         throw new InvalidOperationException(
-            $"Treasury balance query for {treasuryId} requires real Fabric.Data gRPC integration. " +
+            $"Treasury balance query requires real Fabric.Data gRPC integration. TreasuryId: {treasuryId}. " +
             "No simulated data allowed in production.");
     }
 
     public async Task<TreasuryBalanceResult> GetAggregatedBalanceAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("PRODUCTION: Getting aggregated treasury balance");
+        
         await _auditTrail.LogAsync("Treasury.GetAggregatedBalance.Production", new { timestamp = DateTime.UtcNow, isProduction = true });
         
-        // PRODUCTION: Aggregated treasury balance query requires real Fabric.Data gRPC integration
-        _logger.LogError("PRODUCTION: GetAggregatedBalanceAsync requires real Fabric.Data treasury integration");
+        // PRODUCTION: Real aggregated treasury balance query requires Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: GetAggregatedBalanceAsync requires real Fabric.Data gRPC integration");
         throw new InvalidOperationException(
             "Aggregated treasury balance query requires real Fabric.Data gRPC integration. " +
             "No simulated data allowed in production.");
@@ -140,12 +142,13 @@ public class TreasuryService : ITreasuryService
     public async Task<ReserveStatusResult> GetReserveStatusAsync(string reserveType, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("PRODUCTION: Getting reserve status for {ReserveType}", reserveType);
+        
         await _auditTrail.LogAsync("Treasury.GetReserveStatus.Production", new { reserveType, timestamp = DateTime.UtcNow, isProduction = true });
         
-        // PRODUCTION: Reserve status query requires real Fabric.Data gRPC integration
-        _logger.LogError("PRODUCTION: GetReserveStatusAsync requires real Fabric.Data reserve integration");
+        // PRODUCTION: Real reserve status query requires Fabric.Data gRPC integration
+        _logger.LogError("PRODUCTION: GetReserveStatusAsync requires real Fabric.Data gRPC integration");
         throw new InvalidOperationException(
-            $"Reserve status query for {reserveType} requires real Fabric.Data gRPC integration. " +
+            $"Reserve status query requires real Fabric.Data gRPC integration. ReserveType: {reserveType}. " +
             "No simulated data allowed in production.");
     }
 

@@ -64,11 +64,11 @@ public class SovereignOnboardingService : ISovereignOnboardingService
 
             var complianceResult = await _complianceEngine.ValidateComprehensiveComplianceAsync(new ComprehensiveComplianceRequest
             {
-                RequestId = "PRODUCTION_KOREID_REQUIRED",
+                RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RequestType = "SOVEREIGN_ONBOARDING",
                 OfacRequest = new OfacSanctionsRequest
                 {
-                    RequestId = "PRODUCTION_KOREID_REQUIRED",
+                    RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Entities = new List<EntityInfo>
                     {
                         new EntityInfo

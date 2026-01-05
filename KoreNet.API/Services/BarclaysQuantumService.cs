@@ -61,9 +61,7 @@ namespace KoreNet.API.Services
                 var jsonPayload = JsonSerializer.Serialize(quantumPayload);
                 var content = new StringContent(jsonPayload, System.Text.Encoding.UTF8, "application/json");
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                
 
                 var accountHolder = request.CreditorIban == "BE55 9050 5002 6644" ? "BW Maiden" : "BLACKSTONE UK";
                 

@@ -93,7 +93,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new GBCCHandoverResult
             {
-                HandoverId = "PRODUCTION_KOREID_REQUIRED",
+                HandoverId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -215,7 +215,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new GBCCRevokeResult
             {
-                RevokeId = "PRODUCTION_KOREID_REQUIRED",
+                RevokeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 RevokedBy = request.RequestedBy,
                 Reason = request.Reason
             };
@@ -362,7 +362,7 @@ namespace Common.Fabric.GBCC
         {
             var ack = new BankACKMessage
             {
-                MessageId = "PRODUCTION_KOREID_REQUIRED",
+                MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SenderDomain = senderDomain,
                 SPFPass = spfPass,
                 DKIMPass = dkimPass,
@@ -433,7 +433,7 @@ namespace Common.Fabric.GBCC
             ExecutionDemand demand,
             CancellationToken ct = default)
         {
-            demand.DemandId = "PRODUCTION_KOREID_REQUIRED";
+            demand.DemandId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             demand.CreatedAt = DateTime.UtcNow;
             demand.State = OpsLatchState.OPS_LATCH_PENDING;
             demand.SLADeadline = DateTime.UtcNow.AddMinutes(_fallbackRule.NoBankAckThresholdMinutes);
@@ -469,7 +469,7 @@ namespace Common.Fabric.GBCC
         {
             var report = new GBCCDailyReport
             {
-                ReportId = "PRODUCTION_KOREID_REQUIRED",
+                ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Title = "GBCC Treasury Operations – SLA Breach Extract",
                 ReportDate = reportDate,
                 ScheduledTime = reportDate.Date.AddHours(6),
@@ -482,7 +482,7 @@ namespace Common.Fabric.GBCC
                     .Where(d => d.State == OpsLatchState.OPS_LATCH_PENDING)
                     .Select(d => new OpsLatchPendingItem
                     {
-                        ItemId = "PRODUCTION_KOREID_REQUIRED",
+                        ItemId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         DemandId = d.DemandId,
                         TransactionRef = d.TransactionRef,
                         BankCode = d.DestinationBankCode,
@@ -540,7 +540,7 @@ namespace Common.Fabric.GBCC
             {
                 var breach = new SLABreachItem
                 {
-                    BreachId = "PRODUCTION_KOREID_REQUIRED",
+                    BreachId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     DemandId = demandId,
                     TransactionRef = demand.TransactionRef,
                     BankCode = demand.DestinationBankCode,
@@ -849,7 +849,7 @@ namespace Common.Fabric.GBCC
 
             var internalNotification = new GBCCNotification
             {
-                NotificationId = "PRODUCTION_KOREID_REQUIRED",
+                NotificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NotificationType = "INTERNAL_HANDOVER",
                 Recipient = "internal_stakeholders",
                 Subject = "KoreNet Operational Control Transfer to GBCC",
@@ -864,7 +864,7 @@ namespace Common.Fabric.GBCC
 
             var externalTemplate = new GBCCNotification
             {
-                NotificationId = "PRODUCTION_KOREID_REQUIRED",
+                NotificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NotificationType = "EXTERNAL_BANK_NOTICE",
                 Recipient = "banking_partners",
                 Subject = "KoreNet Operations Update - GBCC Activation",

@@ -388,7 +388,7 @@ namespace Common.Fabric.Services
                 vaultKoreId = vaultKoreId,
                 auditType = "TIMELINE_CREATION",
                 timestamp = DateTime.UtcNow,
-                auditHash = "PRODUCTION_KOREID_REQUIRED"
+                auditHash = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             });
             
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(auditData));

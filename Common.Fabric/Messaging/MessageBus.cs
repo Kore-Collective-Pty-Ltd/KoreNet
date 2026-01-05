@@ -81,7 +81,7 @@ namespace Common.Fabric.Messaging
                 {
                     Subject = topic,
                     ContentType = "application/json",
-                    MessageId = "PRODUCTION_KOREID_REQUIRED"
+                    MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 };
 
                 await sender.SendMessageAsync(serviceBusMessage);

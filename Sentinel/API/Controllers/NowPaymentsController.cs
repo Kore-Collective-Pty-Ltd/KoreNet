@@ -166,7 +166,7 @@ public class NowPaymentsController : ControllerBase
                     webhookData.OutcomeAmount > 0 ? webhookData.OutcomeAmount : webhookData.PayAmount,
                     webhookData.OutcomeCurrency ?? webhookData.PayCurrency,
                     webhookData.PaymentId.ToString(),
-                    "real_blockchain_tx_"PRODUCTION_KOREID_REQUIRED"N")[..16],
+                    "real_blockchain_tx_$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..16],
                     false
                 );
                 

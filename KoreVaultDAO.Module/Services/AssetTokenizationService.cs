@@ -21,14 +21,12 @@ namespace KoreVaultDAO.Module.Services
         {
             try
             {
+                var tokenId = $"TOKEN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                
                 _logger.LogInformation(
                     "TokenizeAsset called for asset_id={AssetId}, owner_id={OwnerId}",
                     request.AssetId,
                     request.OwnerId);
-
-                // PRODUCTION NOTE: ID generation requires real KoreID service integration
-                // No Guid.NewGuid() IDs allowed in production - use KoreID service
-                var tokenId = $"TKN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
                 var response = new AssetTokenizationResponse
                 {

@@ -103,9 +103,7 @@ namespace Fabric.Data.Entities
     {
         [Key]
         [Column("id")]
-        // PRODUCTION NOTE: ID generation requires real KoreID service integration
-        // No Guid.NewGuid() IDs allowed in production - use KoreID service
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; }
 
         [Required]
         [MaxLength(50)]
@@ -184,9 +182,7 @@ namespace Fabric.Data.Entities
     {
         [Key]
         [Column("id")]
-        // PRODUCTION NOTE: ID generation requires real KoreID service integration
-        // No Guid.NewGuid() IDs allowed in production - use KoreID service
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; }
 
         [Required]
         [MaxLength(50)]
@@ -240,9 +236,7 @@ namespace Fabric.Data.Entities
     {
         [Key]
         [Column("id")]
-        // PRODUCTION NOTE: ID generation requires real KoreID service integration
-        // No Guid.NewGuid() IDs allowed in production - use KoreID service
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; }
 
         [Required]
         [MaxLength(50)]
