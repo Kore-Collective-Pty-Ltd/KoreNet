@@ -280,7 +280,7 @@ namespace KoreNet.API.Services
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, barclaysOpenBankingUrl);
                 httpRequest.Headers.Add("x-lick-ts", timestamp);
                 httpRequest.Headers.Add("x-lick-sig", lickSignature);
-                httpRequest.Headers.Add("x-sentinel-trace"PRODUCTION_KOREID_REQUIRED"
+                httpRequest.Headers.Add("x-sentinel-trace", $"BARCLAYS-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 httpRequest.Headers.Add("Authorization", $"Bearer {await GetJwtTokenAsync()}");
                 httpRequest.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
 
