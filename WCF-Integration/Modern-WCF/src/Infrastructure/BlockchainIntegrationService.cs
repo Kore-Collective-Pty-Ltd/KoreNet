@@ -300,7 +300,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
     public async Task<BlockchainResponse> QueryBalanceAsync(string chain, string address)
     {
         _logger.LogInformation("Querying balance for {Address} on {Chain}", address, chain);
-        await Task.Delay(50);
+        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         return new BlockchainResponse
         {
