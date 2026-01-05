@@ -66,6 +66,13 @@ namespace Common.Fabric
             // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
             
+            // Global Release Orchestrator - Comprehensive global release and account orchestration
+            // Version 7.7.7 - All 17 LICK variants, 16 GFO operations, ledger sync merge, ULL broadcast override
+            // Features: Global force release, global force final release, auth/ack override, beneficiary ledger release,
+            // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
+            // ULL broadcast to all 6 hubs with verification, blockchain anchoring
+            services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
+            
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
             // SwiftTemplateLibrary - Centralized SWIFT message templates with KoreID, ULL, BALKC, compliance, and notarization
             // Provides standardized templates for MT103, MT199, MT910, PACS.008, PAIN.001 messages
