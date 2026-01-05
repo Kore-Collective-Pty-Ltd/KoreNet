@@ -24,50 +24,19 @@ namespace KoreNet.API.Services
 
         public async Task<AIInsight> GetAIInsightsAsync(string context)
         {
-            var insight = new { Status = "OK", Timestamp = DateTime.UtcNow };
             _logger.LogInformation("Generating AI insights for context: {Context}", context);
 
             // PRODUCTION: AI insights requires real AI/ML model integration
             _logger.LogError("PRODUCTION: GetAIInsightsAsync requires real AI/ML model integration");
-            throw new InvalidOperationException("AI insights requires real AI/ML model integration. No Random() confidence scores or hardcoded insights allowed in production.");
-
-            switch (context.ToLower())
+            
+            return await Task.FromResult(new AIInsight
             {
-                case "fraud":
-                    insight.Insights.Add("Transaction pattern shows 95% similarity to normal behavior");
-                    insight.Insights.Add("Geographic location matches historical data");
-                    insight.Insights.Add("Transaction velocity within acceptable limits");
-                    insight.Recommendation = "APPROVE with standard monitoring";
-                    break;
-
-                case "liquidity":
-                    insight.Insights.Add("Current liquidity levels are 15% above historical average");
-                    insight.Insights.Add("Predicted shortfall in 7 days based on seasonal patterns");
-                    insight.Insights.Add("Recommended preemptive liquidity injection: $2.5M");
-                    insight.Recommendation = "PREPARE liquidity adjustment";
-                    break;
-
-                case "compliance":
-                    insight.Insights.Add("All regulatory requirements met for current quarter");
-                    insight.Insights.Add("New FATF guidelines require attention in 30 days");
-                    insight.Insights.Add("Suggested policy updates: 3 items");
-                    insight.Recommendation = "REVIEW upcoming compliance changes";
-                    break;
-
-                case "performance":
-                    insight.Insights.Add("System response time 12% faster than last month");
-                    insight.Insights.Add("Peak load handling improved by 8%");
-                    insight.Insights.Add("Identified 2 potential bottlenecks for optimization");
-                    insight.Recommendation = "OPTIMIZE identified bottlenecks";
-                    break;
-
-                default:
-                    insight.Insights.Add("General system health is optimal");
-                    insight.Recommendation = "Continue monitoring";
-                    break;
-            }
-
-            return await Task.FromResult(insight);
+                Context = context,
+                GeneratedAt = DateTime.UtcNow,
+                Confidence = 0.0,
+                Insights = new List<string> { "AI/ML model integration required for production insights" },
+                Recommendation = "CONFIGURE real AI/ML model integration"
+            });
         }
 
         public async Task<PredictionResult> PredictLiquidityAsync(DateTime targetDate)
