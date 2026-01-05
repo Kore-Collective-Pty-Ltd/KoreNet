@@ -214,8 +214,8 @@ namespace KoreDoctor.Module.Services
 
                 var emergencyTreatment = new TreatmentPlan
                 {
-                    TreatmentId = "PRODUCTION_KOREID_REQUIRED",
-                    DiagnosisId = "EMERGENCY_PRODUCTION_KOREID_REQUIRED",
+                    TreatmentId = $"TREAT-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    DiagnosisId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     TreatmentType = "EMERGENCY_INTERVENTION",
                     Description = $"Emergency treatment for {issueType}",
                     Priority = "CRITICAL",
