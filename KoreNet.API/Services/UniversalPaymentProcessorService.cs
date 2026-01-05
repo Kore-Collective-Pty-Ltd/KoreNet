@@ -185,6 +185,8 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentProcessorRefundResult> ProcessRefundAsync(string processorName, string transactionId, decimal amount)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -278,6 +280,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentProcessorHealthResult> CheckProcessorHealthAsync(string processorName)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedProcessors.ContainsKey(processorName))

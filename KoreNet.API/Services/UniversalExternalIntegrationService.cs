@@ -185,6 +185,7 @@ namespace KoreNet.API.Services
 
         public async Task<ExternalIntegrationHealthResult> CheckServiceHealthAsync(string serviceName)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedServices.ContainsKey(serviceName))

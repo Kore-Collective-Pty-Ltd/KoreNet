@@ -101,6 +101,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> UniversalSignAsync(UniversalLickRequest request)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             _logger.LogInformation("Processing Universal LICK request");
             
             try

@@ -184,6 +184,7 @@ namespace KoreNet.API.Services
 
         public async Task<BankBalanceResult> GetBalanceAsync(string bankName, string accountId)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedBanks.ContainsKey(bankName))
@@ -269,6 +270,7 @@ namespace KoreNet.API.Services
 
         public async Task<BankHealthResult> CheckBankHealthAsync(string bankName)
         {
+            var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (!_supportedBanks.ContainsKey(bankName))
