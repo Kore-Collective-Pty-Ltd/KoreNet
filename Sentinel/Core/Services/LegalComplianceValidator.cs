@@ -19,7 +19,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
         _logger.LogInformation("The Jurist and The Dominatrix validating transfer: {Amount} {Currency} from {FromVault} to {ToAccount}",
             amount, currency, fromVault, toAccount);
 
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate validation process
+        await Task.CompletedTask; // PendingIntegration: Real validation requires actual compliance service integration
 
         var legalValidation = await ValidateLegalRequirements(fromVault, toAccount, amount, currency);
         if (!legalValidation.IsValid)
@@ -49,7 +49,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
         _logger.LogInformation("The Jurist and The Dominatrix validating Philippine transfer: {Amount} {Currency} to {BankName} account {AccountNumber}",
             request.Amount, request.Currency, request.BankName, request.AccountNumber);
 
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate validation process
+        await Task.CompletedTask; // PendingIntegration: Real validation requires actual compliance service integration
 
         var legalValidation = await ValidatePhilippineLegalRequirements(request);
         if (!legalValidation.IsValid)
@@ -151,7 +151,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidateLegalRequirements(string fromVault, string toAccount, decimal amount, string currency)
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate legal validation
+        await Task.CompletedTask; // PendingIntegration: Real legal validation requires actual legal service integration
 
         return new ComplianceValidationResult
         {
@@ -163,7 +163,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidateComplianceRequirements(string fromVault, string toAccount, decimal amount, string currency)
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate compliance validation
+        await Task.CompletedTask; // PendingIntegration: Real compliance validation requires actual compliance service integration
 
         return new ComplianceValidationResult
         {
@@ -175,7 +175,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidatePhilippineLegalRequirements(PhilippineBankTransferRequest request)
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate legal validation
+        await Task.CompletedTask; // PendingIntegration: Real legal validation requires actual legal service integration
 
         if (request.BankName != "China Banking Corporation" && !request.BankName.Contains("Philippine National Bank"))
         {
@@ -207,7 +207,7 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidatePhilippineComplianceRequirements(PhilippineBankTransferRequest request)
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate compliance validation
+        await Task.CompletedTask; // PendingIntegration: Real compliance validation requires actual compliance service integration
 
         if (!request.SwiftCode.StartsWith("CHBK") && !request.SwiftCode.Contains("PH"))
         {
