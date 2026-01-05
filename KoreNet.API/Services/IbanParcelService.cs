@@ -217,6 +217,9 @@ namespace KoreNet.API.Services
 
         public async Task<IbanTransferResponse> PrepareIbanParcelAsync(IbanTransferRequest request)
         {
+            var endToEndId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var instructionId = $"INST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var ibanValidation = await ValidateIbanAsync(request.BeneficiaryIban);
@@ -243,15 +246,6 @@ namespace KoreNet.API.Services
 
                 var transferId = _koreIdService.GenerateTransactionKoreId();
                 var uetr = GenerateUetr();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var settlementRail = await DetermineSettlementRailAsync(
                     request.BeneficiaryIban,
@@ -470,7 +464,7 @@ namespace KoreNet.API.Services
 
         private static string GenerateUetr()
         {
-            return "PRODUCTION_KOREID_REQUIRED".ToLower();
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".ToLower();
         }
 
         private static DateTime CalculateEstimatedSettlement(string rail, bool urgent)

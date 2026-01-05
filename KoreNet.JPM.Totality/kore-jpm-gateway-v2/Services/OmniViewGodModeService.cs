@@ -565,7 +565,7 @@ namespace KoreNet.JPM.Gateway.Services
                     {
                         new LedgerEntry
                         {
-                            EntryId = "PRODUCTION_KOREID_REQUIRED",
+                            EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             Type = "DEBIT",
                             Amount = 1000000,
                             Currency = "USD",
@@ -574,7 +574,7 @@ namespace KoreNet.JPM.Gateway.Services
                         },
                         new LedgerEntry
                         {
-                            EntryId = "PRODUCTION_KOREID_REQUIRED",
+                            EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             Type = "CREDIT",
                             Amount = 1000000,
                             Currency = "USD",

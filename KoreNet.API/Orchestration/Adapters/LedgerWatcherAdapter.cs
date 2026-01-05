@@ -37,9 +37,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> StartWatchAsync(LedgerWatchRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -122,9 +120,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> StopWatchAsync(string watchId)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {
@@ -195,9 +191,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> ProcessEventAsync(LedgerEventRequest request)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             try
             {

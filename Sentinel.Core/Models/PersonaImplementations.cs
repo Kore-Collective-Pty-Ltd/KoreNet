@@ -132,8 +132,8 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteInfrastructureHardening()
     {
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask; // Simulate deployment time
+        // PendingIntegration: Real infrastructure hardening requires actual deployment service integration
+        await Task.CompletedTask;
         
         var deploymentData = JsonSerializer.SerializeToElement(new
         {

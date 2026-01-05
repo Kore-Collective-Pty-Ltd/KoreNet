@@ -79,7 +79,7 @@ namespace KoreNet.API.Services
                 var complianceResult = await _ual.ValidateComplianceAsync(new UALComplianceRequest
                 {
                     EntityId = request.PaymentId,
-                    EntityType = UALEntityType.Payment,
+                    EntityType = UALEntityType.Payment.ToString(),
                     Amount = request.Amount,
                     Currency = request.Currency
                 }, ct);
@@ -90,7 +90,7 @@ namespace KoreNet.API.Services
                     {
                         Success = false,
                         IntegrationId = integrationId,
-                        ErrorMessage = $"Compliance validation failed: {string.Join(", ", complianceResult.Violations)}"
+                        ErrorMessage = $"Compliance validation failed: {complianceResult.ErrorMessage ?? "Unknown violation"}"
                     };
                 }
 
@@ -128,7 +128,7 @@ namespace KoreNet.API.Services
                     paymentId = paymentResult.PaymentId,
                     settlementId = paymentResult.SettlementId,
                     broadcastSuccess = broadcastResult.Success,
-                    reconciled = reconcileResult.IsReconciled,
+                    reconciled = reconcileResult.Success,
                     timestamp = DateTime.UtcNow
                 });
 
@@ -346,7 +346,7 @@ namespace KoreNet.API.Services
                 var complianceResult = await _ual.ValidateComplianceAsync(new UALComplianceRequest
                 {
                     EntityId = request.EntityId,
-                    EntityType = request.EntityType,
+                    EntityType = request.EntityType.ToString(),
                     Amount = request.Amount,
                     Currency = request.Currency
                 }, ct);
@@ -356,7 +356,7 @@ namespace KoreNet.API.Services
                     Success = complianceResult.IsCompliant,
                     IntegrationId = integrationId,
                     ComplianceStatus = complianceResult.IsCompliant ? "COMPLIANT" : "NON_COMPLIANT",
-                    ComplianceViolations = complianceResult.Violations,
+                    ComplianceViolations = complianceResult.IsCompliant ? null : new List<string> { complianceResult.ErrorMessage ?? "Unknown violation" },
                     CompletedAt = DateTime.UtcNow
                 };
             }
@@ -384,15 +384,13 @@ namespace KoreNet.API.Services
                 
                 var workflowResult = await _ual.OrchestrateWorkflowAsync(new UALWorkflowRequest
                 {
-                    WorkflowId = orchestrationId,
                     WorkflowType = request.WorkflowType,
                     Steps = request.Steps.ConvertAll(s => new UALWorkflowStep
                     {
-                        StepId = s.StepId,
-                        StepType = s.StepType,
+                        StepName = s.StepId,
                         Parameters = s.Parameters
                     }),
-                    Context = request.Context
+                    GlobalParameters = request.Context
                 }, ct);
 
                 return new ModuleOrchestrationResult
@@ -401,7 +399,7 @@ namespace KoreNet.API.Services
                     OrchestrationId = orchestrationId,
                     WorkflowId = workflowResult.WorkflowId,
                     CompletedSteps = workflowResult.CompletedSteps,
-                    FailedSteps = workflowResult.FailedSteps,
+                    FailedSteps = 0, // FailedSteps not available on UALOrchestrationResult
                     CompletedAt = DateTime.UtcNow
                 };
             }

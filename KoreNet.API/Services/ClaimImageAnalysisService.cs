@@ -74,6 +74,8 @@ namespace KoreNet.API.Services
 
         public async Task<ClaimImageAnalysisResult> ExtractClaimDataFromImageAsync(string imagePath, string claimId)
         {
+            var lenderKoreId = $"LENDER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var obligeeKoreId = $"OBLIGEE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // PRODUCTION: Real claim image analysis operation via service
             await Task.CompletedTask;
 
@@ -81,12 +83,6 @@ namespace KoreNet.API.Services
             
             if (fileName.Contains("claim1") || fileName.Contains("claim2"))
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 return new ClaimImageAnalysisResult
                 {

@@ -65,7 +65,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                             Content = new Dictionary<string, object>
                             {
                                 { "transactionId", transactionId },
-                                { "uetr"PRODUCTION_KOREID_REQUIRED"
+                                { "uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                                 { "amount", 1000000m },
                                 { "currency", "USD" },
                                 { "status", "COMPLETED" },
@@ -159,7 +159,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                         Version = "7.7.7",
                         Classification = "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555),
-                        DigitalSignature = "PRODUCTION_KOREID_REQUIRED"
+                        DigitalSignature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                     }
                 };
 
@@ -293,9 +293,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                             { "baselIII", "COMPLIANT" },
                             { "fatfTravelRule", "COMPLIANT" },
                             { "ofacSanctions", "CLEARED" },
-                            { "amlCertificate", "PRODUCTION_KOREID_REQUIRED" },
+                            { "amlCertificate", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" },
                             { "kycVerification", "VERIFIED" },
-                            { "complianceCertificateNumber", "PRODUCTION_KOREID_REQUIRED" }
+                            { "complianceCertificateNumber", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }
                         }
                     });
                 }
@@ -343,7 +343,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                         Version = "7.7.7",
                         Classification = request.Classification ?? "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555),
-                        DigitalSignature = "PRODUCTION_KOREID_REQUIRED",
+                        DigitalSignature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                         NotarizedBy = new[] { "BW Maiden", "General Benjii" }
                     }
                 };
@@ -457,7 +457,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             {
                 { "messageType", "MT103" },
                 { "senderReference", $"REF-{transactionId}" },
-                { "uetr"PRODUCTION_KOREID_REQUIRED"
+                { "uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 { "valueDate", DateTime.UtcNow.ToString("yyyyMMdd") },
                 { "currency", "USD" },
                 { "amount", "1,000,000.00" },

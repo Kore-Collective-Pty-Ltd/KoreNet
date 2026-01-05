@@ -1,12 +1,13 @@
 using UMA.Module.Services;
-using UMA.Module.Infrastructure;
+using Common.Fabric;
 using OpenTelemetry.Trace;
+using Common.Fabric.Security;
+using Common.Fabric.Audit;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add standalone infrastructure services
-builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
-builder.Services.AddSingleton<IStructuredLogger, StructuredLogger>();
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
 
 // Add gRPC
 builder.Services.AddGrpc();
@@ -24,25 +25,8 @@ builder.Services.AddHttpClient("UMA", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// Add HTTP client for Fabric.Data gRPC/REST
-builder.Services.AddHttpClient("FabricData", client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["FabricData:BaseUrl"] ?? "http://fabric-data:8080");
-    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-FiatUMA/7.7.7");
-    client.Timeout = TimeSpan.FromSeconds(60);
-});
-
-// Add HTTP client for Kore Orchestrator
-builder.Services.AddHttpClient("KoreOrchestrator", client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["KoreNet:ApiBaseUrl"] ?? "https://api.korenet.cloud");
-    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-FiatUMA/7.7.7");
-    client.Timeout = TimeSpan.FromSeconds(90);
-});
-
 // Add module services
 builder.Services.AddScoped<IUMAService, UMAService>();
-builder.Services.AddScoped<IFiatUMAService, FiatUMAService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -141,9 +125,9 @@ app.MapGet("/.well-known/lnurlp/{username}", async (string username, HttpContext
         {
             new { code = "SAT", name = "Satoshi", symbol = "sat", decimals = 0, multiplier = 1.0 },
             new { code = "BTC", name = "Bitcoin", symbol = "BTC", decimals = 8, multiplier = 100000000.0 },
-            new { code = "USD", name = "US Dollar", symbol = "$", decimals = 2, multiplier = 0.0 },
-            new { code = "EUR", name = "Euro", symbol = "EUR", decimals = 2, multiplier = 0.0 },
-            new { code = "ZAR", name = "South African Rand", symbol = "R", decimals = 2, multiplier = 0.0 }
+            new { code = "USD", name = "US Dollar", symbol = "$", decimals = 2 },
+            new { code = "EUR", name = "Euro", symbol = "EUR", decimals = 2 },
+            new { code = "ZAR", name = "South African Rand", symbol = "R", decimals = 2 }
         },
         compliance = new
         {
@@ -156,7 +140,7 @@ app.MapGet("/.well-known/lnurlp/{username}", async (string username, HttpContext
 });
 
 // LICK Authentication Endpoint
-app.MapGet("/health/lick", async (HttpContext context, IAuditTrail auditTrail) =>
+app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) =>
 {
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -168,20 +152,23 @@ app.MapGet("/health/lick", async (HttpContext context, IAuditTrail auditTrail) =
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
     
-    if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp))
+    if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
         if (long.TryParse(timestamp, out var ts))
         {
-            // LICK signature verification would be done via Azure Key Vault in production
-            authMessage = "LICK signature verification requires Azure Key Vault integration";
+            isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
+            authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
             
-            await auditTrail.LogAsync("LickAuthAttempt", new
+            if (auditTrail != null)
             {
-                module = "UMA",
-                traceId,
-                lickVariant,
-                timestamp = ts
-            });
+                await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
+                {
+                    module = "UMA",
+                    traceId,
+                    lickVariant,
+                    timestamp = ts
+                });
+            }
         }
         else
         {

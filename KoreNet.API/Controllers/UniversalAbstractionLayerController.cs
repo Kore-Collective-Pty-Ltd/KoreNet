@@ -476,7 +476,7 @@ namespace KoreNet.API.Controllers
 
                 var result = await _ual.ReconcileAsync(request.EntityId, request.EntityType, ct);
                 
-                return result.IsReconciled 
+                return result.Success 
                     ? Ok(result) 
                     : BadRequest(result);
             }
@@ -500,7 +500,7 @@ namespace KoreNet.API.Controllers
                 
                 var result = await _ual.ReconcileBatchAsync(request.EntityIds, request.EntityType, ct);
                 
-                return result.AllReconciled 
+                return result.Success 
                     ? Ok(result) 
                     : BadRequest(result);
             }
@@ -560,11 +560,10 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("UAL API: Orchestrating workflow {WorkflowId}", request.WorkflowId);
+                _logger.LogInformation("UAL API: Orchestrating workflow {WorkflowType}", request.WorkflowType);
                 
                 await _auditTrail.LogAsync("UAL.API.OrchestrateWorkflow", new
                 {
-                    workflowId = request.WorkflowId,
                     workflowType = request.WorkflowType,
                     stepCount = request.Steps?.Count ?? 0,
                     requestedBy = User.Identity?.Name ?? "anonymous",

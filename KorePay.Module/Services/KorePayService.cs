@@ -187,7 +187,7 @@ public class KorePayService : IKorePayService
         _logger.LogError("PRODUCTION: GeneratePaymentConfirmationAsync requires real Fabric.Data gRPC integration");
         throw new InvalidOperationException(
             "Payment confirmation generation requires real Fabric.Data gRPC integration. " +
-            "PRODUCTION_KOREID_REQUIRED");
+            $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
     }
 
     public Task<GenerateMT103Result> GenerateMT103Async(GenerateMT103Request request, CancellationToken ct = default)

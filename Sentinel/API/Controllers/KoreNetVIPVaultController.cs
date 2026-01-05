@@ -1496,7 +1496,7 @@ public class KoreNetVIPVaultController : ControllerBase
 
     private async Task<object> CreateSovereignVault(string bankName, string swiftCode, string currency, decimal amount, string branchCode, string fullBankName)
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // Simulate vault creation time
+        await Task.CompletedTask; // PendingIntegration: Real vault creation requires actual vault service integration
         
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
@@ -4890,7 +4890,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
             throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var amount = 100_000_000m;
             
-            var vaultBalance = 100_000_000m; // Simulated vault balance check
+            var vaultBalance = 100_000_000m; // PendingIntegration: Real vault balance check requires actual vault service integration
             
             if (vaultBalance < amount)
             {
@@ -6162,7 +6162,7 @@ Status: COMPLETED
         {
             auditId = auditId,
             operationId = operationId,
-            auditHash = "PRODUCTION_KOREID_REQUIRED",
+            auditHash = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             blockchainAnchor = string.Empty,  // No fake hash - must come from real blockchain anchoring
             verificationUrl = $"https://vault.korenet.cloud/audit/{auditId}",
             operationSummary = new
