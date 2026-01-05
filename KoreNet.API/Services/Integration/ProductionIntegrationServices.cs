@@ -274,6 +274,7 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
     
     private string GenerateUETR()
     {
+        var guid = $"GUID-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         return guid.ToString("N")[..8] + "-" + guid.ToString("N").Substring(8, 4) + "-" + 
                guid.ToString("N").Substring(12, 4) + "-" + guid.ToString("N").Substring(16, 4) + "-" + 
                guid.ToString("N").Substring(20, 12);
@@ -774,6 +775,7 @@ public class TreasuryIntegrationService : ITreasuryIntegrationService
 
     public async Task<TreasuryReservationResponse> ReserveFundsAsync(TreasuryReservationRequest request, CancellationToken ct = default)
     {
+        var reservationId = $"RES-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Treasury: Reserving {Amount} {Currency} from vault {VaultId}",
             request.Amount, request.Currency, request.VaultId);
 

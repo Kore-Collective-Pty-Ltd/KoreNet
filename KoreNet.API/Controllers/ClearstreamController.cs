@@ -73,6 +73,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> RegisterIsin([FromBody] IsinRegistrationRequest request)
         {
+            var clearstreamRef = $"CS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))
@@ -304,6 +305,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> RegisterBulk([FromBody] BulkIsinRegistrationRequest request)
         {
+            var clearstreamRef = $"CS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var bodyJson = JsonSerializer.Serialize(request);
             
             if (!ValidateLickAuth(bodyJson))

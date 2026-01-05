@@ -38,6 +38,7 @@ namespace KoreNet.API.Services
 
         public async Task<AccountRegistrationResponse> RegisterAccountAsync(AccountRegistrationRequest request)
         {
+            var accountId = $"ACCT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var accountNumber = $"ACC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {

@@ -37,6 +37,7 @@ namespace KoreNet.API.Services
             MigrationRollbackOptions options,
             CancellationToken ct = default)
         {
+            var rollbackId = $"RB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting rollback for migration {MigrationId}", migrationId);
 
             var actions = new List<MigrationRollbackAction>();

@@ -334,6 +334,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> GeneratePromissoryBondCertificateAsync(PromissoryBond bond)
         {
+            var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var certificateHash = bond.BondId.Replace("-", "")[..32];
             
             var certificate = $@"# PROMISSORY BOND CERTIFICATE

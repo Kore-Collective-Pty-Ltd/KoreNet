@@ -195,6 +195,7 @@ namespace KoreNet.API.Services
 
         public async Task<SukukIssuanceResult> IssueSukukCertificateAsync(SukukIssuanceRequest request)
         {
+            var sukukId = $"SUKUK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("SukukIssuanceStarted", new
             {
