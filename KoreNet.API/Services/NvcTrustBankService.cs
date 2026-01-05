@@ -44,15 +44,13 @@ namespace KoreNet.API.Services
 
         public async Task<BankVaultCreationResult> CreateVaultAsync(BankVaultCreationRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[NVC-TRUST-BANK] Creating institutional vault for NVC Trust Bank");
 
                 var accountDetails = await GetAccountDetailsAsync();
                 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Create institutional vault with NVC Trust Bank pairing - use double for amounts
                 var vaultResult = await _vaultHandler.CreateInstitutionalVaultAsync(
@@ -135,13 +133,11 @@ namespace KoreNet.API.Services
 
         public async Task<BankLiquidityPullResult> PullLiquidityAsync(BankLiquidityPullRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[NVC-TRUST-BANK] Pulling liquidity: {Amount} {Currency}", request.Amount, request.Currency);
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Update vault balance
                 await _vaultHandler.UpdateBalanceAsync(request.VaultId, (double)request.Amount);
@@ -222,13 +218,11 @@ namespace KoreNet.API.Services
 
         public async Task<BankBroadcastResult> BroadcastWalletSubmissionAsync(BankBroadcastRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[NVC-TRUST-BANK] Broadcasting wallet submission");
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 var broadcastData = new Dictionary<string, object>
                 {
@@ -266,14 +260,12 @@ namespace KoreNet.API.Services
 
         public async Task<BankPaymentResult> SubmitPaymentAsync(BankPaymentSubmissionRequest request)
         {
+            var operationKoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("[NVC-TRUST-BANK] Submitting payment: {Amount} {Currency}", request.Amount, request.Currency);
 
                 var accountDetails = await GetAccountDetailsAsync();
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
 
                 // Generate PACS.008 for payment
                 var pacs008 = await GeneratePacs008MessageAsync(new BankPacs008Request

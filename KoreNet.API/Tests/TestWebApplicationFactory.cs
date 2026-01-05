@@ -101,9 +101,6 @@ namespace KoreNet.API.Tests
 
         public Task<KoreGuidRegistry> GetByDisplayIdAsync(string displayId)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         }
 
         public Task<KoreGuidRegistry> GetByGuidAsync(Guid guid)

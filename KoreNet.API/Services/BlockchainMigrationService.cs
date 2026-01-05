@@ -39,6 +39,7 @@ namespace KoreNet.API.Services
             object eventData, 
             CancellationToken ct = default)
         {
+            var txHash = $"TXHASH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Anchoring migration event {EventType} for migration {MigrationId} on blockchain", 
                 eventType, migrationId);
 
@@ -106,6 +107,7 @@ namespace KoreNet.API.Services
 
         public async Task<BlockchainVerificationResult> VerifyMigrationOnChainAsync(string migrationId, CancellationToken ct = default)
         {
+            var txHash = $"TXHASH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Verifying migration {MigrationId} on blockchain", migrationId);
 
             try

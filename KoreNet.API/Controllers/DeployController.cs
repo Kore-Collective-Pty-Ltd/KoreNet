@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
 {
@@ -12,19 +11,12 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class DeployController : ControllerBase
     {
-        private readonly ILogger<DeployController> _logger;
-
-        public DeployController(ILogger<DeployController> logger)
-        {
-            _logger = logger;
-        }
-
         [HttpPost("production")]
         public async Task<IActionResult> DeployProduction([FromBody] ProductionDeploymentRequest request)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 
                 var serviceStatuses = request.EnabledServices.Select(service => new
                 {

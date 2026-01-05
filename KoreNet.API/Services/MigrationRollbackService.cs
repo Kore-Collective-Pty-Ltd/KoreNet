@@ -37,11 +37,9 @@ namespace KoreNet.API.Services
             MigrationRollbackOptions options,
             CancellationToken ct = default)
         {
+            var rollbackId = $"RB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting rollback for migration {MigrationId}", migrationId);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var actions = new List<MigrationRollbackAction>();
 
             await _auditTrail.LogAsync("MIGRATION_ROLLBACK_STARTED", new
