@@ -19,7 +19,9 @@ public interface IOmegaCelestialOrchestrator
     Task<QuantumSecuredResult> OrchestrateQuantumSecuredInfrastructureAsync(CancellationToken cancellationToken = default);
     Task<SettlementRailResult> OrchestrateSettlementRailsAsync(CancellationToken cancellationToken = default);
     Task<KoreBridgeResult> OrchestrateKoreBridge2ProtocolAsync(CancellationToken cancellationToken = default);
-    Task<OmegaComplianceFrameworkResult> OrchestrateComplianceFrameworksAsync(CancellationToken cancellationToken = default);
+
+
+    Task<OmegaCelestialComplianceFrameworkResult> OrchestrateComplianceFrameworksAsync(CancellationToken cancellationToken = default);
     Task<QuantumEncryptionResult> OrchestrateQuantumEncryptionAsync(CancellationToken cancellationToken = default);
     Task<GenesisPhase9Result> ExecuteGenesisPhase9Async(CancellationToken cancellationToken = default);
 }
@@ -303,7 +305,9 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         };
     }
 
-    public async Task<OmegaComplianceFrameworkResult> OrchestrateComplianceFrameworksAsync(CancellationToken cancellationToken = default)
+
+
+    public async Task<OmegaCelestialComplianceFrameworkResult> OrchestrateComplianceFrameworksAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Starting compliance frameworks orchestration with parallel {Concurrency} concurrency", PARALLEL_CONCURRENCY);
         var startTime = DateTime.UtcNow;
@@ -318,7 +322,9 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
                 frameworkStates.Add(state);
             });
 
-        var result = new OmegaComplianceFrameworkResult
+
+
+        var result = new OmegaCelestialComplianceFrameworkResult
         {
             TotalFrameworks = ComplianceFrameworks.Count,
             ActiveFrameworks = frameworkStates.Count(s => s.Status == "Compliant"),
@@ -682,7 +688,9 @@ public class ComplianceFrameworkState
     public DateTime Timestamp { get; set; }
 }
 
-public class OmegaComplianceFrameworkResult
+
+
+public class OmegaCelestialComplianceFrameworkResult
 {
     public int TotalFrameworks { get; set; }
     public int ActiveFrameworks { get; set; }
