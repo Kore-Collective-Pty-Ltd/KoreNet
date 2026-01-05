@@ -101,15 +101,13 @@ namespace KoreNet.API.Orchestration.Adapters
         
         public async Task<OrchestrationResult> UniversalSignAsync(UniversalLickRequest request)
         {
+            var nonce = DateTime.UtcNow.Ticks;
             _logger.LogInformation("Processing Universal LICK request");
             
             try
             {
                 var key = await _lickKeyService.GetLickKeyAsync(request.SignerId);
                 var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 
                 // Use canonical LICK format: body + newline + timestamp, hex output

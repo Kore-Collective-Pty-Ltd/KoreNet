@@ -26,7 +26,7 @@ public class ReleaseIntegrationService : FabricIntegrationBase, IReleaseIntegrat
 
         var response = new ReleaseResponse
         {
-            ReleaseId = "PRODUCTION_KOREID_REQUIRED",
+            ReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "RELEASED",
             Success = true
         };
@@ -44,7 +44,7 @@ public class ReleaseIntegrationService : FabricIntegrationBase, IReleaseIntegrat
 
         var response = new ReleaseResponse
         {
-            ReleaseId = "PRODUCTION_KOREID_REQUIRED",
+            ReleaseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "VALIDATED",
             Success = true
         };

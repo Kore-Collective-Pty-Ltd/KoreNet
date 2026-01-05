@@ -305,7 +305,7 @@ namespace Common.Fabric.CBDC
 
                 return new EmergencyCircuitBreakerResult
                 {
-                    TriggerId = "PRODUCTION_KOREID_REQUIRED",
+                    TriggerId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Jurisdiction = request.Jurisdiction,
                     TriggerType = request.TriggerType,
                     IsSuccess = true,
@@ -382,7 +382,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new AtomicSettlementResult
             {
-                SettlementId = "PRODUCTION_KOREID_REQUIRED",
+                SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromMilliseconds(250),
                 AtomicityGuarantee = true,
@@ -653,7 +653,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new CBDCIssuanceResult
             {
-                IssuanceId = "PRODUCTION_KOREID_REQUIRED",
+                IssuanceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 CirculationTrackingId = $"RETAIL_{DateTime.UtcNow.Ticks}",
                 ComplianceValidation = true
@@ -665,7 +665,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new CBDCTransferResult
             {
-                TransferId = "PRODUCTION_KOREID_REQUIRED",
+                TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromSeconds(2),
                 TransactionHash = $"0x{DateTime.UtcNow.Ticks:x}",
@@ -695,7 +695,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new CBDCIssuanceResult
             {
-                IssuanceId = "PRODUCTION_KOREID_REQUIRED",
+                IssuanceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 CirculationTrackingId = $"WHOLESALE_{DateTime.UtcNow.Ticks}",
                 ComplianceValidation = true
@@ -707,7 +707,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new CBDCTransferResult
             {
-                TransferId = "PRODUCTION_KOREID_REQUIRED",
+                TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromMilliseconds(500),
                 TransactionHash = $"0x{DateTime.UtcNow.Ticks:x}",
@@ -737,7 +737,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new CBDCIssuanceResult
             {
-                IssuanceId = "PRODUCTION_KOREID_REQUIRED",
+                IssuanceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 CirculationTrackingId = $"HYBRID_{DateTime.UtcNow.Ticks}",
                 ComplianceValidation = true
@@ -749,7 +749,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new CBDCTransferResult
             {
-                TransferId = "PRODUCTION_KOREID_REQUIRED",
+                TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromSeconds(1),
                 TransactionHash = $"0x{DateTime.UtcNow.Ticks:x}",
@@ -779,7 +779,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new CBDCIssuanceResult
             {
-                IssuanceId = "PRODUCTION_KOREID_REQUIRED",
+                IssuanceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 CirculationTrackingId = $"GENERIC_{DateTime.UtcNow.Ticks}",
                 ComplianceValidation = true
@@ -791,7 +791,7 @@ namespace Common.Fabric.CBDC
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             return new CBDCTransferResult
             {
-                TransferId = "PRODUCTION_KOREID_REQUIRED",
+                TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 IsSuccess = true,
                 SettlementTime = TimeSpan.FromSeconds(3),
                 TransactionHash = $"0x{DateTime.UtcNow.Ticks:x}",

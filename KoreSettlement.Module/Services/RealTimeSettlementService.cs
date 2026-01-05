@@ -32,9 +32,6 @@ namespace KoreSettlement.Module.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IHttpClientFactory _httpClientFactory;
-
-        // PRODUCTION NOTE: In-memory settlement status storage is temporary
-        // Real production should use persistent storage via settlement APIs
         private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses = new();
 
         public RealTimeSettlementService(

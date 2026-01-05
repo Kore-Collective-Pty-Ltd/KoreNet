@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers
                 var response = new ClientAppUpdateResponse
                 {
                     Success = true,
-                    UpdateId = "PRODUCTION_KOREID_REQUIRED",
+                    UpdateId = $"UPD-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     AppsUpdated = request.ClientApps ?? new[] { "KoreNetMobile", "KoreNetWeb", "KoreNetAPI" },
                     BalanceVisible = true,
                     FundsSpendable = request.BalanceUpdate?.Status == "AVAILABLE_SPENDABLE",

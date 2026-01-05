@@ -124,7 +124,7 @@ namespace KorePulse.Module.Services
 
                 {
 
-                    DiagnosisId = "PRODUCTION_KOREID_REQUIRED",
+                    DiagnosisId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
 
                     Timestamp = DateTime.UtcNow,
 
@@ -200,7 +200,7 @@ namespace KorePulse.Module.Services
 
                 {
 
-                    DiagnosisId = "PRODUCTION_KOREID_REQUIRED",
+                    DiagnosisId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
 
                     Timestamp = DateTime.UtcNow,
 
@@ -300,7 +300,7 @@ namespace KorePulse.Module.Services
 
                 {
 
-                    DiagnosisId = "PRODUCTION_KOREID_REQUIRED",
+                    DiagnosisId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
 
                     Timestamp = DateTime.UtcNow,
 

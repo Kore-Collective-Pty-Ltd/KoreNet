@@ -165,7 +165,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             var result = new BankConnectorValidationResult
             {
                 IsValid = true,
-                ValidationReference = "PRODUCTION_KOREID_REQUIRED".Substring(0, 36),
+                ValidationReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}".Substring(0, 36),
                 ValidatedAt = DateTime.UtcNow,
                 AccountExists = true,
                 SufficientFunds = true
