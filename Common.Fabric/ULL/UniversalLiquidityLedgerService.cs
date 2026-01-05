@@ -725,6 +725,7 @@ namespace Common.Fabric.ULL
         public string LedgerId { get; set; } = string.Empty;
         public DateTime SyncedAt { get; set; }
         public string Message { get; set; } = string.Empty;
+        public int EntriesSynced { get; set; }
     }
 
     public class ULLMergeResult
@@ -734,6 +735,7 @@ namespace Common.Fabric.ULL
         public string TargetLedgerId { get; set; } = string.Empty;
         public DateTime MergedAt { get; set; }
         public string Message { get; set; } = string.Empty;
+        public int EntriesMerged { get; set; }
     }
 
     public class ULLAuthAckResult
@@ -752,6 +754,7 @@ namespace Common.Fabric.ULL
         public string Currency { get; set; } = string.Empty;
         public DateTime CreditedAt { get; set; }
         public string Message { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
     }
 
     public class ULLSmartContractSyncResult
@@ -760,6 +763,7 @@ namespace Common.Fabric.ULL
         public string ContractAddress { get; set; } = string.Empty;
         public DateTime SyncedAt { get; set; }
         public string Message { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
     }
 
     public class ULLGovernanceResult
@@ -768,6 +772,7 @@ namespace Common.Fabric.ULL
         public string OperationId { get; set; } = string.Empty;
         public DateTime RecordedAt { get; set; }
         public string Message { get; set; } = string.Empty;
+        public string LedgerEntryId { get; set; } = string.Empty;
     }
 
     public class ULLComplianceLedgerResult
@@ -776,6 +781,7 @@ namespace Common.Fabric.ULL
         public string OperationId { get; set; } = string.Empty;
         public DateTime RecordedAt { get; set; }
         public string Message { get; set; } = string.Empty;
+        public string LedgerEntryId { get; set; } = string.Empty;
     }
 
     public class ULLAccountSyncResult
@@ -792,5 +798,6 @@ namespace Common.Fabric.ULL
         public string OperationId { get; set; } = string.Empty;
         public DateTime FinalizedAt { get; set; }
         public string Message { get; set; } = string.Empty;
+        public string FinalSyncHash { get; set; } = string.Empty;
     }
 }
