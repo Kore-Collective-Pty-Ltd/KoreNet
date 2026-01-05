@@ -298,9 +298,9 @@ namespace KoreNet.API.Services
 
         private async Task<List<TransactionItem>> ExtractFromSingleDocumentAsync(string documentPath)
         {
-            await Task.CompletedTask; // Simulate async operation
+            await Task.CompletedTask; // PendingIntegration: Real document extraction requires actual document parsing service
             
-            // Simulate extraction logic - in production, this would parse various document formats
+            // PendingIntegration: Real extraction logic requires actual document parsing service integration
             return new List<TransactionItem>
             {
                 new TransactionItem
@@ -315,20 +315,19 @@ namespace KoreNet.API.Services
 
         private async Task<bool> IsDuplicateTransactionAsync(string transactionId)
         {
-            await Task.CompletedTask; // Simulate async check
-            // In production, check against database or cache
+            await Task.CompletedTask; // PendingIntegration: Real duplicate check requires database/cache integration
             return false;
         }
 
         private async Task<bool> ValidateAndAuthorizeAsync(TransactionItem transaction)
         {
-            await Task.CompletedTask; // Simulate validation
+            await Task.CompletedTask; // PendingIntegration: Real validation requires actual validation service integration
             return transaction.Amount > 0 && !string.IsNullOrEmpty(transaction.Currency);
         }
 
         private async Task<bool> MapBankAccountAsync(TransactionItem transaction, Dictionary<string, string>? bankAccounts)
         {
-            await Task.CompletedTask; // Simulate mapping
+            await Task.CompletedTask; // PendingIntegration: Real mapping requires actual bank account mapping service
             
             if (bankAccounts != null && bankAccounts.TryGetValue(transaction.Currency, out var account))
             {
@@ -514,7 +513,7 @@ namespace KoreNet.API.Services
             }
             else
             {
-                await Task.CompletedTask; // Simulate confirmation
+                await Task.CompletedTask; // PendingIntegration: Real confirmation requires actual bank confirmation service
                 return transaction.BankAck == true;
             }
         }
@@ -752,9 +751,8 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Submitting SWIFT MT103 for {TransactionId}: {SwiftMessage}", 
                 transaction.Id, swiftMessage);
             
-            // Simulate successful SWIFT submission
-            // PRODUCTION: Real SWIFT processing via service
-            await Task.CompletedTask; // Real SWIFT processing time
+            // PendingIntegration: Real SWIFT submission requires actual SWIFT network integration
+            await Task.CompletedTask;
             
             return new BankSubmissionResult
             {

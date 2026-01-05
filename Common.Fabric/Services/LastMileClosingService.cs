@@ -981,7 +981,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var failed = 0;
                 var rolledOver = 0;
 
-                // Simulate finalization (in production, this would call actual services)
+                // PendingIntegration: Real finalization requires actual service integration
                 for (int i = 0; i < pendingCount; i++)
                 {
                     var chance = 0;
@@ -1031,14 +1031,14 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
-                // Simulate ledger reconciliation
+                // PendingIntegration: Real ledger reconciliation requires actual ledger service integration
                 detail.EntriesReconciled = 0;
                 detail.DiscrepancyCount = 0;
                 detail.DiscrepancyValue = detail.DiscrepancyCount * 0;
                 detail.IsReconciled = detail.DiscrepancyCount == 0;
                 detail.CompletedAt = DateTime.UtcNow;
 
-                await Task.CompletedTask; // Simulate async work
+                await Task.CompletedTask; // PendingIntegration: Real async work requires actual service integration
 
                 return detail;
             }

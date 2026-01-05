@@ -177,7 +177,7 @@ namespace Common.Fabric.Services
                 request.Headers.Add("X-KoreID", koreId);
                 request.Headers.Add("X-Dimension-Level", dimension.Level.ToString());
 
-                // Simulate quantum state measurement
+                // PendingIntegration: Real quantum state measurement requires actual quantum service integration
                 await Task.CompletedTask;
 
                 return new QuantumDimensionState
