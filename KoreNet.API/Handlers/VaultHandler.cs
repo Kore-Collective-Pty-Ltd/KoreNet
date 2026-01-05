@@ -1182,7 +1182,9 @@ namespace KoreNet.API.Handlers
             bool enableLedgerSync,
             bool enableSTP)
         {
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var vaultId = $"VAULT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var suretyBondId = $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var insurancePolicyId = $"INS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreation", new
             {
@@ -1206,7 +1208,6 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -1220,7 +1221,6 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
