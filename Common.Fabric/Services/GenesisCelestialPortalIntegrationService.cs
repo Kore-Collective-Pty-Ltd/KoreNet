@@ -922,7 +922,7 @@ namespace Common.Fabric.Services
         {
             try
             {
-                // Simulate CronJob execution - in production this would trigger actual jobs
+                // PendingIntegration: Real CronJob execution requires actual Kubernetes job trigger integration
                 await Task.CompletedTask;
                 
                 return new CronJobExecutionDetail
