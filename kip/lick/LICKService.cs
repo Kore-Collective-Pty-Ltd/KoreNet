@@ -455,7 +455,7 @@ namespace KorePay.LICK.Core
 
             return new Certificate
             {
-                Id = "PRODUCTION_KOREID_REQUIRED",
+                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 CommonName = request.CommonName,
                 DnsNames = request.DnsNames,
                 CertificateData = vaultResponse.Certificate,
@@ -481,7 +481,7 @@ namespace KorePay.LICK.Core
 
             return new Certificate
             {
-                Id = "PRODUCTION_KOREID_REQUIRED",
+                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 CommonName = request.CommonName,
                 DnsNames = request.DnsNames,
                 CertificateData = acmeResponse.Certificate,

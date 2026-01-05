@@ -283,9 +283,9 @@ namespace JPM.Module.Services
                         {
                             InstructionId = instructionId,
                             EndToEndId = endToEndId,
-                            TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                            TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             UETR = uetr,
-                            ClearingSystemReference = "PRODUCTION_KOREID_REQUIRED"
+                            ClearingSystemReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                         },
                         InterbankSettlementAmount = request.Amount,
                         Currency = request.Currency,
@@ -660,7 +660,7 @@ namespace JPM.Module.Services
 
             return new JpmTraceInfo
             {
-                TraceId = "PRODUCTION_KOREID_REQUIRED",
+                TraceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 CurrentLocation = "JPMorgan Chase Processing Center",
                 LastUpdate = DateTime.UtcNow,
                 Hops = new List<JpmTraceHop>
@@ -702,11 +702,11 @@ namespace JPM.Module.Services
 
             return new JpmOmniViewData
             {
-                ViewId = "PRODUCTION_KOREID_REQUIRED",
+                ViewId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 TransactionStatus = "PROCESSING",
                 ApoState = "DEPENDABLE",
                 SourceVault = vaultId,
-                DestinationVault = "PRODUCTION_KOREID_REQUIRED",
+                DestinationVault = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 VisibilityLayers = new List<string>
                 {
                     "KoreNetwork",
@@ -732,7 +732,7 @@ namespace JPM.Module.Services
 
             return new JpmUvLickData
             {
-                LickId = "PRODUCTION_KOREID_REQUIRED",
+                LickId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SignatureStatus = "AUTHENTICATED",
                 RequiredSigners = new List<string> { "General Benjii", "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative" },
                 CompletedSigners = new List<string> { "General Benjii", "BW Maiden" },

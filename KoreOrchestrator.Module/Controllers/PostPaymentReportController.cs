@@ -30,7 +30,7 @@ public class PostPaymentReportController : ControllerBase
 
         var reportPack = new KIPReportPack
         {
-            ReportId = "PRODUCTION_KOREID_REQUIRED",
+            ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             UETR = uetr,
             PID = pid,
             GeneratedAt = DateTime.UtcNow,

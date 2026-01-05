@@ -119,7 +119,7 @@ public class UCCDeedService : IUCCDeedService
     {
         if (string.IsNullOrEmpty(deed.DeedId))
         {
-            deed.DeedId = "PRODUCTION_KOREID_REQUIRED";
+            deed.DeedId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
         
         deed.Timestamp = DateTime.UtcNow;

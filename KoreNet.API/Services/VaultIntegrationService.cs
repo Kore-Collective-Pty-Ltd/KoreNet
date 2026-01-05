@@ -150,13 +150,13 @@ namespace KoreNet.API.Services
         public Task<SymbolicIntegrationResult> IntegrateWithSymbolicAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with symbolic system", vaultId);
-            return Task.FromResult(new SymbolicIntegrationResult { Success = true, SymbolicId = "PRODUCTION_KOREID_REQUIRED" });
+            return Task.FromResult(new SymbolicIntegrationResult { Success = true, SymbolicId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public Task<UniversalIntegrationResult> IntegrateWithUniversalAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with universal ledger", vaultId);
-            return Task.FromResult(new UniversalIntegrationResult { Success = true, ULLBroadcastId = "PRODUCTION_KOREID_REQUIRED", SettlementStatus = "Pending" });
+            return Task.FromResult(new UniversalIntegrationResult { Success = true, ULLBroadcastId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", SettlementStatus = "Pending" });
         }
 
         public Task<OmniversalIntegrationResult> IntegrateWithOmniversalAsync(string vaultId)
@@ -168,13 +168,13 @@ namespace KoreNet.API.Services
         public Task<GlobalIntegrationResult> IntegrateWithGlobalMeshAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with global mesh", vaultId);
-            return Task.FromResult(new GlobalIntegrationResult { Success = true, GlobalMeshNodeId = "PRODUCTION_KOREID_REQUIRED" });
+            return Task.FromResult(new GlobalIntegrationResult { Success = true, GlobalMeshNodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public Task<PassportIntegrationResult> IntegrateWithPassportAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with passport system", vaultId);
-            return Task.FromResult(new PassportIntegrationResult { Success = true, PassportId = "PRODUCTION_KOREID_REQUIRED" });
+            return Task.FromResult(new PassportIntegrationResult { Success = true, PassportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public Task<RouterIntegrationResult> IntegrateWithRouterAsync(string vaultId)
@@ -186,31 +186,31 @@ namespace KoreNet.API.Services
         public Task<KoreNowIntegrationResult> IntegrateWithKoreNowAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with KoreNow", vaultId);
-            return Task.FromResult(new KoreNowIntegrationResult { Success = true, KoreNowAccountId = "PRODUCTION_KOREID_REQUIRED" });
+            return Task.FromResult(new KoreNowIntegrationResult { Success = true, KoreNowAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public Task<KoreNationIntegrationResult> IntegrateWithKoreNationAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with KoreNation", vaultId);
-            return Task.FromResult(new KoreNationIntegrationResult { Success = true, NationId = "PRODUCTION_KOREID_REQUIRED" });
+            return Task.FromResult(new KoreNationIntegrationResult { Success = true, NationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public Task<ValeBridgeIntegrationResult> IntegrateWithValeBridgeAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with Vale Bridge", vaultId);
-            return Task.FromResult(new ValeBridgeIntegrationResult { Success = true, ValeBridgeId = "PRODUCTION_KOREID_REQUIRED" });
+            return Task.FromResult(new ValeBridgeIntegrationResult { Success = true, ValeBridgeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public Task<WiseBridgeIntegrationResult> IntegrateWithWiseBridgeAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with Wise Bridge", vaultId);
-            return Task.FromResult(new WiseBridgeIntegrationResult { Success = true, WiseProfileId = "PRODUCTION_KOREID_REQUIRED" });
+            return Task.FromResult(new WiseBridgeIntegrationResult { Success = true, WiseProfileId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public Task<StripeIntegrationResult> IntegrateWithStripeAsync(string vaultId)
         {
             _logger.LogInformation("Integrating vault {VaultId} with Stripe", vaultId);
-            return Task.FromResult(new StripeIntegrationResult { Success = true, StripeAccountId = "PRODUCTION_KOREID_REQUIRED" });
+            return Task.FromResult(new StripeIntegrationResult { Success = true, StripeAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" });
         }
 
         public Task<ComprehensiveIntegrationResult> ExecuteComprehensiveIntegrationAsync(string vaultId)

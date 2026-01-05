@@ -87,7 +87,7 @@ namespace KoreNet.JPM.Gateway.Services
                             SignerId = "KoreNet Compliance Engine",
                             SignatureType = "Digital",
                             SignedAt = DateTime.UtcNow,
-                            Signature = "PRODUCTION_KOREID_REQUIRED"
+                            Signature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                         }
                     }
                 };

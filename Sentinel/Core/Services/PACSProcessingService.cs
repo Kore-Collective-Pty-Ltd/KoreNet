@@ -164,7 +164,7 @@ public class PACSProcessingService : IPACSProcessingService
     {
         return new PACSStatusDetails
         {
-            OriginalTransactionId = "PRODUCTION_KOREID_REQUIRED",
+            OriginalTransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Status = "ACCC",
             StatusReason = "Successfully processed"
         };

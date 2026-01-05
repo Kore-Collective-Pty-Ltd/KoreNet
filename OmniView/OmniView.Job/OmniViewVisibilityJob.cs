@@ -410,7 +410,7 @@ namespace OmniView.Job
         {
             var report = new OmniViewReport
             {
-                ReportId = "PRODUCTION_KOREID_REQUIRED",
+                ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 GeneratedAt = DateTime.UtcNow,
                 DateFrom = dateFrom,
                 DateTo = dateTo

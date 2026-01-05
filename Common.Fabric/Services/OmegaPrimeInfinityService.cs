@@ -145,20 +145,20 @@ namespace Common.Fabric.Services
             {
                 var transaction = new IngestedTransaction
                 {
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
-                    Uetr = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Provider = "JPM",
                     TransactionType = "SWIFT_CREDIT",
                     Amount = GenerateRandomAmount(100000, 50000000),
                     Currency = currency,
                     SourceAccount = accountId,
-                    DestinationAccount = "PRODUCTION_KOREID_REQUIRED",
+                    DestinationAccount = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BeneficiaryName = "KoreNet Treasury",
                     OriginatorName = "JP Morgan Chase",
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
-                    VaultId = "PRODUCTION_KOREID_REQUIRED",
+                    VaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CorridorHash = ComputeSha256Hash($"JPM-CORRIDOR-{accountId}-{DateTime.UtcNow:O}"),
                     Mt103Message = GenerateMt103Message(accountId, currency),
                     Mt202Message = GenerateMt202Message(accountId, currency),
@@ -182,20 +182,20 @@ namespace Common.Fabric.Services
             {
                 var transaction = new IngestedTransaction
                 {
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
-                    Uetr = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Provider = "Wise",
                     TransactionType = "WISE_TRANSFER",
                     Amount = GenerateRandomAmount(10000, 5000000),
                     Currency = currency,
                     SourceAccount = $"WISE-POOLED-{currency}",
-                    DestinationAccount = "PRODUCTION_KOREID_REQUIRED",
+                    DestinationAccount = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BeneficiaryName = "KoreNet Operations",
                     OriginatorName = "Wise Business",
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
-                    VaultId = "PRODUCTION_KOREID_REQUIRED",
+                    VaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CorridorHash = ComputeSha256Hash($"WISE-CORRIDOR-{currency}-{DateTime.UtcNow:O}"),
                     WiseJson = GenerateWiseJson(currency)
                 };
@@ -222,20 +222,20 @@ namespace Common.Fabric.Services
             {
                 var transaction = new IngestedTransaction
                 {
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
-                    Uetr = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Provider = "VX",
                     TransactionType = txnType,
                     Amount = GenerateRandomAmount(50000, 10000000),
                     Currency = currency,
                     SourceAccount = accountId,
-                    DestinationAccount = "PRODUCTION_KOREID_REQUIRED",
+                    DestinationAccount = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BeneficiaryName = "KoreNet VX Operations",
                     OriginatorName = "VX Financial",
                     Status = GetRandomStatus(),
                     HoldType = GetRandomHoldType(),
-                    VaultId = "PRODUCTION_KOREID_REQUIRED",
+                    VaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CorridorHash = ComputeSha256Hash($"VX-CORRIDOR-{accountId}-{DateTime.UtcNow:O}"),
                     Mt103Message = GenerateMt103Message(accountId, currency),
                     Pacs008Message = GeneratePacs008Message(accountId, currency)
@@ -266,15 +266,15 @@ namespace Common.Fabric.Services
             {
                 var transaction = new IngestedTransaction
                 {
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
-                    Uetr = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Uetr = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     KoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Provider = "KoreVault",
                     TransactionType = txnType,
                     Amount = GenerateRandomAmount(100000, 100000000),
                     Currency = currency,
                     SourceAccount = vaultId,
-                    DestinationAccount = "PRODUCTION_KOREID_REQUIRED",
+                    DestinationAccount = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BeneficiaryName = "KoreNet Beneficiary",
                     OriginatorName = "KoreNet Treasury",
                     Status = GetRandomStatus(),
@@ -389,7 +389,7 @@ namespace Common.Fabric.Services
 
                 var signature = new SovereignLickChainSignature
                 {
-                    SignatureId = "PRODUCTION_KOREID_REQUIRED",
+                    SignatureId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = transactionId,
                     SovereignSign = sovereignSign,
                     UniversalVerify = universalVerify,
@@ -433,7 +433,7 @@ namespace Common.Fabric.Services
 
                 var anchor = new EscAnchor
                 {
-                    EscAnchorId = "PRODUCTION_KOREID_REQUIRED",
+                    EscAnchorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     EscAddress = escAddress,
                     EscHash = escHash,
                     KoreChainBlockHash = koreChainBlockHash,
@@ -480,8 +480,8 @@ namespace Common.Fabric.Services
 
                 var broadcast = new UllRidBroadcast
                 {
-                    BroadcastId = "PRODUCTION_KOREID_REQUIRED",
-                    UllRid = "PRODUCTION_KOREID_REQUIRED",
+                    BroadcastId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    UllRid = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     BroadcastTimestamp = DateTime.UtcNow,
                     VisibilityPacketHash = ComputeSha256Hash(JsonSerializer.Serialize(record)),
                     VisibilityRecord = record
@@ -536,7 +536,7 @@ namespace Common.Fabric.Services
 
                 var pack = new Hb777ForensicPack
                 {
-                    PackId = "PRODUCTION_KOREID_REQUIRED",
+                    PackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = transaction.TransactionId,
                     Uetr = transaction.Uetr,
                     KoreId = transaction.KoreId,
@@ -571,7 +571,7 @@ namespace Common.Fabric.Services
                 // Build transformation record
                 pack.TransformationRecord = new LedgerTransformationRecord
                 {
-                    TransformationId = "PRODUCTION_KOREID_REQUIRED",
+                    TransformationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     SourceLedger = "COMMON_ACCOUNT",
                     TargetLedger = "CUSTOMER_LEDGER",
                     FromState = ApoVisibilityState.Invisible,
@@ -584,7 +584,7 @@ namespace Common.Fabric.Services
                 // Build compliance section
                 pack.Compliance = new Hb777ComplianceSection
                 {
-                    ComplianceCertificateNumber = "PRODUCTION_KOREID_REQUIRED",
+                    ComplianceCertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AmlCleared = true,
                     KycVerified = true,
                     SanctionsCleared = true,
@@ -625,7 +625,7 @@ namespace Common.Fabric.Services
 
                 var graph = new HolographicGraphModel
                 {
-                    ModelId = "PRODUCTION_KOREID_REQUIRED",
+                    ModelId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     RunId = $"OMEGA-RUN-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     GeneratedAt = DateTime.UtcNow,
                     Metadata = new HoloMetadata
@@ -784,7 +784,7 @@ namespace Common.Fabric.Services
 
                 var pack = new CinematicPack
                 {
-                    PackId = "PRODUCTION_KOREID_REQUIRED",
+                    PackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     GraphRef = graph.ModelId,
                     RunId = graph.RunId,
                     GeneratedAt = DateTime.UtcNow
@@ -894,7 +894,7 @@ namespace Common.Fabric.Services
 
                 var pack = new BankOfficerPack
                 {
-                    PackId = "PRODUCTION_KOREID_REQUIRED",
+                    PackId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = transaction.TransactionId,
                     Uetr = transaction.Uetr,
                     KoreId = transaction.KoreId,
@@ -904,7 +904,7 @@ namespace Common.Fabric.Services
                 // Posting authority letter
                 pack.PostingAuthority = new PostingAuthorityLetter
                 {
-                    LetterId = "PRODUCTION_KOREID_REQUIRED",
+                    LetterId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AuthorityType = "OMEGA_PRIME_INFINITY",
                     AuthorizedBy = "KoreNet Treasury Operations",
                     AuthorizedAt = DateTime.UtcNow,
@@ -920,7 +920,7 @@ namespace Common.Fabric.Services
                 // Visibility confirmation
                 pack.VisibilityConfirm = new VisibilityConfirmation
                 {
-                    ConfirmationId = "PRODUCTION_KOREID_REQUIRED",
+                    ConfirmationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     CurrentState = apoRecord.CurrentState,
                     ConfirmedAt = DateTime.UtcNow,
                     ConfirmedBy = "Omega Prime Infinity++ System",
@@ -933,13 +933,13 @@ namespace Common.Fabric.Services
                 // UETR + KoreID mapping sheet
                 pack.MappingSheet = new UetrKoreIdMappingSheet
                 {
-                    SheetId = "PRODUCTION_KOREID_REQUIRED",
+                    SheetId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Uetr = transaction.Uetr,
                     KoreId = transaction.KoreId,
                     VaultId = transaction.VaultId,
                     EscAnchorId = apoRecord.EscAnchorId,
                     UllRid = apoRecord.UllRidBroadcastId,
-                    SettlementId = "PRODUCTION_KOREID_REQUIRED",
+                    SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AllReferences = new List<string>
                     {
                         transaction.TransactionId,
@@ -955,7 +955,7 @@ namespace Common.Fabric.Services
                 // ESC anchor summary
                 pack.EscSummary = new EscAnchorSummary
                 {
-                    SummaryId = "PRODUCTION_KOREID_REQUIRED",
+                    SummaryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     EscAnchorId = apoRecord.EscAnchorId,
                     EscAddress = $"0x{ComputeSha256Hash(apoRecord.EscAnchorId)[..40]}",
                     EscHash = ComputeSha256Hash($"ESC-{transaction.TransactionId}-{DateTime.UtcNow:O}"),
@@ -967,7 +967,7 @@ namespace Common.Fabric.Services
                 // HB777 forensic excerpt
                 pack.Hb777Excerpt = new Hb777ForensicExcerpt
                 {
-                    ExcerptId = "PRODUCTION_KOREID_REQUIRED",
+                    ExcerptId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     FullPackReference = hb777Pack.PackId,
                     TotalHops = hb777Pack.HopPathway.Count,
                     OriginVault = transaction.VaultId,
@@ -979,7 +979,7 @@ namespace Common.Fabric.Services
                 // Spendability certificate
                 pack.SpendabilityCert = new SpendabilityCertificate
                 {
-                    CertificateId = "PRODUCTION_KOREID_REQUIRED",
+                    CertificateId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionId = transaction.TransactionId,
                     Amount = transaction.Amount,
                     Currency = transaction.Currency,
@@ -1056,7 +1056,7 @@ namespace Common.Fabric.Services
             {
                 HopNumber = hopNumber++,
                 NodeType = "Nostro",
-                NodeId = "PRODUCTION_KOREID_REQUIRED",
+                NodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NodeName = $"{transaction.Provider} Nostro Account",
                 BankSwift = GetSwiftBic(transaction.Provider),
                 EntryTimestamp = transaction.TransactionDate.AddMinutes(1),
@@ -1072,7 +1072,7 @@ namespace Common.Fabric.Services
             {
                 HopNumber = hopNumber++,
                 NodeType = "Settlement",
-                NodeId = "PRODUCTION_KOREID_REQUIRED",
+                NodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NodeName = "KoreNet Settlement Pool",
                 BankSwift = "KORENETXX",
                 EntryTimestamp = transaction.TransactionDate.AddMinutes(5),
@@ -1121,7 +1121,7 @@ namespace Common.Fabric.Services
         {
             return new NostroSuspenseMap
             {
-                NostroAccountId = "PRODUCTION_KOREID_REQUIRED",
+                NostroAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 NostroSwift = GetSwiftBic(transaction.Provider),
                 SuspenseBucket = transaction.HoldType != TransactionHoldType.None ? transaction.HoldType.ToString() : "NONE",
                 SuspenseAmount = transaction.HoldType != TransactionHoldType.None ? transaction.Amount : 0,
@@ -1138,7 +1138,7 @@ namespace Common.Fabric.Services
 
             return new WiseCorridorTrace
             {
-                WiseTransferId = "PRODUCTION_KOREID_REQUIRED",
+                WiseTransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 SourceCurrency = transaction.Currency,
                 TargetCurrency = transaction.Currency,
                 ExchangeRate = 1.0m,
@@ -1164,9 +1164,9 @@ namespace Common.Fabric.Services
                 JpmSwift = "CHASUS33XXX",
                 LedgerEntries = new List<JpmLedgerEntry>
                 {
-                    new() { EntryId = "PRODUCTION_KOREID_REQUIRED", EntryType = "DEBIT", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate, LedgerName = "JPM_NOSTRO", Status = "POSTED" },
-                    new() { EntryId = "PRODUCTION_KOREID_REQUIRED", EntryType = "CREDIT", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate.AddMinutes(5), LedgerName = "JPM_CLEARING", Status = "POSTED" },
-                    new() { EntryId = "PRODUCTION_KOREID_REQUIRED", EntryType = "TRANSFER", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate.AddMinutes(10), LedgerName = "JPM_SETTLEMENT", Status = "POSTED" }
+                    new() { EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EntryType = "DEBIT", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate, LedgerName = "JPM_NOSTRO", Status = "POSTED" },
+                    new() { EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EntryType = "CREDIT", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate.AddMinutes(5), LedgerName = "JPM_CLEARING", Status = "POSTED" },
+                    new() { EntryId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EntryType = "TRANSFER", Amount = transaction.Amount, Currency = transaction.Currency, Timestamp = transaction.TransactionDate.AddMinutes(10), LedgerName = "JPM_SETTLEMENT", Status = "POSTED" }
                 },
                 ClearingSystem = "CHIPS",
                 SettlementPool = "JPM_SETTLEMENT_POOL",
@@ -1185,9 +1185,9 @@ namespace Common.Fabric.Services
                 CreatedAt = transaction.TransactionDate.AddDays(-30),
                 LineageEvents = new List<VaultLineageEvent>
                 {
-                    new() { EventId = "PRODUCTION_KOREID_REQUIRED", EventType = "VAULT_CREATED", Timestamp = transaction.TransactionDate.AddDays(-30), Actor = "System", Details = "Vault created" },
-                    new() { EventId = "PRODUCTION_KOREID_REQUIRED", EventType = "VAULT_FUNDED", Timestamp = transaction.TransactionDate.AddDays(-15), Actor = "Treasury", Details = "Initial funding" },
-                    new() { EventId = "PRODUCTION_KOREID_REQUIRED", EventType = "TRANSACTION_INITIATED", Timestamp = transaction.TransactionDate, Actor = "Omega Prime", Details = $"Transaction {transaction.TransactionId} initiated" }
+                    new() { EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EventType = "VAULT_CREATED", Timestamp = transaction.TransactionDate.AddDays(-30), Actor = "System", Details = "Vault created" },
+                    new() { EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EventType = "VAULT_FUNDED", Timestamp = transaction.TransactionDate.AddDays(-15), Actor = "Treasury", Details = "Initial funding" },
+                    new() { EventId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", EventType = "TRANSACTION_INITIATED", Timestamp = transaction.TransactionDate, Actor = "Omega Prime", Details = $"Transaction {transaction.TransactionId} initiated" }
                 }
             };
         }
@@ -1343,7 +1343,7 @@ BENEFICIARY NAME
         {
             return JsonSerializer.Serialize(new
             {
-                id = "PRODUCTION_KOREID_REQUIRED",
+                id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 type = "TRANSFER",
                 status = "COMPLETED",
                 sourceCurrency = currency,

@@ -83,7 +83,7 @@ namespace JPMPrimevalSource.Module.Services
                 {
                     ["source"] = "KRPTPrimevalEvents",
                     ["version"] = "7.7.7",
-                    ["correlationId"PRODUCTION_KOREID_REQUIRED"N")
+                    ["correlationId$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")
                 }
             };
 

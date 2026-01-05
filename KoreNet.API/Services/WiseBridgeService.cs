@@ -91,7 +91,7 @@ namespace KoreNet.API.Services
                 return new WiseBridgeResult
                 {
                     Success = true,
-                    WiseTransferId = "PRODUCTION_KOREID_REQUIRED",
+                    WiseTransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     WiseBalance = balanceResult.Amount
                 };
             }
