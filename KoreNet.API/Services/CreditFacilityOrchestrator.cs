@@ -357,12 +357,14 @@ namespace KoreNet.API.Services
                 ullBroadcastId = ullBroadcast.BroadcastId
             });
 
+            // PRODUCTION: Account number generation requires real bank API integration
+            throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production.");
+#pragma warning disable CS0162 // Unreachable code detected
             return new CorporateAccountRegistrationResult
             {
                 AccountId = accountId,
                 KoreId = accountKoreId,
-                // PRODUCTION: Account number generation requires real bank API integration
-                AccountNumber = throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production."),
+                AccountNumber = "PLACEHOLDER_REQUIRES_BANK_API",
                 SwiftCode = "KORENETVXXX",
                 BankName = "KoreNet Financial Services",
                 LimitConfiguration = limitConfig,

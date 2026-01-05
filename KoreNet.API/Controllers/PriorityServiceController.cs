@@ -316,7 +316,7 @@ namespace KoreNet.API.Controllers
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-TIER-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
-            if (!Enum.TryParse<ServiceTier>(tier, true, out var serviceTier))
+            if (!Enum.TryParse<PriorityServiceTier>(tier, true, out var serviceTier))
             {
                 return BadRequest(new
                 {
@@ -337,8 +337,8 @@ namespace KoreNet.API.Controllers
                     s.Description
                 }).ToList();
 
-            _logger.LogInformation("[{KoreId}] Priority Services by Tier: Found {Count} services in tier {Tier}",
-                koreId, services.Count, tier);
+            _logger.LogInformation("Priority Services by Tier: Found {Count} services in tier {Tier} for KoreId {KoreId}",
+                services.Count, tier, koreId);
 
             return Ok(new
             {
