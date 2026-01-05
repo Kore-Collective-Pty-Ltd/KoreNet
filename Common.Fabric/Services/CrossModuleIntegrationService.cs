@@ -51,7 +51,9 @@ namespace Common.Fabric.Services
             "KoreVault", "KorePay", "KoreNation", "KoreNow", "KoreBridge", "KoreLedger",
             "ULL", "UAL", "UBL", "LICK", "LICKSovereign", "OmniView", "Watchdog",
             "SniffSniff", "InspectorGadget", "Sentinel", "AtomicSwap", "SmartContracts",
-            "CryptoHost", "GlobalMesh", "QuantumHandshake", "KoreQuantum", "KoreAudit"
+            "CryptoHost", "GlobalMesh", "QuantumHandshake", "KoreQuantum", "KoreAudit",
+            "UMA", "Stablecoin", "Tokenization", "KoreCard", "KoreCardGateway",
+            "KoreVirtualCardManager", "CardCorrespondence", "KoreCardOrchestrator"
         };
 
         public CrossModuleIntegrationService(
@@ -153,13 +155,28 @@ namespace Common.Fabric.Services
         private List<string> GetModuleIntegrations(string moduleName)
         {
             // Return common integrations for each module
-            return new List<string>
+            var baseIntegrations = new List<string>
             {
                 "ULL",
                 "LICK",
                 "AuditTrail",
-                "APOVisibility"
+                "APOVisibility",
+                "UMA"
             };
+
+            // Add UMA-specific integrations for payment-related modules
+            if (moduleName is "Treasury" or "Settlement" or "Escrow" or "KorePay" or "KoreVault" or "KoreBridge")
+            {
+                baseIntegrations.AddRange(new[]
+                {
+                    "UMA.AddressResolution",
+                    "UMA.PaymentProcessing",
+                    "UMA.ComplianceVerification",
+                    "UMA.TravelRule"
+                });
+            }
+
+            return baseIntegrations;
         }
     }
 }
