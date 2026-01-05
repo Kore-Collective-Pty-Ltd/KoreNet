@@ -658,7 +658,7 @@ namespace KoreNet.API.Services
                     Level = level,
                     Integrated = true,
                     HealthScore = 98.5,
-                    Timestamp = DateTime.UtcNow
+                    ResponseTime = TimeSpan.FromMilliseconds(50)
                 };
             }
             
