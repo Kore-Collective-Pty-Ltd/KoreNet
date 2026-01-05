@@ -648,13 +648,17 @@ namespace Common.Fabric.Services
     public class SettlementRequest
     {
         public string SettlementId { get; set; } = string.Empty;
+        public string? KoreId { get; set; }
+        public string SettlementType { get; set; } = "instant";
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string SourceAccount { get; set; } = string.Empty;
         public string DestinationAccount { get; set; } = string.Empty;
+        public string SourceVault { get; set; } = string.Empty;
+        public string DestinationVault { get; set; } = string.Empty;
         public List<LickSignature> Signatures { get; set; } = new();
         public int RequiredSignatures { get; set; } = 2;
-        public Dictionary<string, object> Metadata { get; set; } = new();
+        public Dictionary<string, object>? Metadata { get; set; } = new();
     }
 
     public class SettlementResult
