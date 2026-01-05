@@ -647,7 +647,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     {
         try
         {
-            // Simulate step execution with a small delay
+            // PendingIntegration: Real step execution requires actual military command service integration
             await Task.CompletedTask;
             
             _logger.LogDebug("[{KoreId}] Executed command step: {StepId} - {StepName}", koreId, step.StepId, step.StepName);
