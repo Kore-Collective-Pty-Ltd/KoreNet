@@ -514,7 +514,7 @@ namespace Common.Fabric.Services
             var startTime = DateTime.UtcNow;
             try
             {
-                // Simulate integration by checking service availability and registering with orchestrator
+                // PendingIntegration: Real integration requires checking service availability and registering with orchestrator
                 var client = _httpClientFactory.CreateClient("PriorityServices");
                 client.Timeout = TimeSpan.FromSeconds(15);
                 client.DefaultRequestHeaders.Add("X-KoreID", koreId);
@@ -560,7 +560,7 @@ namespace Common.Fabric.Services
             var startTime = DateTime.UtcNow;
             try
             {
-                // Simulate synchronization by verifying service state
+                // PendingIntegration: Real synchronization requires verifying service state
                 var client = _httpClientFactory.CreateClient("PriorityServices");
                 client.Timeout = TimeSpan.FromSeconds(15);
                 client.DefaultRequestHeaders.Add("X-KoreID", koreId);
