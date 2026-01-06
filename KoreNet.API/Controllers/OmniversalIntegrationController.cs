@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers;

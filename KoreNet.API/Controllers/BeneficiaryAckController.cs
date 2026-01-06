@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.KoreChain.BeneficiaryAck;
+using global::Common.Fabric.KoreChain.BeneficiaryAck;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 

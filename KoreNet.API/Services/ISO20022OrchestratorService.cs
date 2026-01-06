@@ -1,6 +1,6 @@
 using KoreNet.API.Models.ISO20022;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using System.Xml.Serialization;
 using System.Text;
 

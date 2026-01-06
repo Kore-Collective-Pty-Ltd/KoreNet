@@ -4,8 +4,8 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 

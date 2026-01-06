@@ -7,8 +7,8 @@ using System;
 using QuestPDF.Helpers;
 using System.Threading.Tasks;
 using QuestPDF.Infrastructure;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {

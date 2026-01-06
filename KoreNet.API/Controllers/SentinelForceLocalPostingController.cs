@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Common.Fabric.Audit;
-using Common.Fabric.Services.Sentinel;
-using Common.Fabric.GAPA;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services.Sentinel;
+using global::Common.Fabric.GAPA;
 using System;
 using System.Collections.Generic;
 using System.Linq;

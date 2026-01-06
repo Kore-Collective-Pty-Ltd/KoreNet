@@ -11,8 +11,8 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using SettlementRequest = KoreNet.API.Services.SettlementRequest;
 using IRealTimeSettlementService = KoreNet.API.Services.IRealTimeSettlementService;
 
@@ -86,7 +86,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Currency is required" });
                 }
 
-                var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
+                var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(global::Common.Fabric.Services.KoreIdType.Transaction);
                 var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
                 await _auditTrail.LogAsync("WireTransferInitiated", new
@@ -198,7 +198,7 @@ namespace KoreNet.API.Controllers
                     request.Amount, request.Currency, request.FromVaultId, request.ToAccountNumber);
 
                 var koreId = string.IsNullOrEmpty(request.KoreId) 
-                    ? _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction) 
+                    ? _koreIdService.GenerateKoreId(global::Common.Fabric.Services.KoreIdType.Transaction) 
                     : request.KoreId;
 
                 await _auditTrail.LogAsync("VaultToAccountTransferInitiated", new
@@ -360,7 +360,7 @@ namespace KoreNet.API.Controllers
                         return BadRequest(new { error = "Approved execution requires both Bryan Maiden and General Benjii signatures" });
                     }
 
-                    var auditTrail = HttpContext.RequestServices.GetRequiredService<Common.Fabric.Audit.IAuditTrail>();
+                    var auditTrail = HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Audit.IAuditTrail>();
                     await auditTrail.LogAsync("ApprovedExecutionRequested", new
                     {
                         fromVaultId = request.FromVaultId,
@@ -2117,7 +2117,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var complianceService = HttpContext.RequestServices.GetRequiredService<Common.Fabric.Compliance.IRegulatoryComplianceService>();
+                var complianceService = HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Compliance.IRegulatoryComplianceService>();
 
                 var isCompliant = await complianceService.ValidateSasfinTreasuryDissolutionAsync(
                     request.Amount,
