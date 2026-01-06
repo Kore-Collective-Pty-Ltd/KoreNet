@@ -1,5 +1,6 @@
 using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
+using Fabric.Data.Entities.PostSettlement;
 
 using System;
 using System.Linq;
@@ -107,6 +108,16 @@ namespace Fabric.Data.Data
                 public DbSet<EvidencePackEntity> EvidencePacks { get; set; }
                 public DbSet<NotificationOutboxEntity> NotificationOutbox { get; set; }
                 public DbSet<EscalationRecordEntity> EscalationRecords { get; set; }
+
+                // Post-Settlement Control entities
+                public DbSet<PaymentEntity> Payments { get; set; }
+                public DbSet<SettlementConfirmationEntity> SettlementConfirmations { get; set; }
+                public DbSet<BankAckEntity> BankAcks { get; set; }
+                public DbSet<PostingVisibilityEntity> PostingVisibilities { get; set; }
+                public DbSet<PaymentStateTransitionEntity> PaymentStateTransitions { get; set; }
+                public DbSet<PostSettlementTriggerEntity> PostSettlementTriggers { get; set; }
+                public DbSet<PostSettlementEscalationEntity> PostSettlementEscalations { get; set; }
+                public DbSet<PaymentStatusViewEntity> PaymentStatusViews { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -1599,6 +1610,157 @@ namespace Fabric.Data.Data
                     .WithMany()
                     .HasForeignKey(e => e.TxnStateId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // Post-Settlement Control: Payment entity configuration
+            model.Entity<PaymentEntity>(entity =>
+            {
+                entity.ToTable("payment", "settlement");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.KoreId).IsUnique();
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.FedwireRef);
+                entity.HasIndex(e => e.CurrentState);
+                entity.HasIndex(e => e.IsFrozen);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => new { e.CurrentState, e.IsFrozen });
+                entity.HasIndex(e => new { e.Rail, e.CurrentState });
+                entity.Property(e => e.Amount).HasPrecision(20, 2);
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+            });
+
+            // Post-Settlement Control: SettlementConfirmation entity configuration
+            model.Entity<SettlementConfirmationEntity>(entity =>
+            {
+                entity.ToTable("settlement_confirmation", "settlement");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PaymentId);
+                entity.HasIndex(e => e.ClearingRef);
+                entity.HasIndex(e => e.ConfirmedAt);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => new { e.PaymentId, e.Status });
+                entity.Property(e => e.SettlementAmount).HasPrecision(20, 2);
+                entity.Property(e => e.ExchangeRate).HasPrecision(18, 8);
+                entity.Property(e => e.Fees).HasPrecision(18, 2);
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany()
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Post-Settlement Control: BankAck entity configuration
+            model.Entity<BankAckEntity>(entity =>
+            {
+                entity.ToTable("bank_ack", "settlement");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => new { e.PaymentId, e.BankRole });
+                entity.HasIndex(e => e.AckRef);
+                entity.HasIndex(e => e.AckAt);
+                entity.HasIndex(e => e.AckStatus);
+                entity.HasIndex(e => new { e.PaymentId, e.AckStatus });
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany()
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Post-Settlement Control: PostingVisibility entity configuration
+            model.Entity<PostingVisibilityEntity>(entity =>
+            {
+                entity.ToTable("posting_visibility", "settlement");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PaymentId);
+                entity.HasIndex(e => e.IsCustomerVisible);
+                entity.HasIndex(e => e.LastCheckedAt);
+                entity.HasIndex(e => new { e.PaymentId, e.IsCustomerVisible });
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany()
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Post-Settlement Control: PaymentStateTransition entity configuration (immutable audit)
+            model.Entity<PaymentStateTransitionEntity>(entity =>
+            {
+                entity.ToTable("payment_state_transition", "settlement");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PaymentId);
+                entity.HasIndex(e => e.At);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.ToState);
+                entity.HasIndex(e => new { e.PaymentId, e.At });
+                entity.HasIndex(e => new { e.FromState, e.ToState });
+                entity.Property(e => e.EvidenceRefs).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany()
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Post-Settlement Control: PostSettlementTrigger entity configuration
+            model.Entity<PostSettlementTriggerEntity>(entity =>
+            {
+                entity.ToTable("post_settlement_trigger", "settlement");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PaymentId);
+                entity.HasIndex(e => e.TriggerType);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.ArmedAt);
+                entity.HasIndex(e => e.FiredAt);
+                entity.HasIndex(e => e.SlaDeadline);
+                entity.HasIndex(e => new { e.Status, e.TriggerType });
+                entity.HasIndex(e => new { e.PaymentId, e.Status });
+                entity.Property(e => e.Payload).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany()
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // Post-Settlement Control: PostSettlementEscalation entity configuration
+            model.Entity<PostSettlementEscalationEntity>(entity =>
+            {
+                entity.ToTable("post_settlement_escalation", "settlement");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PaymentId);
+                entity.HasIndex(e => e.Level);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.TriggerId);
+                entity.HasIndex(e => new { e.PaymentId, e.Status });
+                entity.HasIndex(e => new { e.Level, e.Status });
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany()
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.Trigger)
+                    .WithMany()
+                    .HasForeignKey(e => e.TriggerId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // Post-Settlement Control: PaymentStatusView entity configuration (dashboard read model)
+            model.Entity<PaymentStatusViewEntity>(entity =>
+            {
+                entity.ToTable("payment_status_view", "settlement");
+                entity.HasKey(e => e.PaymentId);
+                entity.HasIndex(e => e.KoreId).IsUnique();
+                entity.HasIndex(e => e.CurrentState);
+                entity.HasIndex(e => e.VisibilityState);
+                entity.HasIndex(e => e.IsFrozen);
+                entity.HasIndex(e => e.SlaDeadline);
+                entity.HasIndex(e => e.EscalationLevel);
+                entity.HasIndex(e => e.LastEvidenceAt);
+                entity.HasIndex(e => new { e.CurrentState, e.IsFrozen });
+                entity.HasIndex(e => new { e.SlaBreached, e.SlaDeadline });
+                entity.Property(e => e.Amount).HasPrecision(20, 2);
             });
         }
     }
