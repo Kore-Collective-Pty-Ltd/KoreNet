@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["KoreSafe.Module/KoreSafe.Module.csproj", "KoreSafe.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "KoreSafe.Module/KoreSafe.Module.csproj"
 COPY . .
 WORKDIR "/src/KoreSafe.Module"

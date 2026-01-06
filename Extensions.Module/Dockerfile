@@ -22,6 +22,7 @@ RUN dotnet restore Extensions.Module/Extensions.Module.csproj
 # Copy source code
 COPY Extensions.Module/ Extensions.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
 
 # Build and publish
