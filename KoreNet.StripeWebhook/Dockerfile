@@ -10,6 +10,7 @@ WORKDIR /src
 COPY ["KoreNet.StripeWebhook/KoreNet.StripeWebhook.csproj", "KoreNet.StripeWebhook/"]
 COPY ["KoreNet.API/KoreNet.API.csproj", "KoreNet.API/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
 # Restore dependencies
 RUN dotnet restore "KoreNet.StripeWebhook/KoreNet.StripeWebhook.csproj"

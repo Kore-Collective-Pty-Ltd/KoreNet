@@ -156,9 +156,7 @@ namespace JPM.Module.Models
     /// </summary>
     public class JpmPaymentInstruction
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string InstructionId { get; set; } = string.Empty;
         public string ClientReference { get; set; } = string.Empty;
         public string PaymentType { get; set; } = "WIRE"; // WIRE, ACH, RTGS, BOOK
         public string Priority { get; set; } = "NORMAL"; // NORMAL, HIGH, URGENT
@@ -298,9 +296,7 @@ namespace JPM.Module.Models
     /// </summary>
     public class JpmSandboxConfig
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string SandboxId { get; set; } = string.Empty;
         public string Environment { get; set; } = "SANDBOX";
         // PRODUCTION: Simulation flags default to false - must be explicitly enabled for sandbox environments only
         public bool EnableLedgerSimulation { get; set; } = false;
@@ -321,9 +317,6 @@ namespace JPM.Module.Models
     /// </summary>
     public class SandboxLedgerEntry
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string AccountId { get; set; } = string.Empty;
         public string AccountType { get; set; } = string.Empty; // NOSTRO, VOSTRO, INTERNAL
         public string TransactionId { get; set; } = string.Empty;
@@ -344,9 +337,6 @@ namespace JPM.Module.Models
     /// </summary>
     public class NostroVostroMirror
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string NostroAccountId { get; set; } = string.Empty;
         public string VostroAccountId { get; set; } = string.Empty;
         public string CorrespondentBank { get; set; } = string.Empty;
@@ -377,9 +367,7 @@ namespace JPM.Module.Models
     /// </summary>
     public class StuckLedgerDiagnostic
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string DiagnosticId { get; set; } = string.Empty;
         public string TransactionId { get; set; } = string.Empty;
         public string StuckReason { get; set; } = string.Empty;
         public string StuckLocation { get; set; } = string.Empty;
@@ -428,9 +416,7 @@ namespace JPM.Module.Models
     /// </summary>
     public class SandboxCallback
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string CallbackId { get; set; } = string.Empty;
         public string EventType { get; set; } = string.Empty;
         public string TransactionId { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
@@ -447,9 +433,6 @@ namespace JPM.Module.Models
     /// </summary>
     public class SandboxTraceLog
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string TransactionId { get; set; } = string.Empty;
         public string Operation { get; set; } = string.Empty;
         public string Component { get; set; } = string.Empty;

@@ -55,9 +55,7 @@ namespace JPM.Module.Sandbox
         {
             try
             {
-                // PRODUCTION: Sandbox ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: CreateSandboxAsync requires real KoreID service for sandbox ID generation");
-                throw new InvalidOperationException("JPM Sandbox creation requires real KoreID service integration for sandbox ID generation. No Guid.NewGuid() sandbox IDs allowed in production.");
+                var sandboxId = $"SANDBOX-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
                 
                 _logger.LogInformation("[JPM-SANDBOX] Creating sandbox {SandboxId}", sandboxId);
 
@@ -263,6 +261,7 @@ namespace JPM.Module.Sandbox
 
                 var diagnostic = new StuckLedgerDiagnostic
                 {
+                    DiagnosticId = $"DIAG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                     TransactionId = request.TransactionId,
                     DiagnosedAt = DateTime.UtcNow
                 };
@@ -468,9 +467,7 @@ namespace JPM.Module.Sandbox
                 actionsPerformed.Add("Release notification sent");
 
                 // Generate audit trail
-                // PRODUCTION: Audit trail ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: ForceReleaseLedgerAsync requires real KoreID service for audit trail ID generation");
-                throw new InvalidOperationException("JPM forced release audit trail requires real KoreID service integration for audit trail ID generation. No Guid.NewGuid() audit trail IDs allowed in production.");
+                var auditTrailId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
                 actionsPerformed.Add($"Audit trail created: {auditTrailId}");
 
                 await LogTraceAsync(request.TransactionId, "FORCED_RELEASE_COMPLETED", "JpmSandboxEngine", "WARN",
@@ -549,11 +546,9 @@ namespace JPM.Module.Sandbox
                 }
 
                 // PendingIntegration: Sandbox failure rate simulation for testing purposes
+                var random = new Random();
                 if (config.SimulatedFailureRate > 0)
                 {
-                    // PRODUCTION: Random data generation not allowed - requires real service integration
-                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
                     if (random.NextDouble() < (double)config.SimulatedFailureRate)
                     {
                         return new SandboxLedgerSimulationResult
@@ -564,9 +559,8 @@ namespace JPM.Module.Sandbox
                     }
                 }
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // Generate transaction ID
+                var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
 
                 // Create simulated ledger entries
                 var debitEntry = new SandboxLedgerEntry
