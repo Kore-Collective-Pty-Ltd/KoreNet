@@ -1,4 +1,4 @@
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using System;

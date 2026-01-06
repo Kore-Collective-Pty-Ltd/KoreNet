@@ -1,5 +1,5 @@
 using KoreNet.API.Models.ISO20022;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using System.Text.Json;
 
 namespace KoreNet.API.Services

@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Common.Fabric.Audit;
-using Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Messaging;
 
 namespace KoreNet.API.Services
 {

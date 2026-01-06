@@ -1,7 +1,7 @@
 using KoreNet.API.Models;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
@@ -268,7 +268,7 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("LICK signature generated for forced credit {RequestId}", request.RequestId);
 
                 // Create settlement via Universal Settlement Service
-                var settlementRequest = new Common.Fabric.Services.SettlementRequest
+                var settlementRequest = new global::Common.Fabric.Services.SettlementRequest
                 {
                     SettlementId = request.RequestId,
                     Amount = request.TotalAmount,
@@ -621,7 +621,7 @@ namespace KoreNet.API.Services
                     ExecutedAt = DateTime.UtcNow
                 });
 
-                var settlementRequest = new Common.Fabric.Services.SettlementRequest
+                var settlementRequest = new global::Common.Fabric.Services.SettlementRequest
                 {
                     SettlementId = entity.CorrelationId,
                     Amount = entity.Amount,
