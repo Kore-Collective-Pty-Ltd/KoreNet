@@ -1,0 +1,111 @@
+{
+  "document_type": "CORPORATE_COMPLIANCE_CERTIFICATE",
+  "compliance_id": "COMP-20260106-1FB01532",
+  "issue_date": "2026-01-06T16:15:25.642116Z",
+  "valid_until": "2027-01-06T16:15:25.642118Z",
+  "account_details": {
+    "account_number": "038758408559",
+    "account_name": "Kore Collective Pty Ltd - Settlement",
+    "bank_name": "JPMorgan Chase Bank N.A.",
+    "swift_code": "CHASUS33"
+  },
+  "entity_details": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa / United States",
+    "entity_type": "Private Limited Company",
+    "date_of_incorporation": "2020-01-15"
+  },
+  "aml_compliance": {
+    "status": "COMPLIANT",
+    "last_review_date": "2026-01-06",
+    "next_review_date": "2027-01-06",
+    "risk_rating": "LOW",
+    "enhanced_due_diligence": "NOT_REQUIRED",
+    "pep_screening": "CLEARED",
+    "adverse_media_screening": "CLEARED",
+    "transaction_monitoring": "ACTIVE",
+    "suspicious_activity_reports": 0
+  },
+  "kyc_compliance": {
+    "status": "VERIFIED",
+    "verification_date": "2026-01-06",
+    "verification_level": "ENHANCED",
+    "identity_verification": "COMPLETED",
+    "address_verification": "COMPLETED",
+    "beneficial_ownership": "VERIFIED",
+    "source_of_funds": "VERIFIED",
+    "source_of_wealth": "VERIFIED"
+  },
+  "sanctions_screening": {
+    "ofac_status": "CLEARED",
+    "eu_sanctions": "CLEARED",
+    "un_sanctions": "CLEARED",
+    "uk_sanctions": "CLEARED",
+    "fatf_high_risk": "NOT_APPLICABLE",
+    "last_screening_date": "2026-01-06",
+    "screening_provider": "Refinitiv World-Check"
+  },
+  "basel_iii_compliance": {
+    "status": "COMPLIANT",
+    "capital_adequacy": "ADEQUATE",
+    "liquidity_coverage_ratio": "COMPLIANT",
+    "net_stable_funding_ratio": "COMPLIANT",
+    "leverage_ratio": "COMPLIANT"
+  },
+  "fatf_compliance": {
+    "status": "COMPLIANT",
+    "recommendations_adherence": "FULL",
+    "mutual_evaluation": "PASSED",
+    "risk_based_approach": "IMPLEMENTED"
+  },
+  "regulatory_filings": {
+    "annual_returns": "FILED",
+    "tax_compliance": "COMPLIANT",
+    "regulatory_reports": "CURRENT",
+    "audit_status": "CLEAN"
+  },
+  "authorized_signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "email": "bryan@korechain.cloud",
+      "signature_id": "SIG-BWM-001"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "email": "benjii@korenet.cloud",
+      "signature_id": "SIG-GBJ-002"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "email": "dao@koresociety.org",
+      "signature_id": "SIG-DAO-003"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Witness",
+      "email": "notary@korenet.cloud",
+      "signature_id": "SIG-NTP-004"
+    }
+  ],
+  "board_resolution": {
+    "resolution_date": "2025-01-15",
+    "resolution_number": "BR-2026-001",
+    "authorized_signatory": "Bryan Wayne Maiden",
+    "authorization_scope": "FULL_TRADING_AUTHORITY",
+    "limits": "UNLIMITED"
+  },
+  "certification": {
+    "certified_by": "BW Maiden, Governor",
+    "certification_date": "2026-01-06T16:15:25.642152Z",
+    "digital_signature": "fcec7b64634fab3b486ef34d1bf4bca18ccd97c903e7121583cf5cfba5ceb6a5",
+    "notarization": {
+      "notary": "General Benjii",
+      "notary_id": "SIG-GBJ-002",
+      "notarization_date": "2026-01-06T16:15:25.642164Z"
+    }
+  }
+}

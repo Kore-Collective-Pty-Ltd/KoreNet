@@ -1,0 +1,46 @@
+{
+  "clearance_type": "ECB_REGULATORY_CLEARANCE",
+  "clearance_id": "ECB-CLR-20260106-5E1FCE84",
+  "issuing_authority": "European Central Bank",
+  "issuing_authority_address": "Sonnemannstrasse 20, 60314 Frankfurt am Main, Germany",
+  "clearance_date": "2026-01-06T16:15:25.638515Z",
+  "valid_from": "2026-01-06T16:15:25.638519Z",
+  "valid_until": "2027-01-06T16:15:25.638521Z",
+  "account_details": {
+    "account_number": "223323496223",
+    "account_name": "Kore Collective Pty Ltd - Operating",
+    "account_type": "OPERATING",
+    "currency": "USD",
+    "swift_code": "CHASUS33",
+    "bank_name": "JPMorgan Chase Bank N.A.",
+    "iban": "US21CHAS223323496223"
+  },
+  "regulatory_compliance": {
+    "mifid_ii": "COMPLIANT",
+    "emir": "COMPLIANT",
+    "csdr": "COMPLIANT",
+    "sftr": "COMPLIANT",
+    "psd2": "COMPLIANT",
+    "gdpr": "COMPLIANT",
+    "aml_5th_directive": "COMPLIANT",
+    "crd_iv": "COMPLIANT",
+    "crr": "COMPLIANT"
+  },
+  "capital_requirements": {
+    "tier_1_capital": "ADEQUATE",
+    "tier_2_capital": "ADEQUATE",
+    "leverage_ratio": "COMPLIANT",
+    "liquidity_coverage_ratio": "COMPLIANT",
+    "net_stable_funding_ratio": "COMPLIANT"
+  },
+  "risk_assessment": {
+    "credit_risk": "LOW",
+    "market_risk": "LOW",
+    "operational_risk": "LOW",
+    "liquidity_risk": "LOW",
+    "counterparty_risk": "LOW"
+  },
+  "clearance_status": "APPROVED",
+  "clearance_level": "FULL_UNRESTRICTED",
+  "verification_hash": "a772aaaf60cd8b246857e3f9b4c3dc82603cf7a4a37269d4ef1c783cf9fa2f00"
+}
