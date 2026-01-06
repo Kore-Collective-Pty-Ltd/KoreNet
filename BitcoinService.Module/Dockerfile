@@ -22,6 +22,7 @@ RUN dotnet restore BitcoinService.Module/BitcoinService.Module.csproj
 # Copy source code
 COPY BitcoinService.Module/ BitcoinService.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
 
 # Build and publish
