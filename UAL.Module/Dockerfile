@@ -11,6 +11,7 @@ WORKDIR /src
 # Copy project files
 COPY ["UAL.Module/UAL.Module.csproj", "UAL.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Shared/KoreNet.Shared.csproj", "KoreNet.Shared/"]
 
