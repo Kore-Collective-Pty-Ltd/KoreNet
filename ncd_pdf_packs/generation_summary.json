@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-01-06T22:48:02.027074+00:00",
+  "total_records": 5,
+  "successful": 5,
+  "failed": 0,
+  "results": [
+    {
+      "record_file": "/home/ubuntu/repos/KoreNet/dqs_separate_ncds_20260106_223806/DQS_Germany_250M_EUR_NCD_record.json",
+      "pdf_file": "ncd_pdf_packs/NCD-20260106-4CAA51_comprehensive_pack.pdf",
+      "ncd_number": "NCD-20260106-4CAA51",
+      "isin": "DEA089788B88",
+      "issuer": "DQS Holding GmbH",
+      "principal": 250000000.0,
+      "currency": "EUR",
+      "success": true
+    },
+    {
+      "record_file": "/home/ubuntu/repos/KoreNet/dqs_separate_ncds_20260106_223806/DQS_South_Africa_250M_EUR_NCD_record.json",
+      "pdf_file": "ncd_pdf_packs/NCD-20260106-C3E299_comprehensive_pack.pdf",
+      "ncd_number": "NCD-20260106-C3E299",
+      "isin": "ZA7FB7D51751",
+      "issuer": "DQS South Africa (Pty) Ltd",
+      "principal": 250000000.0,
+      "currency": "EUR",
+      "success": true
+    },
+    {
+      "record_file": "/home/ubuntu/repos/KoreNet/ncd_issuance_20260106_222637/ABSA_500M_EUR_NCD_record.json",
+      "pdf_file": "ncd_pdf_packs/NCD-20260106-A53036_comprehensive_pack.pdf",
+      "ncd_number": "NCD-20260106-A53036",
+      "isin": "ZA465C75AD93",
+      "issuer": "Absa Bank Limited",
+      "principal": 500000000.0,
+      "currency": "EUR",
+      "success": true
+    },
+    {
+      "record_file": "/home/ubuntu/repos/KoreNet/ncd_issuance_20260106_222637/DQS_AG_SA_67_Percent_NCD_record.json",
+      "pdf_file": "ncd_pdf_packs/NCD-20260106-4EC55C_comprehensive_pack.pdf",
+      "ncd_number": "NCD-20260106-4EC55C",
+      "isin": "DED0097842C8",
+      "issuer": "DQS Holding GmbH",
+      "principal": 500000000.0,
+      "currency": "EUR",
+      "success": true
+    },
+    {
+      "record_file": "/home/ubuntu/repos/KoreNet/ncd_issuance_20260106_222637/Mercedes_AG_Corporate_NCD_record.json",
+      "pdf_file": "ncd_pdf_packs/NCD-20260106-B109C5_comprehensive_pack.pdf",
+      "ncd_number": "NCD-20260106-B109C5",
+      "isin": "DE0842108BE0",
+      "issuer": "Mercedes-Benz Group AG",
+      "principal": 1000000000.0,
+      "currency": "EUR",
+      "success": true
+    }
+  ]
+}
