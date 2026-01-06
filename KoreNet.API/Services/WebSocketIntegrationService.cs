@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Messaging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
 using System.Collections.Concurrent;

@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Common.Fabric.Payments;
+using global::Common.Fabric.Payments;
 using System;
 
 namespace KoreNet.API.Controllers
