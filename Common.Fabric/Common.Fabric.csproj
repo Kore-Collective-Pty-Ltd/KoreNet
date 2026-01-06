@@ -47,5 +47,8 @@
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" ProtoRoot="../Fabric.Data/Protos" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+  </ItemGroup>
 
 </Project>
