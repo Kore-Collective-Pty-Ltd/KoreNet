@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Services;
-using LedgerSyncModels = Common.Fabric.Services;
+using global::Common.Fabric.Services;
+using LedgerSyncModels = global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

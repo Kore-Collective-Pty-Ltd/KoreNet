@@ -1,7 +1,7 @@
 using KoreNet.API.Models;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {

@@ -5,8 +5,8 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Text;
 using Newtonsoft.Json;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
