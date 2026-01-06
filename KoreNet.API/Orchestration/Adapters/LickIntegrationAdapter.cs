@@ -3,8 +3,8 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Orchestration.Interfaces;
 
 namespace KoreNet.API.Orchestration.Adapters

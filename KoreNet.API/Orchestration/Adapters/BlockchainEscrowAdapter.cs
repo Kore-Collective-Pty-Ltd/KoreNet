@@ -2,7 +2,7 @@ using KoreNet.API.Utilities;
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Services;
 using KoreNet.API.Orchestration.Interfaces;
 
@@ -19,13 +19,13 @@ namespace KoreNet.API.Orchestration.Adapters
     public class BlockchainEscrowAdapter : IBlockchainEscrowAdapter
     {
         private readonly ILogger<BlockchainEscrowAdapter> _logger;
-        private readonly Common.Fabric.Services.IEscrowSmartContractService _escrowService;
+        private readonly global::Common.Fabric.Services.IEscrowSmartContractService _escrowService;
         private readonly IProductionBlockchainService _blockchainService;
         private readonly IAuditTrail _auditTrail;
         
         public BlockchainEscrowAdapter(
             ILogger<BlockchainEscrowAdapter> logger,
-            Common.Fabric.Services.IEscrowSmartContractService escrowService,
+            global::Common.Fabric.Services.IEscrowSmartContractService escrowService,
             IProductionBlockchainService blockchainService,
             IAuditTrail auditTrail)
         {
@@ -41,7 +41,7 @@ namespace KoreNet.API.Orchestration.Adapters
             
             try
             {
-                var escrowRequest = new Common.Fabric.Services.CreateEscrowRequest
+                var escrowRequest = new global::Common.Fabric.Services.CreateEscrowRequest
                 {
                     EscrowId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Chain = request.Chain ?? "ethereum",

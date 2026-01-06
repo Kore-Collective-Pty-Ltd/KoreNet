@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
