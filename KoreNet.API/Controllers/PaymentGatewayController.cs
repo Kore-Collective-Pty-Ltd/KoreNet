@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;

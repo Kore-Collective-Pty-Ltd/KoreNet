@@ -8,7 +8,7 @@ using Grpc.Net.Client;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using KoreRouter.Module.Protos;
 using Grpc.Core;
 
@@ -550,7 +550,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         }
     }
 
-    public async Task<EscrowLockResponse> CreateEscrowAsync(Common.Fabric.Services.CreateEscrowRequest request, CancellationToken ct = default)
+    public async Task<EscrowLockResponse> CreateEscrowAsync(global::Common.Fabric.Services.CreateEscrowRequest request, CancellationToken ct = default)
     {
         var lockRequest = new EscrowLockRequest
         {

@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using Fabric.Data.Protos;
 using Grpc.Core;
 using KoreNet.API.Models;

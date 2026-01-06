@@ -1,7 +1,7 @@
 using KoreNet.API.Models;
-using Common.Fabric.Messaging;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using System.Diagnostics;
 using System.Text.Json;
 
