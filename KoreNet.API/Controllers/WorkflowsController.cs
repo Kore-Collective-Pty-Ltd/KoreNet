@@ -15,7 +15,7 @@ using Fabric.Data.Protos;
 using UCC.Module.Models;
 using UCC.Module.Services;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using UllReq = KoreNet.API.Models.ULLBroadcastRequest;
 
 namespace KoreNet.API.Controllers

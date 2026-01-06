@@ -1,8 +1,8 @@
 using System;
 using System.Threading.Tasks;
 using Fabric.Data.Protos;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
 using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers

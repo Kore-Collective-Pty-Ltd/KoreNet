@@ -7,8 +7,8 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
 
 namespace KoreNet.API.Services
 {

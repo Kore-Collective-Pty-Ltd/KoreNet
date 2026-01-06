@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.ULL;
-using Common.Fabric.Consensus;
+using global::Common.Fabric.ULL;
+using global::Common.Fabric.Consensus;
 
 namespace KoreNet.API.Services
 {

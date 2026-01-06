@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using Common.Fabric.Compliance;
+using global::Common.Fabric.Compliance;
 
 namespace KoreNet.API.Services
 {
