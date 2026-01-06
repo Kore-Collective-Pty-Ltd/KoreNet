@@ -1,0 +1,192 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: post-settlement-config
+  namespace: {{ .Values.global.namespace | default "korenet" }}
+  labels:
+    app.kubernetes.io/name: post-settlement
+    app.kubernetes.io/component: configuration
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/version: {{ .Values.global.version | default "7.7.7" }}
+data:
+  rail-sla-config.json: |
+    {
+      "railSlaConfig": {
+        "FEDWIRE": {
+          "noAckSlaMinutes": 30,
+          "postCreditVisibilitySlaHours": 2,
+          "endOfDayDeadlineUtc": "21:00",
+          "escalationLevels": ["BRANCH", "REGIONAL_OPS", "CENTRAL_OPS", "COMPLIANCE"]
+        },
+        "SWIFT": {
+          "noAckSlaMinutes": 60,
+          "postCreditVisibilitySlaHours": 4,
+          "endOfDayDeadlineUtc": "23:00",
+          "escalationLevels": ["BRANCH", "REGIONAL_OPS", "CENTRAL_OPS", "COMPLIANCE"]
+        },
+        "ISO20022": {
+          "noAckSlaMinutes": 45,
+          "postCreditVisibilitySlaHours": 3,
+          "endOfDayDeadlineUtc": "22:00",
+          "escalationLevels": ["BRANCH", "REGIONAL_OPS", "CENTRAL_OPS", "COMPLIANCE"]
+        },
+        "UMA": {
+          "noAckSlaMinutes": 15,
+          "postCreditVisibilitySlaHours": 1,
+          "endOfDayDeadlineUtc": "23:59",
+          "escalationLevels": ["BRANCH", "CENTRAL_OPS"]
+        },
+        "INTERNAL": {
+          "noAckSlaMinutes": 5,
+          "postCreditVisibilitySlaHours": 0.5,
+          "endOfDayDeadlineUtc": "23:59",
+          "escalationLevels": ["BRANCH"]
+        }
+      },
+      "defaultSla": {
+        "noAckSlaMinutes": 60,
+        "postCreditVisibilitySlaHours": 4,
+        "endOfDayDeadlineUtc": "21:00"
+      }
+    }
+  trigger-schedules.json: |
+    {
+      "triggerSchedules": {
+        "TriggerArmerWorker": {
+          "enabled": true,
+          "intervalSeconds": 30,
+          "batchSize": 100,
+          "maxConcurrency": 10
+        },
+        "PostCreditVisibilityMonitorWorker": {
+          "enabled": true,
+          "intervalSeconds": 60,
+          "batchSize": 50,
+          "maxConcurrency": 5,
+          "slaCheckIntervalMinutes": 15
+        },
+        "BankResponseIngestWorker": {
+          "enabled": true,
+          "intervalSeconds": 30,
+          "batchSize": 100,
+          "maxConcurrency": 10
+        }
+      },
+      "escalationConfig": {
+        "autoEscalateOnSlaBreach": true,
+        "escalationDelayMinutes": 15,
+        "maxEscalationLevel": "COMPLIANCE",
+        "notificationChannels": ["EMAIL", "TICKET", "API"]
+      }
+    }
+  freeze-engine-config.json: |
+    {
+      "freezeEngine": {
+        "enabled": true,
+        "frozenStates": [
+          "SETTLED_CONFIRMED",
+          "SETTLED_POST_CREDIT_PENDING"
+        ],
+        "rerunAllowedStates": [
+          "REJECTED",
+          "RETURNED",
+          "FAILED"
+        ],
+        "commandAllowedStates": {
+          "RERUN": ["REJECTED", "RETURNED", "FAILED"],
+          "OVERRIDE": ["FAILED"],
+          "CANCEL": ["INITIATED", "SUBMITTED", "EXECUTED_NO_ACK"]
+        },
+        "lickVerificationRequired": {
+          "RERUN": true,
+          "OVERRIDE": true,
+          "RESOLVE_TRIGGER": true,
+          "UNFREEZE": true
+        },
+        "supervisorOverrideRequired": {
+          "RERUN": true,
+          "UNFREEZE": true
+        }
+      }
+    }
+  classification-rules.json: |
+    {
+      "classificationRules": {
+        "SETTLED_CONFIRMED": {
+          "description": "Payment is fully settled and confirmed by beneficiary bank",
+          "conditions": {
+            "hasBeneficiaryCredited": true,
+            "hasSettlementConfirmation": true,
+            "settlementStatusIn": ["PROCESSED", "FINAL"]
+          },
+          "actions": {
+            "freeze": true,
+            "freezeReason": "SETTLEMENT_CONFIRMED"
+          }
+        },
+        "SETTLED_POST_CREDIT_PENDING": {
+          "description": "Payment settled but not yet visible to customer",
+          "conditions": {
+            "hasBeneficiaryCredited": true,
+            "hasSettlementConfirmation": true,
+            "isCustomerVisible": false
+          },
+          "actions": {
+            "freeze": true,
+            "freezeReason": "POST_CREDIT_PENDING",
+            "armTrigger": "POST_CREDIT_VISIBILITY_MONITOR"
+          }
+        },
+        "EXECUTED_NO_ACK": {
+          "description": "Payment submitted but no acknowledgment received beyond SLA",
+          "conditions": {
+            "currentState": "SUBMITTED",
+            "noAckBeyondSla": true
+          },
+          "actions": {
+            "armTrigger": "NO_ACK_SLA"
+          }
+        },
+        "REJECTED": {
+          "description": "Payment explicitly rejected by bank",
+          "conditions": {
+            "hasRejectionAck": true
+          },
+          "actions": {
+            "allowRerun": true,
+            "requireLickForRerun": true,
+            "requireSupervisorForRerun": true
+          }
+        },
+        "RETURNED": {
+          "description": "Payment returned after initial acceptance",
+          "conditions": {
+            "hasReturnAck": true
+          },
+          "actions": {
+            "allowRerun": true,
+            "requireLickForRerun": true,
+            "requireSupervisorForRerun": true
+          }
+        }
+      }
+    }
+  lick-config.json: |
+    {
+      "lickConfiguration": {
+        "endpoint": "https://lick.korenet.cloud",
+        "verifyEndpoint": "/api/verify",
+        "timeoutSeconds": 30,
+        "retryCount": 3,
+        "retryDelayMs": 1000,
+        "requiredOperations": [
+          "RERUN",
+          "OVERRIDE",
+          "RESOLVE_TRIGGER",
+          "UNFREEZE",
+          "CLOSE_ESCALATION"
+        ],
+        "bypassForMonitoring": true,
+        "auditAllVerifications": true
+      }
+    }
