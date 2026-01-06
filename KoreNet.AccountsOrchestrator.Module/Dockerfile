@@ -27,6 +27,7 @@ WORKDIR /src
 # Copy all project files first for restore
 COPY ["KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj", "KoreNet.AccountsOrchestrator.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 # Restore all projects

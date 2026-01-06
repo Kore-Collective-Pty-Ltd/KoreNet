@@ -7,6 +7,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["KoreVault.Master/KoreVault.Master.csproj", "KoreVault.Master/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 RUN dotnet restore "KoreVault.Master/KoreVault.Master.csproj"
 COPY . .

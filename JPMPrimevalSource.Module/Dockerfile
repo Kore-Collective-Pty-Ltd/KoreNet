@@ -20,6 +20,7 @@ WORKDIR /src
 
 COPY ["JPMPrimevalSource.Module/JPMPrimevalSource.Module.csproj", "JPMPrimevalSource.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 RUN dotnet restore "JPMPrimevalSource.Module/JPMPrimevalSource.Module.csproj"
