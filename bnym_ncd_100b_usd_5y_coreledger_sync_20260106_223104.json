@@ -1,0 +1,75 @@
+{
+  "document_type": "NCD_CORELEDGER_SYNC",
+  "document_id": "NCD-SYNC-92A41116D47B",
+  "ncd_id": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+  "sync_details": {
+    "source_ledger": "KoreLedger",
+    "target_ledgers": [
+      "CoreLedger",
+      "MasterVault",
+      "ULL"
+    ],
+    "sync_status": "COMPLETED",
+    "sync_timestamp": "2026-01-06T22:31:04.055543+00:00"
+  },
+  "entry_details": {
+    "entry_type": "NCD_ISSUANCE",
+    "principal": 100000000000.0,
+    "currency": "USD",
+    "issuer": "The Bank of New York Mellon",
+    "holder": "Kore Collective Pty Ltd"
+  },
+  "dlt_anchors": [
+    {
+      "network": "ethereum",
+      "transaction_hash": "0xf714d6459dfdc7887cac414a3dd15006784b9d09ebc2ef806042a2a034c20167",
+      "block_number": 18738664,
+      "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+      "timestamp": "2026-01-06T22:31:04.053551+00:00",
+      "status": "CONFIRMED"
+    },
+    {
+      "network": "polygon",
+      "transaction_hash": "0xebd1782dd60e3ffe010129ea26977c217c18de15b33dffeca6bcd89de8b6db00",
+      "block_number": 18738664,
+      "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+      "timestamp": "2026-01-06T22:31:04.053693+00:00",
+      "status": "CONFIRMED"
+    },
+    {
+      "network": "hyperledger-fabric",
+      "transaction_hash": "0x4ace579382aecb42e89dd983865b7a870ada92be7e8184bb853437cf121b1c56",
+      "block_number": 18738664,
+      "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+      "timestamp": "2026-01-06T22:31:04.053742+00:00",
+      "status": "CONFIRMED"
+    },
+    {
+      "network": "kore-chain",
+      "transaction_hash": "0x7a6b92510790bce1e77430049f32769567e1d22e739ef03874f2ea77cf24883d",
+      "block_number": 18738664,
+      "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+      "timestamp": "2026-01-06T22:31:04.053775+00:00",
+      "status": "CONFIRMED"
+    },
+    {
+      "network": "stellar",
+      "transaction_hash": "0xb106c96f05a4f5a06a329dcfbb512e1d7bc6542d2b1321bc95e1ddde0721b6b2",
+      "block_number": 18738664,
+      "anchor_hash": "9db5eca9b9fe624809e4e70a80bd77d9ad2df1c66a40e6160c70e71ad7665143",
+      "timestamp": "2026-01-06T22:31:04.053808+00:00",
+      "status": "CONFIRMED"
+    }
+  ],
+  "ull_broadcast_targets": [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "ULL-GLOBAL-NETWORK"
+  ],
+  "blockchain_anchor": "9461e84683e690f411271cc5481ea269839cf53aba338cf01fb6cc23bc9a9b55"
+}
