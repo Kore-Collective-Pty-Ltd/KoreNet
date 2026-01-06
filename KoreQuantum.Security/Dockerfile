@@ -5,6 +5,7 @@ WORKDIR /src
 # Copy project files
 COPY ["KoreQuantum.Security/KoreQuantum.Security.csproj", "KoreQuantum.Security/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
 # Restore dependencies
 RUN dotnet restore "KoreQuantum.Security/KoreQuantum.Security.csproj"
