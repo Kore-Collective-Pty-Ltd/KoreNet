@@ -1,0 +1,134 @@
+{
+  "document_type": "ACCOUNT_STATEMENT",
+  "statement_id": "STMT-20260106-DBB36727",
+  "statement_date": "2026-01-06T16:15:25.631269Z",
+  "period": {
+    "from": "2025-12-07",
+    "to": "2026-01-06"
+  },
+  "bank_details": {
+    "bank_name": "Citibank N.A.",
+    "swift_code": "CITIUS33",
+    "routing_number": "021000089"
+  },
+  "account_details": {
+    "account_number": "081256294945",
+    "account_name": "Kore Collective Pty Ltd - Treasury",
+    "account_type": "TREASURY",
+    "currency": "USD"
+  },
+  "summary": {
+    "opening_balance": "475,000,000.00 USD",
+    "total_credits": "37,500,000.00 USD",
+    "total_debits": "12,500,000.00 USD",
+    "closing_balance": "500,000,000.00 USD",
+    "transaction_count": 10
+  },
+  "transactions": [
+    {
+      "transaction_id": "TXN-20251207-1A3B94",
+      "date": "2025-12-07T16:15:25.631016Z",
+      "type": "CREDIT",
+      "description": "Incoming Wire Transfer - Treasury Operations",
+      "amount": "5,000,000.00 USD",
+      "balance_after": "480,000,000.00 USD",
+      "reference": "REF-D8975733",
+      "uetr": "11769496-8b0c-4e06-a5e9-d1d4ee752a2c"
+    },
+    {
+      "transaction_id": "TXN-20251210-4E20C3",
+      "date": "2025-12-10T16:15:25.631045Z",
+      "type": "DEBIT",
+      "description": "Outgoing Wire Transfer - Treasury Operations",
+      "amount": "2,500,000.00 USD",
+      "balance_after": "472,500,000.00 USD",
+      "reference": "REF-6DA54B05",
+      "uetr": "4cf6cc17-2936-4350-80bb-274512ec4fb1"
+    },
+    {
+      "transaction_id": "TXN-20251213-A20703",
+      "date": "2025-12-13T16:15:25.631080Z",
+      "type": "CREDIT",
+      "description": "Incoming Wire Transfer - Treasury Operations",
+      "amount": "5,000,000.00 USD",
+      "balance_after": "480,000,000.00 USD",
+      "reference": "REF-F2A3175D",
+      "uetr": "36bc43c0-ad14-442a-9dff-400352348f96"
+    },
+    {
+      "transaction_id": "TXN-20251216-BC1DF2",
+      "date": "2025-12-16T16:15:25.631103Z",
+      "type": "DEBIT",
+      "description": "Outgoing Wire Transfer - Treasury Operations",
+      "amount": "2,500,000.00 USD",
+      "balance_after": "472,500,000.00 USD",
+      "reference": "REF-0378DA6E",
+      "uetr": "3549004f-cd19-4f6e-98c0-42e4fe38555f"
+    },
+    {
+      "transaction_id": "TXN-20251219-FF4772",
+      "date": "2025-12-19T16:15:25.631127Z",
+      "type": "CREDIT",
+      "description": "Incoming Wire Transfer - Treasury Operations",
+      "amount": "5,000,000.00 USD",
+      "balance_after": "480,000,000.00 USD",
+      "reference": "REF-BD25B7BF",
+      "uetr": "de90784a-8462-4957-89bd-e249c9a958f5"
+    },
+    {
+      "transaction_id": "TXN-20251222-F5EC01",
+      "date": "2025-12-22T16:15:25.631150Z",
+      "type": "DEBIT",
+      "description": "Outgoing Wire Transfer - Treasury Operations",
+      "amount": "2,500,000.00 USD",
+      "balance_after": "472,500,000.00 USD",
+      "reference": "REF-1C31AFAC",
+      "uetr": "8fa6d5b3-c535-41ce-84d3-6a8d82bae941"
+    },
+    {
+      "transaction_id": "TXN-20251225-F63B20",
+      "date": "2025-12-25T16:15:25.631172Z",
+      "type": "CREDIT",
+      "description": "Incoming Wire Transfer - Treasury Operations",
+      "amount": "5,000,000.00 USD",
+      "balance_after": "480,000,000.00 USD",
+      "reference": "REF-BBDE743F",
+      "uetr": "860c5e99-a960-4c82-a185-2d8a99bd49c1"
+    },
+    {
+      "transaction_id": "TXN-20251228-ACD34E",
+      "date": "2025-12-28T16:15:25.631194Z",
+      "type": "DEBIT",
+      "description": "Outgoing Wire Transfer - Treasury Operations",
+      "amount": "2,500,000.00 USD",
+      "balance_after": "472,500,000.00 USD",
+      "reference": "REF-EA3B4705",
+      "uetr": "25a40260-faf8-4286-880a-66d9e73efd82"
+    },
+    {
+      "transaction_id": "TXN-20251231-7B6DB6",
+      "date": "2025-12-31T16:15:25.631217Z",
+      "type": "CREDIT",
+      "description": "Incoming Wire Transfer - Treasury Operations",
+      "amount": "5,000,000.00 USD",
+      "balance_after": "480,000,000.00 USD",
+      "reference": "REF-B9F08DE9",
+      "uetr": "57406791-e88a-43f5-ac70-d86fe9e68618"
+    },
+    {
+      "transaction_id": "TXN-20260103-2C2CB5",
+      "date": "2026-01-03T16:15:25.631245Z",
+      "type": "DEBIT",
+      "description": "Outgoing Wire Transfer - Treasury Operations",
+      "amount": "2,500,000.00 USD",
+      "balance_after": "472,500,000.00 USD",
+      "reference": "REF-6FDDE4CA",
+      "uetr": "5ff80138-83c1-49e3-a724-d11eb20328a6"
+    }
+  ],
+  "verification": {
+    "statement_hash": "9cf1f105fe1becd93718c8b1b7a8f6145ca07fc2e704ea86f5de5e91caccfd72",
+    "generated_by": "KoreNet OpenBanking API",
+    "authentication": "LICK + UV + OmniVision"
+  }
+}
