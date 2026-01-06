@@ -1,0 +1,12 @@
+{
+  "transfer_id": "FDW-20260106-6285",
+  "kore_id": "KORE-TXN-E30C1F07-26010619",
+  "uetr": "5FF4E569-3A9E-4EBD-A974-2CA007F66D69",
+  "amount": 500000.0,
+  "currency": "USD",
+  "beneficiary": "Janine Lynn Moulton",
+  "account": "8310420347",
+  "status": "COMPLETED",
+  "timestamp": "2026-01-06T19:53:46.981297+00:00",
+  "output_directory": "/home/ubuntu/repos/KoreNet/citibank_wise_janine_moulton_1767729226"
+}
