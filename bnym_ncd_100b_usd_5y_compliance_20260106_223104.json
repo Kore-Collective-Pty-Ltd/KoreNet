@@ -1,0 +1,43 @@
+{
+  "document_type": "NCD_COMPLIANCE_DOCUMENTATION",
+  "document_id": "NCD-COMP-1C857CE83AAD",
+  "ncd_id": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+  "issuer_compliance": {
+    "bank_name": "The Bank of New York Mellon",
+    "regulator": "Federal Reserve System, OCC",
+    "regulatory_status": "LICENSED_AND_REGULATED",
+    "fed_license": "ACTIVE",
+    "occ_charter": "ACTIVE"
+  },
+  "holder_compliance": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "kyc_status": "VERIFIED",
+    "aml_status": "CLEARED"
+  },
+  "instrument_compliance": {
+    "basel_iii": "COMPLIANT",
+    "fatf": "COMPLIANT",
+    "ofac": "CLEARED",
+    "sanctions_screening": "PASSED"
+  },
+  "source_of_funds": {
+    "source": "BNYM_TREASURY_ACCOUNT",
+    "account": "BNYM-TREASURY-USD-001",
+    "verification": "VERIFIED",
+    "documentation": "COMPLETE"
+  },
+  "risk_assessment": {
+    "risk_rating": "LOW",
+    "risk_factors": [],
+    "mitigating_factors": [
+      "REGULATED_ISSUER",
+      "VERIFIED_HOLDER",
+      "TREASURY_BACKED",
+      "FULL_DOCUMENTATION",
+      "DLT_ANCHORED"
+    ]
+  },
+  "compliance_timestamp": "2026-01-06T22:31:04.055294+00:00",
+  "blockchain_anchor": "6ea0ea8e0e94dff5f01f80088c1cca203670ceba593ce50827bfb9426c0a9ca6"
+}
