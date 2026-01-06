@@ -10,6 +10,7 @@ COPY ["SentinelLiveMonitor.Module/SentinelLiveMonitor.Module.csproj", "SentinelL
 COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 RUN dotnet restore "SentinelLiveMonitor.Module/SentinelLiveMonitor.Module.csproj"
 COPY . .
