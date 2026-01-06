@@ -1,4 +1,5 @@
 using KoreNet.Sentinel.Worker;
+using KoreNet.Sentinel.Worker.Extensions;
 using KoreNet.Sentinel.Worker.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -18,6 +19,9 @@ builder.Services.AddSingleton<IStateMachine, StateMachine>();
 builder.Services.AddSingleton<ISlaEngine, SlaEngine>();
 builder.Services.AddSingleton<IActionMatrix, ActionMatrix>();
 builder.Services.AddSingleton<IEventProcessor, EventProcessor>();
+
+// Register Visibility Watchdog services
+builder.Services.AddVisibilityWatchdog(builder.Configuration);
 
 // Register hosted services
 builder.Services.AddHostedService<ServiceBusSubscriptionWorker>();
