@@ -20,6 +20,7 @@ WORKDIR /src
 # Copy project files
 COPY ["JPM.Module/JPM.Module.csproj", "JPM.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
 # Restore dependencies
 RUN dotnet restore "JPM.Module/JPM.Module.csproj"

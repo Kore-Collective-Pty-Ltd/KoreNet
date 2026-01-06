@@ -9,6 +9,7 @@ WORKDIR /src
 
 COPY ["KoreCard.Module/KoreCard.Module.csproj", "KoreCard.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreCardGateway.Module/KoreCardGateway.Module.csproj", "KoreCardGateway.Module/"]
 COPY ["KoreGuard.Module/KoreGuard.Module.csproj", "KoreGuard.Module/"]
