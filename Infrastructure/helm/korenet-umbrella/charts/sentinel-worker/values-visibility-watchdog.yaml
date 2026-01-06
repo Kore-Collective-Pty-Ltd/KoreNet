@@ -1,0 +1,79 @@
+# Sentinel Visibility Watchdog Configuration
+# This file contains the default values for the visibility watchdog feature
+
+visibilityWatchdog:
+  # Enable or disable the visibility watchdog worker
+  enabled: true
+  
+  # Interval in seconds between escalation checks (default: 60 = 1 minute)
+  checkIntervalSeconds: 60
+  
+  # Maximum number of payments to process per batch
+  maxPaymentsPerBatch: 100
+  
+  # SLA Configuration
+  sla:
+    # Default escalation ladder in minutes: [10, 30, 60, 120]
+    defaultEscalationLadderMinutes: [10, 30, 60, 120]
+    
+    # Maximum escalation level (0-indexed, so 4 means levels 1-4)
+    maxEscalationLevel: 4
+    
+    # Rail-specific SLA configurations
+    rails:
+      eft:
+        escalationLadderMinutes: [10, 30, 60, 120]
+      swift:
+        escalationLadderMinutes: [15, 45, 90, 180]
+      sepa:
+        escalationLadderMinutes: [10, 30, 60, 120]
+      fedwire:
+        escalationLadderMinutes: [5, 15, 30, 60]
+      rtp:
+        escalationLadderMinutes: [5, 15, 30, 60]
+      ach:
+        escalationLadderMinutes: [30, 60, 120, 240]
+  
+  # Escalation Channel Configuration
+  escalation:
+    teams:
+      # Teams webhook URLs (set via secrets in production)
+      opsPaymentsWebhookUrl: ""
+      opsEscalationsWebhookUrl: ""
+      opsCriticalWebhookUrl: ""
+    
+    email:
+      # SendGrid API key (set via secrets in production)
+      sendGridApiKey: ""
+      fromEmail: "sentinel@korenet.cloud"
+      fromName: "Sentinel Visibility Watchdog"
+      opsDistroEmail:
+        - "ops-payments@korenet.cloud"
+      bankLiaisonDistroEmail:
+        - "bank-liaison@korenet.cloud"
+      managementDistroEmail:
+        - "ops-management@korenet.cloud"
+    
+    crm:
+      apiEndpoint: "https://crm.korenet.cloud/api/v1"
+      # CRM API key (set via secrets in production)
+      apiKey: ""
+      level1Queue: "OpsPayments"
+      level2Queue: "OpsEscalations"
+      level3Queue: "OpsManagement"
+      level4Queue: "OpsCritical"
+    
+    serviceBus:
+      # Connection string (set via secrets in production)
+      connectionString: ""
+      topicName: "visibility-escalations"
+
+# Database Configuration
+database:
+  # PostgreSQL connection string (set via secrets in production)
+  connectionString: ""
+  # Azure managed PostgreSQL host
+  host: "sentinel-postgres.postgres.database.azure.com"
+  database: "sentinel"
+  username: "sentinel_admin"
+  sslMode: "Require"
