@@ -1,7 +1,7 @@
 using System.Text;
 using KoreNet.API.Models;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {

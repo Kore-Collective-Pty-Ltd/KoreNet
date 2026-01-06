@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Logging;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Logging;
+using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services;

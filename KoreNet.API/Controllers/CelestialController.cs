@@ -5,9 +5,9 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Models;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Models;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {

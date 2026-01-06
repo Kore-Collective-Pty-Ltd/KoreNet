@@ -8,7 +8,7 @@ using System.Linq;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using Common.Fabric.Compliance;
+using global::Common.Fabric.Compliance;
 
 namespace KoreNet.API.Services
 {

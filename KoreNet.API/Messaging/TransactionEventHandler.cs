@@ -1,4 +1,4 @@
-using Common.Fabric.Messaging;
+using global::Common.Fabric.Messaging;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using System.Text.Json;

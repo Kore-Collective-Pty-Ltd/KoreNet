@@ -2,9 +2,9 @@ using KoreNet.API.Models;
 using KoreNet.API.Models.OpenBanking;
 using KoreNet.API.Data;
 using KoreNet.API.Handlers;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using Microsoft.EntityFrameworkCore;
 using PaymentStatus = KoreNet.API.Models.PaymentStatus;
 

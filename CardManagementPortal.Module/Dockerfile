@@ -8,9 +8,11 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["CardManagementPortal.Module/CardManagementPortal.Module.csproj", "CardManagementPortal.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "CardManagementPortal.Module/CardManagementPortal.Module.csproj"
 COPY CardManagementPortal.Module/ CardManagementPortal.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY KoreNet.Common/ KoreNet.Common/
 # Copy proto files needed by Common.Fabric (relative path ../Fabric.Data/Protos from Common.Fabric)
 COPY Fabric.Data/Protos/ Fabric.Data/Protos/
 WORKDIR /src/CardManagementPortal.Module

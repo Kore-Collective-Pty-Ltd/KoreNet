@@ -6,8 +6,8 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
 using Fabric.Data.Protos;
 using Grpc.Core;
-using Common.Fabric.Compliance;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -92,9 +92,9 @@ namespace KoreNet.API.Services
 
                 if (!string.IsNullOrWhiteSpace(request.Jurisdiction))
                 {
-                    var jurisdictionType = Enum.TryParse<Common.Fabric.Models.JurisdictionType>(request.Jurisdiction, true, out var parsedJurisdiction)
+                    var jurisdictionType = Enum.TryParse<global::Common.Fabric.Models.JurisdictionType>(request.Jurisdiction, true, out var parsedJurisdiction)
                         ? parsedJurisdiction
-                        : Common.Fabric.Models.JurisdictionType.SARB;
+                        : global::Common.Fabric.Models.JurisdictionType.SARB;
 
                     var complianceValid = await _complianceService.ValidateJurisdictionComplianceAsync(
                         jurisdictionType,
