@@ -268,13 +268,23 @@ class BankPDFGenerator:
         
         story.append(Spacer(1, 0.5*inch))
         
-        # Document title
-        story.append(Paragraph("CONSOLIDATED TREASURY DOCUMENTATION", ParagraphStyle(
-            name='DocTitle',
+        # Document title - split into two lines to prevent overlap
+        story.append(Paragraph("CONSOLIDATED TREASURY", ParagraphStyle(
+            name='DocTitle1',
             fontSize=24,
+            leading=30,
             textColor=bank_colors["primary"],
             alignment=TA_CENTER,
-            spaceAfter=10
+            spaceAfter=5
+        )))
+        
+        story.append(Paragraph("DOCUMENTATION", ParagraphStyle(
+            name='DocTitle2',
+            fontSize=24,
+            leading=30,
+            textColor=bank_colors["primary"],
+            alignment=TA_CENTER,
+            spaceAfter=15
         )))
         
         story.append(Paragraph("ECB & Federal Reserve Clearance Package", ParagraphStyle(
