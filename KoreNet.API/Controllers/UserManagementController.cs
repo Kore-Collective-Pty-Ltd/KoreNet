@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {

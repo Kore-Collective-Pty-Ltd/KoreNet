@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Handlers;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
-using Common.Fabric.ULL;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.ULL;
 using KoreNet.API.Messaging;
 using KoreCardGateway.Module.Services;
 using KoreCardGateway.Module.Models;
@@ -201,9 +201,9 @@ namespace KoreNet.API.Controllers
                     Currency = request.Currency,
                     Purpose = $"Card funding escrow - {request.LockType}",
                     ExpiryDate = DateTime.UtcNow.AddHours(24),
-                    ReleaseConditions = new List<Common.Fabric.Models.EscrowCondition>
+                    ReleaseConditions = new List<global::Common.Fabric.Models.EscrowCondition>
                     {
-                        new Common.Fabric.Models.EscrowCondition
+                        new global::Common.Fabric.Models.EscrowCondition
                         {
                             Type = "visa_direct_confirmation",
                             Description = "Visa Direct transaction must be confirmed",
@@ -423,7 +423,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("Releasing escrow {EscrowId} reason {ReleaseReason}",
                     request.EscrowId, request.ReleaseReason);
 
-                var releaseRequest = new Common.Fabric.Models.EscrowReleaseRequest
+                var releaseRequest = new global::Common.Fabric.Models.EscrowReleaseRequest
                 {
                     EscrowId = request.EscrowId,
                     ReleaseType = "visa_direct_confirmed",

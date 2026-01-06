@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers;
 

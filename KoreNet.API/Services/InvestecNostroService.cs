@@ -1,8 +1,8 @@
 using KoreNet.API.Controllers;
 using KoreNet.API.Models;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;

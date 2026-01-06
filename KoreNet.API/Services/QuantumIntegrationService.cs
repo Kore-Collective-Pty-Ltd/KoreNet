@@ -1,6 +1,6 @@
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
-using Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Security;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services;

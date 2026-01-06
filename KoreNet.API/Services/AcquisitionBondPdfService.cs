@@ -1,5 +1,5 @@
 using KoreNet.API.Models;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;

@@ -11,11 +11,11 @@ namespace KoreNet.API.Controllers
     public class OrchestrationController : ControllerBase
     {
         private readonly IOrchestrationEngine _orchestrationEngine;
-        private readonly Common.Fabric.Audit.IAuditTrail _auditTrail;
+        private readonly global::Common.Fabric.Audit.IAuditTrail _auditTrail;
         
         public OrchestrationController(
             IOrchestrationEngine orchestrationEngine,
-            Common.Fabric.Audit.IAuditTrail auditTrail)
+            global::Common.Fabric.Audit.IAuditTrail auditTrail)
         {
             _orchestrationEngine = orchestrationEngine;
             _auditTrail = auditTrail;

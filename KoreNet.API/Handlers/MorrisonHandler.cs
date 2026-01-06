@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using Microsoft.EntityFrameworkCore;
 using static Fabric.Data.Protos.FabricData;
 
