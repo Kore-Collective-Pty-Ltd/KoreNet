@@ -1,0 +1,25 @@
+{
+  "document_type": "NCD_TREASURY_DEBIT_RECORD",
+  "document_id": "NCD-DEBIT-E8BDAC044542",
+  "ncd_id": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+  "treasury_account": "BNYM-TREASURY-USD-001",
+  "vault_id": "BNYM-ESC-202508-ESC-002",
+  "bank_name": "The Bank of New York Mellon",
+  "swift_code": "IRVTUS3N",
+  "debit_details": {
+    "pre_balance": 1000000000000.0,
+    "debit_amount": 100000000000.0,
+    "post_balance": 900000000000.0,
+    "currency": "USD",
+    "purpose": "NCD_ISSUANCE",
+    "status": "LOCKED_FOR_NCD"
+  },
+  "apo_state_transition": {
+    "from": "SPENDABLE",
+    "to": "HELD_IN_NCD",
+    "amount": 100000000000.0
+  },
+  "instrument_reference": "BNYM-NCD-100BUSD-5Y-20260106-41C34009",
+  "debit_timestamp": "2026-01-06T22:31:04.054834+00:00",
+  "blockchain_anchor": "75af1d876b523c0f1e362886193550af6e5dfb2d87f8a88e2edb803e3250b07f"
+}
