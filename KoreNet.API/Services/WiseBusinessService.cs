@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.Json;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Models;
 using WiseBusinessTransferRequest = KoreNet.API.Models.WiseBusinessTransferRequest;
 

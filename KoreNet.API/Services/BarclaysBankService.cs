@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 using Microsoft.Extensions.Logging;

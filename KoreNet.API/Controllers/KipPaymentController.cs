@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {

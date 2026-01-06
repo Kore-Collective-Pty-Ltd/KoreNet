@@ -1,6 +1,6 @@
 using KoreNet.API.Models.ISO20022;
 using System.Text.RegularExpressions;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {

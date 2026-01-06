@@ -5,8 +5,8 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Security.Cryptography;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
 using Nethereum.Web3;
 

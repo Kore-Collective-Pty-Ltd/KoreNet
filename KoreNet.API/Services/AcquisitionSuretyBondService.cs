@@ -1,9 +1,9 @@
 using KoreNet.API.Models;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
-using Common.Fabric.Compliance;
-using Common.Fabric.Security;
-using Common.Fabric.Models;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Models;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;

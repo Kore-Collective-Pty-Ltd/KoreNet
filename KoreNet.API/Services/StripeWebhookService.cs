@@ -1,9 +1,9 @@
 using KoreNet.API.Utilities;
 using Stripe;
 using KoreNet.API.Models;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
-using Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Messaging;
 using System.Text.Json;
 
 namespace KoreNet.API.Services

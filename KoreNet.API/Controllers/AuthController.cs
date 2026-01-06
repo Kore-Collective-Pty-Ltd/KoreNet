@@ -3,9 +3,9 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Common.Fabric.Audit;
-using Common.Fabric.Auth;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Auth;
+using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers

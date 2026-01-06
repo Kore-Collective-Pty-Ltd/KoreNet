@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Common.Fabric.Services;
-using Common.Fabric.Models;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Models;
 using System.Threading;
 using System.Threading.Tasks;
 using System.IO;

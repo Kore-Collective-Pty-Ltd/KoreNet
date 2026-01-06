@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Payments;
-using Common.Fabric.Payments.Adapters.Wise;
+using global::Common.Fabric.Payments;
+using global::Common.Fabric.Payments.Adapters.Wise;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
-using WiseBeneficiaryRequest = Common.Fabric.Payments.WiseBeneficiaryRequest;
+using WiseBeneficiaryRequest = global::Common.Fabric.Payments.WiseBeneficiaryRequest;
 
 namespace KoreNet.API.Services.Payments
 {
