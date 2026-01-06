@@ -1,5 +1,5 @@
 using KoreNet.API.Models;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {

@@ -4,7 +4,7 @@ using System;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
 
 namespace KoreNet.API.Controllers

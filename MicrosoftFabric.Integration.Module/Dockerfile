@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["MicrosoftFabric.Integration.Module/MicrosoftFabric.Integration.Module.csproj", "MicrosoftFabric.Integration.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "MicrosoftFabric.Integration.Module/MicrosoftFabric.Integration.Module.csproj"
 COPY . .
 WORKDIR "/src/MicrosoftFabric.Integration.Module"

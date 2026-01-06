@@ -2,11 +2,11 @@ using System;
 
 using System.Threading.Tasks;
 
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
-using Common.Fabric.Compliance;
+using global::Common.Fabric.Compliance;
 
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 
 using Fabric.Data.Data.Models;
 
@@ -224,7 +224,7 @@ namespace KoreNet.API.Handlers
 
             var jurisdictionEnum = Enum.Parse<Fabric.Data.Data.Models.JurisdictionType>(jurisdiction, true);
 
-            var commonJurisdictionEnum = (Common.Fabric.Models.JurisdictionType)(int)jurisdictionEnum;
+            var commonJurisdictionEnum = (global::Common.Fabric.Models.JurisdictionType)(int)jurisdictionEnum;
 
             var isCompliant = await _complianceService.ValidateJurisdictionComplianceAsync(commonJurisdictionEnum, operationType, amount, vaultId);
 

@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
-using Common.Fabric.Audit;
-using Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Messaging;
 using System.Text.Json;
 
 namespace KoreNet.API.Controllers
