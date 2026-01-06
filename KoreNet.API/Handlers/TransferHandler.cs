@@ -3,14 +3,14 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Common.Fabric.Utilities;
+using global::Common.Fabric.Utilities;
 using Fabric.Data.Protos;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
-using Common.Fabric.Models;
-using Common.Fabric.DLT;
-using Common.Fabric.DLT.Models;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Models;
+using global::Common.Fabric.DLT;
+using global::Common.Fabric.DLT.Models;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreNet.API.Controllers;
@@ -37,11 +37,11 @@ namespace KoreNet.API.Handlers
         private readonly IServiceProvider _serviceProvider;
         private readonly Dictionary<string, TransferStatus> _transferStatuses;
         private readonly IWiseBusinessService _wiseBusinessService;
-        private readonly Common.Fabric.Services.IPolicyEngineService _policyEngine;
-        private readonly Common.Fabric.Services.IEscrowEngineService _escrowEngine;
+        private readonly global::Common.Fabric.Services.IPolicyEngineService _policyEngine;
+        private readonly global::Common.Fabric.Services.IEscrowEngineService _escrowEngine;
         private readonly IPdfConfirmationService _pdfService;
-        private readonly Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
-        private readonly Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator _globalEscrowOrchestrator;
+        private readonly global::Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
+        private readonly global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator _globalEscrowOrchestrator;
         private readonly IKoreIdService _koreIdService;
         private readonly IGlobalContextService _globalContextService;
         private readonly IValidationPipelineService _validationPipeline;
@@ -64,11 +64,11 @@ namespace KoreNet.API.Handlers
             IServiceProvider serviceProvider,
             IWiseBusinessService wiseBusinessService,
             IKoreIdService koreIdService,
-            Common.Fabric.Services.IPolicyEngineService policyEngine,
-            Common.Fabric.Services.IEscrowEngineService escrowEngine,
+            global::Common.Fabric.Services.IPolicyEngineService policyEngine,
+            global::Common.Fabric.Services.IEscrowEngineService escrowEngine,
             IPdfConfirmationService pdfService,
-            Common.Fabric.Compliance.IRegulatoryComplianceService complianceService,
-            Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator globalEscrowOrchestrator,
+            global::Common.Fabric.Compliance.IRegulatoryComplianceService complianceService,
+            global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator globalEscrowOrchestrator,
             IGlobalContextService globalContextService,
             IValidationPipelineService validationPipeline,
             IMonitoringEventService monitoringEventService,
@@ -109,7 +109,7 @@ namespace KoreNet.API.Handlers
         {
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
-            var policyRequest = new Common.Fabric.Services.TransferPolicyRequest
+            var policyRequest = new global::Common.Fabric.Services.TransferPolicyRequest
             {
                 FromVaultId = fromVaultId.ToString(),
                 ToVaultId = toVaultId.ToString(),
@@ -1688,8 +1688,8 @@ namespace KoreNet.API.Handlers
         private async Task<string> GenerateMT103MessageAsync(Models.VaultToBankTransferRequest request, string swiftCode, string beneficiaryName)
         {
 
-            var koreIdService = new Common.Fabric.Services.KoreIdService();
-            var koreId = koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
+            var koreIdService = new global::Common.Fabric.Services.KoreIdService();
+            var koreId = koreIdService.GenerateKoreId(global::Common.Fabric.Services.KoreIdType.Transaction);
 
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
@@ -2571,7 +2571,7 @@ namespace KoreNet.API.Handlers
                 if (request.GenerateSwiftMT103)
                 {
                     var isDomestic = string.Equals(request.BeneficiaryCountry?.Trim(), "SOUTH AFRICA", StringComparison.OrdinalIgnoreCase);
-                    var complianceService = _serviceProvider.GetRequiredService<Common.Fabric.Compliance.IRegulatoryComplianceService>();
+                    var complianceService = _serviceProvider.GetRequiredService<global::Common.Fabric.Compliance.IRegulatoryComplianceService>();
                     var mtService = new KoreNet.API.Services.SwiftMt103Service(complianceService);
                     var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,
@@ -2687,7 +2687,7 @@ namespace KoreNet.API.Handlers
             if (request.DryRun)
             {
                 var utcNow = DateTime.UtcNow;
-                var complianceService = _serviceProvider.GetRequiredService<Common.Fabric.Compliance.IRegulatoryComplianceService>();
+                var complianceService = _serviceProvider.GetRequiredService<global::Common.Fabric.Compliance.IRegulatoryComplianceService>();
                 var mt103 = new SwiftMt103Service(complianceService).GenerateMt103WithDoc(
                     currency: "GBP",
                     amount: request.Amount,

@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 

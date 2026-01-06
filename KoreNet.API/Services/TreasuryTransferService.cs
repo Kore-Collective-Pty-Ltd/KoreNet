@@ -1,7 +1,7 @@
 using KoreNet.API.Utilities;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
 

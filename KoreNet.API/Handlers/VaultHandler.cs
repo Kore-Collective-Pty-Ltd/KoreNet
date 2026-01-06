@@ -1,9 +1,9 @@
 using Fabric.Data.Protos;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
-using Common.Fabric.Utilities;
-using Common.Fabric.ULL;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Utilities;
+using global::Common.Fabric.ULL;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 
@@ -68,10 +68,10 @@ namespace KoreNet.API.Handlers
         private readonly IKoreIdService _koreIdService;
         private readonly IServiceProvider _serviceProvider;
         private readonly IPdfConfirmationService _pdf;
-        private readonly Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
+        private readonly global::Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
         private readonly IULLComplianceBroadcastService _ullComplianceBroadcast;
 
-        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, Common.Fabric.Compliance.IRegulatoryComplianceService complianceService, IULLComplianceBroadcastService ullComplianceBroadcast)
+        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, global::Common.Fabric.Compliance.IRegulatoryComplianceService complianceService, IULLComplianceBroadcastService ullComplianceBroadcast)
         {
             _client = client;
             _encryption = encryption;
@@ -506,7 +506,7 @@ namespace KoreNet.API.Handlers
             }
 
             var validSignatures = 0;
-            // var lickKeyService = _serviceProvider.GetService<Common.Fabric.Security.ILICKKeyService>();
+            // var lickKeyService = _serviceProvider.GetService<global::Common.Fabric.Security.ILICKKeyService>();
 
             foreach (var signer in signers)
             {
@@ -2932,13 +2932,13 @@ namespace KoreNet.API.Handlers
                             break;
 
                         case "COMPLIANCE":
-                            // await _complianceService.ValidateJurisdictionComplianceAsync(new Common.Fabric.Compliance.ComplianceValidationRequest
+                            // await _complianceService.ValidateJurisdictionComplianceAsync(new global::Common.Fabric.Compliance.ComplianceValidationRequest
                             // {
                             //     VaultId = vaultId,
                             //     Amount = 20000000000,
                             //     Currency = "USD",
                             //     OperationType = "VAULT_CREATION"
-                            // }, Common.Fabric.Models.JurisdictionType.US);
+                            // }, global::Common.Fabric.Models.JurisdictionType.US);
                             await _auditTrail.LogAsync("ComplianceIntegrationTagged", new { vaultId, tag, status = "PENDING_TYPE_IMPLEMENTATION" });
                             break;
 
@@ -3087,30 +3087,30 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                var releaseConditions = new List<Common.Fabric.Models.EscrowCondition>
+                var releaseConditions = new List<global::Common.Fabric.Models.EscrowCondition>
                 {
-                    new Common.Fabric.Models.EscrowCondition
+                    new global::Common.Fabric.Models.EscrowCondition
                     {
                         ConditionId = _koreIdService.GenerateKoreId(KoreIdType.Message),
                         Type = "multi_signature",
                         Description = "Requires 4-party digital notarization (BW Maiden, General Benjii, Kore Society Sovereign DAO Cooperative, Notary Public)",
                         IsRequired = true
                     },
-                    new Common.Fabric.Models.EscrowCondition
+                    new global::Common.Fabric.Models.EscrowCondition
                     {
                         ConditionId = _koreIdService.GenerateKoreId(KoreIdType.Message),
                         Type = "compliance_check",
                         Description = "KYC/AML clearance and sanctions screening completed",
                         IsRequired = true
                     },
-                    new Common.Fabric.Models.EscrowCondition
+                    new global::Common.Fabric.Models.EscrowCondition
                     {
                         ConditionId = _koreIdService.GenerateKoreId(KoreIdType.Message),
                         Type = "bank_confirmation",
                         Description = "Bank credit confirmation received from JP Morgan Chase",
                         IsRequired = true
                     },
-                    new Common.Fabric.Models.EscrowCondition
+                    new global::Common.Fabric.Models.EscrowCondition
                     {
                         ConditionId = _koreIdService.GenerateKoreId(KoreIdType.Message),
                         Type = "time_based",
@@ -3120,7 +3120,7 @@ namespace KoreNet.API.Handlers
                     }
                 };
 
-                var escrowRequest = new Common.Fabric.Services.EscrowCreationRequest
+                var escrowRequest = new global::Common.Fabric.Services.EscrowCreationRequest
                 {
                     VaultId = sourceVaultId,
                     CounterpartyId = counterpartyName,
@@ -3288,7 +3288,7 @@ namespace KoreNet.API.Handlers
                 });
 
                 var escrowEngineService = _serviceProvider.GetService(typeof(IEscrowEngineService)) as IEscrowEngineService;
-                var complianceService = _serviceProvider.GetService(typeof(Common.Fabric.Compliance.IRegulatoryComplianceService)) as Common.Fabric.Compliance.IRegulatoryComplianceService;
+                var complianceService = _serviceProvider.GetService(typeof(global::Common.Fabric.Compliance.IRegulatoryComplianceService)) as global::Common.Fabric.Compliance.IRegulatoryComplianceService;
 
                 if (escrowEngineService == null)
                 {
@@ -3308,7 +3308,7 @@ namespace KoreNet.API.Handlers
 
                 if (complianceService != null)
                 {
-                    var kycRequest = new Common.Fabric.Models.ComplianceRequest
+                    var kycRequest = new global::Common.Fabric.Models.ComplianceRequest
                     {
                         VaultId = escrowId,
                         Amount = drawdownAmount,
@@ -3391,7 +3391,7 @@ namespace KoreNet.API.Handlers
                     escalationEnabled = true
                 });
 
-                var releaseRequest = new Common.Fabric.Models.EscrowReleaseRequest
+                var releaseRequest = new global::Common.Fabric.Models.EscrowReleaseRequest
                 {
                     EscrowId = escrowId,
                     Amount = drawdownAmount,
@@ -3436,16 +3436,16 @@ namespace KoreNet.API.Handlers
                     fundsMarkedSpendable = true
                 });
 
-                var proofOfReservesData = new Common.Fabric.ULL.ProofOfReservesData
+                var proofOfReservesData = new global::Common.Fabric.ULL.ProofOfReservesData
                 {
                     AttestationStatus = "VERIFIED",
                     IsAttested = true,
                     LastAuditDate = DateTime.UtcNow,
                     AuditorName = "KoreNet Compliance Officer",
                     AuditorFirm = "Kore Collective Pty Ltd",
-                    ReservesByAsset = new List<Common.Fabric.ULL.ReserveAsset>
+                    ReservesByAsset = new List<global::Common.Fabric.ULL.ReserveAsset>
                     {
-                        new Common.Fabric.ULL.ReserveAsset
+                        new global::Common.Fabric.ULL.ReserveAsset
                         {
                             AssetType = "FIAT",
                             Currency = "USD",
@@ -3474,7 +3474,7 @@ namespace KoreNet.API.Handlers
                     blockchainProofHash = proofOfReservesData.BlockchainProofHash
                 });
 
-                var kycAmlData = new Common.Fabric.ULL.KYCAMLComplianceData
+                var kycAmlData = new global::Common.Fabric.ULL.KYCAMLComplianceData
                 {
                     KYCStatus = "VERIFIED",
                     AMLStatus = "CLEARED",
@@ -3492,7 +3492,7 @@ namespace KoreNet.API.Handlers
                     riskLevel = kycAmlData.RiskLevel
                 });
 
-                var ullBroadcast = new Common.Fabric.ULL.ULLComplianceBroadcast
+                var ullBroadcast = new global::Common.Fabric.ULL.ULLComplianceBroadcast
                 {
                     BroadcastId = Guid.Parse(ullBroadcastId.Replace("ULL-", "").PadRight(32, '0').Substring(0, 32).Insert(8, "-").Insert(13, "-").Insert(18, "-").Insert(23, "-")),
                     Timestamp = DateTimeOffset.UtcNow,

@@ -5,9 +5,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
-using Common.Fabric.Services;
-using Common.Fabric.Compliance;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services

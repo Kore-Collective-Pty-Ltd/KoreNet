@@ -1,8 +1,8 @@
 using KoreNet.API.Models;
 using KoreNet.API.Orchestration.Adapters;
 using KoreNet.API.Orchestration.Interfaces;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
