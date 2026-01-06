@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Fabric.Data.Services;
 using Fabric.Data.Data.Models;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using System;

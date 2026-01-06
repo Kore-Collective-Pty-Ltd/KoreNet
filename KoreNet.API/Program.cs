@@ -1,17 +1,17 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
-using Common.Fabric.Payments;
+using global::Common.Fabric.Payments;
 using LICK.Module.Services;
 using KoreNet.API.Handlers;
-using Common.Fabric.ULL;
+using global::Common.Fabric.ULL;
 using Common.Fabric;
-using Common.Fabric.Services.TreasuryTransfer;
-using Common.Fabric.Genesis.Reconcile;
+using global::Common.Fabric.Services.TreasuryTransfer;
+using global::Common.Fabric.Genesis.Reconcile;
 using Microsoft.EntityFrameworkCore;
 
 using KoreNet.API.Handlers;
-using Common.Fabric.Configuration;
-using Common.Fabric.HealthChecks;
+using global::Common.Fabric.Configuration;
+using global::Common.Fabric.HealthChecks;
 using Fabric.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
@@ -30,7 +30,7 @@ using KoreVault.Master.Extensions;
 using System.Net;
 using System.Net.Http;
 using System.Linq;
-using Common.Fabric.KoreChain;
+using global::Common.Fabric.KoreChain;
 using System;
 using Prometheus;
 using OpenTelemetry.Resources;
@@ -59,7 +59,7 @@ builder.Services.AddOpenTelemetry()
             //     options.AgentPort = int.Parse(builder.Configuration["OpenTelemetry:JaegerPort"] ?? "6831");
             // });
     });
-builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
+builder.Services.Configure<global::Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
 {
@@ -81,41 +81,41 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
 builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
 builder.Services.AddApplicationInsightsTelemetry();
 
-builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<Common.Fabric.Security.ILickKeyService, Common.Fabric.Security.LickKeyService>();
-builder.Services.AddScoped<Common.Fabric.Security.ILickSigner, Common.Fabric.Security.LickSigner>();
-builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
-builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
-builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
-builder.Services.AddScoped<Common.Fabric.Services.ICISVerificationService, Common.Fabric.Services.CISVerificationService>();
-builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
-builder.Services.AddScoped<Common.Fabric.Services.ITreasuryPidRegistrationService, Common.Fabric.Services.TreasuryPidRegistrationService>();
-builder.Services.AddScoped<Common.Fabric.Logging.IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
-builder.Services.AddScoped<Common.Fabric.Messaging.IMessageBus, Common.Fabric.Messaging.MessageBus>();
-builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
-builder.Services.AddScoped<Common.Fabric.Services.IKoreIdService, Common.Fabric.Services.KoreIdService>();
-builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayGenerator, Common.Fabric.Services.KoreIdDisplayGenerator>();
-builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
-builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
-builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
-builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabric.Services.CardZoneService>();
-builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
-builder.Services.AddScoped<Common.Fabric.Services.IConfigMapVaultService, Common.Fabric.Services.ConfigMapVaultService>();
-builder.Services.AddScoped<Common.Fabric.Services.IConfigMapUpdateService, Common.Fabric.Services.ConfigMapUpdateService>();
+builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
+builder.Services.AddScoped<global::Common.Fabric.Security.ILickKeyService, global::Common.Fabric.Security.LickKeyService>();
+builder.Services.AddScoped<global::Common.Fabric.Security.ILickSigner, global::Common.Fabric.Security.LickSigner>();
+builder.Services.AddSingleton<global::Common.Fabric.Security.IMilitaryGradeSecurity, global::Common.Fabric.Security.MilitaryGradeSecurity>();
+builder.Services.AddSingleton<global::Common.Fabric.Security.IIntrusionDetectionSystem, global::Common.Fabric.Security.IntrusionDetectionSystem>();
+builder.Services.AddScoped<global::Common.Fabric.Configuration.IConfigurationManager, global::Common.Fabric.Configuration.ConfigurationManager>();
+builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
+builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceService, global::Common.Fabric.Compliance.RegulatoryComplianceService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.ITreasuryPidRegistrationService, global::Common.Fabric.Services.TreasuryPidRegistrationService>();
+builder.Services.AddScoped<global::Common.Fabric.Logging.IStructuredLogger, global::Common.Fabric.Logging.StructuredLogger>();
+builder.Services.AddScoped<global::Common.Fabric.Messaging.IMessageBus, global::Common.Fabric.Messaging.MessageBus>();
+builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IPolicyEngineService, global::Common.Fabric.Services.PolicyEngineService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IReconciliationService, global::Common.Fabric.Services.ReconciliationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IReportingService, global::Common.Fabric.Services.ReportingService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.ICardZoneService, global::Common.Fabric.Services.CardZoneService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowEngineService, global::Common.Fabric.Services.EscrowEngineService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IConfigMapVaultService, global::Common.Fabric.Services.ConfigMapVaultService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IConfigMapUpdateService, global::Common.Fabric.Services.ConfigMapUpdateService>();
 
-builder.Services.AddScoped<Common.Fabric.Services.IKoreOmniOrchestrationClient, Common.Fabric.Services.KoreOmniOrchestrationClient>();
-builder.Services.AddScoped<Common.Fabric.Services.IFraudScoringService, Common.Fabric.Services.FraudScoringService>();
-builder.Services.AddScoped<Common.Fabric.Services.IAnomalyDetectionService, Common.Fabric.Services.AnomalyDetectionService>();
-builder.Services.AddScoped<Common.Fabric.Services.IAIInsightsService, Common.Fabric.Services.AIInsightsService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IKoreOmniOrchestrationClient, global::Common.Fabric.Services.KoreOmniOrchestrationClient>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IFraudScoringService, global::Common.Fabric.Services.FraudScoringService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IAnomalyDetectionService, global::Common.Fabric.Services.AnomalyDetectionService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IAIInsightsService, global::Common.Fabric.Services.AIInsightsService>();
 
 builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
 builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
-builder.Services.AddScoped<Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
-builder.Services.AddScoped<Common.Fabric.Services.IUniversalLickService, Common.Fabric.Services.UniversalLickService>();
-builder.Services.AddScoped<Common.Fabric.Services.ICISVerificationService, Common.Fabric.Services.CISVerificationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, global::Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
@@ -138,18 +138,18 @@ builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.UllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, KoreNet.API.Services.ReleaseWorkflowOrchestrator>();
 builder.Services.AddScoped<UCC.Module.Services.IUCCDeedService, UCC.Module.Services.UCCDeedService>();
-builder.Services.AddScoped<Common.Fabric.ULL.IULLComplianceBroadcastService, Common.Fabric.ULL.ULLComplianceBroadcastService>();
-builder.Services.AddScoped<Common.Fabric.Services.IGlobalContextService, Common.Fabric.Services.GlobalContextService>();
+builder.Services.AddScoped<global::Common.Fabric.ULL.IULLComplianceBroadcastService, global::Common.Fabric.ULL.ULLComplianceBroadcastService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService, global::Common.Fabric.Services.GlobalContextService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
-builder.Services.AddScoped<Common.Fabric.Services.IValidationPipelineService, Common.Fabric.Services.ValidationPipelineService>();
-builder.Services.AddScoped<Common.Fabric.Services.IMonitoringEventService, Common.Fabric.Services.MonitoringEventService>();
-builder.Services.AddScoped<Common.Fabric.Services.IKorePassportService, Common.Fabric.Services.KorePassportService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IValidationPipelineService, global::Common.Fabric.Services.ValidationPipelineService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IMonitoringEventService, global::Common.Fabric.Services.MonitoringEventService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IKorePassportService, global::Common.Fabric.Services.KorePassportService>();
 
 // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
-builder.Services.AddScoped<Common.Fabric.Services.ISwiftMessageGenerationService, Common.Fabric.Services.SwiftMessageGenerationService>();
-builder.Services.AddScoped<Common.Fabric.Services.IFourSignatoryNotarizationService, Common.Fabric.Services.FourSignatoryNotarizationService>();
-builder.Services.AddScoped<Common.Fabric.Services.IComprehensiveTraceGenerationService, Common.Fabric.Services.ComprehensiveTraceGenerationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.ISwiftMessageGenerationService, global::Common.Fabric.Services.SwiftMessageGenerationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IFourSignatoryNotarizationService, global::Common.Fabric.Services.FourSignatoryNotarizationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IComprehensiveTraceGenerationService, global::Common.Fabric.Services.ComprehensiveTraceGenerationService>();
 
 // Blackscreen Validation Service - for verify.korenet.cloud
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
@@ -157,7 +157,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, K
 
 // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
 // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
-builder.Services.AddScoped<Common.Fabric.Services.IUniversalAbstractionLayer, Common.Fabric.Services.UniversalAbstractionLayerService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionLayer, global::Common.Fabric.Services.UniversalAbstractionLayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
 
 builder.Services.AddFabricData(builder.Configuration);
@@ -175,9 +175,9 @@ builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators,
 builder.Services.AddSingleton<LICK.Module.Abstractions.IGyroRebalancer, LICK.Module.Services.GyroRebalancer>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IConsensusGammaProvider, LICK.Module.Services.DefaultConsensusGammaProvider>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IQuantumComplianceSigmaProvider, LICK.Module.Services.DefaultQuantumComplianceSigmaProvider>();
-builder.Services.Configure<Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
+builder.Services.Configure<global::Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
 
-builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusService>();
+builder.Services.AddSingleton<global::Common.Fabric.Consensus.IConsensusService, global::Common.Fabric.Consensus.ConsensusService>();
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
@@ -580,8 +580,8 @@ builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.CreditSettleme
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.IStablecoinService, Stablecoin.Module.Services.StablecoinModuleService>();
-builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
+builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 // builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>(); // Service not implemented
 
 builder.Services.AddHttpClient("TrueLayer");
@@ -590,8 +590,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API
 
 builder.Services.AddScoped<KoreNet.API.Services.IEscrowSettlementService, KoreNet.API.Services.EscrowSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.API.Services.NotificationService>();
-builder.Services.AddScoped<Common.Fabric.Services.IEscrowSmartContractService, Common.Fabric.Services.EscrowSmartContractService>();
-builder.Services.AddScoped<Common.Fabric.Services.IUniversalSettlementService, Common.Fabric.Services.UniversalSettlementService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowSmartContractService, global::Common.Fabric.Services.EscrowSmartContractService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalSettlementService, global::Common.Fabric.Services.UniversalSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
@@ -602,9 +602,9 @@ builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, Kor
 // Original: builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessServiceStub>();
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
-builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
-builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
-builder.Services.AddScoped<Common.Fabric.Payments.IPaymentService, Common.Fabric.Payments.PaymentService>();
+builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentGateway, global::Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
+builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
+builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentService, global::Common.Fabric.Payments.PaymentService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IUniversalCryptoExchangeService, KoreNet.API.Services.UniversalCryptoExchangeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.UniversalCryptoExchangeService>();
@@ -622,7 +622,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IUniversalExternalIntegrationSer
 builder.Services.AddHttpClient<KoreNet.API.Services.UniversalExternalIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUniversalValeBridgeService, KoreNet.API.Services.UniversalValeBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.UniversalValeBridgeService>();
-builder.Services.AddSingleton<Common.Fabric.Security.ILickSigner, Common.Fabric.Security.LickSigner>();
+builder.Services.AddSingleton<global::Common.Fabric.Security.ILickSigner, global::Common.Fabric.Security.LickSigner>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridgeService, KoreNet.API.Services.ValeLiquidityBridgeService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBridgeService, KoreNet.API.Services.WiseBridgeService>();
@@ -640,8 +640,8 @@ builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
-builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdDisplayService>();
-builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayService, global::Common.Fabric.Services.KoreIdDisplayService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IDeploymentConfigurationService, global::Common.Fabric.Services.DeploymentConfigurationService>();
 
 builder.Services.AddSingleton<KoreNet.API.Services.EnterpriseOrchestrationService>();
 builder.Services.AddScoped<IAdvancedOrchestrationService, AdvancedOrchestrationService>();
@@ -657,7 +657,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ICardIssuanceService, KoreNet.AP
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 builder.Services.AddHttpClient<KoreNet.API.Services.ULLBroadcastService>();
 
-builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IVaultBroadcastService, global::Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
@@ -796,36 +796,36 @@ builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, Kore
 builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
 builder.Services.AddHttpClient();
 
-builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
-builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
-builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
-builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabric.Services.CardZoneService>();
-builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IPolicyEngineService, global::Common.Fabric.Services.PolicyEngineService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IReconciliationService, global::Common.Fabric.Services.ReconciliationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IReportingService, global::Common.Fabric.Services.ReportingService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.ICardZoneService, global::Common.Fabric.Services.CardZoneService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowEngineService, global::Common.Fabric.Services.EscrowEngineService>();
 
-builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
-builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
+builder.Services.AddHttpClient<global::Common.Fabric.Services.ReportingService>();
+builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>();
 
 // builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>(); // Service not implemented (duplicate registration)
 
 builder.Services.AddHttpClient("ConsensusService");
 
-builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusService>();
-builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
-builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
-builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
-builder.Services.AddScoped<Common.Fabric.ULL.IUniversalLiquidityLedgerService, Common.Fabric.ULL.UniversalLiquidityLedgerService>();
-builder.Services.AddScoped<Common.Fabric.Banking.IGlobalBankingIntegrationService, Common.Fabric.Banking.GlobalBankingIntegrationService>();
-builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceEngine, Common.Fabric.Compliance.RegulatoryComplianceEngine>();
-builder.Services.AddScoped<Common.Fabric.Compliance.IBaselCalculationService, Common.Fabric.Compliance.BaselCalculationService>();
-builder.Services.AddScoped<Common.Fabric.Compliance.IFatfValidationService, Common.Fabric.Compliance.FatfValidationService>();
-builder.Services.AddScoped<Common.Fabric.Compliance.IOfacScreeningService, Common.Fabric.Compliance.OfacScreeningService>();
-builder.Services.AddScoped<Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
-builder.Services.AddScoped<Common.Fabric.Validators.IAzureGlobalValidatorNetwork, Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
-builder.Services.AddScoped<Common.Fabric.CBDC.ICBDCIntegrationService, Common.Fabric.CBDC.CBDCIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.Consensus.IConsensusService, global::Common.Fabric.Consensus.ConsensusService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
+builder.Services.AddScoped<global::Common.Fabric.ULL.IUniversalLiquidityLedgerService, global::Common.Fabric.ULL.UniversalLiquidityLedgerService>();
+builder.Services.AddScoped<global::Common.Fabric.Banking.IGlobalBankingIntegrationService, global::Common.Fabric.Banking.GlobalBankingIntegrationService>();
+builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceEngine, global::Common.Fabric.Compliance.RegulatoryComplianceEngine>();
+builder.Services.AddScoped<global::Common.Fabric.Compliance.IBaselCalculationService, global::Common.Fabric.Compliance.BaselCalculationService>();
+builder.Services.AddScoped<global::Common.Fabric.Compliance.IFatfValidationService, global::Common.Fabric.Compliance.FatfValidationService>();
+builder.Services.AddScoped<global::Common.Fabric.Compliance.IOfacScreeningService, global::Common.Fabric.Compliance.OfacScreeningService>();
+builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
+builder.Services.AddScoped<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
+builder.Services.AddScoped<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 
-builder.Services.AddScoped<Common.Fabric.Services.IFrontlinersDisasterResilienceService, Common.Fabric.Services.FrontlinersDisasterResilienceService>();
-builder.Services.AddScoped<Common.Fabric.Services.IElectronicSovereignCloudsService, Common.Fabric.Services.ElectronicSovereignCloudsService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IFrontlinersDisasterResilienceService, global::Common.Fabric.Services.FrontlinersDisasterResilienceService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IElectronicSovereignCloudsService, global::Common.Fabric.Services.ElectronicSovereignCloudsService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKorePayXService, KoreNet.API.Services.KorePayXService>();
 
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
@@ -834,8 +834,8 @@ builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
-builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
-builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IDeploymentConfigurationService, global::Common.Fabric.Services.DeploymentConfigurationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IVaultBroadcastService, global::Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
@@ -908,14 +908,14 @@ builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.
 builder.Services.AddScoped<IBitcoinValidatorService, RealBitcoinCoreValidatorService>();
 builder.Services.AddHttpClient();
 
-builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
-builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
-builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
-builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabric.Services.CardZoneService>();
-builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IPolicyEngineService, global::Common.Fabric.Services.PolicyEngineService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IReconciliationService, global::Common.Fabric.Services.ReconciliationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IReportingService, global::Common.Fabric.Services.ReportingService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.ICardZoneService, global::Common.Fabric.Services.CardZoneService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowEngineService, global::Common.Fabric.Services.EscrowEngineService>();
 
-builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
-builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
+builder.Services.AddHttpClient<global::Common.Fabric.Services.ReportingService>();
+builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>();
 
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
@@ -954,10 +954,10 @@ builder.Services.AddScoped(provider =>
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
-builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
+builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://fabric-data.korenet-prod.svc.cluster.local:50051";
-    return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
+    return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -1212,7 +1212,7 @@ app.Use(async (context, next) =>
             logger2.LogInformation($"Client signature: {lickSig}");
             
             var signerId = lickSigner ?? "bryan-maiden";
-            var lickKeyService = context.RequestServices.GetRequiredService<Common.Fabric.Security.ILickKeyService>();
+            var lickKeyService = context.RequestServices.GetRequiredService<global::Common.Fabric.Security.ILickKeyService>();
             
             bool isValid;
             if (!string.IsNullOrEmpty(lickNonce))
@@ -1335,7 +1335,7 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/bankbridge") &&
                !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
                !context.Request.Path.StartsWithSegments("/api/treasury-ops"),
-    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+    builder => builder.UseMiddleware<global::Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
 // Bank of America API key authentication middleware (must run before UseAuthentication)

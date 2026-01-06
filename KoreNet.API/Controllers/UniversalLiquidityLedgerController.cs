@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Common.Fabric.ULL;
-using Common.Fabric.Banking;
-using Common.Fabric.Compliance;
-using Common.Fabric.Validators;
-using Common.Fabric.CBDC;
+using global::Common.Fabric.ULL;
+using global::Common.Fabric.Banking;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Validators;
+using global::Common.Fabric.CBDC;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
