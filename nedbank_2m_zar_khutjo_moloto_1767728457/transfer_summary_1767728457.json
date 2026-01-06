@@ -1,0 +1,14 @@
+{
+  "execution_timestamp": "2026-01-06T19:40:57.338259+00:00",
+  "session_id": "1767728457",
+  "transfer_id": "EFT-20260106-6813",
+  "kore_id": "KORE-TXN-AD4C45D5-26010619",
+  "uetr": "EC6F676F-D1AC-4951-AC88-D1F8E07AD75E",
+  "amount": 2000000.0,
+  "currency": "ZAR",
+  "beneficiary": "Khutjo Moloto",
+  "account": "1325582352",
+  "bank": "Nedbank Limited",
+  "branch_code": "198765",
+  "status": "COMPLETED"
+}
