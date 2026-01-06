@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
 

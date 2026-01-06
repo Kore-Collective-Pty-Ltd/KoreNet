@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Payments;
+using global::Common.Fabric.Payments;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
-using FabricWiseBeneficiaryRequest = Common.Fabric.Payments.WiseBeneficiaryRequest;
-using FabricWiseTransferResult = Common.Fabric.Payments.WiseTransferResult;
+using FabricWiseBeneficiaryRequest = global::Common.Fabric.Payments.WiseBeneficiaryRequest;
+using FabricWiseTransferResult = global::Common.Fabric.Payments.WiseTransferResult;
 
 namespace KoreNet.API.Services
 {

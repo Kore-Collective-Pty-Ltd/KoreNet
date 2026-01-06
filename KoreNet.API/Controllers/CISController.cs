@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-using Common.Fabric.Compliance;
-using Common.Fabric.Models;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Models;
 
 namespace KoreNet.API.Controllers
 {

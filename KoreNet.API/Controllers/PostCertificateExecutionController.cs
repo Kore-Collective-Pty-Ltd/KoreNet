@@ -3,8 +3,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.GAPA;
-using Common.Fabric.Audit;
+using global::Common.Fabric.GAPA;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {

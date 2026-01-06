@@ -1,6 +1,6 @@
 using System.Text;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {

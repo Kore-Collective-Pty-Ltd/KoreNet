@@ -23,6 +23,7 @@ RUN dotnet restore InspectorGadget.Module/InspectorGadget.Module.csproj -p:Targe
 # Copy source code
 COPY InspectorGadget.Module/ InspectorGadget.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY KoreNet.Common/ KoreNet.Common/
 COPY Sentinel.Core/ Sentinel.Core/
 COPY Fabric.Data/ Fabric.Data/
 

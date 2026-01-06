@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using System.Text.Json;
 
 namespace KoreNet.API.Controllers
