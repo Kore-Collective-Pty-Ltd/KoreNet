@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {

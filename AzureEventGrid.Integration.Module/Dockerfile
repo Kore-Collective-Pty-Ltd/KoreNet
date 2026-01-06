@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["AzureEventGrid.Integration.Module/AzureEventGrid.Integration.Module.csproj", "AzureEventGrid.Integration.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "AzureEventGrid.Integration.Module/AzureEventGrid.Integration.Module.csproj"
 COPY . .
 WORKDIR "/src/AzureEventGrid.Integration.Module"

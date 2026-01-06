@@ -7,8 +7,8 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -262,7 +262,7 @@ namespace KoreNet.API.Controllers
                     Timestamp = DateTime.UtcNow
                 });
 
-                var integrationRequest = new Common.Fabric.Services.ModuleIntegrationRequest
+                var integrationRequest = new global::Common.Fabric.Services.ModuleIntegrationRequest
                 {
                     Mode = request?.IntegrateAllModules == true ? "ALL" : "SELECTIVE",
                     TargetModules = null

@@ -4,7 +4,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Orchestration.Interfaces;
 
 namespace KoreNet.API.Orchestration.Adapters

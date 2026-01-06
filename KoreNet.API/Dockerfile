@@ -28,6 +28,7 @@ WORKDIR /src
 # Copy all project files first for restore
 COPY ["KoreNet.API/KoreNet.API.csproj", "KoreNet.API/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["Stablecoin.Module/Stablecoin.Module.csproj", "Stablecoin.Module/"]
 COPY ["LICK.Module/LICK.Module.csproj", "LICK.Module/"]

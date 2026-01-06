@@ -3,7 +3,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 

@@ -1,8 +1,8 @@
 using KoreNet.API.Models;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
-using Common.Fabric.Compliance;
-using Common.Fabric.Models;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Models;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 

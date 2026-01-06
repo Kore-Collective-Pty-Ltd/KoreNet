@@ -22,6 +22,7 @@ RUN dotnet restore Integrations.Module/Integrations.Module.csproj
 # Copy source code
 COPY Integrations.Module/ Integrations.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
 
 # Build and publish

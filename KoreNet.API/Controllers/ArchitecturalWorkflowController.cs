@@ -4,7 +4,7 @@ using KoreNet.API.Services;
 using KoreNet.API.Models;
 // using LICK.Module.Services;
 // using LICK.Module.Abstractions;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
 
