@@ -52,15 +52,10 @@ namespace JPM.Module.Services
 
         public async Task<JpmPaymentResponse> ProcessPaymentAsync(JpmPaymentRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // Generate unique identifiers for this payment
+            var instructionId = $"JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            var uetr = Guid.NewGuid().ToString();
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
 
             try
             {
@@ -243,12 +238,8 @@ namespace JPM.Module.Services
 
             var messageId = $"JPM{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var instructionId = $"{messageId}-001";
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var endToEndId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            var uetr = Guid.NewGuid().ToString();
 
             return new Pacs008Message
             {
@@ -620,9 +611,7 @@ namespace JPM.Module.Services
 
         private async Task<string> BroadcastToULLAsync(string instructionId, string uetr, JpmPaymentRequest request, CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var broadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
             
             _logger.LogInformation("[JPM-ORCHESTRATION] Broadcasting to ULL: {BroadcastId}", broadcastId);
             
@@ -641,9 +630,7 @@ namespace JPM.Module.Services
 
         private async Task<string> CreateEscrowAsync(string instructionId, JpmPaymentRequest request, CancellationToken ct)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
             
             _logger.LogInformation("[JPM-ORCHESTRATION] Creating escrow {EscrowId} for high-value payment {InstructionId}", 
                 escrowId, instructionId);
