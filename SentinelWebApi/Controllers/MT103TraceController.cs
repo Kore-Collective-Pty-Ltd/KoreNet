@@ -138,32 +138,6 @@ LONDON GB
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        var currency = "EUR"; // Use EUR for SEPA transfers
-        
-        var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
-        
-        return $@"
-:20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}{currency}{amount:F2}
-:50K:/GB29BARC20031234567890
-KCSA VAULT OPERATIONS
-QUANTUM SECURED SETTLEMENT
-LONDON GB
-:52A:BARCGB22
-:59:/GB29BARC20031234567890
-DENZIL THOMAS
-HAMILTON RESERVE ACCOUNT
-BARCLAYS BANK PLC
-:70:SEPA TRANSFER - HAMILTON RESERVE
-DENZIL THOMAS ACCOUNT
-EUR ACCOUNT: 8033128801
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/SEPA TRANSFER
-/REF/TRACE ID {transferId}
-{mandatoryFooter}
-        ".Trim();
     }
 
     [HttpGet("uganda-48m")]
@@ -173,53 +147,7 @@ EUR ACCOUNT: 8033128801
         {
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            var timestamp = DateTime.UtcNow;
-            
-            var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
-            
-            var ugandaTrace = new
-            {
-                transactionId = transactionId,
-                timestamp = timestamp,
-                trace = $@"=== MT103 TRACE RESULTS - UGANDA SWIFT ===
-Transaction ID: {transactionId}
-Timestamp: {timestamp:yyyy-MM-dd HH:mm:ss} UTC
-Status: COMPLETED
-
-
-:20:{transactionId}
-:23B:CRED
-:32A:{timestamp:yyMMdd}USD48000000.00
-:50K:/KORENET-VAULT-OPERATIONS
-KORE COLLECTIVE PTY LTD
-QUANTUM VAULT OPERATIONS
-SOVEREIGN AUTHORITY
-:52A:CITIUS33
-:53B:/021000089
-:57A:UNAFUGKA
-:59:/1353001027
-REMIT GLOBAL CO, LTD.
-GAYAZA KABUBBU ROAD, KANUNNU PARISH
-KASANGATI TOWN COUNCIL
-PO BOX 159117 KAMPALA, UGANDA 256
-:70:URGENT PAYMENT TO UGANDA
-/RFB/REMIT GLOBAL SERVICES
-/INS/FORCED SOVEREIGN TRANSFER
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/TRACE ID {transactionId}
-/INT/CITIBANK NA, NEW YORK
-/BNF/UGANDA BRANCH 026
-{mandatoryFooter}
-
-=== TRACE COMPLETE ===",
-                status = "SUCCESS"
-            };
-
-            _logger.LogInformation("Generated Uganda 48M USD MT103 trace: {TransactionId}", transactionId);
-            
-            return Ok(ugandaTrace);
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
         }
         catch (Exception ex)
         {
