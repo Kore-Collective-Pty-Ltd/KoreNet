@@ -10,7 +10,7 @@ using Fabric.Data.Entities.CardIssuance;
 using Common.Fabric.CardIssuance.Cosmos;
 using Common.Fabric.CardIssuance.Sentinel;
 
-namespace Common.Fabric.CardIssuance.Services
+namespace Fabric.Data.Services.CardIssuance
 {
     /// <summary>
     /// Production service for KoreOne Global Black Mastercard World Elite card issuance.
