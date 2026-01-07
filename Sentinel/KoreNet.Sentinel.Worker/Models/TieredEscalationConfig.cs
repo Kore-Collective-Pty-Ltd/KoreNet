@@ -60,6 +60,11 @@ public class SentinelTieredConfig
     /// Bank-specific SLA overrides configuration.
     /// </summary>
     public SlaOverridesConfig SlaOverrides { get; set; } = new();
+
+    /// <summary>
+    /// Escalation document templates configuration.
+    /// </summary>
+    public TemplatesConfig Templates { get; set; } = new();
 }
 
 /// <summary>
@@ -1030,4 +1035,354 @@ public static class KnownBankBics
     public const string HSBC_PREFIX = "HBUK";
     public const string HSBC_PREFIX_ALT = "HSBC";
     public const string JPMORGAN_PREFIX = "CHAS";
+}
+
+/// <summary>
+/// Templates configuration for escalation documents.
+/// </summary>
+public class TemplatesConfig
+{
+    /// <summary>
+    /// Operations evidence pack template.
+    /// </summary>
+    public DocumentTemplate OpsEvidenceV1 { get; set; } = new()
+    {
+        TemplateId = "tpl_ops_evidence_v1",
+        Title = "Operations Evidence Pack"
+    };
+
+    /// <summary>
+    /// Compliance notice template.
+    /// </summary>
+    public DocumentTemplate ComplianceNoticeV1 { get; set; } = new()
+    {
+        TemplateId = "tpl_compliance_notice_v1",
+        Title = "Compliance Notice — Request for Written Position"
+    };
+
+    /// <summary>
+    /// Executive brief template.
+    /// </summary>
+    public DocumentTemplate ExecutiveBriefV1 { get; set; } = new()
+    {
+        TemplateId = "tpl_executive_brief_v1",
+        Title = "Executive Brief — Unresolved Acknowledgement Gap"
+    };
+
+    /// <summary>
+    /// Gets a template by its identifier.
+    /// </summary>
+    public DocumentTemplate? GetTemplate(string templateId)
+    {
+        return templateId switch
+        {
+            "tpl_ops_evidence_v1" => OpsEvidenceV1,
+            "tpl_compliance_notice_v1" => ComplianceNoticeV1,
+            "tpl_executive_brief_v1" => ExecutiveBriefV1,
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// Gets all available templates.
+    /// </summary>
+    public IEnumerable<DocumentTemplate> GetAllTemplates()
+    {
+        yield return OpsEvidenceV1;
+        yield return ComplianceNoticeV1;
+        yield return ExecutiveBriefV1;
+    }
+}
+
+/// <summary>
+/// Document template definition with sections and variable placeholders.
+/// </summary>
+public class DocumentTemplate
+{
+    /// <summary>
+    /// Unique template identifier.
+    /// </summary>
+    public string TemplateId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Document title.
+    /// </summary>
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Template sections.
+    /// </summary>
+    public List<TemplateSection> Sections { get; set; } = new();
+
+    /// <summary>
+    /// Renders the template with the provided variables.
+    /// </summary>
+    public RenderedDocument Render(TemplateVariables variables)
+    {
+        var rendered = new RenderedDocument
+        {
+            TemplateId = TemplateId,
+            Title = Title,
+            RenderedAt = DateTime.UtcNow
+        };
+
+        foreach (var section in Sections)
+        {
+            rendered.Sections.Add(new RenderedSection
+            {
+                Heading = section.Heading,
+                Body = RenderBody(section.Body, variables)
+            });
+        }
+
+        return rendered;
+    }
+
+    private static string RenderBody(string body, TemplateVariables variables)
+    {
+        if (string.IsNullOrEmpty(body))
+            return string.Empty;
+
+        var result = body;
+
+        // Replace mustache-style variables {{variable_name}}
+        result = result.Replace("{{kore_id}}", variables.KoreId ?? "N/A");
+        result = result.Replace("{{correlation_id}}", variables.CorrelationId ?? "N/A");
+        result = result.Replace("{{uetr}}", variables.Uetr ?? "N/A");
+        result = result.Replace("{{amount}}", variables.Amount?.ToString("N2") ?? "N/A");
+        result = result.Replace("{{currency}}", variables.Currency ?? "N/A");
+        result = result.Replace("{{value_date}}", variables.ValueDate?.ToString("yyyy-MM-dd") ?? "N/A");
+        result = result.Replace("{{beneficiary_name}}", variables.BeneficiaryName ?? "N/A");
+        result = result.Replace("{{beneficiary_account}}", variables.BeneficiaryAccount ?? "N/A");
+        result = result.Replace("{{bank}}", variables.Bank ?? "N/A");
+        result = result.Replace("{{channel}}", variables.Channel ?? "N/A");
+        result = result.Replace("{{posting_timestamp}}", variables.PostingTimestamp?.ToString("O") ?? "N/A");
+        result = result.Replace("{{ledger_hash}}", variables.LedgerHash ?? "N/A");
+        result = result.Replace("{{posting_reference}}", variables.PostingReference ?? "N/A");
+        result = result.Replace("{{now}}", DateTime.UtcNow.ToString("O"));
+        result = result.Replace("{{absence_of_ack_proof}}", variables.AbsenceOfAckProof ?? "No external acknowledgement received within monitoring window.");
+        result = result.Replace("{{timeline}}", variables.Timeline ?? "See attached timeline document.");
+        result = result.Replace("{{open_questions}}", variables.OpenQuestions ?? "Awaiting clarification on transaction status.");
+        result = result.Replace("{{evidence_index}}", variables.EvidenceIndex ?? "See attached evidence pack.");
+
+        return result;
+    }
+}
+
+/// <summary>
+/// Template section definition.
+/// </summary>
+public class TemplateSection
+{
+    /// <summary>
+    /// Section heading.
+    /// </summary>
+    public string Heading { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Section body with mustache-style variable placeholders.
+    /// </summary>
+    public string Body { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Variables for template rendering.
+/// </summary>
+public class TemplateVariables
+{
+    /// <summary>
+    /// KoreNet transaction identifier.
+    /// </summary>
+    public string? KoreId { get; set; }
+
+    /// <summary>
+    /// Correlation identifier for tracing.
+    /// </summary>
+    public string? CorrelationId { get; set; }
+
+    /// <summary>
+    /// UETR (Unique End-to-End Transaction Reference) if available.
+    /// </summary>
+    public string? Uetr { get; set; }
+
+    /// <summary>
+    /// Transaction amount.
+    /// </summary>
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// Transaction currency.
+    /// </summary>
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Value date of the transaction.
+    /// </summary>
+    public DateTime? ValueDate { get; set; }
+
+    /// <summary>
+    /// Beneficiary name.
+    /// </summary>
+    public string? BeneficiaryName { get; set; }
+
+    /// <summary>
+    /// Beneficiary account number.
+    /// </summary>
+    public string? BeneficiaryAccount { get; set; }
+
+    /// <summary>
+    /// Bank name.
+    /// </summary>
+    public string? Bank { get; set; }
+
+    /// <summary>
+    /// Payment channel.
+    /// </summary>
+    public string? Channel { get; set; }
+
+    /// <summary>
+    /// Posting timestamp.
+    /// </summary>
+    public DateTime? PostingTimestamp { get; set; }
+
+    /// <summary>
+    /// Ledger hash (SHA256).
+    /// </summary>
+    public string? LedgerHash { get; set; }
+
+    /// <summary>
+    /// Posting reference.
+    /// </summary>
+    public string? PostingReference { get; set; }
+
+    /// <summary>
+    /// Proof of absence of acknowledgement.
+    /// </summary>
+    public string? AbsenceOfAckProof { get; set; }
+
+    /// <summary>
+    /// Timeline for executive brief.
+    /// </summary>
+    public string? Timeline { get; set; }
+
+    /// <summary>
+    /// Open questions for executive brief.
+    /// </summary>
+    public string? OpenQuestions { get; set; }
+
+    /// <summary>
+    /// Evidence index for executive brief.
+    /// </summary>
+    public string? EvidenceIndex { get; set; }
+}
+
+/// <summary>
+/// Rendered document output.
+/// </summary>
+public class RenderedDocument
+{
+    /// <summary>
+    /// Template identifier used.
+    /// </summary>
+    public string TemplateId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Document title.
+    /// </summary>
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Rendered sections.
+    /// </summary>
+    public List<RenderedSection> Sections { get; set; } = new();
+
+    /// <summary>
+    /// When the document was rendered.
+    /// </summary>
+    public DateTime RenderedAt { get; set; }
+
+    /// <summary>
+    /// Converts the rendered document to plain text.
+    /// </summary>
+    public string ToPlainText()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine(new string('=', 60));
+        sb.AppendLine(Title);
+        sb.AppendLine(new string('=', 60));
+        sb.AppendLine();
+
+        foreach (var section in Sections)
+        {
+            sb.AppendLine(new string('-', 40));
+            sb.AppendLine(section.Heading);
+            sb.AppendLine(new string('-', 40));
+            sb.AppendLine(section.Body);
+            sb.AppendLine();
+        }
+
+        sb.AppendLine(new string('=', 60));
+        sb.AppendLine($"Generated: {RenderedAt:O}");
+        sb.AppendLine(new string('=', 60));
+
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Converts the rendered document to JSON.
+    /// </summary>
+    public string ToJson()
+    {
+        return JsonSerializer.Serialize(this, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        });
+    }
+}
+
+/// <summary>
+/// Rendered section output.
+/// </summary>
+public class RenderedSection
+{
+    /// <summary>
+    /// Section heading.
+    /// </summary>
+    public string Heading { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Rendered section body.
+    /// </summary>
+    public string Body { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Known template identifiers.
+/// </summary>
+public static class TemplateIds
+{
+    public const string OPS_EVIDENCE_V1 = "tpl_ops_evidence_v1";
+    public const string COMPLIANCE_NOTICE_V1 = "tpl_compliance_notice_v1";
+    public const string EXECUTIVE_BRIEF_V1 = "tpl_executive_brief_v1";
+}
+
+/// <summary>
+/// ACK types monitored by Sentinel.
+/// </summary>
+public static class AckTypes
+{
+    public const string MT910 = "MT910";
+    public const string MT950 = "MT950";
+    public const string CAMT053 = "CAMT.053";
+    public const string CAMT054 = "CAMT.054";
+    public const string TREASURY_JOURNAL = "Treasury Journal";
+    public const string PROVIDER_CALLBACKS = "Provider Callbacks";
+
+    public static readonly string[] All = new[]
+    {
+        MT910, MT950, CAMT053, CAMT054, TREASURY_JOURNAL, PROVIDER_CALLBACKS
+    };
+
+    public static string GetMonitoredTypesString() => string.Join(", ", All);
 }
