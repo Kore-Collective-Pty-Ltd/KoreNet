@@ -17,6 +17,26 @@ public interface ITieredEscalationService
     Task<EscalationCase> CreateCaseAsync(Guid koreId, string correlationId, CancellationToken ct = default);
 
     /// <summary>
+    /// Creates a new escalation case for a transaction with bank-specific SLA overrides.
+    /// </summary>
+    Task<EscalationCase> CreateCaseAsync(Guid koreId, string correlationId, string? swiftBic, string? country = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets the effective SLA hours for a tier based on bank configuration.
+    /// </summary>
+    int GetEffectiveSlaHours(int tier, string? swiftBic, string? country = null);
+
+    /// <summary>
+    /// Gets the effective policies for a transaction based on bank configuration.
+    /// </summary>
+    BankPoliciesConfig GetEffectivePolicies(string? swiftBic, string? country = null);
+
+    /// <summary>
+    /// Gets the bank configuration for a SWIFT BIC.
+    /// </summary>
+    BankSlaConfig? GetBankConfig(string? swiftBic, string? country = null);
+
+    /// <summary>
     /// Gets an escalation case by KoreId.
     /// </summary>
     Task<EscalationCase?> GetCaseByKoreIdAsync(Guid koreId, CancellationToken ct = default);
@@ -770,5 +790,112 @@ public class TieredEscalationService : ITieredEscalationService
                 "Audit entry recorded for case {CaseId}: {Action} (Hash: {Hash})",
                 caseId, entry.Action, entry.Hash);
         }
+    }
+
+    /// <summary>
+    /// Creates a new escalation case with bank-specific SLA overrides.
+    /// </summary>
+    public Task<EscalationCase> CreateCaseAsync(Guid koreId, string correlationId, string? swiftBic, string? country = null, CancellationToken ct = default)
+    {
+        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32);
+        var tier0 = _config.Tiers.FirstOrDefault(t => t.Tier == 0);
+
+        // Get bank-specific SLA if available
+        var effectiveSlaHours = GetEffectiveSlaHours(0, swiftBic, country);
+        var effectivePolicies = GetEffectivePolicies(swiftBic, country);
+        var bankConfig = GetBankConfig(swiftBic, country);
+
+        var escalationCase = new EscalationCase
+        {
+            CaseId = caseId,
+            KoreId = koreId,
+            CorrelationId = correlationId,
+            CurrentTier = 0,
+            CurrentTierName = tier0?.Name ?? TierNames.OBSERVATION,
+            Status = CaseStatuses.OPEN,
+            CreatedAt = DateTime.UtcNow,
+            TierEnteredAt = DateTime.UtcNow,
+            NextEscalationAt = CalculateNextEscalationTime(effectiveSlaHours, effectivePolicies)
+        };
+
+        lock (_lock)
+        {
+            _cases[caseId] = escalationCase;
+            _auditTrails[caseId] = new List<EscalationAuditEntry>();
+        }
+
+        var auditEntry = CreateAuditEntry(escalationCase, "CASE_CREATED", new
+        {
+            KoreId = koreId,
+            CorrelationId = correlationId,
+            InitialTier = 0,
+            InitialTierName = escalationCase.CurrentTierName,
+            SwiftBic = swiftBic,
+            Country = country,
+            BankConfigApplied = bankConfig != null,
+            EffectiveSlaHours = effectiveSlaHours,
+            BusinessHoursOnly = effectivePolicies.BusinessHoursOnly
+        });
+
+        AddAuditEntry(caseId, auditEntry);
+        escalationCase.AuditHash = auditEntry.Hash;
+
+        _logger.LogInformation(
+            "Created escalation case {CaseId} for KoreId {KoreId} at Tier 0 ({TierName}). SWIFT BIC: {SwiftBic}, SLA: {SlaHours}h, BusinessHoursOnly: {BusinessHoursOnly}",
+            caseId, koreId, escalationCase.CurrentTierName, swiftBic ?? "N/A", effectiveSlaHours, effectivePolicies.BusinessHoursOnly);
+
+        return Task.FromResult(escalationCase);
+    }
+
+    /// <summary>
+    /// Gets the effective SLA hours for a tier based on bank configuration.
+    /// </summary>
+    public int GetEffectiveSlaHours(int tier, string? swiftBic, string? country = null)
+    {
+        return _config.SlaOverrides.GetEffectiveSlaHours(tier, swiftBic, country);
+    }
+
+    /// <summary>
+    /// Gets the effective policies for a transaction based on bank configuration.
+    /// </summary>
+    public BankPoliciesConfig GetEffectivePolicies(string? swiftBic, string? country = null)
+    {
+        return _config.SlaOverrides.GetEffectivePolicies(swiftBic, country);
+    }
+
+    /// <summary>
+    /// Gets the bank configuration for a SWIFT BIC.
+    /// </summary>
+    public BankSlaConfig? GetBankConfig(string? swiftBic, string? country = null)
+    {
+        return _config.SlaOverrides.GetBankConfig(swiftBic, country);
+    }
+
+    /// <summary>
+    /// Calculates the next escalation time considering business hours policy.
+    /// </summary>
+    private DateTime CalculateNextEscalationTime(int slaHours, BankPoliciesConfig policies)
+    {
+        var baseTime = DateTime.UtcNow.AddHours(slaHours);
+
+        if (policies.BusinessHoursOnly)
+        {
+            // Skip weekends if business hours only
+            while (baseTime.DayOfWeek == DayOfWeek.Saturday || baseTime.DayOfWeek == DayOfWeek.Sunday)
+            {
+                baseTime = baseTime.AddDays(1);
+            }
+
+            // If escalate_weekends is false, ensure we don't escalate on weekends
+            if (!policies.EscalateWeekends)
+            {
+                if (baseTime.DayOfWeek == DayOfWeek.Saturday)
+                    baseTime = baseTime.AddDays(2);
+                else if (baseTime.DayOfWeek == DayOfWeek.Sunday)
+                    baseTime = baseTime.AddDays(1);
+            }
+        }
+
+        return baseTime;
     }
 }
