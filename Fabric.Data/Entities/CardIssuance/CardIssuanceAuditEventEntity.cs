@@ -167,6 +167,9 @@ namespace Fabric.Data.Entities.CardIssuance
         public const string VIRTUAL_CARD_PROVISIONED = "VIRTUAL_CARD_PROVISIONED";
         public const string VIRTUAL_CARD_SUSPENDED = "VIRTUAL_CARD_SUSPENDED";
         public const string VIRTUAL_CARD_DEACTIVATED = "VIRTUAL_CARD_DEACTIVATED";
+        public const string VIRTUAL_TOKEN_SUSPENDED = "VIRTUAL_TOKEN_SUSPENDED";
+        public const string VIRTUAL_TOKEN_REACTIVATED = "VIRTUAL_TOKEN_REACTIVATED";
+        public const string VIRTUAL_TOKEN_DEACTIVATED = "VIRTUAL_TOKEN_DEACTIVATED";
         public const string MIRROR_GROUP_CREATED = "MIRROR_GROUP_CREATED";
         public const string MIRROR_GROUP_MERGED = "MIRROR_GROUP_MERGED";
 
@@ -183,6 +186,10 @@ namespace Fabric.Data.Entities.CardIssuance
         public const string LIMITS_PROFILE_UPDATED = "LIMITS_PROFILE_UPDATED";
         public const string LIMITS_PROFILE_APPLIED = "LIMITS_PROFILE_APPLIED";
         public const string LIMITS_PROFILE_REMOVED = "LIMITS_PROFILE_REMOVED";
+
+        // Spending & Auto-Topup Events
+        public const string SPENDING_STATE_UPDATED = "SPENDING_STATE_UPDATED";
+        public const string AUTO_TOPUP_CONFIGURED = "AUTO_TOPUP_CONFIGURED";
 
         // Security Events
         public const string FRAUD_ALERT_TRIGGERED = "FRAUD_ALERT_TRIGGERED";

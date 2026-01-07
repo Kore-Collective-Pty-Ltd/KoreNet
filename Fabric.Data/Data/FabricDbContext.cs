@@ -1838,6 +1838,12 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.Action, e.Outcome });
                 // Property configurations
                 entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                // Configure relationship to TransactionCase using KoreId as the principal key
+                entity.HasOne(e => e.TransactionCase)
+                    .WithMany()
+                    .HasForeignKey(e => e.KoreId)
+                    .HasPrincipalKey(t => t.KoreId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             // ============================================================================
