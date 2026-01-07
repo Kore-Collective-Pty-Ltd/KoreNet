@@ -1,38 +1,23 @@
-# Sentinel Evidence Requirements Configuration
-# Mandatory and optional evidence for escalation cases
+# Sentinel Documents Configuration
+# PDF generation, letterhead, signature, and output settings
 # Version: 1.0
 
-evidence_requirements:
-  mandatory:
-    - kore_id
-    - correlation_id
-    - ledger_hash
-    - posting_timestamp
-    - absence_of_ack_proof
-
-  optional:
-    - uetr
-    - lick_signature_hash
-    - uv_event_chain
-
-  ack_types_monitored:
-    - MT910
-    - MT950
-    - CAMT.053
-    - CAMT.054
-    - Treasury Journal
-    - Provider Callbacks
-
-  response_classifications:
-    - CONFIRMED_DELAY
-    - COMPLIANCE_REVIEW
-    - UNEXPLAINED_NON_RESPONSE
-    - WRITTEN_REFUSAL
-
-  document_retention:
-    years: 7
-    immutable: true
-
-  hash_verification:
-    algorithm: SHA256
-    chain_validation: true
+sentinel:
+  documents:
+    engine: PdfComposer
+    letterhead:
+      required: true
+      uri: "blob://korenetsastorage/sentinel/letterheads/kore-collective.pdf"
+    signature:
+      embed: true
+      signer_name: "Bryan Maiden"
+      signer_email: "bryan@korenet.cloud"
+      signature_uri: "blob://korenetsastorage/sentinel/signatures/bryan.png"
+    output:
+      base_path: "/artifacts/sentinel"
+      pdf_path: "escalations"
+      hash_path: "hashes"
+      naming:
+        pdf: "{tier}/{bank}/{kore_id}/{yyyyMMdd_HHmmss}_{doc_type}.pdf"
+        manifest: "{tier}/{bank}/{kore_id}/{yyyyMMdd_HHmmss}_HASH_MANIFEST.json"
+      hash_algorithm: "SHA256"
