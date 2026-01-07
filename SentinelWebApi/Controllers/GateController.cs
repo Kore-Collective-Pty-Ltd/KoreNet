@@ -92,56 +92,7 @@ public class GateController : ControllerBase
             // Generate action ID
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-
-            // Determine tier based on action type and context
-            var tier = await _tierPolicyService.DetermineTierAsync(request.ActionType, request.TierHint, request.Context);
-
-            // Determine decision based on tier
-            var decision = DetermineDecision(tier, request.ActionType);
-
-            // Generate decision token
-            var expiresAt = DateTime.UtcNow.AddMinutes(15);
-            var decisionToken = GenerateDecisionToken(actionId, request, tier, decision, expiresAt);
-
-            // Store decision for audit
-            var gateDecision = new GateDecision
-            {
-                ActionId = actionId,
-                ActionType = request.ActionType,
-                Tier = tier,
-                Decision = decision,
-                IntentHash = request.IntentHash,
-                RunId = request.Context?.RunId,
-                CallerService = request.Context?.Service,
-                DecisionToken = decisionToken,
-                ExpiresAt = expiresAt,
-                CreatedAt = DateTime.UtcNow,
-                Context = request.Context
-            };
-
-            await _decisionStore.StoreDecisionAsync(gateDecision);
-
-            _logger.LogInformation("Gate decision for {ActionId}: {Decision} (Tier {Tier})",
-                actionId, decision, tier);
-
-            var reason = decision switch
-            {
-                "ALLOW" => "Action authorized based on tier policy",
-                "REQUIRE_ACK" => $"Tier {tier} action requires human acknowledgment",
-                "DENY" => "Action denied by policy",
-                _ => "Unknown decision"
-            };
-
-            return Ok(new GateAuthorizeResponse
-            {
-                Decision = decision,
-                Tier = tier,
-                DecisionToken = decisionToken,
-                ExpiresAt = expiresAt,
-                Reason = reason,
-                ActionId = actionId
-            });
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
         }
         catch (Exception ex)
         {
@@ -207,37 +158,9 @@ public class GateController : ControllerBase
             }
 
             // Generate ACK token
-            var ackExpiresAt = DateTime.UtcNow.AddMinutes(30);
-            var ackToken = GenerateAckToken(request.ActionId, request.HumanApprover, request.HumanAckMethod, ackExpiresAt);
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-
-            // Store ACK for audit
-            var gateAck = new GateAck
-            {
-                ActionId = request.ActionId,
-                HumanApprover = request.HumanApprover,
-                HumanAckMethod = request.HumanAckMethod,
-                HumanAckSignature = request.HumanAckSignature,
-                AckToken = ackToken,
-                AuditRef = auditRef,
-                ExpiresAt = ackExpiresAt,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            await _decisionStore.StoreAckAsync(gateAck);
-
-                        _logger.LogInformation("Gate ACK granted for {ActionId} by {Approver}, AuditRef: {AuditRef}",
-                            SanitizeForLog(request.ActionId), SanitizeForLog(request.HumanApprover), auditRef);
-
-            return Ok(new GateAckResponse
-            {
-                Decision = "ALLOW",
-                AckToken = ackToken,
-                ExpiresAt = ackExpiresAt,
-                AuditRef = auditRef
-            });
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
         }
         catch (Exception ex)
         {
