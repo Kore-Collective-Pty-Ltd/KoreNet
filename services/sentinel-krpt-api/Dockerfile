@@ -13,6 +13,11 @@ WORKDIR /app
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
+ENV SENTINEL_CONFIG_PATH=/app/config/sentinel
+ENV SENTINEL_ARTIFACTS_PATH=/app/artifacts
+
+# Create directories for config and artifacts
+RUN mkdir -p /app/config/sentinel /app/artifacts/pdfs /app/artifacts/hashes /app/artifacts/exports
 
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "Sentinel.Krpt.Api.dll"]
