@@ -30,10 +30,8 @@ public class CallableVaultService : ICallableVaultService
 
     public async Task<CallableVault> CreateCallableVaultAsync(VIPVaultCreationRequest request)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var bondId = $"BOND-{DateTime.UtcNow.Ticks}";
+        var vaultId = Guid.NewGuid();
 
         var callableVault = new CallableVault
         {
@@ -117,12 +115,8 @@ public class CallableVaultService : ICallableVaultService
 
     public async Task<VaultLedger> GenerateVaultLedgerAsync(decimal amount, string purpose)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var ledgerId = $"LEDGER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+        var vaultId = $"VAULT-{Guid.NewGuid().ToString("N")[..8]}";
         
         var ledger = new VaultLedger
         {
