@@ -1,6 +1,7 @@
 using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
+using Fabric.Data.Entities.Dashboard;
 
 using System;
 using System.Linq;
@@ -118,6 +119,10 @@ namespace Fabric.Data.Data
                 public DbSet<PostSettlementTriggerEntity> PostSettlementTriggers { get; set; }
                 public DbSet<PostSettlementEscalationEntity> PostSettlementEscalations { get; set; }
                 public DbSet<PaymentStatusViewEntity> PaymentStatusViews { get; set; }
+
+                // Dashboard entities (per Dashboard schema specification v1.0)
+                public DbSet<TransactionCaseEntity> TransactionCases { get; set; }
+                public DbSet<EscalationEventEntity> EscalationEvents { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -1761,6 +1766,68 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.CurrentState, e.IsFrozen });
                 entity.HasIndex(e => new { e.SlaBreached, e.SlaDeadline });
                 entity.Property(e => e.Amount).HasPrecision(20, 2);
+            });
+
+            // =====================================================
+            // DASHBOARD ENTITIES (Schema: dashboard)
+            // Per Dashboard schema specification v1.0
+            // =====================================================
+
+            // TransactionCase entity configuration
+            model.Entity<TransactionCaseEntity>(entity =>
+            {
+                entity.ToTable("transaction_case", "dashboard");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.KoreId).IsUnique();
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.Uetr);
+                entity.HasIndex(e => e.Bank);
+                entity.HasIndex(e => e.Channel);
+                entity.HasIndex(e => e.Currency);
+                entity.HasIndex(e => e.ValueDate);
+                entity.HasIndex(e => e.PostedAt);
+                entity.HasIndex(e => e.AckStatus);
+                entity.HasIndex(e => e.Tier);
+                entity.HasIndex(e => e.TierEnteredAt);
+                entity.HasIndex(e => e.SlaDeadlineAt);
+                entity.HasIndex(e => e.Materiality);
+                entity.HasIndex(e => e.Owner);
+                entity.HasIndex(e => e.LastContactAt);
+                entity.HasIndex(e => e.LastResponseClassification);
+                entity.HasIndex(e => e.CreatedAt);
+                // Composite indexes for common query patterns
+                entity.HasIndex(e => new { e.Tier, e.Materiality });
+                entity.HasIndex(e => new { e.Tier, e.AckStatus });
+                entity.HasIndex(e => new { e.Bank, e.Tier });
+                entity.HasIndex(e => new { e.Materiality, e.AckStatus });
+                entity.HasIndex(e => new { e.SlaDeadlineAt, e.Tier });
+                // Property configurations
+                entity.Property(e => e.Amount).HasPrecision(18, 4);
+                entity.Property(e => e.AckTypesSeen).HasColumnType("text[]");
+                entity.Property(e => e.RiskFlags).HasColumnType("text[]");
+                entity.Property(e => e.EvidencePackUris).HasColumnType("text[]");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.RowVersion).IsRowVersion();
+            });
+
+            // EscalationEvent entity configuration
+            model.Entity<EscalationEventEntity>(entity =>
+            {
+                entity.ToTable("escalation_event", "dashboard");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.EventId).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.Timestamp);
+                entity.HasIndex(e => e.Tier);
+                entity.HasIndex(e => e.Action);
+                entity.HasIndex(e => e.Outcome);
+                entity.HasIndex(e => e.CreatedAt);
+                // Composite indexes for common query patterns
+                entity.HasIndex(e => new { e.KoreId, e.Timestamp });
+                entity.HasIndex(e => new { e.Tier, e.Timestamp });
+                entity.HasIndex(e => new { e.Action, e.Outcome });
+                // Property configurations
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
             });
         }
     }
