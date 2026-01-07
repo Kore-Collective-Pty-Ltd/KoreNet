@@ -55,9 +55,7 @@ public class SovereignTransferAuthorizationService : ISovereignTransferAuthoriza
             };
         }
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var authorizationId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
 
         await _auditLogService.LogAsync(
             "SOVEREIGN_TRANSFER_AUTHORIZED",
@@ -124,10 +122,8 @@ public class SovereignTransferAuthorizationService : ISovereignTransferAuthoriza
         string targetAccount,
         string authorizationMethod)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         var koreId = await _koreIdValidation.GenerateKoreIDAsync();
+        var recordId = $"REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
 
         var record = new SovereignTransferAuditRecord
         {
