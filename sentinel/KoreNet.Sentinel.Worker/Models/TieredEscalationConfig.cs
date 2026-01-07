@@ -65,6 +65,11 @@ public class SentinelTieredConfig
     /// Escalation document templates configuration.
     /// </summary>
     public TemplatesConfig Templates { get; set; } = new();
+
+    /// <summary>
+    /// Dashboard configuration for monitoring views.
+    /// </summary>
+    public DashboardConfig Dashboard { get; set; } = new();
 }
 
 /// <summary>
@@ -1385,4 +1390,380 @@ public static class AckTypes
     };
 
     public static string GetMonitoredTypesString() => string.Join(", ", All);
+}
+
+/// <summary>
+/// Dashboard configuration for Sentinel monitoring views.
+/// </summary>
+public class DashboardConfig
+{
+    /// <summary>
+    /// Dashboard version.
+    /// </summary>
+    public string Version { get; set; } = "1.0";
+
+    /// <summary>
+    /// Entity definitions for the dashboard.
+    /// </summary>
+    public DashboardEntities Entities { get; set; } = new();
+
+    /// <summary>
+    /// View definitions for the dashboard.
+    /// </summary>
+    public DashboardViews Views { get; set; } = new();
+}
+
+/// <summary>
+/// Dashboard entity definitions.
+/// </summary>
+public class DashboardEntities
+{
+    /// <summary>
+    /// Transaction case entity definition.
+    /// </summary>
+    public EntityDefinition TransactionCase { get; set; } = new()
+    {
+        Keys = new List<string> { "kore_id" }
+    };
+
+    /// <summary>
+    /// Escalation event entity definition.
+    /// </summary>
+    public EntityDefinition EscalationEvent { get; set; } = new()
+    {
+        Keys = new List<string> { "event_id" }
+    };
+}
+
+/// <summary>
+/// Entity definition with keys and fields.
+/// </summary>
+public class EntityDefinition
+{
+    /// <summary>
+    /// Primary key fields.
+    /// </summary>
+    public List<string> Keys { get; set; } = new();
+
+    /// <summary>
+    /// Field definitions (field name -> type).
+    /// </summary>
+    public Dictionary<string, string> Fields { get; set; } = new();
+}
+
+/// <summary>
+/// Dashboard view definitions.
+/// </summary>
+public class DashboardViews
+{
+    /// <summary>
+    /// Board view for executive oversight.
+    /// </summary>
+    public DashboardViewDefinition BoardView { get; set; } = new()
+    {
+        Filters = new List<string> { "tier>=2", "materiality in (HIGH,MEDIUM)" },
+        Columns = new List<string> { "kore_id", "bank", "amount", "currency", "tier", "ack_status", "sla_deadline_at", "risk_flags", "next_action" }
+    };
+
+    /// <summary>
+    /// Regulator view for compliance reporting.
+    /// </summary>
+    public DashboardViewDefinition RegulatorView { get; set; } = new()
+    {
+        Filters = new List<string> { "tier>=3" },
+        Columns = new List<string> { "kore_id", "bank", "channel", "amount", "currency", "value_date", "posted_at", "tier", "ack_status", "evidence_pack_uris", "audit_hash_manifest_uri" }
+    };
+
+    /// <summary>
+    /// Operations cockpit for day-to-day monitoring.
+    /// </summary>
+    public DashboardViewDefinition OpsCockpit { get; set; } = new()
+    {
+        Filters = new List<string>(),
+        Columns = new List<string> { "kore_id", "bank", "channel", "ack_types_seen", "tier", "sla_deadline_at", "last_response_classification", "next_action" }
+    };
+
+    /// <summary>
+    /// Gets a view by name.
+    /// </summary>
+    public DashboardViewDefinition? GetView(string viewName)
+    {
+        return viewName switch
+        {
+            "BoardView" => BoardView,
+            "RegulatorView" => RegulatorView,
+            "OpsCockpit" => OpsCockpit,
+            _ => null
+        };
+    }
+}
+
+/// <summary>
+/// Dashboard view definition with filters and columns.
+/// </summary>
+public class DashboardViewDefinition
+{
+    /// <summary>
+    /// Filter expressions for the view.
+    /// </summary>
+    public List<string> Filters { get; set; } = new();
+
+    /// <summary>
+    /// Columns to display in the view.
+    /// </summary>
+    public List<string> Columns { get; set; } = new();
+}
+
+/// <summary>
+/// Transaction case entity for dashboard display.
+/// </summary>
+public class TransactionCaseEntity
+{
+    /// <summary>
+    /// KoreNet transaction identifier (primary key).
+    /// </summary>
+    public string KoreId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Correlation identifier for tracing.
+    /// </summary>
+    public string CorrelationId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// UETR (Unique End-to-End Transaction Reference) if available.
+    /// </summary>
+    public string? Uetr { get; set; }
+
+    /// <summary>
+    /// Bank name.
+    /// </summary>
+    public string Bank { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Payment channel.
+    /// </summary>
+    public string Channel { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Transaction amount.
+    /// </summary>
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Transaction currency.
+    /// </summary>
+    public string Currency { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Value date of the transaction.
+    /// </summary>
+    public DateTime ValueDate { get; set; }
+
+    /// <summary>
+    /// When the transaction was posted.
+    /// </summary>
+    public DateTime PostedAt { get; set; }
+
+    /// <summary>
+    /// Ledger hash (SHA256).
+    /// </summary>
+    public string LedgerHash { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Acknowledgement status.
+    /// </summary>
+    public AckStatus AckStatus { get; set; } = AckStatus.ACK_MISSING;
+
+    /// <summary>
+    /// ACK types that have been received.
+    /// </summary>
+    public List<string> AckTypesSeen { get; set; } = new();
+
+    /// <summary>
+    /// Current escalation tier (0-5).
+    /// </summary>
+    public int Tier { get; set; }
+
+    /// <summary>
+    /// When the current tier was entered.
+    /// </summary>
+    public DateTime TierEnteredAt { get; set; }
+
+    /// <summary>
+    /// SLA deadline for current tier.
+    /// </summary>
+    public DateTime SlaDeadlineAt { get; set; }
+
+    /// <summary>
+    /// Materiality classification.
+    /// </summary>
+    public Materiality Materiality { get; set; } = Materiality.LOW;
+
+    /// <summary>
+    /// Risk flags for the transaction.
+    /// </summary>
+    public List<string> RiskFlags { get; set; } = new();
+
+    /// <summary>
+    /// Next action to be taken.
+    /// </summary>
+    public string NextAction { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Case owner.
+    /// </summary>
+    public string Owner { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Last contact timestamp.
+    /// </summary>
+    public DateTime? LastContactAt { get; set; }
+
+    /// <summary>
+    /// Last response classification.
+    /// </summary>
+    public ResponseClassification? LastResponseClassification { get; set; }
+
+    /// <summary>
+    /// URIs to evidence pack documents.
+    /// </summary>
+    public List<string> EvidencePackUris { get; set; } = new();
+
+    /// <summary>
+    /// URI to audit hash manifest.
+    /// </summary>
+    public string? AuditHashManifestUri { get; set; }
+}
+
+/// <summary>
+/// Escalation event entity for audit trail.
+/// </summary>
+public class EscalationEventEntity
+{
+    /// <summary>
+    /// Unique event identifier (primary key).
+    /// </summary>
+    public string EventId { get; set; } = Guid.NewGuid().ToString();
+
+    /// <summary>
+    /// KoreNet transaction identifier.
+    /// </summary>
+    public string KoreId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Event timestamp.
+    /// </summary>
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Tier at time of event.
+    /// </summary>
+    public int Tier { get; set; }
+
+    /// <summary>
+    /// Action taken.
+    /// </summary>
+    public string Action { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Outcome of the action.
+    /// </summary>
+    public string Outcome { get; set; } = string.Empty;
+
+    /// <summary>
+    /// URI to artifact generated by the action.
+    /// </summary>
+    public string? ArtifactUri { get; set; }
+
+    /// <summary>
+    /// Hash for audit integrity.
+    /// </summary>
+    public string? Hash { get; set; }
+}
+
+/// <summary>
+/// Acknowledgement status enumeration.
+/// </summary>
+public enum AckStatus
+{
+    ACK_RECEIVED,
+    ACK_MISSING,
+    ACK_PARTIAL,
+    ACK_REJECTED
+}
+
+/// <summary>
+/// Materiality classification enumeration.
+/// </summary>
+public enum Materiality
+{
+    LOW,
+    MEDIUM,
+    HIGH
+}
+
+/// <summary>
+/// Response classification enumeration.
+/// </summary>
+public enum ResponseClassification
+{
+    CONFIRMED_DELAY,
+    COMPLIANCE_REVIEW,
+    UNEXPLAINED_NON_RESPONSE,
+    WRITTEN_REFUSAL
+}
+
+/// <summary>
+/// Dashboard view names.
+/// </summary>
+public static class DashboardViewNames
+{
+    public const string BOARD_VIEW = "BoardView";
+    public const string REGULATOR_VIEW = "RegulatorView";
+    public const string OPS_COCKPIT = "OpsCockpit";
+}
+
+/// <summary>
+/// Transaction case field names.
+/// </summary>
+public static class TransactionCaseFields
+{
+    public const string KORE_ID = "kore_id";
+    public const string CORRELATION_ID = "correlation_id";
+    public const string UETR = "uetr";
+    public const string BANK = "bank";
+    public const string CHANNEL = "channel";
+    public const string AMOUNT = "amount";
+    public const string CURRENCY = "currency";
+    public const string VALUE_DATE = "value_date";
+    public const string POSTED_AT = "posted_at";
+    public const string LEDGER_HASH = "ledger_hash";
+    public const string ACK_STATUS = "ack_status";
+    public const string ACK_TYPES_SEEN = "ack_types_seen";
+    public const string TIER = "tier";
+    public const string TIER_ENTERED_AT = "tier_entered_at";
+    public const string SLA_DEADLINE_AT = "sla_deadline_at";
+    public const string MATERIALITY = "materiality";
+    public const string RISK_FLAGS = "risk_flags";
+    public const string NEXT_ACTION = "next_action";
+    public const string OWNER = "owner";
+    public const string LAST_CONTACT_AT = "last_contact_at";
+    public const string LAST_RESPONSE_CLASSIFICATION = "last_response_classification";
+    public const string EVIDENCE_PACK_URIS = "evidence_pack_uris";
+    public const string AUDIT_HASH_MANIFEST_URI = "audit_hash_manifest_uri";
+}
+
+/// <summary>
+/// Escalation event field names.
+/// </summary>
+public static class EscalationEventFields
+{
+    public const string EVENT_ID = "event_id";
+    public const string KORE_ID = "kore_id";
+    public const string TIMESTAMP = "timestamp";
+    public const string TIER = "tier";
+    public const string ACTION = "action";
+    public const string OUTCOME = "outcome";
+    public const string ARTIFACT_URI = "artifact_uri";
+    public const string HASH = "hash";
 }
