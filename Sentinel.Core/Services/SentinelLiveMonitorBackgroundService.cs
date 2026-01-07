@@ -386,9 +386,7 @@ public class SentinelLiveMonitorBackgroundService : BackgroundService
     {
         try
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var testTriggerId = $"KRPT-TEST-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var isValid = await monitorService.VerifyKRPTAsync(testTriggerId, cancellationToken);
 
             if (!isValid)

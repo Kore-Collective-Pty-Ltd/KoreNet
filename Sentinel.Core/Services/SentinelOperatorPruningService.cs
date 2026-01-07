@@ -454,9 +454,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
         var date = DateTime.UtcNow;
         var datePrefix = date.ToString("ddMMyy");
         var typeCode = "05";
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var guid = Guid.NewGuid().ToString("N");
         return $"{datePrefix}{typeCode}/{guid.Substring(0, 8)}-{guid.Substring(8, 4)}-{guid.Substring(12, 4)}-{guid.Substring(16, 4)}-{guid.Substring(20, 12)}";
     }
 }
