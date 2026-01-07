@@ -93,8 +93,29 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
+  - name: SENTINEL_CONFIG_PATH
+    value: "/app/config/sentinel"
+  - name: SENTINEL_ARTIFACTS_PATH
+    value: "/app/artifacts"
+  - name: POSTGRES_HOST
+    value: "korenetprog.postgres.database.azure.com"
+  - name: POSTGRES_DATABASE
+    value: "korenet_fabric"
+  - name: POSTGRES_USER
+    value: "bryanadmin"
+  - name: POSTGRES_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: korenet-db-secrets
+        key: postgres-password
+        optional: true
 
 envFrom: []
+
+configMaps:
+  sentinel-config:
+    enabled: true
+    mountPath: /app/config/sentinel
 
 volumeMounts: []
 
