@@ -11,8 +11,7 @@ sentinel:
     human_gate:
       mode: SINGLE_STEP
       required_actor: bryan@korenet.cloud
-      allowed_actors:
-        - bryan@korenet.cloud
+      allowed_actors: ["bryan@korenet.cloud"]
       allow_delegation: false
       enforce_strict_identity: true
 
@@ -22,24 +21,6 @@ sentinel:
     tier5_is_prep_only: true
     evidence_required_for_escalation: true
     immutable_audit: true
-    accuse_never: true
-    record_always: true
-
-  global_policies:
-    no_silent_failures: true
-    escalation_monotonic: true
-    evidence_required: true
-    accuse_never: true
-    record_always: true
-
-  transaction_scope:
-    include:
-      - treasury_transfer
-      - mt103
-      - internal_credit
-      - journal_posting
-    exclude_zero_value: true
-    default_lookback_days: 90
 
   integration:
     lick_validation_endpoint: "https://lick.korenet.cloud"
@@ -57,10 +38,3 @@ sentinel:
         events: "sentinel.case.events"
         notifications: "sentinel.notifications"
         deadletter: "sentinel.deadletter.review"
-
-  audit:
-    immutable_log: true
-    hash_algorithm: SHA256
-    store:
-      - koreledger
-      - blob_storage
