@@ -1,5 +1,6 @@
 using KoreNet.Sentinel.Worker;
 using KoreNet.Sentinel.Worker.Extensions;
+using KoreNet.Sentinel.Worker.Models;
 using KoreNet.Sentinel.Worker.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -11,6 +12,9 @@ builder.Services.Configure<SentinelOptions>(builder.Configuration.GetSection("Se
 builder.Services.Configure<ServiceBusOptions>(builder.Configuration.GetSection("ServiceBus"));
 builder.Services.Configure<FabricGrpcOptions>(builder.Configuration.GetSection("FabricGrpc"));
 
+// Configure Tiered Escalation
+builder.Services.Configure<SentinelTieredConfig>(builder.Configuration.GetSection("SentinelTiered"));
+
 // Register gRPC client factory
 builder.Services.AddSingleton<IOpsControlPlaneClient, OpsControlPlaneClient>();
 
@@ -20,6 +24,9 @@ builder.Services.AddSingleton<ISlaEngine, SlaEngine>();
 builder.Services.AddSingleton<IActionMatrix, ActionMatrix>();
 builder.Services.AddSingleton<IEventProcessor, EventProcessor>();
 
+// Register Tiered Escalation service
+builder.Services.AddSingleton<ITieredEscalationService, TieredEscalationService>();
+
 // Register Visibility Watchdog services
 builder.Services.AddVisibilityWatchdog(builder.Configuration);
 
@@ -27,6 +34,7 @@ builder.Services.AddVisibilityWatchdog(builder.Configuration);
 builder.Services.AddHostedService<ServiceBusSubscriptionWorker>();
 builder.Services.AddHostedService<SlaTimerWorker>();
 builder.Services.AddHostedService<OutboxDispatcherWorker>();
+builder.Services.AddHostedService<TieredEscalationWorker>();
 
 var host = builder.Build();
 host.Run();
