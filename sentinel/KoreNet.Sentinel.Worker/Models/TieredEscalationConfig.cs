@@ -55,6 +55,11 @@ public class SentinelTieredConfig
     /// Audit configuration.
     /// </summary>
     public AuditConfig Audit { get; set; } = new();
+
+    /// <summary>
+    /// Bank-specific SLA overrides configuration.
+    /// </summary>
+    public SlaOverridesConfig SlaOverrides { get; set; } = new();
 }
 
 /// <summary>
@@ -706,4 +711,323 @@ public static class TriggerConditions
     public const string UNEXPLAINED_NON_RESPONSE = "UNEXPLAINED_NON_RESPONSE";
     public const string PROLONGED_NON_RESPONSE = "PROLONGED_NON_RESPONSE";
     public const string MATERIAL_OBSTRUCTION = "MATERIAL_OBSTRUCTION";
+}
+
+/// <summary>
+/// Bank-specific SLA overrides configuration.
+/// </summary>
+public class SlaOverridesConfig
+{
+    /// <summary>
+    /// Default SLA configuration when no bank match is found.
+    /// </summary>
+    public DefaultSlaConfig Default { get; set; } = new();
+
+    /// <summary>
+    /// Bank-specific SLA configurations.
+    /// </summary>
+    public Dictionary<string, BankSlaConfig> Banks { get; set; } = new();
+
+    /// <summary>
+    /// Gets the effective SLA configuration for a transaction based on SWIFT BIC.
+    /// </summary>
+    public BankSlaConfig? GetBankConfig(string? swiftBic, string? country = null)
+    {
+        if (string.IsNullOrEmpty(swiftBic))
+            return null;
+
+        foreach (var (bankName, config) in Banks)
+        {
+            if (config.Match.Matches(swiftBic, country))
+                return config;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the effective SLA hours for a tier, considering bank overrides.
+    /// </summary>
+    public int GetEffectiveSlaHours(int tier, string? swiftBic, string? country = null)
+    {
+        var bankConfig = GetBankConfig(swiftBic, country);
+        if (bankConfig?.Sla != null)
+        {
+            return bankConfig.Sla.GetSlaHours(tier);
+        }
+        return Default.GetSlaHours(tier);
+    }
+
+    /// <summary>
+    /// Gets the effective SLA timespan for a tier, considering bank overrides.
+    /// </summary>
+    public TimeSpan GetEffectiveSlaTimeSpan(int tier, string? swiftBic, string? country = null)
+    {
+        return TimeSpan.FromHours(GetEffectiveSlaHours(tier, swiftBic, country));
+    }
+
+    /// <summary>
+    /// Gets the effective policies for a transaction, considering bank overrides.
+    /// </summary>
+    public BankPoliciesConfig GetEffectivePolicies(string? swiftBic, string? country = null)
+    {
+        var bankConfig = GetBankConfig(swiftBic, country);
+        if (bankConfig?.Policies != null)
+        {
+            return bankConfig.Policies;
+        }
+        return new BankPoliciesConfig
+        {
+            BusinessHoursOnly = Default.BusinessHoursOnly
+        };
+    }
+}
+
+/// <summary>
+/// Default SLA configuration.
+/// </summary>
+public class DefaultSlaConfig
+{
+    /// <summary>
+    /// Tier 0 SLA in hours (24h default).
+    /// </summary>
+    public int Tier0Hours { get; set; } = 24;
+
+    /// <summary>
+    /// Tier 1 SLA in hours (48h default).
+    /// </summary>
+    public int Tier1Hours { get; set; } = 48;
+
+    /// <summary>
+    /// Tier 2 SLA in hours (72h default).
+    /// </summary>
+    public int Tier2Hours { get; set; } = 72;
+
+    /// <summary>
+    /// Tier 3 SLA in hours (120h default).
+    /// </summary>
+    public int Tier3Hours { get; set; } = 120;
+
+    /// <summary>
+    /// Tier 4 SLA in hours (168h default).
+    /// </summary>
+    public int Tier4Hours { get; set; } = 168;
+
+    /// <summary>
+    /// Materiality thresholds for escalation decisions.
+    /// </summary>
+    public MaterialityThresholds MaterialityThresholds { get; set; } = new();
+
+    /// <summary>
+    /// Whether to only count business hours for SLA.
+    /// </summary>
+    public bool BusinessHoursOnly { get; set; } = false;
+
+    /// <summary>
+    /// Gets the SLA hours for a specific tier.
+    /// </summary>
+    public int GetSlaHours(int tier) => tier switch
+    {
+        0 => Tier0Hours,
+        1 => Tier1Hours,
+        2 => Tier2Hours,
+        3 => Tier3Hours,
+        4 => Tier4Hours,
+        _ => Tier4Hours
+    };
+}
+
+/// <summary>
+/// Materiality thresholds for escalation decisions.
+/// </summary>
+public class MaterialityThresholds
+{
+    /// <summary>
+    /// High value threshold in USD.
+    /// </summary>
+    public decimal HighValueUsd { get; set; } = 1000000;
+
+    /// <summary>
+    /// Medium value threshold in USD.
+    /// </summary>
+    public decimal MediumValueUsd { get; set; } = 100000;
+}
+
+/// <summary>
+/// Bank-specific SLA configuration.
+/// </summary>
+public class BankSlaConfig
+{
+    /// <summary>
+    /// Matching criteria for this bank.
+    /// </summary>
+    public BankMatchConfig Match { get; set; } = new();
+
+    /// <summary>
+    /// SLA timers for this bank.
+    /// </summary>
+    public BankSlaTimers? Sla { get; set; }
+
+    /// <summary>
+    /// Policies for this bank.
+    /// </summary>
+    public BankPoliciesConfig? Policies { get; set; }
+}
+
+/// <summary>
+/// Bank matching configuration.
+/// </summary>
+public class BankMatchConfig
+{
+    /// <summary>
+    /// Exact SWIFT BIC codes to match.
+    /// </summary>
+    public List<string> SwiftBic { get; set; } = new();
+
+    /// <summary>
+    /// SWIFT BIC prefixes to match.
+    /// </summary>
+    public List<string> SwiftBicPrefix { get; set; } = new();
+
+    /// <summary>
+    /// Country code to match.
+    /// </summary>
+    public string? Country { get; set; }
+
+    /// <summary>
+    /// Checks if the given SWIFT BIC and country match this configuration.
+    /// </summary>
+    public bool Matches(string swiftBic, string? country = null)
+    {
+        // Check exact SWIFT BIC match
+        if (SwiftBic.Count > 0)
+        {
+            if (SwiftBic.Any(bic => string.Equals(bic, swiftBic, StringComparison.OrdinalIgnoreCase)))
+            {
+                // If country is specified in config, it must also match
+                if (!string.IsNullOrEmpty(Country) && !string.IsNullOrEmpty(country))
+                {
+                    return string.Equals(Country, country, StringComparison.OrdinalIgnoreCase);
+                }
+                return true;
+            }
+        }
+
+        // Check SWIFT BIC prefix match
+        if (SwiftBicPrefix.Count > 0)
+        {
+            if (SwiftBicPrefix.Any(prefix => swiftBic.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+/// <summary>
+/// Bank-specific SLA timers.
+/// </summary>
+public class BankSlaTimers
+{
+    /// <summary>
+    /// Tier 0 SLA in hours.
+    /// </summary>
+    public int Tier0Hours { get; set; }
+
+    /// <summary>
+    /// Tier 1 SLA in hours.
+    /// </summary>
+    public int Tier1Hours { get; set; }
+
+    /// <summary>
+    /// Tier 2 SLA in hours.
+    /// </summary>
+    public int Tier2Hours { get; set; }
+
+    /// <summary>
+    /// Tier 3 SLA in hours.
+    /// </summary>
+    public int Tier3Hours { get; set; }
+
+    /// <summary>
+    /// Tier 4 SLA in hours.
+    /// </summary>
+    public int Tier4Hours { get; set; }
+
+    /// <summary>
+    /// Gets the SLA hours for a specific tier.
+    /// </summary>
+    public int GetSlaHours(int tier) => tier switch
+    {
+        0 => Tier0Hours,
+        1 => Tier1Hours,
+        2 => Tier2Hours,
+        3 => Tier3Hours,
+        4 => Tier4Hours,
+        _ => Tier4Hours
+    };
+}
+
+/// <summary>
+/// Bank-specific policies.
+/// </summary>
+public class BankPoliciesConfig
+{
+    /// <summary>
+    /// Whether to only count business hours for SLA.
+    /// </summary>
+    public bool BusinessHoursOnly { get; set; } = false;
+
+    /// <summary>
+    /// Whether to escalate on weekends.
+    /// </summary>
+    public bool EscalateWeekends { get; set; } = true;
+
+    /// <summary>
+    /// Whether ops classification is required by tier 2.
+    /// </summary>
+    public bool RequireOpsClassificationByTier2 { get; set; } = false;
+
+    /// <summary>
+    /// Whether to fast-track if this is a treasury transfer.
+    /// </summary>
+    public bool FastTrackIfTreasuryTransfer { get; set; } = false;
+
+    /// <summary>
+    /// Whether to require UETR if available.
+    /// </summary>
+    public bool RequireUetrIfAvailable { get; set; } = false;
+
+    /// <summary>
+    /// Whether executive notice requires materiality threshold.
+    /// </summary>
+    public bool ExecutiveNoticeRequiresMateriality { get; set; } = false;
+
+    /// <summary>
+    /// Whether to fast-track if callback is missing.
+    /// </summary>
+    public bool FastTrackIfCallbackMissing { get; set; } = false;
+}
+
+/// <summary>
+/// Known bank SWIFT BIC codes.
+/// </summary>
+public static class KnownBankBics
+{
+    // South African Banks
+    public const string FNB = "FIRNZAJJ";
+    public const string ABSA = "ABSAZAJJ";
+    public const string INVESTEC = "INVEZAJJ";
+    public const string NEDBANK = "NEDSZAJJ";
+    public const string STANDARD_BANK = "SBZAZAJJ";
+
+    // International Banks
+    public const string WISE = "TRWIGB2L";
+
+    // Bank prefixes
+    public const string HSBC_PREFIX = "HBUK";
+    public const string HSBC_PREFIX_ALT = "HSBC";
+    public const string JPMORGAN_PREFIX = "CHAS";
 }
