@@ -2,135 +2,40 @@
 # Bank-specific SLA timers and policies
 # Version: 1.0
 
-sla_overrides:
-  # Defaults apply if bank not matched
-  default:
-    tier_0_hours: 24
-    tier_1_hours: 48
-    tier_2_hours: 72
-    tier_3_hours: 120
-    tier_4_hours: 168
-    materiality_thresholds:
-      high_value_usd: 1000000
-      medium_value_usd: 100000
-    business_hours_only: false
+sentinel:
+  sla_overrides:
+    default:
+      tier_0_hours: 24
+      tier_1_hours: 48
+      tier_2_hours: 72
+      tier_3_hours: 120
+      tier_4_hours: 168
+      materiality_thresholds:
+        high_value_usd: 1000000
+        medium_value_usd: 100000
+      business_hours_only: false
 
-  banks:
-    # South African Banks
-    FNB:
-      match:
-        swift_bic:
-          - FIRNZAJJ
-        country: ZA
-      sla:
-        tier_0_hours: 12
-        tier_1_hours: 24
-        tier_2_hours: 48
-        tier_3_hours: 72
-        tier_4_hours: 96
-      policies:
-        business_hours_only: true
-        escalate_weekends: false
-        require_ops_classification_by_tier2: true
+    banks:
+      Wise:
+        match:
+          swift_bic: ["TRWIGB2L"]
+        sla:
+          tier_0_hours: 6
+          tier_1_hours: 12
+          tier_2_hours: 24
+          tier_3_hours: 48
+          tier_4_hours: 72
+        policies:
+          fast_track_if_callback_missing: true
 
-    ABSA:
-      match:
-        swift_bic:
-          - ABSAZAJJ
-        country: ZA
-      sla:
-        tier_0_hours: 12
-        tier_1_hours: 24
-        tier_2_hours: 48
-        tier_3_hours: 96
-        tier_4_hours: 120
-      policies:
-        business_hours_only: true
-        require_ops_classification_by_tier2: true
-
-    Investec:
-      match:
-        swift_bic:
-          - INVEZAJJ
-        country: ZA
-      sla:
-        tier_0_hours: 8
-        tier_1_hours: 16
-        tier_2_hours: 36
-        tier_3_hours: 72
-        tier_4_hours: 96
-      policies:
-        business_hours_only: true
-        fast_track_if_treasury_transfer: true
-
-    Nedbank:
-      match:
-        swift_bic:
-          - NEDSZAJJ
-        country: ZA
-      sla:
-        tier_0_hours: 12
-        tier_1_hours: 24
-        tier_2_hours: 48
-        tier_3_hours: 96
-        tier_4_hours: 120
-      policies:
-        business_hours_only: true
-
-    StandardBank:
-      match:
-        swift_bic:
-          - SBZAZAJJ
-        country: ZA
-      sla:
-        tier_0_hours: 12
-        tier_1_hours: 24
-        tier_2_hours: 48
-        tier_3_hours: 96
-        tier_4_hours: 120
-      policies:
-        business_hours_only: true
-
-    # International Banks
-    HSBC:
-      match:
-        swift_bic_prefix:
-          - HBUK
-          - HSBC
-      sla:
-        tier_0_hours: 24
-        tier_1_hours: 48
-        tier_2_hours: 72
-        tier_3_hours: 120
-        tier_4_hours: 168
-      policies:
-        business_hours_only: false
-        require_uetr_if_available: true
-
-    JPMorgan:
-      match:
-        swift_bic_prefix:
-          - CHAS
-      sla:
-        tier_0_hours: 24
-        tier_1_hours: 48
-        tier_2_hours: 72
-        tier_3_hours: 120
-        tier_4_hours: 168
-      policies:
-        business_hours_only: false
-        executive_notice_requires_materiality: true
-
-    Wise:
-      match:
-        swift_bic:
-          - TRWIGB2L
-      sla:
-        tier_0_hours: 6
-        tier_1_hours: 12
-        tier_2_hours: 24
-        tier_3_hours: 48
-        tier_4_hours: 72
-      policies:
-        business_hours_only: false
-        fast_track_if_callback_missing: true
+      JPMorgan:
+        match:
+          swift_bic_prefix: ["CHAS"]
+        sla:
+          tier_0_hours: 24
+          tier_1_hours: 48
+          tier_2_hours: 72
+          tier_3_hours: 120
+          tier_4_hours: 168
+        policies:
+          executive_notice_requires_materiality: true
