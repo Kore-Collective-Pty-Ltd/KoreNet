@@ -2,6 +2,7 @@ using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
+using Fabric.Data.Entities.CardIssuance;
 
 using System;
 using System.Linq;
@@ -123,6 +124,15 @@ namespace Fabric.Data.Data
                 // Dashboard entities (per Dashboard schema specification v1.0)
                 public DbSet<TransactionCaseEntity> TransactionCases { get; set; }
                 public DbSet<EscalationEventEntity> EscalationEvents { get; set; }
+
+                // KoreOne Global Black Mastercard World Elite Card Issuance entities
+                public DbSet<CardStockBatchEntity> CardStockBatches { get; set; }
+                public DbSet<CardStockItemEntity> CardStockItems { get; set; }
+                public DbSet<IssuedCardEntity> IssuedCards { get; set; }
+                public DbSet<VirtualCardMirrorEntity> VirtualCardMirrors { get; set; }
+                public DbSet<VaultInstrumentBindingEntity> VaultInstrumentBindings { get; set; }
+                public DbSet<LimitsProfileEntity> LimitsProfiles { get; set; }
+                public DbSet<CardIssuanceAuditEventEntity> CardIssuanceAuditEvents { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -1828,6 +1838,188 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.Action, e.Outcome });
                 // Property configurations
                 entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+            });
+
+            // ============================================================================
+            // KoreOne Global Black Mastercard World Elite Card Issuance Entity Configurations
+            // ============================================================================
+
+            // CardStockBatch entity configuration
+            model.Entity<CardStockBatchEntity>(entity =>
+            {
+                entity.ToTable("card_stock_batches", "card_issuance");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.BatchRef).IsUnique();
+                entity.HasIndex(e => e.Scheme);
+                entity.HasIndex(e => e.ProductTier);
+                entity.HasIndex(e => e.ProgramCode);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.Supplier);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.Scheme, e.ProductTier, e.Status });
+                entity.HasIndex(e => new { e.ProgramCode, e.Status });
+                entity.HasMany(e => e.Items)
+                    .WithOne(i => i.Batch)
+                    .HasForeignKey(i => i.BatchId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // CardStockItem entity configuration
+            model.Entity<CardStockItemEntity>(entity =>
+            {
+                entity.ToTable("card_stock_items", "card_issuance");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.BatchId);
+                entity.HasIndex(e => e.PhysicalSerialRef);
+                entity.HasIndex(e => e.ChipUid);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.ReservedForTenantId);
+                entity.HasIndex(e => e.IssuedCardId);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.BatchId, e.Status });
+                entity.HasIndex(e => new { e.Status, e.ReservedForTenantId });
+            });
+
+            // IssuedCard entity configuration
+            model.Entity<IssuedCardEntity>(entity =>
+            {
+                entity.ToTable("issued_cards", "card_issuance");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.ExternalCardId).IsUnique();
+                entity.HasIndex(e => e.ProgramCode);
+                entity.HasIndex(e => e.ProcessorCardRef);
+                entity.HasIndex(e => e.MaskedPan);
+                entity.HasIndex(e => e.Scheme);
+                entity.HasIndex(e => e.ProductTier);
+                entity.HasIndex(e => e.CardType);
+                entity.HasIndex(e => e.LifecycleStatus);
+                entity.HasIndex(e => e.ActivationStatus);
+                entity.HasIndex(e => e.MirrorGroupId);
+                entity.HasIndex(e => e.CardholderKoreId);
+                entity.HasIndex(e => e.CardStockItemId);
+                entity.HasIndex(e => e.LimitsProfileId);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.ActivatedAt);
+                entity.HasIndex(e => new { e.ProgramCode, e.LifecycleStatus });
+                entity.HasIndex(e => new { e.Scheme, e.ProductTier, e.LifecycleStatus });
+                entity.HasIndex(e => new { e.CardholderKoreId, e.LifecycleStatus });
+                entity.HasIndex(e => new { e.LifecycleStatus, e.ActivationStatus });
+                entity.HasMany(e => e.VirtualMirrors)
+                    .WithOne(m => m.IssuedCard)
+                    .HasForeignKey(m => m.IssuedCardId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasMany(e => e.VaultBindings)
+                    .WithOne(b => b.IssuedCard)
+                    .HasForeignKey(b => b.IssuedCardId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasMany(e => e.AuditEvents)
+                    .WithOne(a => a.IssuedCard)
+                    .HasForeignKey(a => a.IssuedCardId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // VirtualCardMirror entity configuration
+            model.Entity<VirtualCardMirrorEntity>(entity =>
+            {
+                entity.ToTable("virtual_card_mirrors", "card_issuance");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.MirrorGroupId);
+                entity.HasIndex(e => e.IssuedCardId);
+                entity.HasIndex(e => e.VirtualTokenRef);
+                entity.HasIndex(e => e.WalletProvisioningState);
+                entity.HasIndex(e => e.MirrorState);
+                entity.HasIndex(e => e.TokenStatus);
+                entity.HasIndex(e => e.WalletProvider);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.MirrorGroupId, e.MirrorState });
+                entity.HasIndex(e => new { e.IssuedCardId, e.TokenStatus });
+                entity.HasIndex(e => new { e.WalletProvider, e.WalletProvisioningState });
+            });
+
+            // VaultInstrumentBinding entity configuration
+            model.Entity<VaultInstrumentBindingEntity>(entity =>
+            {
+                entity.ToTable("vault_instrument_bindings", "card_issuance");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.VaultId);
+                entity.HasIndex(e => e.InstrumentType);
+                entity.HasIndex(e => e.IssuedCardId);
+                entity.HasIndex(e => e.BindingState);
+                entity.HasIndex(e => e.SpendingState);
+                entity.HasIndex(e => e.LimitsProfileId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.ActivatedAt);
+                entity.HasIndex(e => new { e.VaultId, e.BindingState });
+                entity.HasIndex(e => new { e.IssuedCardId, e.BindingState });
+                entity.HasIndex(e => new { e.VaultId, e.IssuedCardId }).IsUnique();
+                entity.HasIndex(e => new { e.BindingState, e.SpendingState });
+                entity.Property(e => e.AutoTopupThreshold).HasPrecision(18, 2);
+                entity.Property(e => e.AutoTopupAmount).HasPrecision(18, 2);
+            });
+
+            // LimitsProfile entity configuration
+            model.Entity<LimitsProfileEntity>(entity =>
+            {
+                entity.ToTable("limits_profiles", "card_issuance");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.ProfileName);
+                entity.HasIndex(e => e.ProgramCode);
+                entity.HasIndex(e => e.IsDefault);
+                entity.HasIndex(e => e.IsActive);
+                entity.HasIndex(e => e.Currency);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.ProgramCode, e.IsDefault });
+                entity.HasIndex(e => new { e.ProgramCode, e.IsActive });
+                entity.Property(e => e.DailyLimit).HasPrecision(18, 2);
+                entity.Property(e => e.PerTransactionLimit).HasPrecision(18, 2);
+                entity.Property(e => e.WeeklyLimit).HasPrecision(18, 2);
+                entity.Property(e => e.MonthlyLimit).HasPrecision(18, 2);
+                entity.Property(e => e.AnnualLimit).HasPrecision(18, 2);
+                entity.Property(e => e.AtmDailyLimit).HasPrecision(18, 2);
+                entity.Property(e => e.AtmPerTransactionLimit).HasPrecision(18, 2);
+                entity.Property(e => e.AtmWeeklyLimit).HasPrecision(18, 2);
+                entity.Property(e => e.OnlineDailyLimit).HasPrecision(18, 2);
+                entity.Property(e => e.ContactlessPerTransactionLimit).HasPrecision(18, 2);
+                entity.Property(e => e.ContactlessDailyLimit).HasPrecision(18, 2);
+                entity.Property(e => e.InternationalDailyLimit).HasPrecision(18, 2);
+                entity.Property(e => e.MccAllowlistJson).HasColumnType("jsonb");
+                entity.Property(e => e.MccBlocklistJson).HasColumnType("jsonb");
+                entity.Property(e => e.MerchantAllowlistJson).HasColumnType("jsonb");
+                entity.Property(e => e.MerchantBlocklistJson).HasColumnType("jsonb");
+                entity.Property(e => e.GeoRulesJson).HasColumnType("jsonb");
+                entity.Property(e => e.VelocityRulesJson).HasColumnType("jsonb");
+                entity.Property(e => e.TimeBasedRulesJson).HasColumnType("jsonb");
+                entity.Property(e => e.RiskRulesJson).HasColumnType("jsonb");
+            });
+
+            // CardIssuanceAuditEvent entity configuration (IMMUTABLE)
+            model.Entity<CardIssuanceAuditEventEntity>(entity =>
+            {
+                entity.ToTable("card_issuance_audit_events", "card_issuance");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.EventId).IsUnique();
+                entity.HasIndex(e => e.EventType);
+                entity.HasIndex(e => e.SubjectType);
+                entity.HasIndex(e => e.SubjectId);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.ActorId);
+                entity.HasIndex(e => e.ProgramCode);
+                entity.HasIndex(e => e.VaultId);
+                entity.HasIndex(e => e.IssuedCardId);
+                entity.HasIndex(e => e.IdempotencyKey);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.EventType, e.CreatedAt });
+                entity.HasIndex(e => new { e.SubjectType, e.SubjectId });
+                entity.HasIndex(e => new { e.SubjectType, e.SubjectId, e.CreatedAt });
+                entity.HasIndex(e => new { e.ProgramCode, e.EventType });
+                entity.HasIndex(e => new { e.VaultId, e.EventType });
+                entity.HasIndex(e => new { e.IssuedCardId, e.EventType });
+                entity.Property(e => e.PayloadJson).HasColumnType("jsonb");
+                entity.Property(e => e.PreviousStateJson).HasColumnType("jsonb");
+                entity.Property(e => e.NewStateJson).HasColumnType("jsonb");
+                entity.Property(e => e.RiskFactorsJson).HasColumnType("jsonb");
+                entity.Property(e => e.ComplianceFlagsJson).HasColumnType("jsonb");
             });
         }
     }
