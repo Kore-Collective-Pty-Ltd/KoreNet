@@ -70,6 +70,11 @@ public class SentinelTieredConfig
     /// Dashboard configuration for monitoring views.
     /// </summary>
     public DashboardConfig Dashboard { get; set; } = new();
+
+    /// <summary>
+    /// KRPT (KoreNet Risk and Policy Triggering) configuration.
+    /// </summary>
+    public KrptConfig Krpt { get; set; } = new();
 }
 
 /// <summary>
@@ -1766,4 +1771,298 @@ public static class EscalationEventFields
     public const string OUTCOME = "outcome";
     public const string ARTIFACT_URI = "artifact_uri";
     public const string HASH = "hash";
+}
+
+/// <summary>
+/// KRPT (KoreNet Risk and Policy Triggering) configuration.
+/// Event-driven trigger system for Sentinel escalation workflow.
+/// </summary>
+public class KrptConfig
+{
+    /// <summary>
+    /// KRPT configuration version.
+    /// </summary>
+    public int Version { get; set; } = 1;
+
+    /// <summary>
+    /// KRPT namespace for event routing.
+    /// </summary>
+    public string Namespace { get; set; } = "korenet.krpt";
+
+    /// <summary>
+    /// Default settings for all triggers.
+    /// </summary>
+    public KrptDefaults Defaults { get; set; } = new();
+
+    /// <summary>
+    /// List of trigger definitions.
+    /// </summary>
+    public List<KrptTrigger> Triggers { get; set; } = new();
+
+    /// <summary>
+    /// Gets a trigger by name.
+    /// </summary>
+    public KrptTrigger? GetTrigger(string name)
+    {
+        return Triggers.FirstOrDefault(t => t.Name == name);
+    }
+
+    /// <summary>
+    /// Gets all triggers that match a specific event type.
+    /// </summary>
+    public IEnumerable<KrptTrigger> GetTriggersForEvent(string eventType)
+    {
+        return Triggers.Where(t => t.When?.Event == eventType);
+    }
+}
+
+/// <summary>
+/// Default settings for KRPT triggers.
+/// </summary>
+public class KrptDefaults
+{
+    /// <summary>
+    /// Whether to audit all trigger executions.
+    /// </summary>
+    public bool Audit { get; set; } = true;
+
+    /// <summary>
+    /// Whether human acknowledgment is required by default.
+    /// </summary>
+    public bool HumanAckRequired { get; set; } = true;
+
+    /// <summary>
+    /// Human acknowledgment configuration.
+    /// </summary>
+    public KrptHumanAckConfig HumanAck { get; set; } = new();
+
+    /// <summary>
+    /// Throttle settings for trigger execution.
+    /// </summary>
+    public KrptThrottles Throttles { get; set; } = new();
+
+    /// <summary>
+    /// Whether to run in dry-run mode (no actual actions).
+    /// </summary>
+    public bool DryRun { get; set; } = false;
+}
+
+/// <summary>
+/// Human acknowledgment configuration for KRPT.
+/// </summary>
+public class KrptHumanAckConfig
+{
+    /// <summary>
+    /// Acknowledgment mode: SINGLE_STEP, MULTI_STEP.
+    /// </summary>
+    public string Mode { get; set; } = "SINGLE_STEP";
+
+    /// <summary>
+    /// List of allowed actors for acknowledgment.
+    /// </summary>
+    public List<string> AllowedActors { get; set; } = new() { "bryan@korenet.cloud" };
+}
+
+/// <summary>
+/// Throttle settings for KRPT trigger execution.
+/// </summary>
+public class KrptThrottles
+{
+    /// <summary>
+    /// Maximum batch size for trigger execution.
+    /// </summary>
+    public int MaxBatchSize { get; set; } = 50;
+
+    /// <summary>
+    /// Maximum triggers per minute.
+    /// </summary>
+    public int MaxPerMinute { get; set; } = 200;
+}
+
+/// <summary>
+/// KRPT trigger definition.
+/// </summary>
+public class KrptTrigger
+{
+    /// <summary>
+    /// Unique trigger name.
+    /// </summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// When condition for the trigger.
+    /// </summary>
+    public KrptWhenCondition? When { get; set; }
+
+    /// <summary>
+    /// Action to execute when trigger fires.
+    /// </summary>
+    public KrptThenAction? Then { get; set; }
+}
+
+/// <summary>
+/// When condition for a KRPT trigger.
+/// </summary>
+public class KrptWhenCondition
+{
+    /// <summary>
+    /// Event type to match (e.g., LEDGER.POSTED, ACK.RECEIVED, TIMER.SLA_BREACH).
+    /// </summary>
+    public string Event { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Event source (e.g., KoreLedger, ExternalAcks, Sentinel).
+    /// </summary>
+    public string Source { get; set; } = string.Empty;
+
+    /// <summary>
+    /// List of conditions that must all be true.
+    /// </summary>
+    public List<KrptCondition> Conditions { get; set; } = new();
+}
+
+/// <summary>
+/// Individual condition for KRPT trigger matching.
+/// </summary>
+public class KrptCondition
+{
+    /// <summary>
+    /// Field name to evaluate.
+    /// </summary>
+    public string Field { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Comparison operator: ==, !=, >, <, >=, <=, exists, in.
+    /// </summary>
+    public string Op { get; set; } = "==";
+
+    /// <summary>
+    /// Value to compare against (for simple conditions).
+    /// </summary>
+    public object? Value { get; set; }
+
+    /// <summary>
+    /// Any-of conditions (OR logic within this condition).
+    /// </summary>
+    public List<KrptCondition>? Any { get; set; }
+
+    /// <summary>
+    /// Evaluates the condition against a field value.
+    /// </summary>
+    public bool Evaluate(object? fieldValue)
+    {
+        if (Any != null && Any.Count > 0)
+        {
+            return Any.Any(c => c.Evaluate(fieldValue));
+        }
+
+        return Op switch
+        {
+            "==" => Equals(fieldValue?.ToString(), Value?.ToString()),
+            "!=" => !Equals(fieldValue?.ToString(), Value?.ToString()),
+            ">" => CompareNumeric(fieldValue, Value) > 0,
+            "<" => CompareNumeric(fieldValue, Value) < 0,
+            ">=" => CompareNumeric(fieldValue, Value) >= 0,
+            "<=" => CompareNumeric(fieldValue, Value) <= 0,
+            "exists" => fieldValue != null,
+            "in" => Value is IEnumerable<object> list && list.Any(v => Equals(fieldValue?.ToString(), v?.ToString())),
+            _ => false
+        };
+    }
+
+    private static int CompareNumeric(object? a, object? b)
+    {
+        if (a == null || b == null) return 0;
+        if (decimal.TryParse(a.ToString(), out var aNum) && decimal.TryParse(b.ToString(), out var bNum))
+        {
+            return aNum.CompareTo(bNum);
+        }
+        return 0;
+    }
+}
+
+/// <summary>
+/// Action to execute when a KRPT trigger fires.
+/// </summary>
+public class KrptThenAction
+{
+    /// <summary>
+    /// Workflow to invoke (e.g., sentinel.escalation).
+    /// </summary>
+    public string Workflow { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Input parameters for the workflow.
+    /// </summary>
+    public KrptWorkflowInput Input { get; set; } = new();
+}
+
+/// <summary>
+/// Input parameters for KRPT workflow execution.
+/// </summary>
+public class KrptWorkflowInput
+{
+    /// <summary>
+    /// Action to perform (e.g., ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK, MARK_READY_FOR_SUBMISSION).
+    /// </summary>
+    public string Action { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Target tier for tier-related actions.
+    /// </summary>
+    public int? Tier { get; set; }
+
+    /// <summary>
+    /// Whether this action requires human gate authorization.
+    /// </summary>
+    public bool RequiresHumanGate { get; set; } = false;
+}
+
+/// <summary>
+/// KRPT event types.
+/// </summary>
+public static class KrptEventTypes
+{
+    public const string LEDGER_POSTED = "LEDGER.POSTED";
+    public const string ACK_RECEIVED = "ACK.RECEIVED";
+    public const string TIMER_SLA_BREACH = "TIMER.SLA_BREACH";
+    public const string TIMER_NO_RESPONSE = "TIMER.NO_RESPONSE";
+    public const string CASE_STATE = "CASE.STATE";
+    public const string HUMAN_ACK = "HUMAN_ACK";
+}
+
+/// <summary>
+/// KRPT event sources.
+/// </summary>
+public static class KrptEventSources
+{
+    public const string KORE_LEDGER = "KoreLedger";
+    public const string EXTERNAL_ACKS = "ExternalAcks";
+    public const string SENTINEL = "Sentinel";
+}
+
+/// <summary>
+/// KRPT workflow actions.
+/// </summary>
+public static class KrptWorkflowActions
+{
+    public const string ENTER_TIER = "ENTER_TIER";
+    public const string CLOSE_CASE = "CLOSE_CASE";
+    public const string PREP_TIER5_REGULATORY_PACK = "PREP_TIER5_REGULATORY_PACK";
+    public const string MARK_READY_FOR_SUBMISSION = "MARK_READY_FOR_SUBMISSION";
+}
+
+/// <summary>
+/// KRPT trigger names.
+/// </summary>
+public static class KrptTriggerNames
+{
+    public const string TX_POSTED_INTERNAL_START_OBSERVATION = "tx_posted_internal_start_observation";
+    public const string ACK_RECEIVED_CLOSE_CASE = "ack_received_close_case";
+    public const string TIER0_SLA_BREACH_TO_TIER1 = "tier0_sla_breach_to_tier1";
+    public const string TIER1_NO_RESPONSE_TO_TIER2 = "tier1_no_response_to_tier2";
+    public const string TIER2_SILENCE_TO_TIER3 = "tier2_silence_to_tier3";
+    public const string TIER3_SILENCE_TO_TIER4 = "tier3_silence_to_tier4";
+    public const string TIER4_DENIAL_OR_SILENCE_TO_TIER5_PREPGATE = "tier4_denial_or_silence_to_tier5_prepgate";
+    public const string TIER5_HUMAN_ACK_TO_READY_FOR_SUBMISSION = "tier5_human_ack_to_ready_for_submission";
 }
