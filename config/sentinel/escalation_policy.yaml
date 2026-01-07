@@ -1,0 +1,98 @@
+# Sentinel Escalation Policy Configuration
+# 6-Tier Escalation Workflow Definition
+# Version: 1.0
+
+escalation_policy:
+  timers:
+    sla_defaults:
+      tier_0_hours: 24
+      tier_1_hours: 48
+      tier_2_hours: 72
+      tier_3_hours: 120
+      tier_4_hours: 168
+
+  tiers:
+    - tier: 0
+      name: OBSERVATION
+      auto: true
+      triggers:
+        - condition: posted_internal
+          and:
+            - external_ack_missing
+      actions:
+        - start_ack_timer
+        - correlate_ids
+        - passive_poll_external
+      exit:
+        on_ack: CLOSE
+        on_sla_breach: TIER_1
+
+    - tier: 1
+      name: TECHNICAL_NUDGE
+      auto: true
+      triggers:
+        - condition: sla_breach
+          from_tier: 0
+      actions:
+        - generate_technical_inquiry_pack
+        - notify_ops_light
+      tone: neutral_technical
+      exit:
+        on_ack: CLOSE
+        on_no_response: TIER_2
+
+    - tier: 2
+      name: OPERATIONS_ESCALATION
+      auto: true
+      triggers:
+        - condition: repeated_non_response
+          from_tier: 1
+      actions:
+        - compile_ops_evidence_pack
+        - request_block_classification
+      required_response:
+        one_of:
+          - CONFIRMED_DELAY
+          - COMPLIANCE_REVIEW
+          - UNEXPLAINED_NON_RESPONSE
+      exit:
+        on_classification: EVALUATE
+        on_silence: TIER_3
+
+    - tier: 3
+      name: COMPLIANCE_NOTICE
+      auto: true
+      triggers:
+        - condition: unexplained_non_response
+      actions:
+        - generate_compliance_notice
+        - log_for_audit
+      tone: formal_record
+      exit:
+        on_written_position: CLOSE_OR_REMEDIATE
+        on_silence: TIER_4
+
+    - tier: 4
+      name: EXECUTIVE_NOTICE
+      auto: true
+      triggers:
+        - condition: prolonged_non_response
+      actions:
+        - generate_executive_brief
+        - notify_executive_channel
+      tone: executive_factual
+      exit:
+        on_intervention: CLOSE
+        on_denial_or_silence: TIER_5
+
+    - tier: 5
+      name: REGULATORY_READINESS
+      auto: false
+      human_gate_required: true
+      triggers:
+        - condition: material_obstruction
+      actions:
+        - assemble_regulatory_pack
+        - freeze_replay_actions
+      exit:
+        on_human_ack: READY_FOR_SUBMISSION
