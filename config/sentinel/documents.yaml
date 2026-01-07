@@ -1,0 +1,38 @@
+# Sentinel Evidence Requirements Configuration
+# Mandatory and optional evidence for escalation cases
+# Version: 1.0
+
+evidence_requirements:
+  mandatory:
+    - kore_id
+    - correlation_id
+    - ledger_hash
+    - posting_timestamp
+    - absence_of_ack_proof
+
+  optional:
+    - uetr
+    - lick_signature_hash
+    - uv_event_chain
+
+  ack_types_monitored:
+    - MT910
+    - MT950
+    - CAMT.053
+    - CAMT.054
+    - Treasury Journal
+    - Provider Callbacks
+
+  response_classifications:
+    - CONFIRMED_DELAY
+    - COMPLIANCE_REVIEW
+    - UNEXPLAINED_NON_RESPONSE
+    - WRITTEN_REFUSAL
+
+  document_retention:
+    years: 7
+    immutable: true
+
+  hash_verification:
+    algorithm: SHA256
+    chain_validation: true
