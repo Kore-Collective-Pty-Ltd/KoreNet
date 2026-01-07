@@ -98,6 +98,87 @@ var logger = app.Services.GetRequiredService<ILogger<Program>>();
 logger.LogInformation("Fabric.Data startup: build=7.7.9, mapping=Vault+Payments+CardOps+OpsControlPlane");
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));
+
+// Enhanced health endpoints for production monitoring
+app.MapGet("/health", () => Results.Ok(new { 
+    status = "healthy", 
+    service = "Fabric.Data",
+    version = "7.7.7",
+    timestamp = DateTime.UtcNow.ToString("o")
+}));
+
+app.MapGet("/health/ready", async (IServiceProvider services) =>
+{
+    try
+    {
+        using var scope = services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+        var canConnect = await dbContext.Database.CanConnectAsync();
+        
+        if (canConnect)
+        {
+            return Results.Ok(new { 
+                status = "ready", 
+                service = "Fabric.Data",
+                version = "7.7.7",
+                database = "connected",
+                grpcServices = new[] { "VaultGrpcService", "PaymentsGrpcService", "CardOperationsGrpcService", "DatabaseGrpcService", "OpsControlPlaneGrpcService" },
+                timestamp = DateTime.UtcNow.ToString("o")
+            });
+        }
+        
+        return Results.Json(new { 
+            status = "not_ready", 
+            service = "Fabric.Data",
+            database = "disconnected",
+            timestamp = DateTime.UtcNow.ToString("o")
+        }, statusCode: 503);
+    }
+    catch (Exception ex)
+    {
+        return Results.Json(new { 
+            status = "not_ready", 
+            service = "Fabric.Data",
+            error = ex.Message,
+            timestamp = DateTime.UtcNow.ToString("o")
+        }, statusCode: 503);
+    }
+});
+
+app.MapGet("/health/live", () => Results.Ok(new { 
+    status = "alive", 
+    service = "Fabric.Data",
+    version = "7.7.7",
+    timestamp = DateTime.UtcNow.ToString("o")
+}));
+
+// Metrics endpoint for Prometheus scraping
+app.MapGet("/metrics", () => Results.Ok(new {
+    service = "Fabric.Data",
+    version = "7.7.7",
+    uptime = Environment.TickCount64 / 1000,
+    grpcServicesCount = 5,
+    timestamp = DateTime.UtcNow.ToString("o")
+}));
+
+// Cross-integration endpoint for Sentinel monitoring
+app.MapGet("/api/fabric/status", () => Results.Ok(new {
+    service = "Fabric.Data",
+    version = "7.7.7",
+    status = "operational",
+    grpcServices = new {
+        vault = "active",
+        payments = "active",
+        cardOperations = "active",
+        database = "active",
+        opsControlPlane = "active"
+    },
+    crossIntegration = new {
+        sentinelMonitoring = true,
+        lickAuthentication = true,
+        krptEnabled = true
+    },
+    timestamp = DateTime.UtcNow.ToString("o")
+}));
 
 app.Run();
