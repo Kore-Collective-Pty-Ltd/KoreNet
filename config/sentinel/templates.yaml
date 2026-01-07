@@ -1,110 +1,30 @@
 # Sentinel Document Templates Configuration
-# Mustache-style variable substitution templates
+# References to external markdown template files
 # Version: 1.0
 
-templates:
-  variables:
-    - kore_id
-    - correlation_id
-    - uetr
-    - amount
-    - currency
-    - value_date
-    - beneficiary_name
-    - beneficiary_account
-    - bank
-    - channel
-    - posting_timestamp
-    - ledger_hash
-    - posting_reference
-    - absence_of_ack_proof
-    - timeline
-    - open_questions
-    - evidence_index
-    - now
+sentinel:
+  templates:
+    tpl_ops_evidence_v1:
+      doc_type: OPS_EVIDENCE_PACK
+      title: "Operations Evidence Pack"
+      body_md: "templates/tier2_ops_evidence.md"
 
-  tpl_ops_evidence_v1:
-    id: tpl_ops_evidence_v1
-    title: "Operations Evidence Pack"
-    sections:
-      - heading: "Transaction Summary"
-        body: |
-          KoreID: {{kore_id}}
-          Correlation ID: {{correlation_id}}
-          UETR (if available): {{uetr}}
-          Amount: {{amount}} {{currency}}
-          Value Date: {{value_date}}
-          Beneficiary: {{beneficiary_name}} ({{beneficiary_account}})
-          Bank/Channel: {{bank}} / {{channel}}
+    tpl_compliance_notice_v1:
+      doc_type: COMPLIANCE_NOTICE
+      title: "Compliance Notice — Request for Written Position"
+      body_md: "templates/tier3_compliance_notice.md"
 
-      - heading: "Proof of Posting"
-        body: |
-          Posting Timestamp: {{posting_timestamp}}
-          Ledger Hash (SHA256): {{ledger_hash}}
-          Posting Reference: {{posting_reference}}
+    tpl_executive_brief_v1:
+      doc_type: EXECUTIVE_BRIEF
+      title: "Executive Brief — Unresolved Acknowledgement Gap"
+      body_md: "templates/tier4_executive_brief.md"
 
-      - heading: "External Acknowledgement Status"
-        body: |
-          ACK Types Monitored: MT910, MT950, CAMT.053, CAMT.054, Treasury Journal, Provider Callbacks
-          Status: ACK NOT RECEIVED as of {{now}}
-          Evidence: {{absence_of_ack_proof}}
+    tpl_technical_inquiry_v1:
+      doc_type: TECHNICAL_INQUIRY_PACK
+      title: "Technical Inquiry — Processing Status"
+      body_md: "templates/tier1_tech_inquiry.md"
 
-      - heading: "Request"
-        body: |
-          Please confirm current processing state and classify the block (if any) as one of:
-          - CONFIRMED_DELAY
-          - COMPLIANCE_REVIEW
-          - UNEXPLAINED_NON_RESPONSE
-          Kindly respond in writing for audit continuity.
-
-  tpl_compliance_notice_v1:
-    id: tpl_compliance_notice_v1
-    title: "Compliance Notice - Request for Written Position"
-    sections:
-      - heading: "Context"
-        body: |
-          This notice records an unresolved acknowledgement gap for the transaction referenced below.
-          This is not an accusation; it is a request for a written position for audit continuity.
-
-      - heading: "Transaction Identifiers"
-        body: |
-          KoreID: {{kore_id}}
-          Correlation ID: {{correlation_id}}
-          UETR (if available): {{uetr}}
-          Amount: {{amount}} {{currency}} | Value Date: {{value_date}}
-
-      - heading: "Evidence"
-        body: |
-          Posting Timestamp: {{posting_timestamp}}
-          Ledger Hash (SHA256): {{ledger_hash}}
-          Absence of ACK Proof: {{absence_of_ack_proof}}
-
-      - heading: "Requested Written Position"
-        body: |
-          Please confirm whether:
-          (1) the transaction is under compliance review/hold, or
-          (2) the transaction is not located in your processing domain, or
-          (3) additional information is required to reconcile.
-          Please respond in writing.
-
-  tpl_executive_brief_v1:
-    id: tpl_executive_brief_v1
-    title: "Executive Brief - Unresolved Acknowledgement Gap"
-    sections:
-      - heading: "One-Page Summary"
-        body: |
-          Bank: {{bank}} | Channel: {{channel}}
-          KoreID: {{kore_id}} | Amount: {{amount}} {{currency}} | Value Date: {{value_date}}
-          Current Status: No external acknowledgement recorded despite documented posting evidence.
-
-      - heading: "Timeline"
-        body: |
-          {{timeline}}
-
-      - heading: "Open Questions"
-        body: |
-          {{open_questions}}
-
-      - heading: "Evidence Index"
-        body: |
-          {{evidence_index}}
+    tpl_regulatory_pack_v1:
+      doc_type: REGULATORY_READINESS_PACK
+      title: "Regulatory Readiness Pack"
+      body_md: "templates/tier5_regulatory_pack.md"
