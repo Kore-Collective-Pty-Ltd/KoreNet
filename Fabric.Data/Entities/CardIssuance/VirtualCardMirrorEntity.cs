@@ -64,6 +64,10 @@ namespace Fabric.Data.Entities.CardIssuance
         [MaxLength(200)]
         public string? DeviceName { get; set; }
 
+        [Column("device_id")]
+        [MaxLength(200)]
+        public string? DeviceId { get; set; }
+
         [Column("device_id_encrypted")]
         public string? DeviceIdEncrypted { get; set; }
 
@@ -149,5 +153,16 @@ namespace Fabric.Data.Entities.CardIssuance
         public const string ACTIVE = "ACTIVE";
         public const string SUSPENDED = "SUSPENDED";
         public const string DEACTIVATED = "DEACTIVATED";
+    }
+
+    /// <summary>
+    /// Virtual card wallet provisioning state values (alias for WalletProvisioningStatus)
+    /// </summary>
+    public static class VirtualCardWalletProvisioningState
+    {
+        public const string NOT_PROVISIONED = "NOT_PROVISIONED";
+        public const string PROVISIONING = "PROVISIONING";
+        public const string PROVISIONED = "PROVISIONED";
+        public const string FAILED = "FAILED";
     }
 }
