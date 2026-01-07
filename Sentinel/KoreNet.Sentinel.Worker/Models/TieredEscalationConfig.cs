@@ -1,0 +1,709 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace KoreNet.Sentinel.Worker.Models;
+
+/// <summary>
+/// Root configuration for the Sentinel tiered escalation system.
+/// Implements the YAML/JSON specification for transaction monitoring and escalation.
+/// </summary>
+public class SentinelTieredConfig
+{
+    /// <summary>
+    /// Sentinel operational mode: LIVE, ARMED, OBSERVE.
+    /// </summary>
+    public string Mode { get; set; } = "LIVE";
+
+    /// <summary>
+    /// Environment: prod, staging, dev.
+    /// </summary>
+    public string Environment { get; set; } = "prod";
+
+    /// <summary>
+    /// Authority configuration including human gate settings.
+    /// </summary>
+    public AuthorityConfig Authority { get; set; } = new();
+
+    /// <summary>
+    /// Global policies for escalation behavior.
+    /// </summary>
+    public GlobalPoliciesConfig GlobalPolicies { get; set; } = new();
+
+    /// <summary>
+    /// Transaction scope configuration.
+    /// </summary>
+    public TransactionScopeConfig TransactionScope { get; set; } = new();
+
+    /// <summary>
+    /// SLA timer defaults for each tier.
+    /// </summary>
+    public SlaTimerDefaults Timers { get; set; } = new();
+
+    /// <summary>
+    /// Tier definitions (0-5).
+    /// </summary>
+    public List<TierDefinition> Tiers { get; set; } = new();
+
+    /// <summary>
+    /// Evidence requirements for escalation.
+    /// </summary>
+    public EvidenceRequirementsConfig EvidenceRequirements { get; set; } = new();
+
+    /// <summary>
+    /// Audit configuration.
+    /// </summary>
+    public AuditConfig Audit { get; set; } = new();
+}
+
+/// <summary>
+/// Authority configuration for human gate and delegation.
+/// </summary>
+public class AuthorityConfig
+{
+    /// <summary>
+    /// Human gate configuration.
+    /// </summary>
+    public HumanGateConfig HumanGate { get; set; } = new();
+}
+
+/// <summary>
+/// Human gate configuration for authorization.
+/// </summary>
+public class HumanGateConfig
+{
+    /// <summary>
+    /// Gate mode: SINGLE_STEP, MULTI_STEP, DISABLED.
+    /// </summary>
+    public string Mode { get; set; } = "SINGLE_STEP";
+
+    /// <summary>
+    /// Required actor email for authorization.
+    /// </summary>
+    public string RequiredActor { get; set; } = "bryan@korenet.cloud";
+
+    /// <summary>
+    /// Enforce strict identity verification.
+    /// </summary>
+    public bool EnforceStrictIdentity { get; set; } = true;
+
+    /// <summary>
+    /// Allow delegation of authorization.
+    /// </summary>
+    public bool AllowDelegation { get; set; } = false;
+}
+
+/// <summary>
+/// Global policies for escalation behavior.
+/// </summary>
+public class GlobalPoliciesConfig
+{
+    /// <summary>
+    /// No silent failures - all failures must be logged and escalated.
+    /// </summary>
+    public bool NoSilentFailures { get; set; } = true;
+
+    /// <summary>
+    /// Escalation is monotonic - can only increase, never decrease.
+    /// </summary>
+    public bool EscalationMonotonic { get; set; } = true;
+
+    /// <summary>
+    /// Evidence is required for all escalations.
+    /// </summary>
+    public bool EvidenceRequired { get; set; } = true;
+
+    /// <summary>
+    /// Never accuse - maintain neutral tone in all communications.
+    /// </summary>
+    public bool AccuseNever { get; set; } = true;
+
+    /// <summary>
+    /// Always record all actions for audit trail.
+    /// </summary>
+    public bool RecordAlways { get; set; } = true;
+}
+
+/// <summary>
+/// Transaction scope configuration.
+/// </summary>
+public class TransactionScopeConfig
+{
+    /// <summary>
+    /// Transaction types to include in monitoring.
+    /// </summary>
+    public List<string> Include { get; set; } = new()
+    {
+        "treasury_transfer",
+        "mt103",
+        "internal_credit",
+        "journal_posting"
+    };
+
+    /// <summary>
+    /// Exclude zero-value transactions.
+    /// </summary>
+    public bool ExcludeZeroValue { get; set; } = true;
+
+    /// <summary>
+    /// Default lookback period in days.
+    /// </summary>
+    public int DefaultLookbackDays { get; set; } = 90;
+}
+
+/// <summary>
+/// SLA timer defaults for each tier in hours.
+/// </summary>
+public class SlaTimerDefaults
+{
+    /// <summary>
+    /// Tier 0 SLA in hours (24h default).
+    /// </summary>
+    public int Tier0Hours { get; set; } = 24;
+
+    /// <summary>
+    /// Tier 1 SLA in hours (48h default).
+    /// </summary>
+    public int Tier1Hours { get; set; } = 48;
+
+    /// <summary>
+    /// Tier 2 SLA in hours (72h default).
+    /// </summary>
+    public int Tier2Hours { get; set; } = 72;
+
+    /// <summary>
+    /// Tier 3 SLA in hours (120h default).
+    /// </summary>
+    public int Tier3Hours { get; set; } = 120;
+
+    /// <summary>
+    /// Tier 4 SLA in hours (168h default).
+    /// </summary>
+    public int Tier4Hours { get; set; } = 168;
+
+    /// <summary>
+    /// Gets the SLA hours for a specific tier.
+    /// </summary>
+    public int GetSlaHours(int tier) => tier switch
+    {
+        0 => Tier0Hours,
+        1 => Tier1Hours,
+        2 => Tier2Hours,
+        3 => Tier3Hours,
+        4 => Tier4Hours,
+        _ => Tier4Hours
+    };
+
+    /// <summary>
+    /// Gets the SLA timespan for a specific tier.
+    /// </summary>
+    public TimeSpan GetSlaTimeSpan(int tier) => TimeSpan.FromHours(GetSlaHours(tier));
+}
+
+/// <summary>
+/// Tier definition for escalation workflow.
+/// </summary>
+public class TierDefinition
+{
+    /// <summary>
+    /// Tier number (0-5).
+    /// </summary>
+    public int Tier { get; set; }
+
+    /// <summary>
+    /// Tier name for display.
+    /// </summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether this tier auto-escalates.
+    /// </summary>
+    public bool Auto { get; set; } = true;
+
+    /// <summary>
+    /// Whether human acknowledgment is required.
+    /// </summary>
+    public bool RequiresHumanAck { get; set; } = false;
+
+    /// <summary>
+    /// Trigger conditions for this tier.
+    /// </summary>
+    public List<string> On { get; set; } = new();
+
+    /// <summary>
+    /// Actions to execute at this tier.
+    /// </summary>
+    public List<string> Actions { get; set; } = new();
+
+    /// <summary>
+    /// Tone for communications at this tier.
+    /// </summary>
+    public string Tone { get; set; } = "neutral_technical";
+
+    /// <summary>
+    /// Next tier to escalate to.
+    /// </summary>
+    public string? Next { get; set; }
+
+    /// <summary>
+    /// Required response classifications.
+    /// </summary>
+    public RequiredResponseConfig? RequiredResponse { get; set; }
+
+    /// <summary>
+    /// Exit conditions for this tier.
+    /// </summary>
+    public TierExitConditions? Exit { get; set; }
+}
+
+/// <summary>
+/// Required response configuration for a tier.
+/// </summary>
+public class RequiredResponseConfig
+{
+    /// <summary>
+    /// One of these responses is required.
+    /// </summary>
+    public List<string> OneOf { get; set; } = new();
+}
+
+/// <summary>
+/// Exit conditions for a tier.
+/// </summary>
+public class TierExitConditions
+{
+    /// <summary>
+    /// Exit on acknowledgment received.
+    /// </summary>
+    public string? OnAck { get; set; }
+
+    /// <summary>
+    /// Exit on SLA breach.
+    /// </summary>
+    public string? OnSlaBreach { get; set; }
+
+    /// <summary>
+    /// Exit on no response.
+    /// </summary>
+    public string? OnNoResponse { get; set; }
+
+    /// <summary>
+    /// Exit on classification received.
+    /// </summary>
+    public string? OnClassification { get; set; }
+
+    /// <summary>
+    /// Exit on silence.
+    /// </summary>
+    public string? OnSilence { get; set; }
+
+    /// <summary>
+    /// Exit on written position received.
+    /// </summary>
+    public string? OnWrittenPosition { get; set; }
+
+    /// <summary>
+    /// Exit on intervention.
+    /// </summary>
+    public string? OnIntervention { get; set; }
+
+    /// <summary>
+    /// Exit on denial or silence.
+    /// </summary>
+    public string? OnDenialOrSilence { get; set; }
+
+    /// <summary>
+    /// Exit on human acknowledgment.
+    /// </summary>
+    public string? OnHumanAck { get; set; }
+}
+
+/// <summary>
+/// Evidence requirements configuration.
+/// </summary>
+public class EvidenceRequirementsConfig
+{
+    /// <summary>
+    /// Mandatory evidence fields.
+    /// </summary>
+    public List<string> Mandatory { get; set; } = new()
+    {
+        "kore_id",
+        "correlation_id",
+        "ledger_hash",
+        "posting_timestamp",
+        "absence_of_ack_proof"
+    };
+
+    /// <summary>
+    /// Optional evidence fields.
+    /// </summary>
+    public List<string> Optional { get; set; } = new()
+    {
+        "uetr",
+        "lick_signature_hash",
+        "uv_event_chain"
+    };
+}
+
+/// <summary>
+/// Audit configuration.
+/// </summary>
+public class AuditConfig
+{
+    /// <summary>
+    /// Whether the audit log is immutable.
+    /// </summary>
+    public bool ImmutableLog { get; set; } = true;
+
+    /// <summary>
+    /// Hash algorithm for audit entries.
+    /// </summary>
+    public string HashAlgorithm { get; set; } = "SHA256";
+
+    /// <summary>
+    /// Storage locations for audit data.
+    /// </summary>
+    public List<string> Store { get; set; } = new()
+    {
+        "koreledger",
+        "blob_storage"
+    };
+}
+
+/// <summary>
+/// Escalation case tracking entity.
+/// </summary>
+public class EscalationCase
+{
+    /// <summary>
+    /// Unique case identifier.
+    /// </summary>
+    public string CaseId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// KoreNet transaction identifier.
+    /// </summary>
+    public Guid KoreId { get; set; }
+
+    /// <summary>
+    /// Correlation identifier for tracing.
+    /// </summary>
+    public string CorrelationId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Current tier (0-5).
+    /// </summary>
+    public int CurrentTier { get; set; }
+
+    /// <summary>
+    /// Current tier name.
+    /// </summary>
+    public string CurrentTierName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Case status: OPEN, PENDING_ACK, CLOSED, ESCALATED.
+    /// </summary>
+    public string Status { get; set; } = "OPEN";
+
+    /// <summary>
+    /// When the case was created.
+    /// </summary>
+    public DateTime CreatedAt { get; set; }
+
+    /// <summary>
+    /// When the current tier was entered.
+    /// </summary>
+    public DateTime TierEnteredAt { get; set; }
+
+    /// <summary>
+    /// When the next escalation is due.
+    /// </summary>
+    public DateTime? NextEscalationAt { get; set; }
+
+    /// <summary>
+    /// Last action taken.
+    /// </summary>
+    public string? LastAction { get; set; }
+
+    /// <summary>
+    /// Last action timestamp.
+    /// </summary>
+    public DateTime? LastActionAt { get; set; }
+
+    /// <summary>
+    /// Evidence pack JSON.
+    /// </summary>
+    public string? EvidencePack { get; set; }
+
+    /// <summary>
+    /// Human acknowledgment details if received.
+    /// </summary>
+    public string? HumanAckBy { get; set; }
+
+    /// <summary>
+    /// Human acknowledgment timestamp.
+    /// </summary>
+    public DateTime? HumanAckAt { get; set; }
+
+    /// <summary>
+    /// Resolution details if closed.
+    /// </summary>
+    public string? Resolution { get; set; }
+
+    /// <summary>
+    /// When the case was closed.
+    /// </summary>
+    public DateTime? ClosedAt { get; set; }
+
+    /// <summary>
+    /// Audit hash chain.
+    /// </summary>
+    public string? AuditHash { get; set; }
+}
+
+/// <summary>
+/// Audit entry for immutable logging.
+/// </summary>
+public class EscalationAuditEntry
+{
+    /// <summary>
+    /// Unique entry identifier.
+    /// </summary>
+    public string EntryId { get; set; } = Guid.NewGuid().ToString();
+
+    /// <summary>
+    /// Case identifier.
+    /// </summary>
+    public string CaseId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// KoreNet transaction identifier.
+    /// </summary>
+    public Guid KoreId { get; set; }
+
+    /// <summary>
+    /// Tier at time of entry.
+    /// </summary>
+    public int Tier { get; set; }
+
+    /// <summary>
+    /// Action taken.
+    /// </summary>
+    public string Action { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Action details JSON.
+    /// </summary>
+    public string? Details { get; set; }
+
+    /// <summary>
+    /// Actor who performed the action.
+    /// </summary>
+    public string Actor { get; set; } = "SENTINEL_SYSTEM";
+
+    /// <summary>
+    /// Timestamp of the action.
+    /// </summary>
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Previous entry hash for chain integrity.
+    /// </summary>
+    public string? PreviousHash { get; set; }
+
+    /// <summary>
+    /// Current entry hash.
+    /// </summary>
+    public string Hash { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Computes the SHA256 hash for this entry.
+    /// </summary>
+    public string ComputeHash()
+    {
+        var content = $"{EntryId}|{CaseId}|{KoreId}|{Tier}|{Action}|{Details}|{Actor}|{Timestamp:O}|{PreviousHash}";
+        using var sha256 = SHA256.Create();
+        var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(content));
+        return Convert.ToHexString(bytes);
+    }
+
+    /// <summary>
+    /// Sets the hash for this entry.
+    /// </summary>
+    public void SetHash()
+    {
+        Hash = ComputeHash();
+    }
+
+    /// <summary>
+    /// Verifies the hash integrity.
+    /// </summary>
+    public bool VerifyHash()
+    {
+        return Hash == ComputeHash();
+    }
+}
+
+/// <summary>
+/// Human gate authorization request.
+/// </summary>
+public class HumanGateAuthorizationRequest
+{
+    /// <summary>
+    /// Request identifier.
+    /// </summary>
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
+
+    /// <summary>
+    /// Case identifier.
+    /// </summary>
+    public string CaseId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// KoreNet transaction identifier.
+    /// </summary>
+    public Guid KoreId { get; set; }
+
+    /// <summary>
+    /// Tier requiring authorization.
+    /// </summary>
+    public int Tier { get; set; }
+
+    /// <summary>
+    /// Action requiring authorization.
+    /// </summary>
+    public string Action { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Required actor email.
+    /// </summary>
+    public string RequiredActor { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Request timestamp.
+    /// </summary>
+    public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Request expiration.
+    /// </summary>
+    public DateTime ExpiresAt { get; set; }
+
+    /// <summary>
+    /// Evidence pack for review.
+    /// </summary>
+    public string? EvidencePack { get; set; }
+
+    /// <summary>
+    /// Status: PENDING, APPROVED, DENIED, EXPIRED.
+    /// </summary>
+    public string Status { get; set; } = "PENDING";
+
+    /// <summary>
+    /// Authorized by (if approved).
+    /// </summary>
+    public string? AuthorizedBy { get; set; }
+
+    /// <summary>
+    /// Authorization timestamp.
+    /// </summary>
+    public DateTime? AuthorizedAt { get; set; }
+
+    /// <summary>
+    /// Denial reason (if denied).
+    /// </summary>
+    public string? DenialReason { get; set; }
+}
+
+/// <summary>
+/// Human gate authorization response.
+/// </summary>
+public class HumanGateAuthorizationResponse
+{
+    /// <summary>
+    /// Request identifier.
+    /// </summary>
+    public string RequestId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether authorization was granted.
+    /// </summary>
+    public bool Authorized { get; set; }
+
+    /// <summary>
+    /// Actor who authorized/denied.
+    /// </summary>
+    public string Actor { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Response timestamp.
+    /// </summary>
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Reason for denial (if denied).
+    /// </summary>
+    public string? DenialReason { get; set; }
+
+    /// <summary>
+    /// LICK signature for verification.
+    /// </summary>
+    public string? LickSignature { get; set; }
+}
+
+/// <summary>
+/// Tier action types.
+/// </summary>
+public static class TierActions
+{
+    public const string START_TIMER = "START_TIMER";
+    public const string CORRELATE_IDS = "CORRELATE_IDS";
+    public const string PASSIVE_POLL = "PASSIVE_POLL";
+    public const string SEND_TECH_INQUIRY = "SEND_TECH_INQUIRY";
+    public const string SEND_OPS_EVIDENCE = "SEND_OPS_EVIDENCE";
+    public const string REQUEST_CLASSIFICATION = "REQUEST_CLASSIFICATION";
+    public const string ISSUE_COMPLIANCE_NOTICE = "ISSUE_COMPLIANCE_NOTICE";
+    public const string ISSUE_EXEC_BRIEF = "ISSUE_EXEC_BRIEF";
+    public const string PREP_REGULATORY_PACK = "PREP_REGULATORY_PACK";
+}
+
+/// <summary>
+/// Tier names.
+/// </summary>
+public static class TierNames
+{
+    public const string OBSERVATION = "OBSERVATION";
+    public const string TECHNICAL_NUDGE = "TECHNICAL_NUDGE";
+    public const string OPS_ESCALATION = "OPS_ESCALATION";
+    public const string COMPLIANCE_NOTICE = "COMPLIANCE_NOTICE";
+    public const string EXEC_NOTICE = "EXEC_NOTICE";
+    public const string REGULATORY_READY = "REGULATORY_READY";
+}
+
+/// <summary>
+/// Case statuses.
+/// </summary>
+public static class CaseStatuses
+{
+    public const string OPEN = "OPEN";
+    public const string PENDING_ACK = "PENDING_ACK";
+    public const string PENDING_HUMAN_GATE = "PENDING_HUMAN_GATE";
+    public const string ESCALATED = "ESCALATED";
+    public const string CLOSED = "CLOSED";
+    public const string RESOLVED = "RESOLVED";
+}
+
+/// <summary>
+/// Trigger conditions.
+/// </summary>
+public static class TriggerConditions
+{
+    public const string POSTED_INTERNAL_ACK_MISSING = "POSTED_INTERNAL && ACK_MISSING";
+    public const string SLA_BREACH = "SLA_BREACH";
+    public const string REPEATED_NON_RESPONSE = "REPEATED_NON_RESPONSE";
+    public const string UNEXPLAINED_NON_RESPONSE = "UNEXPLAINED_NON_RESPONSE";
+    public const string PROLONGED_NON_RESPONSE = "PROLONGED_NON_RESPONSE";
+    public const string MATERIAL_OBSTRUCTION = "MATERIAL_OBSTRUCTION";
+}
