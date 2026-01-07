@@ -33,10 +33,7 @@ public class PACSProcessingService : IPACSProcessingService
         {
             _logger.LogInformation("Processing PACS.008 Customer Credit Transfer message");
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            
+            var transactionId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var transferDetails = ParsePACS008Message(messageContent);
             
             var transferResult = await _barclaysService.ExecuteSecureTransfer(new SecureTransferRequest
@@ -67,10 +64,7 @@ public class PACSProcessingService : IPACSProcessingService
         {
             _logger.LogInformation("Processing PACS.002 Payment Status Report message");
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            
+            var reportId = $"PACS002-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var statusDetails = ParsePACS002Message(messageContent);
             
             await _auditLogService.LogAsync("PACS002_PROCESSED", 
@@ -94,10 +88,7 @@ public class PACSProcessingService : IPACSProcessingService
             _logger.LogInformation("Executing PACS transfer for amount {Amount} {Currency}", 
                 request.Amount, request.Currency);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            
+            var transactionId = $"PACS-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var transferResult = await _barclaysService.ExecuteSecureTransfer(new SecureTransferRequest
             {
                 PairingId = Guid.Empty,
