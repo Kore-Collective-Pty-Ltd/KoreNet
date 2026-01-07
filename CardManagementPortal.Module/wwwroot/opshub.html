@@ -614,6 +614,427 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+        
+        /* Sentinel Live Mode Styles */
+        .sentinel-live-panel {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sentinel-live-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ef4444, #dc2626, #ef4444);
+            background-size: 200% 100%;
+            animation: sentinel-scan 2s linear infinite;
+        }
+        
+        @keyframes sentinel-scan {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .sentinel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .sentinel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #dc2626;
+        }
+        
+        .sentinel-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+        }
+        
+        .sentinel-mode-badge {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .sentinel-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .sentinel-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            color: #dc2626;
+            padding: 8px 16px;
+            border-radius: var(--radius-lg);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .sentinel-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+        
+        .sentinel-btn.active {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .sentinel-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: sentinel-pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes sentinel-pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+            50% { opacity: 0.7; box-shadow: 0 0 0 8px transparent; }
+        }
+        
+        .sentinel-controls select {
+            background: white;
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            padding: 8px 12px;
+            border-radius: var(--radius-lg);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--kore-gray-700);
+            cursor: pointer;
+        }
+        
+        .sentinel-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .sentinel-metric {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .sentinel-metric .metric-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dc2626;
+            font-weight: 800;
+            font-size: 14px;
+        }
+        
+        .sentinel-metric .metric-info {
+            flex: 1;
+        }
+        
+        .sentinel-metric .metric-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--kore-gray-800);
+        }
+        
+        .sentinel-metric .metric-label {
+            font-size: 11px;
+            color: var(--kore-gray-500);
+            text-transform: uppercase;
+        }
+        
+        .sentinel-metric.health .metric-icon {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #059669;
+        }
+        
+        .sentinel-subsystems {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .subsystem-card {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #22c55e;
+        }
+        
+        .subsystem-card.warning { border-left-color: #f59e0b; }
+        .subsystem-card.error { border-left-color: #ef4444; }
+        
+        .subsystem-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--kore-gray-100);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--kore-gray-600);
+        }
+        
+        .subsystem-name {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--kore-gray-700);
+        }
+        
+        .subsystem-status {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: var(--radius-full);
+        }
+        
+        .subsystem-status.valid { background: #d1fae5; color: #065f46; }
+        .subsystem-status.synced { background: #dbeafe; color: #1e40af; }
+        .subsystem-status.healthy { background: #d1fae5; color: #065f46; }
+        .subsystem-status.active { background: #e0e7ff; color: #3730a3; }
+        .subsystem-status.stale { background: #fef3c7; color: #92400e; }
+        .subsystem-status.drifted { background: #fed7aa; color: #9a3412; }
+        .subsystem-status.stalled { background: #fee2e2; color: #991b1b; }
+        .subsystem-status.warning { background: #fef3c7; color: #92400e; }
+        
+        .sentinel-alerts-container {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .alerts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: var(--kore-gray-700);
+        }
+        
+        .alerts-refresh {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+            padding: 4px 10px;
+            border-radius: var(--radius-md);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .alerts-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .no-alerts {
+            text-align: center;
+            color: var(--kore-gray-500);
+            padding: 20px;
+            font-size: 13px;
+        }
+        
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            background: var(--kore-gray-50);
+            margin-bottom: 8px;
+        }
+        
+        .alert-severity {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .alert-severity.info { background: #3b82f6; }
+        .alert-severity.warning { background: #f59e0b; }
+        .alert-severity.high { background: #f97316; }
+        .alert-severity.critical { background: #ef4444; animation: alert-blink 1s ease-in-out infinite; }
+        .alert-severity.emergency { background: #dc2626; animation: alert-blink 0.5s ease-in-out infinite; }
+        
+        @keyframes alert-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-condition {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--kore-gray-800);
+        }
+        
+        .alert-time {
+            font-size: 11px;
+            color: var(--kore-gray-500);
+        }
+        
+        .alert-action {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+            padding: 4px 8px;
+            border-radius: var(--radius-md);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        /* KRPT Listeners Panel */
+        .krpt-listeners-panel {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .krpt-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #7c3aed;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .krpt-listeners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        
+        .krpt-listener {
+            background: white;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        
+        .krpt-listener-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--kore-gray-600);
+            margin-bottom: 4px;
+        }
+        
+        .krpt-listener-status {
+            font-size: 13px;
+            font-weight: 800;
+            color: #7c3aed;
+        }
+        
+        /* Ledger Convergence Loop Panel */
+        .ledger-convergence-panel {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(22, 163, 74, 0.1) 100%);
+            border: 2px solid rgba(34, 197, 94, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+        }
+        
+        .convergence-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #16a34a;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .convergence-signals {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        
+        .signal-card {
+            background: white;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border-left: 3px solid #22c55e;
+        }
+        
+        .signal-card.warning { border-left-color: #f59e0b; }
+        .signal-card.error { border-left-color: #ef4444; }
+        
+        .signal-name {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--kore-gray-500);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        
+        .signal-status {
+            font-size: 13px;
+            font-weight: 800;
+        }
+        
+        .signal-status.green { color: #16a34a; }
+        .signal-status.yellow { color: #d97706; }
+        .signal-status.red { color: #dc2626; }
     </style>
 </head>
 <body>
@@ -657,6 +1078,173 @@
                 <div class="health-item">
                     <div class="health-item-value" id="criticalServices">0</div>
                     <div class="health-item-label">Critical</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sentinel Live Mode Panel -->
+        <div class="sentinel-live-panel" id="sentinelLivePanel">
+            <div class="sentinel-header">
+                <div class="sentinel-title">
+                    <span class="sentinel-icon">S</span>
+                    <span>Sentinel Live Mode - Operations</span>
+                    <span class="sentinel-mode-badge" id="sentinelModeBadge">FullSystemOversight</span>
+                </div>
+                <div class="sentinel-controls">
+                    <button class="sentinel-btn active" id="sentinelToggle" onclick="toggleSentinelMode()">
+                        <span class="sentinel-pulse"></span>
+                        LIVE
+                    </button>
+                    <select id="sentinelModeSelect" onchange="changeSentinelMode(this.value)">
+                        <option value="FullSystemOversight" selected>Full System Oversight</option>
+                        <option value="LiquidityMovementOversight">Liquidity Movement</option>
+                        <option value="SettlementOversight">Settlement Oversight</option>
+                        <option value="ComplianceOversight">Compliance Oversight</option>
+                        <option value="ReadOnlySweep">Read-Only Sweep</option>
+                        <option value="ActiveIntervention">Active Intervention</option>
+                    </select>
+                </div>
+            </div>
+            <div class="sentinel-metrics">
+                <div class="sentinel-metric health">
+                    <div class="metric-icon">H</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelHealthStatus">Healthy</div>
+                        <div class="metric-label">Health Status</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">A</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelActiveAlerts">0</div>
+                        <div class="metric-label">Active Alerts</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">R</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelRecoveries">0</div>
+                        <div class="metric-label">Recoveries</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">Q</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelQueueDepth">0</div>
+                        <div class="metric-label">Queue Depth</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">L</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelLickVerify">Active</div>
+                        <div class="metric-label">LICK Verify</div>
+                    </div>
+                </div>
+                <div class="sentinel-metric">
+                    <div class="metric-icon">K</div>
+                    <div class="metric-info">
+                        <div class="metric-value" id="sentinelKrptVerify">Active</div>
+                        <div class="metric-label">KRPT Verify</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sentinel-subsystems">
+                <div class="subsystem-card" id="authChainStatus">
+                    <div class="subsystem-icon">AC</div>
+                    <div class="subsystem-name">Authority Chain</div>
+                    <div class="subsystem-status valid">Valid</div>
+                </div>
+                <div class="subsystem-card" id="mirrorStatus">
+                    <div class="subsystem-icon">MS</div>
+                    <div class="subsystem-name">Mirror Sync</div>
+                    <div class="subsystem-status synced">In Sync</div>
+                </div>
+                <div class="subsystem-card" id="downstreamStatus">
+                    <div class="subsystem-icon">DS</div>
+                    <div class="subsystem-name">Downstream</div>
+                    <div class="subsystem-status healthy">Healthy</div>
+                </div>
+                <div class="subsystem-card" id="postingQueueStatus">
+                    <div class="subsystem-icon">PQ</div>
+                    <div class="subsystem-name">Posting Queue</div>
+                    <div class="subsystem-status active">Active</div>
+                </div>
+            </div>
+            
+            <!-- KRPT Listeners Panel -->
+            <div class="krpt-listeners-panel">
+                <div class="krpt-title">
+                    <span>KRPT Listeners</span>
+                </div>
+                <div class="krpt-listeners-grid" id="krptListenersGrid">
+                    <div class="krpt-listener">
+                        <div class="krpt-listener-name">Vault Listener</div>
+                        <div class="krpt-listener-status" id="krptVaultListener">Active</div>
+                    </div>
+                    <div class="krpt-listener">
+                        <div class="krpt-listener-name">Settlement Listener</div>
+                        <div class="krpt-listener-status" id="krptSettlementListener">Active</div>
+                    </div>
+                    <div class="krpt-listener">
+                        <div class="krpt-listener-name">Compliance Listener</div>
+                        <div class="krpt-listener-status" id="krptComplianceListener">Active</div>
+                    </div>
+                    <div class="krpt-listener">
+                        <div class="krpt-listener-name">Ledger Listener</div>
+                        <div class="krpt-listener-status" id="krptLedgerListener">Active</div>
+                    </div>
+                    <div class="krpt-listener">
+                        <div class="krpt-listener-name">GFO Listener</div>
+                        <div class="krpt-listener-status" id="krptGfoListener">Active</div>
+                    </div>
+                    <div class="krpt-listener">
+                        <div class="krpt-listener-name">ULL Listener</div>
+                        <div class="krpt-listener-status" id="krptUllListener">Active</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ledger Convergence Loop Panel -->
+            <div class="ledger-convergence-panel">
+                <div class="convergence-title">
+                    <span>Ledger Convergence Loop - 6 Critical Signals</span>
+                </div>
+                <div class="convergence-signals" id="convergenceSignals">
+                    <div class="signal-card" id="signalLedgerProgression">
+                        <div class="signal-name">Ledger Progression</div>
+                        <div class="signal-status green" id="signalLedgerProgressionStatus">GREEN</div>
+                    </div>
+                    <div class="signal-card" id="signalNoDuplication">
+                        <div class="signal-name">No Duplication</div>
+                        <div class="signal-status green" id="signalNoDuplicationStatus">GREEN</div>
+                    </div>
+                    <div class="signal-card" id="signalBankAcks">
+                        <div class="signal-name">Bank ACKs</div>
+                        <div class="signal-status green" id="signalBankAcksStatus">GREEN</div>
+                    </div>
+                    <div class="signal-card" id="signalErrorBuckets">
+                        <div class="signal-name">Error Buckets</div>
+                        <div class="signal-status green" id="signalErrorBucketsStatus">GREEN</div>
+                    </div>
+                    <div class="signal-card" id="signalHumanGates">
+                        <div class="signal-name">Human Gates</div>
+                        <div class="signal-status green" id="signalHumanGatesStatus">GREEN</div>
+                    </div>
+                    <div class="signal-card" id="signalAuditArtifacts">
+                        <div class="signal-name">Audit Artifacts</div>
+                        <div class="signal-status green" id="signalAuditArtifactsStatus">GREEN</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sentinel-alerts-container" id="sentinelAlertsContainer">
+                <div class="alerts-header">
+                    <span>Operations Live Alerts</span>
+                    <button class="alerts-refresh" onclick="refreshSentinelAlerts()">Refresh</button>
+                </div>
+                <div class="alerts-list" id="sentinelAlertsList">
+                    <div class="no-alerts">No active alerts - Operations running normally</div>
                 </div>
             </div>
         </div>
@@ -1411,6 +1999,387 @@
                 hideLoading();
             }
         }
+        
+        // Sentinel Live Mode State
+        let sentinelLiveEnabled = true;
+        let sentinelMonitorInterval = null;
+        let currentSentinelMode = 'FullSystemOversight';
+        
+        async function loadSentinelLiveMode() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.getSentinelMonitorState) {
+                    const state = await OmegaPortalSDK.getSentinelMonitorState().catch(() => null);
+                    if (state) {
+                        updateSentinelUI(state);
+                    } else {
+                        updateSentinelUI(getDefaultSentinelState());
+                    }
+                } else {
+                    updateSentinelUI(getDefaultSentinelState());
+                }
+                loadKrptListeners();
+                loadLedgerConvergence();
+            } catch (error) {
+                console.warn('Could not load Sentinel Live Mode:', error);
+                updateSentinelUI(getDefaultSentinelState());
+            }
+        }
+        
+        function getDefaultSentinelState() {
+            return {
+                mode: currentSentinelMode,
+                healthStatus: 'Healthy',
+                systemHealthScore: 100,
+                activeAlertsCount: 0,
+                recoveriesCount: 0,
+                currentQueueDepth: 0,
+                lickVerifyEnabled: true,
+                krptVerifyEnabled: true,
+                authorityChain: { isValid: true, isStale: false },
+                mirrorState: { isSynchronized: true, driftDetected: false },
+                downstreamState: { healthySystems: 8, totalSystems: 8, pendingAcks: 0 },
+                postingQueueState: { isStalled: false, currentDepth: 0 },
+                activeAlerts: []
+            };
+        }
+        
+        function updateSentinelUI(state) {
+            document.getElementById('sentinelModeBadge').textContent = state.mode || currentSentinelMode;
+            document.getElementById('sentinelModeSelect').value = state.mode || currentSentinelMode;
+            
+            const healthEl = document.getElementById('sentinelHealthStatus');
+            healthEl.textContent = state.healthStatus || 'Healthy';
+            
+            document.getElementById('sentinelActiveAlerts').textContent = state.activeAlertsCount || 0;
+            document.getElementById('sentinelRecoveries').textContent = state.recoveriesCount || 0;
+            document.getElementById('sentinelQueueDepth').textContent = state.currentQueueDepth || 0;
+            document.getElementById('sentinelLickVerify').textContent = state.lickVerifyEnabled ? 'Active' : 'Disabled';
+            document.getElementById('sentinelKrptVerify').textContent = state.krptVerifyEnabled ? 'Active' : 'Disabled';
+            
+            updateSubsystemStatus('authChainStatus', state.authorityChain);
+            updateSubsystemStatus('mirrorStatus', state.mirrorState);
+            updateSubsystemStatus('downstreamStatus', state.downstreamState);
+            updateSubsystemStatus('postingQueueStatus', state.postingQueueState);
+            
+            renderSentinelAlerts(state.activeAlerts || []);
+        }
+        
+        function updateSubsystemStatus(elementId, subsystemState) {
+            const card = document.getElementById(elementId);
+            const statusEl = card.querySelector('.subsystem-status');
+            
+            if (elementId === 'authChainStatus') {
+                const isHealthy = subsystemState?.isValid && !subsystemState?.isStale;
+                card.className = 'subsystem-card' + (isHealthy ? '' : ' error');
+                statusEl.textContent = subsystemState?.isStale ? 'Stale' : (subsystemState?.isValid ? 'Valid' : 'Invalid');
+                statusEl.className = 'subsystem-status ' + (isHealthy ? 'valid' : 'stale');
+            } else if (elementId === 'mirrorStatus') {
+                const isHealthy = subsystemState?.isSynchronized && !subsystemState?.driftDetected;
+                card.className = 'subsystem-card' + (isHealthy ? '' : ' warning');
+                statusEl.textContent = subsystemState?.driftDetected ? 'Drifted' : (subsystemState?.isSynchronized ? 'In Sync' : 'Syncing');
+                statusEl.className = 'subsystem-status ' + (isHealthy ? 'synced' : 'drifted');
+            } else if (elementId === 'downstreamStatus') {
+                const isHealthy = subsystemState?.healthySystems === subsystemState?.totalSystems;
+                card.className = 'subsystem-card' + (isHealthy ? '' : ' warning');
+                statusEl.textContent = isHealthy ? 'Healthy' : `${subsystemState?.healthySystems}/${subsystemState?.totalSystems}`;
+                statusEl.className = 'subsystem-status ' + (isHealthy ? 'healthy' : 'warning');
+            } else if (elementId === 'postingQueueStatus') {
+                const isHealthy = !subsystemState?.isStalled;
+                card.className = 'subsystem-card' + (isHealthy ? '' : ' error');
+                statusEl.textContent = subsystemState?.isStalled ? 'Stalled' : 'Active';
+                statusEl.className = 'subsystem-status ' + (isHealthy ? 'active' : 'stalled');
+            }
+        }
+        
+        function renderSentinelAlerts(alerts) {
+            const container = document.getElementById('sentinelAlertsList');
+            if (!alerts || alerts.length === 0) {
+                container.innerHTML = '<div class="no-alerts">No active alerts - Operations running normally</div>';
+                return;
+            }
+            container.innerHTML = alerts.map(alert => `
+                <div class="alert-item">
+                    <div class="alert-severity ${(alert.severity || 'info').toLowerCase()}"></div>
+                    <div class="alert-content">
+                        <div class="alert-condition">${alert.condition || 'Unknown'}</div>
+                        <div class="alert-time">${formatAlertTime(alert.raisedAt)}</div>
+                    </div>
+                    <button class="alert-action" onclick="acknowledgeAlert('${alert.id}')">ACK</button>
+                </div>
+            `).join('');
+        }
+        
+        function formatAlertTime(timestamp) {
+            if (!timestamp) return 'Just now';
+            return new Date(timestamp).toLocaleTimeString();
+        }
+        
+        // KRPT Listeners
+        async function loadKrptListeners() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.getKrptListenerStatus) {
+                    const status = await OmegaPortalSDK.getKrptListenerStatus().catch(() => null);
+                    if (status) {
+                        updateKrptListeners(status);
+                        return;
+                    }
+                }
+                updateKrptListeners(getDefaultKrptStatus());
+            } catch (error) {
+                console.warn('Could not load KRPT listeners:', error);
+                updateKrptListeners(getDefaultKrptStatus());
+            }
+        }
+        
+        function getDefaultKrptStatus() {
+            return {
+                vaultListener: 'Active',
+                settlementListener: 'Active',
+                complianceListener: 'Active',
+                ledgerListener: 'Active',
+                gfoListener: 'Active',
+                ullListener: 'Active'
+            };
+        }
+        
+        function updateKrptListeners(status) {
+            document.getElementById('krptVaultListener').textContent = status.vaultListener || 'Active';
+            document.getElementById('krptSettlementListener').textContent = status.settlementListener || 'Active';
+            document.getElementById('krptComplianceListener').textContent = status.complianceListener || 'Active';
+            document.getElementById('krptLedgerListener').textContent = status.ledgerListener || 'Active';
+            document.getElementById('krptGfoListener').textContent = status.gfoListener || 'Active';
+            document.getElementById('krptUllListener').textContent = status.ullListener || 'Active';
+        }
+        
+        // Ledger Convergence Loop - 6 Critical Signals
+        async function loadLedgerConvergence() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.getLedgerConvergenceStatus) {
+                    const status = await OmegaPortalSDK.getLedgerConvergenceStatus().catch(() => null);
+                    if (status) {
+                        updateLedgerConvergence(status);
+                        return;
+                    }
+                }
+                updateLedgerConvergence(getDefaultConvergenceStatus());
+            } catch (error) {
+                console.warn('Could not load ledger convergence:', error);
+                updateLedgerConvergence(getDefaultConvergenceStatus());
+            }
+        }
+        
+        function getDefaultConvergenceStatus() {
+            return {
+                ledgerProgression: 'GREEN',
+                noDuplication: 'GREEN',
+                bankAcks: 'GREEN',
+                errorBuckets: 'GREEN',
+                humanGates: 'GREEN',
+                auditArtifacts: 'GREEN'
+            };
+        }
+        
+        function updateLedgerConvergence(status) {
+            updateSignalCard('signalLedgerProgression', 'signalLedgerProgressionStatus', status.ledgerProgression);
+            updateSignalCard('signalNoDuplication', 'signalNoDuplicationStatus', status.noDuplication);
+            updateSignalCard('signalBankAcks', 'signalBankAcksStatus', status.bankAcks);
+            updateSignalCard('signalErrorBuckets', 'signalErrorBucketsStatus', status.errorBuckets);
+            updateSignalCard('signalHumanGates', 'signalHumanGatesStatus', status.humanGates);
+            updateSignalCard('signalAuditArtifacts', 'signalAuditArtifactsStatus', status.auditArtifacts);
+        }
+        
+        function updateSignalCard(cardId, statusId, signalStatus) {
+            const card = document.getElementById(cardId);
+            const statusEl = document.getElementById(statusId);
+            
+            statusEl.textContent = signalStatus || 'GREEN';
+            statusEl.className = 'signal-status ' + (signalStatus || 'GREEN').toLowerCase();
+            
+            if (signalStatus === 'RED') {
+                card.className = 'signal-card error';
+            } else if (signalStatus === 'YELLOW') {
+                card.className = 'signal-card warning';
+            } else {
+                card.className = 'signal-card';
+            }
+        }
+        
+        function toggleSentinelMode() {
+            sentinelLiveEnabled = !sentinelLiveEnabled;
+            const btn = document.getElementById('sentinelToggle');
+            if (sentinelLiveEnabled) {
+                btn.classList.add('active');
+                btn.innerHTML = '<span class="sentinel-pulse"></span> LIVE';
+                startSentinelMonitoring();
+                KoreUI.Toast.success('Sentinel Live Mode activated');
+            } else {
+                btn.classList.remove('active');
+                btn.innerHTML = 'PAUSED';
+                stopSentinelMonitoring();
+                KoreUI.Toast.info('Sentinel Live Mode paused');
+            }
+        }
+        
+        function changeSentinelMode(mode) {
+            currentSentinelMode = mode;
+            document.getElementById('sentinelModeBadge').textContent = mode;
+            KoreUI.Toast.info(`Sentinel mode changed to: ${mode}`);
+            loadSentinelLiveMode();
+        }
+        
+        function startSentinelMonitoring() {
+            if (sentinelMonitorInterval) clearInterval(sentinelMonitorInterval);
+            sentinelMonitorInterval = setInterval(() => {
+                if (sentinelLiveEnabled) loadSentinelLiveMode();
+            }, 5000);
+        }
+        
+        function stopSentinelMonitoring() {
+            if (sentinelMonitorInterval) {
+                clearInterval(sentinelMonitorInterval);
+                sentinelMonitorInterval = null;
+            }
+        }
+        
+        async function refreshSentinelAlerts() {
+            KoreUI.Toast.info('Refreshing Sentinel alerts...');
+            await loadSentinelLiveMode();
+        }
+        
+        async function acknowledgeAlert(alertId) {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.acknowledgeSentinelAlert) {
+                    await OmegaPortalSDK.acknowledgeSentinelAlert(alertId);
+                }
+                KoreUI.Toast.success('Alert acknowledged');
+                await loadSentinelLiveMode();
+            } catch (error) {
+                KoreUI.Toast.error('Failed to acknowledge alert: ' + error.message);
+            }
+        }
+        
+        // PHASE 3: Autonomous Repair Loop (Always On)
+        let autonomousRepairEnabled = true;
+        let repairLoopInterval = null;
+        
+        const RECOVERY_ACTIONS = {
+            'AUTH_CHAIN_STALE': 'RefreshAuthorityChain',
+            'MIRROR_DRIFT_DETECTED': 'ResyncMirror',
+            'DOWNSTREAM_NO_ACK': 'RetryDownstreamAck',
+            'POSTING_QUEUE_STALL': 'FlushPostingQueue',
+            'LICK_VERIFY_FAILED': 'RevalidateLICK',
+            'KRPT_VERIFY_FAILED': 'ReprocessKRPT',
+            'VAULT_BALANCE_MISMATCH': 'ReconcileVault',
+            'SETTLEMENT_TIMEOUT': 'RetrySettlement',
+            'COMPLIANCE_FAILURE': 'EscalateToOperator',
+            'ULL_BROADCAST_FAILURE': 'RetryULLBroadcast',
+            'LEDGER_RECONCILIATION_MISMATCH': 'ReconcileLedger',
+            'SERVICE_DEGRADED': 'RestartService',
+            'JOB_STALLED': 'RetryJob'
+        };
+        
+        async function runAutonomousRepairLoop() {
+            if (!autonomousRepairEnabled) return;
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.getSentinelMonitorState) {
+                    const state = await OmegaPortalSDK.getSentinelMonitorState().catch(() => null);
+                    if (state && state.activeAlerts && state.activeAlerts.length > 0) {
+                        for (const alert of state.activeAlerts) {
+                            const recoveryAction = RECOVERY_ACTIONS[alert.condition];
+                            if (recoveryAction && alert.severity !== 'critical' && alert.severity !== 'emergency') {
+                                await executeAutonomousRecovery(alert.condition, recoveryAction);
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.warn('Autonomous repair loop error:', error);
+            }
+        }
+        
+        async function executeAutonomousRecovery(condition, action) {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.executeRecoveryAction) {
+                    await OmegaPortalSDK.executeRecoveryAction({
+                        condition: condition,
+                        action: action,
+                        autonomous: true,
+                        context: 'operations',
+                        timestamp: new Date().toISOString()
+                    });
+                    console.log(`Autonomous recovery executed: ${action} for ${condition}`);
+                }
+            } catch (error) {
+                console.warn(`Autonomous recovery failed for ${condition}:`, error);
+            }
+        }
+        
+        function startAutonomousRepairLoop() {
+            if (repairLoopInterval) clearInterval(repairLoopInterval);
+            repairLoopInterval = setInterval(runAutonomousRepairLoop, 30000);
+        }
+        
+        // PHASE 4: Governance & Audit Mode (T+7 onward)
+        let governanceAuditEnabled = true;
+        let auditInterval = null;
+        
+        async function runGovernanceAudit() {
+            if (!governanceAuditEnabled) return;
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.generateAuditReport) {
+                    const auditReport = await OmegaPortalSDK.generateAuditReport({
+                        scope: 'operations',
+                        includeCompliance: true,
+                        includeGovernance: true,
+                        includeLedgerReconciliation: true,
+                        includeServiceHealth: true,
+                        includeJobAudit: true,
+                        period: 'T+7'
+                    }).catch(() => null);
+                    if (auditReport) {
+                        console.log('Operations governance audit completed:', auditReport.summary);
+                    }
+                }
+            } catch (error) {
+                console.warn('Governance audit error:', error);
+            }
+        }
+        
+        function startGovernanceAudit() {
+            if (auditInterval) clearInterval(auditInterval);
+            auditInterval = setInterval(runGovernanceAudit, 3600000);
+        }
+        
+        // PHASE 5: Genesis-Delta (Optional but Inevitable)
+        async function executeGenesisDelta() {
+            showLoading('Executing Genesis-Delta migration...');
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined' && OmegaPortalSDK.executeGenesisDelta) {
+                    const result = await OmegaPortalSDK.executeGenesisDelta({
+                        gfoOperations: 16,
+                        tailOperations: ['FORCED_INDEX_RESET', 'FORCED_NODE_RECALIBRATE', 'FORCED_FINALIZE'],
+                        crossLayerLock: true,
+                        ullBroadcast: true,
+                        sentinelArmed: true,
+                        krptListening: true,
+                        lickValidationOnly: true,
+                        context: 'operations'
+                    });
+                    showResult(result);
+                    KoreUI.Toast.success('Genesis-Delta executed successfully');
+                }
+            } catch (error) {
+                KoreUI.Toast.error('Genesis-Delta failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Initialize all phases
+        startAutonomousRepairLoop();
+        startGovernanceAudit();
+        loadSentinelLiveMode();
+        startSentinelMonitoring();
     </script>
 </body>
 </html>
