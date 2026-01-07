@@ -1,0 +1,145 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "koreone-card-issuance.fullname" . }}
+  labels:
+    {{- include "koreone-card-issuance.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "koreone-card-issuance.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "koreone-card-issuance.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: {{ .Values.env.ASPNETCORE_ENVIRONMENT | quote }}
+            - name: ASPNETCORE_URLS
+              value: {{ .Values.env.ASPNETCORE_URLS | quote }}
+            - name: PROGRAM_CODE
+              value: {{ .Values.env.PROGRAM_CODE | quote }}
+            - name: SCHEME
+              value: {{ .Values.env.SCHEME | quote }}
+            - name: PRODUCT_TIER
+              value: {{ .Values.env.PRODUCT_TIER | quote }}
+            - name: DAMPENING_WINDOW_HOURS
+              value: {{ .Values.env.DAMPENING_WINDOW_HOURS | quote }}
+            - name: BLOCKCHAIN_MODE
+              value: {{ .Values.env.BLOCKCHAIN_MODE | quote }}
+            - name: Database__Host
+              value: {{ .Values.database.host | quote }}
+            - name: Database__Port
+              value: {{ .Values.database.port | quote }}
+            - name: Database__Name
+              value: {{ .Values.database.name | quote }}
+            - name: Database__Schema
+              value: {{ .Values.database.schema | quote }}
+            - name: Database__SslMode
+              value: {{ .Values.database.sslMode | quote }}
+            - name: Redis__Host
+              value: {{ .Values.redis.host | quote }}
+            - name: Redis__Port
+              value: {{ .Values.redis.port | quote }}
+            - name: Redis__Ssl
+              value: {{ .Values.redis.ssl | quote }}
+            - name: ServiceBus__Namespace
+              value: {{ .Values.serviceBus.namespace | quote }}
+            - name: ServiceBus__TopicName
+              value: {{ .Values.serviceBus.topicName | quote }}
+            - name: ServiceBus__SubscriptionName
+              value: {{ .Values.serviceBus.subscriptionName | quote }}
+            - name: CosmosDb__Endpoint
+              value: {{ .Values.cosmosDb.endpoint | quote }}
+            - name: CosmosDb__DatabaseName
+              value: {{ .Values.cosmosDb.databaseName | quote }}
+            - name: CosmosDb__ContainerName
+              value: {{ .Values.cosmosDb.containerName | quote }}
+            - name: Grpc__Enabled
+              value: {{ .Values.grpc.enabled | quote }}
+            - name: Grpc__Reflection
+              value: {{ .Values.grpc.reflection | quote }}
+            - name: Sentinel__Enabled
+              value: {{ .Values.sentinel.enabled | quote }}
+            - name: Sentinel__HumanGateActor
+              value: {{ .Values.sentinel.humanGateActor | quote }}
+            - name: Sentinel__EscalationMode
+              value: {{ .Values.sentinel.escalationMode | quote }}
+            - name: Sentinel__DampeningWindowHours
+              value: {{ .Values.sentinel.dampeningWindowHours | quote }}
+            - name: Processor__Enabled
+              value: {{ .Values.processor.enabled | quote }}
+            - name: Processor__Endpoint
+              value: {{ .Values.processor.endpoint | quote }}
+            - name: Processor__Timeout
+              value: {{ .Values.processor.timeout | quote }}
+          {{- if .Values.secrets.enabled }}
+          envFrom:
+            - secretRef:
+                name: {{ include "koreone-card-issuance.fullname" . }}-secrets
+          {{- end }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.secrets.enabled }}
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.secrets.enabled }}
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.secrets.secretProviderClass }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
