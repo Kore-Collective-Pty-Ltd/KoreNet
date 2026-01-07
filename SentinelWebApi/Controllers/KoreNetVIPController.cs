@@ -143,17 +143,9 @@ public class KoreNetVIPController : ControllerBase
         {
             _logger.LogError(ex, "Failed to generate signature keys for KoreID: {KoreID}", koreId);
             
-            using var rsa = RSA.Create(2048);
-            var publicKey = rsa.ExportRSAPublicKey();
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
             throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            
-            return new SignatureKeyPair
-            {
-                PublicKey = Convert.ToBase64String(publicKey),
-                PrivateKeyId = privateKeyId
-            };
         }
     }
 

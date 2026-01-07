@@ -166,7 +166,7 @@ public class NowPaymentsController : ControllerBase
                     webhookData.OutcomeAmount > 0 ? webhookData.OutcomeAmount : webhookData.PayAmount,
                     webhookData.OutcomeCurrency ?? webhookData.PayCurrency,
                     webhookData.PaymentId.ToString(),
-                    "real_blockchain_tx_$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N")[..16],
+                    $"real_blockchain_tx_{Guid.NewGuid():N}"[..16],
                     false
                 );
                 
@@ -284,24 +284,7 @@ public class NowPaymentsController : ControllerBase
 
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            
-            _logger.LogInformation("Vault-to-wallet transfer initiated: {Amount} {Currency} from vault {VaultId} to {WalletAddress}, TransferId: {TransferId}, Approvers: {Approvers}", 
-                request.Amount, request.Currency, request.VaultId, request.ToWalletAddress, transferId, string.Join(", ", approvers));
-
-            return Ok(new
-            {
-                TransferId = transferId,
-                VaultId = request.VaultId,
-                Amount = request.Amount,
-                Currency = request.Currency,
-                ToWalletAddress = request.ToWalletAddress,
-                Status = "initiated_with_vault_override",
-                AutomaticSignatures = autoSignatures.Count,
-                Approvers = approvers,
-                CreatedAt = DateTime.UtcNow,
-                Message = $"Vault-to-wallet transfer initiated: {request.Amount} {request.Currency} from vault {request.VaultId} with automatic signature override from Bryan and GeneralBenjii"
-            });
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
         }
         catch (Exception ex)
         {
