@@ -51,32 +51,7 @@ public class ChatController : ControllerBase
         {
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            
-            _logger.LogInformation("Starting 10-minute Sentinel Personas introduction video generation with job ID: {JobId}", jobId);
-
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    var videoUrl = await videoService.GeneratePersonaIntroVideoAsync(jobId);
-                    _logger.LogInformation("Video generation completed for job {JobId}: {VideoUrl}", jobId, videoUrl);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Background video generation failed for job {JobId}", jobId);
-                }
-            });
-
-            return Accepted(new { 
-                jobId = jobId,
-                status = "Processing",
-                estimatedCompletion = DateTime.UtcNow.AddMinutes(2),
-                description = "10-minute corporate introduction video featuring all 7 Sentinel personas with banking integrity oath",
-                personas = new[] { "Bryan Fury", "The Trickster", "The Dominatrix", "The Scribe", "Frontliners", "Hardkore Team", "Oracle" },
-                checkStatusUrl = $"/api/chat/video/status/{jobId}",
-                note = "Video generation in progress. Use checkStatusUrl to monitor progress."
-            });
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
         }
         catch (Exception ex)
         {
