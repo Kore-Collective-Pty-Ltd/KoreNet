@@ -187,6 +187,11 @@ builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransacti
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
 
+// Dashboard services and repositories for transaction case tracking (Dashboard schema v1.0)
+builder.Services.AddScoped<Fabric.Data.Repositories.Dashboard.ITransactionCaseRepository, Fabric.Data.Repositories.Dashboard.TransactionCaseRepository>();
+builder.Services.AddScoped<Fabric.Data.Repositories.Dashboard.IEscalationEventRepository, Fabric.Data.Repositories.Dashboard.EscalationEventRepository>();
+builder.Services.AddScoped<KoreNet.API.Services.Dashboard.IDashboardService, KoreNet.API.Services.Dashboard.DashboardService>();
+
 builder.Services.AddScoped<IBondManagementService, BondManagementService>();
 builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
 builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
