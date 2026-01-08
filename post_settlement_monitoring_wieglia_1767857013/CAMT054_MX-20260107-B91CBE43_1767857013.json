@@ -1,0 +1,144 @@
+{
+  "BkToCstmrDbtCdtNtfctn": {
+    "GrpHdr": {
+      "MsgId": "CAMT054-MX-20260107-B91CBE43-1767857013",
+      "CreDtTm": "2026-01-08T07:23:33.890809+00:00",
+      "MsgPgntn": {
+        "PgNb": "1",
+        "LastPgInd": true
+      }
+    },
+    "Ntfctn": {
+      "Id": "NTFCTN-1767857013",
+      "CreDtTm": "2026-01-08T07:23:33.890809+00:00",
+      "Acct": {
+        "Id": {
+          "IBAN": "NL12ABNA0555670082"
+        },
+        "Tp": {
+          "Cd": "CACC"
+        },
+        "Ccy": "EUR",
+        "Nm": "Wieglia Beheer B.V.",
+        "Svcr": {
+          "FinInstnId": {
+            "BICFI": "ABNANL2A",
+            "Nm": "ABN AMRO Bank N.V."
+          }
+        }
+      },
+      "Ntry": [
+        {
+          "NtryRef": "MX-20260107-B91CBE43",
+          "Amt": {
+            "Ccy": "EUR",
+            "value": 40000000.0
+          },
+          "CdtDbtInd": "CRDT",
+          "Sts": "BOOK",
+          "BookgDt": {
+            "DtTm": "2026-01-08T07:23:33.890809+00:00"
+          },
+          "ValDt": {
+            "Dt": "2026-01-08"
+          },
+          "BkTxCd": {
+            "Domn": {
+              "Cd": "PMNT",
+              "Fmly": {
+                "Cd": "RCDT",
+                "SubFmlyCd": "ESCT"
+              }
+            }
+          },
+          "NtryDtls": [
+            {
+              "TxDtls": [
+                {
+                  "Refs": {
+                    "MsgId": "MX-MSG-8A0FA279F6B9",
+                    "AcctSvcrRef": "MX-20260107-B91CBE43",
+                    "PmtInfId": "KORE-TXN-9A00C897-26010712",
+                    "InstrId": "DEUTSCHE-WIEGLIA-40M-MX-T0",
+                    "EndToEndId": "43bdf17b-511c-45a3-b7da-050ff759530d",
+                    "UETR": "43bdf17b-511c-45a3-b7da-050ff759530d"
+                  },
+                  "Amt": {
+                    "Ccy": "EUR",
+                    "value": 40000000.0
+                  },
+                  "CdtDbtInd": "CRDT",
+                  "RltdPties": {
+                    "Dbtr": {
+                      "Nm": "Kore Collective Pty Ltd - Deutsche Bank Treasury",
+                      "PstlAdr": {
+                        "Ctry": "DE"
+                      }
+                    },
+                    "DbtrAcct": {
+                      "Id": {
+                        "IBAN": "DE89370400440532013000"
+                      }
+                    },
+                    "Cdtr": {
+                      "Nm": "Wieglia Beheer B.V.",
+                      "PstlAdr": {
+                        "Ctry": "NL"
+                      }
+                    },
+                    "CdtrAcct": {
+                      "Id": {
+                        "IBAN": "NL12ABNA0555670082"
+                      }
+                    }
+                  },
+                  "RltdAgts": {
+                    "DbtrAgt": {
+                      "FinInstnId": {
+                        "BICFI": "DEUTDEFFXXX",
+                        "Nm": "Deutsche Bank AG"
+                      }
+                    },
+                    "CdtrAgt": {
+                      "FinInstnId": {
+                        "BICFI": "ABNANL2A",
+                        "Nm": "ABN AMRO Bank N.V."
+                      }
+                    }
+                  },
+                  "RmtInf": {
+                    "Ustrd": [
+                      "KoreID: KORE-TXN-9A00C897-26010712",
+                      "Reference: DEUTSCHE-WIEGLIA-40M-MX-T0",
+                      "TREASURY BALANCE SHEET TRANSFER - T+0 SETTLEMENT"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "koreMetadata": {
+    "koreId": "KORE-TXN-9A00C897-26010712",
+    "uetr": "43bdf17b-511c-45a3-b7da-050ff759530d",
+    "transferId": "MX-20260107-B91CBE43",
+    "releaseCodes": {
+      "certificateHash": "CERT-805A9ACFF2A147AF",
+      "settlementTransactionId": "KESF-20260107123324-4a9aac64-2dd7-423a-b560-ae347df4efa3",
+      "releaseId": "REL-20260107123324-153344D0",
+      "complianceCertificateNumber": "CC-20260107123324-29eeb99a-2b56-4ab2-8c0d-1ae497d44c1b",
+      "primaryPID": "PID-P-D1FFC282ECEA",
+      "secondaryPID": "PID-S-B054EF43ED04",
+      "verificationHash": "d162caa9ab446df5c30b4aa2863f3a88ab07ec7a7a3aef437ede9ba2aaa07b7c",
+      "escrowContractAddress": "0xb5d8507c04eb4ab1ab030677832cd9ff",
+      "blockchainAnchorHash": "0x0e0f82209be6519d850d5f3e5cb45231f40404c8f954c2efdd24c3501d9c0057",
+      "treasuryAuthCode": "TREAS-AUTH-0FFAF8A2",
+      "mxMessageId": "MX-MSG-8A0FA279F6B9"
+    },
+    "settlementType": "T+0",
+    "messageFormat": "ISO20022_MX_CAMT054"
+  }
+}
