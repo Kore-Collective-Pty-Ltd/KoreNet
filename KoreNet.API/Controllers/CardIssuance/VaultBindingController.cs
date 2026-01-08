@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.CardIssuance.Services;
+using CardIssuanceSvc = Fabric.Data.Services.CardIssuance;
 
 namespace KoreNet.API.Controllers.CardIssuance
 {
@@ -17,11 +17,11 @@ namespace KoreNet.API.Controllers.CardIssuance
     [Authorize]
     public class VaultBindingController : ControllerBase
     {
-        private readonly IVaultInstrumentBindingService _vaultBindingService;
+        private readonly CardIssuanceSvc.IVaultInstrumentBindingService _vaultBindingService;
         private readonly ILogger<VaultBindingController> _logger;
 
         public VaultBindingController(
-            IVaultInstrumentBindingService vaultBindingService,
+            CardIssuanceSvc.IVaultInstrumentBindingService vaultBindingService,
             ILogger<VaultBindingController> logger)
         {
             _vaultBindingService = vaultBindingService;
@@ -33,7 +33,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Default spending state is HARD_BLOCK until activation.
         /// </summary>
         [HttpPost("{vaultId}/cards/{cardId}/bind")]
-        [ProducesResponseType(typeof(BindCardToVaultResult), 201)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.BindCardToVaultResult), 201)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -41,7 +41,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Binding card {CardId} to vault {VaultId}", cardId, vaultId);
 
-            var serviceRequest = new BindCardToVaultRequest
+            var serviceRequest = new CardIssuanceSvc.BindCardToVaultRequest
             {
                 ExternalCardId = cardId,
                 VaultId = vaultId,
@@ -79,7 +79,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Activate a vault binding. Starts the 72-hour dampening window.
         /// </summary>
         [HttpPost("{vaultId}/bindings/{bindingId}/activate")]
-        [ProducesResponseType(typeof(ActivateVaultBindingResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.ActivateVaultBindingResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -87,7 +87,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Activating vault binding {BindingId}", bindingId);
 
-            var serviceRequest = new ActivateVaultBindingRequest
+            var serviceRequest = new CardIssuanceSvc.ActivateVaultBindingRequest
             {
                 BindingId = bindingId,
                 LickSignature = request.LickSignature,
@@ -117,7 +117,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Freeze a vault binding.
         /// </summary>
         [HttpPost("{vaultId}/bindings/{bindingId}/freeze")]
-        [ProducesResponseType(typeof(FreezeVaultBindingResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.FreezeVaultBindingResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -125,7 +125,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Freezing vault binding {BindingId}: {Reason}", bindingId, request.Reason);
 
-            var serviceRequest = new FreezeVaultBindingRequest
+            var serviceRequest = new CardIssuanceSvc.FreezeVaultBindingRequest
             {
                 BindingId = bindingId,
                 Reason = request.Reason,
@@ -157,7 +157,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Unfreeze a vault binding.
         /// </summary>
         [HttpPost("{vaultId}/bindings/{bindingId}/unfreeze")]
-        [ProducesResponseType(typeof(UnfreezeVaultBindingResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.UnfreezeVaultBindingResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -165,7 +165,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Unfreezing vault binding {BindingId}", bindingId);
 
-            var serviceRequest = new UnfreezeVaultBindingRequest
+            var serviceRequest = new CardIssuanceSvc.UnfreezeVaultBindingRequest
             {
                 BindingId = bindingId,
                 Reason = request.Reason,
@@ -196,7 +196,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Unbind a card from a vault.
         /// </summary>
         [HttpPost("{vaultId}/bindings/{bindingId}/unbind")]
-        [ProducesResponseType(typeof(UnbindCardFromVaultResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.UnbindCardFromVaultResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -204,7 +204,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Unbinding card from vault, binding {BindingId}: {Reason}", bindingId, request.Reason);
 
-            var serviceRequest = new UnbindCardFromVaultRequest
+            var serviceRequest = new CardIssuanceSvc.UnbindCardFromVaultRequest
             {
                 BindingId = bindingId,
                 Reason = request.Reason,
@@ -235,7 +235,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Get vault binding status.
         /// </summary>
         [HttpGet("{vaultId}/bindings/{bindingId}")]
-        [ProducesResponseType(typeof(VaultBindingStatusResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.VaultBindingStatusResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
         public async Task<IActionResult> GetVaultBindingStatus(string vaultId, long bindingId)
         {
@@ -255,14 +255,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Update spending state for a binding.
         /// </summary>
         [HttpPut("{vaultId}/bindings/{bindingId}/spending-state")]
-        [ProducesResponseType(typeof(UpdateSpendingStateResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.UpdateSpendingStateResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> UpdateSpendingState(string vaultId, long bindingId, [FromBody] UpdateSpendingStateApiRequest request)
         {
             _logger.LogInformation("Updating spending state for binding {BindingId} to {NewState}", bindingId, request.NewSpendingState);
 
-            var serviceRequest = new UpdateSpendingStateRequest
+            var serviceRequest = new CardIssuanceSvc.UpdateSpendingStateRequest
             {
                 BindingId = bindingId,
                 NewSpendingState = request.NewSpendingState,
@@ -293,14 +293,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Apply a limits profile to a binding.
         /// </summary>
         [HttpPost("{vaultId}/bindings/{bindingId}/limits")]
-        [ProducesResponseType(typeof(ApplyLimitsProfileResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.ApplyLimitsProfileResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> ApplyLimitsProfile(string vaultId, long bindingId, [FromBody] ApplyLimitsProfileApiRequest request)
         {
             _logger.LogInformation("Applying limits profile {LimitsProfileId} to binding {BindingId}", request.LimitsProfileId, bindingId);
 
-            var serviceRequest = new ApplyLimitsProfileRequest
+            var serviceRequest = new CardIssuanceSvc.ApplyLimitsProfileRequest
             {
                 BindingId = bindingId,
                 LimitsProfileId = request.LimitsProfileId,
@@ -330,14 +330,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Configure auto-topup for a binding.
         /// </summary>
         [HttpPut("{vaultId}/bindings/{bindingId}/auto-topup")]
-        [ProducesResponseType(typeof(ConfigureAutoTopupResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.ConfigureAutoTopupResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> ConfigureAutoTopup(string vaultId, long bindingId, [FromBody] ConfigureAutoTopupApiRequest request)
         {
             _logger.LogInformation("Configuring auto-topup for binding {BindingId}", bindingId);
 
-            var serviceRequest = new ConfigureAutoTopupRequest
+            var serviceRequest = new CardIssuanceSvc.ConfigureAutoTopupRequest
             {
                 BindingId = bindingId,
                 Enabled = request.Enabled,
