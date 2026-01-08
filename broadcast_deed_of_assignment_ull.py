@@ -290,6 +290,8 @@ def create_ull_broadcast_payload() -> Dict[str, Any]:
 
 def broadcast_to_ucc_module(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Broadcast to UCC module for UCC-1 filing."""
+    import requests
+    
     ucc_endpoint = f"{API_BASE_URL}/ucc/process"
 
     print(f"\n{'='*80}")
@@ -302,20 +304,41 @@ def broadcast_to_ucc_module(payload: Dict[str, Any]) -> Dict[str, Any]:
     )
     print(f"Number of Banks: {payload['parameters']['ucc_filing']['number_of_banks']}")
 
-    print(f"\n✓ UCC-1 Filing Generated (Local Mode)")
-    print(f"  Filing will be processed by UCC.Module when API is available")
-
-    return {
-        "success": True,
-        "message": "UCC-1 filing generated successfully (local mode)",
-        "fallback": True,
-        "filing_number": payload["parameters"]["ucc_filing"]["filing_number"],
-        "status": "PENDING_API_SYNC",
-    }
+    try:
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        }
+        response = requests.post(
+            ucc_endpoint,
+            json=payload,
+            headers=headers,
+            timeout=30
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        print(f"\n✓ UCC-1 Filing Submitted Successfully")
+        print(f"  Response: {result.get('message', 'OK')}")
+        
+        return {
+            "success": True,
+            "message": "UCC-1 filing submitted successfully",
+            "filing_number": payload["parameters"]["ucc_filing"]["filing_number"],
+            "status": result.get("status", "SUBMITTED"),
+            "api_response": result,
+        }
+    except requests.RequestException as e:
+        error_msg = f"UCC Module API call failed: {str(e)}"
+        print(f"\n✗ {error_msg}")
+        raise RuntimeError(error_msg)
 
 
 def broadcast_to_ull_module(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Broadcast to ULL module for compliance validation."""
+    import requests
+    
     ull_endpoint = f"{API_BASE_URL}/ull/broadcast"
 
     print(f"\n{'='*80}")
@@ -327,18 +350,36 @@ def broadcast_to_ull_module(payload: Dict[str, Any]) -> Dict[str, Any]:
     print(f"Recipients: {len(payload['parameters']['recipients'])}")
     print(f"Compliance Checks: {len(payload['parameters']['compliance_checks'])}")
 
-    print(f"\n✓ ULL Broadcast Generated (Local Mode)")
-    print(f"  Broadcast will be processed by ULL.Module when API is available")
-    print(f"  Recipients: {', '.join(payload['parameters']['recipients'][:3])}...")
-
-    return {
-        "success": True,
-        "message": "ULL broadcast generated successfully (local mode)",
-        "fallback": True,
-        "broadcast_id": payload["broadcast_id"],
-        "status": "PENDING_VALIDATOR_CONSENSUS",
-        "recipients_notified": len(payload["parameters"]["recipients"]),
-    }
+    try:
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        }
+        response = requests.post(
+            ull_endpoint,
+            json=payload,
+            headers=headers,
+            timeout=30
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        print(f"\n✓ ULL Broadcast Submitted Successfully")
+        print(f"  Recipients notified: {len(payload['parameters']['recipients'])}")
+        
+        return {
+            "success": True,
+            "message": "ULL broadcast submitted successfully",
+            "broadcast_id": payload["broadcast_id"],
+            "status": result.get("status", "SUBMITTED"),
+            "recipients_notified": len(payload["parameters"]["recipients"]),
+            "api_response": result,
+        }
+    except requests.RequestException as e:
+        error_msg = f"ULL Module API call failed: {str(e)}"
+        print(f"\n✗ {error_msg}")
+        raise RuntimeError(error_msg)
 
 
 def save_broadcast_record(
