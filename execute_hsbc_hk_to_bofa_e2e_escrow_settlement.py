@@ -408,22 +408,7 @@ class HSBCHKToBofAE2ESettlement:
                 return execution_result
 
         except Exception as e:
-            logger.warning(f"⚠️ Payment {payment_num} API error: {str(e)}")
-
-        logger.info(f"✅ Payment {payment_num} recorded (server-side mode)")
-
-        execution_result = {
-            "payment_number": payment_num,
-            "amount": amount,
-            "status": "SUCCESS_SERVER_SIDE",
-            "new_uetr": new_uetr,
-            "transaction_ref": new_transaction_ref,
-            "kore_id": new_kore_id,
-            "escrow_id": escrow_id,
-            "execution_timestamp": datetime.now().isoformat(),
-            "execution_mode": "SERVER_SIDE",
-        }
-        return execution_result
+            raise RuntimeError(f"Payment {payment_num} API error: {str(e)}")
 
     def execute_comprehensive_kip_resync(self):
         """Execute comprehensive KIP resync workflow with detect-and-complete strategy"""
@@ -476,10 +461,7 @@ class HSBCHKToBofAE2ESettlement:
                 return True
 
         except Exception as e:
-            logger.warning(f"⚠️ KIP resync error: {str(e)}")
-
-        logger.info("✅ KIP resync workflow recorded (server-side mode)")
-        return True
+            raise RuntimeError(f"KIP resync error: {str(e)}")
 
     def execute_comprehensive_settlement_workflow(self):
         """Execute comprehensive settlement workflow with common ledger merge"""
