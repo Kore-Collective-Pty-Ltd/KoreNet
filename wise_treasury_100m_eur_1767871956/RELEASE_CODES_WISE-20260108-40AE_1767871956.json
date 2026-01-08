@@ -1,0 +1,10 @@
+{
+  "certificate_hash": "6e6dc4a83eeaa349d816c809156b2bec",
+  "settlement_transaction_id": "KESF-20260108-9ca47a36043f",
+  "release_id": "REL-20260108113236-C66F2BA4",
+  "compliance_certificate_number": "CC-20260108-71f02930",
+  "pid_primary": "PID1-E07A461D0E70",
+  "pid_secondary": "PID2-49282750DC92",
+  "treasury_auth_code": "TAC-9E439A4F",
+  "verification_hash": "4b7e2f2d98aec9ca196e60df7263402ab1e5698c"
+}
