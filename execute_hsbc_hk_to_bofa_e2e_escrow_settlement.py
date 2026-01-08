@@ -297,10 +297,7 @@ class HSBCHKToBofAE2ESettlement:
                 )
 
         except Exception as e:
-            logger.warning(f"⚠️ Credit line broadcast error: {str(e)}")
-
-        logger.info("✅ Credit line broadcast recorded (server-side mode)")
-        return True
+            raise RuntimeError(f"Credit line broadcast failed: {str(e)}")
 
     def execute_payment_redirection(self, payment):
         """Execute individual payment redirection with full e2e escrow settlement"""
@@ -505,10 +502,7 @@ class HSBCHKToBofAE2ESettlement:
                 return True
 
         except Exception as e:
-            logger.warning(f"⚠️ Settlement workflow error: {str(e)}")
-
-        logger.info("✅ Settlement workflow recorded (server-side mode)")
-        return True
+            raise RuntimeError(f"Settlement workflow failed: {str(e)}")
 
     def broadcast_ull_completion(self):
         """Broadcast completion to ULL and all systems"""
@@ -556,10 +550,7 @@ class HSBCHKToBofAE2ESettlement:
                 return True
 
         except Exception as e:
-            logger.warning(f"⚠️ ULL broadcast error: {str(e)}")
-
-        logger.info("✅ ULL broadcast recorded (server-side mode)")
-        return True
+            raise RuntimeError(f"ULL broadcast failed: {str(e)}")
 
     def generate_comprehensive_pdf_documentation(self):
         """Generate comprehensive PDF documentation for all redirected payments"""
