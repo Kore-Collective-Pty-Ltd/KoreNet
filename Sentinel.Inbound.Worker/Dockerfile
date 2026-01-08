@@ -9,6 +9,7 @@ COPY ["Sentinel.Inbound.Worker/Sentinel.Inbound.Worker.csproj", "Sentinel.Inboun
 COPY ["Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj", "Sentinel.Inbound.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 RUN dotnet restore "Sentinel.Inbound.Worker/Sentinel.Inbound.Worker.csproj"
 
@@ -16,6 +17,7 @@ COPY Sentinel.Inbound.Worker/ Sentinel.Inbound.Worker/
 COPY Sentinel.Inbound.Module/ Sentinel.Inbound.Module/
 COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
+COPY Fabric.Data/ Fabric.Data/
 
 WORKDIR "/src/Sentinel.Inbound.Worker"
 RUN dotnet build "Sentinel.Inbound.Worker.csproj" -c $BUILD_CONFIGURATION -o /app/build
