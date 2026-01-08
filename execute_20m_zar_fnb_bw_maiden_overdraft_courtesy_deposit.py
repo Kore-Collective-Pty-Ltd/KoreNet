@@ -692,8 +692,7 @@ class BWMaidenOverdraftWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Orchestrator API call failed: {e}")
-            api_response = {"simulated": True, "status": "INITIALIZED"}
+            raise RuntimeError(f"Orchestrator API call failed: {e}")
 
         return {
             "status": "COMPLETED",
@@ -737,8 +736,7 @@ class BWMaidenOverdraftWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Escrow API call failed: {e}")
-            api_response = {"simulated": True, "status": "CREATED"}
+            raise RuntimeError(f"Escrow API call failed: {e}")
 
         return {
             "status": "COMPLETED",
@@ -783,8 +781,7 @@ class BWMaidenOverdraftWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Overdraft API call failed: {e}")
-            api_response = {"simulated": True, "status": "ADDED"}
+            raise RuntimeError(f"Overdraft API call failed: {e}")
 
         return {
             "status": "COMPLETED",
@@ -839,8 +836,7 @@ class BWMaidenOverdraftWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Transfer API call failed: {e}")
-            api_response = {"simulated": True, "status": "EXECUTED"}
+            raise RuntimeError(f"Transfer API call failed: {e}")
 
         return {
             "status": "COMPLETED",
@@ -894,8 +890,7 @@ class BWMaidenOverdraftWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Account Sync API call failed: {e}")
-            api_response = {"simulated": True, "status": "MERGED"}
+            raise RuntimeError(f"Account Sync API call failed: {e}")
 
         return {
             "status": "COMPLETED",
@@ -950,8 +945,7 @@ class BWMaidenOverdraftWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Ledger Merge API call failed: {e}")
-            api_response = {"simulated": True, "status": "MERGED"}
+            raise RuntimeError(f"Ledger Merge API call failed: {e}")
 
         return {
             "status": "COMPLETED",
@@ -997,8 +991,7 @@ class BWMaidenOverdraftWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"CoreLedger API call failed: {e}")
-            api_response = {"simulated": True, "status": "PUBLISHED"}
+            raise RuntimeError(f"CoreLedger API call failed: {e}")
 
         return {
             "status": "COMPLETED",
@@ -1045,13 +1038,13 @@ class BWMaidenOverdraftWorkflow:
                     json=target_payload,
                     timeout=15,
                 )
+                response.raise_for_status()
                 broadcast_results[target] = {
-                    "status": "BROADCASTED" if response.status_code == 200 else "SIMULATED",
+                    "status": "BROADCASTED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
-                logger.warning(f"ULL broadcast to {target} failed: {e}")
-                broadcast_results[target] = {"status": "SIMULATED", "error": str(e)}
+                raise RuntimeError(f"ULL broadcast to {target} failed: {e}")
 
         return {
             "status": "COMPLETED",
@@ -1096,8 +1089,7 @@ class BWMaidenOverdraftWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Release workflow API call failed: {e}")
-            api_response = {"simulated": True, "status": "RELEASED"}
+            raise RuntimeError(f"Release workflow API call failed: {e}")
 
         return {
             "status": "COMPLETED",

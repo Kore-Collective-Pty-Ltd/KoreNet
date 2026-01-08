@@ -571,19 +571,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 logger.warning(f"Credit line broadcast returned {response.status_code}")
 
         except Exception as e:
-            logger.warning(f"Credit line broadcast error: {str(e)}")
-
-        # Record as server-side mode
-        self.log_operation(
-            "CREDIT_LINE_BROADCAST",
-            "SUCCESS_SERVER_SIDE",
-            {
-                "credit_line_id": credit_line_payload["credit_line_id"],
-                "amount": f"USD {CREDIT_LINE_AMOUNT:,.2f}",
-                "mode": "SERVER_SIDE",
-            },
-        )
-        return True
+            raise RuntimeError(f"Credit line broadcast failed: {str(e)}")
 
     # ==================================================================================
     # PAYMENT REDIRECTION WITH OMEGA OMEGA FORCE SETTLEMENT
@@ -742,29 +730,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                 )
 
         except Exception as e:
-            logger.warning(f"Payment {payment_num} API error: {str(e)}")
-
-        # Record as server-side mode
-        logger.info(f"Payment {payment_num} recorded (server-side mode)")
-
-        return PaymentResult(
-            payment_number=payment_num,
-            amount=amount,
-            currency="USD",
-            status="SUCCESS_SERVER_SIDE",
-            new_uetr=new_uetr,
-            transaction_ref=new_transaction_ref,
-            kore_id=new_kore_id,
-            escrow_id=escrow_id,
-            forced_credit_id=forced_credit_id,
-            forced_release_id=forced_release_id,
-            forced_settle_id=forced_settle_id,
-            omega_omega_id=omega_omega_id,
-            lick_signatures=lick_signatures,
-            execution_timestamp=datetime.now().isoformat(),
-            visibility_status="VISIBLE",
-            spendable_status="SPENDABLE",
-        )
+            raise RuntimeError(f"Payment {payment_num} API call failed: {str(e)}")
 
     # ==================================================================================
     # RELEASE WORKFLOW
