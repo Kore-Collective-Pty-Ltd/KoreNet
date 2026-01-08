@@ -1,0 +1,86 @@
+
+================================================================================
+                         PAYMENT SLIP / REMITTANCE ADVICE
+================================================================================
+                              KORE COLLECTIVE PTY LTD
+                    70 Kruger Street, President Park AH, Midrand
+                              Gauteng, 1685, South Africa
+                          Registration: 2020/118214/07
+================================================================================
+
+PAYMENT REFERENCE: WISE-20260107-B22F
+KOREID: KORE-TXN-8269D2F2-26010711
+UETR: 96FF52FE-B383-4430-963F-AF2E63B1B2B7
+TRN: TRN-20260107-68E813
+DATE: 2026-01-07 11:23:05 UTC
+
+--------------------------------------------------------------------------------
+                              PAYMENT DETAILS
+--------------------------------------------------------------------------------
+
+Amount:                     EUR 59,000,000.00
+Settlement Type:            T+0 Flash Settlement
+Routing Method:             WISE TREASURY TRANSFER
+Risk Classification:        INTERNATIONAL
+
+--------------------------------------------------------------------------------
+                              SENDER DETAILS
+--------------------------------------------------------------------------------
+
+Account Name:               Wise Treasury Account
+Bank:                       Wise Payments Limited
+SWIFT:                      TRWIGB2LXXX
+IBAN:                       GB82TRWI23146829123456
+Address:                    6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom
+
+--------------------------------------------------------------------------------
+                           BENEFICIARY DETAILS
+--------------------------------------------------------------------------------
+
+Account Name:               Kings and Queens TV LMT
+IBAN:                       GB10TRWI7FA80AB76CFF49
+Account Type:               Business EUR Account
+Bank:                       Wise Payments Limited
+SWIFT:                      TRWIGB2LXXX
+Bank Address:               6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom
+Beneficiary Address:        London, United Kingdom
+Country:                    United Kingdom
+
+--------------------------------------------------------------------------------
+                              RELEASE CODES
+--------------------------------------------------------------------------------
+
+Certificate Hash:           0a76f81ea834df0c2d0a7c5d26747c54
+Settlement Transaction ID:  KESF-20260107-4c8a23da
+Release ID:                 REL-1767784985-E6FD65
+Compliance Certificate:     CC-20260107-0598b2e35c19
+Primary PID:                PID-603EAB03
+Secondary PID:              PID-A73FE8A7
+Wise Transfer Reference:    WT1767784985133FC8
+Treasury Auth Code:         TAUTH-051657E0
+GBCC Auth Code:             GBCC-AUTH-32B6D06B
+Blockchain Anchor:          9f793f0b48e76c16b20c00a708edc94e...
+
+--------------------------------------------------------------------------------
+                              STATUS
+--------------------------------------------------------------------------------
+
+Payment Status:             COMPLETED
+Settlement Status:          SETTLED
+Ledger Status:              POSTED
+Verification Status:        VERIFIED
+Compliance Status:          PASSED
+
+--------------------------------------------------------------------------------
+                           DIGITAL SIGNATURES
+--------------------------------------------------------------------------------
+
+BW Maiden Governor:         76f28b63af8ad9bde5bb9b96dbcebe40
+Kore Society DAO:           9f8501bf9ece12394299152aea470fa9
+General Benjii:             0390a64b5d2008adaff482c687580a3a
+Notary Public:              eb0bab74a8eefff837727f731bff13b9
+
+================================================================================
+                    THIS IS AN OFFICIAL PAYMENT CONFIRMATION
+                         KORE COLLECTIVE PTY LTD
+================================================================================

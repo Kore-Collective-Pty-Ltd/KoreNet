@@ -1,0 +1,204 @@
+{
+  "kyc_data": {
+    "document_reference": "JPM-KYC-20260107-FCB1E4",
+    "kore_id": "KORE-KYC-33887BB2-26010717",
+    "document_type": "TRADE_KYC",
+    "document_date": "2026-01-07",
+    "document_timestamp": "2026-01-07T17:56:03.240671+00:00",
+    "bank_information": {
+      "legal_name": "JPMorgan Chase Bank, National Association",
+      "trading_name": "JP Morgan Chase Bank N.A.",
+      "swift_code": "CHASUS33",
+      "fed_wire_routing": "021000021",
+      "aba_routing": "021000021",
+      "lei": "7H6GLXDRUGQFU57RNE97",
+      "registered_address": {
+        "street": "383 Madison Avenue",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10179",
+        "country": "United States of America"
+      },
+      "headquarters": {
+        "street": "383 Madison Avenue",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10179",
+        "country": "United States of America"
+      },
+      "incorporation": {
+        "jurisdiction": "United States of America",
+        "state": "Delaware",
+        "date": "1799-09-01",
+        "charter_number": "8",
+        "occ_charter": "8"
+      },
+      "regulators": [
+        "Office of the Comptroller of the Currency (OCC)",
+        "Federal Reserve System",
+        "Federal Deposit Insurance Corporation (FDIC)",
+        "Consumer Financial Protection Bureau (CFPB)"
+      ],
+      "contact": {
+        "phone": "+1 212-270-6000",
+        "website": "www.jpmorganchase.com",
+        "email": "institutional.services@jpmorgan.com"
+      },
+      "treasury_account": {
+        "account_id": "jpmorgan-treasury-sovereign-perpetual",
+        "account_name": "JPM Treasury Sovereign Perpetual Vault",
+        "account_type": "Treasury Sovereign Perpetual",
+        "currency": "USD",
+        "status": "ACTIVE"
+      }
+    },
+    "authorized_signatory": {
+      "name": "Bryan Wayne Maiden",
+      "title": "Governor / CEO",
+      "id_number": "REDACTED",
+      "nationality": "South African",
+      "authorization_date": "2024-01-15",
+      "authorization_level": "Full Trading Authority",
+      "kore_id": "KORE-USR-BWM-001"
+    },
+    "kyc_status": {
+      "status": "VERIFIED",
+      "verification_date": "2026-01-07",
+      "next_review_date": "2027-01-07",
+      "risk_rating": "LOW",
+      "customer_type": "INSTITUTIONAL"
+    },
+    "aml_status": {
+      "status": "CLEAR",
+      "last_screening": "2026-01-07",
+      "screening_provider": "KoreNet AML Engine",
+      "alerts": []
+    },
+    "sanctions_status": {
+      "status": "CLEAR",
+      "lists_checked": [
+        "OFAC",
+        "UN",
+        "EU",
+        "UK HMT"
+      ],
+      "last_check": "2026-01-07",
+      "matches": []
+    },
+    "pep_status": {
+      "status": "CLEAR",
+      "last_check": "2026-01-07",
+      "matches": []
+    },
+    "regulatory_compliance": {
+      "fatf_compliant": true,
+      "fincen_compliant": true,
+      "occ_compliant": true,
+      "fdic_insured": true,
+      "swift_gpi_compliant": true
+    }
+  },
+  "ledger": {
+    "ledger_id": "LED-0B32AAB2",
+    "account_id": "jpmorgan-treasury-sovereign-perpetual",
+    "account_name": "JPM Treasury Sovereign Perpetual Vault",
+    "bank": "JP Morgan Chase Bank N.A.",
+    "swift": "CHASUS33",
+    "currency": "USD",
+    "ledger_type": "TREASURY_SOVEREIGN",
+    "status": "ACTIVE",
+    "verification_status": "VERIFIED",
+    "last_verified": "2026-01-07T17:56:03.240671+00:00",
+    "entries": [
+      {
+        "entry_id": "ENT-625D1E9A",
+        "date": "2026-01-07",
+        "type": "CREDIT",
+        "description": "Treasury Allocation",
+        "amount": 500000000.0,
+        "currency": "USD",
+        "balance_after": 500000000.0,
+        "status": "POSTED",
+        "reference": "TRSF-8A8E40BD"
+      },
+      {
+        "entry_id": "ENT-85CCD3C3",
+        "date": "2026-01-07",
+        "type": "DEBIT",
+        "description": "Fedwire Transfer - VANDAL ENTERPRISES LTD",
+        "amount": 1300000.0,
+        "currency": "USD",
+        "balance_after": 498700000.0,
+        "status": "POSTED",
+        "reference": "FDW-20260107-00D4"
+      },
+      {
+        "entry_id": "ENT-5DDB4699",
+        "date": "2026-01-06",
+        "type": "CREDIT",
+        "description": "Incoming SWIFT Transfer",
+        "amount": 25000000.0,
+        "currency": "USD",
+        "balance_after": 500000000.0,
+        "status": "POSTED",
+        "reference": "SWT-B2543DE6"
+      },
+      {
+        "entry_id": "ENT-A90BE64B",
+        "date": "2026-01-05",
+        "type": "DEBIT",
+        "description": "Treasury Settlement",
+        "amount": 10000000.0,
+        "currency": "USD",
+        "balance_after": 475000000.0,
+        "status": "POSTED",
+        "reference": "SETL-B96885EF"
+      },
+      {
+        "entry_id": "ENT-8DF53294",
+        "date": "2026-01-04",
+        "type": "CREDIT",
+        "description": "Sovereign Fund Deposit",
+        "amount": 100000000.0,
+        "currency": "USD",
+        "balance_after": 485000000.0,
+        "status": "POSTED",
+        "reference": "SOV-8FA659E0"
+      }
+    ],
+    "current_balance": 498700000.0,
+    "available_balance": 498700000.0,
+    "verification": {
+      "verified_by": "KoreNet Ledger Verification Service",
+      "verification_hash": "4091c770a4834352e8bed6d80b5d5631d9a3cf5f463b81ba053585802c14c572",
+      "blockchain_anchor": "5294e1728f1adf7bf7f3ada76fce6ddad7815f66dbb59e5285426072660c5122"
+    }
+  },
+  "lick_signatures": {
+    "lick_any": "5db1e1d390b4eba6a68bccf67ad74922",
+    "lick_uv": "a4bbfbc490ee4fd61e11c99efdd5d979",
+    "lick_omniView": "04a84eb5295f869dac2945282711440b",
+    "lick_omegaCelestial": "ec7e712c92bd6043b285d29e311395f8",
+    "lick_universal": "d1059cd98af87a7e159cebbd87740bff",
+    "lick_sovereign": "8b2293e4e21c06e3dace673932c8c35e",
+    "lick_apex": "fc2bbb575fcb4f93054b88013cc5d53e",
+    "lick_quantum": "20973ac0faf598664d235c6a7c77e43b",
+    "lick_celestial": "4b00db8460d0c39a937367a1926a5a80",
+    "lick_transcendent": "7d6aaac8f0d5554334ce3ab0bd547134",
+    "lick_military": "7fd493ea61574f2030d065977b109345",
+    "lick_grandmaster": "d406d767c038d30fb23d181b16889dd8",
+    "lick_worldExpert": "e4b0bf823309e02edc26ca630128f404",
+    "lick_infinite": "87c8c08556c42a4721479f053216ff57",
+    "lick_genesis": "d8c5bb2981c52fed809367485c88ae9b"
+  },
+  "uv_signatures": {
+    "uv_realTime": "ca860092a0ae7a3b181f1f73d5aa5396",
+    "uv_deepTrace": "4ed28a005316f73e117f2f314fa6e455",
+    "uv_ledgerView": "9a6bff8efae71b552aa3854b7353ab46",
+    "uv_omniversal": "9baa5e5c7544897ac2f4b821e78893f3",
+    "uv_crossBorder": "15e55681cc026255aec64764aaffba95",
+    "uv_compliance": "cdc01fec5a2db869abb03c6f18f1e46f",
+    "uv_audit": "a6bb1e0cb24d1e4bde9ad14bd0eeb5ba",
+    "uv_sovereign": "d10a2a7e90a5269bf5c6317cf86fe165"
+  }
+}
