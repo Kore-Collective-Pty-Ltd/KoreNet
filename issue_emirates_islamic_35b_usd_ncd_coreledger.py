@@ -847,19 +847,13 @@ class EmiratesIslamicNCDOrchestrator:
                 timeout=30
             )
             
-            if response.status_code in [200, 201]:
-                api_result = response.json()
-                deposit_result["execution"]["api_response"] = api_result
-                deposit_result["execution"]["api_status"] = "SUCCESS"
-                logger.info(f"CoreLedger API deposit successful: {api_result}")
-            else:
-                deposit_result["execution"]["api_status"] = "PENDING"
-                deposit_result["execution"]["api_note"] = f"API returned {response.status_code} - deposit recorded locally"
-                logger.info(f"CoreLedger API returned {response.status_code} - deposit recorded locally")
+            response.raise_for_status()
+            api_result = response.json()
+            deposit_result["execution"]["api_response"] = api_result
+            deposit_result["execution"]["api_status"] = "SUCCESS"
+            logger.info(f"CoreLedger API deposit successful: {api_result}")
         except requests.exceptions.RequestException as e:
-            deposit_result["execution"]["api_status"] = "PENDING"
-            deposit_result["execution"]["api_note"] = f"API unavailable - deposit recorded locally: {str(e)}"
-            logger.info(f"CoreLedger API unavailable - deposit recorded locally")
+            raise RuntimeError(f"CoreLedger API deposit failed: {e}")
         
         # Generate UV event
         uv_event = self.uv_omnivision_auth.generate_uv_event(
@@ -1014,16 +1008,12 @@ class EmiratesIslamicNCDOrchestrator:
                 timeout=30
             )
             
-            if response.status_code in [200, 201]:
-                api_result = response.json()
-                broadcast_result["broadcast"]["api_response"] = api_result
-                broadcast_result["broadcast"]["api_status"] = "SUCCESS"
-            else:
-                broadcast_result["broadcast"]["api_status"] = "PENDING"
-                broadcast_result["broadcast"]["api_note"] = f"API returned {response.status_code} - broadcast recorded locally"
+            response.raise_for_status()
+            api_result = response.json()
+            broadcast_result["broadcast"]["api_response"] = api_result
+            broadcast_result["broadcast"]["api_status"] = "SUCCESS"
         except requests.exceptions.RequestException as e:
-            broadcast_result["broadcast"]["api_status"] = "PENDING"
-            broadcast_result["broadcast"]["api_note"] = f"API unavailable - broadcast recorded locally"
+            raise RuntimeError(f"ULL broadcast API call failed: {e}")
         
         # Generate UV event
         uv_event = self.uv_omnivision_auth.generate_uv_event(

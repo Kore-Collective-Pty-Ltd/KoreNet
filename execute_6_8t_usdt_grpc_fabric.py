@@ -150,9 +150,15 @@ def execute_vault_transfer_grpc():
 
 def broadcast_to_ull(transfer_data):
     """Broadcast transfer completion to ULL"""
+    import requests
+    
     print("\n📡 BROADCASTING TO ULL (Universal Ledger Layer)...")
+    
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+    broadcast_id = f"ULL-BROADCAST-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
     broadcast_payload = {
+        "broadcastId": broadcast_id,
         "event": "vault_transfer_completed",
         "koreID": transfer_data.get("koreID"),
         "fromVault": transfer_data.get("fromVault"),
@@ -180,14 +186,32 @@ def broadcast_to_ull(transfer_data):
         ],
     }
 
-    print(
-        f"✅ Broadcast prepared for {len(broadcast_payload['broadcast_targets'])} systems"
-    )
-    print(
-        f"📦 Broadcast ID: ULL-BROADCAST-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-    )
-
-    return broadcast_payload
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "x-krpt-route": "ull-broadcast",
+    }
+    
+    try:
+        response = requests.post(
+            f"{api_base_url}/ull/broadcast",
+            json=broadcast_payload,
+            headers=headers,
+            timeout=30
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        print(f"✅ Broadcast completed for {len(broadcast_payload['broadcast_targets'])} systems")
+        print(f"📦 Broadcast ID: {broadcast_id}")
+        
+        broadcast_payload["status"] = "BROADCAST_COMPLETE"
+        broadcast_payload["api_response"] = result
+        return broadcast_payload
+    except requests.RequestException as e:
+        raise RuntimeError(f"ULL broadcast failed: {str(e)}")
 
 
 def main():

@@ -391,8 +391,7 @@ class ValeBinanceUSDTWithdrawal:
             print(f"   Release ID: {release_id}")
             print(f"   Amount: {self.amount:,.2f} {self.currency}")
         else:
-            print(f"   Release recorded locally")
-            print(f"   Release ID: {release_id}")
+            raise RuntimeError(f"Vault fund release API call failed: {result.get('error', 'Unknown error')}")
         
         self._log_operation("VAULT_FUND_RELEASE", "SUCCESS", {
             "release_id": release_id,
@@ -438,8 +437,7 @@ class ValeBinanceUSDTWithdrawal:
             print(f"   Dissolve ID: {dissolve_id}")
             print(f"   Preserved Accounts: {len(preserved_accounts)}")
         else:
-            print(f"   Dissolution recorded locally")
-            print(f"   Dissolve ID: {dissolve_id}")
+            raise RuntimeError(f"Dissolve pairings API call failed: {result.get('error', 'Unknown error')}")
         
         self._log_operation("DISSOLVE_PAIRINGS", "SUCCESS", {
             "dissolve_id": dissolve_id,
@@ -487,8 +485,7 @@ class ValeBinanceUSDTWithdrawal:
             print(f"   Sync ID: {sync_id}")
             print(f"   Broadcast Targets: {len(broadcast_targets)}")
         else:
-            print(f"   Sync recorded locally")
-            print(f"   Sync ID: {sync_id}")
+            raise RuntimeError(f"Master vault sync API call failed: {result.get('error', 'Unknown error')}")
         
         self._log_operation("MASTER_VAULT_SYNC", "SUCCESS", {
             "sync_id": sync_id,
@@ -543,8 +540,7 @@ class ValeBinanceUSDTWithdrawal:
             print(f"   Broadcast ID: {broadcast_id}")
             print(f"   Target Systems: {', '.join(ull_targets)}")
         else:
-            print(f"   Broadcast recorded locally")
-            print(f"   Broadcast ID: {broadcast_id}")
+            raise RuntimeError(f"ULL broadcast API call failed: {result.get('error', 'Unknown error')}")
         
         self._log_operation("ULL_BROADCAST", "SUCCESS", {
             "broadcast_id": broadcast_id,
@@ -581,8 +577,7 @@ class ValeBinanceUSDTWithdrawal:
             print(f"   Pairings reinstated!")
             print(f"   Reinstate ID: {reinstate_id}")
         else:
-            print(f"   Reinstatement recorded locally")
-            print(f"   Reinstate ID: {reinstate_id}")
+            raise RuntimeError(f"Reinstate pairings API call failed: {result.get('error', 'Unknown error')}")
         
         self._log_operation("REINSTATE_PAIRINGS", "SUCCESS", {
             "reinstate_id": reinstate_id
