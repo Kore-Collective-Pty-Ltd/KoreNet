@@ -462,34 +462,53 @@ def merge_all_ledgers() -> Dict[str, Any]:
 
 def broadcast_to_ull_and_all_systems_with_apo(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
     """Broadcast to ULL and all systems with APO visibility"""
+    import requests
+    
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
     timestamp = get_timestamp()
     broadcast_id = f"BROADCAST-{timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     
-    broadcast_results = {}
-    for target in ULL_BROADCAST_TARGETS:
-        broadcast_results[target] = {
-            "status": "DELIVERED",
-            "deliveryTimestamp": timestamp.isoformat(),
-            "acknowledgment": f"ACK-{target}-{uuid.uuid4().hex[:8].upper()}",
-            "visibility": "GLOBAL",
-        }
-    
-    return {
-        "status": "BROADCAST_COMPLETE",
-        "masterBroadcastId": broadcast_id,
+    broadcast_payload = {
+        "broadcastId": broadcast_id,
         "timestamp": timestamp.isoformat(),
-        "totalTargets": len(ULL_BROADCAST_TARGETS),
-        "broadcastResults": broadcast_results,
-        "apoVisibility": {
-            "status": "GLOBALLY_VISIBLE",
-            "currentState": "SPENDABLE",
-            "states": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
-            "globalVisibility": True,
-            "totalitySovereignVisibility": True,
-            "imaxCinematicResolution": "ULTRA_HIGH",
-        },
+        "targets": ULL_BROADCAST_TARGETS,
         "transferData": transfer_data,
+        "apoVisibility": {
+            "targetState": "SPENDABLE",
+            "states": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+        },
     }
+    
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "x-krpt-route": "ull-broadcast",
+    }
+    
+    try:
+        response = requests.post(
+            f"{api_base_url}/ull/broadcast",
+            json=broadcast_payload,
+            headers=headers,
+            timeout=30
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        return {
+            "status": "BROADCAST_COMPLETE",
+            "masterBroadcastId": broadcast_id,
+            "timestamp": timestamp.isoformat(),
+            "totalTargets": len(ULL_BROADCAST_TARGETS),
+            "broadcastResults": result.get("broadcastResults", {}),
+            "apoVisibility": result.get("apoVisibility", {}),
+            "transferData": transfer_data,
+            "api_response": result,
+        }
+    except requests.RequestException as e:
+        raise RuntimeError(f"ULL broadcast failed: {str(e)}")
 
 
 def sync_vaults_with_master_vault_t0() -> Dict[str, Any]:
@@ -581,26 +600,48 @@ def execute_escrow_settlement_smart_contract(
 
 def anchor_on_korechain(data: Dict[str, Any]) -> Dict[str, Any]:
     """Anchor transaction on KoreChain for immutability"""
+    import requests
+    
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
     timestamp = get_timestamp()
     
-    # Create comprehensive anchor data
-    anchor_payload = json.dumps(data, sort_keys=True, default=str)
-    transaction_hash = hashlib.sha256(anchor_payload.encode()).hexdigest()
-    
-    return {
-        "transactionHash": transaction_hash,
-        "blockNumber": int(timestamp.timestamp()),
-        "confirmations": 24,
-        "network": "KoreChain",
+    anchor_payload = {
+        "data": data,
         "timestamp": timestamp.isoformat(),
-        "status": "ANCHORED",
-        "immutable": True,
-        "auditTrail": {
-            "anchorId": f"ANCHOR-{uuid.uuid4().hex[:12].upper()}",
-            "dataHash": transaction_hash,
-            "merkleRoot": hashlib.sha256(f"MERKLE:{transaction_hash}".encode()).hexdigest(),
-        },
+        "network": "KoreChain",
     }
+    
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "x-krpt-route": "blockchain-anchor",
+    }
+    
+    try:
+        response = requests.post(
+            f"{api_base_url}/blockchain/anchor",
+            json=anchor_payload,
+            headers=headers,
+            timeout=30
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        return {
+            "transactionHash": result.get("transactionHash"),
+            "blockNumber": result.get("blockNumber"),
+            "confirmations": result.get("confirmations", 0),
+            "network": "KoreChain",
+            "timestamp": timestamp.isoformat(),
+            "status": "ANCHORED",
+            "immutable": True,
+            "auditTrail": result.get("auditTrail", {}),
+            "api_response": result,
+        }
+    except requests.RequestException as e:
+        raise RuntimeError(f"KoreChain anchor failed: {str(e)}")
 
 
 # =============================================================================

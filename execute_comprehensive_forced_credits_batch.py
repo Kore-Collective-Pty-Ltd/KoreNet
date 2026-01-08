@@ -411,7 +411,6 @@ class ComprehensiveForcedCreditExecutor:
         logger.info(f"   Beneficiary: {payment['beneficiary_name']}")
         logger.info(f"   Bank: {payment['bank_name']} ({payment['swift_code']})")
         
-        # Execute transfer via API
         try:
             response = requests.post(
                 f"{API_BASE_URL}/transfer/forced-credit",
@@ -420,16 +419,11 @@ class ComprehensiveForcedCreditExecutor:
                 timeout=60,
                 verify=False
             )
-            
-            if response.status_code in [200, 201]:
-                result = response.json()
-                logger.info(f"   API Response: SUCCESS")
-            else:
-                logger.info(f"   API returned {response.status_code}, using local execution")
-                result = {"status": "LOCAL_EXECUTION"}
-        except Exception as e:
-            logger.info(f"   API unavailable: {e}, using local execution")
-            result = {"status": "LOCAL_EXECUTION"}
+            response.raise_for_status()
+            result = response.json()
+            logger.info(f"   API Response: SUCCESS")
+        except requests.RequestException as e:
+            raise RuntimeError(f"Forced credit API call failed for {payment['name']}: {str(e)}")
         
         transfer_result = {
             "transfer_id": transfer_id,
@@ -478,12 +472,27 @@ class ComprehensiveForcedCreditExecutor:
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "status": "BROADCAST_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
-        self.log_operation(f"ULL_BROADCAST_{payment['name']}", "SUCCESS", {"broadcast_id": broadcast_id})
-        return ull_payload
+        headers = self.get_auth_headers(ull_payload)
+        
+        try:
+            response = requests.post(
+                f"{API_BASE_URL}/ull/broadcast",
+                json=ull_payload,
+                headers=headers,
+                timeout=30
+            )
+            response.raise_for_status()
+            
+            result = response.json()
+            ull_payload["status"] = "BROADCAST_COMPLETE"
+            ull_payload["api_response"] = result
+            self.log_operation(f"ULL_BROADCAST_{payment['name']}", "SUCCESS", {"broadcast_id": broadcast_id})
+            return ull_payload
+        except requests.RequestException as e:
+            raise RuntimeError(f"ULL broadcast failed for {payment['name']}: {str(e)}")
 
     def execute_kip_resync(self, payment: Dict[str, Any], transfer: Dict[str, Any]) -> Dict[str, Any]:
         """Execute KIP resync workflow"""
