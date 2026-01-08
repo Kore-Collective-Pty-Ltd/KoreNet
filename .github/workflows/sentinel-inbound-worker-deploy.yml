@@ -111,6 +111,14 @@ jobs:
       with:
         version: 'latest'
         
+    - name: Install kubelogin
+      uses: azure/kubelogin@v1
+      with:
+        kubelogin-version: 'latest'
+        
+    - name: Convert kubeconfig for AAD
+      run: kubelogin convert-kubeconfig -l azurecli
+        
     - name: Deploy Sentinel Inbound Worker
       run: |
         helm upgrade --install sentinel-inbound-worker \
