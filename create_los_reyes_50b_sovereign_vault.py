@@ -938,8 +938,7 @@ class LosReyesSovereignVaultOrchestrator:
             print("\n✅ ULL broadcast completed successfully!")
             return True
         
-        print("\n📝 ULL broadcast recorded locally")
-        return True
+        raise RuntimeError("ULL broadcast API call failed")
     
     # =========================================================================
     # LEDGER SYNCHRONIZATION
@@ -975,8 +974,7 @@ class LosReyesSovereignVaultOrchestrator:
             print("\n✅ Ledger synchronization completed successfully!")
             return True
         
-        print("\n📝 Ledger synchronization recorded locally")
-        return True
+        raise RuntimeError("Ledger synchronization API call failed")
     
     # =========================================================================
     # PDF GENERATION - VAULT CERTIFICATE
