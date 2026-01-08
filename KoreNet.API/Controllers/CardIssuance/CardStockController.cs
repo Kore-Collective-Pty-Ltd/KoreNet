@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.CardIssuance.Services;
+using CardIssuanceSvc = Fabric.Data.Services.CardIssuance;
 
 namespace KoreNet.API.Controllers.CardIssuance
 {
@@ -18,11 +18,11 @@ namespace KoreNet.API.Controllers.CardIssuance
     [Authorize]
     public class CardStockController : ControllerBase
     {
-        private readonly IKoreOneCardIssuanceService _cardIssuanceService;
+        private readonly CardIssuanceSvc.IKoreOneCardIssuanceService _cardIssuanceService;
         private readonly ILogger<CardStockController> _logger;
 
         public CardStockController(
-            IKoreOneCardIssuanceService cardIssuanceService,
+            CardIssuanceSvc.IKoreOneCardIssuanceService cardIssuanceService,
             ILogger<CardStockController> logger)
         {
             _cardIssuanceService = cardIssuanceService;
@@ -33,7 +33,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Register a new card stock batch from supplier.
         /// </summary>
         [HttpPost("batches")]
-        [ProducesResponseType(typeof(CardStockBatchResult), 201)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.CardStockBatchResult), 201)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> RegisterCardStockBatch([FromBody] RegisterCardStockBatchApiRequest request)
@@ -45,7 +45,7 @@ namespace KoreNet.API.Controllers.CardIssuance
                 return BadRequest(new ErrorResponse { Error = "Invalid request", ErrorCode = "INVALID_REQUEST" });
             }
 
-            var serviceRequest = new RegisterCardStockBatchRequest
+            var serviceRequest = new CardIssuanceSvc.RegisterCardStockBatchRequest
             {
                 Supplier = request.Supplier,
                 BatchRef = request.BatchRef,
@@ -81,13 +81,13 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Get card stock batch details.
         /// </summary>
         [HttpGet("batches/{batchId}")]
-        [ProducesResponseType(typeof(CardStockBatchResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.CardStockBatchResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
         public async Task<IActionResult> GetCardStockBatch(long batchId)
         {
             _logger.LogInformation("Getting card stock batch: {BatchId}", batchId);
 
-            var result = await _cardIssuanceService.UpdateCardStockBatchStatusAsync(new UpdateCardStockBatchStatusRequest
+            var result = await _cardIssuanceService.UpdateCardStockBatchStatusAsync(new CardIssuanceSvc.UpdateCardStockBatchStatusRequest
             {
                 BatchId = batchId,
                 NewStatus = string.Empty,
@@ -107,14 +107,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Update card stock batch status.
         /// </summary>
         [HttpPut("batches/{batchId}/status")]
-        [ProducesResponseType(typeof(CardStockBatchResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.CardStockBatchResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> UpdateCardStockBatchStatus(long batchId, [FromBody] UpdateBatchStatusApiRequest request)
         {
             _logger.LogInformation("Updating card stock batch {BatchId} status to {NewStatus}", batchId, request.NewStatus);
 
-            var serviceRequest = new UpdateCardStockBatchStatusRequest
+            var serviceRequest = new CardIssuanceSvc.UpdateCardStockBatchStatusRequest
             {
                 BatchId = batchId,
                 NewStatus = request.NewStatus,
@@ -141,14 +141,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Reserve a card stock item from a batch.
         /// </summary>
         [HttpPost("batches/{batchId}/reserve")]
-        [ProducesResponseType(typeof(ReserveCardStockResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.ReserveCardStockResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
         public async Task<IActionResult> ReserveCardStockItem(long batchId, [FromBody] ReserveCardStockApiRequest request)
         {
             _logger.LogInformation("Reserving card stock item from batch {BatchId} for tenant {TenantId}", batchId, request.TenantId);
 
-            var serviceRequest = new ReserveCardStockItemRequest
+            var serviceRequest = new CardIssuanceSvc.ReserveCardStockItemRequest
             {
                 BatchId = batchId,
                 TenantId = request.TenantId,
