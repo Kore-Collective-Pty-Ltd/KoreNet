@@ -607,15 +607,8 @@ def execute_coreledger_transfer(account_data: Dict) -> Tuple[bool, Dict]:
             print(f"  Endpoint failed: {str(e)[:100]}")
             continue
     
-    # Proceed with local execution record
-    transfer_data["bankReference"] = f"ACCESSBANK-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    transfer_data["settlementReference"] = f"SETTLE-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    
-    print(f"\n  Transfer recorded locally")
-    print(f"  Bank Reference: {transfer_data['bankReference']}")
-    print(f"  Settlement Reference: {transfer_data['settlementReference']}")
-    
-    return True, transfer_data
+    # All endpoints failed - raise error for production
+    raise RuntimeError("CoreLedger transfer failed - all API endpoints unavailable")
 
 
 # =============================================================================
