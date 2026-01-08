@@ -61,5 +61,12 @@
     "dockerfile": "UMA.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/uma",
     "version": "7.7.7"
+  },
+  {
+    "name": "sentinel",
+    "path": "Sentinel.Module",
+    "dockerfile": "Sentinel.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/sentinel",
+    "version": "7.7.7"
   }
 ]
