@@ -321,21 +321,19 @@ class BWMaidenFNBLedgerMergeOrchestrator:
         payload = json.dumps(data or {}, separators=(',', ':'))
         headers = self.get_lick_headers(payload, operation)
         
+        if not HAS_REQUESTS:
+            raise RuntimeError("requests module not available - cannot make production API calls")
+        
         try:
-            if HAS_REQUESTS:
-                if method == "POST":
-                    response = requests.post(url, json=data, headers=headers, timeout=30)
-                else:
-                    response = requests.get(url, headers=headers, timeout=30)
-                
-                if response.status_code in [200, 201, 202]:
-                    return {"status": "SUCCESS", "data": response.json() if response.text else {}}
-                else:
-                    return {"status": "SIMULATED", "reason": f"API returned {response.status_code}"}
+            if method == "POST":
+                response = requests.post(url, json=data, headers=headers, timeout=30)
             else:
-                return {"status": "SIMULATED", "reason": "requests module not available"}
-        except Exception as e:
-            return {"status": "SIMULATED", "reason": str(e)}
+                response = requests.get(url, headers=headers, timeout=30)
+            
+            response.raise_for_status()
+            return {"status": "SUCCESS", "data": response.json() if response.text else {}}
+        except requests.RequestException as e:
+            raise RuntimeError(f"API call to {endpoint} failed: {str(e)}")
     
     def phase_1_initialize_ledger_merge(self) -> Dict[str, Any]:
         """Phase 1: Initialize comprehensive ledger merge for BW Maiden FNB account"""
