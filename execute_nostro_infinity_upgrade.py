@@ -1053,14 +1053,7 @@ class NostroInfinityUpgrade:
             }
             
         except Exception as e:
-            return {
-                "step": step_num,
-                "description": f"Sync {vault_id} with Master Vault",
-                "status": "ERROR",
-                "error": str(e),
-                "fallback": "LOCAL_EXECUTION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            raise RuntimeError(f"Failed to sync {vault_id} with Master Vault: {str(e)}")
     
     def _broadcast_to_ull(self, transaction_id: str, step_num: int) -> Dict[str, Any]:
         """Broadcast to ULL systems"""
@@ -1152,14 +1145,7 @@ class NostroInfinityUpgrade:
             }
             
         except Exception as e:
-            return {
-                "step": step_num,
-                "description": "KIP Resync",
-                "status": "ERROR",
-                "error": str(e),
-                "fallback": "LOCAL_EXECUTION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            raise RuntimeError(f"KIP Resync failed for transaction {ids['transaction_id']}: {str(e)}")
     
     def _register_vault_with_bank(self, vault_id: str, nostro: Dict, step_num: int) -> Dict[str, Any]:
         """Register vault with bank for account number (BOC pattern)"""

@@ -343,33 +343,22 @@ class GlobalLedgerMergeSyncOrchestrator:
                 timeout=30
             )
             
-            if response.status_code in [200, 201]:
-                result = response.json()
-                self.results["visibility_blanket_lifted"] = True
-                logger.info(f"Universal visibility blanket lifted via API: {blanket_id}")
-                return {
-                    "blanket_id": blanket_id,
-                    "status": "LIFTED",
-                    "via_api": True,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
-                }
-            else:
-                logger.info(f"API returned {response.status_code}, executing local blanket lift")
+            response.raise_for_status()
+            result = response.json()
+            self.results["visibility_blanket_lifted"] = True
+            logger.info(f"Universal visibility blanket lifted via API: {blanket_id}")
+            return {
+                "blanket_id": blanket_id,
+                "status": "LIFTED",
+                "via_api": True,
+                "visibility_states_unlocked": [state.value for state in VisibilityState],
+                "authentication_chain_applied": [level.value for level in self.authentication_chain],
+                "api_response": result,
+                "timestamp": datetime.now(timezone.utc).isoformat()
+            }
                 
         except requests.RequestException as e:
-            logger.warning(f"API call failed: {e}, executing local blanket lift")
-        
-        self.results["visibility_blanket_lifted"] = True
-        logger.info(f"Universal visibility blanket lifted locally: {blanket_id}")
-        
-        return {
-            "blanket_id": blanket_id,
-            "status": "LIFTED",
-            "via_api": False,
-            "visibility_states_unlocked": [state.value for state in VisibilityState],
-            "authentication_chain_applied": [level.value for level in self.authentication_chain],
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }
+            raise RuntimeError(f"Failed to lift visibility blanket: {str(e)}")
 
     def discover_ledgers(self) -> List[LedgerRecord]:
         """Discover all ledgers in the system for merge operation"""
