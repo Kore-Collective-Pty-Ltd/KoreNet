@@ -738,15 +738,11 @@ class HSBCIntrabankTransferOrchestrator:
                 headers=all_headers,
                 timeout=30
             )
-            if response.status_code in [200, 201, 202]:
-                execution_result["execution"]["api_status"] = "SUCCESS"
-                execution_result["execution"]["api_response"] = response.json() if response.text else {}
-            else:
-                execution_result["execution"]["api_status"] = "PENDING"
-                execution_result["execution"]["api_note"] = f"HTTP {response.status_code} - Transfer recorded locally"
+            response.raise_for_status()
+            execution_result["execution"]["api_status"] = "SUCCESS"
+            execution_result["execution"]["api_response"] = response.json() if response.text else {}
         except requests.exceptions.RequestException as e:
-            execution_result["execution"]["api_status"] = "PENDING"
-            execution_result["execution"]["api_note"] = f"Transfer recorded locally - {str(e)[:50]}"
+            raise RuntimeError(f"HSBC intrabank transfer API call failed: {e}")
         
         # Generate UV event
         uv_event = self.uv_omnivision_auth.generate_uv_event(
