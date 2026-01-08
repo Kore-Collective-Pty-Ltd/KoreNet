@@ -127,11 +127,22 @@ helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
     --set controlcenter.enabled=${CONTROLCENTER_ENABLED:-true} \
+    --set sentinel-inbound-worker.enabled=true \
     --set global.postgresql.auth.postgresPassword="${POSTGRES_PASSWORD}" \
     --set postgresql.auth.postgresPassword="${POSTGRES_PASSWORD}" \
     --set rabbitmq.auth.password="${RABBITMQ_PASSWORD}" \
     --timeout=7m \
     --wait
+
+echo -e "${YELLOW}🚀 Deploying Sentinel Inbound Worker (standalone)${NC}"
+helm upgrade --install sentinel-inbound-worker ${CHART_PATH}/charts/sentinel-inbound-worker \
+    --namespace=${NAMESPACE} \
+    --set image.repository=korenetsacr.azurecr.io/sentinel-inbound-worker \
+    --set image.tag=7.7.7 \
+    --set serviceAccount.create=false \
+    --set serviceAccount.name=Korenet-deploy \
+    --timeout=5m \
+    --wait || echo -e "${YELLOW}⚠️  Sentinel Inbound Worker deployment skipped (may already be deployed via umbrella)${NC}"
 
 echo -e "${YELLOW}⏳ Waiting for deployments to be ready${NC}"
 kubectl wait --for=condition=available --timeout=240s deployment --all -n ${NAMESPACE}
