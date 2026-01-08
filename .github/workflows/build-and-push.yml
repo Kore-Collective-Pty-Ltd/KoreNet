@@ -275,6 +275,9 @@ jobs:
             "sentinel-persona")
               DOCKERFILE_PATH="Sentinel.Persona.Module/Dockerfile"
               ;;
+            "sentinel")
+              DOCKERFILE_PATH="Sentinel.Module/Dockerfile"
+              ;;
             "signalr-integration")
               DOCKERFILE_PATH="SignalR.Integration.Module/Dockerfile"
               ;;
