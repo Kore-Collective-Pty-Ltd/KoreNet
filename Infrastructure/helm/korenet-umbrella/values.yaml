@@ -1272,6 +1272,44 @@ sentinel-worker:
       cpu: 250m
       memory: 256Mi
 
+# Sentinel Inbound Non-Posted Worker - Detects, classifies, escalates, and preserves evidence
+# when inbound funds are settled but not posted (and not rejected)
+sentinel-inbound-worker:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/sentinel-inbound-worker
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    httpPort: 8080
+  sentinel:
+    serviceBus:
+      namespace: "korenet-servicebus.servicebus.windows.net"
+      bankSignalsTopic: "bank.signals"
+      txnTraceTopic: "korenet.txn.trace"
+      subscriptionName: "sentinel.worker"
+    fabricGrpc:
+      endpoint: "fabric-data.default.svc.cluster.local:50051"
+    slaEngine:
+      treasuryLargeValueMinutes: 60
+      sameBankTreasuryMinutes: 15
+      defaultMinutes: 120
+    escalation:
+      l1GracePeriodMinutes: 0
+      l2DelayMinutes: 45
+    autoSubmit:
+      enabled: false
+      mode: "PREPARE_ONLY"
+      requireHumanAck: true
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
 # Swift Dashboard Configuration
 swiftDashboard:
   enabled: true
