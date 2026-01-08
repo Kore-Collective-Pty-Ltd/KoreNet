@@ -1,0 +1,34 @@
+{
+  "goba_id": "GOBA-E3D3D613D960",
+  "timestamp": "2026-01-07T09:19:28.716772+00:00",
+  "status": "MERGED_AND_SYNCED",
+  "merge_type": "FULL_AUDIT_PACK",
+  "sync_targets": [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC"
+  ],
+  "audit_pack_hash": "172815c05cb8a4f8fdd70a933ce3e48c8eea83b1df2e4ca1825d27f183bcc587",
+  "lick_signatures": {
+    "standard": "4b1315de98b6917a4af624b23de2fb0049abb61853157f2c6cc76f8ed403dd97",
+    "uv": "91426ab979b568f2187006565475b25dd2195b7dd3d7cc92ed45d4e5320e282c",
+    "omni_view": "f873cad49a53bd5f072d71704ba4943a256aeaf15bed0159e19ebcf1421a535c",
+    "omega_celestial_sovereign": "5cb8ac46b2270bbe70e53986541d57b9a26ab37097b517522803a181e6d694b0",
+    "omega_ultra_prime_infinity": "07a90fb8c0585e32b24a6b79c6431f99cdc96744c523391f16ea978ddcbca621",
+    "quantum_global": "bafe580ed1ced60c74604c7ceb227294b1376f5746c1ccd09016167c0e710a67",
+    "primeval_grandmaster": "dfd6808558a8438a5fc33ff935433dcf47a5f15a7fd4363af0af8d826bc0f75c",
+    "primeval_grandmaster_totality": "209872ea07f5ca2c8940dd85502b2c6855b227fad6de76eaf5613d97f4f05135",
+    "celestial_sovereign_quantum": "926e6557ffbc3980a4597a9f2296f856baabd8e5b4068809b2b4ac030a703ac8",
+    "genesis": "c357c42958fa57c21e4f99f676056b6159645d2a4c00a1f1c1ea789626792ff3",
+    "sovereign": "b354a3e4843f1f50633041fbe0422d8552ddb770c8e0a850f22db66ae4cce855",
+    "universal": "76eeabe4be3fdc87f749dca01b8e037b067cfc692c4d3d70388e046906cdf4f3"
+  },
+  "api_response": {
+    "status_code": 500,
+    "error": "Expecting value: line 1 column 1 (char 0)",
+    "success": false
+  }
+}
