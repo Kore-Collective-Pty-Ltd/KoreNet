@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.CardIssuance.Services;
+using CardIssuanceSvc = Fabric.Data.Services.CardIssuance;
 
 namespace KoreNet.API.Controllers.CardIssuance
 {
@@ -16,11 +16,11 @@ namespace KoreNet.API.Controllers.CardIssuance
     [Authorize]
     public class VirtualCardController : ControllerBase
     {
-        private readonly IVirtualCardMirroringService _virtualCardService;
+        private readonly CardIssuanceSvc.IVirtualCardMirroringService _virtualCardService;
         private readonly ILogger<VirtualCardController> _logger;
 
         public VirtualCardController(
-            IVirtualCardMirroringService virtualCardService,
+            CardIssuanceSvc.IVirtualCardMirroringService virtualCardService,
             ILogger<VirtualCardController> logger)
         {
             _virtualCardService = virtualCardService;
@@ -31,7 +31,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Create a virtual card mirror for a physical card.
         /// </summary>
         [HttpPost("{cardId}/virtual/create")]
-        [ProducesResponseType(typeof(CreateVirtualCardResult), 201)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.CreateVirtualCardResult), 201)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -39,7 +39,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Creating virtual card for physical card {CardId}", cardId);
 
-            var serviceRequest = new CreateVirtualCardRequest
+            var serviceRequest = new CardIssuanceSvc.CreateVirtualCardRequest
             {
                 PhysicalCardExternalId = cardId,
                 WalletProvider = request.WalletProvider,
@@ -73,7 +73,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Provision virtual card to wallet (Apple Pay, Google Pay, Samsung Pay).
         /// </summary>
         [HttpPost("{cardId}/virtual/{virtualMirrorId}/provision")]
-        [ProducesResponseType(typeof(ProvisionToWalletResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.ProvisionToWalletResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -81,7 +81,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Provisioning virtual card {VirtualMirrorId} to wallet {WalletProvider}", virtualMirrorId, request.WalletProvider);
 
-            var serviceRequest = new ProvisionToWalletRequest
+            var serviceRequest = new CardIssuanceSvc.ProvisionToWalletRequest
             {
                 VirtualMirrorId = virtualMirrorId,
                 WalletProvider = request.WalletProvider,
@@ -114,7 +114,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Suspend virtual token.
         /// </summary>
         [HttpPost("{cardId}/virtual/{virtualMirrorId}/suspend")]
-        [ProducesResponseType(typeof(SuspendVirtualTokenResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.SuspendVirtualTokenResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -122,7 +122,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Suspending virtual token {VirtualMirrorId}: {Reason}", virtualMirrorId, request.Reason);
 
-            var serviceRequest = new SuspendVirtualTokenRequest
+            var serviceRequest = new CardIssuanceSvc.SuspendVirtualTokenRequest
             {
                 VirtualMirrorId = virtualMirrorId,
                 Reason = request.Reason,
@@ -152,7 +152,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Reactivate virtual token.
         /// </summary>
         [HttpPost("{cardId}/virtual/{virtualMirrorId}/reactivate")]
-        [ProducesResponseType(typeof(ReactivateVirtualTokenResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.ReactivateVirtualTokenResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -160,7 +160,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Reactivating virtual token {VirtualMirrorId}", virtualMirrorId);
 
-            var serviceRequest = new ReactivateVirtualTokenRequest
+            var serviceRequest = new CardIssuanceSvc.ReactivateVirtualTokenRequest
             {
                 VirtualMirrorId = virtualMirrorId,
                 Reason = request.Reason,
@@ -190,7 +190,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Deactivate virtual token permanently.
         /// </summary>
         [HttpPost("{cardId}/virtual/{virtualMirrorId}/deactivate")]
-        [ProducesResponseType(typeof(DeactivateVirtualTokenResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.DeactivateVirtualTokenResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -198,7 +198,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Deactivating virtual token {VirtualMirrorId}: {Reason}", virtualMirrorId, request.Reason);
 
-            var serviceRequest = new DeactivateVirtualTokenRequest
+            var serviceRequest = new CardIssuanceSvc.DeactivateVirtualTokenRequest
             {
                 VirtualMirrorId = virtualMirrorId,
                 Reason = request.Reason,
@@ -228,7 +228,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Get mirror group status.
         /// </summary>
         [HttpGet("{cardId}/mirror-group")]
-        [ProducesResponseType(typeof(MirrorGroupStatusResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.MirrorGroupStatusResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
         public async Task<IActionResult> GetMirrorGroupStatus(string cardId)
         {

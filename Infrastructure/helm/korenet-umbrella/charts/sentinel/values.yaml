@@ -143,6 +143,12 @@ env:
     value: "Production"
   - name: SENTINEL_ENABLED
     value: "true"
+  - name: SENTINEL_MODE
+    value: "LIVE"
+  - name: GRPC_PORT
+    value: "50051"
+  - name: ESCALATION_HUMAN_GATE
+    value: "bryan@korenet.cloud"
   - name: OMEGA_ULTRA_SOVEREIGN_ENABLED
     value: "true"
   - name: JWT__SecretKey
