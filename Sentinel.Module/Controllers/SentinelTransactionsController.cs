@@ -48,9 +48,11 @@ public class SentinelTransactionsController : ControllerBase
     {
         var correlationId = GetCorrelationId();
 
+        // Sanitize user input for logging to prevent log injection
+        var sanitizedKoreId = SanitizeForLogging(request.KoreId);
         _logger.LogInformation(
             "Creating transaction {KoreId} for Sentinel monitoring, correlation {CorrelationId}",
-            request.KoreId, correlationId);
+            sanitizedKoreId, correlationId);
 
         // Check for duplicate KoreId
         var existing = await _dbContext.Transactions
@@ -342,6 +344,26 @@ public class SentinelTransactionsController : ControllerBase
         using var sha256 = System.Security.Cryptography.SHA256.Create();
         var hashBytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data));
         return Convert.ToHexString(hashBytes).ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// Sanitizes user input for safe logging to prevent log injection attacks.
+    /// Removes newlines, carriage returns, and other control characters.
+    /// </summary>
+    private static string SanitizeForLogging(string? input)
+    {
+        if (string.IsNullOrEmpty(input))
+        {
+            return "[empty]";
+        }
+
+        // Remove control characters and limit length to prevent log flooding
+        var sanitized = new string(input
+            .Where(c => !char.IsControl(c))
+            .Take(100)
+            .ToArray());
+
+        return string.IsNullOrEmpty(sanitized) ? "[invalid]" : sanitized;
     }
 }
 
