@@ -16,6 +16,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/cardprocessor"
     condition: cardprocessor.enabled
+  # KoreOne Global Black Mastercard World Elite Card Issuance
+  - name: koreone-card-issuance
+    version: 7.7.7
+    repository: "file://./charts/koreone-card-issuance"
+    condition: koreone-card-issuance.enabled
   - name: koremesh
     version: 7.7.7
     repository: "file://./charts/koremesh"
