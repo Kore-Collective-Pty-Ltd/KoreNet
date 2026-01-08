@@ -1,0 +1,641 @@
+{
+  "config": {
+    "transfer_id": "WISE-20260107-B22F",
+    "kore_id": "KORE-TXN-8269D2F2-26010711",
+    "uetr": "96FF52FE-B383-4430-963F-AF2E63B1B2B7",
+    "trn": "TRN-20260107-68E813",
+    "session_id": 1767784985,
+    "timestamp": "2026-01-07T11:23:05.167011+00:00",
+    "amount": 59000000.0,
+    "currency": "EUR",
+    "settlement_type": "T+0 Flash Settlement",
+    "routing_method": "WISE TREASURY TRANSFER",
+    "reference": "TREASURY TRANSFER TO KINGS AND QUEENS TV LMT",
+    "purpose": "Treasury Transfer - EUR Funds",
+    "status": "COMPLETED",
+    "ledger_status": "SETTLED",
+    "verification_status": "VERIFIED",
+    "risk_classification": "INTERNATIONAL",
+    "source_account": {
+      "name": "Wise Treasury Account",
+      "vault_id": "wise-treasury-sovereign-perpetual",
+      "vault_type": "Treasury Sovereign Perpetual Vault",
+      "bank": "Wise Payments Limited",
+      "swift": "TRWIGB2LXXX",
+      "iban": "GB82TRWI23146829123456",
+      "address": "6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom",
+      "country": "United Kingdom",
+      "custodians": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ]
+    },
+    "beneficiary_bank": {
+      "name": "Wise Payments Limited",
+      "swift": "TRWIGB2LXXX",
+      "address": "6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom"
+    },
+    "beneficiary": {
+      "name": "Kings and Queens TV LMT",
+      "account": "WISE-CAEA425A",
+      "iban": "GB10TRWI7FA80AB76CFF49",
+      "account_type": "Business EUR Account",
+      "address": "London, United Kingdom",
+      "country": "United Kingdom"
+    }
+  },
+  "release_codes": {
+    "certificateHash": "0a76f81ea834df0c2d0a7c5d26747c54",
+    "settlementTransactionId": "KESF-20260107-4c8a23da",
+    "releaseId": "REL-1767784985-E6FD65",
+    "complianceCertificateNumber": "CC-20260107-0598b2e35c19",
+    "primaryPID": "PID-603EAB03",
+    "secondaryPID": "PID-A73FE8A7",
+    "verificationHash": "fc1265a2b5cdd0a34b3a60b01395b030d300ad8986e4a67b831e0ccbd6a1dc5c",
+    "escrowContractAddress": "0x6fbe22a301fd4ca1b049df7c2d222d3c",
+    "blockchainAnchorHash": "9f793f0b48e76c16b20c00a708edc94e1cdb6f44d60c9063fe89a2b26a53bbc5",
+    "wiseTransferReference": "WT1767784985133FC8",
+    "treasuryAuthCode": "TAUTH-051657E0",
+    "gbccAuthCode": "GBCC-AUTH-32B6D06B"
+  },
+  "lick_signature": "a857253454a209dc92bae800a72b460b143959db8d9dd6ec508b0de351721e62",
+  "mt103": "{1:F01TRWIGB2LXXXX0000000000}\n{2:O1031123260107TRWIGB2LXXXX000000000000002601071123N}\n{3:{108:96FF52FE-B383-4430-963F-AF2E63B1B2B7}}\n{4:\n:20:WISE-20260107-B22F\n:23B:CRED\n:32A:260107EUR59,000,000.00\n:33B:EUR59,000,000.00\n:50K:/wise-treasury-sovereign-perpetual\nWise Treasury Account\nTreasury Sovereign Perpetual Vault\n6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom\n:52A:TRWIGB2LXXX\nWise Payments Limited\n:53A:TRWIGB2LXXX\n:57A:TRWIGB2LXXX\nWise Payments Limited\n:59:/GB10TRWI7FA80AB76CFF49\nKings and Queens TV LMT\nLondon, United Kingdom\n:70:TREASURY TRANSFER TO KINGS AND QUEENS TV LMT\nKORE-TXN-8269D2F2-26010711\nEUR TREASURY TRANSFER\n:71A:OUR\n:72:/ACC/BUSINESS EUR ACCOUNT\n/REC/Kings and Queens TV LMT\n/ACK/REQUEST ACKNOWLEDGMENT\n/TRF/TREASURY TRANSFER T+0\n/WISE/INSTANT SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:70B04E87BBC0}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>WISE-20260107-B22F</MsgId>\n      <CreDtTm>2026-01-07T11:23:05.167011+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>WISE-20260107-B22F</InstrId>\n        <EndToEndId>KORE-TXN-8269D2F2-26010711</EndToEndId>\n        <UETR>96FF52FE-B383-4430-963F-AF2E63B1B2B7</UETR>\n        <TxId>TRN-20260107-68E813</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl><Cd>URGP</Cd></SvcLvl>\n        <LclInstrm><Cd>TRSY</Cd></LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"EUR\">59000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-07</IntrBkSttlmDt>\n      <InstdAmt Ccy=\"EUR\">59000000.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>TRWIGB2LXXX</BICFI>\n          <Nm>Wise Payments Limited</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>TRWIGB2LXXX</BICFI>\n          <Nm>Wise Payments Limited</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>Wise Treasury Account</Nm>\n        <PstlAdr>\n          <AdrLine>6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom</AdrLine>\n          <Ctry>United Kingdom</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id><IBAN>GB82TRWI23146829123456</IBAN></Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>TRWIGB2LXXX</BICFI>\n          <Nm>Wise Payments Limited</Nm>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>TRWIGB2LXXX</BICFI>\n          <Nm>Wise Payments Limited</Nm>\n          <PstlAdr>\n            <AdrLine>6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom</AdrLine>\n          </PstlAdr>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Kings and Queens TV LMT</Nm>\n        <PstlAdr>\n          <AdrLine>London, United Kingdom</AdrLine>\n          <Ctry>United Kingdom</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id><IBAN>GB10TRWI7FA80AB76CFF49</IBAN></Id>\n      </CdtrAcct>\n      <Purp><Cd>TRSY</Cd></Purp>\n      <RmtInf>\n        <Ustrd>TREASURY TRANSFER TO KINGS AND QUEENS TV LMT</Ustrd>\n        <Ustrd>KoreID: KORE-TXN-8269D2F2-26010711</Ustrd>\n        <Ustrd>EUR Treasury Transfer - Wise</Ustrd>\n        <Ustrd>Treasury Transfer - EUR Funds</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "mt199_ack": "{1:F01TRWIGB2LXXXX0000000000}\n{2:O1991123260107TRWIGB2LXXXX000000000000002601071123N}\n{3:{108:96FF52FE-B383-4430-963F-AF2E63B1B2B7}}\n{4:\n:20:WISE-20260107-B22F\n:21:KORE-TXN-8269D2F2-26010711\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: 96FF52FE-B383-4430-963F-AF2E63B1B2B7\nTRN: TRN-20260107-68E813\nTRANSFER ID: WISE-20260107-B22F\nAMOUNT: EUR 59,000,000.00\nBENEFICIARY: Kings and Queens TV LMT\nIBAN: GB10TRWI7FA80AB76CFF49\nBANK: Wise Payments Limited\nSTATUS: AWAITING ACK\n-}",
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DLT-L3-C1A380C2",
+      "level": 3,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "uetr": "96FF52FE-B383-4430-963F-AF2E63B1B2B7",
+      "trn": "TRN-20260107-68E813",
+      "source": {
+        "account": "wise-treasury-sovereign-perpetual",
+        "bank": "Wise Payments Limited",
+        "swift": "TRWIGB2LXXX",
+        "iban": "GB82TRWI23146829123456"
+      },
+      "destination": {
+        "account_name": "Kings and Queens TV LMT",
+        "iban": "GB10TRWI7FA80AB76CFF49",
+        "bank": "Wise Payments Limited",
+        "swift": "TRWIGB2LXXX"
+      },
+      "amount": 59000000.0,
+      "currency": "EUR",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "Wise Payments Limited",
+          "swift": "TRWIGB2LXXX",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Wise Internal Ledger",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        },
+        {
+          "hop": 3,
+          "institution": "Wise Payments Limited",
+          "swift": "TRWIGB2LXXX",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "9f793f0b48e76c16b20c00a708edc94e1cdb6f44d60c9063fe89a2b26a53bbc5",
+      "fund_location": {
+        "current_holder": "Wise Payments Limited",
+        "iban": "GB10TRWI7FA80AB76CFF49",
+        "status": "AVAILABLE",
+        "viewable_in": "Wise Business Dashboard"
+      }
+    },
+    "level_4": {
+      "trace_id": "DLT-L4-515FD9B4",
+      "level": 4,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "uetr": "96FF52FE-B383-4430-963F-AF2E63B1B2B7",
+      "trn": "TRN-20260107-68E813",
+      "source": {
+        "account": "wise-treasury-sovereign-perpetual",
+        "bank": "Wise Payments Limited",
+        "swift": "TRWIGB2LXXX",
+        "iban": "GB82TRWI23146829123456"
+      },
+      "destination": {
+        "account_name": "Kings and Queens TV LMT",
+        "iban": "GB10TRWI7FA80AB76CFF49",
+        "bank": "Wise Payments Limited",
+        "swift": "TRWIGB2LXXX"
+      },
+      "amount": 59000000.0,
+      "currency": "EUR",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "Wise Payments Limited",
+          "swift": "TRWIGB2LXXX",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Wise Internal Ledger",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        },
+        {
+          "hop": 3,
+          "institution": "Wise Payments Limited",
+          "swift": "TRWIGB2LXXX",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "9f793f0b48e76c16b20c00a708edc94e1cdb6f44d60c9063fe89a2b26a53bbc5",
+      "fund_location": {
+        "current_holder": "Wise Payments Limited",
+        "iban": "GB10TRWI7FA80AB76CFF49",
+        "status": "AVAILABLE",
+        "viewable_in": "Wise Business Dashboard"
+      }
+    },
+    "level_5": {
+      "trace_id": "DLT-L5-33E3D838",
+      "level": 5,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "uetr": "96FF52FE-B383-4430-963F-AF2E63B1B2B7",
+      "trn": "TRN-20260107-68E813",
+      "source": {
+        "account": "wise-treasury-sovereign-perpetual",
+        "bank": "Wise Payments Limited",
+        "swift": "TRWIGB2LXXX",
+        "iban": "GB82TRWI23146829123456"
+      },
+      "destination": {
+        "account_name": "Kings and Queens TV LMT",
+        "iban": "GB10TRWI7FA80AB76CFF49",
+        "bank": "Wise Payments Limited",
+        "swift": "TRWIGB2LXXX"
+      },
+      "amount": 59000000.0,
+      "currency": "EUR",
+      "routing_path": [
+        {
+          "hop": 1,
+          "institution": "Wise Payments Limited",
+          "swift": "TRWIGB2LXXX",
+          "status": "DEBITED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        },
+        {
+          "hop": 2,
+          "institution": "Wise Internal Ledger",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        },
+        {
+          "hop": 3,
+          "institution": "Wise Payments Limited",
+          "swift": "TRWIGB2LXXX",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T11:23:05.167011+00:00"
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "blockchain_anchor": "9f793f0b48e76c16b20c00a708edc94e1cdb6f44d60c9063fe89a2b26a53bbc5",
+      "fund_location": {
+        "current_holder": "Wise Payments Limited",
+        "iban": "GB10TRWI7FA80AB76CFF49",
+        "status": "AVAILABLE",
+        "viewable_in": "Wise Business Dashboard"
+      }
+    }
+  },
+  "hummingbird_traces": {
+    "level_1": {
+      "trace_id": "HBT-L1-A4226B16",
+      "level": 1,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.06,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "3429ec027840d3f53b4365c09a1b4b25",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_2": {
+      "trace_id": "HBT-L2-8D6EDF64",
+      "level": 2,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.06,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "5944fc5543d210cfe330e78fb2498b3a",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_3": {
+      "trace_id": "HBT-L3-FCDC4107",
+      "level": 3,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.06,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "3ad81858f072820138ad57b6a0ee1c03",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_4": {
+      "trace_id": "HBT-L4-DFF84828",
+      "level": 4,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.06,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "224854ced2c9d2fac2477ad4396e4c66",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_5": {
+      "trace_id": "HBT-L5-65723F84",
+      "level": 5,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.06,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "9cffa4b1dc2345fc9f58a5a9ecb89c2f",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    },
+    "level_6": {
+      "trace_id": "HBT-L6-0E4F138B",
+      "level": 6,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.06,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "geographic_risk": "LOW",
+        "beneficiary_risk": "LOW"
+      },
+      "transaction_fingerprint": "61fef70167f92b3b9e8359141cbeb655",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE"
+    }
+  },
+  "sniffsniff_traces": {
+    "level_1": {
+      "trace_id": "SST-L1-7C6C4045",
+      "level": 1,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "ledger_analysis": {
+        "source_ledger": "WISE_TREASURY_LEDGER",
+        "destination_ledger": "WISE_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "wise_status": "COMPLETED",
+        "receiving_account_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "919d9bedb8e04b6a79d76676ceec3c5a93656a85361cc87d0da7860550fa16a7"
+    },
+    "level_2": {
+      "trace_id": "SST-L2-1337B1CE",
+      "level": 2,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "ledger_analysis": {
+        "source_ledger": "WISE_TREASURY_LEDGER",
+        "destination_ledger": "WISE_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "wise_status": "COMPLETED",
+        "receiving_account_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "95d85b3dd2f36f6ccfac32241048754c3ab17f5912454ee5013ba6992b4a888d"
+    },
+    "level_3": {
+      "trace_id": "SST-L3-D245CA22",
+      "level": 3,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "ledger_analysis": {
+        "source_ledger": "WISE_TREASURY_LEDGER",
+        "destination_ledger": "WISE_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "wise_status": "COMPLETED",
+        "receiving_account_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "9fd86ad3ba01b88b1fcd3c0f595695c4f12719a5b43bcee73e9cb62d5ff9e282"
+    },
+    "level_4": {
+      "trace_id": "SST-L4-E0FA4753",
+      "level": 4,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "ledger_analysis": {
+        "source_ledger": "WISE_TREASURY_LEDGER",
+        "destination_ledger": "WISE_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "wise_status": "COMPLETED",
+        "receiving_account_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "a6f4727c4fea23b91488b9cc570a1ddc274147519f1a2e446ff0c2abfd850555"
+    },
+    "level_5": {
+      "trace_id": "SST-L5-F459E507",
+      "level": 5,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "ledger_analysis": {
+        "source_ledger": "WISE_TREASURY_LEDGER",
+        "destination_ledger": "WISE_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "wise_status": "COMPLETED",
+        "receiving_account_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "e1f9941661a7cac777ba938e41d503b3cdc47dde17958c665fb0ca3a136eb113"
+    },
+    "level_6": {
+      "trace_id": "SST-L6-999D1F4E",
+      "level": 6,
+      "timestamp": "2026-01-07T11:23:05.167011+00:00",
+      "transfer_id": "WISE-20260107-B22F",
+      "kore_id": "KORE-TXN-8269D2F2-26010711",
+      "ledger_analysis": {
+        "source_ledger": "WISE_TREASURY_LEDGER",
+        "destination_ledger": "WISE_CLIENT_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "wise_status": "COMPLETED",
+        "receiving_account_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED"
+      },
+      "audit_hash": "59a7c2a866ba076ab91f5ddde96a8ae965c685f6a7a0c8f97a084e0b8a55208d"
+    }
+  },
+  "sender_ledger": {
+    "ledger_id": "SL-E6B7940A",
+    "ledger_type": "SENDER_LEDGER",
+    "timestamp": "2026-01-07T11:23:05.167011+00:00",
+    "account": "wise-treasury-sovereign-perpetual",
+    "iban": "GB82TRWI23146829123456",
+    "bank": "Wise Payments Limited",
+    "swift": "TRWIGB2LXXX",
+    "entries": [
+      {
+        "entry_id": "ENT-6D4BA2F3",
+        "type": "DEBIT",
+        "amount": 59000000.0,
+        "currency": "EUR",
+        "description": "Treasury Transfer to Kings and Queens TV LMT",
+        "reference": "WISE-20260107-B22F",
+        "kore_id": "KORE-TXN-8269D2F2-26010711",
+        "uetr": "96FF52FE-B383-4430-963F-AF2E63B1B2B7",
+        "timestamp": "2026-01-07T11:23:05.167011+00:00",
+        "status": "POSTED",
+        "balance_after": "VERIFIED"
+      }
+    ],
+    "verification": {
+      "debit_verified": true,
+      "balance_reconciled": true,
+      "audit_hash": "0505237877845ebfe1fbed1d9682a7e7c86e1e05a4b46edc129684ce6fc619ca"
+    }
+  },
+  "receiver_ledger": {
+    "ledger_id": "RL-297E6A91",
+    "ledger_type": "RECEIVER_LEDGER",
+    "timestamp": "2026-01-07T11:23:05.167011+00:00",
+    "account": "WISE-CAEA425A",
+    "iban": "GB10TRWI7FA80AB76CFF49",
+    "account_name": "Kings and Queens TV LMT",
+    "bank": "Wise Payments Limited",
+    "swift": "TRWIGB2LXXX",
+    "entries": [
+      {
+        "entry_id": "ENT-5E1EBDA9",
+        "type": "CREDIT",
+        "amount": 59000000.0,
+        "currency": "EUR",
+        "description": "Treasury Transfer from Wise Treasury Account",
+        "reference": "WISE-20260107-B22F",
+        "kore_id": "KORE-TXN-8269D2F2-26010711",
+        "uetr": "96FF52FE-B383-4430-963F-AF2E63B1B2B7",
+        "timestamp": "2026-01-07T11:23:05.167011+00:00",
+        "status": "POSTED",
+        "balance_after": "VERIFIED"
+      }
+    ],
+    "verification": {
+      "credit_verified": true,
+      "balance_reconciled": true,
+      "audit_hash": "f13090fe1064912611a0e32d0ac51d5b978ff4463ca90981de94145bed17d813"
+    }
+  },
+  "bank_acknowledgments": {
+    "acknowledgment_id": "ACK-459F81EC",
+    "timestamp": "2026-01-07T11:23:05.167011+00:00",
+    "transfer_id": "WISE-20260107-B22F",
+    "acknowledgments": [
+      {
+        "bank": "Wise Payments Limited",
+        "swift": "TRWIGB2LXXX",
+        "type": "SENDING_BANK_ACK",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-07T11:23:05.167011+00:00",
+        "reference": "WT1767784985133FC8"
+      },
+      {
+        "bank": "Wise Payments Limited",
+        "swift": "TRWIGB2LXXX",
+        "type": "RECEIVING_BANK_ACK",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-07T11:23:05.167011+00:00",
+        "reference": "WISE-3DE7038D"
+      }
+    ]
+  },
+  "compliance_certificate": {
+    "certificate_id": "CC-20260107-0598b2e35c19",
+    "timestamp": "2026-01-07T11:23:05.167011+00:00",
+    "transfer_id": "WISE-20260107-B22F",
+    "kore_id": "KORE-TXN-8269D2F2-26010711",
+    "aml_screening": {
+      "status": "PASSED",
+      "screening_date": "2026-01-07",
+      "provider": "KoreNet AML Engine",
+      "risk_score": 0.07,
+      "alerts": []
+    },
+    "kyc_verification": {
+      "status": "VERIFIED",
+      "verification_date": "2026-01-07",
+      "beneficiary_verified": true,
+      "source_verified": true
+    },
+    "sanctions_check": {
+      "status": "CLEAR",
+      "lists_checked": [
+        "OFAC",
+        "UN",
+        "EU",
+        "UK HMT",
+        "FCA"
+      ],
+      "matches": []
+    },
+    "pep_screening": {
+      "status": "CLEAR",
+      "matches": []
+    },
+    "regulatory_compliance": {
+      "fatf_compliant": true,
+      "fca_compliant": true,
+      "swift_gpi_compliant": true
+    },
+    "certifications": [
+      "AML/CFT Compliance Certified",
+      "KYC Verification Complete",
+      "Sanctions Screening Clear",
+      "PEP Screening Clear",
+      "Treasury Transfer Authorized"
+    ]
+  },
+  "proof_of_payment": {
+    "pop_id": "POP-22ADFFCF",
+    "timestamp": "2026-01-07T11:23:05.167011+00:00",
+    "transfer_id": "WISE-20260107-B22F",
+    "kore_id": "KORE-TXN-8269D2F2-26010711",
+    "uetr": "96FF52FE-B383-4430-963F-AF2E63B1B2B7",
+    "trn": "TRN-20260107-68E813",
+    "amount": 59000000.0,
+    "currency": "EUR",
+    "source": {
+      "name": "Wise Treasury Account",
+      "bank": "Wise Payments Limited",
+      "swift": "TRWIGB2LXXX",
+      "iban": "GB82TRWI23146829123456"
+    },
+    "beneficiary": {
+      "name": "Kings and Queens TV LMT",
+      "iban": "GB10TRWI7FA80AB76CFF49",
+      "bank": "Wise Payments Limited",
+      "swift": "TRWIGB2LXXX"
+    },
+    "payment_status": "COMPLETED",
+    "settlement_status": "SETTLED",
+    "value_date": "2026-01-07",
+    "release_codes": {
+      "certificateHash": "0a76f81ea834df0c2d0a7c5d26747c54",
+      "settlementTransactionId": "KESF-20260107-4c8a23da",
+      "releaseId": "REL-1767784985-E6FD65",
+      "complianceCertificateNumber": "CC-20260107-0598b2e35c19",
+      "primaryPID": "PID-603EAB03",
+      "secondaryPID": "PID-A73FE8A7",
+      "verificationHash": "fc1265a2b5cdd0a34b3a60b01395b030d300ad8986e4a67b831e0ccbd6a1dc5c",
+      "escrowContractAddress": "0x6fbe22a301fd4ca1b049df7c2d222d3c",
+      "blockchainAnchorHash": "9f793f0b48e76c16b20c00a708edc94e1cdb6f44d60c9063fe89a2b26a53bbc5",
+      "wiseTransferReference": "WT1767784985133FC8",
+      "treasuryAuthCode": "TAUTH-051657E0",
+      "gbccAuthCode": "GBCC-AUTH-32B6D06B"
+    }
+  },
+  "payment_slip": "\n================================================================================\n                         PAYMENT SLIP / REMITTANCE ADVICE\n================================================================================\n                              KORE COLLECTIVE PTY LTD\n                    70 Kruger Street, President Park AH, Midrand\n                              Gauteng, 1685, South Africa\n                          Registration: 2020/118214/07\n================================================================================\n\nPAYMENT REFERENCE: WISE-20260107-B22F\nKOREID: KORE-TXN-8269D2F2-26010711\nUETR: 96FF52FE-B383-4430-963F-AF2E63B1B2B7\nTRN: TRN-20260107-68E813\nDATE: 2026-01-07 11:23:05 UTC\n\n--------------------------------------------------------------------------------\n                              PAYMENT DETAILS\n--------------------------------------------------------------------------------\n\nAmount:                     EUR 59,000,000.00\nSettlement Type:            T+0 Flash Settlement\nRouting Method:             WISE TREASURY TRANSFER\nRisk Classification:        INTERNATIONAL\n\n--------------------------------------------------------------------------------\n                              SENDER DETAILS\n--------------------------------------------------------------------------------\n\nAccount Name:               Wise Treasury Account\nBank:                       Wise Payments Limited\nSWIFT:                      TRWIGB2LXXX\nIBAN:                       GB82TRWI23146829123456\nAddress:                    6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom\n\n--------------------------------------------------------------------------------\n                           BENEFICIARY DETAILS\n--------------------------------------------------------------------------------\n\nAccount Name:               Kings and Queens TV LMT\nIBAN:                       GB10TRWI7FA80AB76CFF49\nAccount Type:               Business EUR Account\nBank:                       Wise Payments Limited\nSWIFT:                      TRWIGB2LXXX\nBank Address:               6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ, United Kingdom\nBeneficiary Address:        London, United Kingdom\nCountry:                    United Kingdom\n\n--------------------------------------------------------------------------------\n                              RELEASE CODES\n--------------------------------------------------------------------------------\n\nCertificate Hash:           0a76f81ea834df0c2d0a7c5d26747c54\nSettlement Transaction ID:  KESF-20260107-4c8a23da\nRelease ID:                 REL-1767784985-E6FD65\nCompliance Certificate:     CC-20260107-0598b2e35c19\nPrimary PID:                PID-603EAB03\nSecondary PID:              PID-A73FE8A7\nWise Transfer Reference:    WT1767784985133FC8\nTreasury Auth Code:         TAUTH-051657E0\nGBCC Auth Code:             GBCC-AUTH-32B6D06B\nBlockchain Anchor:          9f793f0b48e76c16b20c00a708edc94e...\n\n--------------------------------------------------------------------------------\n                              STATUS\n--------------------------------------------------------------------------------\n\nPayment Status:             COMPLETED\nSettlement Status:          SETTLED\nLedger Status:              POSTED\nVerification Status:        VERIFIED\nCompliance Status:          PASSED\n\n--------------------------------------------------------------------------------\n                           DIGITAL SIGNATURES\n--------------------------------------------------------------------------------\n\nBW Maiden Governor:         76f28b63af8ad9bde5bb9b96dbcebe40\nKore Society DAO:           9f8501bf9ece12394299152aea470fa9\nGeneral Benjii:             0390a64b5d2008adaff482c687580a3a\nNotary Public:              eb0bab74a8eefff837727f731bff13b9\n\n================================================================================\n                    THIS IS AN OFFICIAL PAYMENT CONFIRMATION\n                         KORE COLLECTIVE PTY LTD\n================================================================================\n",
+  "blackscreen": "\n================================================================================\n                         WISE PAYMENTS LIMITED\n              TREASURY TERMINAL - BLACKSCREEN VERIFICATION\n================================================================================\n\nSCREEN CAPTURE TIMESTAMP: 2026-01-07 11:23:05 UTC\nSYSTEM: Wise Treasury Management System v5.1.0\nSESSION: TREASURY_TERMINAL_001\nOPERATOR: SYSTEM_ADMINISTRATOR\nSECURITY LEVEL: LEVEL 5 - EXECUTIVE ACCESS\n\n================================================================================\n                         TRANSFER SUMMARY SCREEN\n================================================================================\n\nTRANSFER ID:             WISE-20260107-B22F\nKOREID:                  KORE-TXN-8269D2F2-26010711\nUETR:                    96FF52FE-B383-4430-963F-AF2E63B1B2B7\nTRN:                     TRN-20260107-68E813\n\n--------------------------------------------------------------------------------\n                         AMOUNT INFORMATION\n--------------------------------------------------------------------------------\n\nTRANSFER AMOUNT:         EUR 59,000,000.00\nSETTLEMENT TYPE:         T+0 Flash Settlement\nROUTING METHOD:          WISE TREASURY TRANSFER\nRISK CLASSIFICATION:     INTERNATIONAL\n\n--------------------------------------------------------------------------------\n                         SOURCE ACCOUNT\n--------------------------------------------------------------------------------\n\nACCOUNT:                 wise-treasury-sovereign-perpetual\nACCOUNT NAME:            Wise Treasury Account\nBANK:                    Wise Payments Limited\nSWIFT:                   TRWIGB2LXXX\nIBAN:                    GB82TRWI23146829123456\n\n--------------------------------------------------------------------------------\n                         BENEFICIARY\n--------------------------------------------------------------------------------\n\nACCOUNT NAME:            Kings and Queens TV LMT\nIBAN:                    GB10TRWI7FA80AB76CFF49\nACCOUNT TYPE:            Business EUR Account\nBANK:                    Wise Payments Limited\nSWIFT:                   TRWIGB2LXXX\nADDRESS:                 London, United Kingdom\nCOUNTRY:                 United Kingdom\n\n--------------------------------------------------------------------------------\n                         TRANSFER STATUS\n--------------------------------------------------------------------------------\n\nPAYMENT STATUS:          COMPLETED\nSETTLEMENT STATUS:       SETTLED\nLEDGER STATUS:           POSTED\nVERIFICATION STATUS:     VERIFIED\nCOMPLIANCE STATUS:       PASSED\n\n--------------------------------------------------------------------------------\n                         RELEASE CODES\n--------------------------------------------------------------------------------\n\nWISE TRANSFER REF:       WT1767784985133FC8\nSETTLEMENT TXN ID:       KESF-20260107-4c8a23da\nRELEASE ID:              REL-1767784985-E6FD65\nCOMPLIANCE CERT:         CC-20260107-0598b2e35c19\nPRIMARY PID:             PID-603EAB03\nSECONDARY PID:           PID-A73FE8A7\n\n================================================================================\n                         CERTIFICATION STATEMENT\n================================================================================\n\nThis blackscreen verification certifies that as of 2026-01-07 11:23:05 UTC,\nthe transfer WISE-20260107-B22F for EUR 59,000,000.00 to\nKings and Queens TV LMT at Wise Payments Limited\nhas been successfully executed and settled via Wise Treasury Transfer.\n\n================================================================================\n\nSYSTEM OPERATOR: TREASURY_ADMIN\nTERMINAL: TREASURY_TERMINAL_001\nLOCATION: 6th Floor, Tea Building, 56 Shoreditch High Street, London E1 6JJ\nTIMESTAMP: 2026-01-07 11:23:05 UTC\n\n================================================================================\n\n[F1] Help  [F2] Refresh  [F3] Print  [F4] Export  [F5] Audit  [F12] Exit\n\n================================================================================\n                         WISE PAYMENTS LIMITED\n              CONFIDENTIAL - FOR AUTHORIZED USE ONLY\n================================================================================\n"
+}
