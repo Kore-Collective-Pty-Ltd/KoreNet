@@ -1010,8 +1010,7 @@ class InvestecDissolutionWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Master vault sync API call failed: {e}")
-            api_response = {"simulated": True, "status": "SYNCED"}
+            raise RuntimeError(f"Master vault sync API call failed: {e}")
         
         # Update results
         for result in self.results:
@@ -1055,13 +1054,13 @@ class InvestecDissolutionWorkflow:
                     json=broadcast_payload,
                     timeout=15,
                 )
+                response.raise_for_status()
                 broadcast_results[target] = {
-                    "status": "BROADCASTED" if response.status_code == 200 else "SIMULATED",
+                    "status": "BROADCASTED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
-                logger.warning(f"ULL broadcast to {target} failed: {e}")
-                broadcast_results[target] = {"status": "SIMULATED", "error": str(e)}
+                raise RuntimeError(f"ULL broadcast to {target} failed: {e}")
         
         # Update results
         for result in self.results:
@@ -1102,8 +1101,7 @@ class InvestecDissolutionWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Pairing reform API call failed: {e}")
-            api_response = {"simulated": True, "status": "REFORMED"}
+            raise RuntimeError(f"Pairing reform API call failed: {e}")
         
         # Update results
         for result in self.results:
