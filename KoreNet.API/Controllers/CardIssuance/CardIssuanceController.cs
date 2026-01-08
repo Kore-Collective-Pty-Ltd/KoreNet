@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.CardIssuance.Services;
+using CardIssuanceSvc = Fabric.Data.Services.CardIssuance;
 
 namespace KoreNet.API.Controllers.CardIssuance
 {
@@ -16,11 +16,11 @@ namespace KoreNet.API.Controllers.CardIssuance
     [Authorize]
     public class CardIssuanceController : ControllerBase
     {
-        private readonly IKoreOneCardIssuanceService _cardIssuanceService;
+        private readonly CardIssuanceSvc.IKoreOneCardIssuanceService _cardIssuanceService;
         private readonly ILogger<CardIssuanceController> _logger;
 
         public CardIssuanceController(
-            IKoreOneCardIssuanceService cardIssuanceService,
+            CardIssuanceSvc.IKoreOneCardIssuanceService cardIssuanceService,
             ILogger<CardIssuanceController> logger)
         {
             _cardIssuanceService = cardIssuanceService;
@@ -31,7 +31,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Issue a new KoreOne Global Black Mastercard World Elite card.
         /// </summary>
         [HttpPost("issue")]
-        [ProducesResponseType(typeof(IssueCardResult), 201)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.IssueCardResult), 201)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> IssueCard([FromBody] IssueCardApiRequest request)
@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers.CardIssuance
                 return BadRequest(new ErrorResponse { Error = "Invalid request", ErrorCode = "INVALID_REQUEST" });
             }
 
-            var serviceRequest = new IssueCardRequest
+            var serviceRequest = new CardIssuanceSvc.IssueCardRequest
             {
                 CardholderKoreId = request.CardholderKoreId,
                 CardType = request.CardType,
@@ -75,7 +75,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Activate an issued card. Starts the 72-hour dampening window.
         /// </summary>
         [HttpPost("{cardId}/activate")]
-        [ProducesResponseType(typeof(ActivateCardResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.ActivateCardResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         {
             _logger.LogInformation("Activating card {CardId}", cardId);
 
-            var serviceRequest = new ActivateCardRequest
+            var serviceRequest = new CardIssuanceSvc.ActivateCardRequest
             {
                 ExternalCardId = cardId,
                 ActivationCode = request.ActivationCode,
@@ -114,14 +114,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Suspend a card.
         /// </summary>
         [HttpPost("{cardId}/suspend")]
-        [ProducesResponseType(typeof(SuspendCardResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.SuspendCardResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> SuspendCard(string cardId, [FromBody] SuspendCardApiRequest request)
         {
             _logger.LogInformation("Suspending card {CardId}: {Reason}", cardId, request.Reason);
 
-            var serviceRequest = new SuspendCardRequest
+            var serviceRequest = new CardIssuanceSvc.SuspendCardRequest
             {
                 ExternalCardId = cardId,
                 Reason = request.Reason,
@@ -152,14 +152,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Unsuspend a card.
         /// </summary>
         [HttpPost("{cardId}/unsuspend")]
-        [ProducesResponseType(typeof(UnsuspendCardResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.UnsuspendCardResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> UnsuspendCard(string cardId, [FromBody] UnsuspendCardApiRequest request)
         {
             _logger.LogInformation("Unsuspending card {CardId}", cardId);
 
-            var serviceRequest = new UnsuspendCardRequest
+            var serviceRequest = new CardIssuanceSvc.UnsuspendCardRequest
             {
                 ExternalCardId = cardId,
                 Reason = request.Reason,
@@ -190,14 +190,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Close a card permanently.
         /// </summary>
         [HttpPost("{cardId}/close")]
-        [ProducesResponseType(typeof(CloseCardResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.CloseCardResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> CloseCard(string cardId, [FromBody] CloseCardApiRequest request)
         {
             _logger.LogInformation("Closing card {CardId}: {Reason}", cardId, request.Reason);
 
-            var serviceRequest = new CloseCardRequest
+            var serviceRequest = new CardIssuanceSvc.CloseCardRequest
             {
                 ExternalCardId = cardId,
                 Reason = request.Reason,
@@ -228,14 +228,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Replace a card with a new one.
         /// </summary>
         [HttpPost("{cardId}/replace")]
-        [ProducesResponseType(typeof(ReplaceCardResult), 201)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.ReplaceCardResult), 201)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> ReplaceCard(string cardId, [FromBody] ReplaceCardApiRequest request)
         {
             _logger.LogInformation("Replacing card {CardId}: {Reason}", cardId, request.ReplacementReason);
 
-            var serviceRequest = new ReplaceCardRequest
+            var serviceRequest = new CardIssuanceSvc.ReplaceCardRequest
             {
                 ExternalCardId = cardId,
                 ReplacementReason = request.ReplacementReason,
@@ -269,7 +269,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Get card status.
         /// </summary>
         [HttpGet("{cardId}/status")]
-        [ProducesResponseType(typeof(CardStatusResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.CardStatusResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
         public async Task<IActionResult> GetCardStatus(string cardId)
         {
@@ -289,7 +289,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Get card details.
         /// </summary>
         [HttpGet("{cardId}")]
-        [ProducesResponseType(typeof(CardDetailsResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.CardDetailsResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
         public async Task<IActionResult> GetCardDetails(string cardId)
         {
@@ -309,14 +309,14 @@ namespace KoreNet.API.Controllers.CardIssuance
         /// Freeze a card via Sentinel controls.
         /// </summary>
         [HttpPost("{cardId}/freeze")]
-        [ProducesResponseType(typeof(SuspendCardResult), 200)]
+        [ProducesResponseType(typeof(CardIssuanceSvc.SuspendCardResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 403)]
         public async Task<IActionResult> FreezeCard(string cardId, [FromBody] FreezeCardApiRequest request)
         {
             _logger.LogInformation("Freezing card {CardId} via Sentinel: {Reason}", cardId, request.Reason);
 
-            var serviceRequest = new SuspendCardRequest
+            var serviceRequest = new CardIssuanceSvc.SuspendCardRequest
             {
                 ExternalCardId = cardId,
                 Reason = $"SENTINEL_FREEZE: {request.Reason}",
