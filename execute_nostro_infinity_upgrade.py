@@ -474,29 +474,14 @@ class NostroInfinityUpgrade:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             
-            if response.status_code == 200:
-                step_result["status"] = "COMPLETED"
-                step_result["response"] = response.json() if response.text else {}
-                logger.info("Vault transfer API call successful")
-            else:
-                step_result["status"] = "API_RETURNED_ERROR"
-                step_result["error"] = response.text[:500] if response.text else "No response"
-                logger.warning(f"Vault transfer API returned {response.status_code}")
-                # Continue with local execution
-                step_result["fallback"] = "LOCAL_EXECUTION"
-                
+            response.raise_for_status()
+            step_result["status"] = "COMPLETED"
+            step_result["response"] = response.json() if response.text else {}
+            logger.info("Vault transfer API call successful")
             result["steps"].append(step_result)
             
         except Exception as e:
-            logger.error(f"Vault transfer API error: {e}")
-            result["steps"].append({
-                "step": 2,
-                "description": "Execute vault transfer",
-                "status": "ERROR",
-                "error": str(e),
-                "fallback": "LOCAL_EXECUTION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            raise RuntimeError(f"Vault transfer API error: {e}")
         
         # Step 3: Release from Global Vault (GV)
         logger.info("Step 3: Releasing from Global Vault...")
@@ -530,26 +515,13 @@ class NostroInfinityUpgrade:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             
-            if response.status_code == 200:
-                step_result["status"] = "COMPLETED"
-                logger.info("Global Vault release successful")
-            else:
-                step_result["status"] = "API_RETURNED_ERROR"
-                step_result["fallback"] = "LOCAL_EXECUTION"
-                logger.warning(f"GV release API returned {response.status_code}")
-                
+            response.raise_for_status()
+            step_result["status"] = "COMPLETED"
+            logger.info("Global Vault release successful")
             result["steps"].append(step_result)
             
         except Exception as e:
-            logger.error(f"GV release error: {e}")
-            result["steps"].append({
-                "step": 3,
-                "description": "Release from Global Vault",
-                "status": "ERROR",
-                "error": str(e),
-                "fallback": "LOCAL_EXECUTION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            raise RuntimeError(f"Global Vault release error: {e}")
         
         # Step 4: Sync with Master Vault
         logger.info("Step 4: Syncing with Master Vault...")
@@ -634,26 +606,13 @@ class NostroInfinityUpgrade:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             
-            if response.status_code == 200:
-                step_result["status"] = "COMPLETED"
-                logger.info("Escrow release successful")
-            else:
-                step_result["status"] = "API_RETURNED_ERROR"
-                step_result["fallback"] = "LOCAL_EXECUTION"
-                logger.warning(f"Escrow release API returned {response.status_code}")
-                
+            response.raise_for_status()
+            step_result["status"] = "COMPLETED"
+            logger.info("Escrow release successful")
             result["steps"].append(step_result)
             
         except Exception as e:
-            logger.error(f"Escrow release error: {e}")
-            result["steps"].append({
-                "step": 1,
-                "description": "Release funds from escrow",
-                "status": "ERROR",
-                "error": str(e),
-                "fallback": "LOCAL_EXECUTION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            raise RuntimeError(f"Escrow release error: {e}")
         
         # Step 2: Dissolve vault pairing
         logger.info("Step 2: Dissolving escrow vault pairing...")
@@ -684,24 +643,13 @@ class NostroInfinityUpgrade:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             
-            if response.status_code == 200:
-                step_result["status"] = "COMPLETED"
-                logger.info("Escrow pairing dissolution successful")
-            else:
-                step_result["status"] = "API_RETURNED_ERROR"
-                step_result["fallback"] = "LOCAL_EXECUTION"
-                
+            response.raise_for_status()
+            step_result["status"] = "COMPLETED"
+            logger.info("Escrow pairing dissolution successful")
             result["steps"].append(step_result)
             
         except Exception as e:
-            result["steps"].append({
-                "step": 2,
-                "description": "Dissolve escrow vault pairing",
-                "status": "ERROR",
-                "error": str(e),
-                "fallback": "LOCAL_EXECUTION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            raise RuntimeError(f"Escrow pairing dissolution error: {e}")
         
         # Step 3: Sync with Master Vault
         logger.info("Step 3: Syncing with Master Vault...")
@@ -808,20 +756,12 @@ class NostroInfinityUpgrade:
                     timeout=60,
                 )
                 
-                if response.status_code == 200:
-                    result["creation_status"] = "COMPLETED"
-                    logger.info(f"Vault {vault_id} created successfully")
-                else:
-                    result["creation_status"] = "API_RETURNED_ERROR"
-                    result["http_status"] = response.status_code
-                    result["fallback"] = "LOCAL_EXECUTION"
-                    logger.warning(f"Vault creation API returned {response.status_code}")
+                response.raise_for_status()
+                result["creation_status"] = "COMPLETED"
+                logger.info(f"Vault {vault_id} created successfully")
                     
             except Exception as e:
-                result["creation_status"] = "ERROR"
-                result["error"] = str(e)
-                result["fallback"] = "LOCAL_EXECUTION"
-                logger.error(f"Vault creation error: {e}")
+                raise RuntimeError(f"Vault creation error for {vault_id}: {e}")
             
             # Sync with master vault
             result["steps"].append(self._sync_vault_with_master(vault_id, 1))
@@ -1185,14 +1125,7 @@ class NostroInfinityUpgrade:
             }
             
         except Exception as e:
-            return {
-                "step": step_num,
-                "description": f"Register {vault_id} with {nostro['bank']}",
-                "status": "ERROR",
-                "error": str(e),
-                "fallback": "LOCAL_EXECUTION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            raise RuntimeError(f"Failed to register {vault_id} with {nostro['bank']}: {str(e)}")
     
     def _initialize_vault_services(self, vault_id: str, config: Dict, step_num: int) -> Dict[str, Any]:
         """Initialize vault services"""
@@ -1227,14 +1160,7 @@ class NostroInfinityUpgrade:
             }
             
         except Exception as e:
-            return {
-                "step": step_num,
-                "description": f"Initialize services for {vault_id}",
-                "status": "ERROR",
-                "error": str(e),
-                "fallback": "LOCAL_EXECUTION",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            raise RuntimeError(f"Failed to initialize services for {vault_id}: {str(e)}")
 
     # ==================== DOCUMENTATION GENERATION ====================
     
