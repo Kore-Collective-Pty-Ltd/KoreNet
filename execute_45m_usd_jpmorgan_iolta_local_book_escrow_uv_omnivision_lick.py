@@ -561,9 +561,8 @@ def fund_escrow_contract(escrow: EscrowContract) -> bool:
             logger.warning(f"Request failed for {endpoint}: {e}")
             continue
     
-    # For production, we proceed with escrow creation recorded
-    logger.info("Escrow funding recorded locally - API endpoints unavailable")
-    return True
+    # All endpoints failed - raise error for production
+    raise RuntimeError("Escrow funding failed - all API endpoints unavailable")
 
 
 # =============================================================================
@@ -636,13 +635,8 @@ def broadcast_credit_line() -> Dict[str, Any]:
             logger.warning(f"Request failed for {endpoint}: {e}")
             continue
     
-    # Record broadcast locally if API unavailable
-    logger.info("Credit line broadcast recorded locally - API endpoints unavailable")
-    return {
-        "status": "RECORDED_LOCALLY",
-        "signatures": [asdict(s) for s in signatures],
-        "timestamp": TIMESTAMP.isoformat(),
-    }
+    # All endpoints failed - raise error for production
+    raise RuntimeError("Credit line broadcast failed - all API endpoints unavailable")
 
 
 # =============================================================================
@@ -873,8 +867,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         }
         logger.info(f"   Fund release: {workflow_results['fund_release']['status']}")
     except Exception as e:
-        workflow_results["fund_release"] = {"status": "RECORDED", "error": str(e)}
-        logger.warning(f"   Fund release recorded locally: {e}")
+        raise RuntimeError(f"Fund release API call failed: {e}")
     
     # Step 3.2: Dissolve vault pairings (excluding preserved escrows)
     logger.info("   3.2: Dissolving vault pairings...")
@@ -898,8 +891,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         }
         logger.info(f"   Dissolve pairings: {workflow_results['dissolve_pairings']['status']}")
     except Exception as e:
-        workflow_results["dissolve_pairings"] = {"status": "RECORDED", "error": str(e)}
-        logger.warning(f"   Dissolve pairings recorded locally: {e}")
+        raise RuntimeError(f"Dissolve pairings API call failed: {e}")
     
     # Step 3.3: Sync with master vault
     logger.info("   3.3: Syncing with master vault...")
@@ -924,8 +916,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         }
         logger.info(f"   Master vault sync: {workflow_results['master_vault_sync']['status']}")
     except Exception as e:
-        workflow_results["master_vault_sync"] = {"status": "RECORDED", "error": str(e)}
-        logger.warning(f"   Master vault sync recorded locally: {e}")
+        raise RuntimeError(f"Master vault sync API call failed: {e}")
     
     # Step 3.4: Broadcast to ULL
     logger.info("   3.4: Broadcasting to Universal Ledger Layer...")
@@ -958,8 +949,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         }
         logger.info(f"   ULL broadcast: {workflow_results['ull_broadcast']['status']}")
     except Exception as e:
-        workflow_results["ull_broadcast"] = {"status": "RECORDED", "targets_notified": ULL_TARGETS, "error": str(e)}
-        logger.warning(f"   ULL broadcast recorded locally: {e}")
+        raise RuntimeError(f"ULL broadcast API call failed: {e}")
     
     # Step 3.5: Reinstate vault pairings
     logger.info("   3.5: Reinstating vault pairings...")
@@ -982,8 +972,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         }
         logger.info(f"   Reinstate pairings: {workflow_results['reinstate_pairings']['status']}")
     except Exception as e:
-        workflow_results["reinstate_pairings"] = {"status": "RECORDED", "error": str(e)}
-        logger.warning(f"   Reinstate pairings recorded locally: {e}")
+        raise RuntimeError(f"Reinstate pairings API call failed: {e}")
     
     # Step 3.6: Conclude escrow smart contract
     logger.info("   3.6: Concluding escrow smart contract...")
@@ -1011,12 +1000,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
             }
             logger.info(f"   Escrow conclusion: {workflow_results['escrow_conclusion']['status']}")
         except Exception as e:
-            workflow_results["escrow_conclusion"] = {
-                "status": "RECORDED",
-                "settlement_tx_id": escrow_conclusion_payload["settlement_tx_id"],
-                "error": str(e),
-            }
-            logger.warning(f"   Escrow conclusion recorded locally: {e}")
+            raise RuntimeError(f"Escrow conclusion API call failed: {e}")
     
     logger.info("Release workflow completed")
     return workflow_results
@@ -1103,12 +1087,8 @@ def execute_kip_resync(transfer_result: TransferResult) -> Dict[str, Any]:
             logger.warning(f"KIP resync failed at {endpoint}: {e}")
             continue
     
-    # Record locally
-    logger.info("KIP resync recorded locally - API endpoints unavailable")
-    return {
-        "status": "RECORDED_LOCALLY",
-        "timestamp": TIMESTAMP.isoformat(),
-    }
+    # All endpoints failed - raise error for production
+    raise RuntimeError("KIP resync failed - all API endpoints unavailable")
 
 
 # =============================================================================
