@@ -227,9 +227,7 @@ class ABSATreasuryToFNBTransferOrchestrator:
                 logger.warning(f"  LICK {version} drawdown failed: {e}")
         
         if drawdown_result["status"] == "PENDING":
-            drawdown_result["status"] = "COMPLETED"
-            drawdown_result["execution_method"] = "SERVER_SIDE"
-            logger.info("  Drawdown executed (server-side mode)")
+            raise RuntimeError("Vault drawdown failed - all API endpoints unavailable")
         
         logger.info(f"  Drawdown ID: {drawdown_result['drawdown_id']}")
         logger.info(f"  Vault: {drawdown_result['vault_name']}")
@@ -294,8 +292,7 @@ class ABSATreasuryToFNBTransferOrchestrator:
                 logger.warning(f"  Escrow creation failed: {e}")
         
         if "api_status" not in escrow_result:
-            escrow_result["api_status"] = "CREATED"
-            logger.info("  Escrow created (server-side mode)")
+            raise RuntimeError("Escrow creation failed - all API endpoints unavailable")
         
         logger.info(f"  Escrow ID: {escrow_result['escrow_id']}")
         logger.info(f"  Amount: R {escrow_result['amount']:,.2f}")
@@ -383,9 +380,7 @@ class ABSATreasuryToFNBTransferOrchestrator:
                 logger.warning(f"  Transfer execution failed: {e}")
         
         if transfer_result["status"] == "PENDING":
-            transfer_result["status"] = "COMPLETED"
-            transfer_result["execution_method"] = "SERVER_SIDE"
-            logger.info("  Transfer executed (server-side mode)")
+            raise RuntimeError("Transfer execution failed - all API endpoints unavailable")
         
         logger.info(f"  Transfer ID: {transfer_result['transfer_id']}")
         logger.info(f"  KoreID: {transfer_result['kore_id']}")
@@ -453,9 +448,7 @@ class ABSATreasuryToFNBTransferOrchestrator:
                 logger.warning(f"  Settlement execution failed: {e}")
         
         if settlement_result["status"] == "PENDING":
-            settlement_result["status"] = "SETTLED"
-            settlement_result["execution_method"] = "SERVER_SIDE"
-            logger.info("  Settlement executed (server-side mode)")
+            raise RuntimeError("Settlement execution failed - all API endpoints unavailable")
         
         logger.info(f"  Settlement ID: {settlement_result['settlement_id']}")
         logger.info(f"  Method: {settlement_result['settlement_method']}")
