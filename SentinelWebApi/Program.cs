@@ -11,14 +11,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var port = Environment.GetEnvironmentVariable("PORT") ?? "80";
+// Port configuration is handled by ASPNETCORE_URLS environment variable
+// Do not manually configure Kestrel to avoid port binding conflicts
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 Console.WriteLine($"PORT environment variable: {port}");
-Console.WriteLine($"Configuring application to listen on port {port} for Azure App Service");
-
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenAnyIP(int.Parse(port));
-});
+Console.WriteLine($"Application will listen on port {port} via ASPNETCORE_URLS");
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
