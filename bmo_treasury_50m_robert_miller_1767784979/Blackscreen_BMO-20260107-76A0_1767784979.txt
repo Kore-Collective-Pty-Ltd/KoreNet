@@ -1,0 +1,99 @@
+
+================================================================================
+                         BANK OF MONTREAL
+              TREASURY TERMINAL - BLACKSCREEN VERIFICATION
+================================================================================
+
+SCREEN CAPTURE TIMESTAMP: 2026-01-07 11:22:59 UTC
+SYSTEM: BMO Treasury Management System v8.2.1
+SESSION: TREASURY_TERMINAL_001
+OPERATOR: SYSTEM_ADMINISTRATOR
+SECURITY LEVEL: LEVEL 5 - EXECUTIVE ACCESS
+
+================================================================================
+                         TRANSFER SUMMARY SCREEN
+================================================================================
+
+TRANSFER ID:             BMO-20260107-76A0
+KOREID:                  KORE-TXN-FA86DECD-26010711
+UETR:                    882FC162-DF81-42AC-A616-64942385B1F8
+TRN:                     TRN-20260107-12D452
+
+--------------------------------------------------------------------------------
+                         AMOUNT INFORMATION
+--------------------------------------------------------------------------------
+
+TRANSFER AMOUNT:         USD 50,000,000.00
+SETTLEMENT TYPE:         T+0 Flash Settlement
+ROUTING METHOD:          SWIFT TREASURY TRANSFER
+RISK CLASSIFICATION:     INTERNATIONAL
+
+--------------------------------------------------------------------------------
+                         SOURCE ACCOUNT
+--------------------------------------------------------------------------------
+
+ACCOUNT:                 bmo-treasury-sovereign-perpetual
+ACCOUNT NAME:            BMO Treasury Account
+BANK:                    Bank of Montreal
+SWIFT:                   BOFMCAM2
+BANK NUMBER:             001
+
+--------------------------------------------------------------------------------
+                         BENEFICIARY
+--------------------------------------------------------------------------------
+
+ACCOUNT NAME:            Robert Brian Miller
+ACCOUNT NUMBER:          4710-198
+TRANSIT NO:              03152
+BANK NUMBER:             001
+BANK:                    Bank of Montreal
+SWIFT:                   BOFMCAM2
+ADDRESS:                 1415 Pound Avenue, Fort Erie, Ontario, Canada L2A 5P9
+COUNTRY:                 Canada
+NOTE:                    Not IN TRUST nor to DBM
+
+--------------------------------------------------------------------------------
+                         TRANSFER STATUS
+--------------------------------------------------------------------------------
+
+PAYMENT STATUS:          COMPLETED
+SETTLEMENT STATUS:       SETTLED
+LEDGER STATUS:           POSTED
+VERIFICATION STATUS:     VERIFIED
+COMPLIANCE STATUS:       PASSED
+
+--------------------------------------------------------------------------------
+                         RELEASE CODES
+--------------------------------------------------------------------------------
+
+SWIFT CONFIRMATION:      SW17677849790FB98B
+SETTLEMENT TXN ID:       KESF-20260107-278ab962
+RELEASE ID:              REL-1767784979-9443EE
+COMPLIANCE CERT:         CC-20260107-717dfaa1fbfc
+PRIMARY PID:             PID-9234F7C1
+SECONDARY PID:           PID-1488ACCD
+
+================================================================================
+                         CERTIFICATION STATEMENT
+================================================================================
+
+This blackscreen verification certifies that as of 2026-01-07 11:22:59 UTC,
+the transfer BMO-20260107-76A0 for USD 50,000,000.00 to
+Robert Brian Miller at Bank of Montreal
+has been successfully executed and settled via SWIFT Treasury Transfer.
+
+================================================================================
+
+SYSTEM OPERATOR: TREASURY_ADMIN
+TERMINAL: TREASURY_TERMINAL_001
+LOCATION: 7555 Montrose Road, Niagara Falls, Ontario, Canada
+TIMESTAMP: 2026-01-07 11:22:59 UTC
+
+================================================================================
+
+[F1] Help  [F2] Refresh  [F3] Print  [F4] Export  [F5] Audit  [F12] Exit
+
+================================================================================
+                         BANK OF MONTREAL
+              CONFIDENTIAL - FOR AUTHORIZED USE ONLY
+================================================================================
