@@ -32,3 +32,4 @@ builder.Services.AddHostedService<NarrativeMonitorWorker>();
 
 var host = builder.Build();
 host.Run();
+// Trigger deployment workflow - 2026-01-08T22:48:46Z
