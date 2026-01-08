@@ -680,8 +680,7 @@ class InvestecDissolutionWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Orchestrator init API call failed: {e}")
-            api_response = {"simulated": True, "status": "INITIALIZED"}
+            raise RuntimeError(f"Orchestrator init API call failed: {e}")
         
         return {
             "status": "COMPLETED",
@@ -743,8 +742,7 @@ class InvestecDissolutionWorkflow:
             )
             api_responses["fund_release"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Fund release API call failed: {e}")
-            api_responses["fund_release"] = {"simulated": True, "status": "RELEASED"}
+            raise RuntimeError(f"Fund release API call failed: {e}")
         
         # Step 2: Dissolve pairing
         pairing_payload = {
@@ -769,9 +767,7 @@ class InvestecDissolutionWorkflow:
             api_responses["pairing_dissolution"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
             phases_completed.append("PAIRING_DISSOLUTION")
         except Exception as e:
-            logger.warning(f"Pairing dissolution API call failed: {e}")
-            api_responses["pairing_dissolution"] = {"simulated": True, "status": "DISSOLVED"}
-            phases_completed.append("PAIRING_DISSOLUTION")
+            raise RuntimeError(f"Pairing dissolution API call failed: {e}")
         
         return DissolutionResult(
             dissolution_id=dissolution_id,
@@ -849,8 +845,7 @@ class InvestecDissolutionWorkflow:
             )
             api_responses["fund_release"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Fund release API call failed: {e}")
-            api_responses["fund_release"] = {"simulated": True, "status": "RELEASED"}
+            raise RuntimeError(f"Fund release API call failed: {e}")
         
         # Step 2: Dissolve pairing
         pairing_payload = {
@@ -875,9 +870,7 @@ class InvestecDissolutionWorkflow:
             api_responses["pairing_dissolution"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
             phases_completed.append("PAIRING_DISSOLUTION")
         except Exception as e:
-            logger.warning(f"Pairing dissolution API call failed: {e}")
-            api_responses["pairing_dissolution"] = {"simulated": True, "status": "DISSOLVED"}
-            phases_completed.append("PAIRING_DISSOLUTION")
+            raise RuntimeError(f"Pairing dissolution API call failed (USD): {e}")
         
         return DissolutionResult(
             dissolution_id=dissolution_id,
@@ -956,8 +949,7 @@ class InvestecDissolutionWorkflow:
             )
             api_responses["ncd_dissolution"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"NCD dissolution API call failed: {e}")
-            api_responses["ncd_dissolution"] = {"simulated": True, "status": "DISSOLVED"}
+            raise RuntimeError(f"NCD dissolution API call failed: {e}")
         
         return DissolutionResult(
             dissolution_id=dissolution_id,
