@@ -451,10 +451,9 @@ class DeutscheBankVaultDistributor:
             print(f"   Total ETH: {total_eth:,.4f}")
             print(f"   Total USDT: {total_usdt:,.2f}")
             print(f"   Transfers: {len(successful_transfers)}")
-            return {"success": True, "broadcast_id": str(uuid.uuid4()), **broadcast_payload}
+            return {"success": True, "broadcast_id": str(uuid.uuid4()), "api_response": result, **broadcast_payload}
         else:
-            print(f"[ULL] Broadcast recorded locally")
-            return {"success": True, "broadcast_id": str(uuid.uuid4()), "note": "Recorded locally", **broadcast_payload}
+            raise RuntimeError("ULL broadcast failed - no response from API")
 
     def generate_distribution_pdf(self, transfer_results: List[Dict[str, Any]], ull_broadcast: Dict[str, Any]) -> str:
         """Generate comprehensive PDF documentation for the distribution"""
