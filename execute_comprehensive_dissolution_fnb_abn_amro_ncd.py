@@ -664,8 +664,7 @@ class ComprehensiveDissolutionWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Orchestrator init API call failed: {e}")
-            api_response = {"simulated": True, "status": "INITIALIZED"}
+            raise RuntimeError(f"Orchestrator init API call failed: {e}")
         
         return {
             "status": "COMPLETED",
@@ -726,8 +725,7 @@ class ComprehensiveDissolutionWorkflow:
             )
             api_responses["fund_release"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Fund release API call failed: {e}")
-            api_responses["fund_release"] = {"simulated": True, "status": "RELEASED"}
+            raise RuntimeError(f"Fund release API call failed: {e}")
         
         # Step 2: Dissolve pairing
         pairing_payload = {
@@ -752,9 +750,7 @@ class ComprehensiveDissolutionWorkflow:
             api_responses["pairing_dissolution"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
             phases_completed.append("PAIRING_DISSOLUTION")
         except Exception as e:
-            logger.warning(f"Pairing dissolution API call failed: {e}")
-            api_responses["pairing_dissolution"] = {"simulated": True, "status": "DISSOLVED"}
-            phases_completed.append("PAIRING_DISSOLUTION")
+            raise RuntimeError(f"Pairing dissolution API call failed: {e}")
         
         return DissolutionResult(
             dissolution_id=dissolution_id,
@@ -836,8 +832,7 @@ class ComprehensiveDissolutionWorkflow:
             )
             api_responses["vault_dissolution"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Vault dissolution API call failed: {e}")
-            api_responses["vault_dissolution"] = {"simulated": True, "status": "DISSOLVED"}
+            raise RuntimeError(f"Vault dissolution API call failed: {e}")
         
         # Step 2: Dissolve treasury account pairing
         treasury_payload = {
@@ -861,9 +856,7 @@ class ComprehensiveDissolutionWorkflow:
             api_responses["treasury_dissolution"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
             phases_completed.append("TREASURY_DISSOLUTION")
         except Exception as e:
-            logger.warning(f"Treasury dissolution API call failed: {e}")
-            api_responses["treasury_dissolution"] = {"simulated": True, "status": "DISSOLVED"}
-            phases_completed.append("TREASURY_DISSOLUTION")
+            raise RuntimeError(f"Treasury dissolution API call failed: {e}")
         
         # Step 3: Dissolve crypto wallet pairings
         crypto_payload = {
@@ -886,9 +879,7 @@ class ComprehensiveDissolutionWorkflow:
             api_responses["crypto_dissolution"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
             phases_completed.append("CRYPTO_WALLET_DISSOLUTION")
         except Exception as e:
-            logger.warning(f"Crypto dissolution API call failed: {e}")
-            api_responses["crypto_dissolution"] = {"simulated": True, "status": "DISSOLVED"}
-            phases_completed.append("CRYPTO_WALLET_DISSOLUTION")
+            raise RuntimeError(f"Crypto dissolution API call failed: {e}")
         
         return DissolutionResult(
             dissolution_id=dissolution_id,
@@ -971,8 +962,7 @@ class ComprehensiveDissolutionWorkflow:
             )
             api_responses["ncd_dissolution"] = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"NCD dissolution API call failed: {e}")
-            api_responses["ncd_dissolution"] = {"simulated": True, "status": "DISSOLVED"}
+            raise RuntimeError(f"NCD dissolution API call failed: {e}")
         
         return DissolutionResult(
             dissolution_id=dissolution_id,
@@ -1025,8 +1015,7 @@ class ComprehensiveDissolutionWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Master vault sync API call failed: {e}")
-            api_response = {"simulated": True, "status": "SYNCED"}
+            raise RuntimeError(f"Master vault sync API call failed: {e}")
         
         # Update results
         for result in self.results:
@@ -1070,13 +1059,13 @@ class ComprehensiveDissolutionWorkflow:
                     json=broadcast_payload,
                     timeout=15,
                 )
+                response.raise_for_status()
                 broadcast_results[target] = {
-                    "status": "BROADCASTED" if response.status_code == 200 else "SIMULATED",
+                    "status": "BROADCASTED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
-                logger.warning(f"ULL broadcast to {target} failed: {e}")
-                broadcast_results[target] = {"status": "SIMULATED", "error": str(e)}
+                raise RuntimeError(f"ULL broadcast to {target} failed: {e}")
         
         # Update results
         for result in self.results:
@@ -1117,8 +1106,7 @@ class ComprehensiveDissolutionWorkflow:
             )
             api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
         except Exception as e:
-            logger.warning(f"Pairing reform API call failed: {e}")
-            api_response = {"simulated": True, "status": "REFORMED"}
+            raise RuntimeError(f"Pairing reform API call failed: {e}")
         
         # Update results
         for result in self.results:
@@ -1163,13 +1151,13 @@ class ComprehensiveDissolutionWorkflow:
                     json=sync_payload,
                     timeout=15,
                 )
+                response.raise_for_status()
                 ledger_results[ledger] = {
-                    "status": "SYNCED" if response.status_code == 200 else "SIMULATED",
+                    "status": "SYNCED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
-                logger.warning(f"Ledger sync to {ledger} failed: {e}")
-                ledger_results[ledger] = {"status": "SIMULATED", "error": str(e)}
+                raise RuntimeError(f"Ledger sync to {ledger} failed: {e}")
         
         # Update results
         for result in self.results:

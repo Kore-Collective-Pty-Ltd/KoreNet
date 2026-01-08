@@ -303,8 +303,7 @@ class MediaLawGroupEscrowSettlement:
             else:
                 logger.info(f"API Credit Line Broadcast: Status {response.status_code}")
         except requests.exceptions.RequestException as e:
-            logger.info(f"API unavailable, proceeding with local broadcast: {e}")
-            broadcast_result["api_response_status"] = "LOCAL_EXECUTION"
+            raise RuntimeError(f"Credit Line Broadcast API call failed: {e}")
         
         logger.info(f"Credit Line Broadcast: COMPLETED")
         logger.info(f"Beneficiary: {BENEFICIARY['account_holder']}")

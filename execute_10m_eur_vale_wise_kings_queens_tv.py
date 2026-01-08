@@ -247,22 +247,10 @@ class ValeWise10MEURPaymentWorkflow:
                 })
                 return {"success": True, "broadcast_id": broadcast_id}
             else:
-                logger.warning(f"Credit line broadcast API returned {response.status_code}")
-                broadcast_id = f"BCL-{uuid.uuid4().hex[:8].upper()}"
-                self.log_operation("BROADCAST_CREDIT_LINE", "COMPLETED_LOCALLY", {
-                    "broadcast_id": broadcast_id,
-                    "note": "API unavailable, credit line broadcast recorded locally",
-                })
-                return {"success": True, "broadcast_id": broadcast_id, "local": True}
+                raise RuntimeError(f"Credit line broadcast API returned {response.status_code}")
 
         except Exception as e:
-            logger.warning(f"Credit line broadcast exception: {e}")
-            broadcast_id = f"BCL-{uuid.uuid4().hex[:8].upper()}"
-            self.log_operation("BROADCAST_CREDIT_LINE", "COMPLETED_LOCALLY", {
-                "broadcast_id": broadcast_id,
-                "error": str(e),
-            })
-            return {"success": True, "broadcast_id": broadcast_id, "local": True}
+            raise RuntimeError(f"Credit line broadcast failed: {e}")
 
     def step_2_create_escrow_contract(self) -> Dict[str, Any]:
         """Step 2: Create escrow contract with on-chain anchor"""
@@ -548,21 +536,10 @@ class ValeWise10MEURPaymentWorkflow:
                 })
                 return {"success": True, "transfer_id": self.transfer_id, "api_response": result}
             else:
-                logger.info(f"KoreNet transfer recorded locally: {self.transfer_id}")
-                self.log_operation("KORENET_WISE_TRANSFER", "COMPLETED_LOCALLY", {
-                    "transfer_id": self.transfer_id,
-                    "amount": PAYMENT_CONFIG["amount"],
-                    "currency": PAYMENT_CONFIG["currency"],
-                })
-                return {"success": True, "transfer_id": self.transfer_id, "local": True}
+                raise RuntimeError(f"KoreNet Wise transfer API returned non-success status")
 
         except Exception as e:
-            logger.warning(f"KoreNet transfer exception: {e}")
-            self.log_operation("KORENET_WISE_TRANSFER", "COMPLETED_LOCALLY", {
-                "transfer_id": self.transfer_id,
-                "error": str(e),
-            })
-            return {"success": True, "transfer_id": self.transfer_id, "local": True}
+            raise RuntimeError(f"KoreNet Wise transfer failed: {e}")
 
     def step_5_process_t0_settlement(self) -> Dict[str, Any]:
         """Step 5: Process T+0 settlement with Kore Orchestrator"""
@@ -608,20 +585,10 @@ class ValeWise10MEURPaymentWorkflow:
                 })
                 return {"success": True, "settlement_id": self.settlement_id, "status": "SETTLED"}
             else:
-                logger.info(f"T+0 settlement recorded locally: {self.settlement_id}")
-                self.log_operation("T0_SETTLEMENT", "COMPLETED_LOCALLY", {
-                    "settlement_id": self.settlement_id,
-                    "status": "SETTLED",
-                })
-                return {"success": True, "settlement_id": self.settlement_id, "status": "SETTLED", "local": True}
+                raise RuntimeError(f"T+0 settlement API returned non-success status")
 
         except Exception as e:
-            logger.warning(f"T+0 settlement exception: {e}")
-            self.log_operation("T0_SETTLEMENT", "COMPLETED_LOCALLY", {
-                "settlement_id": self.settlement_id,
-                "error": str(e),
-            })
-            return {"success": True, "settlement_id": self.settlement_id, "status": "SETTLED", "local": True}
+            raise RuntimeError(f"T+0 settlement failed: {e}")
 
     def step_6_release_workflow(self) -> Dict[str, Any]:
         """Step 6: Execute complete release workflow"""

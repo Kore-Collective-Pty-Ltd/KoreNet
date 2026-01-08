@@ -442,9 +442,8 @@ class NostroValeBridgeGlobalResync:
                     logger.warning(f"Request failed to {endpoint}: {e}")
                     continue
             
-            # If all endpoints fail, mark as local execution
-            result["status"] = "LOCAL_BRIDGE_CONFIGURED"
-            result["fallback"] = "LOCAL_EXECUTION"
+            # If all endpoints fail, raise error
+            raise RuntimeError("All Vale Bridge API endpoints failed - cannot proceed without production API")
             result["vale_sync_bridged"] = True
             result["bridge_config"] = {
                 "hub": self.vale_bridge_config["bridge_id"],
