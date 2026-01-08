@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-01-06T22:37:59.285017+00:00",
-    "total_isins": 72
+    "last_updated": "2026-01-08T14:20:46.602611+00:00",
+    "total_isins": 73
   },
   "isins": {
     "GB9BAFA78579": {
@@ -2409,6 +2409,47 @@
         "internal_isin": "KORE-BNYM-NCD-20260106-22D8C5A2",
         "uetr": "94858e22-07b2-439d-9556-d21e222e380f",
         "escrow_id": "KESF-BNYM-20260106-097ad372"
+      }
+    },
+    "ZAAE19F18518": {
+      "isin": "ZAAE19F18518",
+      "coreledger_isin": "CLBK20260108E622B7",
+      "registration_id": "ISIN-REG-C7F90E1AFAB5",
+      "instrument_type": "SURETY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Asad Khan Prop",
+      "principal": 100000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-01-08T14:20:46.601697",
+      "maturity_date": "2027-01-08T14:20:46.601697",
+      "ncd_id": "PSB_1767882046_ASADKHAN_100M_ZAR",
+      "coreledger_ref": "CLBK202601083F8C34",
+      "deposit_reference": "CLR-PSB-100M-ZAR-ASADKHAN",
+      "registration_timestamp": "2026-01-08T14:20:46.602575+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "17d022228e56b304790003f29d62f224d053ecad2f040ce7a11588ec789f3927",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "bond_type": "PROPERTY_SURETY_BOND",
+        "property_reference": "Erf -45, VERWOERDBURGSTAD",
+        "property_address": "2019 HENDRIK VERWOERD DRIVE SOUTH",
+        "lloyds_wrap_percentage": 200,
+        "callable_status": "IMMEDIATELY_CALLABLE",
+        "exchange_registrations": [
+          "BINANCE",
+          "OKX"
+        ],
+        "seller": "BIDVEST PROPERTIES PTY LTD",
+        "seller_registration": "1992/003243/07"
       }
     }
   }

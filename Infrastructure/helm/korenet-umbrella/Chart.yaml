@@ -245,6 +245,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel-live-monitor"
     condition: sentinel-live-monitor.enabled
+  # Sentinel Inbound Non-Posted Worker - Detects, classifies, escalates, and preserves evidence when inbound funds are settled but not posted
+  - name: sentinel-inbound-worker
+    version: 7.7.7
+    repository: "file://./charts/sentinel-inbound-worker"
+    condition: sentinel-inbound-worker.enabled
   # JPM Primeval Source - 144-Volume Primeval Source Binder
   - name: jpm-primeval-source
     version: 7.7.7
