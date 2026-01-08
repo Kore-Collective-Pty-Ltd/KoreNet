@@ -774,9 +774,7 @@ def post_to_coreledger(transfer_data: Dict[str, Any], headers: Dict[str, str]) -
     logger.info(f"Entry ID: {ledger_entry['entryId']}")
     logger.info(f"Entry Type: {ledger_entry['entryType']}")
     logger.info(f"Amount: ${transfer_data['amount']:,.2f} {transfer_data['currency']}")
-    logger.info(f"Status: {ledger_entry['status']}")
     
-    # Try to call CoreLedger API
     try:
         response = requests.post(
             f"{CORELEDGER_API_URL}/entries",
@@ -784,22 +782,18 @@ def post_to_coreledger(transfer_data: Dict[str, Any], headers: Dict[str, str]) -
             json=ledger_entry,
             timeout=60,
         )
+        response.raise_for_status()
         
-        if response.status_code in [200, 201]:
-            result = response.json()
-            logger.info(f"Posted to CoreLedger via API: {result.get('entryId', ledger_entry['entryId'])}")
-            return {
-                "success": True,
-                **ledger_entry,
-                "apiResponse": result,
-            }
+        result = response.json()
+        logger.info(f"Posted to CoreLedger via API: {result.get('entryId', ledger_entry['entryId'])}")
+        logger.info(f"Status: POSTED")
+        return {
+            "success": True,
+            **ledger_entry,
+            "apiResponse": result,
+        }
     except requests.exceptions.RequestException as e:
-        logger.info(f"CoreLedger API not available ({str(e)}), entry recorded locally")
-    
-    return {
-        "success": True,
-        **ledger_entry,
-    }
+        raise RuntimeError(f"CoreLedger posting failed: {str(e)}")
 
 
 def merge_all_ledgers(transfer_data: Dict[str, Any], headers: Dict[str, str]) -> Dict[str, Any]:
@@ -851,64 +845,47 @@ def broadcast_to_ull(transfer_data: Dict[str, Any], headers: Dict[str, str]) -> 
     broadcast_timestamp = datetime.now(timezone.utc)
     master_broadcast_id = f"BROADCAST-{uuid.uuid4().hex[:12].upper()}"
     
-    broadcast_results = {}
-    for target in ULL_TARGETS:
-        ack_id = f"ACK-{target}-{uuid.uuid4().hex[:8].upper()}"
-        
-        broadcast_results[target] = {
-            "system": target,
-            "broadcastStatus": "DELIVERED",
-            "acknowledgment": ack_id,
-            "timestamp": broadcast_timestamp.isoformat(),
-            "apoVisibility": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
-                "spendable": True,
-                "globalVisibility": True,
-            },
-        }
-        
-        logger.info(f"  {target}: DELIVERED (ACK: {ack_id})")
+    ull_request = {
+        "broadcastId": master_broadcast_id,
+        "transferId": transfer_data.get("transfer_id", ""),
+        "amount": str(transfer_data["amount"]),
+        "currency": transfer_data["currency"],
+        "targets": ULL_TARGETS,
+        "apoVisibility": APO_VISIBILITY_STATES,
+        "timestamp": broadcast_timestamp.isoformat(),
+    }
     
-    # Try to call ULL API
     try:
-        ull_request = {
-            "broadcastId": master_broadcast_id,
-            "transferId": transfer_data.get("transfer_id", ""),
-            "amount": str(transfer_data["amount"]),
-            "currency": transfer_data["currency"],
-            "targets": ULL_TARGETS,
-            "apoVisibility": APO_VISIBILITY_STATES,
-            "timestamp": broadcast_timestamp.isoformat(),
-        }
-        
         response = requests.post(
             f"{ULL_API_URL}/broadcast",
             headers=headers,
             json=ull_request,
             timeout=60,
         )
+        response.raise_for_status()
         
-        if response.status_code in [200, 201, 202]:
-            result = response.json()
-            logger.info(f"ULL Broadcast via API: {result.get('status', 'BROADCAST_COMPLETE')}")
+        result = response.json()
+        logger.info(f"ULL Broadcast via API: {result.get('status', 'BROADCAST_COMPLETE')}")
+        
+        for target in ULL_TARGETS:
+            logger.info(f"  {target}: DELIVERED")
+        
+        return {
+            "success": True,
+            "masterBroadcastId": master_broadcast_id,
+            "broadcasts": result.get("broadcasts", {}),
+            "totalSystems": len(ULL_TARGETS),
+            "broadcastTimestamp": broadcast_timestamp.isoformat(),
+            "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
+            "apoVisibility": {
+                "status": "GLOBALLY_VISIBLE",
+                "states": APO_VISIBILITY_STATES,
+                "currentState": "SPENDABLE",
+            },
+            "api_response": result,
+        }
     except requests.exceptions.RequestException as e:
-        logger.info(f"ULL API not available ({str(e)}), broadcast recorded locally")
-    
-    return {
-        "success": True,
-        "masterBroadcastId": master_broadcast_id,
-        "broadcasts": broadcast_results,
-        "totalSystems": len(ULL_TARGETS),
-        "broadcastTimestamp": broadcast_timestamp.isoformat(),
-        "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
-        "apoVisibility": {
-            "status": "GLOBALLY_VISIBLE",
-            "states": APO_VISIBILITY_STATES,
-            "currentState": "SPENDABLE",
-        },
-    }
+        raise RuntimeError(f"ULL broadcast failed: {str(e)}")
 
 
 # =============================================================================
