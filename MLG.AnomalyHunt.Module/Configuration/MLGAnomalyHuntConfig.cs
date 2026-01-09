@@ -461,6 +461,7 @@ namespace MLG.AnomalyHunt.Module.Configuration
         public bool Enabled { get; set; } = true;
         public bool EnableImmutableChain { get; set; } = true;
         public bool EnableEventJournaling { get; set; } = true;
+        public bool EnableOpsTickets { get; set; } = true;
         public string TraceLevel { get; set; } = "FULL";
     }
 }
