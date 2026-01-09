@@ -36,6 +36,5 @@ app.MapGet("/", () => Results.Ok(new {
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/health/ready");
 app.MapGrpcService<ReconcileGrpcService>();
-app.MapGrpcReflectionService();
 
 app.Run();
