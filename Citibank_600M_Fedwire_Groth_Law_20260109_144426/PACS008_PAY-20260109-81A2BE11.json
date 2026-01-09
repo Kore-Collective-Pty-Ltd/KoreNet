@@ -1,0 +1,87 @@
+{
+  "FIToFICstmrCdtTrf": {
+    "GrpHdr": {
+      "MsgId": "PAY-20260109-81A2BE11",
+      "CreDtTm": "2026-01-09T14:44:26.957212+00:00",
+      "NbOfTxs": "1",
+      "SttlmInf": {
+        "SttlmMtd": "INDA"
+      }
+    },
+    "CdtTrfTxInf": {
+      "PmtId": {
+        "InstrId": "PAY-20260109-81A2BE11",
+        "EndToEndId": "82858200-d95a-4b34-a203-055098931aa4",
+        "TxId": "PAY-20260109-81A2BE11",
+        "UETR": "82858200-d95a-4b34-a203-055098931aa4"
+      },
+      "IntrBkSttlmAmt": {
+        "Ccy": "USD",
+        "value": 600000000.0
+      },
+      "IntrBkSttlmDt": "2026-01-09",
+      "ChrgBr": "DEBT",
+      "InstgAgt": {
+        "FinInstnId": {
+          "BICFI": "CITIUS33XXX"
+        }
+      },
+      "InstdAgt": {
+        "FinInstnId": {
+          "BICFI": "CHASUS33"
+        }
+      },
+      "Dbtr": {
+        "Nm": "Kore Collective Pty Ltd",
+        "PstlAdr": {
+          "StrtNm": "388 Greenwich Street",
+          "TwnNm": "New York",
+          "Ctry": "US"
+        }
+      },
+      "DbtrAcct": {
+        "Id": {
+          "Othr": {
+            "Id": "4C5FA1201F"
+          }
+        }
+      },
+      "DbtrAgt": {
+        "FinInstnId": {
+          "BICFI": "CITIUS33XXX",
+          "ClrSysMmbId": {
+            "MmbId": "021000089"
+          }
+        }
+      },
+      "CdtrAgt": {
+        "FinInstnId": {
+          "BICFI": "CHASUS33",
+          "ClrSysMmbId": {
+            "MmbId": "021000021"
+          }
+        }
+      },
+      "Cdtr": {
+        "Nm": "Groth Law Firm, Ltd.",
+        "PstlAdr": {
+          "StrtNm": "Suite 304, 8525 Edinbrook Crossing",
+          "TwnNm": "Brooklyn Park",
+          "CtrySubDvsn": "MN",
+          "PstCd": "55443",
+          "Ctry": "US"
+        }
+      },
+      "CdtrAcct": {
+        "Id": {
+          "Othr": {
+            "Id": "755201590"
+          }
+        }
+      },
+      "RmtInf": {
+        "Ustrd": "ESCROW PAYMENT - KORE-TXN-E77DC240-2026 - FOR BENEFIT OF URBYASA/JESUS MERCADO"
+      }
+    }
+  }
+}
