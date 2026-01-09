@@ -8,9 +8,10 @@ using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
 {
-    /// <summary>
-    /// LICK (Ledger Integrity Check Key) API Controller - Provides LICK authentication and health endpoints
-    /// </summary>
+        /// <summary>
+        /// LICK (Ledger Integrity Check Key) API Controller - Provides LICK authentication and health endpoints
+        /// Version: 10.7.8 - Deployed with new API endpoints
+        /// </summary>
     [ApiController]
     [AllowAnonymous]
     public class LickApiController : ControllerBase
