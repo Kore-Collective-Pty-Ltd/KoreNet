@@ -10,8 +10,12 @@ Transfer Details:
 - IMAD: 20260108CHASUS33CBDC90
 - Amount: USD 1,000,000,000.00
 - Source: JPM Treasury Vault
-- Beneficiary: Elaine D. Papas Escrow Account, Account 6877035346, ABA 21000089
-- Bank Officer: Michael Yorio, Tel: 212 489 2768, Email: Michael.yorio@city.com
+- Beneficiary: Elaine D. Papas, Attorney at Law, Escrow Account for the benefit of US Energy Group Inc.
+- Account: 6877035346, ABA 21000089
+- Bank: Citibank N.A., 1748 Broadway, New York NY 10019 USA
+- Bank Officer: Kin C. Yip, Citibank Business Relationship Manager
+- Tel: +877-528-0990, Cell: +646-675-8632, Fax: +347-394-0849
+- Email: kin.c.yip@citi.com
 """
 
 import os
@@ -57,18 +61,21 @@ TRANSFER = {
         "account_type": "TREASURY"
     },
     "beneficiary": {
-        "account_holder": "Elaine D. Papas Escrow Account",
+        "account_holder": "Elaine D. Papas, Attorney at Law, Escrow Account for the benefit of US Energy Group Inc.",
         "account_number": "6877035346",
         "aba_routing": "21000089",
         "bank_name": "Citibank N.A.",
         "swift_code": "CITIUS33",
         "country": "US",
         "city": "New York",
-        "address": "388 Greenwich Street, New York, NY 10013",
+        "address": "1748 Broadway, New York NY 10019 USA",
         "bank_officer": {
-            "name": "Michael Yorio",
-            "telephone": "212 489 2768",
-            "email": "Michael.yorio@city.com"
+            "name": "Kin C. Yip",
+            "title": "Citibank Business Relationship Manager",
+            "telephone": "+877-528-0990",
+            "cell": "+646-675-8632",
+            "fax": "+347-394-0849",
+            "email": "kin.c.yip@citi.com"
         }
     }
 }
