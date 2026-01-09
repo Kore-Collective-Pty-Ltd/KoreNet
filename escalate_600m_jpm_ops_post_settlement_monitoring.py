@@ -98,8 +98,16 @@ class JPMOpsEscalation:
         body = json.dumps(payload, separators=(',', ':'))
         secret = os.getenv("KORE_LICK_HMAC_KEY")
         if not secret:
-            logger.warning("KORE_LICK_HMAC_KEY not set - using placeholder for documentation")
-            secret = "placeholder-hmac-key"
+            logger.warning("KORE_LICK_HMAC_KEY not set - signature will be marked as UNSIGNED")
+            return {
+                "x-lick-ts": timestamp,
+                "x-lick-sig": "UNSIGNED-REQUIRES-HMAC-KEY",
+                "x-sentinel-trace": str(uuid.uuid4()),
+                "x-krpt-route": "KRPTRT.ESCALATION.JPM.OPS",
+                "idempotency_key": str(uuid.uuid4()),
+                "x-lick-variant": "sentinel-escalation-tier-0",
+                "x-lick-status": "UNSIGNED"
+            }
         if isinstance(secret, str):
             secret = secret.encode()
         signature = hmac.new(secret, (body + timestamp).encode(), hashlib.sha256).hexdigest()
@@ -109,7 +117,8 @@ class JPMOpsEscalation:
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "KRPTRT.ESCALATION.JPM.OPS",
             "idempotency_key": str(uuid.uuid4()),
-            "x-lick-variant": "sentinel-escalation-tier-0"
+            "x-lick-variant": "sentinel-escalation-tier-0",
+            "x-lick-status": "SIGNED"
         }
 
     def tier0_observation(self) -> dict:
