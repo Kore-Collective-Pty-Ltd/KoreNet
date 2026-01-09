@@ -31,20 +31,7 @@
     "exchange_rate_eur_usd": "1.05",
     "balance_as_of": "2025-12-09T13:12:00.000000+00:00"
   },
-  "subaccounts": [
-    {
-      "subaccount_id": "DB-SUB-EMAGOLD-001",
-      "subaccount_name": "EMAGOLD",
-      "subaccount_type": "INSTITUTIONAL_TRADING",
-      "currency": "EUR",
-      "balance_eur": "0.00",
-      "status": "ACTIVE",
-      "created_at": "2025-12-09T13:12:00.000000+00:00",
-      "access_level": "FULL",
-      "authorized_signers": ["bryan-maiden", "general-benjii"],
-      "purpose": "Precious Metals Trading Operations"
-    }
-  ],
+  "subaccounts": [],
   "fund_transfer": {
     "transfer_id": "TXN-INVESTEC-DB-20251209",
     "source_account": {
@@ -99,12 +86,6 @@
       "action": "COMPLIANCE_VERIFICATION",
       "actor": "BaFin Compliance System",
       "details": "Regulatory compliance verification completed - APPROVED"
-    },
-    {
-      "timestamp": "2025-12-09T13:10:00.000000+00:00",
-      "action": "SUBACCOUNT_CREATED",
-      "actor": "Deutsche Bank Treasury",
-      "details": "EMAGOLD subaccount created and activated"
     },
     {
       "timestamp": "2025-12-09T13:12:00.000000+00:00",
