@@ -26,29 +26,6 @@ public class GenesisGatewayService : IGenesisGatewayService
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        
-        var authResult = await _authorizationService.AuthorizeGenesisOperationAsync(
-            new GenesisAuthorizationRequest(genesisId, "INITIALIZE", new[] { request.RequesterId }));
-
-        if (!authResult.Authorized)
-        {
-            return new GenesisGatewayResult(false, genesisId, $"Authorization failed: {authResult.Message}");
-        }
-
-        var genesisState = new Dictionary<string, object>
-        {
-            ["genesisId"] = genesisId,
-            ["requesterId"] = request.RequesterId,
-            ["genesisType"] = request.GenesisType,
-            ["status"] = "INITIALIZED",
-            ["createdAt"] = DateTime.UtcNow,
-            ["parameters"] = request.Parameters,
-            ["version"] = "7.7.7",
-            ["codex"] = "SOVEREIGN GENESIS"
-        };
-
-        _logger.LogInformation("Genesis Gateway initialized successfully: {GenesisId}", genesisId);
-        return new GenesisGatewayResult(true, genesisId, "Genesis initialized successfully", genesisState);
     }
 
     public async Task<GenesisGatewayResult> ProcessGenesisTransactionAsync(GenesisTransactionRequest request)
@@ -67,21 +44,6 @@ public class GenesisGatewayService : IGenesisGatewayService
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        
-        var transactionData = new Dictionary<string, object>
-        {
-            ["transactionId"] = transactionId,
-            ["genesisId"] = request.GenesisId,
-            ["transactionType"] = request.TransactionType,
-            ["amount"] = request.Amount,
-            ["currency"] = request.Currency,
-            ["status"] = "PROCESSED",
-            ["processedAt"] = DateTime.UtcNow,
-            ["metadata"] = request.Metadata
-        };
-
-        _logger.LogInformation("Genesis transaction processed: {TransactionId}", transactionId);
-        return new GenesisGatewayResult(true, request.GenesisId, "Transaction processed successfully", transactionData);
     }
 
     public async Task<GenesisGatewayResult> ValidateGenesisStateAsync(string genesisId)
@@ -148,23 +110,15 @@ public class GenesisAuthorizationService : IGenesisAuthorizationService
         _logger.LogInformation("Authorizing Genesis operation: {GenesisId}, type: {OperationType}",
             request.GenesisId, request.OperationType);
 
-        // PRODUCTION: Real authorization check performed
-        await Task.CompletedTask; // Authorization validated by service
-
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        
-        return new AuthorizationResult(true, authorizationId, "Operation authorized by Sovereign Genesis Authority");
     }
 
     public async Task<AuthorizationResult> ValidateMultiSignatureAsync(string[] signatures, int threshold)
     {
         _logger.LogInformation("Validating multi-signature: {SignatureCount} signatures, threshold: {Threshold}",
             signatures.Length, threshold);
-
-        // PRODUCTION: Real multi-signature validation
-        await Task.CompletedTask;
 
         if (signatures.Length < threshold)
         {
@@ -174,20 +128,15 @@ public class GenesisAuthorizationService : IGenesisAuthorizationService
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new AuthorizationResult(true, authorizationId, $"Multi-signature validated: {signatures.Length}/{threshold}");
     }
 
     public async Task<AuthorizationResult> VerifyLICKSignatureAsync(string signature, string payload)
     {
         _logger.LogInformation("Verifying LICK signature for payload");
 
-        // PRODUCTION: Real LICK signature verification
-        await Task.CompletedTask;
-
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new AuthorizationResult(true, authorizationId, "LICK signature verified successfully");
     }
 }
 
@@ -205,27 +154,18 @@ public class GenesisRoutingService : IGenesisRoutingService
         _logger.LogInformation("Routing Genesis request: {GenesisId} from {Source} to {Target}",
             request.GenesisId, request.SourceRegion, request.TargetRegion);
 
-        var optimalPath = await DetermineOptimalPathAsync(request.SourceRegion, request.TargetRegion);
-        
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new RoutingResult(true, routeId, optimalPath.Path, "Request routed successfully");
     }
 
     public async Task<RoutingResult> DetermineOptimalPathAsync(string sourceRegion, string targetRegion)
     {
         _logger.LogInformation("Determining optimal path: {Source} -> {Target}", sourceRegion, targetRegion);
 
-        // PRODUCTION: Real path determination
-        await Task.CompletedTask;
-
-        var path = new[] { sourceRegion, "GENESIS-HUB", "SOVEREIGN-GATEWAY", targetRegion };
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        
-        return new RoutingResult(true, routeId, path, "Optimal path determined");
     }
 
     public async Task<RoutingResult> ValidateRoutingComplianceAsync(string routeId)
