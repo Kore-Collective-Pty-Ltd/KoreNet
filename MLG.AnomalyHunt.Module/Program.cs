@@ -81,12 +81,20 @@ namespace MLG.AnomalyHunt.Module
             configuration.GetSection("MLGAnomalyHunt").Bind(config);
             services.AddSingleton(config);
 
-            var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
-                ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
-                ?? "Host=localhost;Database=mlg_anomaly_hunt;Username=postgres;Password=postgres";
+                        var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
+                            ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
+                            ?? "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=mlg_anomaly_hunt;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
 
-            var useInMemory = configuration.GetValue<bool>("UseInMemoryDatabase")
-                || Environment.GetEnvironmentVariable("MLG_USE_IN_MEMORY_DB") == "true";
+                        // Append password from environment variable if not already in connection string
+                        var dbPassword = Environment.GetEnvironmentVariable("MLG_DATABASE_PASSWORD")
+                            ?? Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
+                        if (!string.IsNullOrEmpty(dbPassword) && !connectionString.Contains("Password=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            connectionString = $"{connectionString};Password={dbPassword}";
+                        }
+
+                        var useInMemory = configuration.GetValue<bool>("UseInMemoryDatabase")
+                            || Environment.GetEnvironmentVariable("MLG_USE_IN_MEMORY_DB") == "true";
 
             if (useInMemory)
             {
