@@ -26,41 +26,11 @@ public class GenesisLedgerOracleService : IGenesisLedgerOracleService
         // PRODUCTION: Oracle ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: InitializeOracleAsync requires real KoreID service for oracle ID generation");
         throw new InvalidOperationException("Oracle initialization requires real KoreID service integration for oracle ID generation. No Guid.NewGuid() oracle IDs allowed in production.");
-
-        var oracleState = new Dictionary<string, object>
-        {
-            ["oracleId"] = oracleId,
-            ["oracleType"] = request.OracleType,
-            ["dataSources"] = request.DataSources,
-            ["status"] = "ACTIVE",
-            ["createdAt"] = DateTime.UtcNow,
-            ["configuration"] = request.Configuration,
-            ["consensusThreshold"] = 0.67m,
-            ["lastUpdate"] = DateTime.UtcNow
-        };
-
-        _logger.LogInformation("Genesis Ledger Oracle initialized: {OracleId}", oracleId);
-        return new OracleResult(true, oracleId, oracleState, "Oracle initialized successfully");
     }
 
     public async Task<OracleResult> QueryLedgerStateAsync(string ledgerId)
     {
         _logger.LogInformation("Querying ledger state: {LedgerId}", ledgerId);
-
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
-        var ledgerState = new Dictionary<string, object>
-        {
-            ["ledgerId"] = ledgerId,
-            ["queriedAt"] = DateTime.UtcNow,
-            ["blockHeight"] = 1000000,
-            ["stateRoot"] = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes($"{ledgerId}-{DateTime.UtcNow:O}"))),
-            ["transactionCount"] = 50000,
-            ["lastBlockTime"] = DateTime.UtcNow.AddSeconds(-10),
-            ["consensusStatus"] = "CONFIRMED"
-        };
 
         // PRODUCTION: Query ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: QueryLedgerStateAsync requires real KoreID service for query ID generation");
@@ -70,8 +40,6 @@ public class GenesisLedgerOracleService : IGenesisLedgerOracleService
     public async Task<OracleResult> ValidateLedgerConsensusAsync(string ledgerId)
     {
         _logger.LogInformation("Validating ledger consensus: {LedgerId}", ledgerId);
-
-        var consensusResult = await _consensusService.ValidateConsensusAsync(ledgerId);
 
         // PRODUCTION: Validation ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: ValidateLedgerConsensusAsync requires real KoreID service for validation ID generation");
@@ -105,9 +73,6 @@ public class OracleConsensusService : IOracleConsensusService
     {
         _logger.LogInformation("Initiating consensus: {LedgerId}, type={ConsensusType}, required={Required}",
             request.LedgerId, request.ConsensusType, request.RequiredConfirmations);
-
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
 
         // PRODUCTION: Consensus ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: InitiateConsensusAsync requires real KoreID service for consensus ID generation");
@@ -148,12 +113,6 @@ public class LedgerVerificationService : ILedgerVerificationService
     {
         _logger.LogInformation("Verifying ledger entry: {EntryId}", entryId);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
-        var proof = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes($"{entryId}-{DateTime.UtcNow:O}")));
-
         // PRODUCTION: Verification ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: VerifyLedgerEntryAsync requires real KoreID service for verification ID generation");
         throw new InvalidOperationException("Ledger entry verification requires real KoreID service integration for verification ID generation. No Guid.NewGuid() verification IDs allowed in production.");
@@ -163,12 +122,6 @@ public class LedgerVerificationService : ILedgerVerificationService
     {
         _logger.LogInformation("Verifying ledger chain: {LedgerId}", ledgerId);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
-        var proof = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes($"CHAIN-{ledgerId}-{DateTime.UtcNow:O}")));
-
         // PRODUCTION: Verification ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: VerifyLedgerChainAsync requires real KoreID service for verification ID generation");
         throw new InvalidOperationException("Ledger chain verification requires real KoreID service integration for verification ID generation. No Guid.NewGuid() verification IDs allowed in production.");
@@ -177,12 +130,6 @@ public class LedgerVerificationService : ILedgerVerificationService
     public async Task<VerificationResult> GenerateVerificationProofAsync(string ledgerId)
     {
         _logger.LogInformation("Generating verification proof: {LedgerId}", ledgerId);
-
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
-        var proof = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes($"PROOF-{ledgerId}-{DateTime.UtcNow:O}")));
 
         // PRODUCTION: Verification ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: GenerateVerificationProofAsync requires real KoreID service for verification ID generation");
