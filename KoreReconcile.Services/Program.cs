@@ -27,7 +27,15 @@ builder.WebHost.ConfigureKestrel(options =>
 var app = builder.Build();
 
 // Map endpoints
+app.MapGet("/", () => Results.Ok(new { 
+    service = "KoreReconcile", 
+    version = "7.7.7",
+    status = "running",
+    endpoints = new[] { "/health", "/api/reconcile/*", "gRPC:50051" }
+}));
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/ready");
 app.MapGrpcService<ReconcileGrpcService>();
+app.MapGrpcReflectionService();
 
 app.Run();
