@@ -222,12 +222,18 @@ namespace MLG.AnomalyHunt.Module.CLI
             using var scope = _serviceProvider.CreateScope();
             var orchestrator = scope.ServiceProvider.GetRequiredService<IDetectionOrchestrator>();
 
+            MLGScenarioType? scenarioFilter = null;
+            if (!string.IsNullOrEmpty(scenario) && Enum.TryParse<MLGScenarioType>(scenario, true, out var parsedScenario))
+            {
+                scenarioFilter = parsedScenario;
+            }
+
             var request = new DetectionRequest
             {
                 WindowStart = windowStart,
                 WindowEnd = windowEnd,
                 BankCodeFilter = bank,
-                ScenarioFilter = scenario
+                ScenarioFilter = scenarioFilter
             };
 
             Console.WriteLine($"Running detection for {windowStart:yyyy-MM-dd} to {windowEnd:yyyy-MM-dd}...");

@@ -480,8 +480,19 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(30)]
         public string Status { get; set; } = "DETECTED";
 
+        public long? TransactionId { get; set; }
+
+        [ForeignKey("TransactionId")]
+        public MLGTransactionEntity? Transaction { get; set; }
+
         [MaxLength(36)]
         public string? UETR { get; set; }
+
+        [MaxLength(22)]
+        public string? IMAD { get; set; }
+
+        [MaxLength(22)]
+        public string? OMAD { get; set; }
 
         [MaxLength(15)]
         public string? ACHTraceNumber { get; set; }
@@ -489,8 +500,17 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(16)]
         public string? MT103Reference { get; set; }
 
+        [MaxLength(1000)]
+        public string? ExplanationSummary { get; set; }
+
         [Column(TypeName = "jsonb")]
         public string? KeyIdentifiersJson { get; set; }
+
+        [Column(TypeName = "jsonb")]
+        public string? MatchedConditionsJson { get; set; }
+
+        [Column(TypeName = "jsonb")]
+        public string? UnmatchedConditionsJson { get; set; }
 
         [Column(TypeName = "jsonb")]
         public string? TimelineJson { get; set; }
@@ -686,6 +706,9 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(20)]
         public string DetectorType { get; set; } = string.Empty;
 
+        [MaxLength(20)]
+        public string? BankCodeFilter { get; set; }
+
         public DateTime WindowStart { get; set; }
 
         public DateTime WindowEnd { get; set; }
@@ -697,6 +720,12 @@ namespace MLG.AnomalyHunt.Module.Entities
         public int TransactionsAnalyzed { get; set; }
 
         public int CasesDetected { get; set; }
+
+        public int TotalCasesDetected { get; set; }
+
+        public int IOLTALimboCases { get; set; }
+
+        public int SilentCreditRejectCases { get; set; }
 
         public int Severity5Count { get; set; }
 
