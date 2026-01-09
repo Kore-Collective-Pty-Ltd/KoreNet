@@ -23,9 +23,12 @@ namespace MLG.AnomalyHunt.Module
     /// </summary>
     public class Program
     {
-        public static async Task<int> Main(string[] args)
-        {
-            var host = CreateHostBuilder(args).Build();
+                public static async Task<int> Main(string[] args)
+                {
+                    // Enable legacy timestamp behavior for Npgsql to handle DateTime without UTC kind
+                    AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+            
+                    var host = CreateHostBuilder(args).Build();
 
             using var scope = host.Services.CreateScope();
             var services = scope.ServiceProvider;
