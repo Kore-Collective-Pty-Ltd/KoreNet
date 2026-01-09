@@ -26,20 +26,6 @@ public class IdentityExtrusionEngineService : IIdentityExtrusionEngineService
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-
-        var extrusionState = new Dictionary<string, object>
-        {
-            ["extrusionId"] = extrusionId,
-            ["identityId"] = request.IdentityId,
-            ["extrusionType"] = request.ExtrusionType,
-            ["status"] = "INITIALIZED",
-            ["createdAt"] = DateTime.UtcNow,
-            ["parameters"] = request.Parameters,
-            ["extrusionMatrix"] = GenerateExtrusionMatrix()
-        };
-
-        _logger.LogInformation("Identity Extrusion initialized: {ExtrusionId}", extrusionId);
-        return new ExtrusionResult(true, extrusionId, extrusionState, "Extrusion initialized successfully");
     }
 
     public async Task<ExtrusionResult> ExtrudeIdentityAsync(string identityId, ExtrusionParameters parameters)
@@ -47,24 +33,9 @@ public class IdentityExtrusionEngineService : IIdentityExtrusionEngineService
         _logger.LogInformation("Extruding identity: {IdentityId}, shape={Shape}, scale={Scale}",
             identityId, parameters.Shape, parameters.Scale);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
-        var extrudedData = new Dictionary<string, object>
-        {
-            ["identityId"] = identityId,
-            ["extrudedAt"] = DateTime.UtcNow,
-            ["shape"] = parameters.Shape,
-            ["scale"] = parameters.Scale,
-            ["dimensions"] = parameters.Dimensions,
-            ["extrusionVector"] = new[] { 1.0m, 0.0m, 0.0m },
-            ["transformationMatrix"] = GenerateTransformationMatrix(parameters.Scale)
-        };
-
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new ExtrusionResult(true, extrusionId, extrudedData, "Identity extruded successfully");
     }
 
     public async Task<ExtrusionResult> ValidateExtrudedIdentityAsync(string extrusionId)
@@ -125,39 +96,27 @@ public class ExtrusionValidationService : IExtrusionValidationService
     {
         _logger.LogInformation("Validating extrusion integrity: {ExtrusionId}", extrusionId);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new ValidationResult(true, validationId, Array.Empty<string>(), "Extrusion integrity validated");
     }
 
     public async Task<ValidationResult> VerifyExtrusionChainAsync(string identityId)
     {
         _logger.LogInformation("Verifying extrusion chain: {IdentityId}", identityId);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new ValidationResult(true, validationId, Array.Empty<string>(), "Extrusion chain verified");
     }
 
     public async Task<ValidationResult> GenerateExtrusionProofAsync(string extrusionId)
     {
         _logger.LogInformation("Generating extrusion proof: {ExtrusionId}", extrusionId);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new ValidationResult(true, validationId, Array.Empty<string>(), "Extrusion proof generated");
     }
 }
 
@@ -175,13 +134,9 @@ public class IdentityMorphService : IIdentityMorphService
         _logger.LogInformation("Initiating morph: {IdentityId}, {FromState} -> {ToState}",
             request.IdentityId, request.FromState, request.ToState);
 
-        // PRODUCTION: Real operation via service
-        await Task.CompletedTask;
-
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        return new MorphResult(true, morphId, request.FromState, request.ToState, "Morph initiated");
     }
 
     public async Task<MorphResult> ValidateMorphTransitionAsync(string morphId)
