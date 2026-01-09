@@ -65,37 +65,6 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
         // PRODUCTION: Flow ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: ExecuteFullGenesisFlowAsync requires real KoreID service for flow ID generation");
         throw new InvalidOperationException("Sovereign Genesis Flow execution requires real KoreID service integration for flow ID generation. No Guid.NewGuid() flow IDs allowed in production.");
-        var flowData = new Dictionary<string, object>
-        {
-            ["flowId"] = flowId,
-            ["requesterId"] = request.RequesterId,
-            ["flowType"] = request.FlowType,
-            ["startedAt"] = DateTime.UtcNow,
-            ["totalSteps"] = 333,
-            ["status"] = "IN_PROGRESS"
-        };
-
-        var stepResults = new List<object>();
-
-        // Execute all 333 steps in phases
-        for (int phase = 1; phase <= 11; phase++)
-        {
-            var phaseSteps = _allSteps.Where(s => GetPhaseForStep(s.StepNumber) == phase).ToArray();
-            _logger.LogInformation("Executing Phase {Phase}: {StepCount} steps", phase, phaseSteps.Length);
-
-            foreach (var step in phaseSteps)
-            {
-                var stepResult = await ExecuteStepInternalAsync(flowId, step, request.Parameters);
-                stepResults.Add(new { step.StepNumber, step.StepName, result = stepResult });
-            }
-        }
-
-        flowData["completedAt"] = DateTime.UtcNow;
-        flowData["status"] = "COMPLETED";
-        flowData["stepResults"] = stepResults;
-
-        _logger.LogInformation("Sovereign Genesis Flow completed: {FlowId}", flowId);
-        return new SovereignGenesisFlowResult(true, flowId, 333, 333, flowData, "Full 333-step Sovereign Genesis Flow completed successfully");
     }
 
     public async Task<SovereignGenesisFlowResult> ExecuteStepAsync(int stepNumber, SovereignGenesisStepRequest request)
