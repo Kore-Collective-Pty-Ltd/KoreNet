@@ -27,39 +27,6 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        var volumeResults = new List<object>();
-
-        for (int i = 1; i <= 33; i++)
-        {
-            var volumeResult = await GenerateVolumeAsync(i, new VolumeGenerationRequest(
-                i,
-                _volumeDefinitions[i - 1].Title,
-                new VolumeContent(
-                    _volumeDefinitions[i - 1].Introduction,
-                    _volumeDefinitions[i - 1].Chapters,
-                    _volumeDefinitions[i - 1].Sections,
-                    _volumeDefinitions[i - 1].Conclusion,
-                    new Dictionary<string, object>()
-                ),
-                new VolumeStyle("SOVEREIGN_GENESIS", "Helvetica", "GOLD_BLACK", "CINEMATIC", "SOVEREIGN")
-            ));
-
-            volumeResults.Add(new { volume = i, result = volumeResult });
-            _logger.LogInformation("Generated Volume {VolumeNumber}: {VolumeTitle}", i, _volumeDefinitions[i - 1].Title);
-        }
-
-        var binderData = new Dictionary<string, object>
-        {
-            ["binderId"] = binderId,
-            ["genesisId"] = request.GenesisId,
-            ["title"] = request.BinderTitle,
-            ["totalVolumes"] = 33,
-            ["generatedAt"] = DateTime.UtcNow,
-            ["volumes"] = volumeResults,
-            ["status"] = "COMPLETE"
-        };
-
-        return new GenesisBinderResult(true, binderId, binderData, "All 33 volumes generated successfully", 33);
     }
 
     public async Task<GenesisBinderResult> GenerateVolumeAsync(int volumeNumber, VolumeGenerationRequest request)
@@ -74,33 +41,6 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
         throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        var definition = _volumeDefinitions[volumeNumber - 1];
-
-        var cinematicRequest = new CinematicVolumeRequest(
-            volumeNumber,
-            definition.Title,
-            GenerateCinematicScenes(definition),
-            new CinematicStyle("SOVEREIGN_GENESIS", "4K_HDR", "CINEMATIC_FLOW")
-        );
-
-        var cinematicResult = await _cinematicService.CreateCinematicVolumeAsync(volumeNumber, cinematicRequest);
-
-        var volumeData = new Dictionary<string, object>
-        {
-            ["volumeId"] = volumeId,
-            ["volumeNumber"] = volumeNumber,
-            ["title"] = definition.Title,
-            ["romanNumeral"] = ToRomanNumeral(volumeNumber),
-            ["introduction"] = definition.Introduction,
-            ["chapters"] = definition.Chapters,
-            ["sections"] = definition.Sections,
-            ["conclusion"] = definition.Conclusion,
-            ["pageCount"] = definition.EstimatedPages,
-            ["cinematicId"] = cinematicResult.CinematicId,
-            ["generatedAt"] = DateTime.UtcNow
-        };
-
-        return new GenesisBinderResult(true, volumeId, volumeData, $"Volume {volumeNumber} generated successfully");
     }
 
     public async Task<GenesisBinderResult> GetVolumeContentAsync(int volumeNumber)
