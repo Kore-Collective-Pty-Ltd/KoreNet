@@ -48,8 +48,21 @@ namespace MLG.AnomalyHunt.Module.CLI
             rootCommand.AddCommand(BuildDetectCommand());
             rootCommand.AddCommand(BuildBuildCasePacksCommand());
             rootCommand.AddCommand(BuildExportIndexCommand());
+            rootCommand.AddCommand(BuildGenerateSampleDataCommand());
 
             return rootCommand;
+        }
+
+        private Command BuildGenerateSampleDataCommand()
+        {
+            var command = new Command("generate-sample-data", "Generate sample test data for demonstration");
+
+            command.SetHandler(async () =>
+            {
+                await RunGenerateSampleDataAsync();
+            });
+
+            return command;
         }
 
         private Command BuildIngestCommand()
@@ -400,6 +413,390 @@ namespace MLG.AnomalyHunt.Module.CLI
             {
                 Console.WriteLine($"  Level {s.Severity}: {s.Count} cases");
             }
+        }
+
+        private async Task RunGenerateSampleDataAsync()
+        {
+            Console.WriteLine("MLG Banking Anomaly Hunt - Sample Data Generator");
+            Console.WriteLine("================================================");
+
+            using var scope = _serviceProvider.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<MLGAnomalyHuntDbContext>();
+
+            // Ensure database is created
+            await dbContext.Database.EnsureCreatedAsync();
+
+            var random = new Random(42); // Fixed seed for reproducibility
+            var baseDate = DateTime.UtcNow.AddMonths(-6);
+
+            Console.WriteLine("Creating sample accounts...");
+
+            // Create accounts
+            var accounts = new List<MLGAccountEntity>
+            {
+                new MLGAccountEntity
+                {
+                    AccountId = "MLG-IOLTA-ABSA-001",
+                    BankName = "ABSA Bank",
+                    BankCode = "ABSA",
+                    EntityName = "Media Law Group IOLTA Trust",
+                    AccountToken = "IOLTA-****4521",
+                    AccountType = "IOLTA",
+                    Currency = "ZAR",
+                    Status = "ACTIVE",
+                    CreatedAt = DateTime.UtcNow.AddMonths(-18)
+                },
+                new MLGAccountEntity
+                {
+                    AccountId = "MLG-IOLTA-FNB-001",
+                    BankName = "First National Bank",
+                    BankCode = "FNB",
+                    EntityName = "Media Law Group IOLTA Trust",
+                    AccountToken = "IOLTA-****7832",
+                    AccountType = "IOLTA",
+                    Currency = "ZAR",
+                    Status = "ACTIVE",
+                    CreatedAt = DateTime.UtcNow.AddMonths(-18)
+                },
+                new MLGAccountEntity
+                {
+                    AccountId = "MLG-IOLTA-BOA-001",
+                    BankName = "Bank of America",
+                    BankCode = "BOA",
+                    EntityName = "Media Law Group IOLTA Trust",
+                    AccountToken = "IOLTA-****9156",
+                    AccountType = "IOLTA",
+                    Currency = "USD",
+                    Status = "ACTIVE",
+                    CreatedAt = DateTime.UtcNow.AddMonths(-12)
+                },
+                new MLGAccountEntity
+                {
+                    AccountId = "MLG-IOLTA-CAPITEC-001",
+                    BankName = "Capitec Bank",
+                    BankCode = "CAPITEC",
+                    EntityName = "Media Law Group IOLTA Trust",
+                    AccountToken = "IOLTA-****3344",
+                    AccountType = "IOLTA",
+                    Currency = "ZAR",
+                    Status = "ACTIVE",
+                    CreatedAt = DateTime.UtcNow.AddMonths(-6)
+                },
+                new MLGAccountEntity
+                {
+                    AccountId = "MLG-IOLTA-CIRCLE-001",
+                    BankName = "Circle One Credit Union",
+                    BankCode = "CIRCLE_ONE",
+                    EntityName = "Media Law Group IOLTA Trust",
+                    AccountToken = "IOLTA-****5567",
+                    AccountType = "IOLTA",
+                    Currency = "USD",
+                    Status = "ACTIVE",
+                    CreatedAt = DateTime.UtcNow.AddMonths(-9)
+                }
+            };
+
+            dbContext.Accounts.AddRange(accounts);
+            await dbContext.SaveChangesAsync();
+            Console.WriteLine($"  Created {accounts.Count} accounts");
+
+            Console.WriteLine("Creating sample transactions...");
+
+            var transactions = new List<MLGTransactionEntity>();
+
+            // Scenario A: IOLTA Limbo cases
+            transactions.Add(new MLGTransactionEntity
+            {
+                TransactionId = "TXN-ABSA-LIMBO-001",
+                AccountId = accounts[0].Id,
+                BankCode = "ABSA",
+                Direction = "CREDIT",
+                Amount = 2500000.00m,
+                Currency = "ZAR",
+                ValueDate = baseDate.AddDays(10),
+                BookingDate = baseDate.AddDays(10),
+                Narrative = "SETTLEMENT PAYMENT - CASE REF MLG-2024-1547 - PROPERTY TRANSFER",
+                CounterpartyName = "STANDARD BANK / PROPERTY SELLER TRUST",
+                UETR = Guid.NewGuid().ToString(),
+                MT103Reference = $"MT103-ABSA-{baseDate:yyyyMMdd}-001",
+                InternalTxnId = $"INT-ABSA-{Guid.NewGuid():N}".Substring(0, 32),
+                CreatedAt = baseDate.AddDays(10)
+            });
+
+            transactions.Add(new MLGTransactionEntity
+            {
+                TransactionId = "TXN-FNB-LIMBO-001",
+                AccountId = accounts[1].Id,
+                BankCode = "FNB",
+                Direction = "CREDIT",
+                Amount = 850000.00m,
+                Currency = "ZAR",
+                ValueDate = baseDate.AddDays(25),
+                BookingDate = baseDate.AddDays(25),
+                Narrative = "CLIENT TRUST DEPOSIT - ESTATE MATTER REF EST-2024-892",
+                CounterpartyName = "NEDBANK / ESTATE EXECUTOR",
+                UETR = Guid.NewGuid().ToString(),
+                MT103Reference = $"MT103-FNB-{baseDate:yyyyMMdd}-002",
+                InternalTxnId = $"INT-FNB-{Guid.NewGuid():N}".Substring(0, 32),
+                CreatedAt = baseDate.AddDays(25)
+            });
+
+            transactions.Add(new MLGTransactionEntity
+            {
+                TransactionId = "TXN-BOA-LIMBO-001",
+                AccountId = accounts[2].Id,
+                BankCode = "BOA",
+                Direction = "CREDIT",
+                Amount = 175000.00m,
+                Currency = "USD",
+                ValueDate = baseDate.AddDays(45),
+                BookingDate = baseDate.AddDays(45),
+                Narrative = "INTERNATIONAL SETTLEMENT - CROSS-BORDER LITIGATION AWARD",
+                CounterpartyName = "HSBC UK / DEFENDANT SOLICITORS",
+                UETR = Guid.NewGuid().ToString(),
+                IMAD = $"20240{random.Next(100, 999)}MMQFMP{random.Next(100000, 999999)}",
+                OMAD = $"20240{random.Next(100, 999)}MMQFMP{random.Next(100000, 999999)}",
+                MT103Reference = $"MT103-BOA-{baseDate:yyyyMMdd}-003",
+                InternalTxnId = $"INT-BOA-{Guid.NewGuid():N}".Substring(0, 32),
+                CreatedAt = baseDate.AddDays(45)
+            });
+
+            // Scenario B: Silent Credit-Reject cases
+            transactions.Add(new MLGTransactionEntity
+            {
+                TransactionId = "TXN-CAPITEC-SILENT-001",
+                AccountId = accounts[3].Id,
+                BankCode = "CAPITEC",
+                Direction = "CREDIT",
+                Amount = 125000.00m,
+                Currency = "ZAR",
+                ValueDate = baseDate.AddDays(60),
+                BookingDate = baseDate.AddDays(60),
+                Narrative = "EFT CREDIT - CLIENT RETAINER PAYMENT",
+                CounterpartyName = "INVESTEC / CLIENT COMPANY",
+                ACHTraceNumber = $"ACH{random.Next(100000000, 999999999)}",
+                InternalTxnId = $"INT-CAP-{Guid.NewGuid():N}".Substring(0, 32),
+                CreatedAt = baseDate.AddDays(60)
+            });
+
+            transactions.Add(new MLGTransactionEntity
+            {
+                TransactionId = "TXN-CIRCLE-SILENT-001",
+                AccountId = accounts[4].Id,
+                BankCode = "CIRCLE_ONE",
+                Direction = "CREDIT",
+                Amount = 45000.00m,
+                Currency = "USD",
+                ValueDate = baseDate.AddDays(75),
+                BookingDate = baseDate.AddDays(75),
+                Narrative = "CHECK DEPOSIT - SETTLEMENT PAYMENT CASE 2024-MLG-445",
+                CounterpartyName = "WELLS FARGO / INSURANCE COMPANY",
+                ACHTraceNumber = $"ACH{random.Next(100000000, 999999999)}",
+                InternalTxnId = $"INT-CIR-{Guid.NewGuid():N}".Substring(0, 32),
+                CreatedAt = baseDate.AddDays(75)
+            });
+
+            transactions.Add(new MLGTransactionEntity
+            {
+                TransactionId = "TXN-ABSA-SILENT-001",
+                AccountId = accounts[0].Id,
+                BankCode = "ABSA",
+                Direction = "CREDIT",
+                Amount = 3200000.00m,
+                Currency = "ZAR",
+                ValueDate = baseDate.AddDays(90),
+                BookingDate = baseDate.AddDays(90),
+                Narrative = "SWIFT TRANSFER - COMMERCIAL LITIGATION SETTLEMENT",
+                CounterpartyName = "CITIBANK NY / DEFENDANT CORPORATION",
+                UETR = Guid.NewGuid().ToString(),
+                MT103Reference = $"MT103-ABSA-{baseDate:yyyyMMdd}-004",
+                InternalTxnId = $"INT-ABSA-{Guid.NewGuid():N}".Substring(0, 32),
+                CreatedAt = baseDate.AddDays(90)
+            });
+
+            // Normal transaction (no anomaly)
+            transactions.Add(new MLGTransactionEntity
+            {
+                TransactionId = "TXN-FNB-NORMAL-001",
+                AccountId = accounts[1].Id,
+                BankCode = "FNB",
+                Direction = "CREDIT",
+                Amount = 50000.00m,
+                Currency = "ZAR",
+                ValueDate = baseDate.AddDays(100),
+                BookingDate = baseDate.AddDays(100),
+                Narrative = "NORMAL CLIENT PAYMENT - PROPERLY PROCESSED",
+                CounterpartyName = "STANDARD BANK / REGULAR CLIENT",
+                UETR = Guid.NewGuid().ToString(),
+                InternalTxnId = $"INT-FNB-{Guid.NewGuid():N}".Substring(0, 32),
+                CreatedAt = baseDate.AddDays(100)
+            });
+
+            dbContext.Transactions.AddRange(transactions);
+            await dbContext.SaveChangesAsync();
+            Console.WriteLine($"  Created {transactions.Count} transactions");
+
+            Console.WriteLine("Creating status events, credits, rejections, and notifications...");
+
+            // Create status events
+            foreach (var txn in transactions)
+            {
+                dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                {
+                    TransactionId = txn.Id,
+                    Source = txn.BankCode,
+                    EventType = "RECEIVED",
+                    EventTimeUtc = txn.CreatedAt,
+                    RawPayloadHash = ComputeHash($"RECEIVED-{txn.TransactionId}"),
+                    RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/received.json"
+                });
+
+                if (txn.TransactionId.Contains("LIMBO"))
+                {
+                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    {
+                        TransactionId = txn.Id,
+                        Source = txn.BankCode,
+                        EventType = "COMPLIANCE_HOLD",
+                        EventTimeUtc = txn.CreatedAt.AddHours(2),
+                        RawPayloadHash = ComputeHash($"HOLD-{txn.TransactionId}"),
+                        RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/hold.json"
+                    });
+
+                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    {
+                        TransactionId = txn.Id,
+                        Source = txn.BankCode,
+                        EventType = "PENDING_REVIEW",
+                        EventTimeUtc = txn.CreatedAt.AddHours(48),
+                        RawPayloadHash = ComputeHash($"PENDING-{txn.TransactionId}"),
+                        RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/pending.json"
+                    });
+
+                    dbContext.Credits.Add(new MLGCreditEntity
+                    {
+                        TransactionId = txn.Id,
+                        CreditTimeUtc = txn.CreatedAt.AddHours(1),
+                        CreditType = "PROVISIONAL",
+                        Source = txn.BankCode,
+                        RawPayloadHash = ComputeHash($"CREDIT-PROV-{txn.TransactionId}")
+                    });
+                }
+
+                if (txn.TransactionId.Contains("SILENT"))
+                {
+                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    {
+                        TransactionId = txn.Id,
+                        Source = txn.BankCode,
+                        EventType = "CREDITED",
+                        EventTimeUtc = txn.CreatedAt.AddHours(1),
+                        RawPayloadHash = ComputeHash($"CREDITED-{txn.TransactionId}"),
+                        RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/credited.json"
+                    });
+
+                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    {
+                        TransactionId = txn.Id,
+                        Source = txn.BankCode,
+                        EventType = "REJECTED",
+                        EventTimeUtc = txn.CreatedAt.AddHours(72),
+                        RawPayloadHash = ComputeHash($"REJECTED-{txn.TransactionId}"),
+                        RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/rejected.json"
+                    });
+
+                    dbContext.Credits.Add(new MLGCreditEntity
+                    {
+                        TransactionId = txn.Id,
+                        CreditTimeUtc = txn.CreatedAt.AddHours(1),
+                        CreditType = "POSTED",
+                        Source = txn.BankCode,
+                        RawPayloadHash = ComputeHash($"CREDIT-POST-{txn.TransactionId}")
+                    });
+
+                    var rejectCode = txn.BankCode switch
+                    {
+                        "CAPITEC" => "R10",
+                        "CIRCLE_ONE" => "R09",
+                        "ABSA" => "RECALL",
+                        _ => "R99"
+                    };
+
+                    dbContext.Rejections.Add(new MLGRejectionEntity
+                    {
+                        TransactionId = txn.Id,
+                        RejectTimeUtc = txn.CreatedAt.AddHours(72),
+                        RejectCode = rejectCode,
+                        RejectReason = $"Rejection for {txn.TransactionId}",
+                        Source = txn.BankCode,
+                        RawPayloadHash = ComputeHash($"REJECT-{txn.TransactionId}")
+                    });
+                }
+
+                if (txn.TransactionId.Contains("NORMAL"))
+                {
+                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    {
+                        TransactionId = txn.Id,
+                        Source = txn.BankCode,
+                        EventType = "CREDITED",
+                        EventTimeUtc = txn.CreatedAt.AddHours(1),
+                        RawPayloadHash = ComputeHash($"CREDITED-{txn.TransactionId}"),
+                        RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/credited.json"
+                    });
+
+                    dbContext.StatusEvents.Add(new MLGStatusEventEntity
+                    {
+                        TransactionId = txn.Id,
+                        Source = txn.BankCode,
+                        EventType = "POSTED",
+                        EventTimeUtc = txn.CreatedAt.AddHours(4),
+                        RawPayloadHash = ComputeHash($"POSTED-{txn.TransactionId}"),
+                        RawPayloadLocation = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/posted.json"
+                    });
+
+                    dbContext.Credits.Add(new MLGCreditEntity
+                    {
+                        TransactionId = txn.Id,
+                        CreditTimeUtc = txn.CreatedAt.AddHours(1),
+                        CreditType = "POSTED",
+                        Source = txn.BankCode,
+                        RawPayloadHash = ComputeHash($"CREDIT-POST-{txn.TransactionId}")
+                    });
+
+                    dbContext.Notifications.Add(new MLGNotificationEntity
+                    {
+                        TransactionId = txn.Id,
+                        AccountId = txn.AccountId,
+                        Channel = "EMAIL",
+                        NotifyTimeUtc = txn.CreatedAt.AddHours(2),
+                        NotifyType = "CREDIT",
+                        EvidencePointer = $"s3://mlg-evidence/{txn.BankCode}/{txn.TransactionId}/notification.eml"
+                    });
+                }
+            }
+
+            await dbContext.SaveChangesAsync();
+
+            Console.WriteLine("\nSample data generation complete!");
+            Console.WriteLine("\nSummary:");
+            Console.WriteLine($"  - 5 IOLTA accounts across ABSA, FNB, BOA, Capitec, Circle One");
+            Console.WriteLine($"  - 3 IOLTA Limbo scenarios (funds held without notification)");
+            Console.WriteLine($"  - 3 Silent Credit-Reject scenarios (credit then reject without notice)");
+            Console.WriteLine($"  - 1 Normal transaction (for comparison)");
+            Console.WriteLine($"\nTotal amounts at risk:");
+            Console.WriteLine($"  - IOLTA Limbo: R2,500,000 + R850,000 + $175,000 = ~R6.5M");
+            Console.WriteLine($"  - Silent Credit-Reject: R125,000 + $45,000 + R3,200,000 = ~R4.1M");
+            Console.WriteLine("\nRun detection with:");
+            Console.WriteLine("  dotnet run -- detect --window 2024-01-01..2026-01-09");
+        }
+
+        private static string ComputeHash(string input)
+        {
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            var bytes = System.Text.Encoding.UTF8.GetBytes(input);
+            var hash = sha256.ComputeHash(bytes);
+            return Convert.ToHexString(hash).ToLowerInvariant();
         }
     }
 }
