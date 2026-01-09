@@ -70,6 +70,9 @@
     <ProjectReference Include="../ULL.Module/ULL.Module.csproj" />
     <ProjectReference Include="../Treasury.Module/Treasury.Module.csproj" />
     <ProjectReference Include="../Escrow.Module/Escrow.Module.csproj" />
+    <ProjectReference Include="../KoreReconcile.Core/KoreReconcile.Core.csproj" />
+    <ProjectReference Include="../KoreReconcile.Data/KoreReconcile.Data.csproj" />
+    <ProjectReference Include="../KoreReconcile.Services/KoreReconcile.Services.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
