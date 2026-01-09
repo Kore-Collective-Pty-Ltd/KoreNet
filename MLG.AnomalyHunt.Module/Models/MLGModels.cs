@@ -432,10 +432,16 @@ namespace MLG.AnomalyHunt.Module.Models
     {
         public string RunId { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
+        public DateTime WindowStart { get; set; }
+        public DateTime WindowEnd { get; set; }
         public int TransactionsAnalyzed { get; set; }
         public int CasesDetected { get; set; }
+        public int TotalCasesDetected { get; set; }
+        public int IOLTALimboCasesDetected { get; set; }
+        public int SilentCreditRejectCasesDetected { get; set; }
         public Dictionary<CaseSeverity, int> SeverityCounts { get; set; } = new();
-        public List<CaseSummary> DetectedCases { get; set; } = new();
+        public List<MLG.AnomalyHunt.Module.Entities.MLGCaseEntity> DetectedCases { get; set; } = new();
+        public List<string> Errors { get; set; } = new();
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
     }
@@ -455,8 +461,11 @@ namespace MLG.AnomalyHunt.Module.Models
         public int Severity { get; set; }
         public string Status { get; set; } = string.Empty;
         public string? UETR { get; set; }
+        public string? ACHTraceNumber { get; set; }
+        public string? MT103Reference { get; set; }
+        public string? ExplanationSummary { get; set; }
         public DateTime DetectedAt { get; set; }
-        public string CaseFolderPath { get; set; } = string.Empty;
+        public string? CaseFolderPath { get; set; }
     }
 
     /// <summary>
@@ -466,13 +475,19 @@ namespace MLG.AnomalyHunt.Module.Models
     {
         public string EventId { get; set; } = string.Empty;
         public string EventType { get; set; } = "PaymentAnomalyDetected";
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public string CaseId { get; set; } = string.Empty;
-        public MLGScenarioType ScenarioType { get; set; }
-        public CaseSeverity Severity { get; set; }
         public string BankCode { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string ScenarioType { get; set; } = string.Empty;
+        public int Severity { get; set; }
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
+        public string? UETR { get; set; }
+        public string? ACHTraceNumber { get; set; }
+        public string? MT103Reference { get; set; }
         public DateTime DetectedAt { get; set; }
+        public string? ExplanationSummary { get; set; }
         public Dictionary<string, object>? EventData { get; set; }
     }
 
@@ -483,10 +498,15 @@ namespace MLG.AnomalyHunt.Module.Models
     {
         public string EventId { get; set; } = string.Empty;
         public string EventType { get; set; } = "EvidencePackCreated";
-        public string PackId { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public string CaseId { get; set; } = string.Empty;
-        public string ManifestHash { get; set; } = string.Empty;
+        public string PackId { get; set; } = string.Empty;
         public int ArtifactCount { get; set; }
+        public string ManifestHash { get; set; } = string.Empty;
+        public int LICKSignatureCount { get; set; }
+        public int UVVerificationCount { get; set; }
+        public string? OmnivisionTraceId { get; set; }
+        public string? CaseFolderPath { get; set; }
         public DateTime CreatedAt { get; set; }
         public Dictionary<string, object>? EventData { get; set; }
     }
