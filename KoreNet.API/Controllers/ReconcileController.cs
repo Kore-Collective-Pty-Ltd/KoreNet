@@ -30,7 +30,7 @@ namespace KoreNet.API.Controllers
         private readonly IDuplicateGuardRepository _duplicateGuardRepo;
         private readonly IReconcileStateMachine _stateMachine;
         private readonly IUetrValidator _uetrValidator;
-        private readonly IDuplicateGuardService _duplicateGuardService;
+        private readonly IDuplicateGuard _duplicateGuardService;
         private readonly IEscalationInstructionGenerator _escalationGenerator;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<ReconcileController> _logger;
@@ -44,7 +44,7 @@ namespace KoreNet.API.Controllers
             IDuplicateGuardRepository duplicateGuardRepo,
             IReconcileStateMachine stateMachine,
             IUetrValidator uetrValidator,
-            IDuplicateGuardService duplicateGuardService,
+            IDuplicateGuard duplicateGuardService,
             IEscalationInstructionGenerator escalationGenerator,
             IAuditTrail auditTrail,
             ILogger<ReconcileController> logger)
@@ -107,9 +107,18 @@ namespace KoreNet.API.Controllers
 
                 var normalizedUetr = _uetrValidator.Normalize(uetr);
 
-                var idempotencyKey = _duplicateGuardService.GenerateIdempotencyKey(
-                    normalizedUetr, request.Amount, request.Currency, 
-                    request.ValueDate, request.BeneficiaryKey);
+                var duplicateCheckRequest = new DuplicateCheckRequest
+                {
+                    Uetr = normalizedUetr,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    ValueDate = request.ValueDate,
+                    BeneficiaryKey = request.BeneficiaryKey,
+                    IsReplacement = request.IsReplacement,
+                    ReplacementReason = request.ReplacementReason,
+                    PriorUetrReference = request.PriorUetrReference
+                };
+                var idempotencyKey = _duplicateGuardService.GenerateIdempotencyKey(duplicateCheckRequest);
 
                 var existingGuard = await _duplicateGuardRepo.GetByIdempotencyKeyAsync(idempotencyKey);
                 if (existingGuard != null && existingGuard.Status == DuplicateGuardStatuses.ACTIVE)
@@ -151,10 +160,10 @@ namespace KoreNet.API.Controllers
                     BeneficiaryName = request.BeneficiaryName,
                     State = ReconcileStates.NEW,
                     CorridorCode = corridorConfig?.CorridorCode ?? "DEFAULT",
-                    SlaAckDeadline = DateTime.UtcNow.AddMinutes(corridorConfig?.SlaAckToDebitMinutes ?? 120),
-                    SlaDebitDeadline = DateTime.UtcNow.AddMinutes((corridorConfig?.SlaAckToDebitMinutes ?? 120) + (corridorConfig?.SlaDebitToInboundMinutes ?? 360)),
-                    SlaInboundDeadline = DateTime.UtcNow.AddMinutes((corridorConfig?.SlaAckToDebitMinutes ?? 120) + (corridorConfig?.SlaDebitToInboundMinutes ?? 360) + (corridorConfig?.SlaInboundToCreditMinutes ?? 120)),
-                    SlaTotalDeadline = DateTime.UtcNow.AddMinutes(corridorConfig?.SlaTotalMaxMinutes ?? 1440),
+                    SlaAckToDebitDeadline = DateTime.UtcNow.AddMinutes(corridorConfig?.SlaAckToDebitMinutes ?? 120),
+                    SlaDebitToInboundDeadline = DateTime.UtcNow.AddMinutes((corridorConfig?.SlaAckToDebitMinutes ?? 120) + (corridorConfig?.SlaDebitToInboundMinutes ?? 360)),
+                    SlaInboundToCreditDeadline = DateTime.UtcNow.AddMinutes((corridorConfig?.SlaAckToDebitMinutes ?? 120) + (corridorConfig?.SlaDebitToInboundMinutes ?? 360) + (corridorConfig?.SlaInboundToCreditMinutes ?? 120)),
+                    SlaTotalMaxDeadline = DateTime.UtcNow.AddMinutes(corridorConfig?.SlaTotalMaxMinutes ?? 1440),
                     NextPollAt = DateTime.UtcNow.AddSeconds(corridorConfig?.PollIntervalSeconds ?? 300),
                     OriginatedByUs = string.IsNullOrEmpty(request.Uetr),
                     ExternalReference = request.ExternalReference,
@@ -847,21 +856,9 @@ namespace KoreNet.API.Controllers
             var correspondentLeg = legList.FirstOrDefault(l => l.LegType == "CORRESPONDENT");
             var beneficiaryLeg = legList.FirstOrDefault(l => l.LegType == "BENEFICIARY");
 
-            var category = incident.Category switch
-            {
-                IncidentCategoriesDb.NOSTRO_NOT_RELEASED => IncidentCategory.NostroNotReleased,
-                IncidentCategoriesDb.UETR_MISMATCH => IncidentCategory.UetrMismatch,
-                IncidentCategoriesDb.UETR_TRUNCATED => IncidentCategory.UetrTruncated,
-                IncidentCategoriesDb.POSSIBLE_DUPLICATE => IncidentCategory.PossibleDuplicate,
-                IncidentCategoriesDb.CORRESPONDENT_HOLD => IncidentCategory.CorrespondentHold,
-                IncidentCategoriesDb.BENEFICIARY_NOT_CREDITED => IncidentCategory.BeneficiaryNotCredited,
-                IncidentCategoriesDb.SLA_BREACH => IncidentCategory.SlaBreached,
-                _ => IncidentCategory.ManualInterventionRequired
-            };
-
             return new EscalationContext
             {
-                TransactionId = transaction.Id.ToString(),
+                TransactionId = transaction.Id,
                 CanonicalUetr = transaction.Uetr,
                 ObservedUetrVariants = GetObservedUetrVariants(legList),
                 Amount = transaction.Amount,
@@ -874,14 +871,14 @@ namespace KoreNet.API.Controllers
                 BeneficiaryBankCode = transaction.BeneficiaryBankCode,
                 BeneficiaryBankName = transaction.BeneficiaryBankName,
                 BeneficiaryKey = transaction.BeneficiaryKey,
-                Category = category,
+                Category = incident.Category,
                 CurrentState = transaction.State,
                 IncidentId = incident.IncidentId,
                 IncidentCreatedAt = incident.CreatedAt,
                 SlaDeadline = incident.SlaDeadline,
                 SlaBreached = incident.SlaBreached,
-                AckReceived = senderLeg?.Status == "ACK_RECEIVED" || evidenceList.Any(e => e.EvidenceType == EvidenceTypes.ACK),
-                AckTimestamp = evidenceList.FirstOrDefault(e => e.EvidenceType == EvidenceTypes.ACK)?.ObservedAt,
+                AckReceived = senderLeg?.Status == "ACK_RECEIVED" || evidenceList.Any(e => e.EvidenceType == KoreReconcile.Core.Domain.EvidenceTypes.ACK),
+                AckTimestamp = evidenceList.FirstOrDefault(e => e.EvidenceType == KoreReconcile.Core.Domain.EvidenceTypes.ACK)?.ObservedAt,
                 DebitConfirmed = senderLeg?.DebitConfirmed ?? false,
                 DebitTimestamp = senderLeg?.DebitConfirmedAt,
                 NostroReference = senderLeg?.NostroRef,
@@ -897,9 +894,9 @@ namespace KoreNet.API.Controllers
                 CreditReference = beneficiaryLeg?.ExternalRef,
                 EvidenceItems = evidenceList.Select(e => new EvidenceItem
                 {
-                    EvidenceType = e.EvidenceType,
-                    SourceType = e.SourceType,
-                    SourceBank = e.SourceBank,
+                    EvidenceType = e.EvidenceType ?? string.Empty,
+                    SourceType = e.SourceType ?? string.Empty,
+                    SourceBank = e.SourceBank ?? string.Empty,
                     ObservedAt = e.ObservedAt,
                     Reference = e.ExternalRef,
                     ParsedUetr = e.ParsedUetr,
