@@ -43,7 +43,7 @@ namespace MLG.AnomalyHunt.Module.Tests
             {
                 TargetEntities = new TargetEntitiesConfig
                 {
-                    PrimaryEntity = "Media Law Group",
+                    PrimaryEntityName = "Media Law Group",
                     RelatedEntities = new List<string> { "MLG", "Media Law" }
                 },
                 DetectionThresholds = new DetectionThresholdsConfig
