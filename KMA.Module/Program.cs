@@ -1,0 +1,255 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Serilog;
+using KMA.Module.Services;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+
+namespace KMA.Module
+{
+    /// <summary>
+    /// KMA (Kore Money Access) Module Entry Point
+    /// Universal Money Address System for KoreNet - Similar to UMA.me
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// </summary>
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Information()
+                .WriteTo.Console()
+                .WriteTo.File("logs/kma-.log", rollingInterval: RollingInterval.Day)
+                .CreateLogger();
+
+            try
+            {
+                Log.Information("Starting KMA (Kore Money Access) Module v7.7.7");
+                CreateHostBuilder(args).Build().Run();
+            }
+            catch (Exception ex)
+            {
+                Log.Fatal(ex, "KMA Module terminated unexpectedly");
+            }
+            finally
+            {
+                Log.CloseAndFlush();
+            }
+        }
+
+        public static IHostBuilder CreateHostBuilder(string[] args) =>
+            Host.CreateDefaultBuilder(args)
+                .UseSerilog()
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
+                    webBuilder.ConfigureKestrel(options =>
+                    {
+                        // HTTP/2 for gRPC on port 50051
+                        options.ListenAnyIP(50051, listenOptions =>
+                        {
+                            listenOptions.Protocols = HttpProtocols.Http2;
+                        });
+
+                        // HTTP/1.1 + HTTP/2 for REST API on port 8080
+                        options.ListenAnyIP(8080, listenOptions =>
+                        {
+                            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                        });
+                    });
+
+                    webBuilder.ConfigureServices((context, services) =>
+                    {
+                        var configuration = context.Configuration;
+
+                        // Add controllers
+                        services.AddControllers();
+
+                        // Add gRPC
+                        services.AddGrpc();
+                        services.AddGrpcReflection();
+
+                        // Add HTTP client factory
+                        services.AddHttpClient("KoreNet", client =>
+                        {
+                            var baseUrl = configuration["KoreNet:ApiBaseUrl"]
+                                ?? Environment.GetEnvironmentVariable("KORENET_API_URL")
+                                ?? "https://api.korenet.cloud/api";
+                            client.BaseAddress = new Uri(baseUrl);
+                            client.Timeout = TimeSpan.FromSeconds(30);
+                        });
+
+                        services.AddHttpClient("CryptoExchange", client =>
+                        {
+                            client.Timeout = TimeSpan.FromSeconds(60);
+                        });
+
+                        // Register KMA services
+                        services.AddSingleton<IKMAAddressRegistryService, KMAAddressRegistryService>();
+                        services.AddSingleton<IMoneyVisibilityService, MoneyVisibilityService>();
+                        services.AddSingleton<IInfinityPullService, InfinityPullService>();
+                        services.AddSingleton<ITreasuryPullService, TreasuryPullService>();
+                        services.AddSingleton<ICryptoConversionService, CryptoConversionService>();
+                        services.AddSingleton<IKMAService, KMAService>();
+
+                        // Register Common.Fabric services (from dependency)
+                        services.AddSingleton<IAuditTrail>(sp =>
+                        {
+                            var logger = sp.GetRequiredService<ILogger<AuditTrailService>>();
+                            return new AuditTrailService(logger);
+                        });
+
+                        services.AddSingleton<ILickSigner>(sp =>
+                        {
+                            var config = sp.GetRequiredService<IConfiguration>();
+                            var logger = sp.GetRequiredService<ILogger<LickSignerService>>();
+                            return new LickSignerService(config, logger);
+                        });
+
+                        // Add Swagger
+                        services.AddEndpointsApiExplorer();
+                        services.AddSwaggerGen(c =>
+                        {
+                            c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+                            {
+                                Title = "KMA (Kore Money Access) API",
+                                Version = "7.7.7",
+                                Description = "Universal Money Address System for KoreNet - Similar to UMA.me. " +
+                                    "Provides money visibility, infinity/treasury pulls, and crypto conversion.",
+                                Contact = new Microsoft.OpenApi.Models.OpenApiContact
+                                {
+                                    Name = "KoreNet Team",
+                                    Email = "support@korenet.cloud",
+                                    Url = new Uri("https://korenet.cloud")
+                                }
+                            });
+                        });
+
+                        // Add health checks
+                        services.AddHealthChecks();
+
+                        // Add CORS
+                        services.AddCors(options =>
+                        {
+                            options.AddPolicy("AllowAll", builder =>
+                            {
+                                builder.AllowAnyOrigin()
+                                    .AllowAnyMethod()
+                                    .AllowAnyHeader();
+                            });
+                        });
+                    });
+
+                    webBuilder.Configure((context, app) =>
+                    {
+                        var env = context.HostingEnvironment;
+
+                        if (env.IsDevelopment())
+                        {
+                            app.UseDeveloperExceptionPage();
+                        }
+
+                        app.UseSwagger();
+                        app.UseSwaggerUI(c =>
+                        {
+                            c.SwaggerEndpoint("/swagger/v1/swagger.json", "KMA API v7.7.7");
+                            c.RoutePrefix = "swagger";
+                        });
+
+                        app.UseRouting();
+                        app.UseCors("AllowAll");
+
+                        app.UseEndpoints(endpoints =>
+                        {
+                            endpoints.MapControllers();
+                            endpoints.MapGrpcReflectionService();
+                            endpoints.MapHealthChecks("/health");
+                            endpoints.MapGet("/", () => new
+                            {
+                                service = "KMA (Kore Money Access)",
+                                version = "7.7.7",
+                                status = "operational",
+                                description = "Universal Money Address System for KoreNet",
+                                features = new[]
+                                {
+                                    "Money Visibility - See money in its natural state",
+                                    "Infinity Pull - Pull funds from infinity accounts",
+                                    "Treasury Pull - Pull funds from treasuries",
+                                    "Crypto Conversion - Convert between fiat and crypto",
+                                    "KMA Addresses - Human-readable addresses like $user@kma.korenet.cloud"
+                                },
+                                endpoints = new
+                                {
+                                    addresses = "/api/kma/addresses",
+                                    visibility = "/api/kma/visibility",
+                                    transfer = "/api/kma/transfer",
+                                    infinityPull = "/api/kma/infinity/pull",
+                                    treasuryPull = "/api/kma/treasury/pull",
+                                    conversion = "/api/kma/conversion",
+                                    fxRates = "/api/kma/fx",
+                                    compliance = "/api/kma/compliance",
+                                    health = "/api/kma/health"
+                                },
+                                timestamp = DateTime.UtcNow
+                            });
+                        });
+                    });
+                });
+    }
+
+    /// <summary>
+    /// Simple audit trail service implementation
+    /// </summary>
+    public class AuditTrailService : IAuditTrail
+    {
+        private readonly ILogger<AuditTrailService> _logger;
+
+        public AuditTrailService(ILogger<AuditTrailService> logger)
+        {
+            _logger = logger;
+        }
+
+        public Task LogAsync(string action, object data)
+        {
+            _logger.LogInformation("AUDIT: {Action} - {Data}", action, System.Text.Json.JsonSerializer.Serialize(data));
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <summary>
+    /// LICK signer service implementation
+    /// </summary>
+    public class LickSignerService : ILickSigner
+    {
+        private readonly IConfiguration _configuration;
+        private readonly ILogger<LickSignerService> _logger;
+        private readonly string _secretKey;
+
+        public LickSignerService(IConfiguration configuration, ILogger<LickSignerService> logger)
+        {
+            _configuration = configuration;
+            _logger = logger;
+            _secretKey = configuration["Lick:SecretKey"]
+                ?? Environment.GetEnvironmentVariable("LICK_SECRET_KEY")
+                ?? "kma-default-lick-key-7.7.7";
+        }
+
+        public string Sign(string data, long timestamp)
+        {
+            var message = $"{data}:{timestamp}";
+            using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(_secretKey));
+            var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
+            return Convert.ToBase64String(hash);
+        }
+
+        public bool Verify(string data, long timestamp, string signature)
+        {
+            var expectedSignature = Sign(data, timestamp);
+            return expectedSignature == signature;
+        }
+    }
+}
