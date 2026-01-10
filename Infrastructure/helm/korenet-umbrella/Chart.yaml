@@ -858,3 +858,9 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel-worker"
     condition: sentinel-worker.enabled
+  # KMA (Kore Money Access) - Universal Money Address System for KoreNet
+  # Similar to UMA.me - Money visibility, infinity/treasury pulls, crypto conversion
+  - name: kma
+    version: 7.7.7
+    repository: "file://./charts/kma"
+    condition: kma.enabled
