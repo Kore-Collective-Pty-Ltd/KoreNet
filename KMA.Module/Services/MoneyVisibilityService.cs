@@ -1,0 +1,726 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using KMA.Module.Models;
+using Common.Fabric.Audit;
+
+namespace KMA.Module.Services
+{
+    /// <summary>
+    /// Money Visibility Service - See money in its "natural state"
+    /// Aggregates balances from all sources: vaults, infinity accounts, treasuries, exchanges, banks
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// </summary>
+    public class MoneyVisibilityService : IMoneyVisibilityService
+    {
+        private readonly ILogger<MoneyVisibilityService> _logger;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
+
+        private readonly string _apiBaseUrl;
+
+        // Exchange rate cache (in production, use Redis)
+        private static readonly Dictionary<string, decimal> FiatToUsdRates = new()
+        {
+            ["USD"] = 1.0m,
+            ["EUR"] = 1.08m,
+            ["GBP"] = 1.27m,
+            ["ZAR"] = 0.055m,
+            ["AED"] = 0.27m,
+            ["CHF"] = 1.12m,
+            ["JPY"] = 0.0067m,
+            ["AUD"] = 0.65m,
+            ["CAD"] = 0.74m,
+            ["SGD"] = 0.74m,
+            ["HKD"] = 0.13m,
+            ["NZD"] = 0.61m,
+            ["SEK"] = 0.095m,
+            ["NOK"] = 0.092m,
+            ["DKK"] = 0.145m,
+            ["PLN"] = 0.25m,
+            ["CZK"] = 0.044m,
+            ["HUF"] = 0.0028m,
+            ["TRY"] = 0.031m,
+            ["MXN"] = 0.058m,
+            ["BRL"] = 0.20m,
+            ["INR"] = 0.012m,
+            ["CNY"] = 0.14m,
+            ["KRW"] = 0.00075m,
+            ["THB"] = 0.029m,
+            ["MYR"] = 0.22m,
+            ["PHP"] = 0.018m,
+            ["IDR"] = 0.000063m,
+            ["VND"] = 0.000040m,
+            ["NGN"] = 0.00065m,
+            ["KES"] = 0.0078m,
+            ["GHS"] = 0.082m,
+            ["UGX"] = 0.00027m,
+            ["TZS"] = 0.00039m,
+            ["BWP"] = 0.074m,
+            ["NAD"] = 0.055m,
+            ["MUR"] = 0.022m,
+            ["SCR"] = 0.074m,
+            ["MAD"] = 0.099m,
+            ["EGP"] = 0.032m
+        };
+
+        private static readonly Dictionary<string, decimal> CryptoToUsdRates = new()
+        {
+            ["BTC"] = 97000m,
+            ["ETH"] = 3400m,
+            ["USDT"] = 1.0m,
+            ["USDC"] = 1.0m,
+            ["BNB"] = 680m,
+            ["SOL"] = 190m,
+            ["XRP"] = 2.20m,
+            ["ADA"] = 0.95m,
+            ["AVAX"] = 38m,
+            ["DOT"] = 7.20m,
+            ["MATIC"] = 0.52m,
+            ["LINK"] = 22m,
+            ["UNI"] = 13m,
+            ["AAVE"] = 320m,
+            ["CRV"] = 0.85m,
+            ["MKR"] = 1800m,
+            ["COMP"] = 85m,
+            ["SNX"] = 3.50m,
+            ["YFI"] = 8500m,
+            ["SUSHI"] = 1.20m
+        };
+
+        public MoneyVisibilityService(
+            ILogger<MoneyVisibilityService> logger,
+            IAuditTrail auditTrail,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
+        {
+            _logger = logger;
+            _auditTrail = auditTrail;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
+
+            _apiBaseUrl = configuration["KoreNet:ApiBaseUrl"] 
+                ?? Environment.GetEnvironmentVariable("KORENET_API_URL") 
+                ?? "https://api.korenet.cloud/api";
+
+            _logger.LogInformation("MoneyVisibilityService initialized with API base URL: {ApiBaseUrl}", _apiBaseUrl);
+        }
+
+        public async Task<MoneyVisibilityState> GetVisibilityStateAsync(
+            string kmaAddress,
+            MoneyVisibilityRequest request,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation("Getting visibility state for {KmaAddress}", kmaAddress);
+
+            var state = new MoneyVisibilityState
+            {
+                KmaAddress = kmaAddress,
+                KoreId = request.KoreId,
+                SnapshotAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                // Aggregate all sources
+                var sources = await AggregateSourcesAsync(request.KoreId, ct);
+
+                // Apply filters if specified
+                if (request.FilterCurrencies.Any())
+                {
+                    sources = sources.Where(s => request.FilterCurrencies.Contains(s.Currency)).ToList();
+                }
+
+                state.Sources = sources;
+
+                // Get fiat balances
+                if (request.IncludeVaults || request.IncludeInfinity || request.IncludeTreasury || request.IncludeBankAccounts)
+                {
+                    state.FiatBalances = await GetFiatBalancesAsync(request.KoreId, ct);
+
+                    if (request.FilterCurrencies.Any())
+                    {
+                        state.FiatBalances = state.FiatBalances
+                            .Where(b => request.FilterCurrencies.Contains(b.Currency))
+                            .ToList();
+                    }
+                }
+
+                // Get crypto balances
+                if (request.IncludeCrypto || request.IncludeExchanges)
+                {
+                    state.CryptoBalances = await GetCryptoBalancesAsync(request.KoreId, ct);
+
+                    if (request.FilterCryptos.Any())
+                    {
+                        state.CryptoBalances = state.CryptoBalances
+                            .Where(b => request.FilterCryptos.Contains(b.Symbol))
+                            .ToList();
+                    }
+                }
+
+                // Calculate total USD value
+                state.TotalValueUsd = await CalculateTotalUsdValueAsync(request.KoreId, ct);
+
+                // Set metadata
+                state.Metadata = new MoneyVisibilityMetadata
+                {
+                    TotalSources = sources.Count,
+                    ActiveSources = sources.Count(s => s.Status == "Active"),
+                    FiatCurrencies = state.FiatBalances.Count,
+                    CryptoCurrencies = state.CryptoBalances.Count,
+                    AggregationMethod = "RealTime",
+                    InfinityEnabled = request.IncludeInfinity,
+                    TreasuryEnabled = request.IncludeTreasury,
+                    QuantumState = "COHERENT"
+                };
+
+                await _auditTrail.LogAsync("KMA.MoneyVisibility.StateRetrieved", new
+                {
+                    kmaAddress,
+                    koreId = request.KoreId,
+                    totalValueUsd = state.TotalValueUsd,
+                    sourceCount = sources.Count,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return state;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get visibility state for {KmaAddress}", kmaAddress);
+                throw;
+            }
+        }
+
+        public async Task<List<MoneySource>> AggregateSourcesAsync(string koreId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Aggregating money sources for KoreId: {KoreId}", koreId);
+
+            var sources = new List<MoneySource>();
+
+            try
+            {
+                // Get vault sources
+                var vaultSources = await GetVaultSourcesAsync(koreId, ct);
+                sources.AddRange(vaultSources);
+
+                // Get infinity account sources
+                var infinitySources = await GetInfinitySourcesAsync(koreId, ct);
+                sources.AddRange(infinitySources);
+
+                // Get treasury sources
+                var treasurySources = await GetTreasurySourcesAsync(koreId, ct);
+                sources.AddRange(treasurySources);
+
+                // Get exchange sources
+                var exchangeSources = await GetExchangeSourcesAsync(koreId, ct);
+                sources.AddRange(exchangeSources);
+
+                // Get bank account sources
+                var bankSources = await GetBankSourcesAsync(koreId, ct);
+                sources.AddRange(bankSources);
+
+                _logger.LogInformation("Aggregated {Count} money sources for KoreId: {KoreId}", sources.Count, koreId);
+
+                return sources;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to aggregate sources for KoreId: {KoreId}", koreId);
+                return sources;
+            }
+        }
+
+        public async Task<List<CurrencyBalance>> GetFiatBalancesAsync(string koreId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Getting fiat balances for KoreId: {KoreId}", koreId);
+
+            var balances = new Dictionary<string, CurrencyBalance>();
+
+            try
+            {
+                var sources = await AggregateSourcesAsync(koreId, ct);
+
+                foreach (var source in sources.Where(s => FiatToUsdRates.ContainsKey(s.Currency)))
+                {
+                    if (!balances.ContainsKey(source.Currency))
+                    {
+                        balances[source.Currency] = new CurrencyBalance
+                        {
+                            Currency = source.Currency,
+                            CurrencyName = GetCurrencyName(source.Currency),
+                            Available = 0m,
+                            Pending = 0m,
+                            Total = 0m,
+                            UsdValue = 0m,
+                            ExchangeRate = GetFiatToUsdRate(source.Currency)
+                        };
+                    }
+
+                    balances[source.Currency].Available += source.AvailableBalance;
+                    balances[source.Currency].Pending += source.PendingBalance;
+                    balances[source.Currency].Total += source.TotalBalance;
+                    balances[source.Currency].UsdValue += source.UsdValue;
+                }
+
+                return balances.Values.ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get fiat balances for KoreId: {KoreId}", koreId);
+                return new List<CurrencyBalance>();
+            }
+        }
+
+        public async Task<List<Models.CryptoBalance>> GetCryptoBalancesAsync(string koreId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Getting crypto balances for KoreId: {KoreId}", koreId);
+
+            var balances = new Dictionary<string, Models.CryptoBalance>();
+
+            try
+            {
+                var sources = await AggregateSourcesAsync(koreId, ct);
+
+                foreach (var source in sources.Where(s => CryptoToUsdRates.ContainsKey(s.Currency)))
+                {
+                    var key = $"{source.Currency}_{source.SourceType}";
+                    if (!balances.ContainsKey(key))
+                    {
+                        balances[key] = new Models.CryptoBalance
+                        {
+                            Symbol = source.Currency,
+                            Name = GetCryptoName(source.Currency),
+                            Network = GetDefaultNetwork(source.Currency),
+                            Available = 0m,
+                            Pending = 0m,
+                            Staked = 0m,
+                            Total = 0m,
+                            UsdValue = 0m,
+                            CurrentPrice = GetCryptoToUsdRate(source.Currency)
+                        };
+                    }
+
+                    balances[key].Available += source.AvailableBalance;
+                    balances[key].Pending += source.PendingBalance;
+                    balances[key].Total += source.TotalBalance;
+                    balances[key].UsdValue += source.UsdValue;
+                }
+
+                return balances.Values.ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get crypto balances for KoreId: {KoreId}", koreId);
+                return new List<Models.CryptoBalance>();
+            }
+        }
+
+        public async Task<decimal> CalculateTotalUsdValueAsync(string koreId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Calculating total USD value for KoreId: {KoreId}", koreId);
+
+            try
+            {
+                var sources = await AggregateSourcesAsync(koreId, ct);
+                return sources.Sum(s => s.UsdValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to calculate total USD value for KoreId: {KoreId}", koreId);
+                return 0m;
+            }
+        }
+
+        #region Private Source Aggregation Methods
+
+        private async Task<List<MoneySource>> GetVaultSourcesAsync(string koreId, CancellationToken ct)
+        {
+            var sources = new List<MoneySource>();
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient("KoreNet");
+                var response = await client.GetAsync($"{_apiBaseUrl}/vaults/by-owner/{koreId}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var vaults = JsonSerializer.Deserialize<List<VaultResponse>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    if (vaults != null)
+                    {
+                        foreach (var vault in vaults)
+                        {
+                            sources.Add(new MoneySource
+                            {
+                                SourceType = "Vault",
+                                SourceId = vault.VaultId,
+                                SourceName = vault.VaultName ?? $"Vault {vault.VaultId}",
+                                AvailableBalance = vault.AvailableBalance,
+                                PendingBalance = vault.PendingBalance,
+                                TotalBalance = vault.TotalBalance,
+                                Currency = vault.Currency ?? "USD",
+                                UsdValue = CalculateUsdValue(vault.TotalBalance, vault.Currency ?? "USD"),
+                                CanPull = true,
+                                CanPush = true,
+                                Status = vault.Status ?? "Active",
+                                LastUpdated = vault.LastUpdated ?? DateTime.UtcNow
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to get vault sources for KoreId: {KoreId}", koreId);
+            }
+
+            return sources;
+        }
+
+        private async Task<List<MoneySource>> GetInfinitySourcesAsync(string koreId, CancellationToken ct)
+        {
+            var sources = new List<MoneySource>();
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient("KoreNet");
+                var response = await client.GetAsync($"{_apiBaseUrl}/infinity-account/by-owner/{koreId}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var accounts = JsonSerializer.Deserialize<List<InfinityAccountResponse>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    if (accounts != null)
+                    {
+                        foreach (var account in accounts)
+                        {
+                            sources.Add(new MoneySource
+                            {
+                                SourceType = "Infinity",
+                                SourceId = account.AccountId,
+                                SourceName = account.AccountName ?? $"Infinity {account.AccountId}",
+                                AvailableBalance = account.AvailableBalance,
+                                PendingBalance = 0m,
+                                TotalBalance = account.TotalBalance,
+                                Currency = account.Currency ?? "USD",
+                                UsdValue = CalculateUsdValue(account.TotalBalance, account.Currency ?? "USD"),
+                                CanPull = true,
+                                CanPush = false,
+                                Status = "Active",
+                                LastUpdated = DateTime.UtcNow
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to get infinity sources for KoreId: {KoreId}", koreId);
+            }
+
+            return sources;
+        }
+
+        private async Task<List<MoneySource>> GetTreasurySourcesAsync(string koreId, CancellationToken ct)
+        {
+            var sources = new List<MoneySource>();
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient("KoreNet");
+                var response = await client.GetAsync($"{_apiBaseUrl}/treasury/by-owner/{koreId}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var treasuries = JsonSerializer.Deserialize<List<TreasuryResponse>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    if (treasuries != null)
+                    {
+                        foreach (var treasury in treasuries)
+                        {
+                            sources.Add(new MoneySource
+                            {
+                                SourceType = "Treasury",
+                                SourceId = treasury.TreasuryId,
+                                SourceName = treasury.TreasuryName ?? $"Treasury {treasury.TreasuryId}",
+                                AvailableBalance = treasury.AvailableBalance,
+                                PendingBalance = treasury.PendingBalance,
+                                TotalBalance = treasury.TotalBalance,
+                                Currency = treasury.Currency ?? "USD",
+                                UsdValue = CalculateUsdValue(treasury.TotalBalance, treasury.Currency ?? "USD"),
+                                CanPull = true,
+                                CanPush = false,
+                                Status = treasury.Status ?? "Active",
+                                LastUpdated = treasury.LastUpdated ?? DateTime.UtcNow
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to get treasury sources for KoreId: {KoreId}", koreId);
+            }
+
+            return sources;
+        }
+
+        private async Task<List<MoneySource>> GetExchangeSourcesAsync(string koreId, CancellationToken ct)
+        {
+            var sources = new List<MoneySource>();
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient("KoreNet");
+                var response = await client.GetAsync($"{_apiBaseUrl}/crypto/wallets/by-owner/{koreId}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var wallets = JsonSerializer.Deserialize<List<CryptoWalletResponse>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    if (wallets != null)
+                    {
+                        foreach (var wallet in wallets)
+                        {
+                            sources.Add(new MoneySource
+                            {
+                                SourceType = "Exchange",
+                                SourceId = wallet.WalletId,
+                                SourceName = wallet.WalletName ?? $"Wallet {wallet.WalletId}",
+                                AvailableBalance = wallet.AvailableBalance,
+                                PendingBalance = wallet.PendingBalance,
+                                TotalBalance = wallet.TotalBalance,
+                                Currency = wallet.Symbol ?? "BTC",
+                                UsdValue = CalculateUsdValue(wallet.TotalBalance, wallet.Symbol ?? "BTC"),
+                                CanPull = true,
+                                CanPush = true,
+                                Status = wallet.Status ?? "Active",
+                                LastUpdated = wallet.LastUpdated ?? DateTime.UtcNow
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to get exchange sources for KoreId: {KoreId}", koreId);
+            }
+
+            return sources;
+        }
+
+        private async Task<List<MoneySource>> GetBankSourcesAsync(string koreId, CancellationToken ct)
+        {
+            var sources = new List<MoneySource>();
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient("KoreNet");
+                var response = await client.GetAsync($"{_apiBaseUrl}/bank-accounts/by-owner/{koreId}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var accounts = JsonSerializer.Deserialize<List<BankAccountResponse>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    if (accounts != null)
+                    {
+                        foreach (var account in accounts)
+                        {
+                            sources.Add(new MoneySource
+                            {
+                                SourceType = "Bank",
+                                SourceId = account.AccountId,
+                                SourceName = account.AccountName ?? $"Bank {account.AccountId}",
+                                AvailableBalance = account.AvailableBalance,
+                                PendingBalance = account.PendingBalance,
+                                TotalBalance = account.TotalBalance,
+                                Currency = account.Currency ?? "USD",
+                                UsdValue = CalculateUsdValue(account.TotalBalance, account.Currency ?? "USD"),
+                                CanPull = true,
+                                CanPush = true,
+                                Status = account.Status ?? "Active",
+                                LastUpdated = account.LastUpdated ?? DateTime.UtcNow
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to get bank sources for KoreId: {KoreId}", koreId);
+            }
+
+            return sources;
+        }
+
+        #endregion
+
+        #region Helper Methods
+
+        private decimal CalculateUsdValue(decimal amount, string currency)
+        {
+            if (FiatToUsdRates.TryGetValue(currency, out var fiatRate))
+                return amount * fiatRate;
+
+            if (CryptoToUsdRates.TryGetValue(currency, out var cryptoRate))
+                return amount * cryptoRate;
+
+            return amount; // Assume USD if unknown
+        }
+
+        private decimal GetFiatToUsdRate(string currency)
+        {
+            return FiatToUsdRates.TryGetValue(currency, out var rate) ? rate : 1m;
+        }
+
+        private decimal GetCryptoToUsdRate(string symbol)
+        {
+            return CryptoToUsdRates.TryGetValue(symbol, out var rate) ? rate : 0m;
+        }
+
+        private string GetCurrencyName(string currency)
+        {
+            return currency switch
+            {
+                "USD" => "US Dollar",
+                "EUR" => "Euro",
+                "GBP" => "British Pound",
+                "ZAR" => "South African Rand",
+                "AED" => "UAE Dirham",
+                "CHF" => "Swiss Franc",
+                "JPY" => "Japanese Yen",
+                "AUD" => "Australian Dollar",
+                "CAD" => "Canadian Dollar",
+                "SGD" => "Singapore Dollar",
+                _ => currency
+            };
+        }
+
+        private string GetCryptoName(string symbol)
+        {
+            return symbol switch
+            {
+                "BTC" => "Bitcoin",
+                "ETH" => "Ethereum",
+                "USDT" => "Tether",
+                "USDC" => "USD Coin",
+                "BNB" => "Binance Coin",
+                "SOL" => "Solana",
+                "XRP" => "Ripple",
+                "ADA" => "Cardano",
+                "AVAX" => "Avalanche",
+                "DOT" => "Polkadot",
+                "MATIC" => "Polygon",
+                "LINK" => "Chainlink",
+                _ => symbol
+            };
+        }
+
+        private string GetDefaultNetwork(string symbol)
+        {
+            return symbol switch
+            {
+                "BTC" => "Bitcoin",
+                "ETH" => "Ethereum",
+                "USDT" => "Ethereum",
+                "USDC" => "Ethereum",
+                "BNB" => "BSC",
+                "SOL" => "Solana",
+                "MATIC" => "Polygon",
+                _ => "Ethereum"
+            };
+        }
+
+        #endregion
+
+        #region Response DTOs
+
+        private class VaultResponse
+        {
+            public string VaultId { get; set; } = string.Empty;
+            public string VaultName { get; set; } = string.Empty;
+            public decimal AvailableBalance { get; set; }
+            public decimal PendingBalance { get; set; }
+            public decimal TotalBalance { get; set; }
+            public string Currency { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
+            public DateTime? LastUpdated { get; set; }
+        }
+
+        private class InfinityAccountResponse
+        {
+            public string AccountId { get; set; } = string.Empty;
+            public string AccountName { get; set; } = string.Empty;
+            public decimal AvailableBalance { get; set; }
+            public decimal TotalBalance { get; set; }
+            public string Currency { get; set; } = string.Empty;
+        }
+
+        private class TreasuryResponse
+        {
+            public string TreasuryId { get; set; } = string.Empty;
+            public string TreasuryName { get; set; } = string.Empty;
+            public decimal AvailableBalance { get; set; }
+            public decimal PendingBalance { get; set; }
+            public decimal TotalBalance { get; set; }
+            public string Currency { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
+            public DateTime? LastUpdated { get; set; }
+        }
+
+        private class CryptoWalletResponse
+        {
+            public string WalletId { get; set; } = string.Empty;
+            public string WalletName { get; set; } = string.Empty;
+            public decimal AvailableBalance { get; set; }
+            public decimal PendingBalance { get; set; }
+            public decimal TotalBalance { get; set; }
+            public string Symbol { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
+            public DateTime? LastUpdated { get; set; }
+        }
+
+        private class BankAccountResponse
+        {
+            public string AccountId { get; set; } = string.Empty;
+            public string AccountName { get; set; } = string.Empty;
+            public decimal AvailableBalance { get; set; }
+            public decimal PendingBalance { get; set; }
+            public decimal TotalBalance { get; set; }
+            public string Currency { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
+            public DateTime? LastUpdated { get; set; }
+        }
+
+        #endregion
+    }
+}
