@@ -1371,6 +1371,71 @@ sentinel:
   enableSlaTimer: true
   enableOutboxDispatcher: true
 
+# KMA (Kore Money Access) - Universal Money Address System for KoreNet
+# Similar to UMA.me - Money visibility, infinity/treasury pulls, crypto conversion
+kma:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/kma
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: kma.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - kma.korenet.cloud
+      secretName: korenetcloud
+  features:
+    moneyVisibility: true
+    infinityPull: true
+    treasuryPull: true
+    cryptoConversion: true
+    addressRegistry: true
+    complianceVerification: true
+  supportedFiatCurrencies:
+    - USD
+    - EUR
+    - GBP
+    - ZAR
+    - AED
+    - CHF
+    - JPY
+    - AUD
+    - CAD
+    - SGD
+  supportedCryptos:
+    - BTC
+    - ETH
+    - USDT
+    - USDC
+    - BNB
+    - SOL
+  exchanges:
+    okx: true
+    binance: true
+    ovex: true
+    coinbase: true
+    kraken: true
+  compliance:
+    travelRuleThresholdUsd: 3000
+    sanctionsScreeningEnabled: true
+    amlCheckEnabled: true
+    kycVerificationEnabled: true
+
 # RabbitMQ Configuration (Note: KoreNet uses Azure Service Bus, not RabbitMQ)
 rabbitmq:
   auth:
