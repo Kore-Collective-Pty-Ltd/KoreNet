@@ -457,17 +457,19 @@ class ComprehensiveTradeKYCOKXGenerator:
         
         toc_items = [
             "1. Corporate Entity Details",
-            "2. Directors & Authorized Signatories",
-            "3. Board Resolution - Authorization for Trade",
-            "4. OKX Wallet Addresses",
-            "5. Treasury Accounts",
-            "6. Account Balances Summary",
-            "7. Credit Lines & Facilities",
-            "8. Liquidity Pools",
-            "9. Bank Officers & Contacts",
-            "10. Black Screen - Treasury Overview",
-            "11. AML/KYC Compliance Verification",
-            "12. Digital Signatures & Authorization",
+            "2. CIPC Registration Document",
+            "3. Director Passport / Identification",
+            "4. Directors & Authorized Signatories",
+            "5. Board Resolution - Authorization for Trade",
+            "6. OKX Wallet Addresses",
+            "7. Treasury Accounts",
+            "8. Account Balances Summary",
+            "9. Credit Lines & Facilities",
+            "10. Liquidity Pools",
+            "11. Bank Officers & Contacts",
+            "12. Black Screen - Treasury Overview",
+            "13. AML/KYC Compliance Verification",
+            "14. Digital Signatures & Authorization",
         ]
         
         toc_text = "<br/>".join(toc_items)
@@ -515,6 +517,180 @@ class ComprehensiveTradeKYCOKXGenerator:
         section_elements.append(Spacer(1, 15))
         
         return [KeepTogether(section_elements)]
+
+    def create_cipc_section(self):
+        """Create CIPC registration document section with embedded image"""
+        section_elements = []
+        
+        section_elements.append(PageBreak())
+        section_elements.append(Paragraph("2. CIPC REGISTRATION DOCUMENT", self.header_style))
+        
+        cipc_header = """
+        <b>COMPANIES AND INTELLECTUAL PROPERTY COMMISSION (CIPC)</b><br/>
+        Republic of South Africa<br/>
+        COR14.3 Registration Certificate - Issued October 25, 2022
+        """
+        section_elements.append(Paragraph(cipc_header, self.certificate_style))
+        section_elements.append(Spacer(1, 10))
+        
+        cipc_image_path = "Compliance/KYC_AML_Documents/TradeKYC/cipc_disclosure.jpg"
+        if os.path.exists(cipc_image_path):
+            cipc_img = Image(cipc_image_path, width=5.5*inch, height=7.5*inch)
+            section_elements.append(cipc_img)
+        else:
+            section_elements.append(Paragraph(
+                "<i>CIPC Registration Certificate image not found at expected path.</i>",
+                self.small_style
+            ))
+        
+        section_elements.append(Spacer(1, 10))
+        
+        cipc_data = [
+            ["Field", "Details"],
+            ["Company Name", "KORE COLLECTIVE"],
+            ["Registration Number", "2020/118214/07"],
+            ["Company Type", "Private Company"],
+            ["Registration Date", "09/03/2020"],
+            ["Business Start Date", "09/03/2020"],
+            ["Enterprise Status", "In Business"],
+            ["TAX Number", "9043142281"],
+            ["Financial Year End", "February"],
+            ["Registered Address", "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685"],
+        ]
+        
+        cipc_table = Table(cipc_data, colWidths=[2.5*inch, 4*inch])
+        cipc_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.0, 0.4, 0.2)),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        
+        section_elements.append(cipc_table)
+        section_elements.append(Spacer(1, 10))
+        
+        directors_header = Paragraph("<b>Active Members / Directors:</b>", self.subheader_style)
+        section_elements.append(directors_header)
+        
+        directors_data = [
+            ["Name", "Type", "ID Number", "Appointment Date"],
+            ["MAIDEN, BRYAN WAYNE", "Director", "7506255091083", "09/03/2020"],
+            ["VAN HEERDEN, FRANCIS HENDRIKA", "Director", "8202060151085", "09/03/2020"],
+        ]
+        
+        directors_table = Table(directors_data, colWidths=[2.2*inch, 1*inch, 1.5*inch, 1.3*inch])
+        directors_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.0, 0.4, 0.2)),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
+            ('TOPPADDING', (0, 0), (-1, -1), 5),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+        ]))
+        
+        section_elements.append(directors_table)
+        
+        return section_elements
+
+    def create_passport_section(self):
+        """Create director passport/identification section with embedded image"""
+        section_elements = []
+        
+        section_elements.append(PageBreak())
+        section_elements.append(Paragraph("3. DIRECTOR PASSPORT / IDENTIFICATION", self.header_style))
+        
+        passport_header = """
+        <b>REPUBLIC OF SOUTH AFRICA</b><br/>
+        Department of Home Affairs<br/>
+        Passport / Identity Document
+        """
+        section_elements.append(Paragraph(passport_header, self.certificate_style))
+        section_elements.append(Spacer(1, 10))
+        
+        section_elements.append(Paragraph("<b>Primary Director - Bryan Wayne Maiden</b>", self.subheader_style))
+        section_elements.append(Spacer(1, 5))
+        
+        passport_image_path = "Compliance/KYC_AML_Documents/TradeKYC/bryan_maiden_passport.jpg"
+        if os.path.exists(passport_image_path):
+            passport_img = Image(passport_image_path, width=5*inch, height=6.5*inch)
+            section_elements.append(passport_img)
+        else:
+            section_elements.append(Paragraph(
+                "<i>Passport image not found at expected path.</i>",
+                self.small_style
+            ))
+        
+        section_elements.append(Spacer(1, 10))
+        
+        passport_data = [
+            ["Field", "Details"],
+            ["Full Name", "MAIDEN, BRYAN WAYNE"],
+            ["Nationality", "SOUTH AFRICAN / SUD AFRICAIN"],
+            ["ID Number", "7506255091083"],
+            ["Passport Number", "A10475783"],
+            ["Date of Birth", "25 JUN 1975"],
+            ["Gender", "Male"],
+            ["Place of Birth", "ZAF (South Africa)"],
+            ["Date of Issue", "21 APR 2023"],
+            ["Date of Expiry", "20 APR 2033"],
+            ["Issuing Authority", "DEPT OF HOME AFFAIRS"],
+            ["Document Status", "Valid"],
+            ["Verification Status", "VERIFIED"],
+        ]
+        
+        passport_table = Table(passport_data, colWidths=[2.5*inch, 4*inch])
+        passport_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.0, 0.3, 0.5)),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        
+        section_elements.append(passport_table)
+        section_elements.append(Spacer(1, 15))
+        
+        section_elements.append(Paragraph("<b>Secondary Director - Francis Hendrika van Heerden</b>", self.subheader_style))
+        
+        director2_data = [
+            ["Field", "Details"],
+            ["Full Name", "VAN HEERDEN, FRANCIS HENDRIKA"],
+            ["Nationality", "South African"],
+            ["ID Number", "8202060151085"],
+            ["Document Status", "Valid"],
+            ["Verification Status", "VERIFIED"],
+        ]
+        
+        director2_table = Table(director2_data, colWidths=[2.5*inch, 4*inch])
+        director2_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.0, 0.3, 0.5)),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        
+        section_elements.append(director2_table)
+        
+        return section_elements
 
     def create_directors_section(self):
         """Create directors section"""
@@ -1122,6 +1298,8 @@ class ComprehensiveTradeKYCOKXGenerator:
         elements.extend(self.create_document_header())
         elements.extend(self.create_table_of_contents())
         elements.extend(self.create_entity_details_section())
+        elements.extend(self.create_cipc_section())
+        elements.extend(self.create_passport_section())
         elements.extend(self.create_directors_section())
         elements.extend(self.create_board_resolution_section())
         elements.extend(self.create_wallet_addresses_section())
