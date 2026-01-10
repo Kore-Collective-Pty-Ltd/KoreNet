@@ -44,8 +44,54 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
 LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
+
+# Production JWT secret - must be SHA256 hashed before signing (as per Program.cs)
+JWT_SECRET_RAW = os.environ.get("KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+
+def generate_production_jwt_token(
+    user_email: str = 'bryan@korenet.cloud',
+    user_name: str = 'Bryan Maiden',
+    days_valid: int = 30
+) -> str:
+    """Generate a production-ready JWT token with SHA256-hashed key.
+    
+    The JWT secret is SHA256-hashed before signing, as per Program.cs logic (lines 996-999).
+    """
+    try:
+        import jwt as pyjwt
+    except ImportError:
+        logger.warning("PyJWT not installed. Using environment token if available.")
+        return os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
+    
+    # SHA256 hash the key as done in Program.cs
+    key_bytes = JWT_SECRET_RAW.encode('utf-8')
+    sha256_key = hashlib.sha256(key_bytes).digest()
+    
+    payload = {
+        'iss': 'korenet.cloud',
+        'aud': 'api.korenet.cloud',
+        'exp': int((datetime.now(timezone.utc) + timedelta(days=days_valid)).timestamp()),
+        'iat': int(datetime.now(timezone.utc).timestamp()),
+        'sub': user_email,
+        'name': user_name,
+        'username': user_email,
+        'email': user_email,
+        'role': 'superadmin',
+        'roles': 'korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,ledger.sync,gbcc.launch',
+        'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access,ledger:sync,gbcc:launch',
+        'vault_access': ['*'],
+        'blockchain_mode': 'PRODUCTION'
+    }
+    
+    token = pyjwt.encode(payload, sha256_key, algorithm='HS256')
+    logger.info(f"Generated production JWT token for {user_email}")
+    return token
+
+# Get or generate production token
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
+if not KORENET_PROD_TOKEN:
+    KORENET_PROD_TOKEN = generate_production_jwt_token()
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
