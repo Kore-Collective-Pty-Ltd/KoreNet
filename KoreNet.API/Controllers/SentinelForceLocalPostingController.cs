@@ -552,13 +552,17 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        // Static dictionary to store async execution results
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, GlobalReleaseAndPostAllResult> _asyncResults = new();
+
         /// <summary>
         /// Issue GlobalFinalReleaseCertificates for all positions and execute force local posting.
         /// Internal endpoint for in-cluster calls (no auth required).
+        /// Supports async execution with webhook callback.
         /// </summary>
         /// <param name="request">Global release and force local posting request</param>
         /// <param name="ct">Cancellation token</param>
-        /// <returns>Batch execution result</returns>
+        /// <returns>Batch execution result or async acknowledgment</returns>
         [HttpPost("internal/global-release-and-post-all")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
@@ -569,11 +573,58 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var startTime = DateTime.UtcNow;
+            var executionId = $"GRPA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var result = new GlobalReleaseAndPostAllResult
             {
-                ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..32],
+                ExecutionId = executionId,
                 StartedAt = startTime
             };
+
+            // If async mode requested, start background task and return immediately
+            if (request.Async == true)
+            {
+                _asyncResults[executionId] = result;
+                
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        var asyncResult = await ExecuteGlobalReleaseAndPostAllAsync(request, executionId, CancellationToken.None);
+                        _asyncResults[executionId] = asyncResult;
+                        
+                        // Call webhook if provided
+                        if (!string.IsNullOrEmpty(request.WebhookUrl))
+                        {
+                            try
+                            {
+                                using var httpClient = new System.Net.Http.HttpClient();
+                                var json = System.Text.Json.JsonSerializer.Serialize(asyncResult);
+                                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                                await httpClient.PostAsync(request.WebhookUrl, content);
+                            }
+                            catch { /* Webhook failure should not affect result */ }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        var errorResult = _asyncResults[executionId];
+                        errorResult.Success = false;
+                        errorResult.ErrorCode = "ASYNC_ERROR";
+                        errorResult.ErrorMessage = ex.Message;
+                        errorResult.CompletedAt = DateTime.UtcNow;
+                        _asyncResults[executionId] = errorResult;
+                    }
+                });
+
+                return Ok(new
+                {
+                    Success = true,
+                    ExecutionId = executionId,
+                    Status = "PROCESSING",
+                    Message = "Async execution started. Use GET /status/{executionId} or poll /internal/async-result/{executionId} to check progress.",
+                    WebhookConfigured = !string.IsNullOrEmpty(request.WebhookUrl)
+                });
+            }
 
             try
             {
@@ -741,6 +792,184 @@ namespace KoreNet.API.Controllers
                 new() { PositionId = "POS-ZAR-TREASURY", VaultId = "KV-ZAR-TREASURY", Currency = "ZAR", Amount = 150_000_000_000m }
             };
         }
+
+        /// <summary>
+        /// Get async execution result by executionId.
+        /// </summary>
+        [HttpGet("internal/async-result/{executionId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
+        [ProducesResponseType(typeof(ErrorResponse), 404)]
+        public IActionResult GetAsyncResult(string executionId)
+        {
+            if (_asyncResults.TryGetValue(executionId, out var result))
+            {
+                return Ok(new
+                {
+                    ExecutionId = executionId,
+                    Status = result.CompletedAt == default ? "PROCESSING" : "COMPLETED",
+                    Result = result
+                });
+            }
+            return NotFound(new ErrorResponse
+            {
+                Success = false,
+                ErrorCode = "NOT_FOUND",
+                ErrorMessage = $"Async execution not found: {executionId}"
+            });
+        }
+
+        /// <summary>
+        /// Helper method to execute global release and post all asynchronously.
+        /// </summary>
+        private async Task<GlobalReleaseAndPostAllResult> ExecuteGlobalReleaseAndPostAllAsync(
+            GlobalReleaseAndPostAllRequest request,
+            string executionId,
+            CancellationToken ct)
+        {
+            var startTime = DateTime.UtcNow;
+            var result = new GlobalReleaseAndPostAllResult
+            {
+                ExecutionId = executionId,
+                StartedAt = startTime
+            };
+
+            try
+            {
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.AsyncGlobalReleaseStarted", new
+                {
+                    executionId,
+                    request.Reason,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var positions = request.Positions ?? GetDefaultPositions();
+                result.TotalPositions = positions.Count;
+
+                var certificateResults = new List<CertificateIssuanceResult>();
+                var postingResults = new List<ForceLocalPostingResult>();
+
+                foreach (var position in positions)
+                {
+                    var certResult = new CertificateIssuanceResult
+                    {
+                        PositionId = position.PositionId,
+                        VaultId = position.VaultId
+                    };
+
+                    try
+                    {
+                        var terminalState = new GapaTerminalSuccessState
+                        {
+                            GovernanceStatus = "RELEASED",
+                            AttributionStatus = "CUSTOMER_AVAILABLE",
+                            PostingStatus = "POSTED_REALTIME",
+                            AcknowledgementStatus = "ACKNOWLEDGED",
+                            FundStateVisible = true,
+                            FundStateAvailable = true,
+                            FundStateSpendable = true,
+                            UtilisationCap = "NONE",
+                            ComplianceHold = "NONE",
+                            CreditAuthority = "SATISFIED"
+                        };
+
+                        var sccRequest = new SccIssuanceRequest
+                        {
+                            GlobalOperationId = $"GFR-{position.PositionId}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                            LedgerId = position.LedgerId ?? "KORENET-MASTER-LEDGER",
+                            AccountId = position.AccountId ?? position.VaultId,
+                            VaultId = position.VaultId,
+                            KoreId = position.KoreId ?? $"KORE-{Guid.NewGuid().ToString("N")[..16].ToUpper()}",
+                            Uetr = position.Uetr ?? Guid.NewGuid().ToString(),
+                            Currency = position.Currency ?? "USD",
+                            Region = position.Region ?? "GLOBAL",
+                            Correspondent = position.Correspondent ?? "KORENET",
+                            TerminalState = terminalState,
+                            EnableChainAnchor = true,
+                            EvidencePackJson = "{}",
+                            LedgerSnapshotJson = "{}",
+                            OpsAckJson = "{}"
+                        };
+
+                        var sccResult = await _sccService.IssueCertificateAsync(sccRequest, ct);
+
+                        if (sccResult.Success)
+                        {
+                            certResult.Success = true;
+                            certResult.CertificateId = sccResult.CertificateId;
+                            certResult.FinalConfirmationHash = sccResult.FinalConfirmationHash;
+                            certResult.IssuedAt = sccResult.IssuedAt;
+                            result.CertificatesIssued++;
+
+                            var postRequest = new ForceLocalPostingRequest
+                            {
+                                CertificateId = sccResult.CertificateId,
+                                Force = true,
+                                Reason = request.Reason ?? "Global Final Release - Force Local Post All (Async)",
+                                SlaMinutes = request.SlaMinutes ?? 30
+                            };
+
+                            var postResult = await _forceLocalPostingService.ExecuteForceLocalPostingAsync(
+                                postRequest, "internal-async-release", ct);
+
+                            postingResults.Add(postResult);
+
+                            if (postResult.Success)
+                            {
+                                result.PostingsSuccessful++;
+                            }
+                            else
+                            {
+                                result.PostingsFailed++;
+                            }
+                        }
+                        else
+                        {
+                            certResult.Success = false;
+                            certResult.ErrorCode = sccResult.ErrorCode;
+                            certResult.ErrorMessage = sccResult.ErrorMessage;
+                            result.CertificatesFailed++;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        certResult.Success = false;
+                        certResult.ErrorCode = "EXCEPTION";
+                        certResult.ErrorMessage = ex.Message;
+                        result.CertificatesFailed++;
+                    }
+
+                    certificateResults.Add(certResult);
+                }
+
+                result.CertificateResults = certificateResults;
+                result.PostingResults = postingResults;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - startTime;
+                result.Success = result.CertificatesIssued > 0 && result.PostingsSuccessful > 0;
+
+                await _auditTrail.LogAsync("SentinelForceLocalPosting.AsyncGlobalReleaseCompleted", new
+                {
+                    executionId,
+                    result.TotalPositions,
+                    result.CertificatesIssued,
+                    result.PostingsSuccessful,
+                    result.Duration,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                result.Success = false;
+                result.ErrorCode = "INTERNAL_ERROR";
+                result.ErrorMessage = ex.Message;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - startTime;
+                return result;
+            }
+        }
     }
 
     #region Response Models
@@ -780,6 +1009,15 @@ namespace KoreNet.API.Controllers
         public int? SlaMinutes { get; set; }
         public bool? NotifyBank { get; set; }
         public List<PositionInfo>? Positions { get; set; }
+        /// <summary>
+        /// If true, returns immediately with executionId and processes in background.
+        /// Use GET /status/{executionId} to check progress.
+        /// </summary>
+        public bool? Async { get; set; }
+        /// <summary>
+        /// Optional webhook URL to POST results when async execution completes.
+        /// </summary>
+        public string? WebhookUrl { get; set; }
     }
 
     public class PositionInfo
