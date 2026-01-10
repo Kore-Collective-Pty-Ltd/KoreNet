@@ -1,0 +1,477 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using KMA.Module.Models;
+using KMA.Module.Services;
+
+namespace KMA.Module.Controllers
+{
+    /// <summary>
+    /// KMA (Kore Money Access) API Controller
+    /// Universal Money Address System for KoreNet - Similar to UMA.me
+    /// Provides money visibility, infinity/treasury pulls, and crypto conversion
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// </summary>
+    [ApiController]
+    [Route("api/[controller]")]
+    [Produces("application/json")]
+    public class KMAController : ControllerBase
+    {
+        private readonly ILogger<KMAController> _logger;
+        private readonly IKMAService _kmaService;
+
+        public KMAController(
+            ILogger<KMAController> logger,
+            IKMAService kmaService)
+        {
+            _logger = logger;
+            _kmaService = kmaService;
+        }
+
+        #region Address Management
+
+        /// <summary>
+        /// Register a new KMA address ($user@kma.korenet.cloud)
+        /// </summary>
+        [HttpPost("addresses/register")]
+        [ProducesResponseType(typeof(KMAAddressRegistrationResult), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> RegisterAddress(
+            [FromBody] KMAAddressRegistrationRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Registering KMA address for username: {Username}", request.Username);
+
+            if (string.IsNullOrWhiteSpace(request.Username))
+            {
+                return BadRequest(new { error = "Username is required" });
+            }
+
+            var result = await _kmaService.RegisterAddressAsync(request, ct);
+
+            if (!result.Success)
+            {
+                return BadRequest(new { error = result.ErrorMessage });
+            }
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Resolve a KMA address to get account details
+        /// </summary>
+        [HttpPost("addresses/resolve")]
+        [ProducesResponseType(typeof(KMAAddressResolutionResult), 200)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> ResolveAddress(
+            [FromBody] KMAAddressResolutionRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Resolving KMA address: {KmaAddress}", request.KmaAddress);
+
+            if (string.IsNullOrWhiteSpace(request.KmaAddress))
+            {
+                return BadRequest(new { error = "KMA address is required" });
+            }
+
+            var result = await _kmaService.ResolveAddressAsync(request, ct);
+
+            if (!result.Success)
+            {
+                return NotFound(new { error = result.ErrorMessage });
+            }
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Validate a KMA address format and existence
+        /// </summary>
+        [HttpGet("addresses/validate/{kmaAddress}")]
+        [ProducesResponseType(typeof(object), 200)]
+        public async Task<IActionResult> ValidateAddress(
+            [FromRoute] string kmaAddress,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Validating KMA address: {KmaAddress}", kmaAddress);
+
+            var isValid = await _kmaService.ValidateAddressAsync(kmaAddress, ct);
+
+            return Ok(new { kmaAddress, isValid });
+        }
+
+        /// <summary>
+        /// Get KMA address details
+        /// </summary>
+        [HttpGet("addresses/{kmaAddress}")]
+        [ProducesResponseType(typeof(KMAAddress), 200)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> GetAddress(
+            [FromRoute] string kmaAddress,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting KMA address: {KmaAddress}", kmaAddress);
+
+            var address = await _kmaService.GetAddressAsync(kmaAddress, ct);
+
+            if (address == null)
+            {
+                return NotFound(new { error = $"KMA address not found: {kmaAddress}" });
+            }
+
+            return Ok(address);
+        }
+
+        /// <summary>
+        /// Get all KMA addresses for a user (by KoreId)
+        /// </summary>
+        [HttpGet("addresses/by-user/{koreId}")]
+        [ProducesResponseType(typeof(List<KMAAddress>), 200)]
+        public async Task<IActionResult> GetUserAddresses(
+            [FromRoute] string koreId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting KMA addresses for KoreId: {KoreId}", koreId);
+
+            var addresses = await _kmaService.GetUserAddressesAsync(koreId, ct);
+
+            return Ok(addresses);
+        }
+
+        #endregion
+
+        #region Money Visibility
+
+        /// <summary>
+        /// Get money visibility state - see money in its "natural state"
+        /// Aggregates balances from all sources: vaults, infinity accounts, treasuries, exchanges, banks
+        /// </summary>
+        [HttpPost("visibility")]
+        [ProducesResponseType(typeof(MoneyVisibilityState), 200)]
+        public async Task<IActionResult> GetMoneyVisibility(
+            [FromBody] MoneyVisibilityRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting money visibility for: {KmaAddress}", request.KmaAddress);
+
+            var state = await _kmaService.GetMoneyVisibilityAsync(request, ct);
+
+            return Ok(state);
+        }
+
+        /// <summary>
+        /// Get all money sources for a KMA address
+        /// </summary>
+        [HttpGet("visibility/sources/{kmaAddress}")]
+        [ProducesResponseType(typeof(List<MoneySource>), 200)]
+        public async Task<IActionResult> GetMoneySources(
+            [FromRoute] string kmaAddress,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting money sources for: {KmaAddress}", kmaAddress);
+
+            var sources = await _kmaService.GetMoneySourcesAsync(kmaAddress, ct);
+
+            return Ok(sources);
+        }
+
+        /// <summary>
+        /// Get total balance in USD for a KMA address
+        /// </summary>
+        [HttpGet("visibility/total-usd/{kmaAddress}")]
+        [ProducesResponseType(typeof(object), 200)]
+        public async Task<IActionResult> GetTotalBalanceUsd(
+            [FromRoute] string kmaAddress,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting total USD balance for: {KmaAddress}", kmaAddress);
+
+            var totalUsd = await _kmaService.GetTotalBalanceUsdAsync(kmaAddress, ct);
+
+            return Ok(new { kmaAddress, totalValueUsd = totalUsd, timestamp = DateTime.UtcNow });
+        }
+
+        #endregion
+
+        #region Transfers
+
+        /// <summary>
+        /// Execute a KMA transfer between addresses
+        /// Supports auto-selection of source (vault, infinity, treasury) and crypto conversion
+        /// </summary>
+        [HttpPost("transfer")]
+        [ProducesResponseType(typeof(KMATransferResult), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> ExecuteTransfer(
+            [FromBody] KMATransferRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Executing KMA transfer from {Sender} to {Receiver}, Amount: {Amount} {Currency}",
+                request.SenderKmaAddress, request.ReceiverKmaAddress, request.Amount, request.Currency);
+
+            if (string.IsNullOrWhiteSpace(request.SenderKmaAddress) || string.IsNullOrWhiteSpace(request.ReceiverKmaAddress))
+            {
+                return BadRequest(new { error = "Sender and receiver KMA addresses are required" });
+            }
+
+            if (request.Amount <= 0)
+            {
+                return BadRequest(new { error = "Amount must be greater than zero" });
+            }
+
+            var result = await _kmaService.ExecuteTransferAsync(request, ct);
+
+            if (!result.Success)
+            {
+                return BadRequest(new { error = result.ErrorMessage, transferId = result.TransferId });
+            }
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get transfer status by transfer ID
+        /// </summary>
+        [HttpGet("transfer/{transferId}/status")]
+        [ProducesResponseType(typeof(KMATransferStatus), 200)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> GetTransferStatus(
+            [FromRoute] string transferId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting transfer status for: {TransferId}", transferId);
+
+            var status = await _kmaService.GetTransferStatusAsync(transferId, ct);
+
+            return Ok(status);
+        }
+
+        /// <summary>
+        /// Get transfer history for a KMA address
+        /// </summary>
+        [HttpGet("transfer/history/{kmaAddress}")]
+        [ProducesResponseType(typeof(List<KMATransferResult>), 200)]
+        public async Task<IActionResult> GetTransferHistory(
+            [FromRoute] string kmaAddress,
+            [FromQuery] DateTime? from,
+            [FromQuery] DateTime? to,
+            CancellationToken ct)
+        {
+            var fromDate = from ?? DateTime.UtcNow.AddDays(-30);
+            var toDate = to ?? DateTime.UtcNow;
+
+            _logger.LogInformation("Getting transfer history for {KmaAddress} from {From} to {To}",
+                kmaAddress, fromDate, toDate);
+
+            var history = await _kmaService.GetTransferHistoryAsync(kmaAddress, fromDate, toDate, ct);
+
+            return Ok(history);
+        }
+
+        #endregion
+
+        #region Infinity/Treasury Pulls
+
+        /// <summary>
+        /// Execute an infinity pull - pull funds from infinity account
+        /// Supports T+0 real-time settlement
+        /// </summary>
+        [HttpPost("infinity/pull")]
+        [ProducesResponseType(typeof(InfinityPullResult), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> ExecuteInfinityPull(
+            [FromBody] InfinityPullRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Executing infinity pull from {InfinityAccountId}, Amount: {Amount} {Currency}",
+                request.InfinityAccountId, request.Amount, request.Currency);
+
+            if (string.IsNullOrWhiteSpace(request.InfinityAccountId))
+            {
+                return BadRequest(new { error = "Infinity account ID is required" });
+            }
+
+            if (request.Amount <= 0)
+            {
+                return BadRequest(new { error = "Amount must be greater than zero" });
+            }
+
+            var result = await _kmaService.ExecuteInfinityPullAsync(request, ct);
+
+            if (!result.Success)
+            {
+                return BadRequest(new { error = result.ErrorMessage, pullId = result.PullId });
+            }
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Execute a treasury pull - pull funds from treasury
+        /// Requires minimum 2 authorized signers
+        /// </summary>
+        [HttpPost("treasury/pull")]
+        [ProducesResponseType(typeof(TreasuryPullResult), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> ExecuteTreasuryPull(
+            [FromBody] TreasuryPullRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Executing treasury pull from {TreasuryId}, Amount: {Amount} {Currency}",
+                request.TreasuryId, request.Amount, request.Currency);
+
+            if (string.IsNullOrWhiteSpace(request.TreasuryId))
+            {
+                return BadRequest(new { error = "Treasury ID is required" });
+            }
+
+            if (request.Amount <= 0)
+            {
+                return BadRequest(new { error = "Amount must be greater than zero" });
+            }
+
+            if (request.AuthorizedSigners == null || request.AuthorizedSigners.Count < 2)
+            {
+                return BadRequest(new { error = "Minimum 2 authorized signers required for treasury pull" });
+            }
+
+            var result = await _kmaService.ExecuteTreasuryPullAsync(request, ct);
+
+            if (!result.Success)
+            {
+                return BadRequest(new { error = result.ErrorMessage, pullId = result.PullId });
+            }
+
+            return Ok(result);
+        }
+
+        #endregion
+
+        #region Crypto Conversion
+
+        /// <summary>
+        /// Get a crypto conversion quote
+        /// </summary>
+        [HttpPost("conversion/quote")]
+        [ProducesResponseType(typeof(CryptoConversionQuote), 200)]
+        public async Task<IActionResult> GetConversionQuote(
+            [FromBody] CryptoConversionQuoteRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting conversion quote for {Amount} {From} to {To}",
+                request.Amount, request.FromCurrency, request.ToCurrency);
+
+            var quote = await _kmaService.GetConversionQuoteAsync(request, ct);
+
+            return Ok(quote);
+        }
+
+        /// <summary>
+        /// Execute a crypto conversion
+        /// </summary>
+        [HttpPost("conversion/execute")]
+        [ProducesResponseType(typeof(CryptoConversionResult), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> ExecuteConversion(
+            [FromBody] CryptoConversionRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Executing conversion for {Amount} {From} to {To}",
+                request.Amount, request.FromCurrency, request.ToCurrency);
+
+            if (request.Amount <= 0)
+            {
+                return BadRequest(new { error = "Amount must be greater than zero" });
+            }
+
+            var result = await _kmaService.ExecuteConversionAsync(request, ct);
+
+            if (!result.Success)
+            {
+                return BadRequest(new { error = result.ErrorMessage, conversionId = result.ConversionId });
+            }
+
+            return Ok(result);
+        }
+
+        #endregion
+
+        #region FX Rates
+
+        /// <summary>
+        /// Get FX rate between two currencies
+        /// </summary>
+        [HttpPost("fx/rate")]
+        [ProducesResponseType(typeof(FXRateResult), 200)]
+        public async Task<IActionResult> GetFXRate(
+            [FromBody] FXRateRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting FX rate for {From}/{To}", request.FromCurrency, request.ToCurrency);
+
+            var rate = await _kmaService.GetFXRateAsync(request, ct);
+
+            return Ok(rate);
+        }
+
+        /// <summary>
+        /// Get all FX rates for a base currency
+        /// </summary>
+        [HttpGet("fx/rates/{baseCurrency}")]
+        [ProducesResponseType(typeof(List<FXRateResult>), 200)]
+        public async Task<IActionResult> GetAllFXRates(
+            [FromRoute] string baseCurrency,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting all FX rates for base currency: {BaseCurrency}", baseCurrency);
+
+            var rates = await _kmaService.GetAllFXRatesAsync(baseCurrency, ct);
+
+            return Ok(rates);
+        }
+
+        #endregion
+
+        #region Compliance
+
+        /// <summary>
+        /// Verify compliance for a transfer
+        /// </summary>
+        [HttpPost("compliance/verify")]
+        [ProducesResponseType(typeof(KMAComplianceResult), 200)]
+        public async Task<IActionResult> VerifyCompliance(
+            [FromBody] KMAComplianceRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Verifying compliance for transfer from {Sender} to {Receiver}",
+                request.SenderKmaAddress, request.ReceiverKmaAddress);
+
+            var result = await _kmaService.VerifyComplianceAsync(request, ct);
+
+            return Ok(result);
+        }
+
+        #endregion
+
+        #region Health
+
+        /// <summary>
+        /// Get KMA service health status
+        /// </summary>
+        [HttpGet("health")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(KMAHealthStatus), 200)]
+        public async Task<IActionResult> GetHealth(CancellationToken ct)
+        {
+            var health = await _kmaService.GetHealthAsync(ct);
+
+            return Ok(health);
+        }
+
+        #endregion
+    }
+}
