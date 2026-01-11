@@ -95,6 +95,9 @@ namespace KMA.Module
                         services.AddSingleton<ITreasuryPullService, TreasuryPullService>();
                         services.AddSingleton<ICryptoConversionService, CryptoConversionService>();
                         services.AddSingleton<IKMAService, KMAService>();
+                        
+                        // Register Genesis Celestial Quantum State Orchestration Service
+                        services.AddSingleton<IGenesisCelestialOrchestrationService, GenesisCelestialOrchestrationService>();
 
                         // Register Common.Fabric services (from dependency)
                         services.AddSingleton<IAuditTrail>(sp =>
