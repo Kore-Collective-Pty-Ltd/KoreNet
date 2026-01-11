@@ -295,6 +295,114 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "balance": "On File",
                 "status": "ACTIVE"
             },
+            {
+                "bank": "Volksbank (Austria)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Austria",
+                "account_number": "On File",
+                "swift": "VABORJX",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "ABN AMRO",
+                "account_name": "KORE COLLECTIVE PTY LTD - Netherlands Corporate",
+                "account_number": "On File",
+                "swift": "ABNANL2A",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Rabobank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Netherlands Treasury",
+                "account_number": "On File",
+                "swift": "RABONL2U",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Zurich Cantonal Bank (ZKB)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Zurich",
+                "account_number": "On File",
+                "swift": "ZKBKCHZZ",
+                "currency": "CHF/EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Bank of Montreal (BMO)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Canada",
+                "account_number": "On File",
+                "swift": "BOFMCAM2",
+                "currency": "CAD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Sohar International Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Oman",
+                "account_number": "On File",
+                "swift": "SABORJX",
+                "currency": "OMR/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Bank of Commerce (Philippines)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Philippines",
+                "account_number": "On File",
+                "swift": "BABORJX",
+                "currency": "PHP/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Commonwealth Bank of Australia (CBA)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Australia",
+                "account_number": "On File",
+                "swift": "CTBAAU2S",
+                "currency": "AUD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Piraeus Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Greece",
+                "account_number": "On File",
+                "swift": "PIABORJX",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "LGT Bank (Liechtenstein)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Private Banking",
+                "account_number": "On File",
+                "swift": "BABORJX",
+                "currency": "CHF/EUR/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Revolut Business",
+                "account_name": "KORE COLLECTIVE PTY LTD - Digital Treasury",
+                "account_number": "On File",
+                "swift": "REVOGB21",
+                "currency": "Multi-Currency",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Lloyds Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - UK Corporate",
+                "account_number": "On File",
+                "swift": "LOYDGB2L",
+                "currency": "GBP/EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
         ]
         
         self.credit_lines = [
