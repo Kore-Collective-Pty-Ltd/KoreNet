@@ -977,7 +977,7 @@ class GlobalReleaseOrchestrator40x:
     
     def execute_all_16_gfo_40x_parallel(self, release_id: str, context: Dict) -> Dict:
         """Execute all 16 GFO operations with 40x repeat and parallel-15"""
-        logger.info(f"Executing 16 GFO operations x 5 cycles = 80 total operations")
+        logger.info(f"Executing 16 GFO operations x 40 cycles = 640 total operations")
         
         # Create GFO configs for all 16 operations
         gfo_configs = [
@@ -1599,13 +1599,13 @@ class SovereignTreasuryOrchestrator40xP15:
         return self.kore_orchestrator.execute_triple_flow_40x(operation_id, context)
     
     # =========================================================================
-    # STEP 8: EXECUTE GLOBAL RELEASE (16 GFO x 5 = 80 operations)
+    # STEP 8: EXECUTE GLOBAL RELEASE (16 GFO x 40 = 640 operations)
     # =========================================================================
     
     def execute_global_release_40x(self) -> Dict:
         """Execute global release with 40x repeat and parallel-15"""
         logger.info("=" * 80)
-        logger.info("STEP 8: Executing Global Release (16 GFO x 5 = 80 operations)")
+        logger.info("STEP 8: Executing Global Release (16 GFO x 40 = 640 operations)")
         logger.info("=" * 80)
         
         release_id = f"GLOBAL-RELEASE-40x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
@@ -1620,26 +1620,26 @@ class SovereignTreasuryOrchestrator40xP15:
         return self.global_release.execute_all_16_gfo_40x_parallel(release_id, context)
     
     # =========================================================================
-    # STEP 9: EXECUTE LEDGER SYNC (9 ledgers x 5 = 45 syncs)
+    # STEP 9: EXECUTE LEDGER SYNC (9 ledgers x 40 = 360 syncs)
     # =========================================================================
     
     def execute_ledger_sync_40x(self) -> Dict:
         """Execute ledger sync with 40x repeat and parallel-15"""
         logger.info("=" * 80)
-        logger.info("STEP 9: Executing Ledger Sync (9 ledgers x 5 = 45 syncs)")
+        logger.info("STEP 9: Executing Ledger Sync (9 ledgers x 40 = 360 syncs)")
         logger.info("=" * 80)
         
         operation_id = f"LEDGER-SYNC-40x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         return self.global_release.execute_ledger_sync_40x_parallel(operation_id)
     
     # =========================================================================
-    # STEP 10: EXECUTE ULL BROADCAST (16 targets x 5 = 80 broadcasts)
+    # STEP 10: EXECUTE ULL BROADCAST (16 targets x 40 = 640 broadcasts)
     # =========================================================================
     
     def execute_ull_broadcast_40x(self) -> Dict:
         """Execute ULL broadcast with 40x repeat and parallel-15"""
         logger.info("=" * 80)
-        logger.info("STEP 10: Executing ULL Broadcast (16 targets x 5 = 80 broadcasts)")
+        logger.info("STEP 10: Executing ULL Broadcast (16 targets x 40 = 640 broadcasts)")
         logger.info("=" * 80)
         
         operation_id = f"ULL-BROADCAST-40x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
@@ -1879,13 +1879,13 @@ class SovereignTreasuryOrchestrator40xP15:
             # Step 7: Execute Kore Orchestrator Triple-Flow (40x)
             workflow_results["steps"]["7_kore_orchestrator"] = self.execute_kore_orchestrator_40x()
             
-            # Step 8: Execute Global Release (16 GFO x 5 = 80 operations)
+            # Step 8: Execute Global Release (16 GFO x 40 = 640 operations)
             workflow_results["steps"]["8_global_release"] = self.execute_global_release_40x()
             
-            # Step 9: Execute Ledger Sync (9 ledgers x 5 = 45 syncs)
+            # Step 9: Execute Ledger Sync (9 ledgers x 40 = 360 syncs)
             workflow_results["steps"]["9_ledger_sync"] = self.execute_ledger_sync_40x()
             
-            # Step 10: Execute ULL Broadcast (16 targets x 5 = 80 broadcasts)
+            # Step 10: Execute ULL Broadcast (16 targets x 40 = 640 broadcasts)
             workflow_results["steps"]["10_ull_broadcast"] = self.execute_ull_broadcast_40x()
             
             # Step 11: SWIFT Universal Settlement (40x parallel-15)
