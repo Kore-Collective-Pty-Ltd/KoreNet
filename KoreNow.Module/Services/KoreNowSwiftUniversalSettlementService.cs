@@ -187,18 +187,17 @@ namespace KoreNow.Module.Services
                     return result;
                 }
 
-                // Phase 2: Execute settlement via Genesis Orchestration
-                var genesisResult = await _genesisOrchestrationService.OrchestrateRealTimePaymentAsync(
-                    new RealTimePaymentRequest
-                    {
-                        Amount = request.Amount,
-                        Currency = request.Currency,
-                        SourceAccount = request.SourceAccount,
-                        DestinationAccount = request.DestinationAccount,
-                        PaymentRail = request.PreferredRail,
-                        Priority = "INSTANT"
-                    },
-                    ct);
+                                                                // Phase 2: Execute settlement via Genesis Orchestration
+                                                var genesisResult = await _genesisOrchestrationService.OrchestrateRealTimePaymentAsync(
+                                                    new RealTimePaymentOrchestration
+                                                    {
+                                                        Amount = request.Amount,
+                                                        Currency = request.Currency,
+                                                        SenderWalletId = request.SourceAccount,
+                                                        ReceiverAccount = request.DestinationAccount,
+                                                        PreferredRail = request.PreferredRail
+                                                    },
+                                                    ct);
 
                 // Phase 3: Post-settlement orchestration with parallel 15 concurrency
                 if (genesisResult.Success)
@@ -360,18 +359,18 @@ namespace KoreNow.Module.Services
                     };
                 }
 
-                // Execute cross-chain transfer via Genesis Orchestration
-                var genesisResult = await _genesisOrchestrationService.OrchestrateCrossChainTransferAsync(
-                    new CrossChainTransferRequest
-                    {
-                        Amount = request.Amount,
-                        SourceChain = request.SourceChain,
-                        DestinationChain = request.DestinationChain,
-                        SourceAddress = request.SourceAddress,
-                        DestinationAddress = request.DestinationAddress,
-                        TokenSymbol = request.TokenSymbol
-                    },
-                    ct);
+                                // Execute cross-chain transfer via Genesis Orchestration
+                                var genesisResult = await _genesisOrchestrationService.OrchestrateCrossChainTransferAsync(
+                                    new CrossChainTransferOrchestration
+                                    {
+                                        Amount = request.Amount,
+                                        SourceChain = request.SourceChain,
+                                        DestinationChain = request.DestinationChain,
+                                        SourceAddress = request.SourceAddress,
+                                        DestinationAddress = request.DestinationAddress,
+                                        TokenSymbol = request.TokenSymbol
+                                    },
+                                    ct);
 
                 return new KoreNowCrossChainResult
                 {
