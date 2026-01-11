@@ -170,7 +170,7 @@ namespace KMA.Module.Services
                 {
                     Success = false,
                     TraceId = traceId,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An error occurred while registering the KMA address. Please try again later."
                 };
             }
         }
@@ -231,7 +231,7 @@ namespace KMA.Module.Services
                 {
                     Success = false,
                     KmaAddress = kmaAddress,
-                    ErrorMessage = $"KMA address not found: {kmaAddress}"
+                    ErrorMessage = "KMA address not found"
                 };
             }
             catch (Exception ex)
@@ -241,7 +241,7 @@ namespace KMA.Module.Services
                 {
                     Success = false,
                     KmaAddress = kmaAddress,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An error occurred while resolving the KMA address. Please try again later."
                 };
             }
         }
