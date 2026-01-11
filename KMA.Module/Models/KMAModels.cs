@@ -1,0 +1,475 @@
+using System;
+using System.Collections.Generic;
+
+namespace KMA.Module.Models
+{
+    /// <summary>
+    /// KMA (Kore Money Access) - Universal Money Address System for KoreNet
+    /// Similar to UMA.me but integrated with KoreNet's infinity vaults, treasuries, and crypto conversion
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// </summary>
+
+    #region KMA Address Models
+
+    /// <summary>
+    /// KMA Address format: $user@kma.korenet.cloud
+    /// Human-readable address for sending/receiving money across fiat and crypto
+    /// </summary>
+    public class KMAAddress
+    {
+        public string Address { get; set; } = string.Empty;
+        public string Username { get; set; } = string.Empty;
+        public string Domain { get; set; } = "kma.korenet.cloud";
+        public string KoreId { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public string PreferredCurrency { get; set; } = "USD";
+        public List<string> SupportedCurrencies { get; set; } = new();
+        public List<string> SupportedCryptos { get; set; } = new();
+        public string VaultId { get; set; } = string.Empty;
+        public string InfinityAccountId { get; set; } = string.Empty;
+        public string TreasuryId { get; set; } = string.Empty;
+        public bool IsVerified { get; set; }
+        public bool IsActive { get; set; } = true;
+        public DateTime CreatedAt { get; set; }
+        public DateTime? LastActivityAt { get; set; }
+        public KMAAddressMetadata Metadata { get; set; } = new();
+    }
+
+    public class KMAAddressMetadata
+    {
+        public string Protocol { get; set; } = "KMA";
+        public string Version { get; set; } = "1.0.0";
+        public string Ecosystem { get; set; } = "KoreNet";
+        public string QuantumState { get; set; } = "ENTANGLED";
+        public bool LickEnabled { get; set; } = true;
+        public bool TravelRuleCompliant { get; set; } = true;
+        public Dictionary<string, object> Extensions { get; set; } = new();
+    }
+
+    public class KMAAddressResolutionRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string RequestingKoreId { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+    }
+
+    public class KMAAddressResolutionResult
+    {
+        public bool Success { get; set; }
+        public string KmaAddress { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string InfinityAccountId { get; set; } = string.Empty;
+        public string TreasuryId { get; set; } = string.Empty;
+        public List<string> SupportedCurrencies { get; set; } = new();
+        public List<string> SupportedCryptos { get; set; } = new();
+        public string PreferredCurrency { get; set; } = string.Empty;
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime ResolvedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class KMAAddressRegistrationRequest
+    {
+        public string Username { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string PreferredCurrency { get; set; } = "USD";
+        public List<string> SupportedCurrencies { get; set; } = new() { "USD", "EUR", "ZAR", "GBP" };
+        public List<string> SupportedCryptos { get; set; } = new() { "BTC", "ETH", "USDT", "USDC" };
+        public string VaultId { get; set; } = string.Empty;
+        public string InfinityAccountId { get; set; } = string.Empty;
+        public string TreasuryId { get; set; } = string.Empty;
+        public bool EnableInfinityPull { get; set; } = true;
+        public bool EnableTreasuryPull { get; set; } = true;
+        public bool EnableCryptoConversion { get; set; } = true;
+    }
+
+    public class KMAAddressRegistrationResult
+    {
+        public bool Success { get; set; }
+        public string KmaAddress { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime RegisteredAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    #endregion
+
+    #region Money Visibility Models
+
+    /// <summary>
+    /// Represents money in its "natural state" - unified view across all sources
+    /// </summary>
+    public class MoneyVisibilityState
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public decimal TotalValueUsd { get; set; }
+        public List<MoneySource> Sources { get; set; } = new();
+        public List<CurrencyBalance> FiatBalances { get; set; } = new();
+        public List<CryptoBalance> CryptoBalances { get; set; } = new();
+        public MoneyVisibilityMetadata Metadata { get; set; } = new();
+        public DateTime SnapshotAt { get; set; }
+        public string TraceId { get; set; } = string.Empty;
+    }
+
+    public class MoneySource
+    {
+        public string SourceType { get; set; } = string.Empty; // Vault, Infinity, Treasury, Exchange, Bank
+        public string SourceId { get; set; } = string.Empty;
+        public string SourceName { get; set; } = string.Empty;
+        public decimal AvailableBalance { get; set; }
+        public decimal PendingBalance { get; set; }
+        public decimal TotalBalance { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public decimal UsdValue { get; set; }
+        public bool CanPull { get; set; }
+        public bool CanPush { get; set; }
+        public string Status { get; set; } = "Active";
+        public DateTime LastUpdated { get; set; }
+    }
+
+    public class CurrencyBalance
+    {
+        public string Currency { get; set; } = string.Empty;
+        public string CurrencyName { get; set; } = string.Empty;
+        public decimal Available { get; set; }
+        public decimal Pending { get; set; }
+        public decimal Total { get; set; }
+        public decimal UsdValue { get; set; }
+        public decimal ExchangeRate { get; set; }
+    }
+
+    public class CryptoBalance
+    {
+        public string Symbol { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
+        public decimal Available { get; set; }
+        public decimal Pending { get; set; }
+        public decimal Staked { get; set; }
+        public decimal Total { get; set; }
+        public decimal UsdValue { get; set; }
+        public decimal CurrentPrice { get; set; }
+    }
+
+    public class MoneyVisibilityMetadata
+    {
+        public int TotalSources { get; set; }
+        public int ActiveSources { get; set; }
+        public int FiatCurrencies { get; set; }
+        public int CryptoCurrencies { get; set; }
+        public string AggregationMethod { get; set; } = "RealTime";
+        public bool InfinityEnabled { get; set; }
+        public bool TreasuryEnabled { get; set; }
+        public string QuantumState { get; set; } = "COHERENT";
+    }
+
+    public class MoneyVisibilityRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public bool IncludeVaults { get; set; } = true;
+        public bool IncludeInfinity { get; set; } = true;
+        public bool IncludeTreasury { get; set; } = true;
+        public bool IncludeExchanges { get; set; } = true;
+        public bool IncludeBankAccounts { get; set; } = true;
+        public bool IncludeCrypto { get; set; } = true;
+        public List<string> FilterCurrencies { get; set; } = new();
+        public List<string> FilterCryptos { get; set; } = new();
+    }
+
+    #endregion
+
+    #region Transfer Models
+
+    public class KMATransferRequest
+    {
+        public string SenderKmaAddress { get; set; } = string.Empty;
+        public string ReceiverKmaAddress { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string SourceType { get; set; } = "Auto"; // Auto, Vault, Infinity, Treasury
+        public string SourceId { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public bool AllowCryptoConversion { get; set; } = true;
+        public bool AllowInfinityPull { get; set; } = true;
+        public bool AllowTreasuryPull { get; set; } = true;
+        public string PreferredSettlementMethod { get; set; } = "Instant"; // Instant, Standard, Economy
+        public List<string> Signers { get; set; } = new();
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+
+    public class KMATransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string SenderKmaAddress { get; set; } = string.Empty;
+        public string ReceiverKmaAddress { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string SourceType { get; set; } = string.Empty;
+        public string SourceId { get; set; } = string.Empty;
+        public string SettlementMethod { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public string UETR { get; set; } = string.Empty;
+        public decimal Fee { get; set; }
+        public string FeeCurrency { get; set; } = string.Empty;
+        public decimal ExchangeRate { get; set; }
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime InitiatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+        public KMATransferMetadata Metadata { get; set; } = new();
+    }
+
+    public class KMATransferMetadata
+    {
+        public bool UsedInfinityPull { get; set; }
+        public bool UsedTreasuryPull { get; set; }
+        public bool UsedCryptoConversion { get; set; }
+        public string ConversionPath { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public string TravelRuleStatus { get; set; } = string.Empty;
+        public List<string> LickVariants { get; set; } = new();
+    }
+
+    public class KMATransferStatus
+    {
+        public string TransferId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string APOState { get; set; } = string.Empty; // VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE
+        public decimal Progress { get; set; }
+        public List<KMATransferEvent> Events { get; set; } = new();
+        public DateTime LastUpdated { get; set; }
+    }
+
+    public class KMATransferEvent
+    {
+        public string EventType { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+        public Dictionary<string, object> Data { get; set; } = new();
+    }
+
+    #endregion
+
+    #region Infinity/Treasury Pull Models
+
+    public class InfinityPullRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string InfinityAccountId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string DestinationVaultId { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public bool RealTimeSettlement { get; set; } = true;
+        public bool InstantSettlement { get; set; } = true;
+        public List<string> Signers { get; set; } = new();
+    }
+
+    public class InfinityPullResult
+    {
+        public bool Success { get; set; }
+        public string PullId { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string InfinityAccountId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string DestinationVaultId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime InitiatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class TreasuryPullRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string TreasuryId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string DestinationVaultId { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public string Justification { get; set; } = string.Empty;
+        public List<string> AuthorizedSigners { get; set; } = new();
+    }
+
+    public class TreasuryPullResult
+    {
+        public bool Success { get; set; }
+        public string PullId { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string TreasuryId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string DestinationVaultId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime InitiatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    #endregion
+
+    #region Crypto Conversion Models
+
+    public class CryptoConversionRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string FromCurrency { get; set; } = string.Empty;
+        public string ToCurrency { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string SourceType { get; set; } = "Auto"; // Auto, Vault, Infinity, Treasury, Exchange
+        public string SourceId { get; set; } = string.Empty;
+        public string DestinationType { get; set; } = "Vault"; // Vault, Exchange, Wallet
+        public string DestinationId { get; set; } = string.Empty;
+        public string DestinationAddress { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
+        public decimal? MaxSlippage { get; set; } = 0.5m;
+        public string PreferredExchange { get; set; } = "Auto"; // Auto, OKX, Binance, OVEX
+    }
+
+    public class CryptoConversionResult
+    {
+        public bool Success { get; set; }
+        public string ConversionId { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string FromCurrency { get; set; } = string.Empty;
+        public string ToCurrency { get; set; } = string.Empty;
+        public decimal FromAmount { get; set; }
+        public decimal ToAmount { get; set; }
+        public decimal ExchangeRate { get; set; }
+        public decimal Fee { get; set; }
+        public string FeeCurrency { get; set; } = string.Empty;
+        public string Exchange { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime InitiatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class CryptoConversionQuote
+    {
+        public string QuoteId { get; set; } = string.Empty;
+        public string FromCurrency { get; set; } = string.Empty;
+        public string ToCurrency { get; set; } = string.Empty;
+        public decimal FromAmount { get; set; }
+        public decimal ToAmount { get; set; }
+        public decimal ExchangeRate { get; set; }
+        public decimal Fee { get; set; }
+        public string FeeCurrency { get; set; } = string.Empty;
+        public string Exchange { get; set; } = string.Empty;
+        public decimal Slippage { get; set; }
+        public DateTime ExpiresAt { get; set; }
+        public bool IsValid { get; set; }
+    }
+
+    public class CryptoConversionQuoteRequest
+    {
+        public string FromCurrency { get; set; } = string.Empty;
+        public string ToCurrency { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string PreferredExchange { get; set; } = "Auto";
+    }
+
+    #endregion
+
+    #region FX Rate Models
+
+    public class FXRateRequest
+    {
+        public string FromCurrency { get; set; } = string.Empty;
+        public string ToCurrency { get; set; } = string.Empty;
+        public decimal? Amount { get; set; }
+    }
+
+    public class FXRateResult
+    {
+        public string FromCurrency { get; set; } = string.Empty;
+        public string ToCurrency { get; set; } = string.Empty;
+        public decimal Rate { get; set; }
+        public decimal InverseRate { get; set; }
+        public decimal? ConvertedAmount { get; set; }
+        public string Source { get; set; } = "KoreNet";
+        public DateTime Timestamp { get; set; }
+        public DateTime ExpiresAt { get; set; }
+    }
+
+    #endregion
+
+    #region Compliance Models
+
+    public class KMAComplianceRequest
+    {
+        public string SenderKmaAddress { get; set; } = string.Empty;
+        public string ReceiverKmaAddress { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+    }
+
+    public class KMAComplianceResult
+    {
+        public bool IsCompliant { get; set; }
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public bool SanctionsCleared { get; set; }
+        public bool AMLCleared { get; set; }
+        public bool TravelRuleRequired { get; set; }
+        public bool TravelRuleCompleted { get; set; }
+        public List<string> PassedChecks { get; set; } = new();
+        public List<string> FailedChecks { get; set; } = new();
+        public List<string> Warnings { get; set; } = new();
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime VerifiedAt { get; set; }
+    }
+
+    #endregion
+
+    #region Health and Status Models
+
+    public class KMAHealthStatus
+    {
+        public bool IsHealthy { get; set; }
+        public string ModuleName { get; set; } = "KMA";
+        public string Version { get; set; } = "7.7.7";
+        public DateTime LastChecked { get; set; }
+        public Dictionary<string, bool> SubsystemHealth { get; set; } = new();
+        public KMAQuantumState QuantumState { get; set; } = new();
+        public KMAIntegrationStatus IntegrationStatus { get; set; } = new();
+    }
+
+    public class KMAQuantumState
+    {
+        public bool Entangled { get; set; } = true;
+        public bool Coherent { get; set; } = true;
+        public bool QuantumResistant { get; set; } = true;
+        public string LatticeEncryption { get; set; } = "CRYSTALS-Kyber-1024";
+    }
+
+    public class KMAIntegrationStatus
+    {
+        public bool VaultIntegration { get; set; }
+        public bool InfinityIntegration { get; set; }
+        public bool TreasuryIntegration { get; set; }
+        public bool CryptoHostIntegration { get; set; }
+        public bool ExchangeIntegration { get; set; }
+        public bool UMAIntegration { get; set; }
+        public bool LICKIntegration { get; set; }
+        public bool ComplianceIntegration { get; set; }
+    }
+
+    #endregion
+}
