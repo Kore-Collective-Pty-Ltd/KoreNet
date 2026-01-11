@@ -480,7 +480,7 @@ def create_http_session() -> requests.Session:
     return session
 
 # =============================================================================
-# PARALLEL EXECUTOR WITH 25x REPEAT
+# PARALLEL EXECUTOR WITH 40x REPEAT
 # =============================================================================
 
 class ParallelExecutor:
@@ -889,7 +889,7 @@ class SwiftUniversalSettlement:
         )
 
 # =============================================================================
-# GLOBAL RELEASE ORCHESTRATOR WITH 25x PARALLEL-20
+# GLOBAL RELEASE ORCHESTRATOR WITH 40x PARALLEL-15
 # =============================================================================
 
 class GlobalReleaseOrchestrator40x:
@@ -1088,7 +1088,7 @@ class GlobalReleaseOrchestrator40x:
         )
 
 # =============================================================================
-# CELESTIAL QUANTUM ORCHESTRATOR WITH 25x
+# CELESTIAL QUANTUM ORCHESTRATOR WITH 40x
 # =============================================================================
 
 class CelestialQuantumOrchestrator40x:
@@ -1136,8 +1136,8 @@ class CelestialQuantumOrchestrator40x:
             }
     
     def progress_to_final_state_40x(self) -> Dict:
-        """Progress through all states to FINAL with 25x validation"""
-        logger.info("Progressing to Genesis Celestial Quantum Final State with 25x validation")
+        """Progress through all states to FINAL with 40x validation"""
+        logger.info("Progressing to Genesis Celestial Quantum Final State with 40x validation")
         
         state_sequence = [
             CelestialQuantumState.GENESIS,
@@ -1183,11 +1183,11 @@ class CelestialQuantumOrchestrator40x:
         }
 
 # =============================================================================
-# GBCC OPERATIONAL AUTHORITY WITH 25x
+# GBCC OPERATIONAL AUTHORITY WITH 40x
 # =============================================================================
 
 class GBCCOperationalAuthority40x:
-    """GBCC Operational Authority with 25x activation"""
+    """GBCC Operational Authority with 40x activation"""
     
     def __init__(self):
         self.session = create_http_session()
@@ -1217,8 +1217,8 @@ class GBCCOperationalAuthority40x:
         return {"subsystem": subsystem, "success": False, "error": "Unknown subsystem"}
     
     def activate_full_operational_authority_40x(self, requested_by: str) -> Dict:
-        """Activate FULL OPERATIONAL AUTHORITY with 25x validation"""
-        logger.info(f"Activating GBCC Full Operational Authority 25x - Requested by: {requested_by}")
+        """Activate FULL OPERATIONAL AUTHORITY with 40x validation"""
+        logger.info(f"Activating GBCC Full Operational Authority 40x - Requested by: {requested_by}")
         
         subsystem_list = list(self.subsystems.keys())
         
@@ -1234,7 +1234,7 @@ class GBCCOperationalAuthority40x:
         self.mode = "FULL_OPERATIONAL_AUTHORITY"
         
         return {
-            "activation_id": f"GBCC-25x-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            "activation_id": f"GBCC-40x-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             "mode": self.mode,
             "subsystems": self.subsystems,
             "activation_results": result,
@@ -1243,7 +1243,7 @@ class GBCCOperationalAuthority40x:
         }
 
 # =============================================================================
-# SOVEREIGN TREASURY ORCHESTRATOR 25x PARALLEL-20
+# SOVEREIGN TREASURY ORCHESTRATOR 40x PARALLEL-15
 # =============================================================================
 
 class SovereignTreasuryOrchestrator40xP15:
@@ -1271,11 +1271,11 @@ class SovereignTreasuryOrchestrator40xP15:
         return self.kore_orchestrator.get_auth_headers(payload)
     
     # =========================================================================
-    # STEP 1: CREATE SOVEREIGN TREASURY (25x)
+    # STEP 1: CREATE SOVEREIGN TREASURY (40x)
     # =========================================================================
     
     def create_sovereign_treasury_40x(self) -> Dict:
-        """Create sovereign treasury with 25x validation"""
+        """Create sovereign treasury with 40x validation"""
         logger.info("=" * 80)
         logger.info("STEP 1: Creating Sovereign Treasury (40x repeat)")
         logger.info("=" * 80)
@@ -1325,7 +1325,7 @@ class SovereignTreasuryOrchestrator40xP15:
         return {"treasury_id": self.treasury_id, "vault_id": self.vault_id, "creation_results": result}
     
     # =========================================================================
-    # STEP 2: CREATE BANK ACCOUNTS (25x PARALLEL-20)
+    # STEP 2: CREATE BANK ACCOUNTS (40x PARALLEL-15)
     # =========================================================================
     
     def create_bank_account(self, bank_config: Dict) -> Dict:
@@ -1377,11 +1377,11 @@ class SovereignTreasuryOrchestrator40xP15:
         return result
     
     # =========================================================================
-    # STEP 3: CONFIGURE BENEFICIARY AND MANDATE (25x)
+    # STEP 3: CONFIGURE BENEFICIARY AND MANDATE (40x)
     # =========================================================================
     
     def configure_beneficiary_mandate_40x(self) -> Dict:
-        """Configure beneficiary and mandate with 25x validation"""
+        """Configure beneficiary and mandate with 40x validation"""
         logger.info("=" * 80)
         logger.info("STEP 3: Configuring Beneficiary and Mandate (40x repeat)")
         logger.info("=" * 80)
@@ -1420,7 +1420,7 @@ class SovereignTreasuryOrchestrator40xP15:
         )
     
     # =========================================================================
-    # STEP 4: GENERATE SWIFT MESSAGES (25x PARALLEL-20)
+    # STEP 4: GENERATE SWIFT MESSAGES (40x PARALLEL-15)
     # =========================================================================
     
     def generate_swift_messages_40x_parallel(self) -> Dict:
@@ -1500,7 +1500,7 @@ class SovereignTreasuryOrchestrator40xP15:
         )
     
     # =========================================================================
-    # STEP 5: EXECUTE FUND TRANSFERS (25x PARALLEL-20)
+    # STEP 5: EXECUTE FUND TRANSFERS (40x PARALLEL-15)
     # =========================================================================
     
     def execute_fund_transfer(self, transfer_config: Dict) -> Dict:
@@ -1565,11 +1565,11 @@ class SovereignTreasuryOrchestrator40xP15:
         )
     
     # =========================================================================
-    # STEP 6: ACTIVATE GBCC (25x)
+    # STEP 6: ACTIVATE GBCC (40x)
     # =========================================================================
     
     def activate_gbcc_40x(self) -> Dict:
-        """Activate GBCC with 25x validation"""
+        """Activate GBCC with 40x validation"""
         logger.info("=" * 80)
         logger.info("STEP 6: Activating GBCC Operational Authority (40x repeat)")
         logger.info("=" * 80)
@@ -1579,11 +1579,11 @@ class SovereignTreasuryOrchestrator40xP15:
         )
     
     # =========================================================================
-    # STEP 7: EXECUTE KORE ORCHESTRATOR TRIPLE-FLOW (25x)
+    # STEP 7: EXECUTE KORE ORCHESTRATOR TRIPLE-FLOW (40x)
     # =========================================================================
     
     def execute_kore_orchestrator_40x(self) -> Dict:
-        """Execute Kore Orchestrator Triple-Flow with 25x validation"""
+        """Execute Kore Orchestrator Triple-Flow with 40x validation"""
         logger.info("=" * 80)
         logger.info("STEP 7: Executing Kore Orchestrator Triple-Flow (40x repeat)")
         logger.info("=" * 80)
@@ -1608,7 +1608,7 @@ class SovereignTreasuryOrchestrator40xP15:
         logger.info("STEP 8: Executing Global Release (16 GFO x 5 = 80 operations)")
         logger.info("=" * 80)
         
-        release_id = f"GLOBAL-RELEASE-25x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        release_id = f"GLOBAL-RELEASE-40x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         context = {
             "treasuryId": self.treasury_id,
             "vaultId": self.vault_id,
@@ -1629,7 +1629,7 @@ class SovereignTreasuryOrchestrator40xP15:
         logger.info("STEP 9: Executing Ledger Sync (9 ledgers x 5 = 45 syncs)")
         logger.info("=" * 80)
         
-        operation_id = f"LEDGER-SYNC-25x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        operation_id = f"LEDGER-SYNC-40x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         return self.global_release.execute_ledger_sync_40x_parallel(operation_id)
     
     # =========================================================================
@@ -1642,11 +1642,11 @@ class SovereignTreasuryOrchestrator40xP15:
         logger.info("STEP 10: Executing ULL Broadcast (16 targets x 5 = 80 broadcasts)")
         logger.info("=" * 80)
         
-        operation_id = f"ULL-BROADCAST-25x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        operation_id = f"ULL-BROADCAST-40x-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         return self.global_release.execute_ull_broadcast_40x_parallel(operation_id)
     
     # =========================================================================
-    # STEP 11: SWIFT UNIVERSAL SETTLEMENT (25x PARALLEL-20)
+    # STEP 11: SWIFT UNIVERSAL SETTLEMENT (40x PARALLEL-15)
     # =========================================================================
     
     def execute_swift_settlement_40x(self) -> Dict:
@@ -1672,30 +1672,30 @@ class SovereignTreasuryOrchestrator40xP15:
         return self.swift_settlement.execute_settlement_40x_parallel(settlement_requests)
     
     # =========================================================================
-    # STEP 12: PROGRESS TO FINAL STATE (25x)
+    # STEP 12: PROGRESS TO FINAL STATE (40x)
     # =========================================================================
     
     def progress_to_final_state_40x(self) -> Dict:
-        """Progress to Genesis Celestial Quantum Final State with 25x validation"""
+        """Progress to Genesis Celestial Quantum Final State with 40x validation"""
         logger.info("=" * 80)
-        logger.info("STEP 12: Progressing to Final State (25x validation)")
+        logger.info("STEP 12: Progressing to Final State (40x validation)")
         logger.info("=" * 80)
         
         return self.celestial_quantum.progress_to_final_state_40x()
     
     # =========================================================================
-    # STEP 13: DEPLOY TO PRODUCTION (25x)
+    # STEP 13: DEPLOY TO PRODUCTION (40x)
     # =========================================================================
     
     def deploy_to_production_40x(self) -> Dict:
-        """Deploy to production with 25x validation"""
+        """Deploy to production with 40x validation"""
         logger.info("=" * 80)
-        logger.info("STEP 13: Deploying to Production (25x validation)")
+        logger.info("STEP 13: Deploying to Production (40x validation)")
         logger.info("=" * 80)
         
         def deploy():
             deployment = {
-                "deploymentId": f"DEPLOY-25x-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+                "deploymentId": f"DEPLOY-40x-{datetime.now().strftime('%Y%m%d%H%M%S')}",
                 "treasuryId": self.treasury_id,
                 "vaultId": self.vault_id,
                 "environment": "PRODUCTION",
@@ -1819,7 +1819,7 @@ class SovereignTreasuryOrchestrator40xP15:
             
             c.setFont("Helvetica", 8)
             c.drawCentredString(width/2, inch, f"Generated: {datetime.now(timezone.utc).isoformat()}")
-            c.drawCentredString(width/2, 0.7*inch, "Production Mode: ENABLED | Blockchain Mode: PRODUCTION | 25x Repeat | Parallel-20")
+            c.drawCentredString(width/2, 0.7*inch, "Production Mode: ENABLED | Blockchain Mode: PRODUCTION | 40x Repeat | Parallel-15")
             
             c.save()
             logger.info(f"PDF certificate saved to: {pdf_filename}")
@@ -1837,7 +1837,7 @@ class SovereignTreasuryOrchestrator40xP15:
         """Execute the complete 14-step workflow with 40x repeat and parallel-15"""
         logger.info("=" * 80)
         logger.info("KORE COLLECTIVE SOVEREIGN TREASURY")
-        logger.info("Genesis Celestial Quantum Final State - 25x Repeat, Parallel-20")
+        logger.info("Genesis Celestial Quantum Final State - 40x Repeat, Parallel-15")
         logger.info("=" * 80)
         logger.info(f"Entity: {ENTITY_CONFIG['name']}")
         logger.info(f"Primary Contact: {ENTITY_CONFIG['primary_contact']['name']}")
@@ -1848,7 +1848,7 @@ class SovereignTreasuryOrchestrator40xP15:
         logger.info("=" * 80)
         
         workflow_results = {
-            "workflowId": f"WORKFLOW-25x-P20-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            "workflowId": f"WORKFLOW-40x-P15-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             "startedAt": datetime.now(timezone.utc).isoformat(),
             "configuration": {
                 "repeatCycles": REPEAT_CYCLES,
@@ -1858,25 +1858,25 @@ class SovereignTreasuryOrchestrator40xP15:
         }
         
         try:
-            # Step 1: Create Sovereign Treasury (25x)
+            # Step 1: Create Sovereign Treasury (40x)
             workflow_results["steps"]["1_create_treasury"] = self.create_sovereign_treasury_40x()
             
-            # Step 2: Create Bank Accounts (25x parallel-15)
+            # Step 2: Create Bank Accounts (40x parallel-15)
             workflow_results["steps"]["2_create_accounts"] = self.create_all_bank_accounts_40x_parallel()
             
-            # Step 3: Configure Beneficiary and Mandate (25x)
+            # Step 3: Configure Beneficiary and Mandate (40x)
             workflow_results["steps"]["3_configure_beneficiary"] = self.configure_beneficiary_mandate_40x()
             
-            # Step 4: Generate SWIFT Messages (25x parallel-15)
+            # Step 4: Generate SWIFT Messages (40x parallel-15)
             workflow_results["steps"]["4_swift_messages"] = self.generate_swift_messages_40x_parallel()
             
-            # Step 5: Execute Fund Transfers (25x parallel-15)
+            # Step 5: Execute Fund Transfers (40x parallel-15)
             workflow_results["steps"]["5_fund_transfers"] = self.execute_all_fund_transfers_40x_parallel()
             
-            # Step 6: Activate GBCC (25x)
+            # Step 6: Activate GBCC (40x)
             workflow_results["steps"]["6_activate_gbcc"] = self.activate_gbcc_40x()
             
-            # Step 7: Execute Kore Orchestrator Triple-Flow (25x)
+            # Step 7: Execute Kore Orchestrator Triple-Flow (40x)
             workflow_results["steps"]["7_kore_orchestrator"] = self.execute_kore_orchestrator_40x()
             
             # Step 8: Execute Global Release (16 GFO x 5 = 80 operations)
@@ -1888,13 +1888,13 @@ class SovereignTreasuryOrchestrator40xP15:
             # Step 10: Execute ULL Broadcast (16 targets x 5 = 80 broadcasts)
             workflow_results["steps"]["10_ull_broadcast"] = self.execute_ull_broadcast_40x()
             
-            # Step 11: SWIFT Universal Settlement (25x parallel-15)
+            # Step 11: SWIFT Universal Settlement (40x parallel-15)
             workflow_results["steps"]["11_swift_settlement"] = self.execute_swift_settlement_40x()
             
-            # Step 12: Progress to Final State (25x)
+            # Step 12: Progress to Final State (40x)
             workflow_results["steps"]["12_final_state"] = self.progress_to_final_state_40x()
             
-            # Step 13: Deploy to Production (25x)
+            # Step 13: Deploy to Production (40x)
             workflow_results["steps"]["13_deploy_production"] = self.deploy_to_production_40x()
             
             # Step 14: Generate Documentation
@@ -1938,7 +1938,7 @@ class SovereignTreasuryOrchestrator40xP15:
 
 def main():
     """Main entry point"""
-    logger.info("Starting Kore Collective Sovereign Treasury - 25x Repeat, Parallel-20")
+    logger.info("Starting Kore Collective Sovereign Treasury - 40x Repeat, Parallel-15")
     
     orchestrator = SovereignTreasuryOrchestrator40xP15()
     results = orchestrator.execute_complete_workflow()
