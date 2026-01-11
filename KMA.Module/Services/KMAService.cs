@@ -124,7 +124,7 @@ namespace KMA.Module.Services
                 {
                     Success = false,
                     TraceId = traceId,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An error occurred while registering the KMA address. Please try again later."
                 };
             }
         }
@@ -161,7 +161,7 @@ namespace KMA.Module.Services
                     Success = false,
                     KmaAddress = request.KmaAddress,
                     TraceId = traceId,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An error occurred while resolving the KMA address. Please try again later."
                 };
             }
         }
@@ -269,7 +269,7 @@ namespace KMA.Module.Services
                         TransferId = transferId,
                         KoreId = koreId,
                         TraceId = traceId,
-                        ErrorMessage = $"Sender address not found: {request.SenderKmaAddress}"
+                        ErrorMessage = "Sender address not found"
                     };
                 }
 
@@ -281,7 +281,7 @@ namespace KMA.Module.Services
                         TransferId = transferId,
                         KoreId = koreId,
                         TraceId = traceId,
-                        ErrorMessage = $"Receiver address not found: {request.ReceiverKmaAddress}"
+                        ErrorMessage = "Receiver address not found"
                     };
                 }
 
@@ -303,7 +303,7 @@ namespace KMA.Module.Services
                         TransferId = transferId,
                         KoreId = koreId,
                         TraceId = traceId,
-                        ErrorMessage = $"Compliance check failed: {string.Join(", ", complianceResult.FailedChecks)}"
+                        ErrorMessage = "Compliance check failed. Please contact support for more information."
                     };
                 }
 
@@ -481,7 +481,7 @@ namespace KMA.Module.Services
                     TransferId = transferId,
                     KoreId = koreId,
                     TraceId = traceId,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An error occurred while processing the transfer. Please try again later."
                 };
             }
         }
@@ -564,7 +564,7 @@ namespace KMA.Module.Services
                     Amount = request.Amount,
                     Currency = request.Currency,
                     TraceId = traceId,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An error occurred while processing the infinity pull. Please try again later."
                 };
             }
         }
@@ -621,7 +621,7 @@ namespace KMA.Module.Services
                     Amount = request.Amount,
                     Currency = request.Currency,
                     TraceId = traceId,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An error occurred while processing the treasury pull. Please try again later."
                 };
             }
         }
@@ -681,7 +681,7 @@ namespace KMA.Module.Services
                     ToCurrency = request.ToCurrency,
                     FromAmount = request.Amount,
                     TraceId = traceId,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An error occurred while processing the conversion. Please try again later."
                 };
             }
         }
