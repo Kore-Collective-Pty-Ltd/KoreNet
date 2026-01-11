@@ -1084,7 +1084,7 @@ public class SwiftSettlementRequest
     public string DestinationAccount { get; set; } = string.Empty;
     public string PreferredRail { get; set; } = "SWIFT-GPI";
     public string? UETR { get; set; }
-    public List<string> Signatures { get; set; } = new();
+    public List<Models.LickSignature> Signatures { get; set; } = new();
     public int RequiredSignatures { get; set; } = 2;
     public Dictionary<string, object> Metadata { get; set; } = new();
 }
