@@ -257,46 +257,46 @@ namespace KMA.Module.Services
             CancellationToken ct = default)
         {
             var koreId = GenerateKoreId("KMA-TRANSFER");
-            _logger.LogInformation(
-                "[{KoreId}] Executing KMA SWIFT transfer: {Amount} {Currency} from {From} to {To}",
-                koreId, request.Amount, request.Currency, request.FromKmaAddress, request.ToKmaAddress);
+                        _logger.LogInformation(
+                            "[{KoreId}] Executing KMA SWIFT transfer: {Amount} {Currency} from {From} to {To}",
+                            koreId, request.Amount, request.Currency, request.SenderKmaAddress, request.ReceiverKmaAddress);
 
             var startTime = DateTime.UtcNow;
 
             try
             {
-                // Execute transfer via KMA service with SWIFT orchestration
-                var transferResult = await _kmaService.TransferAsync(request, ct);
+                                // Execute transfer via KMA service with SWIFT orchestration
+                                var transferResult = await _kmaService.ExecuteTransferAsync(request, ct);
 
-                // Execute SWIFT settlement for the transfer
-                var swiftResult = await ExecuteSwiftSettlementAsync(new KMASwiftSettlementRequest
-                {
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    SourceAccount = request.FromKmaAddress,
-                    DestinationAccount = request.ToKmaAddress,
-                    PreferredRail = "SWIFT-GPI",
-                    UETR = Guid.NewGuid().ToString()
-                }, ct);
+                                // Execute SWIFT settlement for the transfer
+                                var swiftResult = await ExecuteSwiftSettlementAsync(new KMASwiftSettlementRequest
+                                {
+                                    Amount = request.Amount,
+                                    Currency = request.Currency,
+                                    SourceAccount = request.SenderKmaAddress,
+                                    DestinationAccount = request.ReceiverKmaAddress,
+                                    PreferredRail = "SWIFT-GPI",
+                                    UETR = Guid.NewGuid().ToString()
+                                }, ct);
 
-                return new KMASwiftTransferResult
-                {
-                    KoreId = koreId,
-                    Success = transferResult.Success && swiftResult.Success,
-                    TransferId = transferResult.TransferId,
-                    SettlementId = swiftResult.SettlementId,
-                    UETR = swiftResult.UETR,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    FromKmaAddress = request.FromKmaAddress,
-                    ToKmaAddress = request.ToKmaAddress,
-                    TransactionHash = swiftResult.TransactionHash,
-                    QuantumSignature = swiftResult.QuantumSignature,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow,
-                    GenesisState = GENESIS_STATE,
-                    OrchestrationLevel = ORCHESTRATION_LEVEL
-                };
+                                return new KMASwiftTransferResult
+                                {
+                                    KoreId = koreId,
+                                    Success = transferResult.Success && swiftResult.Success,
+                                    TransferId = transferResult.TransferId,
+                                    SettlementId = swiftResult.SettlementId,
+                                    UETR = swiftResult.UETR,
+                                    Amount = request.Amount,
+                                    Currency = request.Currency,
+                                    FromKmaAddress = request.SenderKmaAddress,
+                                    ToKmaAddress = request.ReceiverKmaAddress,
+                                    TransactionHash = swiftResult.TransactionHash,
+                                    QuantumSignature = swiftResult.QuantumSignature,
+                                    StartTime = startTime,
+                                    EndTime = DateTime.UtcNow,
+                                    GenesisState = GENESIS_STATE,
+                                    OrchestrationLevel = ORCHESTRATION_LEVEL
+                                };
             }
             catch (Exception ex)
             {
