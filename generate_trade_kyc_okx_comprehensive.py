@@ -205,6 +205,96 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "balance": "On File",
                 "status": "ACTIVE"
             },
+            {
+                "bank": "Emirates NBD",
+                "account_name": "KORE COLLECTIVE PTY LTD - UAE Treasury",
+                "account_number": "On File",
+                "swift": "ABORAEADXXX",
+                "currency": "AED/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "First Abu Dhabi Bank (FAB)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Abu Dhabi",
+                "account_number": "On File",
+                "swift": "NBABORJX",
+                "currency": "AED/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Saudi National Bank (SNB)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Saudi Arabia",
+                "account_number": "On File",
+                "swift": "NCBKSAJE",
+                "currency": "SAR/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Mashreq Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Dubai",
+                "account_number": "On File",
+                "swift": "BOMLAEAD",
+                "currency": "AED/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "HSBC Hong Kong",
+                "account_name": "KORE COLLECTIVE PTY LTD - Hong Kong Treasury",
+                "account_number": "On File",
+                "swift": "HSBCHKHH",
+                "currency": "HKD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "DBS Bank Singapore",
+                "account_name": "KORE COLLECTIVE PTY LTD - Singapore",
+                "account_number": "On File",
+                "swift": "DBSSSGSG",
+                "currency": "SGD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "OCBC Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - ASEAN Treasury",
+                "account_number": "On File",
+                "swift": "OCBCSGSG",
+                "currency": "SGD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Bank of China",
+                "account_name": "KORE COLLECTIVE PTY LTD - China Operations",
+                "account_number": "On File",
+                "swift": "BKCHCNBJ",
+                "currency": "CNY/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Sumitomo Mitsui Banking Corporation (SMBC)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Japan",
+                "account_number": "On File",
+                "swift": "SMBCJPJT",
+                "currency": "JPY/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Mizuho Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Tokyo Treasury",
+                "account_number": "On File",
+                "swift": "MHCBJPJT",
+                "currency": "JPY/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
         ]
         
         self.credit_lines = [
