@@ -169,6 +169,10 @@ namespace KMA.Module
                             c.RoutePrefix = "swagger";
                         });
 
+                        // Serve static files from wwwroot
+                        app.UseDefaultFiles();
+                        app.UseStaticFiles();
+
                         app.UseRouting();
                         app.UseCors("AllowAll");
 
@@ -177,7 +181,8 @@ namespace KMA.Module
                             endpoints.MapControllers();
                             endpoints.MapGrpcReflectionService();
                             endpoints.MapHealthChecks("/health");
-                            endpoints.MapGet("/", () => new
+                            // API info endpoint moved to /api/info to allow static files at root
+                            endpoints.MapGet("/api/info", () => new
                             {
                                 service = "KMA (Kore Money Access)",
                                 version = "7.7.7",
@@ -193,6 +198,7 @@ namespace KMA.Module
                                 },
                                 endpoints = new
                                 {
+                                    dashboard = "/",
                                     addresses = "/api/kma/addresses",
                                     visibility = "/api/kma/visibility",
                                     transfer = "/api/kma/transfer",
