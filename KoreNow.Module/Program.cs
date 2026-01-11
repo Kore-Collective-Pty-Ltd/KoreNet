@@ -12,6 +12,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IKoreNowService, KoreNowService>();
+builder.Services.AddScoped<IKoreNowGenesisOrchestrationService, KoreNowGenesisOrchestrationService>();
 
 
 builder.WebHost.ConfigureKestrel(options =>
