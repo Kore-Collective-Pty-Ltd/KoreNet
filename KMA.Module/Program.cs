@@ -162,49 +162,55 @@ namespace KMA.Module
                             app.UseDeveloperExceptionPage();
                         }
 
-                        app.UseSwagger();
-                        app.UseSwaggerUI(c =>
-                        {
-                            c.SwaggerEndpoint("/swagger/v1/swagger.json", "KMA API v7.7.7");
-                            c.RoutePrefix = "swagger";
-                        });
+                                                app.UseSwagger();
+                                                app.UseSwaggerUI(c =>
+                                                {
+                                                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "KMA API v7.7.7");
+                                                    c.RoutePrefix = "swagger";
+                                                });
 
-                        app.UseRouting();
+                                                // Serve static files from wwwroot
+                                                app.UseDefaultFiles();
+                                                app.UseStaticFiles();
+
+                                                app.UseRouting();
                         app.UseCors("AllowAll");
 
                         app.UseEndpoints(endpoints =>
                         {
                             endpoints.MapControllers();
                             endpoints.MapGrpcReflectionService();
-                            endpoints.MapHealthChecks("/health");
-                            endpoints.MapGet("/", () => new
-                            {
-                                service = "KMA (Kore Money Access)",
-                                version = "7.7.7",
-                                status = "operational",
-                                description = "Universal Money Address System for KoreNet",
-                                features = new[]
-                                {
-                                    "Money Visibility - See money in its natural state",
-                                    "Infinity Pull - Pull funds from infinity accounts",
-                                    "Treasury Pull - Pull funds from treasuries",
-                                    "Crypto Conversion - Convert between fiat and crypto",
-                                    "KMA Addresses - Human-readable addresses like $user@kma.korenet.cloud"
-                                },
-                                endpoints = new
-                                {
-                                    addresses = "/api/kma/addresses",
-                                    visibility = "/api/kma/visibility",
-                                    transfer = "/api/kma/transfer",
-                                    infinityPull = "/api/kma/infinity/pull",
-                                    treasuryPull = "/api/kma/treasury/pull",
-                                    conversion = "/api/kma/conversion",
-                                    fxRates = "/api/kma/fx",
-                                    compliance = "/api/kma/compliance",
-                                    health = "/api/kma/health"
-                                },
-                                timestamp = DateTime.UtcNow
-                            });
+                                                        endpoints.MapHealthChecks("/health");
+                                                        // API info endpoint moved to /api/info to allow static files at root
+                                                        endpoints.MapGet("/api/info", () => new
+                                                        {
+                                                            service = "KMA (Kore Money Access)",
+                                                            version = "7.7.7",
+                                                            status = "operational",
+                                                            description = "Universal Money Address System for KoreNet",
+                                                            features = new[]
+                                                            {
+                                                                "Money Visibility - See money in its natural state",
+                                                                "Infinity Pull - Pull funds from infinity accounts",
+                                                                "Treasury Pull - Pull funds from treasuries",
+                                                                "Crypto Conversion - Convert between fiat and crypto",
+                                                                "KMA Addresses - Human-readable addresses like $user@kma.korenet.cloud"
+                                                            },
+                                                            endpoints = new
+                                                            {
+                                                                dashboard = "/",
+                                                                addresses = "/api/kma/addresses",
+                                                                visibility = "/api/kma/visibility",
+                                                                transfer = "/api/kma/transfer",
+                                                                infinityPull = "/api/kma/infinity/pull",
+                                                                treasuryPull = "/api/kma/treasury/pull",
+                                                                conversion = "/api/kma/conversion",
+                                                                fxRates = "/api/kma/fx",
+                                                                compliance = "/api/kma/compliance",
+                                                                health = "/api/kma/health"
+                                                            },
+                                                            timestamp = DateTime.UtcNow
+                                                        });
                         });
                     });
                 });
