@@ -526,6 +526,7 @@
             <a href="#transfer">Transfer</a>
             <a href="#convert">Convert</a>
             <a href="/swagger">API Docs</a>
+            <a href="https://cards.korenet.cloud" target="_blank">Card Portal</a>
         </nav>
         <div class="user-info">
             <span class="user-email" id="userEmail">Loading...</span>
@@ -552,22 +553,22 @@
             <div class="stat-card">
                 <div class="stat-label">Total Balance (USD)</div>
                 <div class="stat-value" id="totalBalance">$0.00</div>
-                <div class="stat-change positive">Loading...</div>
+                <div class="stat-change positive" id="totalBalanceStatus">Loading...</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Vault Balance</div>
                 <div class="stat-value" id="vaultBalance">$0.00</div>
-                <div class="stat-change positive">Secured</div>
+                <div class="stat-change positive" id="vaultBalanceStatus">Secured</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Infinity Available</div>
                 <div class="stat-value" id="infinityBalance">$0.00</div>
-                <div class="stat-change positive">T+0 Settlement</div>
+                <div class="stat-change positive" id="infinityBalanceStatus">T+0 Settlement</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Crypto Holdings</div>
                 <div class="stat-value" id="cryptoBalance">$0.00</div>
-                <div class="stat-change positive">Multi-chain</div>
+                <div class="stat-change positive" id="cryptoBalanceStatus">Multi-chain</div>
             </div>
         </div>
         
@@ -738,6 +739,20 @@
             <h2 class="modal-title">Infinity Pull</h2>
             <p style="color: #888; margin-bottom: 20px;">Pull funds from your infinity account with T+0 real-time settlement.</p>
             <div class="form-group">
+                <label>Source Infinity Account</label>
+                <select id="infinitySourceAccount">
+                    <option value="primary">Primary Infinity Account</option>
+                    <option value="secondary">Secondary Infinity Account</option>
+                    <option value="reserve">Reserve Infinity Account</option>
+                    <option value="operations">Operations Infinity Account</option>
+                    <option value="custom">Custom Account ID...</option>
+                </select>
+            </div>
+            <div class="form-group" id="infinityCustomAccountGroup" style="display: none;">
+                <label>Custom Account ID</label>
+                <input type="text" id="infinityCustomAccount" placeholder="Enter infinity account ID">
+            </div>
+            <div class="form-group">
                 <label>Amount to Pull</label>
                 <input type="number" id="infinityAmount" placeholder="0.00">
             </div>
@@ -770,6 +785,20 @@
         <div class="modal-content">
             <h2 class="modal-title">Treasury Pull</h2>
             <p style="color: #888; margin-bottom: 20px;">Pull funds from treasury. Requires multi-signature validation (min 2 signers).</p>
+            <div class="form-group">
+                <label>Source Treasury Account</label>
+                <select id="treasurySourceAccount">
+                    <option value="main">Main Treasury</option>
+                    <option value="operations">Operations Treasury</option>
+                    <option value="reserve">Reserve Treasury</option>
+                    <option value="escrow">Escrow Treasury</option>
+                    <option value="custom">Custom Treasury ID...</option>
+                </select>
+            </div>
+            <div class="form-group" id="treasuryCustomAccountGroup" style="display: none;">
+                <label>Custom Treasury ID</label>
+                <input type="text" id="treasuryCustomAccount" placeholder="Enter treasury account ID">
+            </div>
             <div class="form-group">
                 <label>Amount to Pull</label>
                 <input type="number" id="treasuryAmount" placeholder="0.00">
@@ -848,6 +877,17 @@
             loadUserInfo();
             loadMoneyVisibility();
             loadRecentActivity();
+            
+            // Setup custom account toggles
+            document.getElementById('infinitySourceAccount').addEventListener('change', function() {
+                document.getElementById('infinityCustomAccountGroup').style.display = 
+                    this.value === 'custom' ? 'block' : 'none';
+            });
+            
+            document.getElementById('treasurySourceAccount').addEventListener('change', function() {
+                document.getElementById('treasuryCustomAccountGroup').style.display = 
+                    this.value === 'custom' ? 'block' : 'none';
+            });
         });
         
         async function loadUserInfo() {
@@ -856,6 +896,7 @@
         }
         
         async function loadMoneyVisibility() {
+            const statusEl = document.getElementById('totalBalanceStatus');
             try {
                 const response = await fetch(`${API_BASE}/visibility/total-usd/${encodeURIComponent(userEmail)}`);
                 if (response.ok) {
@@ -864,9 +905,19 @@
                     document.getElementById('vaultBalance').textContent = `$${formatNumber(data.vaultBalance || 0)}`;
                     document.getElementById('infinityBalance').textContent = `$${formatNumber(data.infinityBalance || 0)}`;
                     document.getElementById('cryptoBalance').textContent = `$${formatNumber(data.cryptoBalance || 0)}`;
+                    statusEl.textContent = 'Updated';
+                    statusEl.classList.remove('negative');
+                    statusEl.classList.add('positive');
+                } else {
+                    statusEl.textContent = 'API unavailable';
+                    statusEl.classList.remove('positive');
+                    statusEl.classList.add('negative');
                 }
             } catch (error) {
                 console.error('Error loading visibility:', error);
+                statusEl.textContent = 'Connection error';
+                statusEl.classList.remove('positive');
+                statusEl.classList.add('negative');
             }
         }
         
@@ -1014,6 +1065,8 @@
         }
         
         async function executeInfinityPull() {
+            const sourceAccount = document.getElementById('infinitySourceAccount').value;
+            const customAccount = document.getElementById('infinityCustomAccount').value;
             const amount = document.getElementById('infinityAmount').value;
             const currency = document.getElementById('infinityCurrency').value;
             const destination = document.getElementById('infinityDestination').value;
@@ -1023,12 +1076,20 @@
                 return;
             }
             
+            if (sourceAccount === 'custom' && !customAccount) {
+                alert('Please enter a custom account ID');
+                return;
+            }
+            
+            const accountId = sourceAccount === 'custom' ? customAccount : sourceAccount;
+            
             try {
                 const response = await fetch(`${API_BASE}/infinity/pull`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         kmaAddress: document.getElementById('kmaAddress').textContent,
+                        sourceAccount: accountId,
                         amount: parseFloat(amount),
                         currency: currency,
                         destination: destination
@@ -1049,6 +1110,8 @@
         }
         
         async function executeTreasuryPull() {
+            const sourceAccount = document.getElementById('treasurySourceAccount').value;
+            const customAccount = document.getElementById('treasuryCustomAccount').value;
             const amount = document.getElementById('treasuryAmount').value;
             const currency = document.getElementById('treasuryCurrency').value;
             const purpose = document.getElementById('treasuryPurpose').value;
@@ -1058,12 +1121,20 @@
                 return;
             }
             
+            if (sourceAccount === 'custom' && !customAccount) {
+                alert('Please enter a custom treasury ID');
+                return;
+            }
+            
+            const treasuryId = sourceAccount === 'custom' ? customAccount : sourceAccount;
+            
             try {
                 const response = await fetch(`${API_BASE}/treasury/pull`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         kmaAddress: document.getElementById('kmaAddress').textContent,
+                        treasuryAccount: treasuryId,
                         amount: parseFloat(amount),
                         currency: currency,
                         purpose: purpose
