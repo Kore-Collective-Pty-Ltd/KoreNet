@@ -198,7 +198,7 @@ namespace KMA.Module.Services
                         Status = "API_ERROR",
                         TraceId = traceId,
                         InitiatedAt = DateTime.UtcNow,
-                        ErrorMessage = $"API call failed: {response.StatusCode} - {responseContent}"
+                        ErrorMessage = "An error occurred while processing the infinity pull. Please try again later."
                     };
                 }
             }
@@ -229,7 +229,7 @@ namespace KMA.Module.Services
                     Status = "ERROR",
                     TraceId = traceId,
                     InitiatedAt = DateTime.UtcNow,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An unexpected error occurred while processing the infinity pull. Please try again later."
                 };
             }
         }
