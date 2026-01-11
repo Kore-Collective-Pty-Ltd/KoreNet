@@ -160,6 +160,51 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "balance": "On File",
                 "status": "ACTIVE"
             },
+            {
+                "bank": "QNB (Qatar National Bank) - Europe",
+                "account_name": "KORE COLLECTIVE PTY LTD - European Treasury",
+                "account_number": "Pending Setup",
+                "swift": "QNBAQAQA",
+                "currency": "EUR/USD",
+                "balance": "Pending",
+                "status": "PENDING SETUP"
+            },
+            {
+                "bank": "Deutsche Bank AG",
+                "account_name": "KORE COLLECTIVE PTY LTD - EU Operations",
+                "account_number": "On File",
+                "swift": "DEUTDEFF",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "BNP Paribas",
+                "account_name": "KORE COLLECTIVE PTY LTD - France",
+                "account_number": "On File",
+                "swift": "BNPAFRPP",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Credit Suisse (UBS)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Swiss Treasury",
+                "account_number": "On File",
+                "swift": "CRESCHZZ",
+                "currency": "CHF/EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "ING Bank N.V.",
+                "account_name": "KORE COLLECTIVE PTY LTD - Netherlands",
+                "account_number": "On File",
+                "swift": "INGBNL2A",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
         ]
         
         self.credit_lines = [
@@ -401,11 +446,12 @@ class ComprehensiveTradeKYCOKXGenerator:
         letterhead_table = Table(letterhead_data, colWidths=[6*inch])
         letterhead_table.setStyle(TableStyle([
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
         ]))
         
         elements.append(letterhead_table)
-        elements.append(Spacer(1, 5))
+        elements.append(Spacer(1, 15))
         
         line_data = [[""]]
         line_table = Table(line_data, colWidths=[6.5*inch])
@@ -413,7 +459,7 @@ class ComprehensiveTradeKYCOKXGenerator:
             ('LINEBELOW', (0, 0), (-1, -1), 2, self.kore_gold),
         ]))
         elements.append(line_table)
-        elements.append(Spacer(1, 20))
+        elements.append(Spacer(1, 30))
         
         return elements
 

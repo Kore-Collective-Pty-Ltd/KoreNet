@@ -254,11 +254,12 @@ class SimpleTradeKYCOKXGenerator:
         letterhead_table = Table(letterhead_data, colWidths=[6*inch])
         letterhead_table.setStyle(TableStyle([
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
         ]))
         
         elements.append(letterhead_table)
-        elements.append(Spacer(1, 5))
+        elements.append(Spacer(1, 15))
         
         line_data = [[""]]
         line_table = Table(line_data, colWidths=[6.5*inch])
@@ -266,7 +267,7 @@ class SimpleTradeKYCOKXGenerator:
             ('LINEBELOW', (0, 0), (-1, -1), 2, self.kore_gold),
         ]))
         elements.append(line_table)
-        elements.append(Spacer(1, 20))
+        elements.append(Spacer(1, 30))
         
         return elements
 
