@@ -45,6 +45,8 @@ service:
 ingress:
   enabled: true
   className: "nginx"
+  # Ingress IP: 4.157.37.241 (locked - ending in 241)
+  # DNS: Managed by Azure DNS
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -52,7 +54,7 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # Using Azure Key Vault wildcard certificate (korenetcloud) instead of Let's Encrypt
   hosts:
     - host: kma.korenet.cloud
       paths:
