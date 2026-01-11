@@ -278,15 +278,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
             }
 
             // Phase 2: Execute settlement via Universal Settlement Service
-            // Convert string signatures to LickSignature objects
-            var lickSignatures = request.Signatures.Select(sig => new LickSignature
-            {
-                Signature = sig,
-                SignerId = "SWIFT-UNIVERSAL",
-                Timestamp = DateTime.UtcNow.ToString("o"),
-                Payload = $"{request.Amount}|{request.Currency}|{koreId}"
-            }).ToList();
-
+            // Use existing LickSignature objects from request
             var settlementResult = await _universalSettlementService.InitiateSettlementAsync(new SettlementRequest
             {
                 SettlementId = $"SWIFT-{koreId}",
@@ -294,7 +286,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
                 Currency = request.Currency,
                 SourceAccount = request.SourceAccount,
                 DestinationAccount = request.DestinationAccount,
-                Signatures = lickSignatures,
+                Signatures = request.Signatures,
                 RequiredSignatures = request.RequiredSignatures,
                 Metadata = new Dictionary<string, object>
                 {
