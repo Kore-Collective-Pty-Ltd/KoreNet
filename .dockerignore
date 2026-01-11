@@ -155,6 +155,8 @@ sentinel-ecosystem/
 frontend/
 AdminPortal/
 wwwroot/
+# But include KMA.Module wwwroot for dashboard
+!KMA.Module/wwwroot/
 
 # Test and sample data
 samples/
