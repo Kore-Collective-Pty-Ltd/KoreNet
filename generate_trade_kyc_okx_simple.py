@@ -367,7 +367,7 @@ class SimpleTradeKYCOKXGenerator:
         return [KeepTogether(section_elements)]
 
     def create_cipc_section(self):
-        """Create CIPC registration document section"""
+        """Create CIPC registration document section with embedded image"""
         section_elements = []
         
         section_elements.append(PageBreak())
@@ -376,23 +376,34 @@ class SimpleTradeKYCOKXGenerator:
         cipc_header = """
         <b>COMPANIES AND INTELLECTUAL PROPERTY COMMISSION (CIPC)</b><br/>
         Republic of South Africa<br/>
-        Company Registration Certificate
+        COR14.3 Registration Certificate - Issued October 25, 2022
         """
         section_elements.append(Paragraph(cipc_header, self.certificate_style))
-        section_elements.append(Spacer(1, 15))
+        section_elements.append(Spacer(1, 10))
+        
+        cipc_image_path = "Compliance/KYC_AML_Documents/TradeKYC/cipc_disclosure.jpg"
+        if os.path.exists(cipc_image_path):
+            cipc_img = Image(cipc_image_path, width=5.5*inch, height=7.5*inch)
+            section_elements.append(cipc_img)
+        else:
+            section_elements.append(Paragraph(
+                "<i>CIPC Registration Certificate image not found at expected path.</i>",
+                self.small_style
+            ))
+        
+        section_elements.append(Spacer(1, 10))
         
         cipc_data = [
             ["Field", "Details"],
-            ["Company Name", "KORE COLLECTIVE PTY LTD"],
+            ["Company Name", "KORE COLLECTIVE"],
             ["Registration Number", "2020/118214/07"],
             ["Company Type", "Private Company"],
-            ["Registration Date", "2020"],
-            ["Status", "In Business"],
-            ["Registered Office", "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685"],
-            ["Principal Business", "Financial Services and Technology"],
+            ["Registration Date", "09/03/2020"],
+            ["Business Start Date", "09/03/2020"],
+            ["Enterprise Status", "In Business"],
+            ["TAX Number", "9043142281"],
             ["Financial Year End", "February"],
-            ["Directors", "Bryan Wayne Maiden (Executive Director)"],
-            ["", "Francis Hendrika van Heerden (Non-Executive Director)"],
+            ["Registered Address", "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685"],
         ]
         
         cipc_table = Table(cipc_data, colWidths=[2.5*inch, 4*inch])
@@ -410,21 +421,35 @@ class SimpleTradeKYCOKXGenerator:
         ]))
         
         section_elements.append(cipc_table)
-        section_elements.append(Spacer(1, 15))
+        section_elements.append(Spacer(1, 10))
         
-        section_elements.append(Paragraph(
-            "<b>Document Reference:</b> Compliance/KYC_AML_Documents/CIS/KORE+CIS+Final+August+2025.docx",
-            self.small_style
-        ))
-        section_elements.append(Paragraph(
-            "<b>Corporate Disclosure:</b> Compliance/KYC_AML_Documents/CorporateDocuments/kore+Collective+DISCLOSURE.jpg",
-            self.small_style
-        ))
+        directors_header = Paragraph("<b>Active Members / Directors:</b>", self.subheader_style)
+        section_elements.append(directors_header)
+        
+        directors_data = [
+            ["Name", "Type", "ID Number", "Appointment Date"],
+            ["MAIDEN, BRYAN WAYNE", "Director", "7506255091083", "09/03/2020"],
+            ["VAN HEERDEN, FRANCIS HENDRIKA", "Director", "8202060151085", "09/03/2020"],
+        ]
+        
+        directors_table = Table(directors_data, colWidths=[2.2*inch, 1*inch, 1.5*inch, 1.3*inch])
+        directors_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.0, 0.4, 0.2)),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
+            ('TOPPADDING', (0, 0), (-1, -1), 5),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+        ]))
+        
+        section_elements.append(directors_table)
         
         return section_elements
 
     def create_passport_section(self):
-        """Create director passport/identification section"""
+        """Create director passport/identification section with embedded image"""
         section_elements = []
         
         section_elements.append(PageBreak())
@@ -436,19 +461,35 @@ class SimpleTradeKYCOKXGenerator:
         Passport / Identity Document
         """
         section_elements.append(Paragraph(passport_header, self.certificate_style))
-        section_elements.append(Spacer(1, 15))
+        section_elements.append(Spacer(1, 10))
         
         section_elements.append(Paragraph("<b>Primary Director - Bryan Wayne Maiden</b>", self.subheader_style))
+        section_elements.append(Spacer(1, 5))
+        
+        passport_image_path = "Compliance/KYC_AML_Documents/TradeKYC/bryan_maiden_passport.jpg"
+        if os.path.exists(passport_image_path):
+            passport_img = Image(passport_image_path, width=5*inch, height=6.5*inch)
+            section_elements.append(passport_img)
+        else:
+            section_elements.append(Paragraph(
+                "<i>Passport image not found at expected path.</i>",
+                self.small_style
+            ))
+        
+        section_elements.append(Spacer(1, 10))
         
         passport_data = [
             ["Field", "Details"],
-            ["Full Name", "Bryan Wayne Maiden"],
-            ["Nationality", "South African"],
+            ["Full Name", "MAIDEN, BRYAN WAYNE"],
+            ["Nationality", "SOUTH AFRICAN / SUD AFRICAIN"],
             ["ID Number", "7506255091083"],
             ["Passport Number", "A10475783"],
-            ["Date of Birth", "25 June 1975"],
+            ["Date of Birth", "25 JUN 1975"],
             ["Gender", "Male"],
-            ["Place of Birth", "South Africa"],
+            ["Place of Birth", "ZAF (South Africa)"],
+            ["Date of Issue", "21 APR 2023"],
+            ["Date of Expiry", "20 APR 2033"],
+            ["Issuing Authority", "DEPT OF HOME AFFAIRS"],
             ["Document Status", "Valid"],
             ["Verification Status", "VERIFIED"],
         ]
@@ -470,19 +511,13 @@ class SimpleTradeKYCOKXGenerator:
         section_elements.append(passport_table)
         section_elements.append(Spacer(1, 15))
         
-        section_elements.append(Paragraph(
-            "<b>Document Reference:</b> Compliance/KYC_AML_Documents/ProofOfIdentity/bryan+id.pdf",
-            self.small_style
-        ))
-        
-        section_elements.append(Spacer(1, 15))
         section_elements.append(Paragraph("<b>Secondary Director - Francis Hendrika van Heerden</b>", self.subheader_style))
         
         director2_data = [
             ["Field", "Details"],
-            ["Full Name", "Francis Hendrika van Heerden"],
+            ["Full Name", "VAN HEERDEN, FRANCIS HENDRIKA"],
             ["Nationality", "South African"],
-            ["ID/Passport Number", "On File - Verified"],
+            ["ID Number", "8202060151085"],
             ["Document Status", "Valid"],
             ["Verification Status", "VERIFIED"],
         ]
@@ -502,12 +537,6 @@ class SimpleTradeKYCOKXGenerator:
         ]))
         
         section_elements.append(director2_table)
-        section_elements.append(Spacer(1, 15))
-        
-        section_elements.append(Paragraph(
-            "<b>Document Reference:</b> Compliance/KYC_AML_Documents/ProofOfIdentity/francis_van_heerden_photo.jpg",
-            self.small_style
-        ))
         
         return section_elements
 
