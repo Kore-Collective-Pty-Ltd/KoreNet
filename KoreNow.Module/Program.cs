@@ -12,8 +12,9 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IKoreNowService, KoreNowService>();
+// Register Genesis Orchestration Service - Full production integration with real Common.Fabric orchestrators
+// Uses OmegaCelestial, Transcendent, MilitarySovereign, ApexSovereign for T+0 real-time settlement
 builder.Services.AddScoped<IKoreNowGenesisOrchestrationService, KoreNowGenesisOrchestrationService>();
-
 
 builder.WebHost.ConfigureKestrel(options =>
 {
