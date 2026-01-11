@@ -379,7 +379,7 @@ namespace KMA.Module.Services
                     Status = "ERROR",
                     TraceId = traceId,
                     InitiatedAt = DateTime.UtcNow,
-                    ErrorMessage = ex.Message
+                    ErrorMessage = "An unexpected error occurred while processing the conversion. Please try again later."
                 };
             }
         }
