@@ -97,6 +97,7 @@ namespace KMA.Module
                         services.AddSingleton<IKMAService, KMAService>();
                         
                         // Register Genesis Celestial Quantum State Orchestration Service
+                        // Full production integration with real Common.Fabric orchestrators
                         services.AddSingleton<IGenesisCelestialOrchestrationService, GenesisCelestialOrchestrationService>();
 
                         // Register Common.Fabric services (from dependency)
