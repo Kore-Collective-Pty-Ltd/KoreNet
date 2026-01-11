@@ -21,6 +21,8 @@ RUN dotnet publish "KMA.Module.csproj" -c Release -o /app/publish /p:UseAppHost=
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+# Explicitly copy wwwroot for static file serving
+COPY --from=build /src/KMA.Module/wwwroot ./wwwroot/
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ORCHESTRATION_LEVEL=Military
