@@ -100,6 +100,11 @@ namespace KMA.Module
                         // Full production integration with real Common.Fabric orchestrators
                         services.AddSingleton<IGenesisCelestialOrchestrationService, GenesisCelestialOrchestrationService>();
 
+                        // Register SWIFT Universal Settlement Service
+                        // Version 7.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
+                        // Full production - no stubs, mocks, simulations, or placeholders
+                        services.AddSingleton<IKMASwiftUniversalSettlementService, KMASwiftUniversalSettlementService>();
+
                         // Register Common.Fabric services (from dependency)
                         services.AddSingleton<IAuditTrail>(sp =>
                         {
