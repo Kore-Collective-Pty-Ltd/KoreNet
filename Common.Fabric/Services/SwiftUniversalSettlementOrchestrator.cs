@@ -13,6 +13,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
+using Common.Fabric.Models;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Services;
@@ -277,6 +278,15 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
             }
 
             // Phase 2: Execute settlement via Universal Settlement Service
+            // Convert string signatures to LickSignature objects
+            var lickSignatures = request.Signatures.Select(sig => new LickSignature
+            {
+                Signature = sig,
+                SignerId = "SWIFT-UNIVERSAL",
+                Timestamp = DateTime.UtcNow.ToString("o"),
+                Payload = $"{request.Amount}|{request.Currency}|{koreId}"
+            }).ToList();
+
             var settlementResult = await _universalSettlementService.InitiateSettlementAsync(new SettlementRequest
             {
                 SettlementId = $"SWIFT-{koreId}",
@@ -284,7 +294,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
                 Currency = request.Currency,
                 SourceAccount = request.SourceAccount,
                 DestinationAccount = request.DestinationAccount,
-                Signatures = request.Signatures,
+                Signatures = lickSignatures,
                 RequiredSignatures = request.RequiredSignatures,
                 Metadata = new Dictionary<string, object>
                 {
@@ -1074,7 +1084,7 @@ public class SwiftSettlementRequest
     public string DestinationAccount { get; set; } = string.Empty;
     public string PreferredRail { get; set; } = "SWIFT-GPI";
     public string? UETR { get; set; }
-    public List<string> Signatures { get; set; } = new();
+    public List<Models.LickSignature> Signatures { get; set; } = new();
     public int RequiredSignatures { get; set; } = 2;
     public Dictionary<string, object> Metadata { get; set; } = new();
 }
