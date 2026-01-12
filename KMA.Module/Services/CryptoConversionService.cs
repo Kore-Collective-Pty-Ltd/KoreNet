@@ -352,6 +352,15 @@ namespace KMA.Module.Services
                     timestamp = DateTime.UtcNow
                 });
 
+                // Record the conversion for activity history
+                MoneyVisibilityService.RecordConversion(
+                    request.Amount,
+                    request.FromCurrency,
+                    quote.ToAmount,
+                    request.ToCurrency,
+                    koreId
+                );
+
                 return conversionResult;
             }
             catch (Exception ex)

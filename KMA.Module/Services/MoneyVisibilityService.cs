@@ -95,6 +95,15 @@ namespace KMA.Module.Services
             ["SUSHI"] = 1.20m
         };
 
+        // Track pulled amounts per treasury (in production, use Redis or database)
+        private static readonly Dictionary<string, decimal> TreasuryPulledAmounts = new();
+        
+        // Track recent activities (in production, use database)
+        private static readonly List<RecentActivity> RecentActivities = new();
+        
+        // Track linked accounts (in production, use database)
+        private static readonly List<LinkedAccount> LinkedAccounts = new();
+        
         // Known treasury configurations with balances for visibility
         private static readonly List<KnownTreasuryConfig> KnownTreasuries = new()
         {
@@ -546,16 +555,21 @@ namespace KMA.Module.Services
                 
                 foreach (var treasury in KnownTreasuries)
                 {
+                    // Deduct pulled amounts from the displayed balance
+                    var pulledAmount = GetPulledAmount(treasury.TreasuryId, treasury.Currency);
+                    var adjustedAvailable = treasury.AvailableBalance - pulledAmount;
+                    var adjustedTotal = treasury.TotalBalance - pulledAmount;
+                    
                     sources.Add(new MoneySource
                     {
                         SourceType = "Treasury",
                         SourceId = treasury.TreasuryId,
                         SourceName = treasury.TreasuryName,
-                        AvailableBalance = treasury.AvailableBalance,
+                        AvailableBalance = adjustedAvailable,
                         PendingBalance = 0m,
-                        TotalBalance = treasury.TotalBalance,
+                        TotalBalance = adjustedTotal,
                         Currency = treasury.Currency,
-                        UsdValue = CalculateUsdValue(treasury.TotalBalance, treasury.Currency),
+                        UsdValue = CalculateUsdValue(adjustedTotal, treasury.Currency),
                         CanPull = true,
                         CanPush = false,
                         Status = treasury.Status,
@@ -814,6 +828,150 @@ namespace KMA.Module.Services
             public string Status { get; set; } = "Active";
         }
 
+        #endregion
+        
+        #region Activity and Linked Account Classes
+        
+        public class RecentActivity
+        {
+            public string ActivityId { get; set; } = string.Empty;
+            public string Type { get; set; } = string.Empty; // treasury_pull, infinity_pull, conversion, transfer, link_account
+            public string Description { get; set; } = string.Empty;
+            public decimal Amount { get; set; }
+            public string Currency { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
+            public DateTime Timestamp { get; set; }
+            public string KoreId { get; set; } = string.Empty;
+        }
+        
+        public class LinkedAccount
+        {
+            public string AccountId { get; set; } = string.Empty;
+            public string AccountType { get; set; } = string.Empty; // bank, wallet, vault, escrow, interim
+            public string AccountName { get; set; } = string.Empty;
+            public string Provider { get; set; } = string.Empty;
+            public string Currency { get; set; } = string.Empty;
+            public decimal Balance { get; set; }
+            public string Status { get; set; } = "Active";
+            public DateTime LinkedAt { get; set; }
+            public string KoreId { get; set; } = string.Empty;
+        }
+        
+        #endregion
+        
+        #region Public Methods for Activity and Account Tracking
+        
+        /// <summary>
+        /// Record a treasury pull and deduct from balance
+        /// </summary>
+        public static void RecordTreasuryPull(string treasuryId, decimal amount, string currency, string koreId, string purpose)
+        {
+            // Track pulled amount
+            var key = $"{treasuryId}:{currency}";
+            if (TreasuryPulledAmounts.ContainsKey(key))
+                TreasuryPulledAmounts[key] += amount;
+            else
+                TreasuryPulledAmounts[key] = amount;
+            
+            // Record activity
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
+                Type = "treasury_pull",
+                Description = $"Treasury Pull: {amount:N2} {currency} from {treasuryId}",
+                Amount = amount,
+                Currency = currency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            // Keep only last 100 activities
+            if (RecentActivities.Count > 100)
+                RecentActivities.RemoveRange(100, RecentActivities.Count - 100);
+        }
+        
+        /// <summary>
+        /// Record a crypto conversion
+        /// </summary>
+        public static void RecordConversion(decimal fromAmount, string fromCurrency, decimal toAmount, string toCurrency, string koreId)
+        {
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
+                Type = "conversion",
+                Description = $"Converted {fromAmount:N2} {fromCurrency} to {toAmount:N6} {toCurrency}",
+                Amount = fromAmount,
+                Currency = fromCurrency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+        }
+        
+        /// <summary>
+        /// Record linking an account
+        /// </summary>
+        public static void RecordLinkAccount(string accountType, string accountName, string provider, string currency, string koreId)
+        {
+            var accountId = $"{accountType.ToUpper()}-{Guid.NewGuid():N}".Substring(0, 20);
+            
+            LinkedAccounts.Add(new LinkedAccount
+            {
+                AccountId = accountId,
+                AccountType = accountType,
+                AccountName = accountName,
+                Provider = provider,
+                Currency = currency,
+                Balance = 0,
+                Status = "Active",
+                LinkedAt = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
+                Type = "link_account",
+                Description = $"Linked {accountType}: {accountName} ({provider})",
+                Amount = 0,
+                Currency = currency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+        }
+        
+        /// <summary>
+        /// Get recent activities for a user
+        /// </summary>
+        public static List<RecentActivity> GetRecentActivities(string koreId, int limit = 20)
+        {
+            return RecentActivities
+                .Where(a => string.IsNullOrEmpty(koreId) || a.KoreId == koreId || a.KoreId.StartsWith("KORE-"))
+                .Take(limit)
+                .ToList();
+        }
+        
+        /// <summary>
+        /// Get linked accounts for a user
+        /// </summary>
+        public static List<LinkedAccount> GetLinkedAccounts(string koreId)
+        {
+            return LinkedAccounts
+                .Where(a => string.IsNullOrEmpty(koreId) || a.KoreId == koreId || a.KoreId.StartsWith("KORE-"))
+                .ToList();
+        }
+        
+        /// <summary>
+        /// Get pulled amount for a treasury
+        /// </summary>
+        public static decimal GetPulledAmount(string treasuryId, string currency)
+        {
+            var key = $"{treasuryId}:{currency}";
+            return TreasuryPulledAmounts.TryGetValue(key, out var amount) ? amount : 0m;
+        }
+        
         #endregion
     }
 }
