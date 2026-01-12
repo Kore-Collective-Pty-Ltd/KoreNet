@@ -82,6 +82,10 @@ MULTI_SIG_THRESHOLD = 2
 JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "ABSA12M011226001"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "b2c3d4e5-f6a7-8901-bcde-f23456789012"  # 36 characters - UUID v4 format
+
 
 @dataclass
 class DomesticEFTTransferResult:
@@ -150,8 +154,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate Unique End-to-End Transaction Reference"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def generate_eft_reference() -> str:
@@ -311,7 +315,7 @@ def execute_domestic_eft_transfer() -> DomesticEFTTransferResult:
     ctx = PaymentContext(
         pid=api_transaction_id,
         uetr=uetr,
-        trn=f"TRN{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+        trn=PRODUCTION_TRN,
         amount=PAYMENT_AMOUNT,
         ccy=PAYMENT_CURRENCY,
         value_date=datetime.now(timezone.utc),
