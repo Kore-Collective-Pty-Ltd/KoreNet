@@ -321,8 +321,9 @@ namespace KMA.Module.Controllers
             [FromBody] TreasuryPullRequest request,
             CancellationToken ct)
         {
-            // Treasury ID is optional - use default system treasury if not provided
-            var treasuryId = string.IsNullOrWhiteSpace(request.TreasuryId) ? "main" : request.TreasuryId;
+            // Treasury ID defaults to Barclays Treasury if not provided
+            // Barclays Bank PLC - SWIFT: BARCGB2L, Account: BARC-TREASURY-GBP-001
+            var treasuryId = string.IsNullOrWhiteSpace(request.TreasuryId) ? "BARC-TREASURY-GBP-001" : request.TreasuryId;
             
             _logger.LogInformation("Executing treasury pull from {TreasuryId}, Amount: {Amount} {Currency}",
                 treasuryId, request.Amount, request.Currency);
