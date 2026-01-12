@@ -512,6 +512,16 @@ namespace KMA.Module.Controllers
 
             var linkedAccountId = Guid.NewGuid().ToString("N")[..12].ToUpper();
             
+            // Record the linked account for activity history and linked accounts list
+            var koreId = $"KORE-{request.KmaAddress.GetHashCode():X8}";
+            MoneyVisibilityService.RecordLinkAccount(
+                "bank",
+                request.AccountHolder ?? request.BankName ?? "Bank Account",
+                request.BankName ?? "Unknown Bank",
+                request.Currency,
+                koreId
+            );
+            
             return Ok(new
             {
                 success = true,
@@ -545,6 +555,16 @@ namespace KMA.Module.Controllers
 
             var linkedWalletId = Guid.NewGuid().ToString("N")[..12].ToUpper();
             
+            // Record the linked wallet for activity history and linked accounts list
+            var koreId = $"KORE-{request.KmaAddress.GetHashCode():X8}";
+            MoneyVisibilityService.RecordLinkAccount(
+                "wallet",
+                request.Label ?? $"{request.WalletType} Wallet",
+                request.Network ?? "Ethereum",
+                request.WalletType ?? "ETH",
+                koreId
+            );
+            
             return Ok(new
             {
                 success = true,
@@ -576,6 +596,16 @@ namespace KMA.Module.Controllers
             {
                 return BadRequest(new { success = false, error = "KMA address and vault ID are required" });
             }
+
+            // Record the linked vault for activity history and linked accounts list
+            var koreId = $"KORE-{request.KmaAddress.GetHashCode():X8}";
+            MoneyVisibilityService.RecordLinkAccount(
+                "vault",
+                $"Vault {request.VaultId}",
+                "KoreNet Vault",
+                request.Currency,
+                koreId
+            );
 
             return Ok(new
             {
@@ -609,6 +639,16 @@ namespace KMA.Module.Controllers
 
             var newVaultId = $"VAULT-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             
+            // Record the created vault for activity history and linked accounts list
+            var koreId = $"KORE-{request.KmaAddress.GetHashCode():X8}";
+            MoneyVisibilityService.RecordLinkAccount(
+                "vault",
+                request.VaultName,
+                "KoreNet Vault",
+                request.Currency,
+                koreId
+            );
+            
             return Ok(new
             {
                 success = true,
@@ -635,6 +675,73 @@ namespace KMA.Module.Controllers
             if (string.IsNullOrEmpty(address) || address.Length < 10)
                 return address;
             return address[..6] + "..." + address[^4..];
+        }
+
+        #endregion
+
+        #region Recent Activity
+
+        /// <summary>
+        /// Get recent activity for a user
+        /// </summary>
+        [HttpGet("activity/{koreId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        public IActionResult GetRecentActivity(
+            [FromRoute] string koreId,
+            [FromQuery] int limit = 20)
+        {
+            _logger.LogInformation("Getting recent activity for KoreId: {KoreId}", koreId);
+
+            var activities = MoneyVisibilityService.GetRecentActivities(koreId, limit);
+
+            return Ok(new
+            {
+                success = true,
+                activities = activities.Select(a => new
+                {
+                    activityId = a.ActivityId,
+                    type = a.Type,
+                    description = a.Description,
+                    amount = a.Amount,
+                    currency = a.Currency,
+                    status = a.Status,
+                    timestamp = a.Timestamp
+                }).ToList()
+            });
+        }
+
+        #endregion
+
+        #region Linked Accounts
+
+        /// <summary>
+        /// Get linked accounts for a user
+        /// </summary>
+        [HttpGet("accounts/linked/{koreId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        public IActionResult GetLinkedAccounts([FromRoute] string koreId)
+        {
+            _logger.LogInformation("Getting linked accounts for KoreId: {KoreId}", koreId);
+
+            var accounts = MoneyVisibilityService.GetLinkedAccounts(koreId);
+
+            return Ok(new
+            {
+                success = true,
+                accounts = accounts.Select(a => new
+                {
+                    accountId = a.AccountId,
+                    accountType = a.AccountType,
+                    accountName = a.AccountName,
+                    provider = a.Provider,
+                    currency = a.Currency,
+                    balance = a.Balance,
+                    status = a.Status,
+                    linkedAt = a.LinkedAt
+                }).ToList()
+            });
         }
 
         #endregion
