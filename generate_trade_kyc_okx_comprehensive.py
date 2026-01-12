@@ -506,6 +506,7 @@ class ComprehensiveTradeKYCOKXGenerator:
             "KoreTitle",
             parent=self.styles["Heading1"],
             fontSize=24,
+            spaceBefore=20,
             spaceAfter=20,
             alignment=TA_CENTER,
             textColor=colors.white,
@@ -644,12 +645,12 @@ class ComprehensiveTradeKYCOKXGenerator:
         letterhead_table = Table(letterhead_data, colWidths=[6*inch])
         letterhead_table.setStyle(TableStyle([
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
         ]))
         
         elements.append(letterhead_table)
-        elements.append(Spacer(1, 15))
+        elements.append(Spacer(1, 20))
         
         line_data = [[""]]
         line_table = Table(line_data, colWidths=[6.5*inch])
@@ -657,7 +658,7 @@ class ComprehensiveTradeKYCOKXGenerator:
             ('LINEBELOW', (0, 0), (-1, -1), 2, self.kore_gold),
         ]))
         elements.append(line_table)
-        elements.append(Spacer(1, 30))
+        elements.append(Spacer(1, 50))
         
         return elements
 
@@ -1147,35 +1148,53 @@ class ComprehensiveTradeKYCOKXGenerator:
         section_elements.append(PageBreak())
         section_elements.append(Paragraph("5. TREASURY ACCOUNTS", self.header_style))
         
+        cell_style = ParagraphStyle(
+            "TableCell",
+            parent=self.styles["Normal"],
+            fontSize=9,
+            leading=11,
+            textColor=colors.black,
+        )
+        
+        header_cell_style = ParagraphStyle(
+            "HeaderCell",
+            parent=self.styles["Normal"],
+            fontSize=9,
+            leading=11,
+            fontName="Helvetica-Bold",
+            textColor=colors.white,
+        )
+        
         for i, account in enumerate(self.treasury_accounts, 1):
-            section_elements.append(Paragraph(f"<b>{account['bank']}</b>", self.subheader_style))
+            account_elements = []
+            account_elements.append(Paragraph(f"<b>{account['bank']}</b>", self.subheader_style))
             
             acc_data = [
-                ["Field", "Details"],
-                ["Account Name", account['account_name']],
-                ["Account Number", account['account_number']],
-                ["SWIFT/BIC", account['swift']],
-                ["Currency", account['currency']],
-                ["Balance", account['balance']],
-                ["Status", account['status']],
+                [Paragraph("Field", header_cell_style), Paragraph("Details", header_cell_style)],
+                [Paragraph("Account Name", cell_style), Paragraph(account['account_name'], cell_style)],
+                [Paragraph("Account Number", cell_style), Paragraph(account['account_number'], cell_style)],
+                [Paragraph("SWIFT/BIC", cell_style), Paragraph(account['swift'], cell_style)],
+                [Paragraph("Currency", cell_style), Paragraph(account['currency'], cell_style)],
+                [Paragraph("Balance", cell_style), Paragraph(account['balance'], cell_style)],
+                [Paragraph("Status", cell_style), Paragraph(account['status'], cell_style)],
             ]
             
             acc_table = Table(acc_data, colWidths=[2*inch, 4.5*inch])
             acc_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), self.kore_blue),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
                 ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
                 ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
                 ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-                ('TOPPADDING', (0, 0), (-1, -1), 4),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ('TOPPADDING', (0, 0), (-1, -1), 6),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                 ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ]))
             
-            section_elements.append(acc_table)
-            section_elements.append(Spacer(1, 10))
+            account_elements.append(acc_table)
+            account_elements.append(Spacer(1, 10))
+            
+            section_elements.append(KeepTogether(account_elements))
         
         return section_elements
 
