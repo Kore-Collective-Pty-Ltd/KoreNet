@@ -266,9 +266,11 @@ namespace KMA.Module.Models
     {
         public string KmaAddress { get; set; } = string.Empty;
         public string InfinityAccountId { get; set; } = string.Empty;
+        public string SourceAccount { get; set; } = string.Empty; // Frontend field name mapping
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string DestinationVaultId { get; set; } = string.Empty;
+        public string Destination { get; set; } = string.Empty; // Frontend field name mapping
         public string Purpose { get; set; } = string.Empty;
         public bool RealTimeSettlement { get; set; } = true;
         public bool InstantSettlement { get; set; } = true;
@@ -363,12 +365,14 @@ namespace KMA.Module.Models
 
     public class CryptoConversionQuote
     {
+        public bool Success { get; set; } // Frontend expects 'success' field
         public string QuoteId { get; set; } = string.Empty;
         public string FromCurrency { get; set; } = string.Empty;
         public string ToCurrency { get; set; } = string.Empty;
         public decimal FromAmount { get; set; }
         public decimal ToAmount { get; set; }
         public decimal ExchangeRate { get; set; }
+        public decimal Rate { get; set; } // Frontend expects 'rate' field (same as ExchangeRate)
         public decimal Fee { get; set; }
         public string FeeCurrency { get; set; } = string.Empty;
         public string Exchange { get; set; } = string.Empty;
