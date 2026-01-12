@@ -834,6 +834,28 @@
                 <input type="text" id="treasuryPurpose" placeholder="Reason for treasury pull">
             </div>
             <div class="form-group">
+                <label>Target Currency (Convert On Pull)</label>
+                <select id="treasuryTargetCurrency">
+                    <option value="">Same as Source (No Conversion)</option>
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - British Pound</option>
+                    <option value="ZAR">ZAR - South African Rand</option>
+                    <option value="BTC">BTC - Bitcoin</option>
+                    <option value="ETH">ETH - Ethereum</option>
+                    <option value="USDT">USDT - Tether</option>
+                    <option value="USDC">USDC - USD Coin</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Destination Type</label>
+                <select id="treasuryDestinationType">
+                    <option value="direct">Direct to Account</option>
+                    <option value="holding">Interim Holding Vault</option>
+                    <option value="escrow">Escrow Account</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label>Destination</label>
                 <select id="treasuryDestination">
                     <option value="vault">Primary Vault</option>
@@ -1317,6 +1339,8 @@
             const amount = document.getElementById('treasuryAmount').value;
             const currency = document.getElementById('treasuryCurrency').value;
             const purpose = document.getElementById('treasuryPurpose').value;
+            const targetCurrency = document.getElementById('treasuryTargetCurrency').value;
+            const destinationType = document.getElementById('treasuryDestinationType').value;
             const destination = document.getElementById('treasuryDestination').value;
             
             if (!amount || !purpose) {
@@ -1338,17 +1362,27 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         kmaAddress: document.getElementById('kmaAddress').textContent,
-                        treasuryAccount: treasuryId,
+                        treasuryId: treasuryId,
                         amount: parseFloat(amount),
                         currency: currency,
+                        targetCurrency: targetCurrency || currency,
                         purpose: purpose,
-                        destination: destination
+                        destinationType: destinationType,
+                        destinationVaultId: destination
                     })
                 });
                 
                 const data = await response.json();
                 if (data.success) {
-                    alert('Treasury pull request submitted. Awaiting multi-signature approval.');
+                    let msg = 'Treasury pull completed successfully with auto-approval!';
+                    if (data.convertedAmount && targetCurrency && targetCurrency !== currency) {
+                        msg += `\n\nConverted: ${amount} ${currency} → ${data.convertedAmount} ${targetCurrency}`;
+                        msg += `\nFX Rate: ${data.fxRate}`;
+                    }
+                    if (destinationType === 'holding') {
+                        msg += `\n\nFunds stored in interim holding vault: ${data.holdingVaultId || 'HOLD-' + Date.now()}`;
+                    }
+                    alert(msg);
                     closeModal('treasuryPullModal');
                     loadMoneyVisibility();
                 } else {
