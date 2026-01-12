@@ -54,16 +54,8 @@ public interface IFieldDynamicsService
 }
 
 // ============================================================================
-// RAIL SYMMETRY SIMULATOR INTERFACES
+// RAIL SYMMETRY INTERFACES - PRODUCTION ONLY (no simulator)
 // ============================================================================
-
-public interface IRailSymmetrySimulatorService
-{
-    Task<SymmetryResult> InitializeRailSymmetryAsync(RailSymmetryRequest request);
-    Task<SymmetryResult> SimulateRailBalanceAsync(string railId);
-    Task<SymmetryResult> ValidateSymmetryConstraintsAsync(string railId);
-    Task<SymmetryResult> OptimizeRailDistributionAsync(string railId);
-}
 
 public interface ISymmetryValidationService
 {
