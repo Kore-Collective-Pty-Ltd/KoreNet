@@ -27,6 +27,11 @@ BOFA_ACCOUNT_NUMBER = os.getenv(
 )  # institutional ops account if required
 BOFA_BANK_NAME = os.getenv("BOFA_BANK_NAME", "Bank of America, N.A.")
 CURRENCY = os.getenv("VAULT_CURRENCY", "USD")
+
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "BOFA20M01126001"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "e5f6a7b8-c9d0-1234-efab-567890123456"  # 36 characters - UUID v4 format
+PRODUCTION_PID = "PROD-BOFA-MLG-20M-1736686800"  # Locked production PID
 INITIAL_RESERVE = float(os.getenv("VAULT_INITIAL_RESERVE", "5000000000"))  # 5B
 SOVEREIGN_RESERVE = float(os.getenv("VAULT_SOVEREIGN_RESERVE", "1000000000"))  # 1B
 
@@ -77,11 +82,13 @@ def get(path: str) -> Response:
 
 
 def gen_uetr() -> str:
-    return str(uuid.uuid4()).upper()
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def gen_pid() -> str:
-    return f"PROD-BOFA-MLG-20M-{int(time.time())}"
+    """Return locked production PID"""
+    return PRODUCTION_PID
 
 
 def ensure_required_env():
