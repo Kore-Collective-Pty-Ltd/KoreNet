@@ -1,0 +1,432 @@
+{
+  "run_id": "NCD-JPMORGAN-3-20260112030356-7DB8C09B",
+  "bank": "JPMorgan Chase Bank, N.A.",
+  "ncd_number": 3,
+  "beneficiary": "Lauren Capital Management Inc.",
+  "custodian": null,
+  "timestamp": "2026-01-12T03:03:56.201961+00:00",
+  "phases": {
+    "phase_1": {
+      "phase": "1_validation",
+      "status": "SUCCESS",
+      "timestamp": "2026-01-12T03:03:56.203988+00:00",
+      "validations": {
+        "bank_config": true,
+        "beneficiary_config": true,
+        "ncd_config": true,
+        "lick_auth": true
+      },
+      "bank": {
+        "name": "JPMorgan Chase Bank, N.A.",
+        "short_name": "JP Morgan Chase",
+        "swift_bic": "CHASUS33",
+        "country": "United States of America",
+        "country_code": "US",
+        "region": "North America",
+        "currency": "USD",
+        "bank_type": "commercial",
+        "address": "383 Madison Avenue, New York, NY 10179, United States",
+        "regulatory_authority": "Office of the Comptroller of the Currency (OCC)",
+        "lei": "8I5DZWZKVSZI1NUHU748",
+        "isin_prefix": "USNCD"
+      },
+      "beneficiary": {
+        "name": "Lauren Capital Management Inc.",
+        "ein": "87-4230027",
+        "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+        "ceo_name": "Diva Lauren",
+        "ceo_title": "Chief Executive Officer & Authorized Signatory",
+        "email": "DLauren@LaurenCM.com",
+        "telephone": "+1-720-434-5188"
+      },
+      "ncd_config": {
+        "principal_amount_usd": 500000000,
+        "currency": "USD",
+        "coupon_rate": 0.0,
+        "term_years": 5,
+        "day_count_convention": "ACT/360",
+        "settlement_currency": "USD",
+        "clearing_system": "CLEARSTREAM",
+        "depository": "CLEARSTREAM_BANKING_LUXEMBOURG",
+        "immediately_callable": true
+      }
+    },
+    "phase_2": {
+      "phase": "2_isin_registration",
+      "status": "SUCCESS",
+      "timestamp": "2026-01-12T03:03:56.207982+00:00",
+      "isin": "US6354BA6EE5",
+      "isin_record": {
+        "isin": "US6354BA6EE5",
+        "coreledger_isin": "CLBK202601122A7AF6",
+        "registration_id": "ISIN-REG-7CB9680A673C",
+        "instrument_type": "NCD",
+        "issuer": "JPMorgan Chase Bank, N.A.",
+        "holder": "Lauren Capital Management Inc.",
+        "principal": 500000000,
+        "currency": "USD",
+        "issue_date": "2026-01-12",
+        "maturity_date": "2031-01-11",
+        "ncd_id": "NCD-JPMORGAN-03-20260112-6ACF8009",
+        "coreledger_ref": "DEP-JPMORGAN-20260112-A644E2BE",
+        "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+        "registration_timestamp": "2026-01-12T03:03:56.204254+00:00",
+        "status": "REGISTERED",
+        "registry": "KoreNet ISIN Registry",
+        "registry_bank": "CoreLedger Bank AG",
+        "registry_swift": "CLBKCHZZ",
+        "validation": {
+          "isin_valid": true,
+          "check_digit": "5",
+          "country_code": "US"
+        },
+        "blockchain_anchor": "fd83607cee1e18e5b74276fe7863a27c6fd70ebe96e7466cdc73e455f0839320",
+        "additional_data": {
+          "listing": "Clearstream Banking S.A.",
+          "depository_code": "CEDELULLXXX",
+          "term_years": 5,
+          "interest_rate": 0.0,
+          "immediately_callable": true,
+          "day_count": "ACT/360",
+          "beneficiary": {
+            "name": "Lauren Capital Management Inc.",
+            "ein": "87-4230027",
+            "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+            "ceo_name": "Diva Lauren",
+            "ceo_title": "Chief Executive Officer & Authorized Signatory",
+            "email": "DLauren@LaurenCM.com",
+            "telephone": "+1-720-434-5188"
+          },
+          "custodian": null
+        }
+      }
+    },
+    "phase_3": {
+      "phase": "3_create_instrument",
+      "status": "SUCCESS",
+      "timestamp": "2026-01-12T03:03:56.208308+00:00",
+      "instrument": {
+        "certificate_id": "NCD-JPMORGAN-03-20260112-6ACF8009",
+        "isin": "US6354BA6EE5",
+        "kore_id": "KORE-NCD-011226/1DD06085",
+        "uetr": "a691ad56-0ae4-472a-86e9-c5e960b251e8",
+        "issuer": {
+          "name": "JPMorgan Chase Bank, N.A.",
+          "swift_bic": "CHASUS33",
+          "lei": "8I5DZWZKVSZI1NUHU748",
+          "country": "United States of America",
+          "address": "383 Madison Avenue, New York, NY 10179, United States",
+          "regulatory_authority": "Office of the Comptroller of the Currency (OCC)"
+        },
+        "holder": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "contact": {
+            "name": "Diva Lauren",
+            "title": "Chief Executive Officer & Authorized Signatory",
+            "email": "DLauren@LaurenCM.com",
+            "telephone": "+1-720-434-5188"
+          }
+        },
+        "custodian": null,
+        "terms": {
+          "principal_amount": 500000000,
+          "currency": "USD",
+          "coupon_rate": 0.0,
+          "immediately_callable": true,
+          "term_years": 5,
+          "issue_date": "2026-01-12",
+          "maturity_date": "2031-01-11",
+          "day_count_convention": "ACT/360",
+          "governing_law": "State of New York, United States of America"
+        },
+        "clearstream": {
+          "depository": "Clearstream Banking S.A.",
+          "depository_code": "CEDELULLXXX",
+          "isin": "US6354BA6EE5",
+          "status": "REGISTERED"
+        },
+        "created_at": "2026-01-12T03:03:56.208300+00:00"
+      }
+    },
+    "phase_4": {
+      "phase": "4_coreledger_deposit",
+      "status": "SUCCESS",
+      "timestamp": "2026-01-12T03:03:56.208541+00:00",
+      "deposit": {
+        "deposit_id": "DEP-JPMORGAN-20260112-A644E2BE",
+        "transaction_id": "TXN-JPMORGAN-20260112030356-FBC88A40",
+        "type": "COURTESY_DEPOSIT",
+        "source": "JPMorgan Chase Bank, N.A. Treasury",
+        "source_account": "CHASUS33-TREASURY-MAIN",
+        "destination": "CoreLedger",
+        "destination_account": "CORELEDGER-NCD-NCD-JPMORGAN-03-20260112-6ACF8009",
+        "amount": 500000000,
+        "currency": "USD",
+        "reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+        "ncd_reference": "NCD-JPMORGAN-03-20260112-6ACF8009",
+        "isin": "US6354BA6EE5",
+        "beneficiary": "Lauren Capital Management Inc.",
+        "status": "POSTED",
+        "ledger_state": "SETTLED",
+        "kore_state": "VERIFIED",
+        "timestamp": "2026-01-12T03:03:56.208530+00:00",
+        "lick_authentication": {
+          "variants_applied": [
+            "universal",
+            "sovereign",
+            "omega-celestial-sovereign-quantum-prime",
+            "infinite",
+            "omega-ultra-prime-infinity+++",
+            "omega-omega-prime-infinity+++",
+            "primeval-grandmaster",
+            "world-expert",
+            "audit",
+            "global",
+            "military",
+            "transcendental",
+            "onekore",
+            "korenation",
+            "sahara-sands",
+            "passport",
+            "symbolic"
+          ],
+          "uv_omnivision_variants": [
+            "uv-standard",
+            "uv-enhanced",
+            "uv-sovereign",
+            "uv-military",
+            "omnivision-standard",
+            "omnivision-enhanced",
+            "omnivision-sovereign",
+            "omnivision-godmode",
+            "omega-celestial",
+            "quantum-prime"
+          ],
+          "authentication_status": "VERIFIED"
+        }
+      }
+    },
+    "phase_5": {
+      "phase": "5_clearstream_registration",
+      "status": "SUCCESS",
+      "timestamp": "2026-01-12T03:03:56.208786+00:00",
+      "clearstream": {
+        "registration_id": "CS-REG-CB88A6825B05",
+        "depository": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "depository_address": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+        "isin": "US6354BA6EE5",
+        "certificate_id": "NCD-JPMORGAN-03-20260112-6ACF8009",
+        "instrument_type": "NCD",
+        "issuer": "JPMorgan Chase Bank, N.A.",
+        "issuer_bic": "CHASUS33",
+        "holder": "Lauren Capital Management Inc.",
+        "custodian": null,
+        "principal_amount": 500000000,
+        "currency": "USD",
+        "issue_date": "2026-01-12",
+        "maturity_date": "2031-01-11",
+        "status": "REGISTERED",
+        "settlement_status": "ELIGIBLE",
+        "registration_timestamp": "2026-01-12T03:03:56.208780+00:00"
+      }
+    },
+    "phase_6": {
+      "phase": "6_ull_broadcast",
+      "status": "SUCCESS",
+      "timestamp": "2026-01-12T03:03:56.208972+00:00",
+      "broadcast": {
+        "broadcast_id": "ULL-BC-EB75490340F0",
+        "event_type": "NCD_ISSUANCE",
+        "isin": "US6354BA6EE5",
+        "certificate_id": "NCD-JPMORGAN-03-20260112-6ACF8009",
+        "issuer": "JPMorgan Chase Bank, N.A.",
+        "holder": "Lauren Capital Management Inc.",
+        "amount": 500000000,
+        "currency": "USD",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "CoreLedger",
+          "KoreLedger",
+          "ULL",
+          "UAL",
+          "UBL"
+        ],
+        "broadcast_status": "COMPLETED",
+        "acknowledgments": {
+          "KoreNetwork": "ACK",
+          "KorePulse": "ACK",
+          "KoreGuard": "ACK",
+          "KoreRouter": "ACK",
+          "KoreSettlement": "ACK",
+          "CoreLedger": "ACK",
+          "KoreLedger": "ACK",
+          "ULL": "ACK",
+          "UAL": "ACK",
+          "UBL": "ACK"
+        },
+        "timestamp": "2026-01-12T03:03:56.208966+00:00"
+      }
+    }
+  },
+  "isin": "US6354BA6EE5",
+  "instrument": {
+    "certificate_id": "NCD-JPMORGAN-03-20260112-6ACF8009",
+    "isin": "US6354BA6EE5",
+    "kore_id": "KORE-NCD-011226/1DD06085",
+    "uetr": "a691ad56-0ae4-472a-86e9-c5e960b251e8",
+    "issuer": {
+      "name": "JPMorgan Chase Bank, N.A.",
+      "swift_bic": "CHASUS33",
+      "lei": "8I5DZWZKVSZI1NUHU748",
+      "country": "United States of America",
+      "address": "383 Madison Avenue, New York, NY 10179, United States",
+      "regulatory_authority": "Office of the Comptroller of the Currency (OCC)"
+    },
+    "holder": {
+      "name": "Lauren Capital Management Inc.",
+      "ein": "87-4230027",
+      "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+      "contact": {
+        "name": "Diva Lauren",
+        "title": "Chief Executive Officer & Authorized Signatory",
+        "email": "DLauren@LaurenCM.com",
+        "telephone": "+1-720-434-5188"
+      }
+    },
+    "custodian": null,
+    "terms": {
+      "principal_amount": 500000000,
+      "currency": "USD",
+      "coupon_rate": 0.0,
+      "immediately_callable": true,
+      "term_years": 5,
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "day_count_convention": "ACT/360",
+      "governing_law": "State of New York, United States of America"
+    },
+    "clearstream": {
+      "depository": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "isin": "US6354BA6EE5",
+      "status": "REGISTERED"
+    },
+    "created_at": "2026-01-12T03:03:56.208300+00:00"
+  },
+  "deposit": {
+    "deposit_id": "DEP-JPMORGAN-20260112-A644E2BE",
+    "transaction_id": "TXN-JPMORGAN-20260112030356-FBC88A40",
+    "type": "COURTESY_DEPOSIT",
+    "source": "JPMorgan Chase Bank, N.A. Treasury",
+    "source_account": "CHASUS33-TREASURY-MAIN",
+    "destination": "CoreLedger",
+    "destination_account": "CORELEDGER-NCD-NCD-JPMORGAN-03-20260112-6ACF8009",
+    "amount": 500000000,
+    "currency": "USD",
+    "reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+    "ncd_reference": "NCD-JPMORGAN-03-20260112-6ACF8009",
+    "isin": "US6354BA6EE5",
+    "beneficiary": "Lauren Capital Management Inc.",
+    "status": "POSTED",
+    "ledger_state": "SETTLED",
+    "kore_state": "VERIFIED",
+    "timestamp": "2026-01-12T03:03:56.208530+00:00",
+    "lick_authentication": {
+      "variants_applied": [
+        "universal",
+        "sovereign",
+        "omega-celestial-sovereign-quantum-prime",
+        "infinite",
+        "omega-ultra-prime-infinity+++",
+        "omega-omega-prime-infinity+++",
+        "primeval-grandmaster",
+        "world-expert",
+        "audit",
+        "global",
+        "military",
+        "transcendental",
+        "onekore",
+        "korenation",
+        "sahara-sands",
+        "passport",
+        "symbolic"
+      ],
+      "uv_omnivision_variants": [
+        "uv-standard",
+        "uv-enhanced",
+        "uv-sovereign",
+        "uv-military",
+        "omnivision-standard",
+        "omnivision-enhanced",
+        "omnivision-sovereign",
+        "omnivision-godmode",
+        "omega-celestial",
+        "quantum-prime"
+      ],
+      "authentication_status": "VERIFIED"
+    }
+  },
+  "clearstream": {
+    "registration_id": "CS-REG-CB88A6825B05",
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "depository_address": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+    "isin": "US6354BA6EE5",
+    "certificate_id": "NCD-JPMORGAN-03-20260112-6ACF8009",
+    "instrument_type": "NCD",
+    "issuer": "JPMorgan Chase Bank, N.A.",
+    "issuer_bic": "CHASUS33",
+    "holder": "Lauren Capital Management Inc.",
+    "custodian": null,
+    "principal_amount": 500000000,
+    "currency": "USD",
+    "issue_date": "2026-01-12",
+    "maturity_date": "2031-01-11",
+    "status": "REGISTERED",
+    "settlement_status": "ELIGIBLE",
+    "registration_timestamp": "2026-01-12T03:03:56.208780+00:00"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-EB75490340F0",
+    "event_type": "NCD_ISSUANCE",
+    "isin": "US6354BA6EE5",
+    "certificate_id": "NCD-JPMORGAN-03-20260112-6ACF8009",
+    "issuer": "JPMorgan Chase Bank, N.A.",
+    "holder": "Lauren Capital Management Inc.",
+    "amount": 500000000,
+    "currency": "USD",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "CoreLedger",
+      "KoreLedger",
+      "ULL",
+      "UAL",
+      "UBL"
+    ],
+    "broadcast_status": "COMPLETED",
+    "acknowledgments": {
+      "KoreNetwork": "ACK",
+      "KorePulse": "ACK",
+      "KoreGuard": "ACK",
+      "KoreRouter": "ACK",
+      "KoreSettlement": "ACK",
+      "CoreLedger": "ACK",
+      "KoreLedger": "ACK",
+      "ULL": "ACK",
+      "UAL": "ACK",
+      "UBL": "ACK"
+    },
+    "timestamp": "2026-01-12T03:03:56.208966+00:00"
+  }
+}
