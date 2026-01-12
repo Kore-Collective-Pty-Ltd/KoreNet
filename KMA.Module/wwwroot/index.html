@@ -902,14 +902,15 @@
                 const response = await fetch(`${API_BASE}/visibility/total-usd/${encodeURIComponent(userEmail)}`);
                 if (response.ok) {
                     const data = await response.json();
-                    document.getElementById('totalBalance').textContent = `$${formatNumber(data.totalUsd || 0)}`;
+                    // API returns totalValueUsd, not totalUsd
+                    document.getElementById('totalBalance').textContent = `$${formatNumber(data.totalValueUsd || data.totalUsd || 0)}`;
                     document.getElementById('vaultBalance').textContent = `$${formatNumber(data.vaultBalance || 0)}`;
                     document.getElementById('infinityBalance').textContent = `$${formatNumber(data.infinityBalance || 0)}`;
                     document.getElementById('cryptoBalance').textContent = `$${formatNumber(data.cryptoBalance || 0)}`;
                     statusEl.textContent = 'Updated';
                     statusEl.classList.remove('negative');
                     statusEl.classList.add('positive');
-                } else {
+                }else {
                     statusEl.textContent = 'API unavailable';
                     statusEl.classList.remove('positive');
                     statusEl.classList.add('negative');
