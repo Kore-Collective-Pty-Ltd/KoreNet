@@ -200,75 +200,21 @@ class SimpleTradeKYCOKXGenerator:
         )
 
     def create_letterhead(self):
-        """Create Kore Collective letterhead"""
+        """Create spacing to clear background header area"""
         elements = []
         
-        letterhead_data = [
-            [
-                Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", ParagraphStyle(
-                    "LetterheadTitle",
-                    parent=self.styles["Normal"],
-                    fontSize=18,
-                    textColor=colors.white,
-                    fontName="Helvetica-Bold",
-                    alignment=TA_CENTER,
-                )),
-            ],
-            [
-                Paragraph("Registration No: 2020/118214/07", ParagraphStyle(
-                    "LetterheadReg",
-                    parent=self.styles["Normal"],
-                    fontSize=9,
-                    textColor=colors.Color(0.7, 0.7, 0.7),
-                    alignment=TA_CENTER,
-                )),
-            ],
-            [
-                Paragraph("Sovereign Financial Infrastructure | Global Treasury Operations", ParagraphStyle(
-                    "LetterheadTagline",
-                    parent=self.styles["Normal"],
-                    fontSize=9,
-                    textColor=self.kore_gold,
-                    alignment=TA_CENTER,
-                )),
-            ],
-            [
-                Paragraph("70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa", ParagraphStyle(
-                    "LetterheadAddress",
-                    parent=self.styles["Normal"],
-                    fontSize=8,
-                    textColor=colors.Color(0.7, 0.7, 0.7),
-                    alignment=TA_CENTER,
-                )),
-            ],
-            [
-                Paragraph("Email: bryan@korecollective.co.za | Phone: +27 73 8555959", ParagraphStyle(
-                    "LetterheadContact",
-                    parent=self.styles["Normal"],
-                    fontSize=8,
-                    textColor=colors.Color(0.7, 0.7, 0.7),
-                    alignment=TA_CENTER,
-                )),
-            ],
-        ]
+        # Add spacer to clear the background header area (logo is at top of template)
+        # The template background has "KORE COLLECTIVE" logo at top, so we skip that area
+        elements.append(Spacer(1, 80))
         
-        letterhead_table = Table(letterhead_data, colWidths=[6*inch])
-        letterhead_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
-        
-        elements.append(letterhead_table)
-        elements.append(Spacer(1, 20))
-        
+        # Add gold separator line
         line_data = [[""]]
         line_table = Table(line_data, colWidths=[6.5*inch])
         line_table.setStyle(TableStyle([
             ('LINEBELOW', (0, 0), (-1, -1), 2, self.kore_gold),
         ]))
         elements.append(line_table)
-        elements.append(Spacer(1, 50))
+        elements.append(Spacer(1, 30))
         
         return elements
 
