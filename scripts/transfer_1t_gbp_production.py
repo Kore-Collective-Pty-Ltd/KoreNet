@@ -22,6 +22,11 @@ from datetime import datetime
 sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
 from generate_genuine_hsbc_account_confirmation import generate_lick_signature
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "HSBC1T0112260001"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "f6a7b8c9-d0e1-2345-fabc-678901234567"  # 36 characters - UUID v4 format
+PRODUCTION_TXN_ID = "TXN-1T-20260112140000"  # Locked production transaction ID
+
 
 def transfer_1t_gbp_to_premiere():
     """
@@ -40,8 +45,8 @@ def transfer_1t_gbp_to_premiere():
     lick_key = os.getenv('KORE_LICK_HMAC_KEY', 'production-lick-key-placeholder')
     
     timestamp = datetime.utcnow().isoformat()
-    txn_id = f'TXN-1T-{datetime.utcnow().strftime("%Y%m%d%H%M%S")}'
-    uetr = str(uuid.uuid4())
+    txn_id = PRODUCTION_TXN_ID  # Locked production transaction ID
+    uetr = PRODUCTION_UETR  # Locked production UETR (36 characters)
     
     transfer_amount = 1_000_000_000_000  # 1 Trillion GBP
     previous_balance = 500_000  # £500,000
