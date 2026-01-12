@@ -947,8 +947,10 @@ namespace KMA.Module.Services
         /// </summary>
         public static List<RecentActivity> GetRecentActivities(string koreId, int limit = 20)
         {
+            // Filter by exact KoreId match only
             return RecentActivities
-                .Where(a => string.IsNullOrEmpty(koreId) || a.KoreId == koreId || a.KoreId.StartsWith("KORE-"))
+                .Where(a => string.IsNullOrEmpty(koreId) || a.KoreId == koreId)
+                .OrderByDescending(a => a.Timestamp)
                 .Take(limit)
                 .ToList();
         }
@@ -958,8 +960,10 @@ namespace KMA.Module.Services
         /// </summary>
         public static List<LinkedAccount> GetLinkedAccounts(string koreId)
         {
+            // Filter by exact KoreId match only
             return LinkedAccounts
-                .Where(a => string.IsNullOrEmpty(koreId) || a.KoreId == koreId || a.KoreId.StartsWith("KORE-"))
+                .Where(a => string.IsNullOrEmpty(koreId) || a.KoreId == koreId)
+                .OrderByDescending(a => a.LinkedAt)
                 .ToList();
         }
         
