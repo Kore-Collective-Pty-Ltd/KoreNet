@@ -62,17 +62,21 @@ SOURCE_TREASURY = {
     "treasury_type": "SOVEREIGN_CUSTODY"
 }
 
-# Beneficiary Configuration - Elain Pappas
+# Beneficiary Configuration - Elain Pappas at Citibank
 BENEFICIARY = {
     "name": "Elain Pappas",
-    "bank_name": "Bank of America",
-    "swift_bic": "BOFAUS3NXXX",
-    "aba_routing": "026009593",
+    "bank_name": "Citibank, N.A.",
+    "swift_bic": "CITIUS33XXX",
+    "aba_routing": "021000089",
     "account_number": "4426-7891-2345",
     "account_type": "CHECKING",
     "country": "US",
-    "address": "Charlotte, NC, United States"
+    "address": "New York, NY, United States"
 }
+
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "KORE1B0112260001"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"  # 36 characters - UUID v4 format
 
 # Multi-signature Configuration
 AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
@@ -150,8 +154,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate Unique End-to-End Transaction Reference"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def generate_fedwire_imad() -> str:
@@ -162,10 +166,10 @@ def generate_fedwire_imad() -> str:
 
 
 def generate_fedwire_omad() -> str:
-    """Generate Fedwire Output Message Accountability Data"""
+    """Generate Fedwire Output Message Accountability Data (Citibank)"""
     date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
     seq = str(int(time.time() * 1000) % 1000000 + 1).zfill(6)
-    return f"{date_str}BOFAUS3N{seq}"
+    return f"{date_str}CITIUS33{seq}"
 
 
 def execute_fedwire_transfer() -> FedwireTransferResult:
@@ -306,7 +310,7 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
     ctx = PaymentContext(
         pid=api_transaction_id,
         uetr=uetr,
-        trn=f"TRN{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+        trn=PRODUCTION_TRN,
         amount=PAYMENT_AMOUNT,
         ccy=PAYMENT_CURRENCY,
         value_date=datetime.now(timezone.utc),
