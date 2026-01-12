@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using JPM.Module.Services;
-using JPM.Module.Sandbox;
 
 namespace JPM.Module
 {
@@ -9,6 +8,7 @@ namespace JPM.Module
     /// Dependency injection configuration for JPM Module
     /// Registers all JPM services with the DI container
     /// Version: 7.7.7
+    /// PRODUCTION ONLY - No sandbox/simulation services
     /// </summary>
     public static class DependencyInjection
     {
@@ -17,14 +17,11 @@ namespace JPM.Module
         /// </summary>
         public static IServiceCollection AddJpmModule(this IServiceCollection services, IConfiguration configuration)
         {
-            // Register core JPM services
+            // Register core JPM services - PRODUCTION ONLY
             services.AddScoped<IJpmOrchestrationService, JpmOrchestrationService>();
             services.AddScoped<IJpmLedgerService, JpmLedgerService>();
             services.AddScoped<IJpmComplianceService, JpmComplianceService>();
             services.AddScoped<IJpmCallbackService, JpmCallbackService>();
-            
-            // Register sandbox engine
-            services.AddScoped<IJpmSandboxEngine, JpmSandboxEngine>();
             
             // Register PDF service for documentation generation
             services.AddScoped<IJpmPdfService, JpmPdfService>();
