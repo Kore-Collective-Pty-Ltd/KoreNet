@@ -269,6 +269,63 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "country": "CN",
         "clearing_system": "CNAPS",
         "gpi_enabled": True
+    },
+    # Netherlands Correspondent Banks - EUR
+    "ABN_AMRO_EUR_NOSTRO": {
+        "account_id": "NOSTRO-ABN-EUR-001",
+        "account_name": "ABN AMRO EUR Nostro Account",
+        "account_number": "NL12ABNA0555670082",
+        "bank": "ABN AMRO Bank N.V.",
+        "swift": "ABNANL2A",
+        "currency": "EUR",
+        "country": "NL",
+        "clearing_system": "TARGET2",
+        "gpi_enabled": True
+    },
+    "RABOBANK_EUR_NOSTRO": {
+        "account_id": "NOSTRO-RABO-EUR-001",
+        "account_name": "Rabobank EUR Nostro Account",
+        "account_number": "NL91RABO0315273637",
+        "bank": "Cooperatieve Rabobank U.A.",
+        "swift": "RABONL2U",
+        "currency": "EUR",
+        "country": "NL",
+        "clearing_system": "TARGET2",
+        "gpi_enabled": True
+    },
+    # Malta Correspondent Banks - EUR
+    "BOV_MALTA_EUR_NOSTRO": {
+        "account_id": "NOSTRO-BOV-EUR-001",
+        "account_name": "Bank of Valletta EUR Nostro Account",
+        "account_number": "MT84VALL22013000000040013752734",
+        "bank": "Bank of Valletta p.l.c.",
+        "swift": "VALLMTMT",
+        "currency": "EUR",
+        "country": "MT",
+        "clearing_system": "TARGET2",
+        "gpi_enabled": True
+    },
+    "HSBC_MALTA_EUR_NOSTRO": {
+        "account_id": "NOSTRO-HSBCMT-EUR-001",
+        "account_name": "HSBC Malta EUR Nostro Account",
+        "account_number": "MT98MMEB44093000000009027293660",
+        "bank": "HSBC Bank Malta p.l.c.",
+        "swift": "MMEBMTMT",
+        "currency": "EUR",
+        "country": "MT",
+        "clearing_system": "TARGET2",
+        "gpi_enabled": True
+    },
+    "APS_MALTA_EUR_NOSTRO": {
+        "account_id": "NOSTRO-APS-EUR-001",
+        "account_name": "APS Bank EUR Nostro Account",
+        "account_number": "MT12APSB77093000000012345678901",
+        "bank": "APS Bank Ltd",
+        "swift": "APSBMTMT",
+        "currency": "EUR",
+        "country": "MT",
+        "clearing_system": "TARGET2",
+        "gpi_enabled": True
     }
 }
 
@@ -315,6 +372,51 @@ RECENT_UETRS = [
         "correspondent_chain": ["FIRNZAJJ"],
         "status": "ACSC",
         "created_at": "2026-01-09T15:48:17+00:00"
+    },
+    # ABN AMRO 40M EUR GPI Tracked Payment
+    {
+        "uetr": "b2fb09bc-ec3a-4b50-b0e3-007e743896f1",
+        "transaction_id": "GPI-ABN-20260112030050-15A6E973",
+        "kore_id": "KORE-TXN-ABN-40M-EUR",
+        "amount": Decimal("40000000.00"),
+        "currency": "EUR",
+        "beneficiary": "Wieglia Beheer B.V.",
+        "beneficiary_account": "NL12ABNA0555670082",
+        "originator_bank": "KORENETVXXX",
+        "beneficiary_bank": "ABNANL2A",
+        "correspondent_chain": ["KORENETVXXX", "ABNANL2A"],
+        "status": "ACSP",
+        "created_at": "2026-01-12T03:00:50+00:00"
+    },
+    # Rabobank 50M EUR GPI Tracked Payment
+    {
+        "uetr": "2e3593ff-291e-4bc5-9261-b164d6dfba03",
+        "transaction_id": "GPI-RABO-20260112030051-DC223AB3",
+        "kore_id": "KORE-TXN-RABO-50M-EUR",
+        "amount": Decimal("50000000.00"),
+        "currency": "EUR",
+        "beneficiary": "Kore Collective Treasury Operations",
+        "beneficiary_account": "NL91RABO0315273637",
+        "originator_bank": "KORENETVXXX",
+        "beneficiary_bank": "RABONL2U",
+        "correspondent_chain": ["KORENETVXXX", "RABONL2U"],
+        "status": "ACSP",
+        "created_at": "2026-01-12T03:00:51+00:00"
+    },
+    # Bank of Valletta Malta 50M EUR GPI Tracked Payment
+    {
+        "uetr": "14c3b1f3-347b-4e47-95b3-7a2826bbedf3",
+        "transaction_id": "GPI-MT-20260112030053-6038984F",
+        "kore_id": "KORE-TXN-MALTA-50M-EUR",
+        "amount": Decimal("50000000.00"),
+        "currency": "EUR",
+        "beneficiary": "Kore Collective Malta Treasury",
+        "beneficiary_account": "MT84VALL22013000000040013752734",
+        "originator_bank": "KORENETVXXX",
+        "beneficiary_bank": "VALLMTMT",
+        "correspondent_chain": ["KORENETVXXX", "VALLMTMT"],
+        "status": "ACSP",
+        "created_at": "2026-01-12T03:00:53+00:00"
     }
 ]
 
