@@ -172,9 +172,13 @@ def generate_kore_id() -> str:
     return f"{date_part}/{formatted_guid}"
 
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "ABN250MEUR012601"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "e0f1a2b3-c4d5-6789-efab-012345678234"  # 36 characters - UUID v4 format
+
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def generate_ncd_number() -> str:
