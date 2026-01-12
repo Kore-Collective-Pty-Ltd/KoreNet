@@ -864,3 +864,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/kma"
     condition: kma.enabled
+  # Sentinel Force Clear - Bank Ledger Suppression Detection & Force Clear System
+  - name: sentinel-forceclear
+    version: 7.7.7
+    repository: "file://./charts/sentinel-forceclear"
+    condition: sentinel-forceclear.enabled
