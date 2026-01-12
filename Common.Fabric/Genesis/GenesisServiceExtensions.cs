@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Genesis.Anchoring;
@@ -53,6 +55,7 @@ namespace Common.Fabric.Genesis
             IConfiguration configuration)
         {
             services.AddScoped<IGenesisRepeat30Parallel20Orchestrator, GenesisRepeat30Parallel20Orchestrator>();
+            services.AddScoped<IGenesisEcosystemEnhancementOrchestrator, GenesisEcosystemEnhancementOrchestrator>();
 
             return services;
         }
@@ -223,14 +226,14 @@ namespace Common.Fabric.Genesis
         {
             var entity = new GenesisAuditLogEntity
             {
-                LogId = entry.LogId,
+                AuditId = entry.AuditId,
                 EpochId = entry.EpochId,
-                Action = entry.Action,
-                ActorId = entry.ActorId,
-                ActorName = entry.ActorName,
+                OperationType = entry.OperationType,
+                OperatorId = entry.OperatorId,
+                TimestampUtc = entry.TimestampUtc,
                 Details = entry.Details,
-                Timestamp = entry.Timestamp,
-                LickSignature = entry.LickSignature
+                Hash = entry.Hash,
+                PreviousAuditHash = entry.PreviousAuditHash
             };
             _context.Set<GenesisAuditLogEntity>().Add(entity);
             await _context.SaveChangesAsync(ct);
