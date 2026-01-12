@@ -1338,17 +1338,17 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         kmaAddress: document.getElementById('kmaAddress').textContent,
-                        treasuryAccount: treasuryId,
+                        treasuryId: treasuryId,
                         amount: parseFloat(amount),
                         currency: currency,
                         purpose: purpose,
-                        destination: destination
+                        destinationVaultId: destination
                     })
                 });
                 
                 const data = await response.json();
                 if (data.success) {
-                    alert('Treasury pull request submitted. Awaiting multi-signature approval.');
+                    alert('Treasury pull completed successfully with auto-approval!');
                     closeModal('treasuryPullModal');
                     loadMoneyVisibility();
                 } else {
