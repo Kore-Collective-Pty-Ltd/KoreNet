@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-01-08T14:20:46.602611+00:00",
-    "total_isins": 73
+    "last_updated": "2026-01-12T03:03:56.262185+00:00",
+    "total_isins": 82
   },
   "isins": {
     "GB9BAFA78579": {
@@ -2450,6 +2450,429 @@
         ],
         "seller": "BIDVEST PROPERTIES PTY LTD",
         "seller_registration": "1992/003243/07"
+      }
+    },
+    "USA507F62200": {
+      "isin": "USA507F62200",
+      "coreledger_isin": "CLBK20260112C3FA60",
+      "registration_id": "ISIN-REG-7DFD98BE78A8",
+      "instrument_type": "NCD",
+      "issuer": "Bank of America, N.A.",
+      "holder": "Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.)",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-BOFA-01-20260112-2BD622D0",
+      "coreledger_ref": "DEP-BOFA-20260112-791FE851",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:20.583065+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "ac9f0969fe86d469d86f057d5751a7eb4460e94c404ce6f9fc66702ab46333a6",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": {
+          "name": "Nordic Trust Alliance KB",
+          "country": "Sweden",
+          "registration_number": "969796-8544",
+          "us_registration_number": "L23000233267",
+          "us_ein": "92-3989456",
+          "us_address": "121 S. Orange Avenue, Suite 1527, Orlando, FL 32801, USA",
+          "role": "Custodian",
+          "beneficiary": "Lauren Capital Management Inc."
+        }
+      }
+    },
+    "US441E7D99F7": {
+      "isin": "US441E7D99F7",
+      "coreledger_isin": "CLBK202601127F0697",
+      "registration_id": "ISIN-REG-15B643FD56AC",
+      "instrument_type": "NCD",
+      "issuer": "Bank of America, N.A.",
+      "holder": "Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.)",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-BOFA-01-20260112-0CE805A9",
+      "coreledger_ref": "DEP-BOFA-20260112-BA05FDC1",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:55.842557+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "475a33a2d2d3afeb432b94266cc3710bcc0ba80a5efeffe86a040fc1b8a43af9",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": {
+          "name": "Nordic Trust Alliance KB",
+          "country": "Sweden",
+          "registration_number": "969796-8544",
+          "us_registration_number": "L23000233267",
+          "us_ein": "92-3989456",
+          "us_address": "121 S. Orange Avenue, Suite 1527, Orlando, FL 32801, USA",
+          "role": "Custodian",
+          "beneficiary": "Lauren Capital Management Inc."
+        }
+      }
+    },
+    "US4728718671": {
+      "isin": "US4728718671",
+      "coreledger_isin": "CLBK20260112280A58",
+      "registration_id": "ISIN-REG-AFC7859A7A0E",
+      "instrument_type": "NCD",
+      "issuer": "Bank of America, N.A.",
+      "holder": "Lauren Capital Management Inc.",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-BOFA-02-20260112-F90E704B",
+      "coreledger_ref": "DEP-BOFA-20260112-325F0C1F",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:55.906558+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "36082434f10510d76f07b134526baacd1f37f5a5257e9d0407035a0f5100d73e",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": null
+      }
+    },
+    "US82BADE6B23": {
+      "isin": "US82BADE6B23",
+      "coreledger_isin": "CLBK202601125F1007",
+      "registration_id": "ISIN-REG-056BB689907E",
+      "instrument_type": "NCD",
+      "issuer": "Bank of America, N.A.",
+      "holder": "Lauren Capital Management Inc.",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-BOFA-03-20260112-87286AB8",
+      "coreledger_ref": "DEP-BOFA-20260112-535D001E",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:55.963396+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "ac035c2f8fe66147f946e8665b9638894f97b66ae78afe6a041c543499117b73",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": null
+      }
+    },
+    "USF13C9A2FB4": {
+      "isin": "USF13C9A2FB4",
+      "coreledger_isin": "CLBK202601120F70B2",
+      "registration_id": "ISIN-REG-A029AA887CBF",
+      "instrument_type": "NCD",
+      "issuer": "Bank of America, N.A.",
+      "holder": "Lauren Capital Management Inc.",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-BOFA-04-20260112-27B8AEA5",
+      "coreledger_ref": "DEP-BOFA-20260112-02DBB588",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:56.024439+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "459aff76fc764d90a5373dd513b1744077b8bcf8429ad89976a429e942c65bc7",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": null
+      }
+    },
+    "US9BCE73F5C5": {
+      "isin": "US9BCE73F5C5",
+      "coreledger_isin": "CLBK20260112120D1D",
+      "registration_id": "ISIN-REG-2F2795293E10",
+      "instrument_type": "NCD",
+      "issuer": "JPMorgan Chase Bank, N.A.",
+      "holder": "Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.)",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-JPMORGAN-01-20260112-01CF91D8",
+      "coreledger_ref": "DEP-JPMORGAN-20260112-6DC51A33",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:56.082600+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "71426ce80f7308ec452bcfa5e860c56c3cd7621fc315e267a59ea35b4ec03605",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": {
+          "name": "Nordic Trust Alliance KB",
+          "country": "Sweden",
+          "registration_number": "969796-8544",
+          "us_registration_number": "L23000233267",
+          "us_ein": "92-3989456",
+          "us_address": "121 S. Orange Avenue, Suite 1527, Orlando, FL 32801, USA",
+          "role": "Custodian",
+          "beneficiary": "Lauren Capital Management Inc."
+        }
+      }
+    },
+    "US1FE27492B9": {
+      "isin": "US1FE27492B9",
+      "coreledger_isin": "CLBK20260112497790",
+      "registration_id": "ISIN-REG-EF6025797EDE",
+      "instrument_type": "NCD",
+      "issuer": "JPMorgan Chase Bank, N.A.",
+      "holder": "Lauren Capital Management Inc.",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-JPMORGAN-02-20260112-30A7AD06",
+      "coreledger_ref": "DEP-JPMORGAN-20260112-A404460F",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:56.141155+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "631a1937f417bdd20e661b5822a61aca2e9b781ec02894ce66846c158db3ec98",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": null
+      }
+    },
+    "US6354BA6EE5": {
+      "isin": "US6354BA6EE5",
+      "coreledger_isin": "CLBK202601122A7AF6",
+      "registration_id": "ISIN-REG-7CB9680A673C",
+      "instrument_type": "NCD",
+      "issuer": "JPMorgan Chase Bank, N.A.",
+      "holder": "Lauren Capital Management Inc.",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-JPMORGAN-03-20260112-6ACF8009",
+      "coreledger_ref": "DEP-JPMORGAN-20260112-A644E2BE",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:56.204254+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "fd83607cee1e18e5b74276fe7863a27c6fd70ebe96e7466cdc73e455f0839320",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": null
+      }
+    },
+    "USC7659C5EB0": {
+      "isin": "USC7659C5EB0",
+      "coreledger_isin": "CLBK2026011209DE5B",
+      "registration_id": "ISIN-REG-293D242BC2C8",
+      "instrument_type": "NCD",
+      "issuer": "JPMorgan Chase Bank, N.A.",
+      "holder": "Lauren Capital Management Inc.",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-01-12",
+      "maturity_date": "2031-01-11",
+      "ncd_id": "NCD-JPMORGAN-04-20260112-4E9A29C7",
+      "coreledger_ref": "DEP-JPMORGAN-20260112-7E99DE80",
+      "deposit_reference": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
+      "registration_timestamp": "2026-01-12T03:03:56.262170+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "8976319bcebc320b4008ed687f0a34ee32a200bc381182686251f770adcc33e8",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 5,
+        "interest_rate": 0.0,
+        "immediately_callable": true,
+        "day_count": "ACT/360",
+        "beneficiary": {
+          "name": "Lauren Capital Management Inc.",
+          "ein": "87-4230027",
+          "address": "1309 Coffeen Avenue, STE 1200, Sheridan, Wyoming 82801, USA",
+          "ceo_name": "Diva Lauren",
+          "ceo_title": "Chief Executive Officer & Authorized Signatory",
+          "email": "DLauren@LaurenCM.com",
+          "telephone": "+1-720-434-5188"
+        },
+        "custodian": null
       }
     }
   }
