@@ -1139,9 +1139,9 @@
         }
         
         async function loadRecentActivity() {
-            const koreId = `KORE-${userEmail.split('@')[0].toUpperCase()}`;
+            // Pass email directly - backend will generate consistent KoreId
             try {
-                const response = await fetch(`${API_BASE}/activity/${encodeURIComponent(koreId)}`);
+                const response = await fetch(`${API_BASE}/activity/${encodeURIComponent(userEmail)}`);
                 if (response.ok) {
                     const data = await response.json();
                     renderActivity(data.activities || []);
@@ -1159,9 +1159,9 @@
         }
         
         async function loadLinkedAccounts() {
-            const koreId = `KORE-${userEmail.split('@')[0].toUpperCase()}`;
+            // Pass email directly - backend will generate consistent KoreId
             try {
-                const response = await fetch(`${API_BASE}/accounts/linked/${encodeURIComponent(koreId)}`);
+                const response = await fetch(`${API_BASE}/accounts/linked/${encodeURIComponent(userEmail)}`);
                 if (response.ok) {
                     const data = await response.json();
                     renderLinkedAccounts(data.accounts || []);
