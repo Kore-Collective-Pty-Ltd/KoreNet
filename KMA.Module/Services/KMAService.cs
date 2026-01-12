@@ -224,19 +224,32 @@ namespace KMA.Module.Services
         public async Task<List<MoneySource>> GetMoneySourcesAsync(string kmaAddress, CancellationToken ct = default)
         {
             var address = await _addressRegistry.GetByAddressAsync(kmaAddress, ct);
-            if (address == null)
-                return new List<MoneySource>();
-
-            return await _moneyVisibility.AggregateSourcesAsync(address.KoreId, ct);
+            
+            // Use the address KoreId if registered, otherwise use a default KoreId based on the email
+            // This allows unregistered users to still see their treasury balances
+            var koreId = address?.KoreId ?? GenerateDefaultKoreId(kmaAddress);
+            
+            return await _moneyVisibility.AggregateSourcesAsync(koreId, ct);
         }
 
         public async Task<decimal> GetTotalBalanceUsdAsync(string kmaAddress, CancellationToken ct = default)
         {
             var address = await _addressRegistry.GetByAddressAsync(kmaAddress, ct);
-            if (address == null)
-                return 0m;
+            
+            // Use the address KoreId if registered, otherwise use a default KoreId based on the email
+            // This allows unregistered users to still see their treasury balances
+            var koreId = address?.KoreId ?? GenerateDefaultKoreId(kmaAddress);
 
-            return await _moneyVisibility.CalculateTotalUsdValueAsync(address.KoreId, ct);
+            return await _moneyVisibility.CalculateTotalUsdValueAsync(koreId, ct);
+        }
+        
+        private string GenerateDefaultKoreId(string kmaAddress)
+        {
+            // Generate a deterministic KoreId based on the email/address
+            // This ensures the same address always gets the same KoreId
+            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(kmaAddress));
+            var hashString = BitConverter.ToString(hash).Replace("-", "").Substring(0, 16);
+            return $"KORE-{hashString}";
         }
 
         #endregion
