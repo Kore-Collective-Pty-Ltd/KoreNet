@@ -219,11 +219,11 @@ class SimpleTradeKYCOKXGenerator:
         return elements
 
     def create_document_header(self):
-        """Create document title and reference"""
+        """Create document reference info (title is in background template)"""
         elements = []
         
-        elements.append(Paragraph("TRADE KYC DOCUMENT", self.title_style))
-        elements.append(Paragraph("OKX Wallet Addresses - Simple Version", self.subtitle_style))
+        # Title removed - using background template header instead
+        # Just add the document type as a subtitle
         elements.append(Spacer(1, 10))
         
         ref_data = [
