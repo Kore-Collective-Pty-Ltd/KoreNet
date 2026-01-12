@@ -156,12 +156,14 @@ namespace KMA.Module.Services
 
                 var quote = new CryptoConversionQuote
                 {
+                    Success = true, // Frontend expects 'success' field
                     QuoteId = quoteId,
                     FromCurrency = request.FromCurrency,
                     ToCurrency = request.ToCurrency,
                     FromAmount = request.Amount,
                     ToAmount = netAmount,
                     ExchangeRate = exchangeRate,
+                    Rate = exchangeRate, // Frontend expects 'rate' field
                     Fee = fee,
                     FeeCurrency = request.ToCurrency,
                     Exchange = exchange,
