@@ -1,0 +1,23 @@
+bankName: south-africa-default
+packId: sa-default-v1
+version: "1.0.0"
+description: Default tuning pack for South African banks
+
+# Rule thresholds
+postRunGraceMinutes: 60
+visibilityMismatchMinutes: 30
+trustImpairmentMaxMinutes: 15
+complianceHoldMaxMinutes: 1440
+
+# Clearance settings
+autoClearEnabled: false
+requireLickSignature: true
+requireUserApproval: true
+
+# Adapter configuration
+adapterConfig:
+  endpoint: "https://api.korenet.cloud/adapters/sa-default"
+  timeout: "30000"
+  retryCount: "3"
+
+lastUpdated: "2026-01-12T00:00:00Z"
