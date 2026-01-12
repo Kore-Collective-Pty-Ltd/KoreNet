@@ -242,8 +242,7 @@ public class MockUniversalLickService : IUniversalLickService
     public Task<LickSignatureResult> GenerateLickSignatureAsync(string payload, string signerId, CancellationToken ct = default)
     {
         var keyFromEnv = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? "development-key-replace-in-production";
-        using var hmac = System.Security.Cryptography.HMACSHA256.Create();
-        hmac.Key = System.Text.Encoding.UTF8.GetBytes(keyFromEnv);
+        using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(keyFromEnv));
         var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
         return Task.FromResult(new LickSignatureResult
         {
@@ -299,8 +298,7 @@ public class MockUniversalLickService : IUniversalLickService
     {
         var keyFromEnv = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? "development-key-replace-in-production";
         var payload = $"ESCROW|{escrowId}|{operation}|{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-        using var hmac = System.Security.Cryptography.HMACSHA256.Create();
-        hmac.Key = System.Text.Encoding.UTF8.GetBytes(keyFromEnv);
+        using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(keyFromEnv));
         var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
         return Task.FromResult(new EscrowSignatureResult
         {
