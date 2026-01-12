@@ -682,17 +682,19 @@ namespace KMA.Module.Controllers
         #region Recent Activity
 
         /// <summary>
-        /// Get recent activity for a user
+        /// Get recent activity for a user (accepts email or KoreId)
         /// </summary>
-        [HttpGet("activity/{koreId}")]
+        [HttpGet("activity/{identifier}")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(object), 200)]
         public IActionResult GetRecentActivity(
-            [FromRoute] string koreId,
+            [FromRoute] string identifier,
             [FromQuery] int limit = 20)
         {
-            _logger.LogInformation("Getting recent activity for KoreId: {KoreId}", koreId);
+            _logger.LogInformation("Getting recent activity for identifier: {Identifier}", identifier);
 
+            // Generate consistent KoreId from identifier (email or existing KoreId)
+            var koreId = GenerateKoreIdFromIdentifier(identifier);
             var activities = MoneyVisibilityService.GetRecentActivities(koreId, limit);
 
             return Ok(new
@@ -716,15 +718,17 @@ namespace KMA.Module.Controllers
         #region Linked Accounts
 
         /// <summary>
-        /// Get linked accounts for a user
+        /// Get linked accounts for a user (accepts email or KoreId)
         /// </summary>
-        [HttpGet("accounts/linked/{koreId}")]
+        [HttpGet("accounts/linked/{identifier}")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(object), 200)]
-        public IActionResult GetLinkedAccounts([FromRoute] string koreId)
+        public IActionResult GetLinkedAccounts([FromRoute] string identifier)
         {
-            _logger.LogInformation("Getting linked accounts for KoreId: {KoreId}", koreId);
+            _logger.LogInformation("Getting linked accounts for identifier: {Identifier}", identifier);
 
+            // Generate consistent KoreId from identifier (email or existing KoreId)
+            var koreId = GenerateKoreIdFromIdentifier(identifier);
             var accounts = MoneyVisibilityService.GetLinkedAccounts(koreId);
 
             return Ok(new
@@ -742,6 +746,23 @@ namespace KMA.Module.Controllers
                     linkedAt = a.LinkedAt
                 }).ToList()
             });
+        }
+        
+        /// <summary>
+        /// Generate consistent KoreId from email or existing KoreId
+        /// </summary>
+        private string GenerateKoreIdFromIdentifier(string identifier)
+        {
+            // If already a KoreId format, use it directly
+            if (identifier.StartsWith("KORE-"))
+            {
+                return identifier;
+            }
+            
+            // Generate deterministic KoreId from email/identifier
+            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identifier));
+            var hashString = BitConverter.ToString(hash).Replace("-", "").Substring(0, 16);
+            return $"KORE-{hashString}";
         }
 
         #endregion
