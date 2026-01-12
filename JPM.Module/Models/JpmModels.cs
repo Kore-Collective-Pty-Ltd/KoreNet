@@ -289,31 +289,10 @@ namespace JPM.Module.Models
 
     #endregion
 
-    #region Sandbox Models
+    #region Production Ledger Models
 
     /// <summary>
-    /// JPM Sandbox configuration
-    /// </summary>
-    public class JpmSandboxConfig
-    {
-        public string SandboxId { get; set; } = string.Empty;
-        public string Environment { get; set; } = "SANDBOX";
-        // PRODUCTION: Simulation flags default to false - must be explicitly enabled for sandbox environments only
-        public bool EnableLedgerSimulation { get; set; } = false;
-        public bool EnableNostroVostroMirror { get; set; } = true;
-        public bool EnableStuckLedgerDiagnostics { get; set; } = true;
-        // PRODUCTION: Callback simulation defaults to false - must be explicitly enabled for sandbox environments only
-        public bool EnableCallbackSimulation { get; set; } = false;
-        public bool EnableTraceLogging { get; set; } = true;
-        public int SimulatedLatencyMs { get; set; } = 100;
-        public decimal SimulatedFailureRate { get; set; } = 0.0m; // 0% failure in production
-        public Dictionary<string, decimal> AccountBalances { get; set; } = new();
-        public List<string> EnabledFeatures { get; set; } = new();
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    }
-
-    /// <summary>
-    /// Sandbox ledger entry
+    /// PRODUCTION ledger entry for account transactions
     /// </summary>
     public class SandboxLedgerEntry
     {
@@ -333,7 +312,7 @@ namespace JPM.Module.Models
     }
 
     /// <summary>
-    /// Nostro/Vostro account mirror
+    /// PRODUCTION Nostro/Vostro account mirror for correspondent banking
     /// </summary>
     public class NostroVostroMirror
     {
@@ -351,6 +330,9 @@ namespace JPM.Module.Models
         public List<NostroVostroTransaction> PendingTransactions { get; set; } = new();
     }
 
+    /// <summary>
+    /// PRODUCTION Nostro/Vostro transaction record
+    /// </summary>
     public class NostroVostroTransaction
     {
         public string TransactionId { get; set; } = string.Empty;
@@ -363,25 +345,7 @@ namespace JPM.Module.Models
     }
 
     /// <summary>
-    /// Stuck ledger diagnostic result
-    /// </summary>
-    public class StuckLedgerDiagnostic
-    {
-        public string DiagnosticId { get; set; } = string.Empty;
-        public string TransactionId { get; set; } = string.Empty;
-        public string StuckReason { get; set; } = string.Empty;
-        public string StuckLocation { get; set; } = string.Empty;
-        public TimeSpan StuckDuration { get; set; }
-        public string RecommendedAction { get; set; } = string.Empty;
-        public bool CanForceRelease { get; set; }
-        public List<string> BlockingConditions { get; set; } = new();
-        public List<string> RequiredApprovals { get; set; } = new();
-        public Dictionary<string, object> DiagnosticData { get; set; } = new();
-        public DateTime DiagnosedAt { get; set; } = DateTime.UtcNow;
-    }
-
-    /// <summary>
-    /// Forced release request
+    /// PRODUCTION forced release request for stuck transactions
     /// </summary>
     public class ForcedReleaseRequest
     {
@@ -397,7 +361,7 @@ namespace JPM.Module.Models
     }
 
     /// <summary>
-    /// Forced release result
+    /// PRODUCTION forced release result
     /// </summary>
     public class ForcedReleaseResult
     {
@@ -412,7 +376,7 @@ namespace JPM.Module.Models
     }
 
     /// <summary>
-    /// Sandbox callback event
+    /// PRODUCTION callback event for webhook notifications
     /// </summary>
     public class SandboxCallback
     {
@@ -429,7 +393,7 @@ namespace JPM.Module.Models
     }
 
     /// <summary>
-    /// Sandbox trace log entry
+    /// PRODUCTION trace log entry for transaction tracking
     /// </summary>
     public class SandboxTraceLog
     {
@@ -498,22 +462,9 @@ namespace JPM.Module.Models
         public string? Error { get; set; }
     }
 
-    public class JpmSandboxRequest
-    {
-        public string Operation { get; set; } = string.Empty; // CREATE, RESET, CONFIGURE
-        public JpmSandboxConfig? Config { get; set; }
-        public Dictionary<string, decimal>? InitialBalances { get; set; }
-    }
-
-    public class JpmSandboxResponse
-    {
-        public bool Success { get; set; }
-        public string SandboxId { get; set; } = string.Empty;
-        public JpmSandboxConfig? Config { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public string? Error { get; set; }
-    }
-
+    /// <summary>
+    /// PRODUCTION diagnostic request for transaction analysis
+    /// </summary>
     public class JpmDiagnosticRequest
     {
         public string TransactionId { get; set; } = string.Empty;
@@ -522,12 +473,19 @@ namespace JPM.Module.Models
         public bool IncludeComplianceCheck { get; set; } = true;
     }
 
+    /// <summary>
+    /// PRODUCTION diagnostic response with real ledger data
+    /// </summary>
     public class JpmDiagnosticResponse
     {
         public bool Success { get; set; }
-        public StuckLedgerDiagnostic? Diagnostic { get; set; }
-        public NostroVostroMirror? NostroVostroStatus { get; set; }
-        public List<SandboxLedgerEntry>? LedgerEntries { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public string DiagnosticStatus { get; set; } = string.Empty;
+        public string StuckReason { get; set; } = string.Empty;
+        public string RecommendedAction { get; set; } = string.Empty;
+        public Dictionary<string, object> LedgerAnalysis { get; set; } = new();
+        public Dictionary<string, object> NostroVostroStatus { get; set; } = new();
+        public Dictionary<string, object> ComplianceStatus { get; set; } = new();
         public string? Error { get; set; }
     }
 

@@ -6,14 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using JPM.Module.Models;
 using JPM.Module.Services;
-using JPM.Module.Sandbox;
 
 namespace JPM.Module.Controllers
 {
     /// <summary>
     /// JPMorgan Chase Bank API Controller
-    /// Provides comprehensive endpoints for JPM payment processing, sandbox simulation,
+    /// PRODUCTION ONLY - Provides endpoints for JPM payment processing,
     /// visibility, diagnostics, and forced release operations
+    /// No sandbox/simulation functionality
     /// </summary>
     [ApiController]
     [Route("api/jpm")]
@@ -22,20 +22,17 @@ namespace JPM.Module.Controllers
     {
         private readonly ILogger<JpmController> _logger;
         private readonly IJpmOrchestrationService _orchestrationService;
-        private readonly IJpmSandboxEngine _sandboxEngine;
         private readonly IJpmLedgerService _ledgerService;
         private readonly IJpmCallbackService _callbackService;
 
         public JpmController(
             ILogger<JpmController> logger,
             IJpmOrchestrationService orchestrationService,
-            IJpmSandboxEngine sandboxEngine,
             IJpmLedgerService ledgerService,
             IJpmCallbackService callbackService)
         {
             _logger = logger;
             _orchestrationService = orchestrationService;
-            _sandboxEngine = sandboxEngine;
             _ledgerService = ledgerService;
             _callbackService = callbackService;
         }
@@ -180,135 +177,11 @@ namespace JPM.Module.Controllers
 
         #endregion
 
-        #region Sandbox Endpoints
-
-        /// <summary>
-        /// Create a new JPM sandbox environment
-        /// </summary>
-        [HttpPost("sandbox/create")]
-        [ProducesResponseType(typeof(JpmSandboxResponse), 200)]
-        public async Task<IActionResult> CreateSandbox(
-            [FromBody] JpmSandboxRequest request,
-            CancellationToken ct)
-        {
-            _logger.LogInformation("[JPM-API] Creating sandbox environment");
-
-            var result = await _sandboxEngine.CreateSandboxAsync(request, ct);
-
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-
-            return BadRequest(result);
-        }
-
-        /// <summary>
-        /// Reset a sandbox environment to initial state
-        /// </summary>
-        [HttpPost("sandbox/{sandboxId}/reset")]
-        [ProducesResponseType(typeof(JpmSandboxResponse), 200)]
-        public async Task<IActionResult> ResetSandbox(
-            string sandboxId,
-            CancellationToken ct)
-        {
-            var result = await _sandboxEngine.ResetSandboxAsync(sandboxId, ct);
-
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-
-            return NotFound(result);
-        }
-
-        /// <summary>
-        /// Configure a sandbox environment
-        /// </summary>
-        [HttpPut("sandbox/{sandboxId}/configure")]
-        [ProducesResponseType(typeof(JpmSandboxResponse), 200)]
-        public async Task<IActionResult> ConfigureSandbox(
-            string sandboxId,
-            [FromBody] JpmSandboxConfig config,
-            CancellationToken ct)
-        {
-            var result = await _sandboxEngine.ConfigureSandboxAsync(sandboxId, config, ct);
-
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-
-            return NotFound(result);
-        }
-
-        /// <summary>
-        /// Get sandbox configuration
-        /// </summary>
-        [HttpGet("sandbox/{sandboxId}")]
-        [ProducesResponseType(typeof(JpmSandboxConfig), 200)]
-        public async Task<IActionResult> GetSandboxConfig(
-            string sandboxId,
-            CancellationToken ct)
-        {
-            var config = await _sandboxEngine.GetSandboxConfigAsync(sandboxId, ct);
-
-            if (config.Environment == "NOT_FOUND")
-            {
-                return NotFound(new { error = "Sandbox not found" });
-            }
-
-            return Ok(config);
-        }
-
-        /// <summary>
-        /// Simulate ledger posting in sandbox
-        /// </summary>
-        [HttpPost("sandbox/{sandboxId}/simulate/ledger")]
-        [ProducesResponseType(typeof(SandboxLedgerSimulationResult), 200)]
-        public async Task<IActionResult> SimulateLedgerPosting(
-            string sandboxId,
-            [FromQuery] decimal amount,
-            [FromQuery] string currency = "USD",
-            CancellationToken ct = default)
-        {
-            var result = await _sandboxEngine.SimulateLedgerPostingAsync(sandboxId, amount, currency, ct);
-
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-
-            return BadRequest(result);
-        }
-
-        /// <summary>
-        /// Simulate Nostro/Vostro operations in sandbox
-        /// </summary>
-        [HttpPost("sandbox/{sandboxId}/simulate/nostro-vostro")]
-        [ProducesResponseType(typeof(NostroVostroSimulationResult), 200)]
-        public async Task<IActionResult> SimulateNostroVostro(
-            string sandboxId,
-            [FromQuery] string operation,
-            [FromQuery] decimal amount,
-            CancellationToken ct = default)
-        {
-            var result = await _sandboxEngine.SimulateNostroVostroAsync(sandboxId, operation, amount, ct);
-
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-
-            return BadRequest(result);
-        }
-
-        #endregion
-
         #region Diagnostic Endpoints
 
         /// <summary>
         /// Diagnose stuck ledger for a transaction
+        /// PRODUCTION: Uses real ledger service for diagnostics
         /// </summary>
         [HttpPost("diagnostic/stuck-ledger")]
         [ProducesResponseType(typeof(JpmDiagnosticResponse), 200)]
@@ -319,12 +192,13 @@ namespace JPM.Module.Controllers
             _logger.LogInformation("[JPM-API] Diagnosing stuck ledger for {TransactionId}",
                 request.TransactionId);
 
-            var result = await _sandboxEngine.DiagnoseStuckLedgerAsync(request, ct);
+            var result = await _ledgerService.DiagnoseStuckLedgerAsync(request, ct);
             return Ok(result);
         }
 
         /// <summary>
         /// Force release a stuck transaction
+        /// PRODUCTION: Uses real ledger service for force release
         /// </summary>
         [HttpPost("diagnostic/force-release")]
         [ProducesResponseType(typeof(ForcedReleaseResult), 200)]
@@ -336,7 +210,7 @@ namespace JPM.Module.Controllers
             _logger.LogWarning("[JPM-API] Force release requested for {TransactionId} by {AuthorizedBy}",
                 request.TransactionId, request.AuthorizedBy);
 
-            var result = await _sandboxEngine.ForceReleaseLedgerAsync(request, ct);
+            var result = await _ledgerService.ForceReleaseLedgerAsync(request, ct);
 
             if (result.Success)
             {
@@ -348,6 +222,7 @@ namespace JPM.Module.Controllers
 
         /// <summary>
         /// Get trace logs for a transaction
+        /// PRODUCTION: Uses real ledger service for trace logs
         /// </summary>
         [HttpGet("diagnostic/trace/{transactionId}")]
         [ProducesResponseType(typeof(TraceLogsResponse), 200)]
@@ -355,7 +230,7 @@ namespace JPM.Module.Controllers
             string transactionId,
             CancellationToken ct)
         {
-            var logs = await _sandboxEngine.GetTraceLogsAsync(transactionId, ct);
+            var logs = await _ledgerService.GetTraceLogsAsync(transactionId, ct);
 
             return Ok(new TraceLogsResponse
             {
