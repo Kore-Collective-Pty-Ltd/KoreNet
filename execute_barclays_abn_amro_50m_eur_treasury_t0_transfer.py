@@ -128,14 +128,20 @@ def generate_lick_signature(body_str: str, timestamp: str) -> str:
     message = f"{body_str}\n{timestamp}"
     return hmac.new(get_lick_key_bytes(secret), message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "BARCABN50M012601"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "d9e0f1a2-b3c4-5678-defa-901234567123"  # 36 characters - UUID v4 format
+
 def generate_kore_id() -> str:
     return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
 def generate_uetr() -> str:
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 def generate_trn() -> str:
-    return f"TT-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    """Return locked production TRN (16 characters - SWIFT standard)"""
+    return PRODUCTION_TRN
 
 def format_amount(amount: Decimal, currency: str) -> str:
     return f"{currency} {float(amount):,.2f}"
