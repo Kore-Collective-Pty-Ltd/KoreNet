@@ -690,14 +690,27 @@
             </div>
         </div>
         
+        <h2 class="section-title">Linked Accounts</h2>
+        <div class="linked-accounts" id="linkedAccounts">
+            <div class="activity-item">
+                <div class="activity-info">
+                    <div class="activity-icon">&#128179;</div>
+                    <div>
+                        <div class="activity-desc">No linked accounts yet</div>
+                        <div class="activity-time">Link a bank, wallet, or vault to get started</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <h2 class="section-title">Recent Activity</h2>
         <div class="recent-activity" id="recentActivity">
             <div class="activity-item">
                 <div class="activity-info">
                     <div class="activity-icon receive">&#8595;</div>
                     <div>
-                        <div class="activity-desc">Loading recent activity...</div>
-                        <div class="activity-time">Please wait</div>
+                        <div class="activity-desc">No recent activity</div>
+                        <div class="activity-time">Perform a treasury pull, conversion, or link an account</div>
                     </div>
                 </div>
                 <div class="activity-amount positive">...</div>
@@ -1079,6 +1092,7 @@
             loadUserInfo();
             loadMoneyVisibility();
             loadRecentActivity();
+            loadLinkedAccounts();
             
             // Setup custom account toggles
             document.getElementById('infinitySourceAccount').addEventListener('change', function() {
@@ -1125,27 +1139,87 @@
         }
         
         async function loadRecentActivity() {
+            const koreId = `KORE-${userEmail.split('@')[0].toUpperCase()}`;
             try {
-                const response = await fetch(`${API_BASE}/transfer/history/${encodeURIComponent(userEmail)}`);
+                const response = await fetch(`${API_BASE}/activity/${encodeURIComponent(koreId)}`);
                 if (response.ok) {
                     const data = await response.json();
-                    renderActivity(data.transfers || []);
+                    renderActivity(data.activities || []);
+                } else {
+                    // Fallback to transfer history
+                    const fallbackResponse = await fetch(`${API_BASE}/transfer/history/${encodeURIComponent(userEmail)}`);
+                    if (fallbackResponse.ok) {
+                        const fallbackData = await fallbackResponse.json();
+                        renderActivity(fallbackData.transfers || []);
+                    }
                 }
             } catch (error) {
                 console.error('Error loading activity:', error);
             }
         }
         
-        function renderActivity(transfers) {
+        async function loadLinkedAccounts() {
+            const koreId = `KORE-${userEmail.split('@')[0].toUpperCase()}`;
+            try {
+                const response = await fetch(`${API_BASE}/accounts/linked/${encodeURIComponent(koreId)}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    renderLinkedAccounts(data.accounts || []);
+                }
+            } catch (error) {
+                console.error('Error loading linked accounts:', error);
+            }
+        }
+        
+        function renderLinkedAccounts(accounts) {
+            const container = document.getElementById('linkedAccounts');
+            if (accounts.length === 0) {
+                container.innerHTML = `
+                    <div class="activity-item">
+                        <div class="activity-info">
+                            <div class="activity-icon">&#128179;</div>
+                            <div>
+                                <div class="activity-desc">No linked accounts yet</div>
+                                <div class="activity-time">Link a bank, wallet, or vault to get started</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const typeIcons = {
+                'bank': '&#127974;',
+                'wallet': '&#128176;',
+                'vault': '&#128274;',
+                'escrow': '&#128176;',
+                'interim': '&#128179;'
+            };
+            
+            container.innerHTML = accounts.map(acc => `
+                <div class="activity-item">
+                    <div class="activity-info">
+                        <div class="activity-icon">${typeIcons[acc.accountType] || '&#128179;'}</div>
+                        <div>
+                            <div class="activity-desc">${acc.accountName}</div>
+                            <div class="activity-time">${acc.provider} - ${acc.accountType.toUpperCase()} - ${acc.status}</div>
+                        </div>
+                    </div>
+                    <div class="activity-amount positive">${acc.currency}</div>
+                </div>
+            `).join('');
+        }
+        
+        function renderActivity(activities) {
             const container = document.getElementById('recentActivity');
-            if (transfers.length === 0) {
+            if (activities.length === 0) {
                 container.innerHTML = `
                     <div class="activity-item">
                         <div class="activity-info">
                             <div class="activity-icon receive">&#128172;</div>
                             <div>
                                 <div class="activity-desc">No recent activity</div>
-                                <div class="activity-time">Start by sending or receiving money</div>
+                                <div class="activity-time">Perform a treasury pull, conversion, or link an account</div>
                             </div>
                         </div>
                         <div class="activity-amount">-</div>
@@ -1154,19 +1228,29 @@
                 return;
             }
             
-            container.innerHTML = transfers.slice(0, 10).map(tx => `
+            const typeIcons = {
+                'treasury_pull': '&#127974;',
+                'infinity_pull': '&#8734;',
+                'conversion': '&#128176;',
+                'transfer': '&#8593;',
+                'link_account': '&#128179;',
+                'receive': '&#8595;',
+                'send': '&#8593;'
+            };
+            
+            container.innerHTML = activities.slice(0, 10).map(tx => `
                 <div class="activity-item">
                     <div class="activity-info">
                         <div class="activity-icon ${tx.type === 'receive' ? 'receive' : 'send'}">
-                            ${tx.type === 'receive' ? '&#8595;' : '&#8593;'}
+                            ${typeIcons[tx.type] || '&#128172;'}
                         </div>
                         <div>
                             <div class="activity-desc">${tx.description || tx.type}</div>
                             <div class="activity-time">${formatDate(tx.timestamp)}</div>
                         </div>
                     </div>
-                    <div class="activity-amount ${tx.type === 'receive' ? 'positive' : 'negative'}">
-                        ${tx.type === 'receive' ? '+' : '-'}$${formatNumber(tx.amount)}
+                    <div class="activity-amount ${tx.status === 'completed' ? 'positive' : ''}">
+                        ${tx.amount ? formatNumber(tx.amount) + ' ' + tx.currency : tx.status}
                     </div>
                 </div>
             `).join('');
@@ -1414,7 +1498,7 @@
                         fromCurrency: fromCurrency,
                         toCurrency: toCrypto,
                         amount: parseFloat(amount),
-                        exchange: exchange
+                        preferredExchange: exchange
                     })
                 });
                 
