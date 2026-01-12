@@ -476,4 +476,55 @@ namespace KMA.Module.Models
     }
 
     #endregion
+
+    #region Account Linking Models
+
+    /// <summary>
+    /// Request to link a bank account to KMA address
+    /// </summary>
+    public class LinkBankAccountRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string AccountHolder { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Currency { get; set; } = "USD";
+    }
+
+    /// <summary>
+    /// Request to link a crypto wallet to KMA address
+    /// </summary>
+    public class LinkWalletRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string WalletType { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Request to link an existing vault to KMA address
+    /// </summary>
+    public class LinkVaultRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string VaultType { get; set; } = string.Empty;
+        public string Currency { get; set; } = "USD";
+    }
+
+    /// <summary>
+    /// Request to create a new vault and link to KMA address
+    /// </summary>
+    public class CreateVaultRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string VaultName { get; set; } = string.Empty;
+        public string VaultType { get; set; } = "personal";
+        public string Currency { get; set; } = "USD";
+    }
+
+    #endregion
 }
