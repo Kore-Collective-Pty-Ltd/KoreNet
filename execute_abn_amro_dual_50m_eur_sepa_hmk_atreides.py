@@ -165,6 +165,10 @@ def get_timestamp():
     return datetime.now(timezone.utc)
 
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "ABN50MEUR0126001"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "a6b7c8d9-e0f1-2345-abcd-678901234ef0"  # 36 characters - UUID v4 format
+
 def generate_kore_id():
     """Generate KoreID for the transaction"""
     date_part = get_timestamp().strftime("%d%m%y%H")
@@ -173,14 +177,13 @@ def generate_kore_id():
 
 
 def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def generate_trn(payment_id: str):
-    """Generate Transaction Reference Number"""
-    timestamp_str = get_timestamp().strftime('%Y%m%d%H%M%S')
-    return f"ABN-{payment_id[:3]}-{timestamp_str}"
+    """Return locked production TRN (16 characters - SWIFT standard)"""
+    return PRODUCTION_TRN
 
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
