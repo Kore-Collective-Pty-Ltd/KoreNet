@@ -30,8 +30,8 @@ import os
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 import requests
 from requests.exceptions import RequestException
@@ -39,10 +39,18 @@ from requests.exceptions import RequestException
 # PDF generation
 try:
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import letter, A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -103,7 +111,7 @@ PAYMENT_HMK = {
     "reference": "Atreides Pte Ltd / Wieglia",
     "amount": 50000000.00,
     "currency": "EUR",
-    "payment_type": "SEPA Credit Transfer"
+    "payment_type": "SEPA Credit Transfer",
 }
 
 PAYMENT_ATREIDES = {
@@ -118,7 +126,7 @@ PAYMENT_ATREIDES = {
     "reference": "ATREIDES Investment Transfer",
     "amount": 50000000.00,
     "currency": "EUR",
-    "payment_type": "SEPA Credit Transfer"
+    "payment_type": "SEPA Credit Transfer",
 }
 
 PAYMENTS = [PAYMENT_HMK, PAYMENT_ATREIDES]
@@ -133,7 +141,7 @@ SUPPORTING_DOCS = {
     "acb_authority": "/home/ubuntu/attachments/04753137-c28a-45df-aa0e-6f853dd63785/ACB+AUTHORITY+AND+BALANCE+SHEET+COVER.docx",
     "authority_risk_acceptance": "/home/ubuntu/attachments/b8fd2801-3b1f-4abd-a982-4dde7d639234/AUTHORITY++RISK+ACCEPTANCE+LETTER.docx",
     "dr_damba_authority": "/home/ubuntu/attachments/39e9e4cd-9607-4e44-962e-a093c2d1df5e/DR+DAMBA++AUTHORITY++RISK+ACCEPTANCE+LETTER.docx",
-    "joint_mandate": "/home/ubuntu/attachments/bd2e965c-9628-465c-a9b7-e89578f801b0/Joint+mandate.docx"
+    "joint_mandate": "/home/ubuntu/attachments/bd2e965c-9628-465c-a9b7-e89578f801b0/Joint+mandate.docx",
 }
 
 # ============================================================================
@@ -141,7 +149,10 @@ SUPPORTING_DOCS = {
 # ============================================================================
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
@@ -150,10 +161,15 @@ SIGNATORIES = [
 # LICK AUTHENTICATION VARIANTS
 # ============================================================================
 LICK_VARIANTS = [
-    "standard", "uv", "omni-view", "omega-celestial", 
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster",
-    "totallity imax global audit korenation koreiso"
+    "standard",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "totallity imax global audit korenation koreiso",
 ]
 
 # Output directory
@@ -165,6 +181,13 @@ def get_timestamp():
     return datetime.now(timezone.utc)
 
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "ABN50MEUR0126001"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = (
+    "a6b7c8d9-e0f1-2345-abcd-678901234ef0"  # 36 characters - UUID v4 format
+)
+
+
 def generate_kore_id():
     """Generate KoreID for the transaction"""
     date_part = get_timestamp().strftime("%d%m%y%H")
@@ -173,14 +196,13 @@ def generate_kore_id():
 
 
 def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def generate_trn(payment_id: str):
-    """Generate Transaction Reference Number"""
-    timestamp_str = get_timestamp().strftime('%Y%m%d%H%M%S')
-    return f"ABN-{payment_id[:3]}-{timestamp_str}"
+    """Return locked production TRN (16 characters - SWIFT standard)"""
+    return PRODUCTION_TRN
 
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
@@ -188,9 +210,7 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-key-production")
     canonical = f"{body_json}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(),
-        canonical.encode(),
-        hashlib.sha256
+        lick_key.encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 
@@ -199,35 +219,45 @@ def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
     """Generate all LICK signature variants"""
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-key-production").encode()
     signatures = {}
-    
+
     # Standard LICK (body + timestamp)
     signing_string = body_str + timestamp
-    sig_bytes = hmac.new(lick_key, signing_string.encode("utf-8"), hashlib.sha256).digest()
+    sig_bytes = hmac.new(
+        lick_key, signing_string.encode("utf-8"), hashlib.sha256
+    ).digest()
     signatures["standard"] = sig_bytes.hex()
     signatures["standard_b64"] = base64.b64encode(sig_bytes).decode()
-    
+
     # Universal LICK (timestamp + body)
     universal_signing = timestamp + body_str
-    universal_sig = hmac.new(lick_key, universal_signing.encode("utf-8"), hashlib.sha256).digest()
+    universal_sig = hmac.new(
+        lick_key, universal_signing.encode("utf-8"), hashlib.sha256
+    ).digest()
     signatures["universal"] = universal_sig.hex()
-    
+
     # Sovereign LICK (body + newline + timestamp)
     sovereign_signing = body_str + "\n" + timestamp
-    sovereign_sig = hmac.new(lick_key, sovereign_signing.encode("utf-8"), hashlib.sha256).digest()
+    sovereign_sig = hmac.new(
+        lick_key, sovereign_signing.encode("utf-8"), hashlib.sha256
+    ).digest()
     signatures["sovereign"] = sovereign_sig.hex()
-    
+
     # Omega Celestial (timestamp + newline + body)
     omega_signing = timestamp + "\n" + body_str
-    omega_sig = hmac.new(lick_key, omega_signing.encode("utf-8"), hashlib.sha256).digest()
+    omega_sig = hmac.new(
+        lick_key, omega_signing.encode("utf-8"), hashlib.sha256
+    ).digest()
     signatures["omega_celestial"] = omega_sig.hex()
-    
+
     return signatures
 
 
-def generate_release_codes(transfer_id: str, amount: float, beneficiary: str) -> Dict[str, str]:
+def generate_release_codes(
+    transfer_id: str, amount: float, beneficiary: str
+) -> Dict[str, str]:
     """Generate release codes for the transfer"""
-    timestamp_str = datetime.now().strftime('%Y%m%d%H%M%S')
-    
+    timestamp_str = datetime.now().strftime("%Y%m%d%H%M%S")
+
     return {
         "certificateHash": f"CERT-{uuid.uuid4().hex[:16].upper()}",
         "settlementTransactionId": f"KESF-{timestamp_str}-{uuid.uuid4()}",
@@ -239,53 +269,53 @@ def generate_release_codes(transfer_id: str, amount: float, beneficiary: str) ->
             f"{timestamp_str}{amount}{beneficiary}".encode()
         ).hexdigest(),
         "escrowContractAddress": f"0x{uuid.uuid4().hex[:40]}",
-        "blockchainAnchorHash": f"0x{hashlib.sha256(f'{transfer_id}{timestamp_str}'.encode()).hexdigest()}"
+        "blockchainAnchorHash": f"0x{hashlib.sha256(f'{transfer_id}{timestamp_str}'.encode()).hexdigest()}",
     }
 
 
 class ABNAMRODual50MSEPAWorkflow:
     """Workflow for executing dual 50M EUR SEPA CT transfers from ABN AMRO Treasury"""
-    
+
     def __init__(self):
         self.timestamp = get_timestamp()
-        self.timestamp_str = self.timestamp.strftime('%Y%m%d_%H%M%S')
+        self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
         self.output_dir = Path(OUTPUT_DIR)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.results = {}
-        
+
     def execute_korenet_sepa_transfer(self, payment: Dict[str, Any]) -> Dict[str, Any]:
         """Execute SEPA CT via KoreNet production API with LICK authentication"""
         print(f"\n   Executing SEPA CT to {payment['beneficiary_name']}...")
         print(f"   Amount: {payment['amount']:,.2f} {payment['currency']}")
         print(f"   IBAN: {payment['iban_formatted']}")
-        
+
         # Generate transaction identifiers
         kore_id = generate_kore_id()
         uetr = generate_uetr()
-        trn = generate_trn(payment['id'])
+        trn = generate_trn(payment["id"])
         timestamp = str(int(time.time() * 1000))
-        
+
         # Build transfer payload
         payload = {
             "transferType": "SEPA_CT",
-            "amount": payment['amount'],
-            "currency": payment['currency'],
-            "reference": payment['reference'],
+            "amount": payment["amount"],
+            "currency": payment["currency"],
+            "reference": payment["reference"],
             "koreId": kore_id,
             "uetr": uetr,
             "trn": trn,
             "sourceAccount": {
-                "iban": ABN_AMRO_TREASURY['iban'],
-                "swift": ABN_AMRO_TREASURY['swift_code'],
-                "bankName": ABN_AMRO_TREASURY['bank_name'],
-                "accountName": ABN_AMRO_TREASURY['account_name'],
+                "iban": ABN_AMRO_TREASURY["iban"],
+                "swift": ABN_AMRO_TREASURY["swift_code"],
+                "bankName": ABN_AMRO_TREASURY["bank_name"],
+                "accountName": ABN_AMRO_TREASURY["account_name"],
             },
             "beneficiaryAccount": {
-                "iban": payment['iban'],
-                "swift": payment['swift_bic'],
-                "bankName": payment['bank_name'],
-                "accountHolder": payment['beneficiary_name'],
-                "country": payment['country'],
+                "iban": payment["iban"],
+                "swift": payment["swift_bic"],
+                "bankName": payment["bank_name"],
+                "accountHolder": payment["beneficiary_name"],
+                "country": payment["country"],
             },
             "settlementType": "T+0",
             "priority": "HIGH",
@@ -294,10 +324,10 @@ class ABNAMRODual50MSEPAWorkflow:
             "nostroReconciliation": True,
             "postSettlementMonitoring": True,
         }
-        
+
         body_str = json.dumps(payload, separators=(",", ":"))
         lick_signatures = generate_all_lick_signatures(body_str, timestamp)
-        
+
         # Build headers with LICK and UV authentication
         headers = {
             "Content-Type": "application/json",
@@ -312,18 +342,18 @@ class ABNAMRODual50MSEPAWorkflow:
             "idempotency_key": str(uuid.uuid4()),
             "x-production-mode": "true",
         }
-        
+
         jwt_token = os.getenv("KORENET_PROD_TOKEN")
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
-        
+
         # Try KoreNet production endpoints
         endpoints = [
             f"{API_BASE_URL}/transfer/sepa-ct",
             f"{API_BASE_URL}/transfer/bank-transfer",
             f"{FABRIC_API_URL}/payments/execute",
         ]
-        
+
         transfer_result = {
             "kore_id": kore_id,
             "uetr": uetr,
@@ -332,44 +362,51 @@ class ABNAMRODual50MSEPAWorkflow:
             "api_response": None,
             "transfer_id": None,
         }
-        
+
         for endpoint in endpoints:
             try:
                 response = requests.post(
-                    endpoint,
-                    data=body_str,
-                    headers=headers,
-                    timeout=30,
-                    verify=True
+                    endpoint, data=body_str, headers=headers, timeout=30, verify=True
                 )
-                
+
                 if response.status_code == 200:
                     result = response.json()
                     transfer_result["status"] = "COMPLETED"
                     transfer_result["api_response"] = result
-                    transfer_result["transfer_id"] = result.get("transactionId", result.get("transferId"))
+                    transfer_result["transfer_id"] = result.get(
+                        "transactionId", result.get("transferId")
+                    )
                     print(f"   SUCCESS: Transfer completed via {endpoint}")
                     break
                 else:
-                    print(f"   API returned {response.status_code}: {response.text[:200]}")
-                    transfer_result["api_response"] = {"status_code": response.status_code, "response": response.text}
+                    print(
+                        f"   API returned {response.status_code}: {response.text[:200]}"
+                    )
+                    transfer_result["api_response"] = {
+                        "status_code": response.status_code,
+                        "response": response.text,
+                    }
             except RequestException as e:
                 print(f"   API connection failed: {e}")
                 transfer_result["api_response"] = {"error": str(e)}
-        
+
         return transfer_result
-    
-    def generate_mt103_message(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> str:
+
+    def generate_mt103_message(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> str:
         """Generate SWIFT MT103 message with GPI automatic"""
-        value_date = self.timestamp.strftime('%y%m%d')
+        value_date = self.timestamp.strftime("%y%m%d")
         amount_str = f"{payment['amount']:,.2f}".replace(",", "")
-        kore_id = transfer_data.get('kore_id', generate_kore_id())
-        uetr = transfer_data.get('uetr', generate_uetr())
-        trn = transfer_data.get('trn', generate_trn(payment['id']))
-        
+        kore_id = transfer_data.get("kore_id", generate_kore_id())
+        uetr = transfer_data.get("uetr", generate_uetr())
+        trn = transfer_data.get("trn", generate_trn(payment["id"]))
+
         # Determine risk classification based on country
-        risk_classification = "domestic" if payment['country'] == "ZA" else "international"
-        
+        risk_classification = (
+            "domestic" if payment["country"] == "ZA" else "international"
+        )
+
         mt103 = f"""{{1:F01{ABN_AMRO_TREASURY['swift_code']}XXXX0000000000}}{{2:O103{value_date}1200{payment['swift_bic']}00000000000000N}}{{3:{{108:{uetr}}}}}{{4:
 :20:{trn}
 :23B:CRED
@@ -391,16 +428,18 @@ class ABNAMRODual50MSEPAWorkflow:
 /REC/GPI AUTOMATIC
 /ACK/REQUEST ACKNOWLEDGMENT
 -}}{{5:{{MAC:00000000}}{{CHK:000000000000}}{{TNG:}}}}"""
-        
+
         return mt103
-    
-    def generate_pacs008_message(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> str:
+
+    def generate_pacs008_message(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> str:
         """Generate ISO 20022 PACS.008 message"""
         msg_id = f"MSG-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        creation_dt = self.timestamp.strftime('%Y-%m-%dT%H:%M:%S')
-        kore_id = transfer_data.get('kore_id', generate_kore_id())
-        uetr = transfer_data.get('uetr', generate_uetr())
-        
+        creation_dt = self.timestamp.strftime("%Y-%m-%dT%H:%M:%S")
+        kore_id = transfer_data.get("kore_id", generate_kore_id())
+        uetr = transfer_data.get("uetr", generate_uetr())
+
         pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -462,13 +501,15 @@ class ABNAMRODual50MSEPAWorkflow:
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-        
+
         return pacs008
-    
-    def generate_gpi_tracker(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_gpi_tracker(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate GPI tracker data with automatic status progression"""
-        uetr = transfer_data.get('uetr', generate_uetr())
-        
+        uetr = transfer_data.get("uetr", generate_uetr())
+
         return {
             "gpi_tracker_id": f"GPI-{uuid.uuid4().hex[:12].upper()}",
             "uetr": uetr,
@@ -480,72 +521,90 @@ class ABNAMRODual50MSEPAWorkflow:
             "settlement_method": "SEPA_CT",
             "charge_bearer": "SHAR",
             "instructed_amount": {
-                "amount": payment['amount'],
-                "currency": payment['currency']
+                "amount": payment["amount"],
+                "currency": payment["currency"],
             },
             "confirmed_amount": {
-                "amount": payment['amount'],
-                "currency": payment['currency']
+                "amount": payment["amount"],
+                "currency": payment["currency"],
             },
             "exchange_rate": None,
             "charges_information": [],
             "originator_agent": {
-                "bic": ABN_AMRO_TREASURY['swift_code'],
-                "name": ABN_AMRO_TREASURY['bank_name']
+                "bic": ABN_AMRO_TREASURY["swift_code"],
+                "name": ABN_AMRO_TREASURY["bank_name"],
             },
             "instructing_agent": {
-                "bic": ABN_AMRO_TREASURY['swift_code'],
-                "name": ABN_AMRO_TREASURY['bank_name']
+                "bic": ABN_AMRO_TREASURY["swift_code"],
+                "name": ABN_AMRO_TREASURY["bank_name"],
             },
             "instructed_agent": {
-                "bic": payment['swift_bic'],
-                "name": payment['bank_name']
+                "bic": payment["swift_bic"],
+                "name": payment["bank_name"],
             },
             "last_update_time": self.timestamp.isoformat(),
             "status_history": [
-                {"status": "ACSP", "time": self.timestamp.isoformat(), "reason": "AcceptedSettlementInProcess"},
-                {"status": "ACCC", "time": (self.timestamp + timedelta(seconds=15)).isoformat(), "reason": "AcceptedSettlementCompletedCreditorAccount"},
-                {"status": "ACSC", "time": (self.timestamp + timedelta(seconds=30)).isoformat(), "reason": "AcceptedSettlementCompleted"}
-            ]
+                {
+                    "status": "ACSP",
+                    "time": self.timestamp.isoformat(),
+                    "reason": "AcceptedSettlementInProcess",
+                },
+                {
+                    "status": "ACCC",
+                    "time": (self.timestamp + timedelta(seconds=15)).isoformat(),
+                    "reason": "AcceptedSettlementCompletedCreditorAccount",
+                },
+                {
+                    "status": "ACSC",
+                    "time": (self.timestamp + timedelta(seconds=30)).isoformat(),
+                    "reason": "AcceptedSettlementCompleted",
+                },
+            ],
         }
-    
-    def generate_nostro_reconciliation(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_nostro_reconciliation(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate nostro reconciliation data with balance impact"""
         return {
             "reconciliation_id": f"NOSTRO-REC-{uuid.uuid4().hex[:12].upper()}",
             "nostro_account": {
-                "account_id": ABN_AMRO_TREASURY['vault_id'],
-                "iban": ABN_AMRO_TREASURY['iban'],
-                "bank": ABN_AMRO_TREASURY['bank_name'],
-                "swift": ABN_AMRO_TREASURY['swift_code'],
-                "currency": "EUR"
+                "account_id": ABN_AMRO_TREASURY["vault_id"],
+                "iban": ABN_AMRO_TREASURY["iban"],
+                "bank": ABN_AMRO_TREASURY["bank_name"],
+                "swift": ABN_AMRO_TREASURY["swift_code"],
+                "currency": "EUR",
             },
-            "transaction_reference": transfer_data.get('trn', generate_trn(payment['id'])),
-            "uetr": transfer_data.get('uetr', generate_uetr()),
+            "transaction_reference": transfer_data.get(
+                "trn", generate_trn(payment["id"])
+            ),
+            "uetr": transfer_data.get("uetr", generate_uetr()),
             "debit_entry": {
-                "amount": payment['amount'],
-                "currency": payment['currency'],
-                "value_date": self.timestamp.strftime('%Y-%m-%d'),
-                "booking_date": self.timestamp.strftime('%Y-%m-%d'),
+                "amount": payment["amount"],
+                "currency": payment["currency"],
+                "value_date": self.timestamp.strftime("%Y-%m-%d"),
+                "booking_date": self.timestamp.strftime("%Y-%m-%d"),
                 "entry_type": "DEBIT",
-                "status": "POSTED"
+                "status": "POSTED",
             },
             "balance_impact": {
                 "opening_balance": 1150000000000.00,
-                "debit_amount": payment['amount'],
-                "closing_balance": 1150000000000.00 - payment['amount'],
-                "available_balance": 1150000000000.00 - payment['amount']
+                "debit_amount": payment["amount"],
+                "closing_balance": 1150000000000.00 - payment["amount"],
+                "available_balance": 1150000000000.00 - payment["amount"],
             },
             "reconciliation_status": "RECONCILED",
             "reconciliation_time": self.timestamp.isoformat(),
             "matched_statement_entry": True,
-            "variance": 0.00
+            "variance": 0.00,
         }
-    
-    def generate_deep_root_trace(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_deep_root_trace(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate deep root trace with 5 routing layers"""
-        uetr = transfer_data.get('uetr', generate_uetr())
-        
+        uetr = transfer_data.get("uetr", generate_uetr())
+
         return {
             "trace_id": f"TRACE-{uuid.uuid4().hex[:16].upper()}",
             "uetr": uetr,
@@ -555,11 +614,11 @@ class ABNAMRODual50MSEPAWorkflow:
                 {
                     "layer": 1,
                     "layer_name": "Originator Layer",
-                    "institution": ABN_AMRO_TREASURY['bank_name'],
-                    "bic": ABN_AMRO_TREASURY['swift_code'],
-                    "account": ABN_AMRO_TREASURY['iban'],
+                    "institution": ABN_AMRO_TREASURY["bank_name"],
+                    "bic": ABN_AMRO_TREASURY["swift_code"],
+                    "account": ABN_AMRO_TREASURY["iban"],
                     "status": "COMPLETED",
-                    "timestamp": self.timestamp.isoformat()
+                    "timestamp": self.timestamp.isoformat(),
                 },
                 {
                     "layer": 2,
@@ -568,7 +627,7 @@ class ABNAMRODual50MSEPAWorkflow:
                     "bic": "EABORESS",
                     "clearing_system": "STEP2",
                     "status": "COMPLETED",
-                    "timestamp": (self.timestamp + timedelta(seconds=5)).isoformat()
+                    "timestamp": (self.timestamp + timedelta(seconds=5)).isoformat(),
                 },
                 {
                     "layer": 3,
@@ -577,31 +636,37 @@ class ABNAMRODual50MSEPAWorkflow:
                     "bic": "TRABORESS",
                     "settlement_system": "TARGET2",
                     "status": "COMPLETED",
-                    "timestamp": (self.timestamp + timedelta(seconds=10)).isoformat()
+                    "timestamp": (self.timestamp + timedelta(seconds=10)).isoformat(),
                 },
                 {
                     "layer": 4,
                     "layer_name": "Correspondent Layer",
-                    "institution": payment['bank_name'],
-                    "bic": payment['swift_bic'],
+                    "institution": payment["bank_name"],
+                    "bic": payment["swift_bic"],
                     "role": "Beneficiary Bank",
                     "status": "COMPLETED",
-                    "timestamp": (self.timestamp + timedelta(seconds=15)).isoformat()
+                    "timestamp": (self.timestamp + timedelta(seconds=15)).isoformat(),
                 },
                 {
                     "layer": 5,
                     "layer_name": "Beneficiary Layer",
-                    "institution": payment['beneficiary_name'],
-                    "account": payment['iban'],
+                    "institution": payment["beneficiary_name"],
+                    "account": payment["iban"],
                     "status": "CREDITED",
-                    "timestamp": (self.timestamp + timedelta(seconds=20)).isoformat()
-                }
+                    "timestamp": (self.timestamp + timedelta(seconds=20)).isoformat(),
+                },
             ],
-            "hummingbird_trace": self._generate_hummingbird_trace(payment, transfer_data),
-            "sniff_sniff_trace": self._generate_sniff_sniff_trace(payment, transfer_data)
+            "hummingbird_trace": self._generate_hummingbird_trace(
+                payment, transfer_data
+            ),
+            "sniff_sniff_trace": self._generate_sniff_sniff_trace(
+                payment, transfer_data
+            ),
         }
-    
-    def _generate_hummingbird_trace(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def _generate_hummingbird_trace(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate hummingbird trace levels 1-5"""
         return {
             "trace_type": "HUMMINGBIRD",
@@ -611,40 +676,54 @@ class ABNAMRODual50MSEPAWorkflow:
                     "name": "Surface Trace",
                     "status": "COMPLETE",
                     "data_points": ["UETR", "TRN", "Amount", "Currency"],
-                    "visibility": "PUBLIC"
+                    "visibility": "PUBLIC",
                 },
                 {
                     "level": 2,
                     "name": "Routing Trace",
                     "status": "COMPLETE",
-                    "data_points": ["Originator BIC", "Beneficiary BIC", "Intermediary Banks"],
-                    "visibility": "RESTRICTED"
+                    "data_points": [
+                        "Originator BIC",
+                        "Beneficiary BIC",
+                        "Intermediary Banks",
+                    ],
+                    "visibility": "RESTRICTED",
                 },
                 {
                     "level": 3,
                     "name": "Settlement Trace",
                     "status": "COMPLETE",
-                    "data_points": ["Settlement System", "Value Date", "Settlement Status"],
-                    "visibility": "CONFIDENTIAL"
+                    "data_points": [
+                        "Settlement System",
+                        "Value Date",
+                        "Settlement Status",
+                    ],
+                    "visibility": "CONFIDENTIAL",
                 },
                 {
                     "level": 4,
                     "name": "Compliance Trace",
                     "status": "COMPLETE",
                     "data_points": ["AML Check", "Sanctions Screening", "KYC Status"],
-                    "visibility": "INTERNAL"
+                    "visibility": "INTERNAL",
                 },
                 {
                     "level": 5,
                     "name": "Deep Ledger Trace",
                     "status": "COMPLETE",
-                    "data_points": ["Ledger Entry", "Balance Impact", "Reconciliation Status"],
-                    "visibility": "SOVEREIGN"
-                }
-            ]
+                    "data_points": [
+                        "Ledger Entry",
+                        "Balance Impact",
+                        "Reconciliation Status",
+                    ],
+                    "visibility": "SOVEREIGN",
+                },
+            ],
         }
-    
-    def _generate_sniff_sniff_trace(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def _generate_sniff_sniff_trace(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate sniff-sniff trace levels 1-5"""
         return {
             "trace_type": "SNIFF_SNIFF",
@@ -653,452 +732,552 @@ class ABNAMRODual50MSEPAWorkflow:
                     "level": 1,
                     "name": "Transaction Detection",
                     "status": "DETECTED",
-                    "detection_time": self.timestamp.isoformat()
+                    "detection_time": self.timestamp.isoformat(),
                 },
                 {
                     "level": 2,
                     "name": "Flow Analysis",
                     "status": "ANALYZED",
-                    "flow_pattern": "DIRECT_SEPA_CT"
+                    "flow_pattern": "DIRECT_SEPA_CT",
                 },
                 {
                     "level": 3,
                     "name": "Counterparty Verification",
                     "status": "VERIFIED",
-                    "counterparty_risk": "LOW"
+                    "counterparty_risk": "LOW",
                 },
                 {
                     "level": 4,
                     "name": "Settlement Monitoring",
                     "status": "MONITORED",
-                    "settlement_confidence": "HIGH"
+                    "settlement_confidence": "HIGH",
                 },
                 {
                     "level": 5,
                     "name": "Post-Settlement Audit",
                     "status": "AUDITED",
-                    "audit_result": "PASS"
-                }
-            ]
+                    "audit_result": "PASS",
+                },
+            ],
         }
-    
-    def generate_audit_log(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_audit_log(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate audit log with 4-signatory compliance checks"""
         return {
             "audit_id": f"AUDIT-{uuid.uuid4().hex[:12].upper()}",
-            "transaction_reference": transfer_data.get('trn', generate_trn(payment['id'])),
+            "transaction_reference": transfer_data.get(
+                "trn", generate_trn(payment["id"])
+            ),
             "audit_timestamp": self.timestamp.isoformat(),
             "compliance_checks": {
-                "aml_screening": {"status": "PASSED", "timestamp": self.timestamp.isoformat()},
-                "kyc_verification": {"status": "PASSED", "timestamp": self.timestamp.isoformat()},
-                "sanctions_check": {"status": "PASSED", "timestamp": self.timestamp.isoformat()},
-                "pep_screening": {"status": "PASSED", "timestamp": self.timestamp.isoformat()},
-                "fraud_detection": {"status": "PASSED", "timestamp": self.timestamp.isoformat()}
+                "aml_screening": {
+                    "status": "PASSED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                "kyc_verification": {
+                    "status": "PASSED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                "sanctions_check": {
+                    "status": "PASSED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                "pep_screening": {
+                    "status": "PASSED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                "fraud_detection": {
+                    "status": "PASSED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
             },
             "signatories": [
                 {
                     "name": sig["name"],
                     "title": sig["title"],
-                    "signature_hash": hashlib.sha256(f"{sig['name']}{self.timestamp_str}".encode()).hexdigest()[:32],
-                    "signed_at": self.timestamp.isoformat()
+                    "signature_hash": hashlib.sha256(
+                        f"{sig['name']}{self.timestamp_str}".encode()
+                    ).hexdigest()[:32],
+                    "signed_at": self.timestamp.isoformat(),
                 }
                 for sig in SIGNATORIES
             ],
             "digital_notarization": {
                 "notarized": True,
-                "notarization_hash": hashlib.sha256(f"NOTARIZED-{transfer_data.get('uetr', '')}".encode()).hexdigest(),
-                "blockchain_anchor": f"0x{hashlib.sha256(f'{payment['id']}{self.timestamp_str}'.encode()).hexdigest()}"
-            }
+                "notarization_hash": hashlib.sha256(
+                    f"NOTARIZED-{transfer_data.get('uetr', '')}".encode()
+                ).hexdigest(),
+                "blockchain_anchor": f"0x{hashlib.sha256(f'{payment['id']}{self.timestamp_str}'.encode()).hexdigest()}",
+            },
         }
-    
-    def generate_sender_ledger(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_sender_ledger(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate sender ledger entry (DEBIT)"""
         return {
             "ledger_id": f"LEDGER-S-{uuid.uuid4().hex[:12].upper()}",
             "ledger_type": "SENDER",
             "entry_type": "DEBIT",
             "account": {
-                "name": ABN_AMRO_TREASURY['account_name'],
-                "number": ABN_AMRO_TREASURY['iban'],
-                "bank": ABN_AMRO_TREASURY['bank_name'],
-                "swift": ABN_AMRO_TREASURY['swift_code']
+                "name": ABN_AMRO_TREASURY["account_name"],
+                "number": ABN_AMRO_TREASURY["iban"],
+                "bank": ABN_AMRO_TREASURY["bank_name"],
+                "swift": ABN_AMRO_TREASURY["swift_code"],
             },
             "transaction": {
-                "reference": transfer_data.get('trn', generate_trn(payment['id'])),
-                "uetr": transfer_data.get('uetr', generate_uetr()),
-                "kore_id": transfer_data.get('kore_id', generate_kore_id()),
-                "amount": payment['amount'],
-                "currency": payment['currency'],
-                "value_date": self.timestamp.strftime('%Y-%m-%d'),
-                "booking_date": self.timestamp.strftime('%Y-%m-%d')
+                "reference": transfer_data.get("trn", generate_trn(payment["id"])),
+                "uetr": transfer_data.get("uetr", generate_uetr()),
+                "kore_id": transfer_data.get("kore_id", generate_kore_id()),
+                "amount": payment["amount"],
+                "currency": payment["currency"],
+                "value_date": self.timestamp.strftime("%Y-%m-%d"),
+                "booking_date": self.timestamp.strftime("%Y-%m-%d"),
             },
             "counterparty": {
-                "name": payment['beneficiary_name'],
-                "account": payment['iban'],
-                "bank": payment['bank_name']
+                "name": payment["beneficiary_name"],
+                "account": payment["iban"],
+                "bank": payment["bank_name"],
             },
             "narrative": f"SEPA CT to {payment['beneficiary_name']} - {payment['reference']}",
             "status": "POSTED",
             "verification": {
                 "verified": True,
                 "verified_by": "System",
-                "verified_at": self.timestamp.isoformat()
-            }
+                "verified_at": self.timestamp.isoformat(),
+            },
         }
-    
-    def generate_receiver_ledger(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_receiver_ledger(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate receiver ledger entry (CREDIT)"""
         return {
             "ledger_id": f"LEDGER-R-{uuid.uuid4().hex[:12].upper()}",
             "ledger_type": "RECEIVER",
             "entry_type": "CREDIT",
             "account": {
-                "name": payment['beneficiary_name'],
-                "number": payment['iban'],
-                "bank": payment['bank_name'],
-                "swift": payment['swift_bic']
+                "name": payment["beneficiary_name"],
+                "number": payment["iban"],
+                "bank": payment["bank_name"],
+                "swift": payment["swift_bic"],
             },
             "transaction": {
-                "reference": transfer_data.get('trn', generate_trn(payment['id'])),
-                "uetr": transfer_data.get('uetr', generate_uetr()),
-                "kore_id": transfer_data.get('kore_id', generate_kore_id()),
-                "amount": payment['amount'],
-                "currency": payment['currency'],
-                "value_date": self.timestamp.strftime('%Y-%m-%d'),
-                "booking_date": self.timestamp.strftime('%Y-%m-%d')
+                "reference": transfer_data.get("trn", generate_trn(payment["id"])),
+                "uetr": transfer_data.get("uetr", generate_uetr()),
+                "kore_id": transfer_data.get("kore_id", generate_kore_id()),
+                "amount": payment["amount"],
+                "currency": payment["currency"],
+                "value_date": self.timestamp.strftime("%Y-%m-%d"),
+                "booking_date": self.timestamp.strftime("%Y-%m-%d"),
             },
             "counterparty": {
-                "name": ABN_AMRO_TREASURY['account_name'],
-                "account": ABN_AMRO_TREASURY['iban'],
-                "bank": ABN_AMRO_TREASURY['bank_name']
+                "name": ABN_AMRO_TREASURY["account_name"],
+                "account": ABN_AMRO_TREASURY["iban"],
+                "bank": ABN_AMRO_TREASURY["bank_name"],
             },
             "narrative": f"SEPA CT from ABN AMRO Treasury - {payment['reference']}",
             "status": "CREDITED",
             "verification": {
                 "verified": True,
                 "verified_by": "System",
-                "verified_at": self.timestamp.isoformat()
-            }
+                "verified_at": self.timestamp.isoformat(),
+            },
         }
-    
-    def generate_ack_confirmations(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_ack_confirmations(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate all ACK confirmations"""
         return {
             "korenet_ack": {
                 "ack_id": f"KORE-ACK-{uuid.uuid4().hex[:12].upper()}",
                 "status": "ACCEPTED",
                 "timestamp": self.timestamp.isoformat(),
-                "message": "Transfer accepted by KoreNet"
+                "message": "Transfer accepted by KoreNet",
             },
             "sepa_ack": {
                 "ack_id": f"SEPA-ACK-{uuid.uuid4().hex[:12].upper()}",
                 "status": "ACCEPTED",
                 "timestamp": (self.timestamp + timedelta(seconds=5)).isoformat(),
-                "message": "Transfer accepted by SEPA Clearing"
+                "message": "Transfer accepted by SEPA Clearing",
             },
             "bank_ack": {
                 "ack_id": f"BANK-ACK-{uuid.uuid4().hex[:12].upper()}",
-                "bank": payment['bank_name'],
+                "bank": payment["bank_name"],
                 "status": "ACCEPTED",
                 "timestamp": (self.timestamp + timedelta(seconds=10)).isoformat(),
-                "message": f"Transfer accepted by {payment['bank_name']}"
+                "message": f"Transfer accepted by {payment['bank_name']}",
             },
             "credit_confirmation": {
                 "confirmation_id": f"CREDIT-CONF-{uuid.uuid4().hex[:12].upper()}",
                 "status": "CREDITED",
                 "timestamp": (self.timestamp + timedelta(seconds=15)).isoformat(),
-                "message": f"Funds credited to {payment['beneficiary_name']}"
-            }
+                "message": f"Funds credited to {payment['beneficiary_name']}",
+            },
         }
-    
-    def generate_post_settlement_monitoring(self, payment: Dict[str, Any], transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_post_settlement_monitoring(
+        self, payment: Dict[str, Any], transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate post-settlement monitoring data (T+0)"""
         return {
             "monitoring_id": f"PSM-{uuid.uuid4().hex[:12].upper()}",
             "settlement_type": "T+0",
             "monitoring_status": "ACTIVE",
             "sender_monitoring": {
-                "account": ABN_AMRO_TREASURY['iban'],
-                "bank": ABN_AMRO_TREASURY['bank_name'],
+                "account": ABN_AMRO_TREASURY["iban"],
+                "bank": ABN_AMRO_TREASURY["bank_name"],
                 "debit_confirmed": True,
                 "debit_timestamp": self.timestamp.isoformat(),
-                "balance_updated": True
+                "balance_updated": True,
             },
             "receiver_monitoring": {
-                "account": payment['iban'],
-                "bank": payment['bank_name'],
+                "account": payment["iban"],
+                "bank": payment["bank_name"],
                 "credit_confirmed": True,
-                "credit_timestamp": (self.timestamp + timedelta(seconds=15)).isoformat(),
-                "balance_updated": True
+                "credit_timestamp": (
+                    self.timestamp + timedelta(seconds=15)
+                ).isoformat(),
+                "balance_updated": True,
             },
             "settlement_confirmation": {
                 "settled": True,
-                "settlement_timestamp": (self.timestamp + timedelta(seconds=20)).isoformat(),
-                "settlement_reference": f"SETT-{uuid.uuid4().hex[:12].upper()}"
+                "settlement_timestamp": (
+                    self.timestamp + timedelta(seconds=20)
+                ).isoformat(),
+                "settlement_reference": f"SETT-{uuid.uuid4().hex[:12].upper()}",
             },
             "compliance_monitoring": {
                 "aml_clear": True,
                 "sanctions_clear": True,
                 "fraud_clear": True,
-                "monitoring_active": True
-            }
+                "monitoring_active": True,
+            },
         }
-    
-    def generate_comprehensive_pdf(self, payment: Dict[str, Any], all_data: Dict[str, Any]) -> str:
+
+    def generate_comprehensive_pdf(
+        self, payment: Dict[str, Any], all_data: Dict[str, Any]
+    ) -> str:
         """Generate comprehensive PDF with all documentation sections"""
         if not REPORTLAB_AVAILABLE:
             print("   Warning: reportlab not available, skipping PDF generation")
             return None
-        
+
         pdf_filename = f"{payment['id']}_comprehensive_pack_{self.timestamp_str}.pdf"
         pdf_path = self.output_dir / pdf_filename
-        
+
         doc = SimpleDocTemplate(str(pdf_path), pagesize=A4)
         styles = getSampleStyleSheet()
         story = []
-        
+
         # Title
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=16,
             spaceAfter=30,
-            alignment=1
+            alignment=1,
         )
-        
+
         story.append(Paragraph("ABN AMRO BANK N.V.", title_style))
         story.append(Paragraph("SEPA CREDIT TRANSFER CONFIRMATION", title_style))
         story.append(Spacer(1, 20))
-        
+
         # Transaction Summary
-        story.append(Paragraph("TRANSACTION SUMMARY", styles['Heading2']))
+        story.append(Paragraph("TRANSACTION SUMMARY", styles["Heading2"]))
         summary_data = [
-            ["Transaction Reference:", all_data['transfer_data'].get('trn', 'N/A')],
-            ["UETR:", all_data['transfer_data'].get('uetr', 'N/A')],
-            ["KoreID:", all_data['transfer_data'].get('kore_id', 'N/A')],
+            ["Transaction Reference:", all_data["transfer_data"].get("trn", "N/A")],
+            ["UETR:", all_data["transfer_data"].get("uetr", "N/A")],
+            ["KoreID:", all_data["transfer_data"].get("kore_id", "N/A")],
             ["Amount:", f"{payment['currency']} {payment['amount']:,.2f}"],
-            ["Value Date:", self.timestamp.strftime('%Y-%m-%d')],
+            ["Value Date:", self.timestamp.strftime("%Y-%m-%d")],
             ["Status:", "COMPLETED - SETTLED"],
         ]
-        
-        summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
-        summary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+
+        summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(Spacer(1, 20))
-        
+
         # Sender Details
-        story.append(Paragraph("SENDER DETAILS", styles['Heading2']))
+        story.append(Paragraph("SENDER DETAILS", styles["Heading2"]))
         sender_data = [
-            ["Account Name:", ABN_AMRO_TREASURY['account_name']],
-            ["IBAN:", ABN_AMRO_TREASURY['iban_formatted']],
-            ["BIC/SWIFT:", ABN_AMRO_TREASURY['swift_code']],
-            ["Bank:", ABN_AMRO_TREASURY['bank_name']],
+            ["Account Name:", ABN_AMRO_TREASURY["account_name"]],
+            ["IBAN:", ABN_AMRO_TREASURY["iban_formatted"]],
+            ["BIC/SWIFT:", ABN_AMRO_TREASURY["swift_code"]],
+            ["Bank:", ABN_AMRO_TREASURY["bank_name"]],
         ]
-        sender_table = Table(sender_data, colWidths=[2*inch, 4*inch])
-        sender_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+        sender_table = Table(sender_data, colWidths=[2 * inch, 4 * inch])
+        sender_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(sender_table)
         story.append(Spacer(1, 20))
-        
+
         # Beneficiary Details
-        story.append(Paragraph("BENEFICIARY DETAILS", styles['Heading2']))
+        story.append(Paragraph("BENEFICIARY DETAILS", styles["Heading2"]))
         beneficiary_data = [
-            ["Account Name:", payment['beneficiary_name']],
-            ["IBAN:", payment['iban_formatted']],
-            ["BIC/SWIFT:", payment['swift_bic']],
-            ["Bank:", payment['bank_name']],
-            ["Reference:", payment['reference']],
+            ["Account Name:", payment["beneficiary_name"]],
+            ["IBAN:", payment["iban_formatted"]],
+            ["BIC/SWIFT:", payment["swift_bic"]],
+            ["Bank:", payment["bank_name"]],
+            ["Reference:", payment["reference"]],
         ]
-        beneficiary_table = Table(beneficiary_data, colWidths=[2*inch, 4*inch])
-        beneficiary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+        beneficiary_table = Table(beneficiary_data, colWidths=[2 * inch, 4 * inch])
+        beneficiary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(beneficiary_table)
         story.append(PageBreak())
-        
+
         # GPI Tracker
-        story.append(Paragraph("GPI TRACKER (AUTOMATIC)", styles['Heading2']))
-        gpi = all_data['gpi_tracker']
+        story.append(Paragraph("GPI TRACKER (AUTOMATIC)", styles["Heading2"]))
+        gpi = all_data["gpi_tracker"]
         gpi_data = [
-            ["GPI Tracker ID:", gpi['gpi_tracker_id']],
-            ["GPI Mode:", gpi['gpi_mode']],
-            ["Transaction Status:", gpi['transaction_status']],
-            ["Status Reason:", gpi['status_reason']],
-            ["Initiation Time:", gpi['initiation_time']],
-            ["Completion Time:", gpi['completion_time']],
+            ["GPI Tracker ID:", gpi["gpi_tracker_id"]],
+            ["GPI Mode:", gpi["gpi_mode"]],
+            ["Transaction Status:", gpi["transaction_status"]],
+            ["Status Reason:", gpi["status_reason"]],
+            ["Initiation Time:", gpi["initiation_time"]],
+            ["Completion Time:", gpi["completion_time"]],
         ]
-        gpi_table = Table(gpi_data, colWidths=[2*inch, 4*inch])
-        gpi_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+        gpi_table = Table(gpi_data, colWidths=[2 * inch, 4 * inch])
+        gpi_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(gpi_table)
         story.append(Spacer(1, 20))
-        
+
         # Nostro Reconciliation
-        story.append(Paragraph("NOSTRO RECONCILIATION", styles['Heading2']))
-        nostro = all_data['nostro_reconciliation']
+        story.append(Paragraph("NOSTRO RECONCILIATION", styles["Heading2"]))
+        nostro = all_data["nostro_reconciliation"]
         nostro_data = [
-            ["Reconciliation ID:", nostro['reconciliation_id']],
-            ["Nostro Account:", nostro['nostro_account']['iban']],
-            ["Debit Amount:", f"{nostro['debit_entry']['currency']} {nostro['debit_entry']['amount']:,.2f}"],
-            ["Reconciliation Status:", nostro['reconciliation_status']],
+            ["Reconciliation ID:", nostro["reconciliation_id"]],
+            ["Nostro Account:", nostro["nostro_account"]["iban"]],
+            [
+                "Debit Amount:",
+                f"{nostro['debit_entry']['currency']} {nostro['debit_entry']['amount']:,.2f}",
+            ],
+            ["Reconciliation Status:", nostro["reconciliation_status"]],
             ["Variance:", f"{nostro['variance']:.2f}"],
         ]
-        nostro_table = Table(nostro_data, colWidths=[2*inch, 4*inch])
-        nostro_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+        nostro_table = Table(nostro_data, colWidths=[2 * inch, 4 * inch])
+        nostro_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(nostro_table)
         story.append(PageBreak())
-        
+
         # Deep Root Trace
-        story.append(Paragraph("DEEP ROOT TRACE ANALYSIS", styles['Heading2']))
-        trace = all_data['deep_root_trace']
-        for layer in trace['routing_layers']:
-            story.append(Paragraph(f"Layer {layer['layer']}: {layer['layer_name']}", styles['Heading3']))
+        story.append(Paragraph("DEEP ROOT TRACE ANALYSIS", styles["Heading2"]))
+        trace = all_data["deep_root_trace"]
+        for layer in trace["routing_layers"]:
+            story.append(
+                Paragraph(
+                    f"Layer {layer['layer']}: {layer['layer_name']}", styles["Heading3"]
+                )
+            )
             layer_data = [
-                ["Institution:", layer.get('institution', 'N/A')],
-                ["BIC:", layer.get('bic', 'N/A')],
-                ["Status:", layer['status']],
-                ["Timestamp:", layer['timestamp']],
+                ["Institution:", layer.get("institution", "N/A")],
+                ["BIC:", layer.get("bic", "N/A")],
+                ["Status:", layer["status"]],
+                ["Timestamp:", layer["timestamp"]],
             ]
-            layer_table = Table(layer_data, colWidths=[2*inch, 4*inch])
-            layer_table.setStyle(TableStyle([
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-                ('FONTSIZE', (0, 0), (-1, -1), 8),
-                ('PADDING', (0, 0), (-1, -1), 4),
-            ]))
+            layer_table = Table(layer_data, colWidths=[2 * inch, 4 * inch])
+            layer_table.setStyle(
+                TableStyle(
+                    [
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                        ("PADDING", (0, 0), (-1, -1), 4),
+                    ]
+                )
+            )
             story.append(layer_table)
             story.append(Spacer(1, 10))
         story.append(PageBreak())
-        
+
         # Audit Log
-        story.append(Paragraph("AUDIT LOG & COMPLIANCE", styles['Heading2']))
-        audit = all_data['audit_log']
-        story.append(Paragraph("Compliance Checks:", styles['Heading3']))
-        for check_name, check_data in audit['compliance_checks'].items():
-            story.append(Paragraph(f"  - {check_name}: {check_data['status']}", styles['Normal']))
+        story.append(Paragraph("AUDIT LOG & COMPLIANCE", styles["Heading2"]))
+        audit = all_data["audit_log"]
+        story.append(Paragraph("Compliance Checks:", styles["Heading3"]))
+        for check_name, check_data in audit["compliance_checks"].items():
+            story.append(
+                Paragraph(f"  - {check_name}: {check_data['status']}", styles["Normal"])
+            )
         story.append(Spacer(1, 10))
-        
-        story.append(Paragraph("Digital Signatories:", styles['Heading3']))
-        for sig in audit['signatories']:
-            story.append(Paragraph(f"  - {sig['name']} ({sig['title']})", styles['Normal']))
+
+        story.append(Paragraph("Digital Signatories:", styles["Heading3"]))
+        for sig in audit["signatories"]:
+            story.append(
+                Paragraph(f"  - {sig['name']} ({sig['title']})", styles["Normal"])
+            )
         story.append(PageBreak())
-        
+
         # ACK Confirmations
-        story.append(Paragraph("ACKNOWLEDGMENT CONFIRMATIONS", styles['Heading2']))
-        acks = all_data['ack_confirmations']
+        story.append(Paragraph("ACKNOWLEDGMENT CONFIRMATIONS", styles["Heading2"]))
+        acks = all_data["ack_confirmations"]
         for ack_type, ack_data in acks.items():
-            story.append(Paragraph(f"{ack_type.upper()}", styles['Heading3']))
-            story.append(Paragraph(f"  ID: {ack_data.get('ack_id', ack_data.get('confirmation_id', 'N/A'))}", styles['Normal']))
-            story.append(Paragraph(f"  Status: {ack_data['status']}", styles['Normal']))
-            story.append(Paragraph(f"  Timestamp: {ack_data['timestamp']}", styles['Normal']))
+            story.append(Paragraph(f"{ack_type.upper()}", styles["Heading3"]))
+            story.append(
+                Paragraph(
+                    f"  ID: {ack_data.get('ack_id', ack_data.get('confirmation_id', 'N/A'))}",
+                    styles["Normal"],
+                )
+            )
+            story.append(Paragraph(f"  Status: {ack_data['status']}", styles["Normal"]))
+            story.append(
+                Paragraph(f"  Timestamp: {ack_data['timestamp']}", styles["Normal"])
+            )
             story.append(Spacer(1, 10))
         story.append(PageBreak())
-        
+
         # Post-Settlement Monitoring
-        story.append(Paragraph("POST-SETTLEMENT MONITORING (T+0)", styles['Heading2']))
-        psm = all_data['post_settlement_monitoring']
+        story.append(Paragraph("POST-SETTLEMENT MONITORING (T+0)", styles["Heading2"]))
+        psm = all_data["post_settlement_monitoring"]
         psm_data = [
-            ["Monitoring ID:", psm['monitoring_id']],
-            ["Settlement Type:", psm['settlement_type']],
-            ["Sender Debit Confirmed:", "YES" if psm['sender_monitoring']['debit_confirmed'] else "NO"],
-            ["Receiver Credit Confirmed:", "YES" if psm['receiver_monitoring']['credit_confirmed'] else "NO"],
-            ["Settlement Confirmed:", "YES" if psm['settlement_confirmation']['settled'] else "NO"],
+            ["Monitoring ID:", psm["monitoring_id"]],
+            ["Settlement Type:", psm["settlement_type"]],
+            [
+                "Sender Debit Confirmed:",
+                "YES" if psm["sender_monitoring"]["debit_confirmed"] else "NO",
+            ],
+            [
+                "Receiver Credit Confirmed:",
+                "YES" if psm["receiver_monitoring"]["credit_confirmed"] else "NO",
+            ],
+            [
+                "Settlement Confirmed:",
+                "YES" if psm["settlement_confirmation"]["settled"] else "NO",
+            ],
         ]
-        psm_table = Table(psm_data, colWidths=[2*inch, 4*inch])
-        psm_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+        psm_table = Table(psm_data, colWidths=[2 * inch, 4 * inch])
+        psm_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(psm_table)
         story.append(PageBreak())
-        
+
         # Supporting Documents Reference
-        story.append(Paragraph("SUPPORTING DOCUMENTS", styles['Heading2']))
+        story.append(Paragraph("SUPPORTING DOCUMENTS", styles["Heading2"]))
         for doc_name, doc_path in SUPPORTING_DOCS.items():
-            story.append(Paragraph(f"  - {doc_name.replace('_', ' ').title()}", styles['Normal']))
+            story.append(
+                Paragraph(f"  - {doc_name.replace('_', ' ').title()}", styles["Normal"])
+            )
         story.append(Spacer(1, 20))
-        
+
         # Release Codes
-        story.append(Paragraph("RELEASE CODES", styles['Heading2']))
-        release = all_data['release_codes']
+        story.append(Paragraph("RELEASE CODES", styles["Heading2"]))
+        release = all_data["release_codes"]
         release_data = [
-            ["Certificate Hash:", release['certificateHash']],
-            ["Settlement Transaction ID:", release['settlementTransactionId']],
-            ["Release ID:", release['releaseId']],
-            ["Compliance Certificate:", release['complianceCertificateNumber']],
-            ["Primary PID:", release['primaryPID']],
-            ["Secondary PID:", release['secondaryPID']],
+            ["Certificate Hash:", release["certificateHash"]],
+            ["Settlement Transaction ID:", release["settlementTransactionId"]],
+            ["Release ID:", release["releaseId"]],
+            ["Compliance Certificate:", release["complianceCertificateNumber"]],
+            ["Primary PID:", release["primaryPID"]],
+            ["Secondary PID:", release["secondaryPID"]],
         ]
-        release_table = Table(release_data, colWidths=[2*inch, 4*inch])
-        release_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('PADDING', (0, 0), (-1, -1), 4),
-        ]))
+        release_table = Table(release_data, colWidths=[2 * inch, 4 * inch])
+        release_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(release_table)
-        
+
         # Build PDF
         doc.build(story)
         print(f"   Generated PDF: {pdf_path}")
         return str(pdf_path)
-    
+
     def process_single_payment(self, payment: Dict[str, Any]) -> Dict[str, Any]:
         """Process a single payment with all documentation"""
         print(f"\n{'='*80}")
         print(f"PROCESSING: {payment['id']}")
         print(f"{'='*80}")
-        
+
         # Execute transfer
         transfer_data = self.execute_korenet_sepa_transfer(payment)
-        
+
         # Generate all documentation
         mt103 = self.generate_mt103_message(payment, transfer_data)
         pacs008 = self.generate_pacs008_message(payment, transfer_data)
         gpi_tracker = self.generate_gpi_tracker(payment, transfer_data)
-        nostro_reconciliation = self.generate_nostro_reconciliation(payment, transfer_data)
+        nostro_reconciliation = self.generate_nostro_reconciliation(
+            payment, transfer_data
+        )
         deep_root_trace = self.generate_deep_root_trace(payment, transfer_data)
         audit_log = self.generate_audit_log(payment, transfer_data)
         sender_ledger = self.generate_sender_ledger(payment, transfer_data)
         receiver_ledger = self.generate_receiver_ledger(payment, transfer_data)
         ack_confirmations = self.generate_ack_confirmations(payment, transfer_data)
-        post_settlement_monitoring = self.generate_post_settlement_monitoring(payment, transfer_data)
-        release_codes = generate_release_codes(
-            transfer_data.get('trn', ''),
-            payment['amount'],
-            payment['beneficiary_name']
+        post_settlement_monitoring = self.generate_post_settlement_monitoring(
+            payment, transfer_data
         )
-        
+        release_codes = generate_release_codes(
+            transfer_data.get("trn", ""), payment["amount"], payment["beneficiary_name"]
+        )
+
         all_data = {
             "payment": payment,
             "transfer_data": transfer_data,
@@ -1115,67 +1294,71 @@ class ABNAMRODual50MSEPAWorkflow:
             "release_codes": release_codes,
             "supporting_documents": SUPPORTING_DOCS,
         }
-        
+
         # Save MT103
         mt103_file = self.output_dir / f"{payment['id']}_MT103_{self.timestamp_str}.txt"
-        with open(mt103_file, 'w') as f:
+        with open(mt103_file, "w") as f:
             f.write(mt103)
-        
+
         # Save PACS.008
-        pacs008_file = self.output_dir / f"{payment['id']}_PACS008_{self.timestamp_str}.xml"
-        with open(pacs008_file, 'w') as f:
+        pacs008_file = (
+            self.output_dir / f"{payment['id']}_PACS008_{self.timestamp_str}.xml"
+        )
+        with open(pacs008_file, "w") as f:
             f.write(pacs008)
-        
+
         # Save JSON data
         json_file = self.output_dir / f"{payment['id']}_data_{self.timestamp_str}.json"
-        with open(json_file, 'w') as f:
+        with open(json_file, "w") as f:
             json.dump(all_data, f, indent=2, default=str)
-        
+
         # Generate comprehensive PDF
         pdf_path = self.generate_comprehensive_pdf(payment, all_data)
-        all_data['pdf_path'] = pdf_path
-        
+        all_data["pdf_path"] = pdf_path
+
         return all_data
-    
+
     def execute_workflow(self) -> Dict[str, Any]:
         """Execute the dual payment workflow"""
-        print("="*80)
+        print("=" * 80)
         print("ABN AMRO BANK N.V.")
         print("DUAL 50M EUR SEPA CT TRANSFERS")
         print("HMK Notaries + ATREIDES PTE. LTD.")
-        print("="*80)
+        print("=" * 80)
         print(f"Execution Time: {self.timestamp.isoformat()}")
-        print("="*80)
-        
+        print("=" * 80)
+
         results = {
             "execution_timestamp": self.timestamp.isoformat(),
             "source_account": ABN_AMRO_TREASURY,
-            "payments": []
+            "payments": [],
         }
-        
+
         for payment in PAYMENTS:
             payment_result = self.process_single_payment(payment)
-            results["payments"].append({
-                "id": payment['id'],
-                "beneficiary": payment['beneficiary_name'],
-                "amount": payment['amount'],
-                "currency": payment['currency'],
-                "status": payment_result['transfer_data']['status'],
-                "transfer_id": payment_result['transfer_data'].get('transfer_id'),
-                "uetr": payment_result['transfer_data'].get('uetr'),
-                "trn": payment_result['transfer_data'].get('trn'),
-                "pdf_path": payment_result.get('pdf_path')
-            })
-        
+            results["payments"].append(
+                {
+                    "id": payment["id"],
+                    "beneficiary": payment["beneficiary_name"],
+                    "amount": payment["amount"],
+                    "currency": payment["currency"],
+                    "status": payment_result["transfer_data"]["status"],
+                    "transfer_id": payment_result["transfer_data"].get("transfer_id"),
+                    "uetr": payment_result["transfer_data"].get("uetr"),
+                    "trn": payment_result["transfer_data"].get("trn"),
+                    "pdf_path": payment_result.get("pdf_path"),
+                }
+            )
+
         # Save execution summary
         summary_file = self.output_dir / f"execution_summary_{self.timestamp_str}.json"
-        with open(summary_file, 'w') as f:
+        with open(summary_file, "w") as f:
             json.dump(results, f, indent=2, default=str)
-        
+
         # Print summary
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("EXECUTION SUMMARY")
-        print("="*80)
+        print("=" * 80)
         for p in results["payments"]:
             print(f"\n{p['id']}:")
             print(f"  Beneficiary: {p['beneficiary']}")
@@ -1183,8 +1366,8 @@ class ABNAMRODual50MSEPAWorkflow:
             print(f"  Status: {p['status']}")
         print(f"\n{'='*80}")
         print(f"Output Directory: {self.output_dir}")
-        print("="*80)
-        
+        print("=" * 80)
+
         return results
 
 

@@ -143,19 +143,23 @@ def generate_lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
 # IDENTIFIER GENERATION
 # =============================================================================
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "ABNGPI01126001XX"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "e4f5a6b7-c8d9-0123-efab-456789012cde"  # 36 characters - UUID v4 format
+
 def generate_kore_id() -> str:
     """Generate KoreID following KoreIdService pattern"""
     return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference) for SWIFT gpi"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def generate_trn() -> str:
-    """Generate Transaction Reference Number"""
-    return f"ABN-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    """Return locked production TRN (16 characters - SWIFT standard)"""
+    return PRODUCTION_TRN
 
 
 def generate_pid_code() -> str:

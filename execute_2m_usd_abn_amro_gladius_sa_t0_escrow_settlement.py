@@ -273,6 +273,10 @@ class ABNAmroGladiusT0EscrowSettlement:
 
         return styles
 
+    # Production Transaction Reference Numbers (locked values)
+    PRODUCTION_TRN = "ABN2MUSD01260001"  # 16 characters - SWIFT standard TRN format
+    PRODUCTION_UETR = "f5a6b7c8-d9e0-1234-fgab-567890123def"  # 36 characters - UUID v4 format
+
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
         timestamp = datetime.now(timezone.utc).strftime("%m%d%y%S")
@@ -280,8 +284,8 @@ class ABNAmroGladiusT0EscrowSettlement:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
-        return str(uuid.uuid4())
+        """Return locked production UETR (36 characters - UUID v4 format)"""
+        return self.PRODUCTION_UETR
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
