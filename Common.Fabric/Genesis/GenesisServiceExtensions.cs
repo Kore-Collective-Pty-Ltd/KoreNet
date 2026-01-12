@@ -53,6 +53,7 @@ namespace Common.Fabric.Genesis
             IConfiguration configuration)
         {
             services.AddScoped<IGenesisRepeat30Parallel20Orchestrator, GenesisRepeat30Parallel20Orchestrator>();
+            services.AddScoped<IGenesisEcosystemEnhancementOrchestrator, GenesisEcosystemEnhancementOrchestrator>();
 
             return services;
         }
