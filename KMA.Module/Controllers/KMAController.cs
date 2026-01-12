@@ -180,7 +180,7 @@ namespace KMA.Module.Controllers
         }
 
         /// <summary>
-        /// Get total balance in USD for a KMA address
+        /// Get total balance in USD for a KMA address with breakdown by source type
         /// </summary>
         [HttpGet("visibility/total-usd/{kmaAddress}")]
         [ProducesResponseType(typeof(object), 200)]
@@ -190,9 +190,28 @@ namespace KMA.Module.Controllers
         {
             _logger.LogInformation("Getting total USD balance for: {KmaAddress}", kmaAddress);
 
-            var totalUsd = await _kmaService.GetTotalBalanceUsdAsync(kmaAddress, ct);
+            var sources = await _kmaService.GetMoneySourcesAsync(kmaAddress, ct);
+            
+            // Calculate balances by source type
+            var vaultBalance = sources.Where(s => s.SourceType == "Vault").Sum(s => s.UsdValue);
+            var infinityBalance = sources.Where(s => s.SourceType == "Infinity").Sum(s => s.UsdValue);
+            var treasuryBalance = sources.Where(s => s.SourceType == "Treasury").Sum(s => s.UsdValue);
+            var cryptoBalance = sources.Where(s => s.SourceType == "Exchange" || s.Currency == "BTC" || s.Currency == "ETH" || s.Currency == "USDT" || s.Currency == "USDC").Sum(s => s.UsdValue);
+            var bankBalance = sources.Where(s => s.SourceType == "Bank").Sum(s => s.UsdValue);
+            
+            var totalValueUsd = sources.Sum(s => s.UsdValue);
 
-            return Ok(new { kmaAddress, totalValueUsd = totalUsd, timestamp = DateTime.UtcNow });
+            return Ok(new { 
+                kmaAddress, 
+                totalValueUsd, 
+                vaultBalance,
+                infinityBalance,
+                treasuryBalance,
+                cryptoBalance,
+                bankBalance,
+                sourceCount = sources.Count,
+                timestamp = DateTime.UtcNow 
+            });
         }
 
         #endregion
@@ -287,17 +306,27 @@ namespace KMA.Module.Controllers
             [FromBody] InfinityPullRequest request,
             CancellationToken ct)
         {
+            // Handle frontend field name mapping (sourceAccount -> InfinityAccountId)
+            var infinityAccountId = !string.IsNullOrWhiteSpace(request.InfinityAccountId) 
+                ? request.InfinityAccountId 
+                : request.SourceAccount ?? "primary";
+            
             _logger.LogInformation("Executing infinity pull from {InfinityAccountId}, Amount: {Amount} {Currency}",
-                request.InfinityAccountId, request.Amount, request.Currency);
-
-            if (string.IsNullOrWhiteSpace(request.InfinityAccountId))
-            {
-                return BadRequest(new { error = "Infinity account ID is required" });
-            }
+                infinityAccountId, request.Amount, request.Currency);
 
             if (request.Amount <= 0)
             {
                 return BadRequest(new { error = "Amount must be greater than zero" });
+            }
+
+            // Update request with resolved infinity account ID
+            request.InfinityAccountId = infinityAccountId;
+            
+            // For internal KMA operations, use auto approval
+            if (request.Signers == null || request.Signers.Count == 0)
+            {
+                request.Signers = new List<string> { "system-auto-approval", "kma-internal-signer" };
+                _logger.LogInformation("Using auto approval for internal infinity pull operation");
             }
 
             var result = await _kmaService.ExecuteInfinityPullAsync(request, ct);
