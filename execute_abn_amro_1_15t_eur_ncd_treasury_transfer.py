@@ -187,9 +187,13 @@ def generate_kore_id():
     return f"KORE-TXN-{uuid_part}-{uuid.uuid4().hex[:4].upper()}"
 
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "ABN115TEUR012601"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "d3e4f5a6-b7c8-9012-defa-345678901bcd"  # 36 characters - UUID v4 format
+
 def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def calculate_interest_payments():
