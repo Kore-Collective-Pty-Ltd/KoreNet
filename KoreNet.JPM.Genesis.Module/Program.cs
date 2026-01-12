@@ -50,8 +50,7 @@ builder.Services.AddScoped<ILiquidFieldEngineService, LiquidFieldEngineService>(
 builder.Services.AddScoped<ILiquidityPoolService, LiquidityPoolService>();
 builder.Services.AddScoped<IFieldDynamicsService, FieldDynamicsService>();
 
-// Rail Symmetry Simulator Services
-builder.Services.AddScoped<IRailSymmetrySimulatorService, RailSymmetrySimulatorService>();
+// Rail Symmetry Services - PRODUCTION ONLY (no simulator)
 builder.Services.AddScoped<ISymmetryValidationService, SymmetryValidationService>();
 builder.Services.AddScoped<IRailBalancingService, RailBalancingService>();
 

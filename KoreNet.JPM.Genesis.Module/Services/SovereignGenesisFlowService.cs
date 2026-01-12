@@ -25,12 +25,17 @@ public record SovereignGenesisFlowRequest(string RequesterId, string FlowType, D
 public record SovereignGenesisStepRequest(string FlowId, int StepNumber, Dictionary<string, object> StepParameters);
 public record GenesisFlowStep(int StepNumber, string StepName, string Category, string Description, string[] Dependencies, string[] Outputs);
 
+/// <summary>
+/// PRODUCTION ONLY - Sovereign Genesis Flow Service
+/// No simulation services - uses real validation and balancing services
+/// </summary>
 public class SovereignGenesisFlowService : ISovereignGenesisFlowService
 {
     private readonly ILogger<SovereignGenesisFlowService> _logger;
     private readonly IGenesisGatewayService _gatewayService;
     private readonly ILiquidFieldEngineService _liquidFieldService;
-    private readonly IRailSymmetrySimulatorService _railSymmetryService;
+    private readonly ISymmetryValidationService _symmetryValidationService;
+    private readonly IRailBalancingService _railBalancingService;
     private readonly IGenesisLedgerOracleService _ledgerOracleService;
     private readonly IRegulatorMultiframeService _regulatorMultiframeService;
     private readonly IIdentityExtrusionEngineService _identityExtrusionService;
@@ -42,7 +47,8 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
         ILogger<SovereignGenesisFlowService> logger,
         IGenesisGatewayService gatewayService,
         ILiquidFieldEngineService liquidFieldService,
-        IRailSymmetrySimulatorService railSymmetryService,
+        ISymmetryValidationService symmetryValidationService,
+        IRailBalancingService railBalancingService,
         IGenesisLedgerOracleService ledgerOracleService,
         IRegulatorMultiframeService regulatorMultiframeService,
         IIdentityExtrusionEngineService identityExtrusionService,
@@ -51,7 +57,8 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
         _logger = logger;
         _gatewayService = gatewayService;
         _liquidFieldService = liquidFieldService;
-        _railSymmetryService = railSymmetryService;
+        _symmetryValidationService = symmetryValidationService;
+        _railBalancingService = railBalancingService;
         _ledgerOracleService = ledgerOracleService;
         _regulatorMultiframeService = regulatorMultiframeService;
         _identityExtrusionService = identityExtrusionService;
