@@ -300,6 +300,8 @@ namespace KMA.Module.Models
         public string TreasuryId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
+        public string TargetCurrency { get; set; } = string.Empty; // For currency conversion on pull
+        public string DestinationType { get; set; } = "direct"; // direct, holding, escrow
         public string DestinationVaultId { get; set; } = string.Empty;
         public string Purpose { get; set; } = string.Empty;
         public string Justification { get; set; } = string.Empty;
@@ -314,6 +316,10 @@ namespace KMA.Module.Models
         public string TreasuryId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
+        public decimal? ConvertedAmount { get; set; } // Amount after FX conversion
+        public string TargetCurrency { get; set; } = string.Empty; // Target currency after conversion
+        public decimal? FxRate { get; set; } // FX rate used for conversion
+        public string HoldingVaultId { get; set; } = string.Empty; // Interim holding vault ID if used
         public string DestinationVaultId { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string TraceId { get; set; } = string.Empty;
