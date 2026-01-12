@@ -580,6 +580,13 @@
             <button class="btn btn-secondary" onclick="openConvertModal()">Convert to Crypto</button>
         </div>
         
+        <h2 class="section-title">Link Accounts</h2>
+        <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="openLinkBankModal()">Link Bank Account</button>
+            <button class="btn btn-secondary" onclick="openLinkWalletModal()">Link Wallet</button>
+            <button class="btn btn-secondary" onclick="openLinkVaultModal()">Link Vault</button>
+        </div>
+        
         <h2 class="section-title">Core Features</h2>
         <div class="features-grid">
             <div class="feature-card" onclick="openVisibility()">
@@ -766,11 +773,20 @@
                 </select>
             </div>
             <div class="form-group">
+                <label>Pull Type</label>
+                <select id="infinityPullType">
+                    <option value="fiat">Fiat Currency</option>
+                    <option value="crypto">Crypto Drawing</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label>Destination</label>
                 <select id="infinityDestination">
                     <option value="vault">Primary Vault</option>
                     <option value="bank">Linked Bank Account</option>
-                    <option value="crypto">Crypto Wallet</option>
+                    <option value="wallet">Crypto Wallet</option>
+                    <option value="treasury">Treasury Account</option>
+                    <option value="infinity">Another Infinity Account</option>
                 </select>
             </div>
             <div class="modal-actions">
@@ -817,6 +833,15 @@
                 <label>Purpose</label>
                 <input type="text" id="treasuryPurpose" placeholder="Reason for treasury pull">
             </div>
+            <div class="form-group">
+                <label>Destination</label>
+                <select id="treasuryDestination">
+                    <option value="vault">Primary Vault</option>
+                    <option value="bank">Linked Bank Account</option>
+                    <option value="wallet">Crypto Wallet</option>
+                    <option value="infinity">Infinity Account</option>
+                </select>
+            </div>
             <div class="modal-actions">
                 <button class="btn btn-secondary" onclick="closeModal('treasuryPullModal')">Cancel</button>
                 <button class="btn btn-primary" onclick="executeTreasuryPull()">Request Pull</button>
@@ -829,12 +854,26 @@
         <div class="modal-content">
             <h2 class="modal-title">Convert to Crypto</h2>
             <div class="form-group">
+                <label>Source of Funds</label>
+                <select id="convertSource">
+                    <option value="vault">Vault</option>
+                    <option value="infinity">Infinity Account</option>
+                    <option value="treasury">Treasury</option>
+                    <option value="wallet">Crypto Wallet</option>
+                    <option value="bank">Bank Account</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label>From Currency</label>
                 <select id="convertFrom">
                     <option value="USD">USD - US Dollar</option>
                     <option value="EUR">EUR - Euro</option>
                     <option value="GBP">GBP - British Pound</option>
                     <option value="ZAR">ZAR - South African Rand</option>
+                    <option value="BTC">BTC - Bitcoin</option>
+                    <option value="ETH">ETH - Ethereum</option>
+                    <option value="USDT">USDT - Tether</option>
+                    <option value="USDC">USDC - USD Coin</option>
                 </select>
             </div>
             <div class="form-group">
@@ -865,6 +904,146 @@
             <div class="modal-actions">
                 <button class="btn btn-secondary" onclick="closeModal('convertModal')">Cancel</button>
                 <button class="btn btn-primary" onclick="executeConversion()">Get Quote</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Link Bank Account Modal -->
+    <div class="modal" id="linkBankModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Link Bank Account</h2>
+            <p style="color: #888; margin-bottom: 20px;">Connect your bank account to enable direct transfers and funding.</p>
+            <div class="form-group">
+                <label>Bank Name</label>
+                <select id="bankName">
+                    <option value="barclays">Barclays</option>
+                    <option value="standardbank">Standard Bank</option>
+                    <option value="fnb">First National Bank (FNB)</option>
+                    <option value="absa">ABSA</option>
+                    <option value="nedbank">Nedbank</option>
+                    <option value="capitec">Capitec</option>
+                    <option value="investec">Investec</option>
+                    <option value="hsbc">HSBC</option>
+                    <option value="jpmorgan">JP Morgan</option>
+                    <option value="wellsfargo">Wells Fargo</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Account Holder Name</label>
+                <input type="text" id="bankAccountHolder" placeholder="Full name on account">
+            </div>
+            <div class="form-group">
+                <label>Account Number / IBAN</label>
+                <input type="text" id="bankAccountNumber" placeholder="Account number or IBAN">
+            </div>
+            <div class="form-group">
+                <label>SWIFT / BIC Code</label>
+                <input type="text" id="bankSwiftCode" placeholder="e.g., BARCGB2L">
+            </div>
+            <div class="form-group">
+                <label>Account Currency</label>
+                <select id="bankCurrency">
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - British Pound</option>
+                    <option value="ZAR">ZAR - South African Rand</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('linkBankModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="linkBankAccount()">Link Account</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Link Wallet Modal -->
+    <div class="modal" id="linkWalletModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Link Crypto Wallet</h2>
+            <p style="color: #888; margin-bottom: 20px;">Connect your crypto wallet for seamless crypto transfers and conversions.</p>
+            <div class="form-group">
+                <label>Wallet Type</label>
+                <select id="walletType">
+                    <option value="metamask">MetaMask</option>
+                    <option value="trustwallet">Trust Wallet</option>
+                    <option value="ledger">Ledger Hardware Wallet</option>
+                    <option value="trezor">Trezor Hardware Wallet</option>
+                    <option value="coinbase">Coinbase Wallet</option>
+                    <option value="phantom">Phantom (Solana)</option>
+                    <option value="custom">Custom Wallet Address</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Blockchain Network</label>
+                <select id="walletNetwork">
+                    <option value="ethereum">Ethereum (ERC-20)</option>
+                    <option value="bitcoin">Bitcoin</option>
+                    <option value="bsc">Binance Smart Chain (BEP-20)</option>
+                    <option value="polygon">Polygon</option>
+                    <option value="solana">Solana</option>
+                    <option value="tron">Tron (TRC-20)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Wallet Address</label>
+                <input type="text" id="walletAddress" placeholder="0x... or bc1... or T...">
+            </div>
+            <div class="form-group">
+                <label>Wallet Label (Optional)</label>
+                <input type="text" id="walletLabel" placeholder="e.g., My Main Wallet">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('linkWalletModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="linkWallet()">Link Wallet</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Link Vault Modal -->
+    <div class="modal" id="linkVaultModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Link Vault</h2>
+            <p style="color: #888; margin-bottom: 20px;">Connect an existing KoreNet vault or create a new one.</p>
+            <div class="form-group">
+                <label>Vault Action</label>
+                <select id="vaultAction" onchange="toggleVaultFields()">
+                    <option value="link">Link Existing Vault</option>
+                    <option value="create">Create New Vault</option>
+                </select>
+            </div>
+            <div class="form-group" id="existingVaultGroup">
+                <label>Vault ID</label>
+                <input type="text" id="existingVaultId" placeholder="Enter vault ID to link">
+            </div>
+            <div class="form-group" id="newVaultNameGroup" style="display: none;">
+                <label>Vault Name</label>
+                <input type="text" id="newVaultName" placeholder="e.g., Primary Savings Vault">
+            </div>
+            <div class="form-group">
+                <label>Vault Type</label>
+                <select id="vaultType">
+                    <option value="personal">Personal Vault</option>
+                    <option value="business">Business Vault</option>
+                    <option value="institutional">Institutional Vault</option>
+                    <option value="sovereign">Sovereign Vault</option>
+                    <option value="escrow">Escrow Vault</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Primary Currency</label>
+                <select id="vaultCurrency">
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - British Pound</option>
+                    <option value="ZAR">ZAR - South African Rand</option>
+                    <option value="BTC">BTC - Bitcoin</option>
+                    <option value="ETH">ETH - Ethereum</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('linkVaultModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="linkVault()">Link Vault</button>
             </div>
         </div>
     </div>
@@ -1024,6 +1203,24 @@
             document.getElementById('convertModal').classList.add('active');
         }
         
+        function openLinkBankModal() {
+            document.getElementById('linkBankModal').classList.add('active');
+        }
+        
+        function openLinkWalletModal() {
+            document.getElementById('linkWalletModal').classList.add('active');
+        }
+        
+        function openLinkVaultModal() {
+            document.getElementById('linkVaultModal').classList.add('active');
+        }
+        
+        function toggleVaultFields() {
+            const action = document.getElementById('vaultAction').value;
+            document.getElementById('existingVaultGroup').style.display = action === 'link' ? 'block' : 'none';
+            document.getElementById('newVaultNameGroup').style.display = action === 'create' ? 'block' : 'none';
+        }
+        
         function closeModal(modalId) {
             document.getElementById(modalId).classList.remove('active');
         }
@@ -1071,6 +1268,7 @@
             const customAccount = document.getElementById('infinityCustomAccount').value;
             const amount = document.getElementById('infinityAmount').value;
             const currency = document.getElementById('infinityCurrency').value;
+            const pullType = document.getElementById('infinityPullType').value;
             const destination = document.getElementById('infinityDestination').value;
             
             if (!amount) {
@@ -1094,13 +1292,15 @@
                         sourceAccount: accountId,
                         amount: parseFloat(amount),
                         currency: currency,
+                        pullType: pullType,
                         destination: destination
                     })
                 });
                 
                 const data = await response.json();
                 if (data.success) {
-                    alert('Infinity pull successful! Funds available immediately (T+0).');
+                    const pullTypeMsg = pullType === 'crypto' ? 'Crypto drawing' : 'Fiat pull';
+                    alert(`${pullTypeMsg} successful! Funds available immediately (T+0).`);
                     closeModal('infinityPullModal');
                     loadMoneyVisibility();
                 } else {
@@ -1117,6 +1317,7 @@
             const amount = document.getElementById('treasuryAmount').value;
             const currency = document.getElementById('treasuryCurrency').value;
             const purpose = document.getElementById('treasuryPurpose').value;
+            const destination = document.getElementById('treasuryDestination').value;
             
             if (!amount || !purpose) {
                 alert('Please fill in all required fields');
@@ -1140,7 +1341,8 @@
                         treasuryAccount: treasuryId,
                         amount: parseFloat(amount),
                         currency: currency,
-                        purpose: purpose
+                        purpose: purpose,
+                        destination: destination
                     })
                 });
                 
@@ -1148,6 +1350,7 @@
                 if (data.success) {
                     alert('Treasury pull request submitted. Awaiting multi-signature approval.');
                     closeModal('treasuryPullModal');
+                    loadMoneyVisibility();
                 } else {
                     alert('Treasury pull failed: ' + (data.error || 'Unknown error'));
                 }
@@ -1157,6 +1360,7 @@
         }
         
         async function executeConversion() {
+            const source = document.getElementById('convertSource').value;
             const fromCurrency = document.getElementById('convertFrom').value;
             const amount = document.getElementById('convertAmount').value;
             const toCrypto = document.getElementById('convertTo').value;
@@ -1172,6 +1376,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
+                        source: source,
                         fromCurrency: fromCurrency,
                         toCurrency: toCrypto,
                         amount: parseFloat(amount),
@@ -1228,6 +1433,127 @@
         
         function openCompliance() {
             window.open('/swagger#/KMA/post_api_kma_compliance_verify', '_blank');
+        }
+        
+        async function linkBankAccount() {
+            const bankName = document.getElementById('bankName').value;
+            const accountHolder = document.getElementById('bankAccountHolder').value;
+            const accountNumber = document.getElementById('bankAccountNumber').value;
+            const swiftCode = document.getElementById('bankSwiftCode').value;
+            const currency = document.getElementById('bankCurrency').value;
+            
+            if (!accountHolder || !accountNumber) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/accounts/link-bank`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        kmaAddress: document.getElementById('kmaAddress').textContent,
+                        bankName: bankName,
+                        accountHolder: accountHolder,
+                        accountNumber: accountNumber,
+                        swiftCode: swiftCode,
+                        currency: currency
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Bank account linked successfully!');
+                    closeModal('linkBankModal');
+                    loadMoneyVisibility();
+                } else {
+                    alert('Failed to link bank account: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Failed to link bank account: ' + error.message);
+            }
+        }
+        
+        async function linkWallet() {
+            const walletType = document.getElementById('walletType').value;
+            const network = document.getElementById('walletNetwork').value;
+            const address = document.getElementById('walletAddress').value;
+            const label = document.getElementById('walletLabel').value;
+            
+            if (!address) {
+                alert('Please enter a wallet address');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/accounts/link-wallet`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        kmaAddress: document.getElementById('kmaAddress').textContent,
+                        walletType: walletType,
+                        network: network,
+                        address: address,
+                        label: label
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Crypto wallet linked successfully!');
+                    closeModal('linkWalletModal');
+                    loadMoneyVisibility();
+                } else {
+                    alert('Failed to link wallet: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Failed to link wallet: ' + error.message);
+            }
+        }
+        
+        async function linkVault() {
+            const action = document.getElementById('vaultAction').value;
+            const existingVaultId = document.getElementById('existingVaultId').value;
+            const newVaultName = document.getElementById('newVaultName').value;
+            const vaultType = document.getElementById('vaultType').value;
+            const currency = document.getElementById('vaultCurrency').value;
+            
+            if (action === 'link' && !existingVaultId) {
+                alert('Please enter a vault ID to link');
+                return;
+            }
+            
+            if (action === 'create' && !newVaultName) {
+                alert('Please enter a name for the new vault');
+                return;
+            }
+            
+            try {
+                const endpoint = action === 'link' ? `${API_BASE}/accounts/link-vault` : `${API_BASE}/accounts/create-vault`;
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        kmaAddress: document.getElementById('kmaAddress').textContent,
+                        vaultId: action === 'link' ? existingVaultId : null,
+                        vaultName: action === 'create' ? newVaultName : null,
+                        vaultType: vaultType,
+                        currency: currency
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    const msg = action === 'link' ? 'Vault linked successfully!' : 'New vault created and linked successfully!';
+                    alert(msg);
+                    closeModal('linkVaultModal');
+                    loadMoneyVisibility();
+                } else {
+                    alert('Failed to ' + action + ' vault: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Failed to ' + action + ' vault: ' + error.message);
+            }
         }
         
         // Close modal on outside click
