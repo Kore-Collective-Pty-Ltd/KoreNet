@@ -116,6 +116,7 @@ class SimpleTradeKYCOKXGenerator:
             "KoreTitle",
             parent=self.styles["Heading1"],
             fontSize=24,
+            spaceBefore=20,
             spaceAfter=20,
             alignment=TA_CENTER,
             textColor=colors.white,
@@ -254,12 +255,12 @@ class SimpleTradeKYCOKXGenerator:
         letterhead_table = Table(letterhead_data, colWidths=[6*inch])
         letterhead_table.setStyle(TableStyle([
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
         ]))
         
         elements.append(letterhead_table)
-        elements.append(Spacer(1, 15))
+        elements.append(Spacer(1, 20))
         
         line_data = [[""]]
         line_table = Table(line_data, colWidths=[6.5*inch])
@@ -267,7 +268,7 @@ class SimpleTradeKYCOKXGenerator:
             ('LINEBELOW', (0, 0), (-1, -1), 2, self.kore_gold),
         ]))
         elements.append(line_table)
-        elements.append(Spacer(1, 30))
+        elements.append(Spacer(1, 50))
         
         return elements
 
@@ -555,81 +556,105 @@ class SimpleTradeKYCOKXGenerator:
         section_elements.append(Paragraph(intro_text, self.normal_style))
         section_elements.append(Spacer(1, 15))
         
-        section_elements.append(Paragraph("<b>Ethereum / EVM Compatible Networks</b>", self.subheader_style))
+        cell_style = ParagraphStyle(
+            "WalletCell",
+            parent=self.styles["Normal"],
+            fontSize=8,
+            leading=10,
+            textColor=colors.black,
+        )
+        
+        addr_style = ParagraphStyle(
+            "AddressCell",
+            parent=self.styles["Normal"],
+            fontSize=8,
+            leading=10,
+            fontName="Courier",
+            textColor=colors.black,
+            wordWrap='CJK',
+        )
+        
+        header_style = ParagraphStyle(
+            "WalletHeader",
+            parent=self.styles["Normal"],
+            fontSize=8,
+            leading=10,
+            fontName="Helvetica-Bold",
+            textColor=colors.white,
+        )
+        
+        evm_elements = []
+        evm_elements.append(Paragraph("<b>Ethereum / EVM Compatible Networks</b>", self.subheader_style))
         
         evm_data = [
-            ["Network", "Token(s)", "Address"],
-            ["Ethereum", "ETH, USDC, USDT (ERC20)", "0x297bd6ce9c36451955e04ee8b5944a3f8301679b"],
-            ["BNB Chain", "USDT (BEP20)", "0x297bd6ce9c36451955e04ee8b5944a3f8301679b"],
+            [Paragraph("Network", header_style), Paragraph("Token(s)", header_style), Paragraph("Address", header_style)],
+            [Paragraph("Ethereum", cell_style), Paragraph("ETH, USDC, USDT (ERC20)", cell_style), Paragraph("0x297bd6ce9c36451955e04ee8b5944a3f8301679b", addr_style)],
+            [Paragraph("BNB Chain", cell_style), Paragraph("USDT (BEP20)", cell_style), Paragraph("0x297bd6ce9c36451955e04ee8b5944a3f8301679b", addr_style)],
         ]
         
         evm_table = Table(evm_data, colWidths=[1.2*inch, 1.8*inch, 3.5*inch])
         evm_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), self.okx_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (2, 1), (2, -1), 'Courier'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
             ('LEFTPADDING', (0, 0), (-1, -1), 5),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
         
-        section_elements.append(evm_table)
-        section_elements.append(Spacer(1, 15))
+        evm_elements.append(evm_table)
+        evm_elements.append(Spacer(1, 15))
+        section_elements.append(KeepTogether(evm_elements))
         
-        section_elements.append(Paragraph("<b>Bitcoin Network</b>", self.subheader_style))
+        btc_elements = []
+        btc_elements.append(Paragraph("<b>Bitcoin Network</b>", self.subheader_style))
         
         btc_data = [
-            ["Address Type", "Address"],
-            ["Native SegWit (bc1q...)", "bc1quxpm4u8zyh64n6exelhkr0h85u8ncjn96fszgx"],
-            ["Legacy (1...)", "1BQvfNCVoRkhjeTTnQKcTm5dLDtVAqXPXL"],
-            ["Taproot (bc1p...)", "bc1p4d4362y5llpm7qj9j6jmg0dnq4axm0hmnelpx3hrvte5gz5kpq7s3ea0s9"],
+            [Paragraph("Address Type", header_style), Paragraph("Address", header_style)],
+            [Paragraph("Native SegWit (bc1q...)", cell_style), Paragraph("bc1quxpm4u8zyh64n6exelhkr0h85u8ncjn96fszgx", addr_style)],
+            [Paragraph("Legacy (1...)", cell_style), Paragraph("1BQvfNCVoRkhjeTTnQKcTm5dLDtVAqXPXL", addr_style)],
+            [Paragraph("Taproot (bc1p...)", cell_style), Paragraph("bc1p4d4362y5llpm7qj9j6jmg0dnq4axm0hmnelpx3hrvte5gz5kpq7s3ea0s9", addr_style)],
         ]
         
         btc_table = Table(btc_data, colWidths=[1.8*inch, 4.7*inch])
         btc_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.96, 0.58, 0.11)),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 1), (1, -1), 'Courier'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
             ('LEFTPADDING', (0, 0), (-1, -1), 5),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
         
-        section_elements.append(btc_table)
-        section_elements.append(Spacer(1, 15))
+        btc_elements.append(btc_table)
+        btc_elements.append(Spacer(1, 15))
+        section_elements.append(KeepTogether(btc_elements))
         
-        section_elements.append(Paragraph("<b>Other Networks</b>", self.subheader_style))
+        other_elements = []
+        other_elements.append(Paragraph("<b>Other Networks</b>", self.subheader_style))
         
         other_data = [
-            ["Network", "Token", "Address"],
-            ["Solana", "USDT", "6nusaZHG1ea6EMxmhPyYpUKBZvZTEAavPezqbTJAQDyM"],
-            ["TRON", "USDT (TRC20)", "TSHM6kwyh9EGA7HQZ15FQDb8t4BP4UPBhU"],
+            [Paragraph("Network", header_style), Paragraph("Token", header_style), Paragraph("Address", header_style)],
+            [Paragraph("Solana", cell_style), Paragraph("USDT", cell_style), Paragraph("6nusaZHG1ea6EMxmhPyYpUKBZvZTEAavPezqbTJAQDyM", addr_style)],
+            [Paragraph("TRON", cell_style), Paragraph("USDT (TRC20)", cell_style), Paragraph("TSHM6kwyh9EGA7HQZ15FQDb8t4BP4UPBhU", addr_style)],
         ]
         
         other_table = Table(other_data, colWidths=[1.2*inch, 1.3*inch, 4*inch])
         other_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.2, 0.8, 0.6)),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (2, 1), (2, -1), 'Courier'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
             ('LEFTPADDING', (0, 0), (-1, -1), 5),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
         
-        section_elements.append(other_table)
-        section_elements.append(Spacer(1, 20))
+        other_elements.append(other_table)
+        other_elements.append(Spacer(1, 20))
+        section_elements.append(KeepTogether(other_elements))
         
         return section_elements
 
