@@ -289,162 +289,6 @@ namespace JPM.Module.Models
 
     #endregion
 
-    #region Sandbox Models
-
-    /// <summary>
-    /// JPM Sandbox configuration
-    /// </summary>
-    public class JpmSandboxConfig
-    {
-        public string SandboxId { get; set; } = string.Empty;
-        public string Environment { get; set; } = "SANDBOX";
-        // PRODUCTION: Simulation flags default to false - must be explicitly enabled for sandbox environments only
-        public bool EnableLedgerSimulation { get; set; } = false;
-        public bool EnableNostroVostroMirror { get; set; } = true;
-        public bool EnableStuckLedgerDiagnostics { get; set; } = true;
-        // PRODUCTION: Callback simulation defaults to false - must be explicitly enabled for sandbox environments only
-        public bool EnableCallbackSimulation { get; set; } = false;
-        public bool EnableTraceLogging { get; set; } = true;
-        public int SimulatedLatencyMs { get; set; } = 100;
-        public decimal SimulatedFailureRate { get; set; } = 0.0m; // 0% failure in production
-        public Dictionary<string, decimal> AccountBalances { get; set; } = new();
-        public List<string> EnabledFeatures { get; set; } = new();
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    }
-
-    /// <summary>
-    /// Sandbox ledger entry
-    /// </summary>
-    public class SandboxLedgerEntry
-    {
-        public string AccountId { get; set; } = string.Empty;
-        public string AccountType { get; set; } = string.Empty; // NOSTRO, VOSTRO, INTERNAL
-        public string TransactionId { get; set; } = string.Empty;
-        public decimal DebitAmount { get; set; }
-        public decimal CreditAmount { get; set; }
-        public string Currency { get; set; } = "USD";
-        public decimal RunningBalance { get; set; }
-        public string Narrative { get; set; } = string.Empty;
-        public string ValueDate { get; set; } = string.Empty;
-        public string BookingDate { get; set; } = string.Empty;
-        public string Status { get; set; } = "POSTED"; // PENDING, POSTED, REVERSED
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public Dictionary<string, object> Metadata { get; set; } = new();
-    }
-
-    /// <summary>
-    /// Nostro/Vostro account mirror
-    /// </summary>
-    public class NostroVostroMirror
-    {
-        public string NostroAccountId { get; set; } = string.Empty;
-        public string VostroAccountId { get; set; } = string.Empty;
-        public string CorrespondentBank { get; set; } = string.Empty;
-        public string CorrespondentBIC { get; set; } = string.Empty;
-        public string Currency { get; set; } = "USD";
-        public decimal NostroBalance { get; set; }
-        public decimal VostroBalance { get; set; }
-        public decimal ExpectedBalance { get; set; }
-        public decimal Variance { get; set; }
-        public string ReconciliationStatus { get; set; } = "MATCHED"; // MATCHED, VARIANCE, PENDING
-        public DateTime LastReconciled { get; set; } = DateTime.UtcNow;
-        public List<NostroVostroTransaction> PendingTransactions { get; set; } = new();
-    }
-
-    public class NostroVostroTransaction
-    {
-        public string TransactionId { get; set; } = string.Empty;
-        public string Direction { get; set; } = string.Empty; // INBOUND, OUTBOUND
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = "USD";
-        public string Status { get; set; } = string.Empty;
-        public DateTime ValueDate { get; set; }
-        public string Reference { get; set; } = string.Empty;
-    }
-
-    /// <summary>
-    /// Stuck ledger diagnostic result
-    /// </summary>
-    public class StuckLedgerDiagnostic
-    {
-        public string DiagnosticId { get; set; } = string.Empty;
-        public string TransactionId { get; set; } = string.Empty;
-        public string StuckReason { get; set; } = string.Empty;
-        public string StuckLocation { get; set; } = string.Empty;
-        public TimeSpan StuckDuration { get; set; }
-        public string RecommendedAction { get; set; } = string.Empty;
-        public bool CanForceRelease { get; set; }
-        public List<string> BlockingConditions { get; set; } = new();
-        public List<string> RequiredApprovals { get; set; } = new();
-        public Dictionary<string, object> DiagnosticData { get; set; } = new();
-        public DateTime DiagnosedAt { get; set; } = DateTime.UtcNow;
-    }
-
-    /// <summary>
-    /// Forced release request
-    /// </summary>
-    public class ForcedReleaseRequest
-    {
-        public string TransactionId { get; set; } = string.Empty;
-        public string DiagnosticId { get; set; } = string.Empty;
-        public string Reason { get; set; } = string.Empty;
-        public string AuthorizedBy { get; set; } = string.Empty;
-        public List<string> Approvers { get; set; } = new();
-        public bool BypassComplianceCheck { get; set; } = false;
-        public bool BypassBalanceCheck { get; set; } = false;
-        public string OverrideCode { get; set; } = string.Empty;
-        public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
-    }
-
-    /// <summary>
-    /// Forced release result
-    /// </summary>
-    public class ForcedReleaseResult
-    {
-        public bool Success { get; set; }
-        public string TransactionId { get; set; } = string.Empty;
-        public string ReleaseId { get; set; } = string.Empty;
-        public string NewStatus { get; set; } = string.Empty;
-        public string Message { get; set; } = string.Empty;
-        public List<string> ActionsPerformed { get; set; } = new();
-        public DateTime ReleasedAt { get; set; } = DateTime.UtcNow;
-        public string AuditTrailId { get; set; } = string.Empty;
-    }
-
-    /// <summary>
-    /// Sandbox callback event
-    /// </summary>
-    public class SandboxCallback
-    {
-        public string CallbackId { get; set; } = string.Empty;
-        public string EventType { get; set; } = string.Empty;
-        public string TransactionId { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public string CallbackUrl { get; set; } = string.Empty;
-        public Dictionary<string, object> Payload { get; set; } = new();
-        public int RetryCount { get; set; }
-        public string DeliveryStatus { get; set; } = "PENDING"; // PENDING, DELIVERED, FAILED
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? DeliveredAt { get; set; }
-    }
-
-    /// <summary>
-    /// Sandbox trace log entry
-    /// </summary>
-    public class SandboxTraceLog
-    {
-        public string TransactionId { get; set; } = string.Empty;
-        public string Operation { get; set; } = string.Empty;
-        public string Component { get; set; } = string.Empty;
-        public string Level { get; set; } = "INFO"; // DEBUG, INFO, WARN, ERROR
-        public string Message { get; set; } = string.Empty;
-        public Dictionary<string, object> Data { get; set; } = new();
-        public TimeSpan Duration { get; set; }
-        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    }
-
-    #endregion
-
     #region API Request/Response Models
 
     public class JpmPaymentRequest
@@ -498,22 +342,9 @@ namespace JPM.Module.Models
         public string? Error { get; set; }
     }
 
-    public class JpmSandboxRequest
-    {
-        public string Operation { get; set; } = string.Empty; // CREATE, RESET, CONFIGURE
-        public JpmSandboxConfig? Config { get; set; }
-        public Dictionary<string, decimal>? InitialBalances { get; set; }
-    }
-
-    public class JpmSandboxResponse
-    {
-        public bool Success { get; set; }
-        public string SandboxId { get; set; } = string.Empty;
-        public JpmSandboxConfig? Config { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public string? Error { get; set; }
-    }
-
+    /// <summary>
+    /// PRODUCTION diagnostic request for transaction analysis
+    /// </summary>
     public class JpmDiagnosticRequest
     {
         public string TransactionId { get; set; } = string.Empty;
@@ -522,12 +353,19 @@ namespace JPM.Module.Models
         public bool IncludeComplianceCheck { get; set; } = true;
     }
 
+    /// <summary>
+    /// PRODUCTION diagnostic response with real ledger data
+    /// </summary>
     public class JpmDiagnosticResponse
     {
         public bool Success { get; set; }
-        public StuckLedgerDiagnostic? Diagnostic { get; set; }
-        public NostroVostroMirror? NostroVostroStatus { get; set; }
-        public List<SandboxLedgerEntry>? LedgerEntries { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public string DiagnosticStatus { get; set; } = string.Empty;
+        public string StuckReason { get; set; } = string.Empty;
+        public string RecommendedAction { get; set; } = string.Empty;
+        public Dictionary<string, object> LedgerAnalysis { get; set; } = new();
+        public Dictionary<string, object> NostroVostroStatus { get; set; } = new();
+        public Dictionary<string, object> ComplianceStatus { get; set; } = new();
         public string? Error { get; set; }
     }
 
