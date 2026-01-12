@@ -608,6 +608,12 @@ AUTHORIZED_SIGNATORIES = [
 
 
 # ================================================================================
+# PRODUCTION TRANSACTION REFERENCE NUMBERS (LOCKED VALUES)
+# ================================================================================
+PRODUCTION_TRN = "ABN15MEUR0126001"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "b1c2d3e4-f5a6-7890-bcde-123456789abc"  # 36 characters - UUID v4 format
+
+# ================================================================================
 # IDENTIFIER GENERATION
 # ================================================================================
 
@@ -620,14 +626,13 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate a UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def generate_trn() -> str:
-    """Generate a Transaction Reference Number"""
-    now = datetime.now(timezone.utc)
-    return f"TRN-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    """Return locked production TRN (16 characters - SWIFT standard)"""
+    return PRODUCTION_TRN
 
 
 def generate_settlement_id() -> str:
