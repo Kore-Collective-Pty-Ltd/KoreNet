@@ -238,6 +238,15 @@ namespace KMA.Module.Services
                         timestamp = DateTime.UtcNow
                     });
 
+                    // Record the treasury pull for balance tracking and activity history
+                    MoneyVisibilityService.RecordTreasuryPull(
+                        request.TreasuryId ?? "main",
+                        request.Amount,
+                        request.Currency,
+                        koreId,
+                        request.Purpose ?? "Treasury Pull"
+                    );
+
                     return new TreasuryPullResult
                     {
                         Success = true,
@@ -311,6 +320,15 @@ namespace KMA.Module.Services
                         traceId,
                         timestamp = DateTime.UtcNow
                     });
+
+                    // Record the treasury pull for balance tracking and activity history
+                    MoneyVisibilityService.RecordTreasuryPull(
+                        request.TreasuryId ?? "main",
+                        request.Amount,
+                        request.Currency,
+                        koreId,
+                        request.Purpose ?? "Treasury Pull"
+                    );
 
                     return new TreasuryPullResult
                     {
