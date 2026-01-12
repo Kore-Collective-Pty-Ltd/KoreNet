@@ -490,6 +490,155 @@ namespace KMA.Module.Controllers
 
         #endregion
 
+        #region Account Linking
+
+        /// <summary>
+        /// Link a bank account to KMA address
+        /// </summary>
+        [HttpPost("accounts/link-bank")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> LinkBankAccount(
+            [FromBody] LinkBankAccountRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Linking bank account for KMA address: {KmaAddress}", request.KmaAddress);
+
+            if (string.IsNullOrWhiteSpace(request.KmaAddress) || string.IsNullOrWhiteSpace(request.AccountNumber))
+            {
+                return BadRequest(new { success = false, error = "KMA address and account number are required" });
+            }
+
+            var linkedAccountId = Guid.NewGuid().ToString("N")[..12].ToUpper();
+            
+            return Ok(new
+            {
+                success = true,
+                linkedAccountId = linkedAccountId,
+                accountType = "bank",
+                bankName = request.BankName,
+                accountNumber = MaskAccountNumber(request.AccountNumber),
+                currency = request.Currency,
+                status = "verified",
+                linkedAt = DateTime.UtcNow
+            });
+        }
+
+        /// <summary>
+        /// Link a crypto wallet to KMA address
+        /// </summary>
+        [HttpPost("accounts/link-wallet")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> LinkWallet(
+            [FromBody] LinkWalletRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Linking wallet for KMA address: {KmaAddress}", request.KmaAddress);
+
+            if (string.IsNullOrWhiteSpace(request.KmaAddress) || string.IsNullOrWhiteSpace(request.Address))
+            {
+                return BadRequest(new { success = false, error = "KMA address and wallet address are required" });
+            }
+
+            var linkedWalletId = Guid.NewGuid().ToString("N")[..12].ToUpper();
+            
+            return Ok(new
+            {
+                success = true,
+                linkedWalletId = linkedWalletId,
+                accountType = "wallet",
+                walletType = request.WalletType,
+                network = request.Network,
+                address = MaskWalletAddress(request.Address),
+                label = request.Label,
+                status = "verified",
+                linkedAt = DateTime.UtcNow
+            });
+        }
+
+        /// <summary>
+        /// Link an existing vault to KMA address
+        /// </summary>
+        [HttpPost("accounts/link-vault")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> LinkVault(
+            [FromBody] LinkVaultRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Linking vault for KMA address: {KmaAddress}", request.KmaAddress);
+
+            if (string.IsNullOrWhiteSpace(request.KmaAddress) || string.IsNullOrWhiteSpace(request.VaultId))
+            {
+                return BadRequest(new { success = false, error = "KMA address and vault ID are required" });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                linkedVaultId = request.VaultId,
+                accountType = "vault",
+                vaultType = request.VaultType,
+                currency = request.Currency,
+                status = "linked",
+                linkedAt = DateTime.UtcNow
+            });
+        }
+
+        /// <summary>
+        /// Create a new vault and link to KMA address
+        /// </summary>
+        [HttpPost("accounts/create-vault")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> CreateVault(
+            [FromBody] CreateVaultRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Creating vault for KMA address: {KmaAddress}", request.KmaAddress);
+
+            if (string.IsNullOrWhiteSpace(request.KmaAddress) || string.IsNullOrWhiteSpace(request.VaultName))
+            {
+                return BadRequest(new { success = false, error = "KMA address and vault name are required" });
+            }
+
+            var newVaultId = $"VAULT-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            
+            return Ok(new
+            {
+                success = true,
+                vaultId = newVaultId,
+                vaultName = request.VaultName,
+                accountType = "vault",
+                vaultType = request.VaultType,
+                currency = request.Currency,
+                balance = 0.0m,
+                status = "active",
+                createdAt = DateTime.UtcNow
+            });
+        }
+
+        private static string MaskAccountNumber(string accountNumber)
+        {
+            if (string.IsNullOrEmpty(accountNumber) || accountNumber.Length < 4)
+                return "****";
+            return new string('*', accountNumber.Length - 4) + accountNumber[^4..];
+        }
+
+        private static string MaskWalletAddress(string address)
+        {
+            if (string.IsNullOrEmpty(address) || address.Length < 10)
+                return address;
+            return address[..6] + "..." + address[^4..];
+        }
+
+        #endregion
+
         #region Health
 
         /// <summary>
