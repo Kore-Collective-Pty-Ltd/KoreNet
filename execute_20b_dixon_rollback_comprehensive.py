@@ -1349,13 +1349,14 @@ class Dixon20BRollbackOrchestrator:
         if pdf_path:
             final_result["pdf_documentation"] = pdf_path
         
-        # Final summary
+        # Final summary (with masked sensitive data for security)
         logger.info("\n" + "=" * 100)
         logger.info("20B DIXON ROLLBACK WORKFLOW COMPLETE")
         logger.info("=" * 100)
         logger.info(f"Rollback ID: {rollback_id}")
-        logger.info(f"Original Amount: ZAR {DIXON_ORIGINAL_TRANSACTION['amount']:,.2f}")
-        logger.info(f"Rollback Target: {ROLLBACK_TARGET_ACCOUNT['accountHolder']}")
+        logger.info(f"Original Amount: [REDACTED - see secure output file]")
+        logger.info(f"Currency: {DIXON_ORIGINAL_TRANSACTION['currency']}")
+        logger.info(f"Rollback Target: [REDACTED]")
         logger.info(f"LICK Variants Verified: {len(LICKVariant)}")
         logger.info(f"UV Variants Acknowledged: {len(UVVariant)}")
         logger.info(f"GFO Operations Completed: {len(GFO_OPERATIONS)}")
