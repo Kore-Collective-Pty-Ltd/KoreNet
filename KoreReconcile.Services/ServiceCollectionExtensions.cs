@@ -82,6 +82,7 @@ namespace KoreReconcile.Services
 
         /// <summary>
         /// Adds KoreReconcile bank connectors.
+        /// PRODUCTION ONLY - No mock connectors
         /// </summary>
         public static IServiceCollection AddKoreReconcileConnectors(
             this IServiceCollection services,
@@ -89,35 +90,20 @@ namespace KoreReconcile.Services
         {
             var connectorsSection = configuration.GetSection("KoreReconcile:Connectors");
 
-            services.Configure<MockBankConnectorConfiguration>(
-                configuration.GetSection("KoreReconcile:Connectors:Mock"));
-
-            var useMockConnector = configuration.GetValue<bool>("KoreReconcile:UseMockConnector");
-
-            if (useMockConnector)
+            // PRODUCTION: Configure real bank connectors only
+            var bankConfigs = connectorsSection.GetSection("Banks").GetChildren();
+            foreach (var bankConfig in bankConfigs)
             {
-                services.AddSingleton<MockBankConnector>();
-                services.AddSingleton<IMessageAckProvider>(sp => sp.GetRequiredService<MockBankConnector>());
-                services.AddSingleton<INostroProvider>(sp => sp.GetRequiredService<MockBankConnector>());
-                services.AddSingleton<IGpiProvider>(sp => sp.GetRequiredService<MockBankConnector>());
-                services.AddSingleton<IInboundVisibilityProvider>(sp => sp.GetRequiredService<MockBankConnector>());
-            }
-            else
-            {
-                var bankConfigs = connectorsSection.GetSection("Banks").GetChildren();
-                foreach (var bankConfig in bankConfigs)
+                var connectorConfig = new BankConnectorConfiguration();
+                bankConfig.Bind(connectorConfig);
+
+                if (connectorConfig.Enabled)
                 {
-                    var connectorConfig = new BankConnectorConfiguration();
-                    bankConfig.Bind(connectorConfig);
-
-                    if (connectorConfig.Enabled)
+                    services.AddHttpClient($"BankConnector_{connectorConfig.BankCode}", client =>
                     {
-                        services.AddHttpClient($"BankConnector_{connectorConfig.BankCode}", client =>
-                        {
-                            client.BaseAddress = new Uri(connectorConfig.BaseUrl);
-                            client.Timeout = TimeSpan.FromSeconds(connectorConfig.TimeoutSeconds);
-                        });
-                    }
+                        client.BaseAddress = new Uri(connectorConfig.BaseUrl);
+                        client.Timeout = TimeSpan.FromSeconds(connectorConfig.TimeoutSeconds);
+                    });
                 }
             }
 
