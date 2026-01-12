@@ -79,6 +79,35 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
+def mask_sensitive_data(value: str, visible_chars: int = 4) -> str:
+    """Mask sensitive data for logging, showing only last few characters."""
+    if not value or len(value) <= visible_chars:
+        return "****"
+    return "*" * (len(value) - visible_chars) + value[-visible_chars:]
+
+
+def mask_account_number(account_number: str) -> str:
+    """Mask account number for secure logging."""
+    if not account_number:
+        return "****"
+    clean_number = account_number.replace(" ", "").replace("-", "")
+    if len(clean_number) <= 4:
+        return "****"
+    return "*" * (len(clean_number) - 4) + clean_number[-4:]
+
+
+def get_masked_transaction_info() -> Dict[str, Any]:
+    """Get transaction info with masked sensitive data for logging."""
+    return {
+        "transferId": DIXON_ORIGINAL_TRANSACTION["transferId"],
+        "koreId": DIXON_ORIGINAL_TRANSACTION["koreId"],
+        "amount": "[REDACTED]",
+        "currency": DIXON_ORIGINAL_TRANSACTION["currency"],
+        "sourceAccount": mask_account_number(DIXON_ORIGINAL_TRANSACTION["sourceAccount"]["accountNumber"]),
+        "destinationAccount": mask_account_number(DIXON_ORIGINAL_TRANSACTION["destinationAccount"]["accountNumber"]),
+    }
+
 # ============================================================================
 # CONFIGURATION
 # ============================================================================
