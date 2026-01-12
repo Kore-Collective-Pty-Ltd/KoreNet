@@ -266,9 +266,11 @@ namespace KMA.Module.Models
     {
         public string KmaAddress { get; set; } = string.Empty;
         public string InfinityAccountId { get; set; } = string.Empty;
+        public string SourceAccount { get; set; } = string.Empty; // Frontend field name mapping
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string DestinationVaultId { get; set; } = string.Empty;
+        public string Destination { get; set; } = string.Empty; // Frontend field name mapping
         public string Purpose { get; set; } = string.Empty;
         public bool RealTimeSettlement { get; set; } = true;
         public bool InstantSettlement { get; set; } = true;
@@ -363,12 +365,14 @@ namespace KMA.Module.Models
 
     public class CryptoConversionQuote
     {
+        public bool Success { get; set; } // Frontend expects 'success' field
         public string QuoteId { get; set; } = string.Empty;
         public string FromCurrency { get; set; } = string.Empty;
         public string ToCurrency { get; set; } = string.Empty;
         public decimal FromAmount { get; set; }
         public decimal ToAmount { get; set; }
         public decimal ExchangeRate { get; set; }
+        public decimal Rate { get; set; } // Frontend expects 'rate' field (same as ExchangeRate)
         public decimal Fee { get; set; }
         public string FeeCurrency { get; set; } = string.Empty;
         public string Exchange { get; set; } = string.Empty;
@@ -469,6 +473,57 @@ namespace KMA.Module.Models
         public bool UMAIntegration { get; set; }
         public bool LICKIntegration { get; set; }
         public bool ComplianceIntegration { get; set; }
+    }
+
+    #endregion
+
+    #region Account Linking Models
+
+    /// <summary>
+    /// Request to link a bank account to KMA address
+    /// </summary>
+    public class LinkBankAccountRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string AccountHolder { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Currency { get; set; } = "USD";
+    }
+
+    /// <summary>
+    /// Request to link a crypto wallet to KMA address
+    /// </summary>
+    public class LinkWalletRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string WalletType { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Request to link an existing vault to KMA address
+    /// </summary>
+    public class LinkVaultRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string VaultType { get; set; } = string.Empty;
+        public string Currency { get; set; } = "USD";
+    }
+
+    /// <summary>
+    /// Request to create a new vault and link to KMA address
+    /// </summary>
+    public class CreateVaultRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string VaultName { get; set; } = string.Empty;
+        public string VaultType { get; set; } = "personal";
+        public string Currency { get; set; } = "USD";
     }
 
     #endregion
