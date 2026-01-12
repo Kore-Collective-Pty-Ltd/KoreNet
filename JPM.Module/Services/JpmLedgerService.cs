@@ -20,6 +20,9 @@ namespace JPM.Module.Services
         Task<bool> ReverseLedgerEntryAsync(string entryId, string reason, CancellationToken ct = default);
         Task<NostroVostroMirror> GetNostroVostroStatusAsync(string nostroAccountId, CancellationToken ct = default);
         Task<bool> ReconcileNostroVostroAsync(string mirrorId, CancellationToken ct = default);
+        Task<JpmDiagnosticResponse> DiagnoseStuckLedgerAsync(JpmDiagnosticRequest request, CancellationToken ct = default);
+        Task<ForcedReleaseResult> ForceReleaseLedgerAsync(ForcedReleaseRequest request, CancellationToken ct = default);
+        Task<List<SandboxTraceLog>> GetTraceLogsAsync(string transactionId, CancellationToken ct = default);
     }
 
     /// <summary>
@@ -96,6 +99,24 @@ namespace JPM.Module.Services
         {
             _logger.LogError("PRODUCTION: ReconcileNostroVostroAsync requires real JPMorgan Chase API integration");
             throw new InvalidOperationException("Nostro/Vostro reconciliation requires real JPMorgan Chase API integration. No in-memory mirror storage allowed in production.");
+        }
+
+        public Task<JpmDiagnosticResponse> DiagnoseStuckLedgerAsync(JpmDiagnosticRequest request, CancellationToken ct = default)
+        {
+            _logger.LogError("PRODUCTION: DiagnoseStuckLedgerAsync requires real JPMorgan Chase API integration");
+            throw new InvalidOperationException("Stuck ledger diagnosis requires real JPMorgan Chase API integration. No simulated diagnostics allowed in production.");
+        }
+
+        public Task<ForcedReleaseResult> ForceReleaseLedgerAsync(ForcedReleaseRequest request, CancellationToken ct = default)
+        {
+            _logger.LogError("PRODUCTION: ForceReleaseLedgerAsync requires real JPMorgan Chase API integration");
+            throw new InvalidOperationException("Forced ledger release requires real JPMorgan Chase API integration. No simulated releases allowed in production.");
+        }
+
+        public Task<List<SandboxTraceLog>> GetTraceLogsAsync(string transactionId, CancellationToken ct = default)
+        {
+            _logger.LogError("PRODUCTION: GetTraceLogsAsync requires real JPMorgan Chase API integration");
+            throw new InvalidOperationException("Trace log retrieval requires real JPMorgan Chase API integration. No in-memory trace storage allowed in production.");
         }
     }
 
