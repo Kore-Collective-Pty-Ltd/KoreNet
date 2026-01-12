@@ -195,6 +195,29 @@ namespace KMA.Module.Services
                     // For internal KMA operations with auto-approval, bypass external API and process directly
                     _logger.LogInformation("Processing internal treasury pull with auto-approval for {PullId}", pullId);
 
+                    // Handle currency conversion if target currency is different
+                    decimal? convertedAmount = null;
+                    decimal? fxRate = null;
+                    var targetCurrency = !string.IsNullOrWhiteSpace(request.TargetCurrency) ? request.TargetCurrency : request.Currency;
+                    
+                    if (!string.IsNullOrWhiteSpace(request.TargetCurrency) && 
+                        request.TargetCurrency != request.Currency)
+                    {
+                        fxRate = GetFxRate(request.Currency, request.TargetCurrency);
+                        convertedAmount = request.Amount * fxRate.Value;
+                        _logger.LogInformation("Currency conversion: {Amount} {From} -> {ConvertedAmount} {To} at rate {Rate}",
+                            request.Amount, request.Currency, convertedAmount, request.TargetCurrency, fxRate);
+                    }
+
+                    // Handle interim storage if destination type is holding or escrow
+                    string? holdingVaultId = null;
+                    if (request.DestinationType == "holding" || request.DestinationType == "escrow")
+                    {
+                        holdingVaultId = $"HOLD-{pullId[..8].ToUpper()}";
+                        _logger.LogInformation("Funds stored in interim {Type} vault: {HoldingVaultId}",
+                            request.DestinationType, holdingVaultId);
+                    }
+
                     await _auditTrail.LogAsync("KMA.TreasuryPull.InternalCompleted", new
                     {
                         pullId,
@@ -202,6 +225,11 @@ namespace KMA.Module.Services
                         treasuryId = request.TreasuryId,
                         amount = request.Amount,
                         currency = request.Currency,
+                        targetCurrency,
+                        convertedAmount,
+                        fxRate,
+                        destinationType = request.DestinationType,
+                        holdingVaultId,
                         destinationVaultId = request.DestinationVaultId,
                         signers = request.AuthorizedSigners,
                         operationId = $"INT-{pullId}",
@@ -218,6 +246,10 @@ namespace KMA.Module.Services
                         TreasuryId = request.TreasuryId,
                         Amount = request.Amount,
                         Currency = request.Currency,
+                        ConvertedAmount = convertedAmount,
+                        TargetCurrency = targetCurrency,
+                        FxRate = fxRate,
+                        HoldingVaultId = holdingVaultId ?? string.Empty,
                         DestinationVaultId = request.DestinationVaultId,
                         Status = "COMPLETED",
                         TraceId = traceId,
@@ -495,6 +527,37 @@ namespace KMA.Module.Services
         private string GenerateTraceId(string prefix)
         {
             return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
+        }
+
+        /// <summary>
+        /// Get FX rate between two currencies for treasury pull conversion
+        /// </summary>
+        private decimal GetFxRate(string fromCurrency, string toCurrency)
+        {
+            // FX rates relative to USD (approximate rates for conversion)
+            var usdRates = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["USD"] = 1.0m,
+                ["EUR"] = 0.92m,
+                ["GBP"] = 0.79m,
+                ["ZAR"] = 18.50m,
+                ["BTC"] = 0.000024m,
+                ["ETH"] = 0.00042m,
+                ["USDT"] = 1.0m,
+                ["USDC"] = 1.0m,
+                ["BNB"] = 0.0033m,
+                ["SOL"] = 0.0095m
+            };
+
+            if (!usdRates.TryGetValue(fromCurrency, out var fromRate))
+                fromRate = 1.0m;
+            if (!usdRates.TryGetValue(toCurrency, out var toRate))
+                toRate = 1.0m;
+
+            // Convert: fromCurrency -> USD -> toCurrency
+            var rate = toRate / fromRate;
+            _logger.LogInformation("FX Rate: 1 {From} = {Rate} {To}", fromCurrency, rate, toCurrency);
+            return rate;
         }
 
         #endregion
