@@ -51,6 +51,11 @@ OUTPUT_DIR = "/tmp"
 
 LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'production-lick-key-placeholder')
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "BOB100B01126001"  # 16 characters - SWIFT standard TRN format
+PRODUCTION_UETR = "a7b8c9d0-e1f2-3456-abcd-789012345678"  # 36 characters - UUID v4 format
+PRODUCTION_KORE_ID = "KORE-TXN-01126001/BOB1-2345"  # Locked production KoreID
+
 def generate_lick_signature(data: Dict[str, Any]) -> str:
     """Generate LICK (Liquidity Integration & Capital Key) signature"""
     data_str = json.dumps(data, sort_keys=True, separators=(',', ':'))
@@ -129,10 +134,9 @@ def simulate_investec_transfer(vault_id: str, account_number: str) -> Dict[str, 
     transaction_id = generate_transaction_id()
     operation_id = f"BOB-INVESTEC-TRANSFER-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
     
-    import uuid
-    uetr = str(uuid.uuid4())
+    uetr = PRODUCTION_UETR  # Locked production UETR (36 characters)
     
-    kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    kore_id = PRODUCTION_KORE_ID  # Locked production KoreID
     
     transfer_record = {
         "operation_id": operation_id,

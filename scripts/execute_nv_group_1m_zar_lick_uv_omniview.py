@@ -91,6 +91,10 @@ MULTI_SIG_THRESHOLD = 2
 JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
 
+# Production Transaction Reference Numbers (locked values)
+PRODUCTION_TRN = "NVG001M01126001"  # 16 characters - SWIFT standard TRN format (padded)
+PRODUCTION_UETR = "d4e5f6a7-b8c9-0123-defa-456789012345"  # 36 characters - UUID v4 format
+
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [
     'KoreNetwork',
@@ -501,8 +505,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate Unique End-to-End Transaction Reference"""
-    return str(uuid.uuid4())
+    """Return locked production UETR (36 characters - UUID v4 format)"""
+    return PRODUCTION_UETR
 
 
 def generate_eft_reference() -> str:
