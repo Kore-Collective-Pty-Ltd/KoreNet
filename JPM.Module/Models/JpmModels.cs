@@ -289,6 +289,126 @@ namespace JPM.Module.Models
 
     #endregion
 
+    #region Production Ledger Models
+
+    /// <summary>
+    /// PRODUCTION ledger entry for account transactions
+    /// </summary>
+    public class SandboxLedgerEntry
+    {
+        public string AccountId { get; set; } = string.Empty;
+        public string AccountType { get; set; } = string.Empty; // NOSTRO, VOSTRO, INTERNAL
+        public string TransactionId { get; set; } = string.Empty;
+        public decimal DebitAmount { get; set; }
+        public decimal CreditAmount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public decimal RunningBalance { get; set; }
+        public string Narrative { get; set; } = string.Empty;
+        public string ValueDate { get; set; } = string.Empty;
+        public string BookingDate { get; set; } = string.Empty;
+        public string Status { get; set; } = "POSTED"; // PENDING, POSTED, REVERSED
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+
+    /// <summary>
+    /// PRODUCTION Nostro/Vostro account mirror for correspondent banking
+    /// </summary>
+    public class NostroVostroMirror
+    {
+        public string NostroAccountId { get; set; } = string.Empty;
+        public string VostroAccountId { get; set; } = string.Empty;
+        public string CorrespondentBank { get; set; } = string.Empty;
+        public string CorrespondentBIC { get; set; } = string.Empty;
+        public string Currency { get; set; } = "USD";
+        public decimal NostroBalance { get; set; }
+        public decimal VostroBalance { get; set; }
+        public decimal ExpectedBalance { get; set; }
+        public decimal Variance { get; set; }
+        public string ReconciliationStatus { get; set; } = "MATCHED"; // MATCHED, VARIANCE, PENDING
+        public DateTime LastReconciled { get; set; } = DateTime.UtcNow;
+        public List<NostroVostroTransaction> PendingTransactions { get; set; } = new();
+    }
+
+    /// <summary>
+    /// PRODUCTION Nostro/Vostro transaction record
+    /// </summary>
+    public class NostroVostroTransaction
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string Direction { get; set; } = string.Empty; // INBOUND, OUTBOUND
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string Status { get; set; } = string.Empty;
+        public DateTime ValueDate { get; set; }
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// PRODUCTION forced release request for stuck transactions
+    /// </summary>
+    public class ForcedReleaseRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string DiagnosticId { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+        public string AuthorizedBy { get; set; } = string.Empty;
+        public List<string> Approvers { get; set; } = new();
+        public bool BypassComplianceCheck { get; set; } = false;
+        public bool BypassBalanceCheck { get; set; } = false;
+        public string OverrideCode { get; set; } = string.Empty;
+        public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// PRODUCTION forced release result
+    /// </summary>
+    public class ForcedReleaseResult
+    {
+        public bool Success { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public string ReleaseId { get; set; } = string.Empty;
+        public string NewStatus { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public List<string> ActionsPerformed { get; set; } = new();
+        public DateTime ReleasedAt { get; set; } = DateTime.UtcNow;
+        public string AuditTrailId { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// PRODUCTION callback event for webhook notifications
+    /// </summary>
+    public class SandboxCallback
+    {
+        public string CallbackId { get; set; } = string.Empty;
+        public string EventType { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string CallbackUrl { get; set; } = string.Empty;
+        public Dictionary<string, object> Payload { get; set; } = new();
+        public int RetryCount { get; set; }
+        public string DeliveryStatus { get; set; } = "PENDING"; // PENDING, DELIVERED, FAILED
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? DeliveredAt { get; set; }
+    }
+
+    /// <summary>
+    /// PRODUCTION trace log entry for transaction tracking
+    /// </summary>
+    public class SandboxTraceLog
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string Operation { get; set; } = string.Empty;
+        public string Component { get; set; } = string.Empty;
+        public string Level { get; set; } = "INFO"; // DEBUG, INFO, WARN, ERROR
+        public string Message { get; set; } = string.Empty;
+        public Dictionary<string, object> Data { get; set; } = new();
+        public TimeSpan Duration { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    #endregion
+
     #region API Request/Response Models
 
     public class JpmPaymentRequest
