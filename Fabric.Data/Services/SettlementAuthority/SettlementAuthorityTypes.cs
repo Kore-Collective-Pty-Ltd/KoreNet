@@ -120,6 +120,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public string? EventId { get; set; }
         public string? KoreId { get; set; }
         public string? Regulator { get; set; }
+        public string? TargetRegulator { get; set; }
         public string? Jurisdiction { get; set; }
     }
 
@@ -131,6 +132,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public string? UETR { get; set; }
         public string? BankName { get; set; }
         public string? Trigger { get; set; }
+        public string? TriggerType { get; set; }
         public string? TriggerDescription { get; set; }
         public decimal? Amount { get; set; }
         public string? Currency { get; set; }
@@ -198,8 +200,10 @@ namespace Fabric.Data.Services.SettlementAuthority
     // Regulator Submission Types
     public class SubmissionRequest
     {
+        public string? EventId { get; set; }
         public string? PackId { get; set; }
         public string? Regulator { get; set; }
+        public string? TargetRegulator { get; set; }
         public string? Jurisdiction { get; set; }
     }
 

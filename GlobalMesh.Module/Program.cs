@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
 using GlobalMesh.Module.Services;
 using System.Text;
 
@@ -45,6 +47,9 @@ builder.Services.AddHealthChecks();
 // Register GlobalMesh services
 builder.Services.AddSingleton<IGlobalMeshService, GlobalMeshService>();
 
+// Register optional LICK services for DI (with null-safe defaults)
+builder.Services.AddSingleton<ILickSigner, LickSigner>();
+builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -143,7 +148,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async ([FromServices] ILickSigner lickSigner, [FromServices] IAuditTrail auditTrail, HttpContext context) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
