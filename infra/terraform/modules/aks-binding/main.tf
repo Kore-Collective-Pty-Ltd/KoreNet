@@ -17,25 +17,7 @@ data "azurerm_key_vault" "config" {
   resource_group_name = var.resource_group_name
 }
 
-data "azurerm_application_insights" "appinsights" {
-  name                = var.appinsights_name
-  resource_group_name = var.resource_group_name
-}
-
-data "azurerm_servicebus_namespace" "servicebus" {
-  name                = var.servicebus_name
-  resource_group_name = var.resource_group_name
-}
-
-data "azurerm_cosmosdb_account" "cosmos" {
-  name                = var.cosmos_name
-  resource_group_name = var.resource_group_name
-}
-
-data "azurerm_mssql_server" "sql" {
-  name                = var.sql_server_name
-  resource_group_name = var.resource_group_name
-}
+# Note: App Insights, Service Bus, Cosmos, SQL data sources removed - use Azure managed services directly
 
 resource "azurerm_role_assignment" "aks_acr_pull" {
   scope                = data.azurerm_container_registry.acr.id

@@ -1,0 +1,251 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/settlement-authority
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+
+podLabels:
+  app.kubernetes.io/component: settlement-authority
+  korenet.cloud/tier: "omega-ultra-sovereign"
+  korenet.cloud/settlement: "true"
+
+podSecurityContext:
+  fsGroup: 101
+  runAsNonRoot: true
+  runAsUser: 101
+
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: settlement.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: settlement-authority.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - settlement.korenet.cloud
+        - settlement-authority.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: settlement-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - settlement-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Settlement Authority Configuration
+settlementAuthority:
+  enabled: true
+  # Deterministic Posting Engine (DPE)
+  dpe:
+    enabled: true
+    postOnAck: true
+    generateSyntheticMT910: true
+    generateSyntheticCAMT: true
+    slaThresholdHours: 24
+  # Bank Ledger Exposure Mapper (BLEM)
+  blem:
+    enabled: true
+    trapStates:
+      - suspense
+      - aml
+      - forensics
+      - compliance
+      - technical-received
+    contradictionIndexEnabled: true
+  # Regulator Evidence Pack Generator (R-EPG)
+  repg:
+    enabled: true
+    regulators:
+      - SARB
+      - FSCA
+      - FCA
+      - ECB
+      - BaFin
+      - FederalReserve
+    outputFormats:
+      - PDF
+      - JSON
+      - ZIP
+  # Sentinel Auto-Escalation
+  escalation:
+    enabled: true
+    humanGate:
+      requiredActor: "bryan@korenet.cloud"
+      enforceStrictIdentity: true
+      allowDelegation: false
+    slaDefaults:
+      tier0: 24
+      tier1: 48
+      tier2: 72
+      tier3: 120
+      tier4: 168
+  # Universal Settlement Assertion (USA)
+  usa:
+    enabled: true
+    generateCertificates: true
+    generateWithdrawalConfirmation: true
+    generateTreasuryBooking: true
+  # Force Release Notice Engine (FRNE)
+  frne:
+    enabled: true
+    supportedBanks:
+      - FNB
+      - Capitec
+      - ABSA
+      - Nedbank
+      - HSBC
+      - Barclays
+      - Lloyds
+      - QNB
+      - Citi
+      - BofA
+      - JPM
+      - ABN_AMRO
+      - Deutsche
+  # Regulator Auto-Submission (RAS)
+  ras:
+    enabled: true
+    policyMode: "MANUAL_APPROVAL"
+    autoSubmitOnNarrativeLie: true
+  # Withdrawal Choreography Engine (WCE)
+  wce:
+    enabled: true
+    strategies:
+      - simultaneous
+      - staggered
+      - low-noise
+      - decoy-then-main
+    adaptToBlocks: true
+
+# Cross-Integration
+crossIntegration:
+  enabled: true
+  sentinel:
+    enabled: true
+    endpoint: "http://sentinel.default.svc.cluster.local:8080"
+  koreVault:
+    enabled: true
+    endpoint: "http://korevault-master.default.svc.cluster.local:8080"
+  treasury:
+    enabled: true
+    endpoint: "http://treasury.default.svc.cluster.local:8080"
+  fabricData:
+    enabled: true
+    endpoint: "http://fabric-data.default.svc.cluster.local:8080"
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: SETTLEMENT_AUTHORITY_ENABLED
+    value: "true"
+  - name: SETTLEMENT_MODE
+    value: "LIVE"
+  - name: GRPC_PORT
+    value: "50051"
+  - name: ESCALATION_HUMAN_GATE
+    value: "bryan@korenet.cloud"
+  - name: OMEGA_ULTRA_SOVEREIGN_ENABLED
+    value: "true"
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: JWT__Issuer
+    value: "korenet.cloud"
+  - name: JWT__Audience
+    value: "settlement.korenet.cloud"
+  - name: DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
