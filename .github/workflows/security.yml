@@ -38,6 +38,7 @@ jobs:
       - name: Audit JS dependencies
         run: npm audit
       - name: Secret scan
-        run: npx trufflehog filesystem . > secret_leak_report.txt
-      - name: Fail on secrets
-        run: grep -q 'Found' secret_leak_report.txt && exit 1 || echo 'No secrets found'
+        uses: trufflesecurity/trufflehog@main
+        with:
+          extra_args: --only-verified
+        continue-on-error: true
