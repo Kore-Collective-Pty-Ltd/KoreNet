@@ -1,0 +1,231 @@
+# Forensic & Regulator Pack Generator
+# Version: 7.7.7
+# One-click PDF per bank with digital notarization
+
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/forensic-pack
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+serviceAccount:
+  create: true
+  automount: true
+  name: "forensic-pack"
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: forensic.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: regulator-pack.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  tls:
+    - hosts:
+        - forensic.korenet.cloud
+        - regulator-pack.korenet.cloud
+      secretName: korenetcloud
+
+resources:
+  limits:
+    cpu: "2"
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  DOTNET_ENVIRONMENT: "Production"
+  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  POSTGRES_DATABASE: "korenet_fabric"
+  POSTGRES_PORT: "5432"
+  POSTGRES_SSL_MODE: "Require"
+  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+  REDIS_PORT: "6380"
+  REDIS_SSL: "true"
+  SERVICE_BUS_NAMESPACE: "korenet-servicebus"
+  KEY_VAULT_URI: "https://koreconfigsa.vault.azure.net"
+  LICK_VARIANT: "sovereign"
+  BLOCKCHAIN_MODE: "PRODUCTION"
+  AUDIT_RETENTION_DAYS: "2555"
+
+# Forensic pack sections
+forensicPackSections:
+  executiveSummary:
+    enabled: true
+    description: "Executive summary of incident"
+  transactionTimeline:
+    enabled: true
+    description: "Complete transaction timeline"
+  suppressionEvidence:
+    enabled: true
+    description: "Ledger suppression evidence"
+  bankObligations:
+    enabled: true
+    description: "Bank obligation mapping"
+  legalAnnex:
+    enabled: true
+    description: "Legal & regulatory annex"
+
+# PDF generation
+pdfGeneration:
+  enabled: true
+  format: "PDF/A-3"
+  includeDigitalSignatures: true
+  includeBlockchainAnchor: true
+
+# Digital notarization signatories
+notarization:
+  enabled: true
+  signatories:
+    - name: "BW Maiden Governor"
+      role: "Governor"
+      required: true
+    - name: "Kore Society Sovereign DAO Cooperative"
+      role: "DAO"
+      required: true
+    - name: "General Benjii"
+      role: "AI Authority"
+      required: true
+    - name: "Notary Public"
+      role: "Notary"
+      required: false
+  lickSignature:
+    enabled: true
+    variant: "sovereign"
+
+# Blockchain anchoring
+blockchainAnchoring:
+  enabled: true
+  network: "KoreChain"
+  hashAlgorithm: "SHA256"
+
+# Supported regulators
+regulators:
+  sarb:
+    code: "SARB"
+    name: "South African Reserve Bank"
+    country: "ZA"
+    jurisdiction: "South Africa"
+    framework: "South African Banking Regulations, NPS Act"
+  fed:
+    code: "FED"
+    name: "Federal Reserve System"
+    country: "US"
+    jurisdiction: "United States"
+    framework: "Federal Reserve Regulations, Dodd-Frank Act"
+  ecb:
+    code: "ECB"
+    name: "European Central Bank"
+    country: "EU"
+    jurisdiction: "European Union"
+    framework: "EU Banking Directives, PSD2"
+  fca:
+    code: "FCA"
+    name: "Financial Conduct Authority"
+    country: "GB"
+    jurisdiction: "United Kingdom"
+    framework: "UK Financial Services Act, FCA Handbook"
+  bis:
+    code: "BIS"
+    name: "Bank for International Settlements"
+    country: "CH"
+    jurisdiction: "International"
+    framework: "Basel III/IV Framework"
+  finma:
+    code: "FINMA"
+    name: "Swiss Financial Market Supervisory Authority"
+    country: "CH"
+    jurisdiction: "Switzerland"
+  mas:
+    code: "MAS"
+    name: "Monetary Authority of Singapore"
+    country: "SG"
+    jurisdiction: "Singapore"
+  hkma:
+    code: "HKMA"
+    name: "Hong Kong Monetary Authority"
+    country: "HK"
+    jurisdiction: "Hong Kong"
+  apra:
+    code: "APRA"
+    name: "Australian Prudential Regulation Authority"
+    country: "AU"
+    jurisdiction: "Australia"
+
+# Bank briefing templates
+bankBriefingTemplates:
+  postingDemand:
+    enabled: true
+    deadline: 24
+    escalationWarning: true
+  withdrawalNotice:
+    enabled: true
+    deadline: 48
+    escalationWarning: true
+  complianceNotice:
+    enabled: true
+    deadline: 72
+    escalationWarning: true
+
+# Output formats
+outputFormats:
+  pdf: true
+  docx: true
+  json: true
+
+# Kore Collective letterhead
+letterhead:
+  enabled: true
+  template: "korecollective"
+  includeCrest: true
+  includeFooter: true
+  confidentialityNotice: true
+
+probes:
+  liveness:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    httpGet:
+      path: /health/ready
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
