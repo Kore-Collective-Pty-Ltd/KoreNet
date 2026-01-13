@@ -1,0 +1,163 @@
+# Treasury Override Posting Service
+# Version: 7.7.7
+# Credit assertion with LICK signing, spend-before-post, vault liquidity shifts
+
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/treasury-assert
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+serviceAccount:
+  create: true
+  automount: true
+  name: "treasury-assert"
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: treasury-assert.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: treasury-override.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  tls:
+    - hosts:
+        - treasury-assert.korenet.cloud
+        - treasury-override.korenet.cloud
+      secretName: korenetcloud
+
+resources:
+  limits:
+    cpu: "2"
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  DOTNET_ENVIRONMENT: "Production"
+  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  POSTGRES_DATABASE: "korenet_fabric"
+  POSTGRES_PORT: "5432"
+  POSTGRES_SSL_MODE: "Require"
+  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+  REDIS_PORT: "6380"
+  REDIS_SSL: "true"
+  SERVICE_BUS_NAMESPACE: "korenet-servicebus"
+  KEY_VAULT_URI: "https://koreconfigsa.vault.azure.net"
+  LICK_VARIANT: "sovereign"
+  BLOCKCHAIN_MODE: "PRODUCTION"
+  AUDIT_RETENTION_DAYS: "2555"
+
+# Treasury override capabilities
+treasuryCapabilities:
+  creditAssertion:
+    enabled: true
+    description: "KoreNet Treasury Credit Assertion"
+    requiresLickSignature: true
+  spendBeforePost:
+    enabled: true
+    description: "Spend-before-post (policy gated)"
+    policyGated: true
+    requiresApproval: true
+  lawyerTrustRouting:
+    enabled: true
+    description: "Lawyer trust routing"
+    requiresLickSignature: true
+  vaultLiquidityShift:
+    enabled: true
+    description: "Vault-to-vault liquidity shifts"
+    requiresLickSignature: true
+
+# LICK signing configuration
+lickSigning:
+  enabled: true
+  variant: "sovereign"
+  keyVaultSecret: "KORE-LICK-HMAC-KEY"
+  keyVaultUri: "https://koreconfigsa.vault.azure.net"
+  signAllActions: true
+
+# Treasury posting rules
+postingRules:
+  signedInternalPosting:
+    enabled: true
+    description: "Signed internal posting once receipt is proven"
+  bankPostingReconciliation:
+    enabled: true
+    description: "Bank posting becomes reconciliation only"
+
+# Internal message generation
+internalMessages:
+  mt910:
+    enabled: true
+    description: "Internal MT910 generation"
+  camt:
+    enabled: true
+    description: "Internal CAMT issuance"
+
+# Liquidity routing
+liquidityRouting:
+  independentOfBankUI: true
+  vaultBackedSettlement: true
+  description: "Liquidity routing independent of bank UI"
+
+# ULL broadcast targets
+ullBroadcast:
+  enabled: true
+  targets:
+    - "KoreNetwork"
+    - "KorePulse"
+    - "KoreGuard"
+    - "KoreRouter"
+    - "KoreSettlement"
+    - "ULL"
+    - "UAL"
+    - "UBL"
+
+probes:
+  liveness:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    httpGet:
+      path: /health/ready
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
