@@ -70,21 +70,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "JPM"
-    BANK_SWIFT_CODE: "CHASUS33"
-    BASE_CURRENCY: "USD"
-    JURISDICTION: "OCC"
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: BANK_SWIFT_CODE
+      value: "CHASUS33"
+    - name: BASE_CURRENCY
+      value: "USD"
+    - name: JURISDICTION
+      value: "OCC"
 
 fabric-data:
   env:
-    BANK_PROFILE: "JPM"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "JPM"
-    TIER4_THRESHOLD: "1000000000"
-    VELOCITY_LIMIT_HOURLY: "300"
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: TIER4_THRESHOLD
+      value: "1000000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "300"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -97,23 +106,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "JPM"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "1000000000"
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "1000000000"
 
 compliance:
   env:
-    BANK_PROFILE: "JPM"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,BSA_AML,OFAC,DODD_FRANK,SOX,FCPA,VOLCKER_RULE"
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,BSA_AML,OFAC,DODD_FRANK,SOX,FCPA,VOLCKER_RULE"
 
 koresettlement:
   env:
-    BANK_PROFILE: "JPM"
-    SETTLEMENT_WINDOWS: "FEDWIRE,CHIPS,ACH,SWIFT_GPI,JPM_COIN"
-    DOMESTIC_CUTOFF: "18:00"
-    INTERNATIONAL_CUTOFF: "16:00"
+    - name: BANK_PROFILE
+      value: "JPM"
+    - name: SETTLEMENT_WINDOWS
+      value: "FEDWIRE,CHIPS,ACH,SWIFT_GPI,JPM_COIN"
+    - name: DOMESTIC_CUTOFF
+      value: "18:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "16:00"
 
 paymentRails:
   ach:

@@ -66,21 +66,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "LLOYDS"
-    BANK_SWIFT_CODE: "LOYDGB2L"
-    BASE_CURRENCY: "GBP"
-    JURISDICTION: "FCA"
+    - name: BANK_PROFILE
+      value: "LLOYDS"
+    - name: BANK_SWIFT_CODE
+      value: "LOYDGB2L"
+    - name: BASE_CURRENCY
+      value: "GBP"
+    - name: JURISDICTION
+      value: "FCA"
 
 fabric-data:
   env:
-    BANK_PROFILE: "LLOYDS"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "LLOYDS"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "LLOYDS"
-    TIER4_THRESHOLD: "60000000"
-    VELOCITY_LIMIT_HOURLY: "90"
+    - name: BANK_PROFILE
+      value: "LLOYDS"
+    - name: TIER4_THRESHOLD
+      value: "60000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "90"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -91,23 +100,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "LLOYDS"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "50000000"
+    - name: BANK_PROFILE
+      value: "LLOYDS"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "50000000"
 
 compliance:
   env:
-    BANK_PROFILE: "LLOYDS"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,UK_GDPR,FCA_RULES,PSD2,MLR2017"
+    - name: BANK_PROFILE
+      value: "LLOYDS"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,UK_GDPR,FCA_RULES,PSD2,MLR2017"
 
 koresettlement:
   env:
-    BANK_PROFILE: "LLOYDS"
-    SETTLEMENT_WINDOWS: "CHAPS,FASTER_PAYMENTS,BACS"
-    DOMESTIC_CUTOFF: "17:00"
-    INTERNATIONAL_CUTOFF: "14:30"
+    - name: BANK_PROFILE
+      value: "LLOYDS"
+    - name: SETTLEMENT_WINDOWS
+      value: "CHAPS,FASTER_PAYMENTS,BACS"
+    - name: DOMESTIC_CUTOFF
+      value: "17:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:30"
 
 paymentRails:
   fasterPayments:

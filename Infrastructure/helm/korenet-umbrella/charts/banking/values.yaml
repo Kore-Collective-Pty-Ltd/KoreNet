@@ -47,6 +47,21 @@ env:
     value: "Production"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: azure-sp-credentials
+        key: clientId
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: azure-sp-credentials
+        key: clientSecret
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: azure-sp-credentials
+        key: tenantId
 
 livenessProbe:
   httpGet:

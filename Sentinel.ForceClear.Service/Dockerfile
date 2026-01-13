@@ -5,10 +5,13 @@ EXPOSE 8080
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj", "Sentinel.ForceClear.Service/"]
+# Copy project files first for layer caching
 COPY ["Sentinel.ForceClear/Sentinel.ForceClear.csproj", "Sentinel.ForceClear/"]
+COPY ["Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj", "Sentinel.ForceClear.Service/"]
 RUN dotnet restore "Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj"
-COPY . .
+# Copy all source files including pre-generated protobuf files
+COPY ["Sentinel.ForceClear/", "Sentinel.ForceClear/"]
+COPY ["Sentinel.ForceClear.Service/", "Sentinel.ForceClear.Service/"]
 WORKDIR "/src/Sentinel.ForceClear.Service"
 RUN dotnet build "Sentinel.ForceClear.Service.csproj" -c Release -o /app/build
 
