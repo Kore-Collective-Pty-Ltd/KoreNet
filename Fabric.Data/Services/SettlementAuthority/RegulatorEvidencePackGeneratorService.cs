@@ -22,6 +22,12 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<List<SettlementAuthorityEvidencePackEntity>> GetPacksByEventAsync(string eventId, CancellationToken ct = default);
         Task<List<SettlementAuthorityEvidencePackEntity>> GetPacksByRegulatorAsync(string regulator, CancellationToken ct = default);
         Task<REPGSummary> GetGeneratorSummaryAsync(CancellationToken ct = default);
+        Task<EvidencePackResult> GenerateEvidencePackAsync(EvidencePackRequest request, CancellationToken ct = default);
+        Task<EvidencePackResult> GeneratePackForRegulatorAsync(string eventId, string regulator, string jurisdiction, CancellationToken ct = default);
+        Task<EvidencePackResult> GeneratePackForRegulatorAsync(Guid eventId, string regulator, CancellationToken ct = default);
+        Task<List<EvidencePackResult>> GenerateBulkEvidencePackAsync(List<string> eventIds, string regulator, CancellationToken ct = default);
+        Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<Guid> eventIds, string regulator, CancellationToken ct = default);
+        Task<List<SettlementAuthorityEvidencePackEntity>> GetEvidencePacksAsync(string? eventId, CancellationToken ct = default);
     }
 
     public class RegulatorEvidencePackGeneratorService : IRegulatorEvidencePackGeneratorService
@@ -150,6 +156,58 @@ namespace Fabric.Data.Services.SettlementAuthority
                 };
             }
             catch (Exception ex) { return new REPGSummary { Error = ex.Message }; }
+        }
+
+        public async Task<EvidencePackResult> GenerateEvidencePackAsync(EvidencePackRequest request, CancellationToken ct = default)
+        {
+            return await GeneratePackAsync(new EvidencePackInput
+            {
+                EventId = request.EventId,
+                KoreId = request.KoreId,
+                Regulator = request.TargetRegulator,
+                BankName = request.BankName
+            }, ct);
+        }
+
+        public async Task<EvidencePackResult> GeneratePackForRegulatorAsync(string eventId, string regulator, string jurisdiction, CancellationToken ct = default)
+        {
+            return await GeneratePackForEventAsync(eventId, regulator, ct);
+        }
+
+        public async Task<List<EvidencePackResult>> GenerateBulkEvidencePackAsync(List<string> eventIds, string regulator, CancellationToken ct = default)
+        {
+            var results = new List<EvidencePackResult>();
+            foreach (var eventId in eventIds)
+            {
+                var result = await GeneratePackForEventAsync(eventId, regulator, ct);
+                results.Add(result);
+            }
+            return results;
+        }
+
+        public async Task<EvidencePackResult> GeneratePackForRegulatorAsync(Guid eventId, string regulator, CancellationToken ct = default)
+        {
+            return await GeneratePackForEventAsync(eventId.ToString(), regulator, ct);
+        }
+
+        public async Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<Guid> eventIds, string regulator, CancellationToken ct = default)
+        {
+            var operationId = $"REPG-BULK-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var results = new List<EvidencePackResult>();
+            foreach (var eventId in eventIds)
+            {
+                var result = await GeneratePackForEventAsync(eventId.ToString(), regulator, ct);
+                results.Add(result);
+            }
+            return new EvidencePackResult { OperationId = operationId, Success = true, PackId = $"BULK-{operationId}" };
+        }
+
+        public async Task<List<SettlementAuthorityEvidencePackEntity>> GetEvidencePacksAsync(string? eventId, CancellationToken ct = default)
+        {
+            var query = _dbContext.SettlementAuthorityEvidencePacks.AsQueryable();
+            if (!string.IsNullOrEmpty(eventId))
+                query = query.Where(p => p.EventId == eventId);
+            return await query.OrderByDescending(p => p.GeneratedAt).ToListAsync(ct);
         }
 
         private List<TimelineItem> GeneratePostingTimeline(SettlementAuthorityEventEntity? evt)
