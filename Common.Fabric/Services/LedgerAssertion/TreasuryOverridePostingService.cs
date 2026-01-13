@@ -848,7 +848,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 result.WithdrawalInstruction = withdrawalInstruction;
                 result.Amount = overrideRecord.Amount;
                 result.Currency = overrideRecord.Currency;
-                result.LickSignature = lickSignature.Signature;
+                result.LickSignature = lickSignature;
 
                 return result;
             }
