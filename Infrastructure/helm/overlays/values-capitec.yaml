@@ -61,21 +61,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "CAPITEC"
-    BANK_SWIFT_CODE: "CABLZAJJ"
-    BASE_CURRENCY: "ZAR"
-    JURISDICTION: "SARB"
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: BANK_SWIFT_CODE
+      value: "CABLZAJJ"
+    - name: BASE_CURRENCY
+      value: "ZAR"
+    - name: JURISDICTION
+      value: "SARB"
 
 fabric-data:
   env:
-    BANK_PROFILE: "CAPITEC"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "CAPITEC"
-    TIER4_THRESHOLD: "100000000"
-    VELOCITY_LIMIT_HOURLY: "150"
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: TIER4_THRESHOLD
+      value: "100000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "150"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -85,23 +94,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "CAPITEC"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "TREASURY"
-    OVERDRAFT_ALLOWED: "false"
-    OVERDRAFT_LIMIT: "0"
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "TREASURY"
+    - name: OVERDRAFT_ALLOWED
+      value: "false"
+    - name: OVERDRAFT_LIMIT
+      value: "0"
 
 compliance:
   env:
-    BANK_PROFILE: "CAPITEC"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,FICA,POPIA,NCA"
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,FICA,POPIA,NCA"
 
 koresettlement:
   env:
-    BANK_PROFILE: "CAPITEC"
-    SETTLEMENT_WINDOWS: "SARB_SAMOS,REAL_TIME_CLEARING"
-    DOMESTIC_CUTOFF: "17:00"
-    INTERNATIONAL_CUTOFF: "14:00"
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: SETTLEMENT_WINDOWS
+      value: "SARB_SAMOS,REAL_TIME_CLEARING"
+    - name: DOMESTIC_CUTOFF
+      value: "17:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:00"
 
 paymentRails:
   realTime:

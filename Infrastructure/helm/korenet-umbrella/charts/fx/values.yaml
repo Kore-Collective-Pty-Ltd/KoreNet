@@ -38,6 +38,21 @@ env:
   value: Production
 - name: ORCHESTRATION_LEVEL
   value: Military
+- name: AZURE_CLIENT_ID
+  valueFrom:
+    secretKeyRef:
+      name: azure-sp-credentials
+      key: clientId
+- name: AZURE_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: azure-sp-credentials
+      key: clientSecret
+- name: AZURE_TENANT_ID
+  valueFrom:
+    secretKeyRef:
+      name: azure-sp-credentials
+      key: tenantId
 - name: CATEGORY
   value: financial
 - name: SENTINEL_ENABLED
