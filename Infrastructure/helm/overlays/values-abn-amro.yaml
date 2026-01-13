@@ -67,21 +67,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "ABN_AMRO"
-    BANK_SWIFT_CODE: "ABNANL2A"
-    BASE_CURRENCY: "EUR"
-    JURISDICTION: "DNB"
+    - name: BANK_PROFILE
+      value: "ABN_AMRO"
+    - name: BANK_SWIFT_CODE
+      value: "ABNANL2A"
+    - name: BASE_CURRENCY
+      value: "EUR"
+    - name: JURISDICTION
+      value: "DNB"
 
 fabric-data:
   env:
-    BANK_PROFILE: "ABN_AMRO"
-    LEDGER_SYNC_MODE: "T+1"
+    - name: BANK_PROFILE
+      value: "ABN_AMRO"
+    - name: LEDGER_SYNC_MODE
+      value: "T+1"
 
 sentinel:
   env:
-    BANK_PROFILE: "ABN_AMRO"
-    TIER4_THRESHOLD: "150000000"
-    VELOCITY_LIMIT_HOURLY: "100"
+    - name: BANK_PROFILE
+      value: "ABN_AMRO"
+    - name: TIER4_THRESHOLD
+      value: "150000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "100"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -94,23 +103,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "ABN_AMRO"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "100000000"
+    - name: BANK_PROFILE
+      value: "ABN_AMRO"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "100000000"
 
 compliance:
   env:
-    BANK_PROFILE: "ABN_AMRO"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,GDPR,MiFID II,PSD2,AML5D,WWFT"
+    - name: BANK_PROFILE
+      value: "ABN_AMRO"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,GDPR,MiFID II,PSD2,AML5D,WWFT"
 
 koresettlement:
   env:
-    BANK_PROFILE: "ABN_AMRO"
-    SETTLEMENT_WINDOWS: "TARGET2,SEPA_INSTANT,SEPA_CREDIT,SWIFT_GPI"
-    DOMESTIC_CUTOFF: "16:00"
-    INTERNATIONAL_CUTOFF: "14:00"
+    - name: BANK_PROFILE
+      value: "ABN_AMRO"
+    - name: SETTLEMENT_WINDOWS
+      value: "TARGET2,SEPA_INSTANT,SEPA_CREDIT,SWIFT_GPI"
+    - name: DOMESTIC_CUTOFF
+      value: "16:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:00"
 
 paymentRails:
   sepa:
