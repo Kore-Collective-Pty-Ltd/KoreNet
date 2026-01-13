@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: activation
+  namespace: default
+  labels:
+    app: activation
+    version: "7.7.7"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: activation
+  template:
+    metadata:
+      labels:
+        app: activation
+        version: "7.7.7"
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+      - name: activation
+        image: korenetsacr.azurecr.io/activation:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: Production
+        - name: ASPNETCORE_URLS
+          value: http://0.0.0.0:8080
+        - name: MessageBus__Type
+          value: AzureServiceBus
+        - name: Activation__StateMachine__Enabled
+          value: "true"
+        - name: AuditTrail__Enabled
+          value: "true"
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 250m
+            memory: 256Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: activation
+  namespace: default
+  labels:
+    app: activation
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http
+  - port: 50051
+    targetPort: 50051
+    name: grpc
+  selector:
+    app: activation
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: activation
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/grpc-backend: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - activation.korenet.cloud
+    secretName: korenetcloud
+  rules:
+  - host: activation.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: activation
+            port:
+              number: 8080
