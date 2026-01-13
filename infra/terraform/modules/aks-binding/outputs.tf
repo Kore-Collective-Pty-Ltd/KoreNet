@@ -47,47 +47,4 @@ output "keyvault_uri" {
   value       = data.azurerm_key_vault.config.vault_uri
 }
 
-output "appinsights_instrumentation_key" {
-  description = "Application Insights instrumentation key"
-  value       = data.azurerm_application_insights.appinsights.instrumentation_key
-  sensitive   = true
-}
-
-output "appinsights_connection_string" {
-  description = "Application Insights connection string"
-  value       = data.azurerm_application_insights.appinsights.connection_string
-  sensitive   = true
-}
-
-output "servicebus_namespace" {
-  description = "Service Bus namespace"
-  value       = data.azurerm_servicebus_namespace.servicebus.name
-}
-
-output "servicebus_connection_string" {
-  description = "Service Bus connection string"
-  value       = data.azurerm_servicebus_namespace.servicebus.default_primary_connection_string
-  sensitive   = true
-}
-
-output "cosmos_endpoint" {
-  description = "Cosmos DB endpoint"
-  value       = data.azurerm_cosmosdb_account.cosmos.endpoint
-}
-
-output "cosmos_connection_string" {
-  description = "Cosmos DB connection string"
-  value       = data.azurerm_cosmosdb_account.cosmos.primary_sql_connection_string
-  sensitive   = true
-}
-
-output "sql_fqdn" {
-  description = "SQL Server FQDN"
-  value       = data.azurerm_mssql_server.sql.fully_qualified_domain_name
-}
-
-output "sql_connection_string" {
-  description = "SQL Server connection string template"
-  value       = "Server=tcp:${data.azurerm_mssql_server.sql.fully_qualified_domain_name},1433;Database=korenet;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
-  sensitive   = true
-}
+# Note: App Insights, Service Bus, Cosmos, SQL outputs removed - use Azure managed services directly via Key Vault secrets
