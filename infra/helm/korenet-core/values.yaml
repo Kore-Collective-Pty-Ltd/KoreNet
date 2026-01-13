@@ -1,0 +1,453 @@
+global:
+  env: "Production"
+  blockchainMode: "PRODUCTION"
+  namespace: "korenet"
+  imagePullSecrets:
+    - name: korenetsacr-secret
+  azure:
+    vaultUri: "https://koreconfigsa.vault.azure.net"
+    tenantId: ""
+  certificates:
+    tlsSecretName: "korenetcloud"
+    issuerRef: "akv-issuer"
+
+image:
+  registry: korenetsacr.azurecr.io
+  pullPolicy: Always
+  tag: "7.7.7"
+
+korenetApi:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenet-api
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    hosts:
+      - host: api.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: hooks.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: settlement.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: openbanking.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - api.korenet.cloud
+          - hooks.korenet.cloud
+          - settlement.korenet.cloud
+          - openbanking.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: JWT__Issuer
+      value: korenet.cloud
+    - name: JWT__Audience
+      value: api.korenet.cloud
+    - name: LICK__UniversalMode
+      value: "true"
+    - name: LICK__ValidityHours
+      value: "24"
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 50
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+fabricData:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: fabric-data
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 5001
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    hosts:
+      - host: fabric.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - fabric.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 70
+
+treasury:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: treasury
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: koretreasury.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - koretreasury.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 50
+    targetCPUUtilizationPercentage: 60
+
+koreid:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: koreid
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 5002
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+korevalues:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korevalues
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 5003
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+korepulse:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korepulse
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+lick:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: lick
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: LICK__KeySize
+      value: "4096"
+    - name: LICK__HardwareProtected
+      value: "true"
+    - name: LICK__FipsCompliance
+      value: "140-3"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+sentinel:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: sentinel
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: sentinel.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: sentinelapi.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - sentinel.korenet.cloud
+          - sentinelapi.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: SLA__CriticalResponseTimeMs
+      value: "3000"
+    - name: SLA__WarningResponseTimeMs
+      value: "5000"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+governance:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: governance
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: governance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - governance.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: KillSwitchEnabled
+      value: "true"
+    - name: QuarantineEnabled
+      value: "true"
+    - name: AIRiskGates
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+compliance:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: compliance
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: compliance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - compliance.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+stablecoin:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: stablecoin
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 5006
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+redis:
+  enabled: true
+  architecture: replication
+  auth:
+    enabled: true
+    existingSecret: redis-auth
+    existingSecretPasswordKey: redis-password
+  tls:
+    enabled: true
+    autoGenerated: true
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+postgresql:
+  enabled: true
+  auth:
+    existingSecret: postgresql-auth
+    secretKeys:
+      adminPasswordKey: postgres-password
+  primary:
+    persistence:
+      enabled: true
+      size: 100Gi
+
+rabbitmq:
+  enabled: true
+  auth:
+    existingPasswordSecret: rabbitmq-auth
+    existingSecretPasswordKey: rabbitmq-password
+  persistence:
+    enabled: true
+    size: 8Gi
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
