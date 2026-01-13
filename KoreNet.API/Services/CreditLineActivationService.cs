@@ -27,6 +27,79 @@ namespace KoreNet.API.Services
 
         private static readonly Dictionary<string, BankAccountInfo> BankAccounts = new()
         {
+            ["FNB"] = new BankAccountInfo
+            {
+                Bank = "First National Bank",
+                AccountNumber = "62890547123",
+                SWIFT = "FIABORJJ",
+                AccountType = "Business Prime",
+                Currency = "ZAR",
+                CreditLine = 500000000m,
+                RelationshipManager = "Thabo Mokoena",
+                BankOfficer = "Sarah van der Merwe",
+                Status = "ACTIVE"
+            },
+            ["CAPITEC"] = new BankAccountInfo
+            {
+                Bank = "Capitec Bank",
+                AccountNumber = "1234567890",
+                SWIFT = "CABORJJ",
+                AccountType = "Business Account",
+                Currency = "ZAR",
+                CreditLine = 100000000m,
+                RelationshipManager = "Johan Pretorius",
+                BankOfficer = "Lindiwe Ndlovu",
+                Status = "ACTIVE"
+            },
+            ["ABSA"] = new BankAccountInfo
+            {
+                Bank = "Absa Bank Limited",
+                AccountNumber = "4089012345",
+                SWIFT = "ABSAZAJJ",
+                AccountType = "Corporate Account",
+                Currency = "ZAR",
+                CreditLine = 750000000m,
+                RelationshipManager = "Pieter Botha",
+                BankOfficer = "Nomvula Zulu",
+                Status = "ACTIVE"
+            },
+            ["NEDBANK"] = new BankAccountInfo
+            {
+                Bank = "Nedbank Limited",
+                AccountNumber = "1987654321",
+                SWIFT = "NEDSZAJJ",
+                AccountType = "Business Banking",
+                Currency = "ZAR",
+                CreditLine = 600000000m,
+                RelationshipManager = "Andre Venter",
+                BankOfficer = "Precious Mkhize",
+                Status = "ACTIVE"
+            },
+            ["STANDARD"] = new BankAccountInfo
+            {
+                Bank = "Standard Bank of South Africa",
+                AccountNumber = "0987654321",
+                SWIFT = "SBZAZAJJ",
+                AccountType = "Corporate Banking",
+                Currency = "ZAR",
+                CreditLine = 800000000m,
+                RelationshipManager = "Willem du Plessis",
+                BankOfficer = "Thandiwe Dlamini",
+                Status = "ACTIVE"
+            },
+            ["HSBC_DE"] = new BankAccountInfo
+            {
+                Bank = "HSBC Germany",
+                AccountNumber = "DE89370400440532013000",
+                IBAN = "DE89370400440532013000",
+                SWIFT = "HSBCDEFF",
+                AccountType = "Corporate Euro",
+                Currency = "EUR",
+                CreditLine = 500000000m,
+                RelationshipManager = "Hans Mueller",
+                BankOfficer = "Klaus Schmidt",
+                Status = "ACTIVE"
+            },
             ["HSBC"] = new BankAccountInfo
             {
                 Bank = "HSBC UK Bank plc",
