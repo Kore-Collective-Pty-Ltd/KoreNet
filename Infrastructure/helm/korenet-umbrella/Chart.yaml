@@ -889,3 +889,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/forensic-pack"
     condition: forensic-pack.enabled
+  # Settlement Authority - DPE, BLEM, R-EPG, Sentinel Escalation, USA, FRNE, RAS, Dashboard, WCE
+  - name: settlement-authority
+    version: 7.7.7
+    repository: "file://./charts/settlement-authority"
+    condition: settlement-authority.enabled
