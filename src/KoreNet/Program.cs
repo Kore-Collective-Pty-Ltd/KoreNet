@@ -41,6 +41,10 @@ builder.Services.AddScoped<IUniversalLiquidityLedgerService, UniversalLiquidityL
 builder.Services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 
+// Military-Grade Security for ZeroTrustMiddleware
+builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
+builder.Services.AddSingleton<IIntrusionDetectionSystem, IntrusionDetectionSystem>();
+
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
