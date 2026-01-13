@@ -126,3 +126,6 @@ payment_artifacts/
 
 # Helm chart packages
 *.tgz
+*.tfplan
+tfplan
+*.tgz
