@@ -1,0 +1,128 @@
+{{- if .Values.fabricData.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fabric-data
+  labels:
+    {{- include "korenet-core.labels" . | nindent 4 }}
+    app.kubernetes.io/component: data
+spec:
+  {{- if not .Values.fabricData.autoscaling.enabled }}
+  replicas: {{ .Values.fabricData.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app: fabric-data
+      {{- include "korenet-core.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: fabric-data
+        {{- include "korenet-core.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- include "korenet-core.imagePullSecrets" . | nindent 6 }}
+      serviceAccountName: {{ include "korenet-core.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: fabric-data
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.registry }}/{{ .Values.fabricData.image.repository }}:{{ .Values.fabricData.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.fabricData.service.port }}
+              protocol: TCP
+            - name: grpc
+              containerPort: {{ .Values.fabricData.service.grpcPort }}
+              protocol: TCP
+          livenessProbe:
+            grpc:
+              port: {{ .Values.fabricData.service.grpcPort }}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            grpc:
+              port: {{ .Values.fabricData.service.grpcPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          env:
+            {{- include "korenet-core.commonEnv" . | nindent 12 }}
+            {{- toYaml .Values.fabricData.env | nindent 12 }}
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-keyvault-secrets
+                  key: FABRIC_DB_CONNECTION_STRING
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-keyvault-secrets
+                  key: REDIS_CONNECTION_STRING
+          resources:
+            {{- toYaml .Values.fabricData.resources | nindent 12 }}
+          volumeMounts:
+            {{- include "korenet-core.secretVolumeMounts" . | nindent 12 }}
+      volumes:
+        {{- include "korenet-core.secretVolumes" . | nindent 8 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fabric-data
+  labels:
+    {{- include "korenet-core.labels" . | nindent 4 }}
+    app.kubernetes.io/component: data
+  annotations:
+    service.kubernetes.io/grpc: "true"
+spec:
+  type: {{ .Values.fabricData.service.type }}
+  ports:
+    - port: {{ .Values.fabricData.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+    - port: {{ .Values.fabricData.service.grpcPort }}
+      targetPort: grpc
+      protocol: TCP
+      name: grpc
+  selector:
+    app: fabric-data
+    {{- include "korenet-core.selectorLabels" . | nindent 4 }}
+{{- if .Values.fabricData.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fabric-data
+  labels:
+    {{- include "korenet-core.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: fabric-data
+  minReplicas: {{ .Values.fabricData.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.fabricData.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.fabricData.autoscaling.targetCPUUtilizationPercentage }}
+{{- end }}
+{{- end }}

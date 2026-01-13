@@ -1,0 +1,151 @@
+{{- if .Values.korenetApi.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api
+  labels:
+    {{- include "korenet-core.labels" . | nindent 4 }}
+  annotations:
+    {{- toYaml .Values.korenetApi.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.korenetApi.ingress.className }}
+  {{- if .Values.korenetApi.ingress.tls }}
+  tls:
+    {{- range .Values.korenetApi.ingress.tls }}
+    - hosts:
+        {{- range .hosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .secretName }}
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- range .Values.korenetApi.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
+          {{- end }}
+    {{- end }}
+{{- end }}
+---
+{{- if .Values.fabricData.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fabric-data
+  labels:
+    {{- include "korenet-core.labels" . | nindent 4 }}
+  annotations:
+    {{- toYaml .Values.fabricData.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.fabricData.ingress.className }}
+  {{- if .Values.fabricData.ingress.tls }}
+  tls:
+    {{- range .Values.fabricData.ingress.tls }}
+    - hosts:
+        {{- range .hosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .secretName }}
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- range .Values.fabricData.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: fabric-data
+                port:
+                  number: 50051
+          {{- end }}
+    {{- end }}
+{{- end }}
+---
+{{- if .Values.treasury.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: treasury
+  labels:
+    {{- include "korenet-core.labels" . | nindent 4 }}
+  annotations:
+    {{- toYaml .Values.treasury.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.treasury.ingress.className }}
+  {{- if .Values.treasury.ingress.tls }}
+  tls:
+    {{- range .Values.treasury.ingress.tls }}
+    - hosts:
+        {{- range .hosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .secretName }}
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- range .Values.treasury.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: treasury
+                port:
+                  number: 8080
+          {{- end }}
+    {{- end }}
+{{- end }}
+---
+{{- if .Values.sentinel.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sentinel
+  labels:
+    {{- include "korenet-core.labels" . | nindent 4 }}
+  annotations:
+    {{- toYaml .Values.sentinel.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.sentinel.ingress.className }}
+  {{- if .Values.sentinel.ingress.tls }}
+  tls:
+    {{- range .Values.sentinel.ingress.tls }}
+    - hosts:
+        {{- range .hosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .secretName }}
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- range .Values.sentinel.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: sentinel
+                port:
+                  number: 8080
+          {{- end }}
+    {{- end }}
+{{- end }}
