@@ -17,10 +17,10 @@ spec:
         app: activation
         version: "7.7.7"
     spec:
-      serviceAccountName: Korenet-deploy
+      serviceAccountName: korenet-deploy
       containers:
       - name: activation
-        image: korenetsacr.azurecr.io/activation:7.7.7
+        image: korenetsacr.azurecr.io/korenet/activation:7.7.7
         ports:
         - containerPort: 8080
           name: http
