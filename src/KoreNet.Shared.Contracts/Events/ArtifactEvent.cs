@@ -7,15 +7,12 @@ namespace KoreNet.Shared.Contracts.Events;
 public class ArtifactEvent : BaseEvent
 {
     public override string EventType => "ArtifactEvent";
-
+    public ArtifactType ArtifactType { get; set; }
     /// <summary>
     /// Type of artifact operation.
     /// </summary>
     public ArtifactOperationType OperationType { get; set; }
 
-    /// <summary>
-    /// Unique artifact ID.
-    /// </summary>
     public string ArtifactId { get; set; } = $"ART-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
 
     /// <summary>
@@ -36,6 +33,10 @@ public class ArtifactEvent : BaseEvent
     /// <summary>
     /// MIME type of the artifact.
     /// </summary>
+    public string ContentType { get; set; } = "application/octet-stream";
+
+    /// <summary>
+    /// Size in bytes.
     public string MimeType { get; set; } = "application/octet-stream";
 
     /// <summary>
@@ -59,6 +60,42 @@ public class ArtifactEvent : BaseEvent
     public new string? GenesisHash { get; set; }
 
     /// <summary>
+    /// KoreID of the owner/requester.
+    /// </summary>
+    public string? KoreId { get; set; }
+
+    /// <summary>
+    /// Vault ID (if applicable).
+    /// </summary>
+    public string? VaultId { get; set; }
+
+    /// <summary>
+    /// Storage location type.
+    /// </summary>
+    public StorageLocationType StorageLocation { get; set; }
+
+    /// <summary>
+    /// Blob storage container (if applicable).
+    /// </summary>
+    public string? BlobContainer { get; set; }
+
+    /// <summary>
+    /// Expiry date for the artifact (if applicable).
+    /// </summary>
+    public DateTimeOffset? ExpiresAt { get; set; }
+
+
+/// <summary>
+    /// Digital signature (if signed).
+    /// </summary>
+    public string? Signature { get; set; }
+
+    /// <summary>
+    /// Whether the artifact is digitally signed.
+    /// </summary>
+    public bool IsSigned { get; set; }
+
+/// <summary>
     /// Related entity ID (transaction, vault, etc.).
     /// </summary>
     public string? RelatedEntityId { get; set; }
@@ -78,6 +115,8 @@ public class ArtifactEvent : BaseEvent
     /// </summary>
     public Dictionary<string, string> Metadata { get; set; } = new();
 
+    public List<string> Signatories { get; set; } = new();
+    
     /// <summary>
     /// Retention policy for the artifact.
     /// </summary>
@@ -103,6 +142,19 @@ public enum ArtifactType
 {
     GenesisAnchorJson,
     GenesisAnchorPdf,
+    OpsPack,
+    KipReportPack,
+    Mt103Confirmation,
+    Pacs008Message,
+    PaymentSlip,
+    DepositSlip,
+    ComplianceCertificate,
+    VaultCertificate,
+    EvidenceBundle,
+    TraceReport,
+    ReleaseNote,
+    AuditLog,
+    ReconciliationReport
     RecognitionPackPdf,
     RecognitionPackCsv,
     RecognitionPackMd,
@@ -112,5 +164,12 @@ public enum ArtifactType
     ComplianceCertificate,
     AuditReport,
     LedgerExport,
-    KIPReportPack
+    KIPReportPack}
+
+public enum StorageLocationType
+{
+    LocalFileSystem,
+    AzureBlobStorage,
+    S3,
+    InMemory
 }
