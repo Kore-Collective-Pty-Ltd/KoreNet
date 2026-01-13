@@ -29,6 +29,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task ProcessAutoSubmissionAsync(SubmissionRequest request, CancellationToken ct = default);
         Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, string? reason, CancellationToken ct = default);
         Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, CancellationToken ct = default);
+        Task<SubmissionResult> ApproveManualSubmissionAsync(Guid caseId, string approver, string? reason, CancellationToken ct = default);
         Task<List<SettlementAuthorityRegulatorCaseEntity>> GetPendingSubmissionsAsync(CancellationToken ct = default);
         Task<List<SettlementAuthorityRegulatorCaseEntity>> GetSubmittedCasesAsync(CancellationToken ct = default);
         Task<List<SettlementAuthorityRegulatorCaseEntity>> GetSubmittedCasesAsync(string? regulator, CancellationToken ct = default);
@@ -268,6 +269,11 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, CancellationToken ct = default)
         {
             return await ApproveSubmissionAsync(caseId, approver, ct);
+        }
+
+        public async Task<SubmissionResult> ApproveManualSubmissionAsync(Guid caseId, string approver, string? reason, CancellationToken ct = default)
+        {
+            return await ApproveManualSubmissionAsync(caseId.ToString(), approver, reason, ct);
         }
 
         public async Task<List<SettlementAuthorityRegulatorCaseEntity>> GetPendingSubmissionsAsync(CancellationToken ct = default)
