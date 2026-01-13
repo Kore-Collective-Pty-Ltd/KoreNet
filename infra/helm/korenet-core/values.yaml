@@ -400,6 +400,293 @@ stablecoin:
       cpu: 200m
       memory: 256Mi
 
+# ============================================================================
+# INTEGRATION SERVICES (Jobs A-H)
+# ============================================================================
+
+genesis:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: genesis
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    hosts:
+      - host: genesis.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - genesis.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: ARTIFACT_STORAGE_PATH
+      value: /data/artifacts
+  volumeMounts:
+    - name: artifacts
+      mountPath: /data/artifacts
+  volumes:
+    - name: artifacts
+      persistentVolumeClaim:
+        claimName: korenet-artifacts-pvc
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+posting:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: posting
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: posting.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - posting.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SQL_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: sql-connection-string
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+activation:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: activation
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: activation.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - activation.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+recognition:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: recognition
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: recognition.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - recognition.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: ARTIFACT_STORAGE_PATH
+      value: /data/artifacts
+    - name: BANK_PROFILE
+      value: ""  # Empty = load all profiles
+  volumeMounts:
+    - name: artifacts
+      mountPath: /data/artifacts
+    - name: bank-configs
+      mountPath: /config/banks
+  volumes:
+    - name: artifacts
+      persistentVolumeClaim:
+        claimName: korenet-artifacts-pvc
+    - name: bank-configs
+      configMap:
+        name: korenet-bank-profiles
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+artifacts:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: artifacts
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: artifacts.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - artifacts.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: ARTIFACT_STORAGE_PATH
+      value: /data/artifacts
+    - name: BLOB_STORAGE_ENABLED
+      value: "false"  # Set to true and configure BLOB_CONNECTION_STRING for Azure Blob sink
+  volumeMounts:
+    - name: artifacts
+      mountPath: /data/artifacts
+  volumes:
+    - name: artifacts
+      persistentVolumeClaim:
+        claimName: korenet-artifacts-pvc
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+forensics:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: forensics
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: forensics.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - forensics.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: ARTIFACT_STORAGE_PATH
+      value: /data/artifacts
+    - name: SERVICEBUS_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: servicebus-connection-string
+  volumeMounts:
+    - name: artifacts
+      mountPath: /data/artifacts
+  volumes:
+    - name: artifacts
+      persistentVolumeClaim:
+        claimName: korenet-artifacts-pvc
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
 redis:
   enabled: true
   architecture: replication
@@ -427,7 +714,7 @@ postgresql:
       size: 100Gi
 
 rabbitmq:
-  enabled: true
+  enabled: false  # Disabled - use Azure Service Bus instead (SERVICEBUS_CONNECTION_STRING)
   auth:
     existingPasswordSecret: rabbitmq-auth
     existingSecretPasswordKey: rabbitmq-password
