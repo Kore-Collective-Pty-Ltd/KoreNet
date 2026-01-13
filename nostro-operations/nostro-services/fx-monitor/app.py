@@ -2,6 +2,7 @@
 """
 FX Auto-Release Monitor - South Africa
 Monitors FX queue and auto-releases qualifying transactions
+Uses Azure ServiceBus for queue messaging
 """
 
 import os
@@ -9,14 +10,13 @@ import sys
 import json
 import logging
 from datetime import datetime
-from typing import List, Dict
-from kafka import KafkaConsumer
+from typing import List, Dict, Optional
+from azure.servicebus import ServiceBusClient, ServiceBusReceiveMode
 import requests
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "kafka.korenet.cloud:9092")
-KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "fx.queue.za")
-KAFKA_CONSUMER_GROUP = os.getenv("KAFKA_CONSUMER_GROUP", "nostro-fx-monitor")
+SERVICEBUS_CONNECTION_STRING = os.getenv("SERVICEBUS_CONNECTION_STRING", "")
+QUEUE_NAME = os.getenv("QUEUE_NAME", os.getenv("KAFKA_TOPIC", "fx.queue.za"))
 AUTO_RELEASE_THRESHOLD = float(os.getenv("AUTO_RELEASE_THRESHOLD", "0.01"))
 MAX_AUTO_RELEASE_PER_RUN = int(os.getenv("MAX_AUTO_RELEASE_PER_RUN", "200"))
 HOLD_TIMEOUT_SECONDS = int(os.getenv("HOLD_TIMEOUT_SECONDS", "600"))
@@ -44,23 +44,48 @@ class FXMonitorService:
                 }
             )
         self.released_count = 0
+        self.servicebus_client: Optional[ServiceBusClient] = None
+        self.messages: List[Dict] = []
 
-    def connect_kafka(self) -> KafkaConsumer:
-        """Connect to Kafka"""
+    def connect_servicebus(self) -> Optional[ServiceBusClient]:
+        """Connect to Azure ServiceBus"""
         try:
-            consumer = KafkaConsumer(
-                KAFKA_TOPIC,
-                bootstrap_servers=KAFKA_BOOTSTRAP,
-                group_id=KAFKA_CONSUMER_GROUP,
-                auto_offset_reset="earliest",
-                enable_auto_commit=True,
-                value_deserializer=lambda m: json.loads(m.decode("utf-8")),
+            if not SERVICEBUS_CONNECTION_STRING:
+                logger.error("SERVICEBUS_CONNECTION_STRING not configured")
+                return None
+            
+            self.servicebus_client = ServiceBusClient.from_connection_string(
+                conn_str=SERVICEBUS_CONNECTION_STRING,
             )
-            logger.info(f"Connected to Kafka topic {KAFKA_TOPIC}")
-            return consumer
+            logger.info(f"Connected to ServiceBus, queue: {QUEUE_NAME}")
+            return self.servicebus_client
         except Exception as e:
-            logger.error(f"Failed to connect to Kafka: {e}")
+            logger.error(f"Failed to connect to ServiceBus: {e}")
             return None
+
+    def receive_messages(self) -> List[Dict]:
+        """Receive messages from ServiceBus queue"""
+        messages = []
+        try:
+            with self.servicebus_client.get_queue_receiver(
+                queue_name=QUEUE_NAME,
+                receive_mode=ServiceBusReceiveMode.PEEK_LOCK,
+                max_wait_time=30,
+            ) as receiver:
+                for msg in receiver:
+                    try:
+                        body = str(msg)
+                        transaction = json.loads(body)
+                        messages.append(transaction)
+                        receiver.complete_message(msg)
+                    except json.JSONDecodeError:
+                        logger.warning(f"Invalid JSON message: {body[:100]}")
+                        receiver.complete_message(msg)
+                    except Exception as e:
+                        logger.error(f"Error processing message: {e}")
+        except Exception as e:
+            logger.error(f"Error receiving messages: {e}")
+        return messages
 
     def check_pre_funded_balance(self) -> float:
         """Check pre-funded ZAR balance"""
@@ -141,9 +166,9 @@ class FXMonitorService:
             logger.error(f"Error releasing transaction: {e}")
             return False
 
-    def process_fx_queue(self, consumer: KafkaConsumer):
-        """Process FX queue messages"""
-        logger.info("Starting FX queue processing")
+    def process_messages(self):
+        """Process collected messages from Event Hub"""
+        logger.info(f"Processing {len(self.messages)} messages")
 
         balance = self.check_pre_funded_balance()
         if balance < PRE_FUNDED_MINIMUM_ZAR:
@@ -154,14 +179,13 @@ class FXMonitorService:
             return
 
         processed = 0
-        for message in consumer:
+        for transaction in self.messages:
             if self.released_count >= MAX_AUTO_RELEASE_PER_RUN:
                 logger.info(
                     f"Reached max auto-release limit: {MAX_AUTO_RELEASE_PER_RUN}"
                 )
                 break
 
-            transaction = message.value
             should_release, reason = self.should_auto_release(transaction)
 
             if should_release:
@@ -184,19 +208,29 @@ class FXMonitorService:
         """Main execution"""
         logger.info("Starting FX monitor service")
 
-        consumer = self.connect_kafka()
-        if not consumer:
-            logger.warning("No Kafka consumer available, exiting")
+        client = self.connect_servicebus()
+        if not client:
+            logger.warning("No ServiceBus client available, exiting")
             sys.exit(0)  # Exit cleanly for development
 
         try:
-            self.process_fx_queue(consumer)
+            # Receive messages from ServiceBus queue
+            logger.info(f"Receiving messages from queue: {QUEUE_NAME}")
+            self.messages = self.receive_messages()
+            
+            # Process collected messages
+            if self.messages:
+                logger.info(f"Received {len(self.messages)} messages")
+                self.process_messages()
+            else:
+                logger.info("No messages in queue")
+                
         except Exception as e:
             logger.exception(f"FX monitoring failed: {e}")
             sys.exit(1)
         finally:
-            if consumer:
-                consumer.close()
+            if self.servicebus_client:
+                self.servicebus_client.close()
 
 
 if __name__ == "__main__":
