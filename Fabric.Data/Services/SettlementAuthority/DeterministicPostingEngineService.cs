@@ -25,6 +25,13 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<SettlementAuthorityEventEntity?> GetEventAsync(string eventId, CancellationToken ct = default);
         Task<List<SettlementAuthorityEventEntity>> GetPendingEventsAsync(CancellationToken ct = default);
         Task<DPESummary> GetEngineSummaryAsync(CancellationToken ct = default);
+        Task<DeterministicPostingResult> ProcessMT103Async(MT103Input input, CancellationToken ct = default);
+        Task<DeterministicPostingResult> ProcessFedwireAsync(FedwireInput input, CancellationToken ct = default);
+        Task<DeterministicPostingResult> ProcessSEPAAsync(SEPAInput input, CancellationToken ct = default);
+        Task<DeterministicPostingResult> ProcessTARGET2Async(TARGET2Input input, CancellationToken ct = default);
+        Task<DeterministicPostingResult> GeneratePostingDemandAsync(string eventId, CancellationToken ct = default);
+        Task<DeterministicPostingResult> GenerateSyntheticMT910Async(string eventId, CancellationToken ct = default);
+        Task<List<SettlementAuthorityEventEntity>> GetPendingPostingsAsync(CancellationToken ct = default);
     }
 
     public class DeterministicPostingEngineService : IDeterministicPostingEngineService
@@ -243,11 +250,200 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex) { return new DPESummary { Error = ex.Message }; }
         }
 
+        public async Task<DeterministicPostingResult> ProcessMT103Async(MT103Input input, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-MT103-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await ProcessBankAckAsync(new BankAckInput
+                {
+                    EventId = input.EventId,
+                    UETR = input.UETR,
+                    AckType = "POSITIVE",
+                    BankName = input.SenderBIC,
+                    BankSwift = input.SenderBIC,
+                    Rail = "SWIFT",
+                    MessageType = "MT103",
+                    Amount = input.Amount,
+                    Currency = input.Currency,
+                    RawPayload = input.RawMessage
+                }, ct);
+
+                return new DeterministicPostingResult
+                {
+                    OperationId = operationId,
+                    EventId = result.EventId,
+                    Success = result.Success,
+                    SettlementAsserted = result.Success,
+                    PostingStatus = result.PostingStatus,
+                    AssertionReference = $"MT103-{operationId}",
+                    AssertedAt = DateTime.UtcNow,
+                    Message = result.Message,
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<DeterministicPostingResult> ProcessFedwireAsync(FedwireInput input, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-FEDWIRE-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await ProcessBankAckAsync(new BankAckInput
+                {
+                    EventId = input.EventId,
+                    UETR = input.IMAD,
+                    AckType = "POSITIVE",
+                    BankName = input.SenderABA,
+                    BankSwift = input.SenderABA,
+                    Rail = "FEDWIRE",
+                    MessageType = "FEDWIRE",
+                    Amount = input.Amount,
+                    Currency = input.Currency ?? "USD",
+                    RawPayload = input.RawMessage
+                }, ct);
+
+                return new DeterministicPostingResult
+                {
+                    OperationId = operationId,
+                    EventId = result.EventId,
+                    Success = result.Success,
+                    SettlementAsserted = result.Success,
+                    PostingStatus = result.PostingStatus,
+                    AssertionReference = $"FEDWIRE-{operationId}",
+                    AssertedAt = DateTime.UtcNow,
+                    Message = result.Message,
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<DeterministicPostingResult> ProcessSEPAAsync(SEPAInput input, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-SEPA-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await ProcessBankAckAsync(new BankAckInput
+                {
+                    EventId = input.EventId,
+                    UETR = input.UETR ?? input.EndToEndId,
+                    AckType = "POSITIVE",
+                    BankName = input.DebtorBIC,
+                    BankSwift = input.DebtorBIC,
+                    Rail = "SEPA",
+                    MessageType = "PACS.008",
+                    Amount = input.Amount,
+                    Currency = input.Currency ?? "EUR",
+                    RawPayload = input.RawMessage
+                }, ct);
+
+                return new DeterministicPostingResult
+                {
+                    OperationId = operationId,
+                    EventId = result.EventId,
+                    Success = result.Success,
+                    SettlementAsserted = result.Success,
+                    PostingStatus = result.PostingStatus,
+                    AssertionReference = $"SEPA-{operationId}",
+                    AssertedAt = DateTime.UtcNow,
+                    Message = result.Message,
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<DeterministicPostingResult> ProcessTARGET2Async(TARGET2Input input, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-TARGET2-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await ProcessBankAckAsync(new BankAckInput
+                {
+                    EventId = input.EventId,
+                    UETR = input.UETR ?? input.InstructionId,
+                    AckType = "POSITIVE",
+                    BankName = input.SenderBIC,
+                    BankSwift = input.SenderBIC,
+                    Rail = "TARGET2",
+                    MessageType = "TARGET2",
+                    Amount = input.Amount,
+                    Currency = input.Currency ?? "EUR",
+                    RawPayload = input.RawMessage
+                }, ct);
+
+                return new DeterministicPostingResult
+                {
+                    OperationId = operationId,
+                    EventId = result.EventId,
+                    Success = result.Success,
+                    SettlementAsserted = result.Success,
+                    PostingStatus = result.PostingStatus,
+                    AssertionReference = $"TARGET2-{operationId}",
+                    AssertedAt = DateTime.UtcNow,
+                    Message = result.Message,
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<DeterministicPostingResult> GeneratePostingDemandAsync(string eventId, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-DEMAND-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await EmitPostingDemandAsync(eventId, ct);
+                return new DeterministicPostingResult
+                {
+                    OperationId = operationId,
+                    EventId = eventId,
+                    Success = result.Success,
+                    SettlementAsserted = result.Success,
+                    PostingStatus = "DEMAND_EMITTED",
+                    PostingDemandReference = result.DemandJson,
+                    AssertedAt = DateTime.UtcNow,
+                    Message = "Posting demand generated",
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<DeterministicPostingResult> GenerateSyntheticMT910Async(string eventId, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-MT910-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await GenerateSyntheticMt910Async(eventId, ct);
+                return new DeterministicPostingResult
+                {
+                    OperationId = operationId,
+                    EventId = eventId,
+                    Success = result.Success,
+                    SettlementAsserted = result.Success,
+                    PostingStatus = "MT910_GENERATED",
+                    SyntheticMt910Reference = result.MessageJson,
+                    AssertedAt = DateTime.UtcNow,
+                    Message = "Synthetic MT910 generated",
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<List<SettlementAuthorityEventEntity>> GetPendingPostingsAsync(CancellationToken ct = default)
+        {
+            return await GetPendingEventsAsync(ct);
+        }
+
         private string ComputeHash(string content) { using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
     }
 
-    public class BankAckInput { public string? EventId { get; set; } public string? UETR { get; set; } public string? AckType { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public string? AckReference { get; set; } public string? Rail { get; set; } public string? MessageType { get; set; } public decimal Amount { get; set; } public string? Currency { get; set; } public string? RawPayload { get; set; } }
-    public class PostingResult { public string? OperationId { get; set; } public string? EventId { get; set; } public bool Success { get; set; } public string? PostingStatus { get; set; } public string? Message { get; set; } public string? Error { get; set; } }
+    public class BankAckInput { public string? EventId { get; set; } public string? UETR { get; set; } public string? AckType { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public string? AckReference { get; set; } public string? Rail { get; set; } public string? MessageType { get; set; } public decimal Amount { get; set; } public string? Currency { get; set; } public string? RawPayload { get; set; } public string? SourceBank { get; set; } }
+    public class PostingResult { public string? OperationId { get; set; } public string? EventId { get; set; } public bool Success { get; set; } public string? PostingStatus { get; set; } public string? Message { get; set; } public string? Error { get; set; } public bool SettlementAsserted { get; set; } }
     public class SyntheticMessageResult { public string? OperationId { get; set; } public string? EventId { get; set; } public bool Success { get; set; } public string? MessageType { get; set; } public string? MessageJson { get; set; } public string? Error { get; set; } }
     public class PostingDemandResult { public string? OperationId { get; set; } public string? EventId { get; set; } public bool Success { get; set; } public string? DemandJson { get; set; } public string? Error { get; set; } }
     public class DPESummary { public DateTime GeneratedAt { get; set; } public int TotalEvents { get; set; } public int AckReceivedCount { get; set; } public int InternallyPostedCount { get; set; } public int PendingCount { get; set; } public int SyntheticMt910Count { get; set; } public int PostingDemandCount { get; set; } public decimal TotalAmount { get; set; } public decimal PostedAmount { get; set; } public string? Error { get; set; } }

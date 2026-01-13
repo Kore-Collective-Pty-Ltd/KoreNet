@@ -19,10 +19,16 @@ namespace Fabric.Data.Services.SettlementAuthority
     {
         Task<SettlementAssertionResult> GenerateSettlementAssertionAsync(SettlementAssertionRequest request, CancellationToken ct = default);
         Task<WithdrawalReadyResult> GenerateWithdrawalReadyConfirmationAsync(string eventId, CancellationToken ct = default);
+        Task<WithdrawalReadyResult> GenerateWithdrawalReadyConfirmationAsync(Guid eventId, CancellationToken ct = default);
         Task<TreasuryBookingResult> GenerateTreasuryBookingInstructionAsync(string eventId, CancellationToken ct = default);
+        Task<TreasuryBookingResult> GenerateTreasuryBookingInstructionAsync(Guid eventId, CancellationToken ct = default);
         Task<SettlementAuthorityPostingAssertionEntity?> GetAssertionAsync(string assertionId, CancellationToken ct = default);
         Task<List<SettlementAuthorityPostingAssertionEntity>> GetAssertionsByEventAsync(string eventId, CancellationToken ct = default);
         Task<AssertionSummary> GetAssertionSummaryAsync(CancellationToken ct = default);
+        Task<SettlementAssertionResult> AssertSettlementFinalityAsync(string eventId, CancellationToken ct = default);
+        Task<SettlementAssertionResult> AssertSettlementFinalityAsync(Guid eventId, CancellationToken ct = default);
+        Task<List<SettlementAuthorityPostingAssertionEntity>> GetAssertionsAsync(string? eventId, CancellationToken ct = default);
+        Task<SettlementAssertionSummary> GetSettlementAssertionSummaryAsync(CancellationToken ct = default);
     }
 
     public class UniversalSettlementAssertionService : IUniversalSettlementAssertionService
@@ -191,6 +197,72 @@ namespace Fabric.Data.Services.SettlementAuthority
                 };
             }
             catch (Exception ex) { return new AssertionSummary { Error = ex.Message }; }
+        }
+
+        public async Task<SettlementAssertionResult> AssertSettlementFinalityAsync(string eventId, CancellationToken ct = default)
+        {
+            var operationId = $"USA-FINALITY-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var settlementEvent = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId, ct);
+                if (settlementEvent == null) return new SettlementAssertionResult { OperationId = operationId, Success = false, Error = $"Event not found: {eventId}" };
+
+                return await GenerateSettlementAssertionAsync(new SettlementAssertionRequest
+                {
+                    EventId = eventId,
+                    UETR = settlementEvent.UETR,
+                    Amount = settlementEvent.Amount,
+                    Currency = settlementEvent.Currency,
+                    BankName = settlementEvent.SourceBank,
+                    AssertionType = "FINALITY"
+                }, ct);
+            }
+            catch (Exception ex) { return new SettlementAssertionResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<List<SettlementAuthorityPostingAssertionEntity>> GetAssertionsAsync(string? eventId, CancellationToken ct = default)
+        {
+            var query = _dbContext.SettlementAuthorityPostingAssertions.AsQueryable();
+            if (!string.IsNullOrEmpty(eventId))
+                query = query.Where(a => a.EventId == eventId);
+            return await query.OrderByDescending(a => a.CreatedAt).ToListAsync(ct);
+        }
+
+        public async Task<SettlementAssertionSummary> GetSettlementAssertionSummaryAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                var assertions = await _dbContext.SettlementAuthorityPostingAssertions.ToListAsync(ct);
+                return new SettlementAssertionSummary
+                {
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalAssertions = assertions.Count,
+                    WithdrawalReadyCount = assertions.Count(a => a.IsWithdrawalReady),
+                    PendingCount = assertions.Count(a => !a.IsWithdrawalReady),
+                    SlaBreachedCount = assertions.Count(a => a.SlaBreached),
+                    TotalAssertedAmount = assertions.Sum(a => a.Amount),
+                    WithdrawalReadyAmount = assertions.Where(a => a.IsWithdrawalReady).Sum(a => a.Amount),
+                    Currency = "ZAR",
+                    AssertionsByType = assertions.GroupBy(a => a.AssertionType).Select(g => new AssertionSummaryItem { Category = g.Key, Count = g.Count(), TotalAmount = g.Sum(a => a.Amount) }).ToList(),
+                    AssertionsByBank = new List<AssertionSummaryItem>()
+                };
+            }
+            catch (Exception ex) { return new SettlementAssertionSummary { Error = ex.Message }; }
+        }
+
+        public async Task<WithdrawalReadyResult> GenerateWithdrawalReadyConfirmationAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await GenerateWithdrawalReadyConfirmationAsync(eventId.ToString(), ct);
+        }
+
+        public async Task<TreasuryBookingResult> GenerateTreasuryBookingInstructionAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await GenerateTreasuryBookingInstructionAsync(eventId.ToString(), ct);
+        }
+
+        public async Task<SettlementAssertionResult> AssertSettlementFinalityAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await AssertSettlementFinalityAsync(eventId.ToString(), ct);
         }
 
         private string ComputeAssertionHash(SettlementAuthorityPostingAssertionEntity assertion) { var content = $"{assertion.AssertionId}|{assertion.EventId}|{assertion.Amount}|{assertion.Currency}|{assertion.AssertedAt:O}"; using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
