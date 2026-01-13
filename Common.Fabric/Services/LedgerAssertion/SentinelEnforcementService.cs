@@ -668,7 +668,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 result.DemandReference = demandReference;
                 result.DemandNotice = demandNotice;
                 result.SlaDeadline = demandNotice.SlaDeadline;
-                result.LickSignature = lickSignature.Signature;
+                result.LickSignature = lickSignature;
 
                 return result;
             }
@@ -760,7 +760,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 result.WithdrawalInstruction = withdrawalInstruction;
                 result.Amount = request.Amount;
                 result.Currency = request.Currency;
-                result.LickSignature = lickSignature.Signature;
+                result.LickSignature = lickSignature;
 
                 return result;
             }
@@ -852,7 +852,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 result.Success = true;
                 result.EscalationReference = escalationReference;
                 result.EscalationNotice = escalationNotice;
-                result.LickSignature = lickSignature.Signature;
+                result.LickSignature = lickSignature;
 
                 return result;
             }
@@ -948,7 +948,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 result.BriefReference = briefReference;
                 result.RegulatorBrief = regulatorBrief;
                 result.TargetRegulator = regulatorBrief.TargetRegulator;
-                result.LickSignature = lickSignature.Signature;
+                result.LickSignature = lickSignature;
 
                 return result;
             }
