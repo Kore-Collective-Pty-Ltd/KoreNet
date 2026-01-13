@@ -18,27 +18,6 @@ output "keyvault_uri" {
   value       = module.aks_binding.keyvault_uri
 }
 
-output "appinsights_instrumentation_key" {
-  description = "Application Insights instrumentation key"
-  value       = module.aks_binding.appinsights_instrumentation_key
-  sensitive   = true
-}
-
-output "servicebus_namespace" {
-  description = "Service Bus namespace"
-  value       = module.aks_binding.servicebus_namespace
-}
-
-output "cosmos_endpoint" {
-  description = "Cosmos DB endpoint"
-  value       = module.aks_binding.cosmos_endpoint
-}
-
-output "sql_fqdn" {
-  description = "SQL Server FQDN"
-  value       = module.aks_binding.sql_fqdn
-}
-
 output "ingress_controller_ip" {
   description = "Ingress controller external IP"
   value       = module.ingress.ingress_controller_ip
