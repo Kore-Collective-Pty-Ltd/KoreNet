@@ -150,16 +150,14 @@ namespace Fabric.Data.Data
                 public DbSet<SettlementAuthorityWithdrawalPlanStepEntity> SettlementAuthorityWithdrawalPlanSteps { get; set; }
                 public DbSet<SettlementAuthorityAuditHashEntity> SettlementAuthorityAuditHashes { get; set; }
 
+                // Ledger Assertion & Release Engine entities (Version 7.7.7)
+                public DbSet<LedgerTruthEventEntity> LedgerTruthEvents { get; set; }
+                public DbSet<ShadowLedgerMappingEntity> ShadowLedgerMappings { get; set; }
+                public DbSet<TreasuryOverridePostingEntity> TreasuryOverridePostings { get; set; }
+                public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
+                public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
+
                 protected override void OnModelCreating(ModelBuilder model)
-
-
-                                // Ledger Assertion & Release Engine entities (Version 7.7.7)
-                                public DbSet<LedgerTruthEventEntity> LedgerTruthEvents { get; set; }
-                                public DbSet<ShadowLedgerMappingEntity> ShadowLedgerMappings { get; set; }
-                                public DbSet<TreasuryOverridePostingEntity> TreasuryOverridePostings { get; set; }
-                                public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
-                                public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
-
         {
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
