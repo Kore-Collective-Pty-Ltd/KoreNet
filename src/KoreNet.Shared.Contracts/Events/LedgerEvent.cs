@@ -6,7 +6,7 @@ namespace KoreNet.Shared.Contracts.Events;
 /// </summary>
 public class LedgerEvent : BaseEvent
 {
-    public override string EventType => "LedgerEvent";
+    public new string EventType => "LedgerEvent";
 
     /// <summary>
     /// Type of ledger operation.
