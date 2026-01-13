@@ -342,6 +342,25 @@ az monitor app-insights query \
 
 ## Smoke Tests
 
+After deployment, run the smoke test harness to verify end-to-end functionality:
+
+### Running Smoke Tests
+
+```bash
+cd tests/smoke
+
+# Make script executable
+chmod +x smoke-test.sh
+
+# Run against production
+./smoke-test.sh --api-url https://api.korenet.cloud/api/v1 --bank-profile FNB
+
+# Run for HSBC Germany
+./smoke-test.sh --api-url https://api.korenet.cloud/api/v1 --bank-profile HSBC_DE
+
+# Run in-cluster
+kubectl run smoke-test --rm -it --image=curlimages/curl -- \
+    /bin/sh -c "curl -sf https://api.korenet.cloud/health && echo 'Health check passed'"
 After deployment, run the smoke test harness to validate end-to-end functionality:
 
 ```bash
@@ -368,34 +387,15 @@ The smoke tests validate:
 
 ```
 ==============================================
-  SMOKE TEST SUMMARY
-==============================================
-
-  PASSED:  X
-  FAILED:  0
-  SKIPPED: Y
-
-  OVERALL: PASS
-```
-
-## Database Migration
-
-Run the database initialization script before first deployment:
-
-```bash
-# Using sqlcmd
-sqlcmd -S koresql0001.database.windows.net -d KoreNetLedger -U <admin-user> -P <password> -i scripts/migrations/init-database.sql
-```
-
-This creates:
-- GenesisAnchors table (APPEND-ONLY with triggers)
-- ForensicEvents table (APPEND-ONLY with triggers)
-- LedgerAccounts, LedgerEntries, AccountBalances tables
-- LiquidityStates, EvidenceBundles tables
-- Append-only enforcement triggers for immutability
-
+SMOKE TEST SUMMARY
 ## Support
 
 For deployment issues, contact:
 - DevOps Team: devops@korenet.cloud
 - Infrastructure: infra@korenet.cloud
+- Escalation: bryan@korenet.cloud
+
+---
+
+**Kore Collective (Pty) Ltd**  
+Registration: 2020/118214/07
