@@ -104,23 +104,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             
             // PRODUCTION: UETR generation requires real SWIFT gpi integration
             _logger.LogError("PRODUCTION: ProcessPain001Async requires real SWIFT gpi integration for UETR generation");
-            return new SwiftNetResponse { Success = false, ErrorMessage = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", KoreId = koreId };
-
-            await _messageBus.PublishAsync("swiftnet.pain001.received", new
-            {
-                KoreId = koreId,
-                Uetr = uetr,
-                MessageType = "pain.001",
-                Timestamp = DateTime.UtcNow
-            });
-
-            return new SwiftNetResponse
-            {
-                Success = true,
-                KoreId = koreId,
-                Uetr = uetr,
-                TransactionReference = $"PAIN001-{DateTime.UtcNow:yyyyMMdd}-{koreId.Substring(0, 12)}"
-            };
+            return await Task.FromResult(new SwiftNetResponse { Success = false, ErrorMessage = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", KoreId = koreId });
         }
         catch (Exception ex)
         {
@@ -139,23 +123,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             
             // PRODUCTION: UETR generation requires real SWIFT gpi integration
             _logger.LogError("PRODUCTION: ProcessPacs008Async requires real SWIFT gpi integration for UETR generation");
-            return new SwiftNetResponse { Success = false, ErrorMessage = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", KoreId = koreId };
-
-            await _messageBus.PublishAsync("swiftnet.pacs008.received", new
-            {
-                KoreId = koreId,
-                Uetr = uetr,
-                MessageType = "pacs.008",
-                Timestamp = DateTime.UtcNow
-            });
-
-            return new SwiftNetResponse
-            {
-                Success = true,
-                KoreId = koreId,
-                Uetr = uetr,
-                TransactionReference = $"PACS008-{DateTime.UtcNow:yyyyMMdd}-{koreId.Substring(0, 12)}"
-            };
+            return await Task.FromResult(new SwiftNetResponse { Success = false, ErrorMessage = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", KoreId = koreId });
         }
         catch (Exception ex)
         {
