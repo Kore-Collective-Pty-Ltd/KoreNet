@@ -23,22 +23,4 @@ variable "keyvault_name" {
   type        = string
 }
 
-variable "appinsights_name" {
-  description = "Application Insights name"
-  type        = string
-}
-
-variable "servicebus_name" {
-  description = "Service Bus namespace name"
-  type        = string
-}
-
-variable "cosmos_name" {
-  description = "Cosmos DB account name"
-  type        = string
-}
-
-variable "sql_server_name" {
-  description = "SQL Server name"
-  type        = string
-}
+# Note: App Insights, Service Bus, Cosmos, SQL variables removed - use Azure managed services directly

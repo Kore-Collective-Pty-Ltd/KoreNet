@@ -66,21 +66,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "ABSA"
-    BANK_SWIFT_CODE: "ABSAZAJJ"
-    BASE_CURRENCY: "ZAR"
-    JURISDICTION: "SARB"
+    - name: BANK_PROFILE
+      value: "ABSA"
+    - name: BANK_SWIFT_CODE
+      value: "ABSAZAJJ"
+    - name: BASE_CURRENCY
+      value: "ZAR"
+    - name: JURISDICTION
+      value: "SARB"
 
 fabric-data:
   env:
-    BANK_PROFILE: "ABSA"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "ABSA"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "ABSA"
-    TIER4_THRESHOLD: "200000000"
-    VELOCITY_LIMIT_HOURLY: "120"
+    - name: BANK_PROFILE
+      value: "ABSA"
+    - name: TIER4_THRESHOLD
+      value: "200000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "120"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -91,23 +100,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "ABSA"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "100000000"
+    - name: BANK_PROFILE
+      value: "ABSA"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "100000000"
 
 compliance:
   env:
-    BANK_PROFILE: "ABSA"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,FICA,POPIA,NCA"
+    - name: BANK_PROFILE
+      value: "ABSA"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,FICA,POPIA,NCA"
 
 koresettlement:
   env:
-    BANK_PROFILE: "ABSA"
-    SETTLEMENT_WINDOWS: "SARB_SAMOS,REAL_TIME_CLEARING,AFRICA_CORRESPONDENT"
-    DOMESTIC_CUTOFF: "16:30"
-    INTERNATIONAL_CUTOFF: "14:30"
+    - name: BANK_PROFILE
+      value: "ABSA"
+    - name: SETTLEMENT_WINDOWS
+      value: "SARB_SAMOS,REAL_TIME_CLEARING,AFRICA_CORRESPONDENT"
+    - name: DOMESTIC_CUTOFF
+      value: "16:30"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:30"
 
 paymentRails:
   realTime:

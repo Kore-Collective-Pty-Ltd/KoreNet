@@ -67,21 +67,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "BARCLAYS"
-    BANK_SWIFT_CODE: "BABORJJX"
-    BASE_CURRENCY: "GBP"
-    JURISDICTION: "FCA"
+    - name: BANK_PROFILE
+      value: "BARCLAYS"
+    - name: BANK_SWIFT_CODE
+      value: "BABORJJX"
+    - name: BASE_CURRENCY
+      value: "GBP"
+    - name: JURISDICTION
+      value: "FCA"
 
 fabric-data:
   env:
-    BANK_PROFILE: "BARCLAYS"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "BARCLAYS"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "BARCLAYS"
-    TIER4_THRESHOLD: "75000000"
-    VELOCITY_LIMIT_HOURLY: "100"
+    - name: BANK_PROFILE
+      value: "BARCLAYS"
+    - name: TIER4_THRESHOLD
+      value: "75000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "100"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -92,23 +101,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "BARCLAYS"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "100000000"
+    - name: BANK_PROFILE
+      value: "BARCLAYS"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "100000000"
 
 compliance:
   env:
-    BANK_PROFILE: "BARCLAYS"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,UK_GDPR,FCA_RULES,PSD2,MLR2017"
+    - name: BANK_PROFILE
+      value: "BARCLAYS"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,UK_GDPR,FCA_RULES,PSD2,MLR2017"
 
 koresettlement:
   env:
-    BANK_PROFILE: "BARCLAYS"
-    SETTLEMENT_WINDOWS: "CHAPS,FASTER_PAYMENTS,BACS,SWIFT_GPI"
-    DOMESTIC_CUTOFF: "17:30"
-    INTERNATIONAL_CUTOFF: "15:00"
+    - name: BANK_PROFILE
+      value: "BARCLAYS"
+    - name: SETTLEMENT_WINDOWS
+      value: "CHAPS,FASTER_PAYMENTS,BACS,SWIFT_GPI"
+    - name: DOMESTIC_CUTOFF
+      value: "17:30"
+    - name: INTERNATIONAL_CUTOFF
+      value: "15:00"
 
 paymentRails:
   fasterPayments:

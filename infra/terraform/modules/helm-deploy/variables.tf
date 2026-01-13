@@ -32,31 +32,9 @@ variable "keyvault_uri" {
   type        = string
 }
 
-variable "appinsights_connection" {
-  description = "Application Insights connection string"
-  type        = string
-  sensitive   = true
-}
-
-variable "servicebus_connection" {
-  description = "Service Bus connection string"
-  type        = string
-  sensitive   = true
-}
-
-variable "cosmos_connection" {
-  description = "Cosmos DB connection string"
-  type        = string
-  sensitive   = true
-}
-
-variable "sql_connection" {
-  description = "SQL Server connection string"
-  type        = string
-  sensitive   = true
-}
-
 variable "tenant_id" {
   description = "Azure tenant ID"
   type        = string
 }
+
+# Note: Connection strings removed - use Azure Key Vault CSI to inject secrets directly

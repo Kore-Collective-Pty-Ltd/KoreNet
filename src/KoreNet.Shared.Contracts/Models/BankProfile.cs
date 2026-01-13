@@ -71,6 +71,12 @@ public class BankProfile
     /// <summary>
     /// Artefact wording configuration.
     /// </summary>
+    [JsonPropertyName("SentinelThresholdsConfig")]
+    public SentinelThresholdsConfig SentinelThresholds { get; set; } = new();
+
+    /// <summary>
+    /// Artifact wording configuration.
+    /// </summary>
     [JsonPropertyName("artefactWording")]
     public ArtefactWordingConfig ArtefactWording { get; set; } = new();
 

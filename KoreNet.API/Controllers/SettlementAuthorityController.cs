@@ -74,7 +74,7 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation(
                     "DPE API: Processing bank ACK - UETR={UETR}, Bank={Bank}",
-                    request.UETR, request.SourceBank);
+                    request.UETR, request.BankName);
 
                 var result = await _dpeService.ProcessBankAckAsync(request, ct);
 
@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers
                     return Ok(new
                     {
                         success = true,
-                        message = $"Bank ACK processed - Settlement asserted: {result.SettlementAsserted}",
+                        message = $"Bank ACK processed - PostingStatus: {result.PostingStatus}",
                         data = result
                     });
                 }
@@ -331,7 +331,7 @@ namespace KoreNet.API.Controllers
                     return Ok(new
                     {
                         success = true,
-                        message = $"Posting demand generated - DemandId: {result.DemandId}",
+                        message = $"Posting demand generated - OperationId: {result.OperationId}",
                         data = result
                     });
                 }
@@ -499,7 +499,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> InferTrapState(
-            Guid eventId,
+            string eventId,
             CancellationToken ct = default)
         {
             try
@@ -539,23 +539,21 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Generate exposure report for a bank
+        /// Generate exposure report for an event
         /// </summary>
-        [HttpGet("blem/exposure-report/{bankName}")]
+        [HttpGet("blem/exposure-report/{eventId}")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(LedgerExposureReport), 200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateExposureReport(
-            string bankName,
-            [FromQuery] DateTime? fromDate,
-            [FromQuery] DateTime? toDate,
+            string eventId,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("BLEM API: Generating exposure report - Bank={Bank}", bankName);
+                _logger.LogInformation("BLEM API: Generating exposure report - EventId={EventId}", eventId);
 
-                var result = await _blemService.GenerateExposureReportAsync(bankName, fromDate, toDate, ct);
+                var result = await _blemService.GetExposureReportAsync(eventId, ct);
 
                 return Ok(new
                 {
@@ -582,7 +580,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(typeof(NarrativeContradictionResult), 200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> AnalyzeNarrativeContradiction(
-            Guid eventId,
+            string eventId,
             CancellationToken ct = default)
         {
             try
@@ -621,7 +619,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _blemService.GetActiveExposuresAsync(bankName, ct);
+                var result = string.IsNullOrEmpty(bankName) 
+                    ? await _blemService.GetActiveExposuresAsync(ct)
+                    : await _blemService.GetExposuresByBankAsync(bankName, ct);
 
                 return Ok(new
                 {
@@ -662,7 +662,7 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation(
                     "R-EPG API: Generating evidence pack - EventId={EventId}, Regulator={Regulator}",
-                    request.EventId, request.TargetRegulator);
+                    request.EventId, request.Regulator);
 
                 var result = await _repgService.GenerateEvidencePackAsync(request, ct);
 
@@ -705,7 +705,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GeneratePackForRegulator(
-            Guid eventId,
+            string eventId,
             string regulator,
             CancellationToken ct = default)
         {
@@ -766,7 +766,7 @@ namespace KoreNet.API.Controllers
                     request.EventIds?.Count ?? 0, request.Regulator);
 
                 var result = await _repgService.GenerateBulkEvidencePackAsync(
-                    request.EventIds ?? new List<Guid>(), request.Regulator ?? "SARB", ct);
+                    request.EventIds?.Select(g => g.ToString()).ToList() ?? new List<string>(), request.Regulator ?? "SARB", ct);
 
                 if (result.Success)
                 {
@@ -851,10 +851,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation(
-                    "ESCALATION API: Triggering escalation - EventId={EventId}, Type={Type}",
-                    request.EventId, request.TriggerType);
+                    "ESCALATION API: Triggering escalation - EventId={EventId}, Trigger={Trigger}",
+                    request.EventId, request.Trigger);
 
-                var result = await _escalationService.TriggerEscalationAsync(request, ct);
+                var result = await _escalationService.TriggerEscalationAsync(request.EventId ?? "", request.Trigger ?? "", ct);
 
                 if (result.Success)
                 {
@@ -895,14 +895,15 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> ProcessEventForEscalation(
-            Guid eventId,
+            string eventId,
             CancellationToken ct = default)
         {
             try
             {
                 _logger.LogInformation("ESCALATION API: Processing event - EventId={EventId}", eventId);
 
-                var result = await _escalationService.ProcessEventForEscalationAsync(eventId, ct);
+                var input = new EscalationTriggerInput { EventId = eventId };
+                var result = await _escalationService.ProcessEventForEscalationAsync(input, ct);
 
                 if (result.Success)
                 {
@@ -943,7 +944,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> AdvanceEscalationTier(
-            Guid escalationId,
+            string escalationId,
             CancellationToken ct = default)
         {
             try
@@ -1001,7 +1002,7 @@ namespace KoreNet.API.Controllers
                     request.EscalationId, request.Actor);
 
                 var result = await _escalationService.AcknowledgeHumanGateAsync(
-                    request.EscalationId, request.Actor, request.Reason, ct);
+                    request.EscalationId.ToString(), request.Actor ?? "", ct);
 
                 if (result.Success)
                 {
@@ -1046,7 +1047,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _escalationService.GetActiveEscalationsAsync(bankName, ct);
+                var result = await _escalationService.GetActiveEscalationsAsync(ct);
 
                 return Ok(new
                 {
@@ -1107,13 +1108,12 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var count = await _escalationService.ProcessPendingEscalationsAsync(ct);
+                await _escalationService.ProcessPendingEscalationsAsync(ct);
 
                 return Ok(new
                 {
                     success = true,
-                    message = $"Processed {count} pending escalations",
-                    processedCount = count
+                    message = "Pending escalations processed"
                 });
             }
             catch (Exception ex)
@@ -1191,7 +1191,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateWithdrawalReadyConfirmation(
-            Guid eventId,
+            string eventId,
             CancellationToken ct = default)
         {
             try
@@ -1239,7 +1239,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateTreasuryBookingInstruction(
-            Guid eventId,
+            string eventId,
             CancellationToken ct = default)
         {
             try
@@ -1287,7 +1287,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> AssertSettlementFinality(
-            Guid eventId,
+            string eventId,
             CancellationToken ct = default)
         {
             try
@@ -1453,7 +1453,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GenerateNoticeForBank(
-            Guid eventId,
+            string eventId,
             string bankName,
             CancellationToken ct = default)
         {
@@ -1512,12 +1512,12 @@ namespace KoreNet.API.Controllers
                     "FRN API: Generating bulk notices - Count={Count}",
                     request.EventIds?.Count ?? 0);
 
-                var results = await _frnService.GenerateBulkNoticesAsync(request.EventIds ?? new List<Guid>(), ct);
+                var results = await _frnService.GenerateBulkNoticesAsync(request.EventIds?.Select(g => g.ToString()).ToList() ?? new List<string>(), ct);
 
                 return Ok(new
                 {
                     success = true,
-                    message = $"Generated {results.Count(r => r.Success)} notices",
+                    message = results.Success ? "Bulk notices generated" : "Bulk notice generation failed",
                     data = results
                 });
             }
@@ -1615,17 +1615,18 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation(
-                    "RAS API: Submitting to regulator - EventId={EventId}, Regulator={Regulator}",
-                    request.EventId, request.TargetRegulator);
+                    "RAS API: Submitting to regulator - PackId={PackId}, Regulator={Regulator}",
+                    request.PackId, request.Regulator);
 
-                var result = await _rasService.SubmitToRegulatorAsync(request, ct);
+                var input = new SubmissionInput { PackId = request.PackId, Regulator = request.Regulator };
+                var result = await _rasService.SubmitToRegulatorAsync(input, ct);
 
                 if (result.Success)
                 {
                     return Ok(new
                     {
                         success = true,
-                        message = $"Submission completed - Reference: {result.SubmissionReference}",
+                        message = $"Submission completed - CaseId: {result.CaseId}",
                         data = result
                     });
                 }
@@ -1651,41 +1652,27 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Process auto-submission for an event
+        /// Process auto-submission for a pack
         /// </summary>
-        [HttpPost("ras/process-auto/{eventId}")]
+        [HttpPost("ras/process-auto")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(SubmissionResult), 200)]
-        [ProducesResponseType(400)]
+        [ProducesResponseType(200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> ProcessAutoSubmission(
-            Guid eventId,
+            [FromBody] SubmissionRequest request,
             CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("RAS API: Processing auto-submission - EventId={EventId}", eventId);
+                _logger.LogInformation("RAS API: Processing auto-submission - PackId={PackId}", request.PackId);
 
-                var result = await _rasService.ProcessAutoSubmissionAsync(eventId, ct);
+                await _rasService.ProcessAutoSubmissionAsync(request, ct);
 
-                if (result.Success)
+                return Ok(new
                 {
-                    return Ok(new
-                    {
-                        success = true,
-                        message = result.Message ?? "Auto-submission processed",
-                        data = result
-                    });
-                }
-                else
-                {
-                    return BadRequest(new
-                    {
-                        success = false,
-                        message = "Auto-submission processing failed",
-                        error = result.Error
-                    });
-                }
+                    success = true,
+                    message = "Auto-submission processed"
+                });
             }
             catch (Exception ex)
             {
@@ -1717,7 +1704,7 @@ namespace KoreNet.API.Controllers
                     request.CaseId, request.Approver);
 
                 var result = await _rasService.ApproveManualSubmissionAsync(
-                    request.CaseId, request.Approver, request.Reason, ct);
+                    request.CaseId.ToString(), request.Approver ?? "", ct);
 
                 if (result.Success)
                 {
@@ -1793,7 +1780,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _rasService.GetSubmittedCasesAsync(regulator, ct);
+                var result = await _rasService.GetSubmittedCasesAsync(ct);
 
                 return Ok(new
                 {
@@ -1854,13 +1841,12 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var count = await _rasService.ProcessAutoSubmissionQueueAsync(ct);
+                await _rasService.ProcessAutoSubmissionQueueAsync(ct);
 
                 return Ok(new
                 {
                     success = true,
-                    message = $"Processed {count} auto-submissions",
-                    processedCount = count
+                    message = "Auto-submission queue processed"
                 });
             }
             catch (Exception ex)
@@ -2203,7 +2189,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> ExecuteWithdrawalPlan(
-            Guid planId,
+            string planId,
             CancellationToken ct = default)
         {
             try
@@ -2251,7 +2237,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> ExecuteWithdrawalStep(
-            Guid stepId,
+            string stepId,
             CancellationToken ct = default)
         {
             try
@@ -2265,7 +2251,7 @@ namespace KoreNet.API.Controllers
                     return Ok(new
                     {
                         success = true,
-                        message = $"Withdrawal step executed - Reference: {result.WithdrawalReference}",
+                        message = $"Withdrawal step executed - StepId: {result.StepId}",
                         data = result
                     });
                 }
@@ -2299,7 +2285,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> AdaptToBlock(
-            Guid planId,
+            string planId,
             [FromBody] AdaptToBlockRequest request,
             CancellationToken ct = default)
         {
@@ -2316,7 +2302,7 @@ namespace KoreNet.API.Controllers
                     return Ok(new
                     {
                         success = true,
-                        message = result.Message,
+                        message = $"Adapted to block - Status: {result.PlanStatus}",
                         data = result
                     });
                 }
@@ -2382,7 +2368,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(typeof(WithdrawalPlaybook), 200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> GeneratePlaybook(
-            Guid planId,
+            string planId,
             CancellationToken ct = default)
         {
             try

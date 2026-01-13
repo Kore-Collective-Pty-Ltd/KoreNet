@@ -50,12 +50,8 @@ resource "kubernetes_secret" "korenet_secrets" {
   }
 
   data = {
-    "APPINSIGHTS_CONNECTION_STRING" = var.appinsights_connection
-    "SERVICEBUS_CONNECTION_STRING"  = var.servicebus_connection
-    "COSMOS_CONNECTION_STRING"      = var.cosmos_connection
-    "SQL_CONNECTION_STRING"         = var.sql_connection
-    "AZURE_KEYVAULT_URI"            = var.keyvault_uri
-    "AZURE_TENANT_ID"               = var.tenant_id
+    "AZURE_KEYVAULT_URI" = var.keyvault_uri
+    "AZURE_TENANT_ID"    = var.tenant_id
   }
 }
 

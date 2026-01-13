@@ -123,3 +123,9 @@ abn_amro_*_results_*.json
 payment_artifacts/
 
 *.tgz
+
+# Helm chart packages
+*.tgz
+*.tfplan
+tfplan
+*.tgz
