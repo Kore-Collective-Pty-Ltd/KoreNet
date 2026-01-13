@@ -1,0 +1,93 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using KoreNet.Data.Repositories;
+
+namespace KoreNet.Data
+{
+    /// <summary>
+    /// Extension methods for registering KoreNet.Data services with dependency injection.
+    /// </summary>
+    public static class DependencyInjection
+    {
+        /// <summary>
+        /// Adds KoreNet Ledger data services to the service collection.
+        /// </summary>
+        /// <param name="services">The service collection.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <returns>The service collection for chaining.</returns>
+        public static IServiceCollection AddKoreNetLedgerData(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
+            var connectionString = configuration.GetConnectionString("KoreNetLedger")
+                ?? configuration["KoreNetLedger:ConnectionString"]
+                ?? "Server=localhost;Database=KoreNetLedger;Trusted_Connection=True;TrustServerCertificate=True;";
+
+            services.AddDbContext<KoreNetLedgerDbContext>(options =>
+            {
+                options.UseSqlServer(connectionString, sqlOptions =>
+                {
+                    sqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        errorNumbersToAdd: null);
+                    sqlOptions.CommandTimeout(60);
+                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                });
+            });
+
+            // Register Unit of Work
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            return services;
+        }
+
+        /// <summary>
+        /// Adds KoreNet Ledger data services with a custom connection string.
+        /// </summary>
+        /// <param name="services">The service collection.</param>
+        /// <param name="connectionString">The database connection string.</param>
+        /// <returns>The service collection for chaining.</returns>
+        public static IServiceCollection AddKoreNetLedgerData(
+            this IServiceCollection services,
+            string connectionString)
+        {
+            services.AddDbContext<KoreNetLedgerDbContext>(options =>
+            {
+                options.UseSqlServer(connectionString, sqlOptions =>
+                {
+                    sqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        errorNumbersToAdd: null);
+                    sqlOptions.CommandTimeout(60);
+                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                });
+            });
+
+            // Register Unit of Work
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            return services;
+        }
+
+        /// <summary>
+        /// Adds KoreNet Ledger data services with custom DbContext options.
+        /// </summary>
+        /// <param name="services">The service collection.</param>
+        /// <param name="optionsAction">Action to configure DbContext options.</param>
+        /// <returns>The service collection for chaining.</returns>
+        public static IServiceCollection AddKoreNetLedgerData(
+            this IServiceCollection services,
+            Action<DbContextOptionsBuilder> optionsAction)
+        {
+            services.AddDbContext<KoreNetLedgerDbContext>(optionsAction);
+
+            // Register Unit of Work
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            return services;
+        }
+    }
+}
