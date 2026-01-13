@@ -340,8 +340,95 @@ az monitor app-insights query \
   --analytics-query "requests | summarize count() by bin(timestamp, 1h)"
 ```
 
+## Smoke Tests
+
+After deployment, run the smoke test harness to verify end-to-end functionality:
+
+### Running Smoke Tests
+
+```bash
+cd tests/smoke
+
+# Make script executable
+chmod +x smoke-test.sh
+
+# Run against production
+./smoke-test.sh --api-url https://api.korenet.cloud/api/v1 --bank-profile FNB
+
+# Run for HSBC Germany
+./smoke-test.sh --api-url https://api.korenet.cloud/api/v1 --bank-profile HSBC_DE
+
+# Run in-cluster
+kubectl run smoke-test --rm -it --image=curlimages/curl -- \
+    /bin/sh -c "curl -sf https://api.korenet.cloud/health && echo 'Health check passed'"
+```
+
+### Smoke Test Coverage
+
+The smoke tests validate:
+
+1. **Genesis Seal (9.1)**: POST /genesis/seal creates genesis.anchor.json + genesis.anchor.pdf, verifier CLI returns MATCH
+2. **Activation (9.2)**: Activation start/complete results in state == ACTIVE
+3. **Posting (9.3)**: Credit entry creates ledger entry and updates balance
+4. **Recognition (9.4)**: Pack generation for FNB and HSBC_DE produces PDF+CSV+MD artifacts
+5. **Sentinel/Forensics (9.5)**: Non-posting condition triggers sentinel alert and forensics evidence bundle
+
+### Expected Output
+
+```
+==============================================
+SMOKE TEST SUMMARY
+==============================================
+Passed:  X
+Failed:  0
+Skipped: Y
+==============================================
+ALL TESTS PASSED
+```
+
+## Release Artifacts
+
+After successful deployment, the following artifacts are available:
+
+| Artifact | Location | Description |
+|----------|----------|-------------|
+| Core Package | /release/korenet-core.zip | Code + charts + terraform + configs |
+| Bank Packs | /release/banks/<bank>/ops-pack-sample.zip | Sample operations packs per bank |
+| Artifacts | /data/artifacts/ | Genesis anchors, recognition packs, forensics bundles |
+
+### Generating Release Package
+
+```bash
+cd /home/ubuntu/repos/KoreNet
+
+# Create release directory structure
+mkdir -p release/banks/{fnb,capitec,absa,nedbank,standard,hsbc,barclays,lloyds,qnb,citi,bofa,jpm,abnamro}
+
+# Package core release
+zip -r release/korenet-core.zip \
+    src/ \
+    Infrastructure/helm/ \
+    Infrastructure/terraform/ \
+    config/ \
+    tests/smoke/ \
+    docs/deploy.md \
+    -x "*.git*" -x "node_modules/*" -x "bin/*" -x "obj/*"
+
+# Generate sample ops packs (requires running services)
+for bank in fnb capitec absa nedbank standard hsbc barclays lloyds qnb citi bofa jpm abnamro; do
+    curl -sf "https://api.korenet.cloud/api/v1/recognition/generate-pack?bankProfile=${bank^^}&packType=SAMPLE" \
+        -o "release/banks/${bank}/ops-pack-sample.zip"
+done
+```
+
 ## Support
 
 For deployment issues, contact:
 - DevOps Team: devops@korenet.cloud
 - Infrastructure: infra@korenet.cloud
+- Escalation: bryan@korenet.cloud
+
+---
+
+**Kore Collective (Pty) Ltd**  
+Registration: 2020/118214/07
