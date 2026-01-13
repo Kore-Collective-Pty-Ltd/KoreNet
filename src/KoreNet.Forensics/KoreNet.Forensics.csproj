@@ -26,9 +26,6 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\Common.Fabric\Common.Fabric.csproj" />
-    <ProjectReference Include="..\..\Fabric.Data\Fabric.Data.csproj" />
-  </ItemGroup>
+  <!-- Project references removed for standalone build - services are self-contained -->
 
 </Project>
