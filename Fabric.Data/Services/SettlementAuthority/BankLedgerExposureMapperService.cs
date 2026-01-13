@@ -21,8 +21,15 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<ExposureResult> InferTrapStateAsync(string eventId, CancellationToken ct = default);
         Task<ExposureReportResult> GenerateExposureReportAsync(string eventId, CancellationToken ct = default);
         Task<List<SettlementAuthorityLedgerExposureEntity>> GetActiveExposuresAsync(CancellationToken ct = default);
+        Task<List<SettlementAuthorityLedgerExposureEntity>> GetActiveExposuresAsync(string? bankName, CancellationToken ct = default);
         Task<List<SettlementAuthorityLedgerExposureEntity>> GetExposuresByBankAsync(string bankName, CancellationToken ct = default);
         Task<BLEMSummary> GetMapperSummaryAsync(CancellationToken ct = default);
+        Task<LedgerExposureResult> MapLedgerExposureAsync(LedgerExposureInput input, CancellationToken ct = default);
+        Task<LedgerExposureReport> GenerateExposureReportAsync(string? bankName, string? trapState, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
+        Task<LedgerExposureReport> GenerateExposureReportAsync(string bankName, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
+        Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(string eventId, CancellationToken ct = default);
+        Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(Guid eventId, CancellationToken ct = default);
+        Task<ExposureResult> InferTrapStateAsync(Guid eventId, CancellationToken ct = default);
     }
 
     public class BankLedgerExposureMapperService : IBankLedgerExposureMapperService
@@ -168,6 +175,116 @@ namespace Fabric.Data.Services.SettlementAuthority
                 };
             }
             catch (Exception ex) { return new BLEMSummary { Error = ex.Message }; }
+        }
+
+        public async Task<List<SettlementAuthorityLedgerExposureEntity>> GetActiveExposuresAsync(string? bankName, CancellationToken ct = default)
+        {
+            var query = _dbContext.SettlementAuthorityLedgerExposures.Where(e => e.IsExposureActive);
+            if (!string.IsNullOrEmpty(bankName))
+                query = query.Where(e => e.BankName == bankName);
+            return await query.OrderByDescending(e => e.CreatedAt).ToListAsync(ct);
+        }
+
+        public async Task<LedgerExposureResult> MapLedgerExposureAsync(LedgerExposureInput input, CancellationToken ct = default)
+        {
+            var operationId = $"BLEM-MAP-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await MapExposureAsync(new ExposureInput
+                {
+                    EventId = input.EventId,
+                    KoreId = input.KoreId,
+                    UETR = input.UETR,
+                    BankName = input.BankName,
+                    BankSwift = input.BankSwift,
+                    Amount = input.Amount,
+                    Currency = input.Currency,
+                    BankNarrative = input.BankNarrative,
+                    KoreNetNarrative = input.KoreNetNarrative
+                }, ct);
+
+                return new LedgerExposureResult
+                {
+                    OperationId = operationId,
+                    ExposureId = result.ExposureId,
+                    EventId = input.EventId,
+                    KoreId = input.KoreId,
+                    Success = result.Success,
+                    TrapState = result.TrapState,
+                    HoldClassification = result.HoldClassification,
+                    NarrativeContradictionIndex = result.ContradictionIndex,
+                    IsExposureActive = true,
+                    Message = "Ledger exposure mapped successfully",
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new LedgerExposureResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<LedgerExposureReport> GenerateExposureReportAsync(string? bankName, string? trapState, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default)
+        {
+            try
+            {
+                var query = _dbContext.SettlementAuthorityLedgerExposures.AsQueryable();
+                if (!string.IsNullOrEmpty(bankName)) query = query.Where(e => e.BankName == bankName);
+                if (!string.IsNullOrEmpty(trapState)) query = query.Where(e => e.TrapState == trapState);
+                if (fromDate.HasValue) query = query.Where(e => e.CreatedAt >= fromDate.Value);
+                if (toDate.HasValue) query = query.Where(e => e.CreatedAt <= toDate.Value);
+
+                var exposures = await query.ToListAsync(ct);
+                return new LedgerExposureReport
+                {
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalExposures = exposures.Count,
+                    ActiveExposures = exposures.Count(e => e.IsExposureActive),
+                    ResolvedExposures = exposures.Count(e => !e.IsExposureActive),
+                    TotalExposedAmount = exposures.Where(e => e.IsExposureActive).Sum(e => e.Amount ?? 0),
+                    Currency = "ZAR",
+                    ExposuresByBank = exposures.GroupBy(e => e.BankName).Select(g => new LedgerExposureSummaryItem { Category = g.Key, Count = g.Count(), TotalAmount = g.Sum(e => e.Amount ?? 0) }).ToList(),
+                    ExposuresByTrapState = exposures.GroupBy(e => e.TrapState).Select(g => new LedgerExposureSummaryItem { Category = g.Key, Count = g.Count(), TotalAmount = g.Sum(e => e.Amount ?? 0) }).ToList()
+                };
+            }
+            catch (Exception ex) { return new LedgerExposureReport { Error = ex.Message }; }
+        }
+
+        public async Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(string eventId, CancellationToken ct = default)
+        {
+            var operationId = $"BLEM-CONTRA-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var exposure = await _dbContext.SettlementAuthorityLedgerExposures.FirstOrDefaultAsync(e => e.EventId == eventId, ct);
+                if (exposure == null) return new NarrativeContradictionResult { OperationId = operationId, EventId = eventId, ContradictionDetected = false, ContradictionIndex = 0, ContradictionDetails = "No exposure found for event" };
+
+                var contradictionIndex = exposure.NarrativeContradictionIndex ?? 0;
+                return new NarrativeContradictionResult
+                {
+                    OperationId = operationId,
+                    EventId = eventId,
+                    KoreId = exposure.KoreId,
+                    ContradictionDetected = contradictionIndex > 0.3m,
+                    ContradictionIndex = contradictionIndex,
+                    BankNarrative = exposure.BankNarrative,
+                    KoreNetNarrative = exposure.KoreNetNarrative,
+                    ContradictionDetails = GenerateContradictionDetails(exposure.BankNarrative, contradictionIndex),
+                    RecommendedAction = contradictionIndex > 0.5m ? "ESCALATE_TO_COMPLIANCE" : contradictionIndex > 0.3m ? "MONITOR" : "NO_ACTION"
+                };
+            }
+            catch (Exception ex) { return new NarrativeContradictionResult { OperationId = operationId, Error = ex.Message }; }
+        }
+
+        public async Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await AnalyzeNarrativeContradictionAsync(eventId.ToString(), ct);
+        }
+
+        public async Task<LedgerExposureReport> GenerateExposureReportAsync(string bankName, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default)
+        {
+            return await GenerateExposureReportAsync(bankName, null, fromDate, toDate, ct);
+        }
+
+        public async Task<ExposureResult> InferTrapStateAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await InferTrapStateAsync(eventId.ToString(), ct);
         }
 
         private string InferTrapStateFromNarrative(string? narrative)
