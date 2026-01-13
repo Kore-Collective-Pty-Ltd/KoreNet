@@ -1441,3 +1441,300 @@ rabbitmq:
   auth:
     username: korenet
     password: ""
+
+# Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
+ledger-truth:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/ledger-truth
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: ledger-truth.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - ledger-truth.korenet.cloud
+      secretName: korenetcloud
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    BLOCKCHAIN_MODE: PRODUCTION
+    LICK_VARIANT: sovereign
+  messageListeners:
+    MT103: true
+    MT202: true
+    MT910: true
+    MT950: true
+    CAMT053: true
+    CAMT054: true
+    Fedwire: true
+    TARGET2: true
+  coreRule: ACK_EXISTS_FUNDS_RECEIVED
+  persistTo: LedgerTruthEvents
+
+# Sentinel Enforcement Engine - PASSIVE/ASSERTIVE/ENFORCEMENT modes with 6-tier escalation
+sentinel-enforce:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/sentinel-enforce
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: sentinel-enforce.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: enforcement.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - sentinel-enforce.korenet.cloud
+      - enforcement.korenet.cloud
+      secretName: korenetcloud
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    BLOCKCHAIN_MODE: PRODUCTION
+    LICK_VARIANT: sovereign
+    ENFORCEMENT_MODE: PASSIVE
+  enforcementModes:
+    PASSIVE:
+      description: "Monitor only - no automatic actions"
+      autoEscalate: false
+    ASSERTIVE:
+      description: "Demand posting - issue notices"
+      autoEscalate: true
+      escalationThresholdHours: 24
+    ENFORCEMENT:
+      description: "Withdrawal + regulator escalation"
+      autoEscalate: true
+      escalationThresholdHours: 4
+  defaultMode: PASSIVE
+  escalationTiers:
+    OBSERVATION:
+      level: 1
+      slaHours: 24
+      autoTrigger: true
+    TECHNICAL_NUDGE:
+      level: 2
+      slaHours: 48
+      autoTrigger: true
+    OPERATIONS_ESCALATION:
+      level: 3
+      slaHours: 72
+      autoTrigger: true
+    COMPLIANCE_NOTICE:
+      level: 4
+      slaHours: 96
+      autoTrigger: false
+    EXECUTIVE_NOTICE:
+      level: 5
+      slaHours: 120
+      autoTrigger: false
+    REGULATORY_READINESS:
+      level: 6
+      slaHours: 168
+      autoTrigger: false
+  humanGate:
+    mode: SINGLE_STEP
+    requiredActor: bryan@korenet.cloud
+    strictIdentityEnforcement: true
+  globalPolicies:
+    noSilentFailures: true
+    escalationMonotonic: true
+    evidenceRequired: true
+    accuseNever: true
+    recordAlways: true
+
+# Treasury Override Posting Service - Credit assertion with LICK signing, spend-before-post
+treasury-assert:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/treasury-assert
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: treasury-assert.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: treasury-override.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - treasury-assert.korenet.cloud
+      - treasury-override.korenet.cloud
+      secretName: korenetcloud
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    BLOCKCHAIN_MODE: PRODUCTION
+    LICK_VARIANT: sovereign
+  treasuryCapabilities:
+    creditAssertion: true
+    spendBeforePost: true
+    lawyerTrustRouting: true
+    vaultLiquidityShift: true
+  lickSigning:
+    enabled: true
+    variant: sovereign
+    requireAllActions: true
+  postingRules:
+    signedInternalPosting: true
+    bankPostingReconciliation: true
+  internalMessages:
+    MT910: true
+    CAMT: true
+  liquidityRouting:
+    independentOfBankUI: true
+    vaultBackedSettlement: true
+  ullBroadcastTargets:
+    - KoreNetwork
+    - KorePulse
+    - KoreGuard
+    - KoreRouter
+    - KoreSettlement
+    - ULL
+    - UAL
+    - UBL
+
+# Forensic & Regulator Pack Generator - One-click PDF per bank with digital notarization
+forensic-pack:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/forensic-pack
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: forensic.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: regulator-pack.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - forensic.korenet.cloud
+      - regulator-pack.korenet.cloud
+      secretName: korenetcloud
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    BLOCKCHAIN_MODE: PRODUCTION
+    LICK_VARIANT: sovereign
+  forensicPackSections:
+    executiveSummary: true
+    transactionTimeline: true
+    suppressionEvidence: true
+    bankObligations: true
+    legalAnnex: true
+  pdfGeneration:
+    format: "PDF/A-3"
+    digitalSignatures: true
+    blockchainAnchor: true
+  digitalNotarization:
+    enabled: true
+    signatories:
+      - "BW Maiden Governor"
+      - "Kore Society Sovereign DAO Cooperative"
+      - "General Benjii"
+      - "Notary Public"
+    lickSignature: true
+    lickVariant: sovereign
+  blockchainAnchoring:
+    enabled: true
+    network: KoreChain
+    hashAlgorithm: SHA256
+  supportedRegulators:
+    - SARB
+    - FED
+    - ECB
+    - FCA
+    - BIS
+    - FINMA
+    - MAS
+    - HKMA
+    - APRA
+  bankBriefingTemplates:
+    postingDemand: true
+    withdrawalNotice: true
+    complianceNotice: true
+  outputFormats:
+    - PDF
+    - DOCX
+    - JSON
+  letterhead:
+    template: korecollective
+    crest: true
+    footer: true
+    confidentialityNotice: true
+    registrationNumber: "2020/118214/07"

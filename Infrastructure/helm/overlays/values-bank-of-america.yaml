@@ -1,0 +1,127 @@
+# Helm Values Overlay - Bank of America
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-bank-of-america.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/bank-of-america.yaml"
+    bankCode: "BOFA"
+    bankName: "Bank of America, N.A."
+    swiftCode: "BOFAUS3N"
+
+  jurisdiction:
+    country: "US"
+    regulator: "OCC"
+    region: "AMERICAS"
+    timezone: "America/New_York"
+
+  ledger:
+    baseCurrency: "USD"
+    reconciliationMode: "REAL_TIME"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 1500000000
+      dailyAggregate: 7500000000
+      weeklyAggregate: 37500000000
+      monthlyAggregate: 150000000000
+    alerts:
+      tier1: 4000000
+      tier2: 40000000
+      tier3: 200000000
+      tier4: 400000000
+    velocity:
+      maxTransactionsPerHour: 175
+      maxTransactionsPerDay: 875
+      maxUniqueRecipients: 90
+
+  posting:
+    domesticSLA: "PT4H"
+    internationalSLA: "P1D"
+    cutoffTime: "17:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "OFAC_SSI"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "UK_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+      - "BY"
+      - "RU"
+      - "MM"
+      - "NI"
+
+korenet-api:
+  env:
+    BANK_PROFILE: "BOFA"
+    BANK_SWIFT_CODE: "BOFAUS3N"
+    BASE_CURRENCY: "USD"
+    JURISDICTION: "OCC"
+
+fabric-data:
+  env:
+    BANK_PROFILE: "BOFA"
+    LEDGER_SYNC_MODE: "REAL_TIME"
+
+sentinel:
+  env:
+    BANK_PROFILE: "BOFA"
+    TIER4_THRESHOLD: "400000000"
+    VELOCITY_LIMIT_HOURLY: "175"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "CTR_THRESHOLD"
+    - "SAR_TRIGGER"
+
+treasury:
+  env:
+    BANK_PROFILE: "BOFA"
+    DEBIT_SOURCE: "VAULT"
+    FALLBACK_SOURCE: "NOSTRO"
+    OVERDRAFT_ALLOWED: "true"
+    OVERDRAFT_LIMIT: "250000000"
+
+compliance:
+  env:
+    BANK_PROFILE: "BOFA"
+    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,BSA_AML,OFAC,DODD_FRANK,SOX,FCPA"
+
+koresettlement:
+  env:
+    BANK_PROFILE: "BOFA"
+    SETTLEMENT_WINDOWS: "FEDWIRE,CHIPS,ACH,SWIFT_GPI"
+    DOMESTIC_CUTOFF: "17:00"
+    INTERNATIONAL_CUTOFF: "15:00"
+
+paymentRails:
+  ach:
+    enabled: true
+    maxAmount: 100000000
+    fee: 0.50
+  wire:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 30
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 40
