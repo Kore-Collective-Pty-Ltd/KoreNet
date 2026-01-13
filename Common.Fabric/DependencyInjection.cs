@@ -453,6 +453,9 @@ namespace Common.Fabric
             // Concurrency: Parallel 50 for all operations
             services.AddScoped<IApexSovereignOrchestrator, ApexSovereignOrchestrator>();
 
+            // Settlement Authority services are registered in Fabric.Data.DependencyInjection.AddFabricData()
+            // See Fabric.Data/Services/SettlementAuthority/ for implementations
+
             return services;
         }
     }

@@ -1,0 +1,122 @@
+# Helm Values Overlay - Nedbank
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-nedbank.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/nedbank.yaml"
+    bankCode: "NEDBANK"
+    bankName: "Nedbank Limited"
+    swiftCode: "ABORJJXX"
+
+  jurisdiction:
+    country: "ZA"
+    regulator: "SARB"
+    region: "AFRICA"
+    timezone: "Africa/Johannesburg"
+
+  ledger:
+    baseCurrency: "ZAR"
+    reconciliationMode: "REAL_TIME"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 600000000
+      dailyAggregate: 2500000000
+      weeklyAggregate: 12500000000
+      monthlyAggregate: 50000000000
+    alerts:
+      tier1: 1200000
+      tier2: 12000000
+      tier3: 60000000
+      tier4: 175000000
+    velocity:
+      maxTransactionsPerHour: 110
+      maxTransactionsPerDay: 550
+      maxUniqueRecipients: 55
+
+  posting:
+    domesticSLA: "PT2H"
+    internationalSLA: "P1D"
+    cutoffTime: "16:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "SARB_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+
+korenet-api:
+  env:
+    BANK_PROFILE: "NEDBANK"
+    BANK_SWIFT_CODE: "ABORJJXX"
+    BASE_CURRENCY: "ZAR"
+    JURISDICTION: "SARB"
+
+fabric-data:
+  env:
+    BANK_PROFILE: "NEDBANK"
+    LEDGER_SYNC_MODE: "REAL_TIME"
+
+sentinel:
+  env:
+    BANK_PROFILE: "NEDBANK"
+    TIER4_THRESHOLD: "175000000"
+    VELOCITY_LIMIT_HOURLY: "110"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+
+treasury:
+  env:
+    BANK_PROFILE: "NEDBANK"
+    DEBIT_SOURCE: "VAULT"
+    FALLBACK_SOURCE: "NOSTRO"
+    OVERDRAFT_ALLOWED: "true"
+    OVERDRAFT_LIMIT: "75000000"
+
+compliance:
+  env:
+    BANK_PROFILE: "NEDBANK"
+    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,FICA,POPIA,NCA"
+
+koresettlement:
+  env:
+    BANK_PROFILE: "NEDBANK"
+    SETTLEMENT_WINDOWS: "SARB_SAMOS,REAL_TIME_CLEARING"
+    DOMESTIC_CUTOFF: "16:00"
+    INTERNATIONAL_CUTOFF: "14:00"
+
+paymentRails:
+  realTime:
+    enabled: true
+    maxAmount: 5000000
+  eft:
+    enabled: true
+    maxAmount: 60000000
+    fee: 18
+  rtgs:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 525
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 375
