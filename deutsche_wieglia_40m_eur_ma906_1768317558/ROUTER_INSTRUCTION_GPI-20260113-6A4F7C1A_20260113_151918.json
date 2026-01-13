@@ -1,0 +1,33 @@
+{
+  "routerId": "RTR-A760E10E7607",
+  "routingType": "INTELLIGENT_OPTIMAL",
+  "transferId": "GPI-20260113-6A4F7C1A",
+  "koreId": "KORE-TXN-E981F16E-26011315",
+  "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+  "timestamp": "2026-01-13T15:19:18.321219+00:00",
+  "sourceRouting": {
+    "bank": "Deutsche Bank AG",
+    "bic": "DEUTDEFFXXX",
+    "country": "DE",
+    "clearingSystem": "TARGET2"
+  },
+  "destinationRouting": {
+    "bank": "ABN AMRO NV",
+    "bic": "ABNANL2A",
+    "country": "NL",
+    "clearingSystem": "TARGET2"
+  },
+  "routingPath": {
+    "primaryRoute": "DEUTSCHE_BANK -> TARGET2 -> ABN_AMRO",
+    "fallbackRoute": "DEUTSCHE_BANK -> EURO1 -> ABN_AMRO",
+    "selectedRoute": "PRIMARY"
+  },
+  "routingOptimization": {
+    "costOptimized": true,
+    "speedOptimized": true,
+    "complianceVerified": true
+  },
+  "settlementRail": "TARGET2",
+  "expectedSettlementTime": "T+0 (Same-Day)",
+  "routerSignature": "E02265757FC797063D7F3A1441BA16F56FD6EE086E5B3C9569201E226CBC2360"
+}
