@@ -7,12 +7,10 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
 COPY ["src/KoreNet.Sentinel/KoreNet.Sentinel.csproj", "src/KoreNet.Sentinel/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 RUN dotnet restore "src/KoreNet.Sentinel/KoreNet.Sentinel.csproj"
 
-COPY . .
+COPY ["src/KoreNet.Sentinel/", "src/KoreNet.Sentinel/"]
 WORKDIR "/src/src/KoreNet.Sentinel"
 RUN dotnet build "KoreNet.Sentinel.csproj" -c Release -o /app/build
 
