@@ -70,8 +70,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalFlowInstance
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string InstanceId { get; set; } = string.Empty;
         public string FlowName { get; set; } = string.Empty;
         public DateTime StartedAt { get; set; } = DateTime.UtcNow;
         public DateTime? CompletedAt { get; set; }
@@ -98,8 +97,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalFieldState
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string FieldId { get; set; } = string.Empty;
         public string QuantumState { get; set; } = "SUPERPOSITION";
         public decimal EnergyLevel { get; set; }
         public Dictionary<string, decimal> FieldVectors { get; set; } = new();
@@ -111,8 +109,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalFieldInteraction
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string InteractionId { get; set; } = string.Empty;
         public string SourceFieldId { get; set; } = string.Empty;
         public string TargetFieldId { get; set; } = string.Empty;
         public string InteractionType { get; set; } = string.Empty;
@@ -123,8 +120,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalDistinction
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string DistinctionId { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
         public string PrimaryElement { get; set; } = string.Empty;
         public string SecondaryElement { get; set; } = string.Empty;
@@ -136,8 +132,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalImpulse
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string ImpulseId { get; set; } = string.Empty;
         public string TransactionId { get; set; } = string.Empty;
         public string ImpulseType { get; set; } = string.Empty;
         public decimal Magnitude { get; set; }
@@ -150,8 +145,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalHarmonic
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string HarmonicId { get; set; } = string.Empty;
         public string Frequency { get; set; } = string.Empty;
         public decimal Amplitude { get; set; }
         public decimal Phase { get; set; }
@@ -164,8 +158,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalLatticeNode
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string NodeId { get; set; } = string.Empty;
         public int X { get; set; }
         public int Y { get; set; }
         public int Z { get; set; }
@@ -178,8 +171,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalValuePrecursor
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string PrecursorId { get; set; } = string.Empty;
         public string ValueType { get; set; } = string.Empty;
         public decimal BaseValue { get; set; }
         public decimal ProjectedValue { get; set; }
@@ -192,8 +184,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalRegulatorPack
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string PackId { get; set; } = string.Empty;
         public string RegulatorCode { get; set; } = string.Empty;
         public string RegulatorName { get; set; } = string.Empty;
         public string Jurisdiction { get; set; } = string.Empty;
@@ -208,8 +199,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalComplianceCheck
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string CheckId { get; set; } = string.Empty;
         public string CheckName { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
         public bool IsMandatory { get; set; }
@@ -222,8 +212,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalKRPTEvent
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string EventId { get; set; } = string.Empty;
         public string EventType { get; set; } = string.Empty;
         public string FlowInstanceId { get; set; } = string.Empty;
         public int StepIndex { get; set; }
@@ -236,8 +225,7 @@ namespace JPMPrimevalSource.Module.Models
     public class PrimevalGovernanceDecision
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string DecisionId { get; set; } = string.Empty;
         public string FlowInstanceId { get; set; } = string.Empty;
         public int StepIndex { get; set; }
         public string DecisionType { get; set; } = string.Empty;
@@ -276,8 +264,7 @@ namespace JPMPrimevalSource.Module.Models
     public class OmniViewPrimevalReport
     {
         // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        public string ReportId { get; set; } = string.Empty;
         public string Mode { get; set; } = "PRIMEVAL";
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public PrimevalFlowInstance? ActiveFlow { get; set; }
