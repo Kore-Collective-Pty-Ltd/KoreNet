@@ -19,12 +19,16 @@ namespace Fabric.Data.Services.SettlementAuthority
     {
         Task<ExposureResult> MapExposureAsync(ExposureInput input, CancellationToken ct = default);
         Task<ExposureResult> InferTrapStateAsync(string eventId, CancellationToken ct = default);
+        Task<LedgerExposureResult> InferTrapStateAsync(Guid eventId, CancellationToken ct = default);
         Task<ExposureReportResult> GenerateExposureReportAsync(string eventId, CancellationToken ct = default);
+        Task<LedgerExposureReport> GenerateExposureReportAsync(string bankName, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default);
         Task<List<SettlementAuthorityLedgerExposureEntity>> GetActiveExposuresAsync(CancellationToken ct = default);
+        Task<List<SettlementAuthorityLedgerExposureEntity>> GetActiveExposuresAsync(string? bankName, CancellationToken ct = default);
         Task<List<SettlementAuthorityLedgerExposureEntity>> GetExposuresByBankAsync(string bankName, CancellationToken ct = default);
         Task<BLEMSummary> GetMapperSummaryAsync(CancellationToken ct = default);
         Task<LedgerExposureResult> MapLedgerExposureAsync(LedgerExposureInput input, CancellationToken ct = default);
         Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(string eventId, CancellationToken ct = default);
+        Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(Guid eventId, CancellationToken ct = default);
         Task<LedgerExposureReport> GetExposureReportAsync(string eventId, CancellationToken ct = default);
     }
 
@@ -214,6 +218,56 @@ namespace Fabric.Data.Services.SettlementAuthority
         {
             if (contradictionIndex == 0) return "No contradictions detected";
             return $"Contradiction index: {contradictionIndex:P0}. Bank narrative contains indicators of delayed or disputed settlement.";
+        }
+
+        public async Task<LedgerExposureResult> InferTrapStateAsync(Guid eventId, CancellationToken ct = default)
+        {
+            var result = await InferTrapStateAsync(eventId.ToString(), ct);
+            return new LedgerExposureResult
+            {
+                OperationId = result.OperationId,
+                EventId = eventId.ToString(),
+                Success = result.Success,
+                TrapState = result.TrapState,
+                Error = result.Error
+            };
+        }
+
+        public async Task<LedgerExposureReport> GenerateExposureReportAsync(string bankName, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default)
+        {
+            try
+            {
+                var query = _dbContext.SettlementAuthorityLedgerExposures.Where(e => e.BankName == bankName);
+                if (fromDate.HasValue) query = query.Where(e => e.CreatedAt >= fromDate.Value);
+                if (toDate.HasValue) query = query.Where(e => e.CreatedAt <= toDate.Value);
+                var exposures = await query
+                    .ToListAsync(ct);
+                return new LedgerExposureReport
+                {
+                    ReportId = Guid.NewGuid().ToString(),
+                    EventId = $"REPORT_{bankName}_{fromDate:yyyyMMdd}_{toDate:yyyyMMdd}",
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalExposures = exposures.Count,
+                    ActiveExposures = exposures.Count(e => e.IsExposureActive),
+                    TrapStateBreakdown = exposures.GroupBy(e => e.TrapState).ToDictionary(g => g.Key, g => g.Count()),
+                    TotalExposedAmount = exposures.Sum(e => e.Amount ?? 0),
+                    AverageContradictionIndex = exposures.Any() ? exposures.Average(e => (double)(e.NarrativeContradictionIndex ?? 0)) : 0
+                };
+            }
+            catch (Exception ex) { return new LedgerExposureReport { ReportId = "ERROR", GeneratedAt = DateTime.UtcNow }; }
+        }
+
+        public async Task<List<SettlementAuthorityLedgerExposureEntity>> GetActiveExposuresAsync(string? bankName, CancellationToken ct = default)
+        {
+            var query = _dbContext.SettlementAuthorityLedgerExposures.Where(e => e.IsExposureActive);
+            if (!string.IsNullOrEmpty(bankName))
+                query = query.Where(e => e.BankName == bankName);
+            return await query.OrderByDescending(e => e.CreatedAt).ToListAsync(ct);
+        }
+
+        public async Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await AnalyzeNarrativeContradictionAsync(eventId.ToString(), ct);
         }
 
         public async Task<LedgerExposureResult> MapLedgerExposureAsync(LedgerExposureInput input, CancellationToken ct = default)
