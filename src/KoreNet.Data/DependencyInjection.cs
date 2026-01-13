@@ -21,10 +21,10 @@ namespace KoreNet.Data
             IConfiguration configuration)
         {
             // Priority order for connection string:
-            // 1. SQL_CONNECTION_STRING environment variable (standard for all services)
+            // 1. SQL_CONNECTION_STRING environment variable (unified across all services)
             // 2. ConnectionStrings:KoreNetLedger from configuration
             // 3. KoreNetLedger:ConnectionString from configuration
-            // 4. Default local development connection
+            // 4. Default local connection string
             var connectionString = Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                 ?? configuration.GetConnectionString("KoreNetLedger")
                 ?? configuration["KoreNetLedger:ConnectionString"]
