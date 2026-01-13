@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Sentinel.ForceClear.Application.Services;
+using Sentinel.ForceClear.Domain.Models;
 using Sentinel.ForceClear.Domain.Rules;
 using Sentinel.ForceClear.Infrastructure.Adapters;
 using Sentinel.ForceClear.Infrastructure.BlobStorage;
@@ -118,7 +119,7 @@ public class Program
                     services.AddSingleton<IBankAdapterFactory, BankAdapterFactory>();
 
                     // Register main service
-                    services.AddSingleton<ISentinelForceClearService, SentinelForceClearService>();
+                    services.AddSingleton<ISentinelForceClearService, SentinelForceClearServiceImpl>();
 
                     // Register workers
                     services.AddHostedService<SentinelEngineWorker>();
@@ -240,8 +241,9 @@ public class InMemoryEvidenceRepository : IEvidenceRepository
         {
             var evidence = _evidence.Values
                 .Where(e => e.DecisionId == decisionId)
-                .OrderBy(e => e.SequenceNumber);
-            return Task.FromResult(evidence);
+                .OrderBy(e => e.SequenceNumber)
+                .ToList();
+            return Task.FromResult<IEnumerable<EvidenceRecord>>(evidence);
         }
     }
 
@@ -251,8 +253,9 @@ public class InMemoryEvidenceRepository : IEvidenceRepository
         {
             var evidence = _evidence.Values
                 .Where(e => e.CreatedAt >= start && e.CreatedAt <= end)
-                .OrderBy(e => e.CreatedAt);
-            return Task.FromResult(evidence);
+                .OrderBy(e => e.CreatedAt)
+                .ToList();
+            return Task.FromResult<IEnumerable<EvidenceRecord>>(evidence);
         }
     }
 }
@@ -290,8 +293,9 @@ public class InMemoryMerkleRootRepository : IMerkleRootRepository
         {
             var roots = _roots.Values
                 .Where(r => r.PeriodStart.Date == date.Date)
-                .OrderBy(r => r.PeriodStart);
-            return Task.FromResult(roots);
+                .OrderBy(r => r.PeriodStart)
+                .ToList();
+            return Task.FromResult<IEnumerable<MerkleRootRecord>>(roots);
         }
     }
 }
