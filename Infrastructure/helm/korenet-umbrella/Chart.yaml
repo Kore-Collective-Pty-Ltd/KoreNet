@@ -864,3 +864,28 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/kma"
     condition: kma.enabled
+  # Sentinel Force Clear - Bank Ledger Suppression Detection & Force Clear System
+  - name: sentinel-forceclear
+    version: 7.7.7
+    repository: "file://./charts/sentinel-forceclear"
+    condition: sentinel-forceclear.enabled
+  # Ledger Truth Detection - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners
+  - name: ledger-truth
+    version: 7.7.7
+    repository: "file://./charts/ledger-truth"
+    condition: ledger-truth.enabled
+  # Sentinel Enforcement Engine - PASSIVE/ASSERTIVE/ENFORCEMENT modes with 6-tier escalation
+  - name: sentinel-enforce
+    version: 7.7.7
+    repository: "file://./charts/sentinel-enforce"
+    condition: sentinel-enforce.enabled
+  # Treasury Override Posting - Credit assertion with LICK signing, spend-before-post
+  - name: treasury-assert
+    version: 7.7.7
+    repository: "file://./charts/treasury-assert"
+    condition: treasury-assert.enabled
+  # Forensic & Regulator Pack Generator - One-click PDF per bank with digital notarization
+  - name: forensic-pack
+    version: 7.7.7
+    repository: "file://./charts/forensic-pack"
+    condition: forensic-pack.enabled

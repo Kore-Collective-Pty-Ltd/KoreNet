@@ -70,6 +70,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreReconcile.Services", "K
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreReconcile.Tests", "KoreReconcile.Tests\KoreReconcile.Tests.csproj", "{0454EC4E-93D7-45DE-BE06-55F580C945BF}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F235AAFA-4796-4455-B27F-7A453728A6EF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Genesis", "src\KoreNet.Genesis\KoreNet.Genesis.csproj", "{80A1E966-FA09-4141-A406-7A27BFEF43E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Tools.Verify", "src\KoreNet.Tools.Verify\KoreNet.Tools.Verify.csproj", "{77D3D266-7329-4D26-96F1-1B7C08A1ABFF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -212,5 +218,17 @@ Global
 		{0454EC4E-93D7-45DE-BE06-55F580C945BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0454EC4E-93D7-45DE-BE06-55F580C945BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0454EC4E-93D7-45DE-BE06-55F580C945BF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80A1E966-FA09-4141-A406-7A27BFEF43E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80A1E966-FA09-4141-A406-7A27BFEF43E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80A1E966-FA09-4141-A406-7A27BFEF43E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80A1E966-FA09-4141-A406-7A27BFEF43E8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{77D3D266-7329-4D26-96F1-1B7C08A1ABFF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77D3D266-7329-4D26-96F1-1B7C08A1ABFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77D3D266-7329-4D26-96F1-1B7C08A1ABFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77D3D266-7329-4D26-96F1-1B7C08A1ABFF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{80A1E966-FA09-4141-A406-7A27BFEF43E8} = {F235AAFA-4796-4455-B27F-7A453728A6EF}
+		{77D3D266-7329-4D26-96F1-1B7C08A1ABFF} = {F235AAFA-4796-4455-B27F-7A453728A6EF}
 	EndGlobalSection
 EndGlobal

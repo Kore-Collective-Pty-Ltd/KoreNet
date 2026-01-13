@@ -1,0 +1,124 @@
+# Helm Values Overlay - Lloyds Bank
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-lloyds.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/lloyds.yaml"
+    bankCode: "LLOYDS"
+    bankName: "Lloyds Bank PLC"
+    swiftCode: "LOYDGB2L"
+
+  jurisdiction:
+    country: "GB"
+    regulator: "FCA"
+    region: "EMEA"
+    timezone: "Europe/London"
+
+  ledger:
+    baseCurrency: "GBP"
+    reconciliationMode: "REAL_TIME"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 500000000
+      dailyAggregate: 2000000000
+      weeklyAggregate: 10000000000
+      monthlyAggregate: 40000000000
+    alerts:
+      tier1: 400000
+      tier2: 4000000
+      tier3: 20000000
+      tier4: 60000000
+    velocity:
+      maxTransactionsPerHour: 90
+      maxTransactionsPerDay: 450
+      maxUniqueRecipients: 45
+
+  posting:
+    domesticSLA: "PT2H"
+    internationalSLA: "P1D"
+    cutoffTime: "17:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "UK_SANCTIONS"
+      - "HMT_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+      - "BY"
+      - "RU"
+      - "MM"
+
+korenet-api:
+  env:
+    BANK_PROFILE: "LLOYDS"
+    BANK_SWIFT_CODE: "LOYDGB2L"
+    BASE_CURRENCY: "GBP"
+    JURISDICTION: "FCA"
+
+fabric-data:
+  env:
+    BANK_PROFILE: "LLOYDS"
+    LEDGER_SYNC_MODE: "REAL_TIME"
+
+sentinel:
+  env:
+    BANK_PROFILE: "LLOYDS"
+    TIER4_THRESHOLD: "60000000"
+    VELOCITY_LIMIT_HOURLY: "90"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "PEP_TRANSACTION"
+
+treasury:
+  env:
+    BANK_PROFILE: "LLOYDS"
+    DEBIT_SOURCE: "VAULT"
+    FALLBACK_SOURCE: "NOSTRO"
+    OVERDRAFT_ALLOWED: "true"
+    OVERDRAFT_LIMIT: "50000000"
+
+compliance:
+  env:
+    BANK_PROFILE: "LLOYDS"
+    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,UK_GDPR,FCA_RULES,PSD2,MLR2017"
+
+koresettlement:
+  env:
+    BANK_PROFILE: "LLOYDS"
+    SETTLEMENT_WINDOWS: "CHAPS,FASTER_PAYMENTS,BACS"
+    DOMESTIC_CUTOFF: "17:00"
+    INTERNATIONAL_CUTOFF: "14:30"
+
+paymentRails:
+  fasterPayments:
+    enabled: true
+    maxAmount: 1000000
+    fee: 0
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 22
+  wire:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 28
