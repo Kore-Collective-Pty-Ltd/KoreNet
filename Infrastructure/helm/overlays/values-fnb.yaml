@@ -62,21 +62,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "FNB"
-    BANK_SWIFT_CODE: "FIRNZAJJ"
-    BASE_CURRENCY: "ZAR"
-    JURISDICTION: "SARB"
+    - name: BANK_PROFILE
+      value: "FNB"
+    - name: BANK_SWIFT_CODE
+      value: "FIRNZAJJ"
+    - name: BASE_CURRENCY
+      value: "ZAR"
+    - name: JURISDICTION
+      value: "SARB"
 
 fabric-data:
   env:
-    BANK_PROFILE: "FNB"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "FNB"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "FNB"
-    TIER4_THRESHOLD: "150000000"
-    VELOCITY_LIMIT_HOURLY: "100"
+    - name: BANK_PROFILE
+      value: "FNB"
+    - name: TIER4_THRESHOLD
+      value: "150000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "100"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -86,23 +95,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "FNB"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "50000000"
+    - name: BANK_PROFILE
+      value: "FNB"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "50000000"
 
 compliance:
   env:
-    BANK_PROFILE: "FNB"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,FICA,POPIA,NCA"
+    - name: BANK_PROFILE
+      value: "FNB"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,FICA,POPIA,NCA"
 
 koresettlement:
   env:
-    BANK_PROFILE: "FNB"
-    SETTLEMENT_WINDOWS: "SARB_SAMOS,REAL_TIME_CLEARING"
-    DOMESTIC_CUTOFF: "16:00"
-    INTERNATIONAL_CUTOFF: "14:00"
+    - name: BANK_PROFILE
+      value: "FNB"
+    - name: SETTLEMENT_WINDOWS
+      value: "SARB_SAMOS,REAL_TIME_CLEARING"
+    - name: DOMESTIC_CUTOFF
+      value: "16:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:00"
 
 paymentRails:
   realTime:
