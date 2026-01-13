@@ -14,9 +14,13 @@ from kafka import KafkaConsumer
 import requests
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "kafka.korenet.cloud:9092")
+KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "korenet-servicebus.servicebus.windows.net:9093")
 KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "fx.queue.za")
 KAFKA_CONSUMER_GROUP = os.getenv("KAFKA_CONSUMER_GROUP", "nostro-fx-monitor")
+KAFKA_SECURITY_PROTOCOL = os.getenv("KAFKA_SECURITY_PROTOCOL", "SASL_SSL")
+KAFKA_SASL_MECHANISM = os.getenv("KAFKA_SASL_MECHANISM", "PLAIN")
+KAFKA_SASL_USERNAME = os.getenv("KAFKA_SASL_USERNAME", "$ConnectionString")
+KAFKA_SASL_PASSWORD = os.getenv("KAFKA_SASL_PASSWORD", os.getenv("SERVICEBUS_CONNECTION_STRING", ""))
 AUTO_RELEASE_THRESHOLD = float(os.getenv("AUTO_RELEASE_THRESHOLD", "0.01"))
 MAX_AUTO_RELEASE_PER_RUN = int(os.getenv("MAX_AUTO_RELEASE_PER_RUN", "200"))
 HOLD_TIMEOUT_SECONDS = int(os.getenv("HOLD_TIMEOUT_SECONDS", "600"))
@@ -46,16 +50,27 @@ class FXMonitorService:
         self.released_count = 0
 
     def connect_kafka(self) -> KafkaConsumer:
-        """Connect to Kafka"""
+        """Connect to Kafka with SASL authentication for Azure ServiceBus"""
         try:
-            consumer = KafkaConsumer(
-                KAFKA_TOPIC,
-                bootstrap_servers=KAFKA_BOOTSTRAP,
-                group_id=KAFKA_CONSUMER_GROUP,
-                auto_offset_reset="earliest",
-                enable_auto_commit=True,
-                value_deserializer=lambda m: json.loads(m.decode("utf-8")),
-            )
+            kafka_config = {
+                "bootstrap_servers": KAFKA_BOOTSTRAP,
+                "group_id": KAFKA_CONSUMER_GROUP,
+                "auto_offset_reset": "earliest",
+                "enable_auto_commit": True,
+                "value_deserializer": lambda m: json.loads(m.decode("utf-8")),
+            }
+            
+            # Add SASL authentication if configured (required for Azure ServiceBus)
+            if KAFKA_SECURITY_PROTOCOL and KAFKA_SASL_PASSWORD:
+                kafka_config.update({
+                    "security_protocol": KAFKA_SECURITY_PROTOCOL,
+                    "sasl_mechanism": KAFKA_SASL_MECHANISM,
+                    "sasl_plain_username": KAFKA_SASL_USERNAME,
+                    "sasl_plain_password": KAFKA_SASL_PASSWORD,
+                })
+                logger.info(f"Using SASL authentication for Kafka ({KAFKA_SECURITY_PROTOCOL})")
+            
+            consumer = KafkaConsumer(KAFKA_TOPIC, **kafka_config)
             logger.info(f"Connected to Kafka topic {KAFKA_TOPIC}")
             return consumer
         except Exception as e:

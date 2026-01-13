@@ -1,0 +1,18 @@
+FROM python:3.11-slim
+WORKDIR /app
+
+# Copy all Python modules
+COPY koreops_api.py /app/koreops.py
+COPY orchestration_engine.py /app/orchestration_engine.py
+COPY validation_monitor.py /app/validation_monitor.py
+COPY cross_module_integration.py /app/cross_module_integration.py
+COPY advanced_deployment.py /app/advanced_deployment.py
+
+# Add class alias for AdvancedDeployment
+RUN echo "AdvancedDeployment = DeploymentManager" >> /app/advanced_deployment.py
+
+# Install dependencies
+RUN pip install --no-cache-dir fastapi uvicorn pydantic requests aiohttp psutil kubernetes
+
+# Run the API
+CMD ["python", "-m", "uvicorn", "koreops:app", "--host", "0.0.0.0", "--port", "8080"]
