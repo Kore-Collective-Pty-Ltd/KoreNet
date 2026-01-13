@@ -4,8 +4,9 @@
 
 sentinel:
   version: 1
-  mode: LIVE            # LIVE | DRY_RUN
+  mode: ACTIVE          # OBSERVER | ACTIVE | FORENSIC | AUTONOMOUS
   environment: prod
+  operationalMode: Active  # Maps to SentinelMode enum: Observer=0, Active=1, Forensic=2, Autonomous=3
 
   authority:
     human_gate:
