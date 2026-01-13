@@ -26,23 +26,51 @@ fi
 # Generate JWT token if we have the secret
 generate_jwt_token() {
     local secret="$1"
-    local header='{"alg":"HS256","typ":"JWT"}'
-    local payload=$(cat <<EOF
+    
+    # Production API requires SHA256 hashing of the secret key
+    # Use Python for reliable JWT generation with proper SHA256 secret hashing
+    if command -v python3 &> /dev/null; then
+        python3 << PYEOF
+import jwt
+import datetime
+import hashlib
+
+secret_raw = "$secret"
+# SHA256 hash the secret as required by production API
+secret_sha256 = hashlib.sha256(secret_raw.encode()).digest()
+
+payload = {
+    "sub": "smoke-test",
+    "iss": "korenet.cloud",
+    "aud": "api.korenet.cloud",
+    "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1),
+    "iat": datetime.datetime.now(datetime.timezone.utc),
+    "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access"
+}
+
+token = jwt.encode(payload, secret_sha256, algorithm="HS256")
+print(token)
+PYEOF
+    else
+        # Fallback to bash-based JWT generation (may not work with SHA256 secret requirement)
+        local header='{"alg":"HS256","typ":"JWT"}'
+        local payload=$(cat <<EOF
 {
     "sub": "smoke-test",
-    "iss": "korenet",
-    "aud": "korenet-api",
+    "iss": "korenet.cloud",
+    "aud": "api.korenet.cloud",
     "exp": $(($(date +%s) + 3600)),
     "iat": $(date +%s),
-    "roles": ["admin", "smoke-test"],
-    "permissions": ["genesis.seal", "activation.manage", "posting.apply", "recognition.generate", "sentinel.observe", "forensics.read"]
+    "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access"
 }
 EOF
 )
-    local header_b64=$(echo -n "$header" | base64 -w0 | tr '+/' '-_' | tr -d '=')
-    local payload_b64=$(echo -n "$payload" | base64 -w0 | tr '+/' '-_' | tr -d '=')
-    local signature=$(echo -n "${header_b64}.${payload_b64}" | openssl dgst -sha256 -hmac "$secret" -binary | base64 -w0 | tr '+/' '-_' | tr -d '=')
-    echo "${header_b64}.${payload_b64}.${signature}"
+        local header_b64=$(echo -n "$header" | base64 -w0 | tr '+/' '-_' | tr -d '=')
+        local payload_b64=$(echo -n "$payload" | base64 -w0 | tr '+/' '-_' | tr -d '=')
+        # Note: This fallback may not work as production requires SHA256 hashed secret
+        local signature=$(echo -n "${header_b64}.${payload_b64}" | openssl dgst -sha256 -hmac "$secret" -binary | base64 -w0 | tr '+/' '-_' | tr -d '=')
+        echo "${header_b64}.${payload_b64}.${signature}"
+    fi
 }
 
 # Generate token if we have secret but no token
