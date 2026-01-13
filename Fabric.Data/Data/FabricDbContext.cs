@@ -3,6 +3,7 @@ using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
 using Fabric.Data.Entities.CardIssuance;
+using Fabric.Data.Entities.LedgerAssertion;
 
 using System;
 using System.Linq;
@@ -125,16 +126,23 @@ namespace Fabric.Data.Data
                 public DbSet<TransactionCaseEntity> TransactionCases { get; set; }
                 public DbSet<EscalationEventEntity> EscalationEvents { get; set; }
 
-                // KoreOne Global Black Mastercard World Elite Card Issuance entities
-                public DbSet<CardStockBatchEntity> CardStockBatches { get; set; }
-                public DbSet<CardStockItemEntity> CardStockItems { get; set; }
-                public DbSet<IssuedCardEntity> IssuedCards { get; set; }
-                public DbSet<VirtualCardMirrorEntity> VirtualCardMirrors { get; set; }
-                public DbSet<VaultInstrumentBindingEntity> VaultInstrumentBindings { get; set; }
-                public DbSet<LimitsProfileEntity> LimitsProfiles { get; set; }
-                public DbSet<CardIssuanceAuditEventEntity> CardIssuanceAuditEvents { get; set; }
+                                // KoreOne Global Black Mastercard World Elite Card Issuance entities
+                                public DbSet<CardStockBatchEntity> CardStockBatches { get; set; }
+                                public DbSet<CardStockItemEntity> CardStockItems { get; set; }
+                                public DbSet<IssuedCardEntity> IssuedCards { get; set; }
+                                public DbSet<VirtualCardMirrorEntity> VirtualCardMirrors { get; set; }
+                                public DbSet<VaultInstrumentBindingEntity> VaultInstrumentBindings { get; set; }
+                                public DbSet<LimitsProfileEntity> LimitsProfiles { get; set; }
+                                public DbSet<CardIssuanceAuditEventEntity> CardIssuanceAuditEvents { get; set; }
 
-                protected override void OnModelCreating(ModelBuilder model)
+                                // Ledger Assertion & Release Engine entities (Version 7.7.7)
+                                public DbSet<LedgerTruthEventEntity> LedgerTruthEvents { get; set; }
+                                public DbSet<ShadowLedgerMappingEntity> ShadowLedgerMappings { get; set; }
+                                public DbSet<TreasuryOverridePostingEntity> TreasuryOverridePostings { get; set; }
+                                public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
+                                public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
+
+                                protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
