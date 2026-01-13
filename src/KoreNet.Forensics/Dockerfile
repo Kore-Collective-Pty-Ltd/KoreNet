@@ -7,12 +7,10 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
 COPY ["src/KoreNet.Forensics/KoreNet.Forensics.csproj", "src/KoreNet.Forensics/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 RUN dotnet restore "src/KoreNet.Forensics/KoreNet.Forensics.csproj"
 
-COPY . .
+COPY ["src/KoreNet.Forensics/", "src/KoreNet.Forensics/"]
 WORKDIR "/src/src/KoreNet.Forensics"
 RUN dotnet build "KoreNet.Forensics.csproj" -c Release -o /app/build
 
