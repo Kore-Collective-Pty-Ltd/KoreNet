@@ -6,8 +6,8 @@ namespace KoreNet.Shared.Contracts.Events;
 /// </summary>
 public class ArtifactEvent : BaseEvent
 {
-    public override string EventType => "ArtifactEvent";
-    public ArtifactType ArtifactType { get; set; }
+    public new string EventType => "ArtifactEvent";
+    
     /// <summary>
     /// Type of artifact operation.
     /// </summary>
@@ -113,7 +113,7 @@ public class ArtifactEvent : BaseEvent
     /// <summary>
     /// Artifact metadata.
     /// </summary>
-    public Dictionary<string, string> Metadata { get; set; } = new();
+    public new Dictionary<string, string> Metadata { get; set; } = new();
 
     public List<string> Signatories { get; set; } = new();
     
@@ -154,14 +154,13 @@ public enum ArtifactType
     TraceReport,
     ReleaseNote,
     AuditLog,
-    ReconciliationReport
+    ReconciliationReport,
     RecognitionPackPdf,
     RecognitionPackCsv,
     RecognitionPackMd,
     ForensicEvidenceBundle,
     PaymentConfirmation,
     MT103Document,
-    ComplianceCertificate,
     AuditReport,
     LedgerExport,
     KIPReportPack}
