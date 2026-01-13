@@ -1,0 +1,127 @@
+# Helm Values Overlay - ABN AMRO
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-abn-amro.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/abn-amro.yaml"
+    bankCode: "ABN_AMRO"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+
+  jurisdiction:
+    country: "NL"
+    regulator: "DNB"
+    region: "EMEA"
+    timezone: "Europe/Amsterdam"
+
+  ledger:
+    baseCurrency: "EUR"
+    reconciliationMode: "T+1"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 750000000
+      dailyAggregate: 3000000000
+      weeklyAggregate: 15000000000
+      monthlyAggregate: 60000000000
+    alerts:
+      tier1: 1000000
+      tier2: 10000000
+      tier3: 50000000
+      tier4: 150000000
+    velocity:
+      maxTransactionsPerHour: 100
+      maxTransactionsPerDay: 500
+      maxUniqueRecipients: 50
+
+  posting:
+    domesticSLA: "PT4H"
+    internationalSLA: "P1D"
+    cutoffTime: "16:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "UK_SANCTIONS"
+      - "NL_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+      - "BY"
+      - "RU"
+      - "MM"
+
+korenet-api:
+  env:
+    BANK_PROFILE: "ABN_AMRO"
+    BANK_SWIFT_CODE: "ABNANL2A"
+    BASE_CURRENCY: "EUR"
+    JURISDICTION: "DNB"
+
+fabric-data:
+  env:
+    BANK_PROFILE: "ABN_AMRO"
+    LEDGER_SYNC_MODE: "T+1"
+
+sentinel:
+  env:
+    BANK_PROFILE: "ABN_AMRO"
+    TIER4_THRESHOLD: "150000000"
+    VELOCITY_LIMIT_HOURLY: "100"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "PEP_TRANSACTION"
+    - "GDPR_DATA_TRANSFER"
+    - "WWFT_TRIGGER"
+
+treasury:
+  env:
+    BANK_PROFILE: "ABN_AMRO"
+    DEBIT_SOURCE: "VAULT"
+    FALLBACK_SOURCE: "NOSTRO"
+    OVERDRAFT_ALLOWED: "true"
+    OVERDRAFT_LIMIT: "100000000"
+
+compliance:
+  env:
+    BANK_PROFILE: "ABN_AMRO"
+    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,GDPR,MiFID II,PSD2,AML5D,WWFT"
+
+koresettlement:
+  env:
+    BANK_PROFILE: "ABN_AMRO"
+    SETTLEMENT_WINDOWS: "TARGET2,SEPA_INSTANT,SEPA_CREDIT,SWIFT_GPI"
+    DOMESTIC_CUTOFF: "16:00"
+    INTERNATIONAL_CUTOFF: "14:00"
+
+paymentRails:
+  sepa:
+    enabled: true
+    maxAmount: 100000000
+    fee: 0.15
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 20
+  wire:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 30
