@@ -25,6 +25,13 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<SettlementAuthorityEventEntity?> GetEventAsync(string eventId, CancellationToken ct = default);
         Task<List<SettlementAuthorityEventEntity>> GetPendingEventsAsync(CancellationToken ct = default);
         Task<DPESummary> GetEngineSummaryAsync(CancellationToken ct = default);
+        Task<DeterministicPostingResult> ProcessMT103Async(MT103Input input, CancellationToken ct = default);
+        Task<DeterministicPostingResult> ProcessFedwireAsync(FedwireInput input, CancellationToken ct = default);
+        Task<DeterministicPostingResult> ProcessSEPAAsync(SEPAInput input, CancellationToken ct = default);
+        Task<DeterministicPostingResult> ProcessTARGET2Async(TARGET2Input input, CancellationToken ct = default);
+        Task<PostingDemandResult> GeneratePostingDemandAsync(string eventId, CancellationToken ct = default);
+        Task<SyntheticMessageResult> GenerateSyntheticMT910Async(string eventId, CancellationToken ct = default);
+        Task<List<SettlementAuthorityEventEntity>> GetPendingPostingsAsync(CancellationToken ct = default);
     }
 
     public class DeterministicPostingEngineService : IDeterministicPostingEngineService
@@ -243,10 +250,155 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex) { return new DPESummary { Error = ex.Message }; }
         }
 
+        public async Task<DeterministicPostingResult> ProcessMT103Async(MT103Input input, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            _logger.LogInformation("DPE_V7.7.7: Processing MT103 - UETR={UETR}, TRN={TRN}", input.UETR, input.TRN);
+            try
+            {
+                var koreId = _koreIdService.GenerateSettlementKoreId();
+                var settlementEvent = new SettlementAuthorityEventEntity
+                {
+                    EventId = input.EventId ?? Guid.NewGuid().ToString(),
+                    KoreId = koreId,
+                    UETR = input.UETR,
+                    EventType = "MT103_RECEIVED",
+                    MessageType = "MT103",
+                    Rail = "SWIFT",
+                    SourceBank = input.SourceBank ?? "UNKNOWN",
+                    SourceBankSwift = input.SourceBankSwift,
+                    TargetBank = input.TargetBank ?? "KORENET",
+                    TargetBankSwift = input.TargetBankSwift,
+                    Amount = input.Amount,
+                    Currency = input.Currency ?? "ZAR",
+                    Status = "RECEIVED",
+                    PostingStatus = "PENDING",
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = "DPE_V7.7.7"
+                };
+                _dbContext.SettlementAuthorityEvents.Add(settlementEvent);
+                await _dbContext.SaveChangesAsync(ct);
+                await _auditTrail.LogAsync("DPE_MT103Processed", new { operationId, eventId = settlementEvent.EventId, timestamp = DateTime.UtcNow });
+                return new DeterministicPostingResult { OperationId = operationId, EventId = settlementEvent.EventId, Success = true, SettlementAsserted = true, PostingStatus = "PENDING" };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "DPE_V7.7.7: Failed to process MT103"); return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<DeterministicPostingResult> ProcessFedwireAsync(FedwireInput input, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-FEDWIRE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            _logger.LogInformation("DPE_V7.7.7: Processing Fedwire - IMAD={IMAD}, OMAD={OMAD}", input.IMAD, input.OMAD);
+            try
+            {
+                var koreId = _koreIdService.GenerateSettlementKoreId();
+                var settlementEvent = new SettlementAuthorityEventEntity
+                {
+                    EventId = input.EventId ?? Guid.NewGuid().ToString(),
+                    KoreId = koreId,
+                    UETR = input.IMAD,
+                    EventType = "FEDWIRE_RECEIVED",
+                    MessageType = "FEDWIRE",
+                    Rail = "FEDWIRE",
+                    SourceBank = input.SourceBank ?? "UNKNOWN",
+                    TargetBank = input.TargetBank ?? "KORENET",
+                    Amount = input.Amount,
+                    Currency = input.Currency ?? "USD",
+                    Status = "RECEIVED",
+                    PostingStatus = "PENDING",
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = "DPE_V7.7.7"
+                };
+                _dbContext.SettlementAuthorityEvents.Add(settlementEvent);
+                await _dbContext.SaveChangesAsync(ct);
+                await _auditTrail.LogAsync("DPE_FedwireProcessed", new { operationId, eventId = settlementEvent.EventId, timestamp = DateTime.UtcNow });
+                return new DeterministicPostingResult { OperationId = operationId, EventId = settlementEvent.EventId, Success = true, SettlementAsserted = true, PostingStatus = "PENDING" };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "DPE_V7.7.7: Failed to process Fedwire"); return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<DeterministicPostingResult> ProcessSEPAAsync(SEPAInput input, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-SEPA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            _logger.LogInformation("DPE_V7.7.7: Processing SEPA - UETR={UETR}", input.UETR);
+            try
+            {
+                var koreId = _koreIdService.GenerateSettlementKoreId();
+                var settlementEvent = new SettlementAuthorityEventEntity
+                {
+                    EventId = input.EventId ?? Guid.NewGuid().ToString(),
+                    KoreId = koreId,
+                    UETR = input.UETR,
+                    EventType = "SEPA_RECEIVED",
+                    MessageType = "SEPA",
+                    Rail = "SEPA",
+                    SourceBank = input.SourceBank ?? "UNKNOWN",
+                    TargetBank = input.TargetBank ?? "KORENET",
+                    Amount = input.Amount,
+                    Currency = input.Currency ?? "EUR",
+                    Status = "RECEIVED",
+                    PostingStatus = "PENDING",
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = "DPE_V7.7.7"
+                };
+                _dbContext.SettlementAuthorityEvents.Add(settlementEvent);
+                await _dbContext.SaveChangesAsync(ct);
+                await _auditTrail.LogAsync("DPE_SEPAProcessed", new { operationId, eventId = settlementEvent.EventId, timestamp = DateTime.UtcNow });
+                return new DeterministicPostingResult { OperationId = operationId, EventId = settlementEvent.EventId, Success = true, SettlementAsserted = true, PostingStatus = "PENDING" };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "DPE_V7.7.7: Failed to process SEPA"); return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<DeterministicPostingResult> ProcessTARGET2Async(TARGET2Input input, CancellationToken ct = default)
+        {
+            var operationId = $"DPE-TARGET2-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            _logger.LogInformation("DPE_V7.7.7: Processing TARGET2 - UETR={UETR}", input.UETR);
+            try
+            {
+                var koreId = _koreIdService.GenerateSettlementKoreId();
+                var settlementEvent = new SettlementAuthorityEventEntity
+                {
+                    EventId = input.EventId ?? Guid.NewGuid().ToString(),
+                    KoreId = koreId,
+                    UETR = input.UETR,
+                    EventType = "TARGET2_RECEIVED",
+                    MessageType = "TARGET2",
+                    Rail = "TARGET2",
+                    SourceBank = input.SourceBank ?? "UNKNOWN",
+                    TargetBank = input.TargetBank ?? "KORENET",
+                    Amount = input.Amount,
+                    Currency = input.Currency ?? "EUR",
+                    Status = "RECEIVED",
+                    PostingStatus = "PENDING",
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = "DPE_V7.7.7"
+                };
+                _dbContext.SettlementAuthorityEvents.Add(settlementEvent);
+                await _dbContext.SaveChangesAsync(ct);
+                await _auditTrail.LogAsync("DPE_TARGET2Processed", new { operationId, eventId = settlementEvent.EventId, timestamp = DateTime.UtcNow });
+                return new DeterministicPostingResult { OperationId = operationId, EventId = settlementEvent.EventId, Success = true, SettlementAsserted = true, PostingStatus = "PENDING" };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "DPE_V7.7.7: Failed to process TARGET2"); return new DeterministicPostingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<PostingDemandResult> GeneratePostingDemandAsync(string eventId, CancellationToken ct = default)
+        {
+            return await EmitPostingDemandAsync(eventId, ct);
+        }
+
+        public async Task<SyntheticMessageResult> GenerateSyntheticMT910Async(string eventId, CancellationToken ct = default)
+        {
+            return await GenerateSyntheticMt910Async(eventId, ct);
+        }
+
+        public async Task<List<SettlementAuthorityEventEntity>> GetPendingPostingsAsync(CancellationToken ct = default)
+        {
+            return await GetPendingEventsAsync(ct);
+        }
+
         private string ComputeHash(string content) { using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
     }
 
-    public class BankAckInput { public string? EventId { get; set; } public string? UETR { get; set; } public string? AckType { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public string? AckReference { get; set; } public string? Rail { get; set; } public string? MessageType { get; set; } public decimal Amount { get; set; } public string? Currency { get; set; } public string? RawPayload { get; set; } }
+    public class BankAckInput{ public string? EventId { get; set; } public string? UETR { get; set; } public string? AckType { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public string? AckReference { get; set; } public string? Rail { get; set; } public string? MessageType { get; set; } public decimal Amount { get; set; } public string? Currency { get; set; } public string? RawPayload { get; set; } }
     public class PostingResult { public string? OperationId { get; set; } public string? EventId { get; set; } public bool Success { get; set; } public string? PostingStatus { get; set; } public string? Message { get; set; } public string? Error { get; set; } }
     public class SyntheticMessageResult { public string? OperationId { get; set; } public string? EventId { get; set; } public bool Success { get; set; } public string? MessageType { get; set; } public string? MessageJson { get; set; } public string? Error { get; set; } }
     public class PostingDemandResult { public string? OperationId { get; set; } public string? EventId { get; set; } public bool Success { get; set; } public string? DemandJson { get; set; } public string? Error { get; set; } }
