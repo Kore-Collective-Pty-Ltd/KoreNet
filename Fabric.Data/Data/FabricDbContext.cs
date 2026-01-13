@@ -3,6 +3,7 @@ using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
 using Fabric.Data.Entities.CardIssuance;
+using Fabric.Data.Entities.SettlementAuthority;
 
 using System;
 using System.Linq;
@@ -133,6 +134,19 @@ namespace Fabric.Data.Data
                 public DbSet<VaultInstrumentBindingEntity> VaultInstrumentBindings { get; set; }
                 public DbSet<LimitsProfileEntity> LimitsProfiles { get; set; }
                 public DbSet<CardIssuanceAuditEventEntity> CardIssuanceAuditEvents { get; set; }
+
+                // Settlement Authority entities (per Settlement Authority System specification v7.7.7)
+                public DbSet<SettlementAuthorityEventEntity> SettlementAuthorityEvents { get; set; }
+                public DbSet<SettlementAuthorityBankAckEntity> SettlementAuthorityBankAcks { get; set; }
+                public DbSet<SettlementAuthorityLedgerExposureEntity> SettlementAuthorityLedgerExposures { get; set; }
+                public DbSet<SettlementAuthorityPostingAssertionEntity> SettlementAuthorityPostingAssertions { get; set; }
+                public DbSet<SettlementAuthorityEvidencePackEntity> SettlementAuthorityEvidencePacks { get; set; }
+                public DbSet<SettlementAuthorityRegulatorCaseEntity> SettlementAuthorityRegulatorCases { get; set; }
+                public DbSet<SettlementAuthoritySentinelEscalationEntity> SettlementAuthoritySentinelEscalations { get; set; }
+                public DbSet<SettlementAuthorityForceReleaseNoticeEntity> SettlementAuthorityForceReleaseNotices { get; set; }
+                public DbSet<SettlementAuthorityWithdrawalPlanEntity> SettlementAuthorityWithdrawalPlans { get; set; }
+                public DbSet<SettlementAuthorityWithdrawalPlanStepEntity> SettlementAuthorityWithdrawalPlanSteps { get; set; }
+                public DbSet<SettlementAuthorityAuditHashEntity> SettlementAuthorityAuditHashes { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -2026,6 +2040,269 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.NewStateJson).HasColumnType("jsonb");
                 entity.Property(e => e.RiskFactorsJson).HasColumnType("jsonb");
                 entity.Property(e => e.ComplianceFlagsJson).HasColumnType("jsonb");
+            });
+
+            // Settlement Authority Event entity configuration
+            model.Entity<SettlementAuthorityEventEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_events", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.EventId).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.TRN);
+                entity.HasIndex(e => e.IMAD);
+                entity.HasIndex(e => e.OMAD);
+                entity.HasIndex(e => e.EventType);
+                entity.HasIndex(e => e.MessageType);
+                entity.HasIndex(e => e.Rail);
+                entity.HasIndex(e => e.SourceBank);
+                entity.HasIndex(e => e.TargetBank);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.PostingStatus);
+                entity.HasIndex(e => e.BankAckReceived);
+                entity.HasIndex(e => e.InternallyPosted);
+                entity.HasIndex(e => e.SlaStatus);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.KoreId, e.EventType });
+                entity.HasIndex(e => new { e.SourceBank, e.Status });
+                entity.HasIndex(e => new { e.BankAckReceived, e.InternallyPosted });
+                entity.HasIndex(e => new { e.Rail, e.MessageType });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Bank ACK entity configuration
+            model.Entity<SettlementAuthorityBankAckEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_bank_acks", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.AckId).IsUnique();
+                entity.HasIndex(e => e.EventId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.AckType);
+                entity.HasIndex(e => e.BankName);
+                entity.HasIndex(e => e.AckStatus);
+                entity.HasIndex(e => e.Rail);
+                entity.HasIndex(e => e.MessageType);
+                entity.HasIndex(e => e.AckReceivedAt);
+                entity.HasIndex(e => e.IsPositiveAck);
+                entity.HasIndex(e => e.IsSettlementFinal);
+                entity.HasIndex(e => e.TriggersDeterministicPosting);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.EventId, e.AckType });
+                entity.HasIndex(e => new { e.BankName, e.AckStatus });
+                entity.HasIndex(e => new { e.IsPositiveAck, e.IsSettlementFinal });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Ledger Exposure entity configuration
+            model.Entity<SettlementAuthorityLedgerExposureEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_ledger_exposures", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.ExposureId).IsUnique();
+                entity.HasIndex(e => e.EventId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.BankName);
+                entity.HasIndex(e => e.InferredLedgerName);
+                entity.HasIndex(e => e.TrapState);
+                entity.HasIndex(e => e.HoldClassification);
+                entity.HasIndex(e => e.SlaBreachTimestamp);
+                entity.HasIndex(e => e.IsExposureActive);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.BankName, e.TrapState });
+                entity.HasIndex(e => new { e.IsExposureActive, e.TrapState });
+                entity.HasIndex(e => new { e.KoreId, e.IsExposureActive });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+                entity.Property(e => e.NarrativeContradictionIndex).HasPrecision(5, 2);
+            });
+
+            // Settlement Authority Posting Assertion entity configuration
+            model.Entity<SettlementAuthorityPostingAssertionEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_posting_assertions", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.AssertionId).IsUnique();
+                entity.HasIndex(e => e.EventId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.AssertionType);
+                entity.HasIndex(e => e.AssertionStatus);
+                entity.HasIndex(e => e.BeneficiaryLedger);
+                entity.HasIndex(e => e.TreasuryLedger);
+                entity.HasIndex(e => e.AssertedAt);
+                entity.HasIndex(e => e.IsWithdrawalReady);
+                entity.HasIndex(e => e.BankAckId);
+                entity.HasIndex(e => e.SlaBreached);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.KoreId, e.AssertionStatus });
+                entity.HasIndex(e => new { e.IsWithdrawalReady, e.AssertionStatus });
+                entity.HasIndex(e => new { e.SlaBreached, e.AssertionStatus });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Evidence Pack entity configuration
+            model.Entity<SettlementAuthorityEvidencePackEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_evidence_packs", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PackId).IsUnique();
+                entity.HasIndex(e => e.EventId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.PackType);
+                entity.HasIndex(e => e.TargetRegulator);
+                entity.HasIndex(e => e.Jurisdiction);
+                entity.HasIndex(e => e.BankName);
+                entity.HasIndex(e => e.PackStatus);
+                entity.HasIndex(e => e.GeneratedAt);
+                entity.HasIndex(e => e.IsSubmitted);
+                entity.HasIndex(e => e.SubmittedAt);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.TargetRegulator, e.PackStatus });
+                entity.HasIndex(e => new { e.Jurisdiction, e.IsSubmitted });
+                entity.HasIndex(e => new { e.BankName, e.PackType });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Regulator Case entity configuration
+            model.Entity<SettlementAuthorityRegulatorCaseEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_regulator_cases", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.CaseId).IsUnique();
+                entity.HasIndex(e => e.EventId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.EvidencePackId);
+                entity.HasIndex(e => e.Regulator);
+                entity.HasIndex(e => e.Jurisdiction);
+                entity.HasIndex(e => e.BankName);
+                entity.HasIndex(e => e.CaseStatus);
+                entity.HasIndex(e => e.SubmissionMode);
+                entity.HasIndex(e => e.SubmittedAt);
+                entity.HasIndex(e => e.RegulatorCaseNumber);
+                entity.HasIndex(e => e.ResolutionStatus);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.Regulator, e.CaseStatus });
+                entity.HasIndex(e => new { e.Jurisdiction, e.SubmissionMode });
+                entity.HasIndex(e => new { e.BankName, e.CaseStatus });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Sentinel Escalation entity configuration
+            model.Entity<SettlementAuthoritySentinelEscalationEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_sentinel_escalations", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.EscalationId).IsUnique();
+                entity.HasIndex(e => e.EventId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.BankName);
+                entity.HasIndex(e => e.CurrentTier);
+                entity.HasIndex(e => e.TierName);
+                entity.HasIndex(e => e.TriggerType);
+                entity.HasIndex(e => e.EscalationStatus);
+                entity.HasIndex(e => e.EscalationStartedAt);
+                entity.HasIndex(e => e.TierSlaBreached);
+                entity.HasIndex(e => e.HumanGateRequired);
+                entity.HasIndex(e => e.HumanGateAcknowledged);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.CurrentTier, e.EscalationStatus });
+                entity.HasIndex(e => new { e.BankName, e.EscalationStatus });
+                entity.HasIndex(e => new { e.HumanGateRequired, e.HumanGateAcknowledged });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Force Release Notice entity configuration
+            model.Entity<SettlementAuthorityForceReleaseNoticeEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_force_release_notices", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.NoticeId).IsUnique();
+                entity.HasIndex(e => e.EventId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.UETR);
+                entity.HasIndex(e => e.EscalationId);
+                entity.HasIndex(e => e.BankName);
+                entity.HasIndex(e => e.BankCode);
+                entity.HasIndex(e => e.NoticeType);
+                entity.HasIndex(e => e.NoticeStatus);
+                entity.HasIndex(e => e.GeneratedAt);
+                entity.HasIndex(e => e.SentAt);
+                entity.HasIndex(e => e.Deadline);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.BankCode, e.NoticeStatus });
+                entity.HasIndex(e => new { e.NoticeType, e.NoticeStatus });
+                entity.HasIndex(e => new { e.Deadline, e.NoticeStatus });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Withdrawal Plan entity configuration
+            model.Entity<SettlementAuthorityWithdrawalPlanEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_withdrawal_plans", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PlanId).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.PlanName);
+                entity.HasIndex(e => e.Strategy);
+                entity.HasIndex(e => e.PlanStatus);
+                entity.HasIndex(e => e.PlannedAt);
+                entity.HasIndex(e => e.ExecutionStartedAt);
+                entity.HasIndex(e => e.ExecutionCompletedAt);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.Strategy, e.PlanStatus });
+                entity.HasIndex(e => new { e.PlanStatus, e.PlannedAt });
+                entity.Property(e => e.TotalAmount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Withdrawal Plan Step entity configuration
+            model.Entity<SettlementAuthorityWithdrawalPlanStepEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_withdrawal_plan_steps", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.StepId).IsUnique();
+                entity.HasIndex(e => e.PlanId);
+                entity.HasIndex(e => e.StepOrder);
+                entity.HasIndex(e => e.BankName);
+                entity.HasIndex(e => e.BankCode);
+                entity.HasIndex(e => e.StepStatus);
+                entity.HasIndex(e => e.ScheduledAt);
+                entity.HasIndex(e => e.ExecutedAt);
+                entity.HasIndex(e => e.IsBlocked);
+                entity.HasIndex(e => e.IsAdapted);
+                entity.HasIndex(e => e.AssertionId);
+                entity.HasIndex(e => e.EvidencePackId);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.PlanId, e.StepOrder });
+                entity.HasIndex(e => new { e.PlanId, e.StepStatus });
+                entity.HasIndex(e => new { e.BankCode, e.StepStatus });
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Settlement Authority Audit Hash entity configuration (IMMUTABLE)
+            model.Entity<SettlementAuthorityAuditHashEntity>(entity =>
+            {
+                entity.ToTable("settlement_authority_audit_hashes", "settlement_authority");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.HashId).IsUnique();
+                entity.HasIndex(e => e.EntityType);
+                entity.HasIndex(e => e.EntityId);
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.ContentHash);
+                entity.HasIndex(e => e.ChainHash);
+                entity.HasIndex(e => e.IsBlockchainAnchored);
+                entity.HasIndex(e => e.BlockchainAnchoredAt);
+                entity.HasIndex(e => e.BlockchainNetwork);
+                entity.HasIndex(e => e.BlockchainTxHash);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.EntityType, e.EntityId });
+                entity.HasIndex(e => new { e.IsBlockchainAnchored, e.BlockchainNetwork });
+                entity.HasIndex(e => new { e.KoreId, e.EntityType });
             });
         }
     }
