@@ -122,3 +122,4 @@ abn_amro_*_results_*.json
 # Payment artifacts (transaction-specific generated files)
 payment_artifacts/
 
+*.tgz
