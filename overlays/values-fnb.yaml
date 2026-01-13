@@ -1,0 +1,48 @@
+# FNB (First National Bank) - South Africa
+# Bank Profile Overlay for KoreNet Deployment
+
+bankProfile:
+  code: "FNB"
+  name: "First National Bank"
+  swiftCode: "FIRNZAJJ"
+  country: "ZA"
+  currency: "ZAR"
+  regulator: "SARB"
+  timezone: "Africa/Johannesburg"
+
+banks:
+  fnb:
+    enabled: true
+    name: "First National Bank"
+    swiftCode: "FIRNZAJJ"
+    country: "ZA"
+    currency: "ZAR"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.fnb.co.za"
+      ledgerModel: "NOSTRO_VOSTRO"
+      accountingStandard: "IFRS"
+      settlementWindow: "T+0"
+
+sentinelThresholds:
+  singleTransaction: 10000000
+  dailyAggregate: 50000000
+  tier1Alert: 1000000
+  tier2Alert: 5000000
+  tier3Alert: 10000000
+  tier4Alert: 50000000
+
+paymentRails:
+  - type: "REAL_TIME"
+    enabled: true
+    priority: 1
+  - type: "EFT"
+    enabled: true
+    priority: 2
+  - type: "RTGS"
+    enabled: true
+    priority: 3
+  - type: "SWIFT"
+    enabled: true
+    priority: 4
