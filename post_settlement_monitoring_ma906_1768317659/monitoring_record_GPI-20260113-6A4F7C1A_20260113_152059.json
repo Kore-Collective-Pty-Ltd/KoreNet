@@ -1,0 +1,44 @@
+{
+  "sessionId": "1768317659",
+  "timestamp": "2026-01-13T15:20:59.285002+00:00",
+  "transferDetails": {
+    "transferId": "GPI-20260113-6A4F7C1A",
+    "koreId": "KORE-TXN-E981F16E-26011315",
+    "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+    "reference": "REF-Project-MA906",
+    "amount": 40000000.0,
+    "currency": "EUR",
+    "formattedAmount": "EUR 40,000,000.00",
+    "settlementType": "T+0",
+    "messageFormat": "MT103_GPI"
+  },
+  "beneficiary": {
+    "account_holder": "Wieglia Beheer B.V.",
+    "account_holder_address": "De Lairessestraat 90-III-M, 1071 PJ, Amsterdam, Netherlands",
+    "bank_name": "ABN AMRO NV",
+    "bank_address": "Gustav Mahlerlaan 10, 1082PP, Amsterdam, Netherlands",
+    "iban": "NL12ABNA0555670082",
+    "bic": "ABNANL2A",
+    "account_number": "0555670082",
+    "country": "NL",
+    "city": "Amsterdam"
+  },
+  "sourceAccount": {
+    "bank_name": "Deutsche Bank AG",
+    "swift_code": "DEUTDEFFXXX",
+    "iban": "DE89370400440532013000",
+    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Treasury"
+  },
+  "monitoringResult": {
+    "status": "SUCCESS",
+    "allSignalsGreen": true,
+    "fundStatus": "SPENDABLE",
+    "escalationRequired": false
+  },
+  "generatedFiles": {
+    "monitoringReport": "/home/ubuntu/repos/KoreNet/post_settlement_monitoring_ma906_1768317659/monitoring_report_GPI-20260113-6A4F7C1A_20260113_152059.json",
+    "mt910": "/home/ubuntu/repos/KoreNet/post_settlement_monitoring_ma906_1768317659/MT910_GPI-20260113-6A4F7C1A_20260113_152059.fin",
+    "camt054": "/home/ubuntu/repos/KoreNet/post_settlement_monitoring_ma906_1768317659/CAMT054_GPI-20260113-6A4F7C1A_20260113_152059.json"
+  },
+  "lickSignature": "7029051746C379CD3EBB5BEC38C80BE4ACFD3C47EAF2A8F8B690A2A01DE8E76C"
+}
