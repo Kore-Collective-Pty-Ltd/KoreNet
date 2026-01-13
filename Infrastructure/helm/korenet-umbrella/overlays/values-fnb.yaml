@@ -1,0 +1,75 @@
+# KoreNet Bank Overlay - First National Bank (FNB)
+# Version: 7.7.7
+# Region: AFRICA (South Africa)
+
+global:
+  bankProfile: FNB
+  region: AFRICA
+  timezone: Africa/Johannesburg
+
+bankConfig:
+  bankCode: FNB
+  bankName: "First National Bank"
+  swiftCode: FIABORJJ
+  jurisdiction:
+    country: ZA
+    regulator: SARB
+    region: AFRICA
+    timezone: Africa/Johannesburg
+    complianceFrameworks:
+      - SARB
+      - FICA
+      - POPIA
+  ledgerModel:
+    type: NOSTRO_VOSTRO
+    accountingStandard: IFRS
+    baseCurrency: ZAR
+    supportedCurrencies:
+      - ZAR
+      - USD
+      - EUR
+      - GBP
+    reconciliationMode: REAL_TIME
+  postingSLA:
+    domesticPayments:
+      standardSLA: PT4H
+      expressSLA: PT1H
+      cutoffTime: "16:00"
+    internationalPayments:
+      standardSLA: P1D
+      expressSLA: PT4H
+  sentinelThresholds:
+    transactionLimits:
+      singleTransaction: 50000000
+      dailyAggregate: 500000000
+    alertThresholds:
+      tier1: 1000000
+      tier2: 10000000
+      tier3: 50000000
+      tier4: 100000000
+    velocityLimits:
+      maxTransactionsPerHour: 1000
+      maxTransactionsPerDay: 10000
+  paymentRails:
+    - type: RTGS
+      enabled: true
+      priority: 1
+      maxAmount: 999999999
+    - type: EFT
+      enabled: true
+      priority: 2
+      maxAmount: 5000000
+
+recognition:
+  packGenerator:
+    enabled: true
+    outputPath: /data/artifacts/fnb
+    templates:
+      letterhead: fnb-letterhead
+      disclaimer: fnb-legal-disclaimer
+
+sentinel:
+  bankSpecificRules:
+    enabled: true
+    sarbReporting: true
+    ficaCompliance: true
