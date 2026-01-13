@@ -19,7 +19,7 @@ variable "aks_cluster_name" {
 variable "acr_name" {
   description = "Existing Azure Container Registry name"
   type        = string
-  default     = "korenetsaacr"
+  default     = "ca47886b8668acr"
 }
 
 variable "keyvault_name" {
