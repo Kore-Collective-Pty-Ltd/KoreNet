@@ -1,0 +1,87 @@
+observability:
+  enabled: true
+  serviceName: KoreNet
+  serviceVersion: "7.7.7"
+  
+  logging:
+    enabled: true
+    level: Information
+    logPath: /var/log/korenet/korenet-.log
+    retainedFileCountLimit: 30
+    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] [{ServiceName}] [{KoreId}] {Message:lj}{NewLine}{Exception}"
+    enrichers:
+      - FromLogContext
+      - WithMachineName
+      - WithEnvironmentName
+      - WithThreadId
+      - WithProcessId
+    sinks:
+      console:
+        enabled: true
+      file:
+        enabled: true
+      applicationInsights:
+        enabled: true
+  
+  telemetry:
+    enabled: true
+    applicationInsights:
+      enabled: true
+      connectionStringSecret: appinsights-connection-string
+    customEvents:
+      - LedgerEventPublished
+      - SentinelAlertRaised
+      - ArtifactGenerated
+      - ForensicEventRecorded
+  
+  metrics:
+    enabled: true
+    prometheus:
+      enabled: true
+      port: 9090
+      path: /metrics
+    counters:
+      - korenet_events_published_total
+      - korenet_events_received_total
+      - korenet_events_failed_total
+      - korenet_ledger_events_published_total
+      - korenet_sentinel_alerts_published_total
+      - korenet_artifacts_generated_total
+      - korenet_forensic_events_published_total
+    histograms:
+      - korenet_event_processing_duration_ms
+      - korenet_request_duration_ms
+    gauges:
+      - korenet_active_connections
+      - korenet_queue_depth
+  
+  tracing:
+    enabled: true
+    openTelemetry:
+      enabled: true
+      exporters:
+        console:
+          enabled: true
+        azureMonitor:
+          enabled: true
+        jaeger:
+          enabled: false
+          endpoint: ""
+    sampling:
+      ratio: 1.0
+    propagation:
+      - W3CTraceContext
+      - W3CBaggage
+    instrumentation:
+      aspNetCore:
+        enabled: true
+        recordException: true
+        filterHealthChecks: true
+      httpClient:
+        enabled: true
+        recordException: true
+      grpc:
+        enabled: true
+
+global:
+  imageTag: "7.7.7"
