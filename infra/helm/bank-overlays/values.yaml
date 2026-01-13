@@ -1,0 +1,282 @@
+global:
+  env: "Production"
+  blockchainMode: "PRODUCTION"
+  namespace: "korenet"
+  imagePullSecrets:
+    - name: korenetsacr-secret
+  azure:
+    vaultUri: "https://koreconfigsa.vault.azure.net"
+
+image:
+  registry: korenetsacr.azurecr.io
+  pullPolicy: Always
+  tag: "7.7.7"
+
+banks:
+  absa:
+    enabled: true
+    name: "ABSA Bank"
+    swiftCode: "ABSAZAJJ"
+    country: "ZA"
+    currency: "ZAR"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.absa.co.za"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  fnb:
+    enabled: true
+    name: "First National Bank"
+    swiftCode: "FIABORJJ"
+    country: "ZA"
+    currency: "ZAR"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.fnb.co.za"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  standard:
+    enabled: true
+    name: "Standard Bank"
+    swiftCode: "SBZAZAJJ"
+    country: "ZA"
+    currency: "ZAR"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.standardbank.co.za"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  capitec:
+    enabled: true
+    name: "Capitec Bank"
+    swiftCode: "CABORJJ"
+    country: "ZA"
+    currency: "ZAR"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.capitecbank.co.za"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  nedbank:
+    enabled: true
+    name: "Nedbank"
+    swiftCode: "NEDSZAJJ"
+    country: "ZA"
+    currency: "ZAR"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.nedbank.co.za"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  investec:
+    enabled: true
+    name: "Investec Bank"
+    swiftCode: "IVESZAJJ"
+    country: "ZA"
+    currency: "ZAR"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.investec.co.za"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  emirates:
+    enabled: true
+    name: "Emirates NBD"
+    swiftCode: "EABORJJ"
+    country: "AE"
+    currency: "AED"
+    rtgsEnabled: true
+    achEnabled: false
+    config:
+      apiEndpoint: "https://api.emiratesnbd.com"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  hsbc:
+    enabled: true
+    name: "HSBC"
+    swiftCode: "HSBCHKHH"
+    country: "HK"
+    currency: "HKD"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.hsbc.com"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  barclays:
+    enabled: true
+    name: "Barclays"
+    swiftCode: "BABORJJ"
+    country: "GB"
+    currency: "GBP"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.barclays.co.uk"
+      settlementAccount: ""
+      nostroAccount: ""
+
+  lloyds:
+    enabled: true
+    name: "Lloyds Banking Group"
+    swiftCode: "LOYDGB2L"
+    country: "GB"
+    currency: "GBP"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.lloydsbank.com"
+      settlementAccount: ""
+      nostroAccount: ""
+
+s2siban:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: kores2siban
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+    hosts:
+      - host: s2siban.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - s2siban.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: JWT__Issuer
+      value: "sovereign-gateway"
+    - name: JWT__Audience
+      value: "bank-core"
+    - name: SLA__FailRateThreshold
+      value: "0.01"
+    - name: SLA__LatencyThresholdMs
+      value: "1500"
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+swiftGateway:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: swift-gateway
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: SWIFT_NETWORK
+      value: "PRODUCTION"
+    - name: MT103_ENABLED
+      value: "true"
+    - name: PACS008_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+rtgsConnector:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: rtgs-connector
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: SARB_RTGS_ENABLED
+      value: "true"
+    - name: SETTLEMENT_WINDOW
+      value: "T+0"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+achProcessor:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: ach-processor
+    tag: "7.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: ACH_BATCH_SIZE
+      value: "1000"
+    - name: ACH_SETTLEMENT_CYCLE
+      value: "DAILY"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
