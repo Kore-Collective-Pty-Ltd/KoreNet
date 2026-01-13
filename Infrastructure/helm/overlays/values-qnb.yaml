@@ -61,21 +61,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "QNB"
-    BANK_SWIFT_CODE: "QNBAQAQA"
-    BASE_CURRENCY: "QAR"
-    JURISDICTION: "QCB"
+    - name: BANK_PROFILE
+      value: "QNB"
+    - name: BANK_SWIFT_CODE
+      value: "QNBAQAQA"
+    - name: BASE_CURRENCY
+      value: "QAR"
+    - name: JURISDICTION
+      value: "QCB"
 
 fabric-data:
   env:
-    BANK_PROFILE: "QNB"
-    LEDGER_SYNC_MODE: "T+1"
+    - name: BANK_PROFILE
+      value: "QNB"
+    - name: LEDGER_SYNC_MODE
+      value: "T+1"
 
 sentinel:
   env:
-    BANK_PROFILE: "QNB"
-    TIER4_THRESHOLD: "250000000"
-    VELOCITY_LIMIT_HOURLY: "60"
+    - name: BANK_PROFILE
+      value: "QNB"
+    - name: TIER4_THRESHOLD
+      value: "250000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "60"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -86,24 +95,36 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "QNB"
-    DEBIT_SOURCE: "CORRESPONDENT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "false"
-    OVERDRAFT_LIMIT: "0"
-    PREFUNDING_REQUIRED: "true"
+    - name: BANK_PROFILE
+      value: "QNB"
+    - name: DEBIT_SOURCE
+      value: "CORRESPONDENT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "false"
+    - name: OVERDRAFT_LIMIT
+      value: "0"
+    - name: PREFUNDING_REQUIRED
+      value: "true"
 
 compliance:
   env:
-    BANK_PROFILE: "QNB"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,QCB_REGULATIONS,MENAFATF,GCC_AML"
+    - name: BANK_PROFILE
+      value: "QNB"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,QCB_REGULATIONS,MENAFATF,GCC_AML"
 
 koresettlement:
   env:
-    BANK_PROFILE: "QNB"
-    SETTLEMENT_WINDOWS: "QATAR_RTGS,GCC_RTGS,SWIFT_GPI"
-    DOMESTIC_CUTOFF: "14:00"
-    INTERNATIONAL_CUTOFF: "12:00"
+    - name: BANK_PROFILE
+      value: "QNB"
+    - name: SETTLEMENT_WINDOWS
+      value: "QATAR_RTGS,GCC_RTGS,SWIFT_GPI"
+    - name: DOMESTIC_CUTOFF
+      value: "14:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "12:00"
 
 paymentRails:
   rtgs:

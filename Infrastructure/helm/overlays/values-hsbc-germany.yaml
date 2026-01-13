@@ -67,21 +67,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "HSBC_DE"
-    BANK_SWIFT_CODE: "TUBDDEDD"
-    BASE_CURRENCY: "EUR"
-    JURISDICTION: "BaFin"
+    - name: BANK_PROFILE
+      value: "HSBC_DE"
+    - name: BANK_SWIFT_CODE
+      value: "TUBDDEDD"
+    - name: BASE_CURRENCY
+      value: "EUR"
+    - name: JURISDICTION
+      value: "BaFin"
 
 fabric-data:
   env:
-    BANK_PROFILE: "HSBC_DE"
-    LEDGER_SYNC_MODE: "T+1"
+    - name: BANK_PROFILE
+      value: "HSBC_DE"
+    - name: LEDGER_SYNC_MODE
+      value: "T+1"
 
 sentinel:
   env:
-    BANK_PROFILE: "HSBC_DE"
-    TIER4_THRESHOLD: "100000000"
-    VELOCITY_LIMIT_HOURLY: "80"
+    - name: BANK_PROFILE
+      value: "HSBC_DE"
+    - name: TIER4_THRESHOLD
+      value: "100000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "80"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -93,24 +102,36 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "HSBC_DE"
-    DEBIT_SOURCE: "CORRESPONDENT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "false"
-    OVERDRAFT_LIMIT: "0"
-    PREFUNDING_REQUIRED: "true"
+    - name: BANK_PROFILE
+      value: "HSBC_DE"
+    - name: DEBIT_SOURCE
+      value: "CORRESPONDENT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "false"
+    - name: OVERDRAFT_LIMIT
+      value: "0"
+    - name: PREFUNDING_REQUIRED
+      value: "true"
 
 compliance:
   env:
-    BANK_PROFILE: "HSBC_DE"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,GDPR,MiFID II,PSD2,AML5D"
+    - name: BANK_PROFILE
+      value: "HSBC_DE"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,GDPR,MiFID II,PSD2,AML5D"
 
 koresettlement:
   env:
-    BANK_PROFILE: "HSBC_DE"
-    SETTLEMENT_WINDOWS: "TARGET2,SEPA_INSTANT,SWIFT_GPI"
-    DOMESTIC_CUTOFF: "16:00"
-    INTERNATIONAL_CUTOFF: "14:00"
+    - name: BANK_PROFILE
+      value: "HSBC_DE"
+    - name: SETTLEMENT_WINDOWS
+      value: "TARGET2,SEPA_INSTANT,SWIFT_GPI"
+    - name: DOMESTIC_CUTOFF
+      value: "16:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:00"
 
 paymentRails:
   sepa:
