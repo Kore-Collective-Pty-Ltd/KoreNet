@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>FDW-20260113-9ED8</MsgId>
+      <CreDtTm>2026-01-13T19:30:33.382475+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys><Cd>FDW</Cd></ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>FDW-20260113-9ED8</InstrId>
+        <EndToEndId>13012619/6306a4fe-f4c5-4730-8962-b061178e6678</EndToEndId>
+        <UETR>C546001F-0C89-4338-A650-4AE6065FA4BA</UETR>
+        <TxId>FDW-20260113-9ED8</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl><Cd>URGP</Cd></SvcLvl>
+        <LclInstrm><Cd>FDWI</Cd></LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">47000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-13</IntrBkSttlmDt>
+      <InstdAmt Ccy="USD">47000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <ClrSysMmbId><ClrSysId><Cd>USABA</Cd></ClrSysId><MmbId>026009593</MmbId></ClrSysMmbId>
+          <Nm>Bank of America N.A.</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <ClrSysMmbId><ClrSysId><Cd>USABA</Cd></ClrSysId><MmbId>026009593</MmbId></ClrSysMmbId>
+          <Nm>Bank of America N.A.</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr><AdrLine>Bank of America Corporate Center, Charlotte, NC 28255, USA</AdrLine><Ctry>US</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>4830012847591</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>BOFAUS3N</BICFI><Nm>Bank of America N.A.</Nm></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>BOFAUS3N</BICFI><Nm>Bank of America N.A.</Nm></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>INFINITE POWER SYSTEMS LLC</Nm>
+        <PstlAdr><AdrLine>Infinite Power Systems LLC, United States</AdrLine><Ctry>US</Ctry></PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>466024726988</Id></Othr></Id></CdtrAcct>
+      <Purp><Cd>OTHR</Cd></Purp>
+      <RmtInf>
+        <Ustrd>INFINITE POWER SYSTEMS TREASURY SETTLEMENT</Ustrd>
+        <Ustrd>KoreID: 13012619/6306a4fe-f4c5-4730-8962-b061178e6678</Ustrd>
+        <Ustrd>Treasury Settlement - T+0 Fedwire</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
