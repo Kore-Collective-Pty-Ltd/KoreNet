@@ -23,6 +23,9 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<List<SettlementAuthorityLedgerExposureEntity>> GetActiveExposuresAsync(CancellationToken ct = default);
         Task<List<SettlementAuthorityLedgerExposureEntity>> GetExposuresByBankAsync(string bankName, CancellationToken ct = default);
         Task<BLEMSummary> GetMapperSummaryAsync(CancellationToken ct = default);
+        Task<LedgerExposureResult> MapLedgerExposureAsync(LedgerExposureInput input, CancellationToken ct = default);
+        Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(string eventId, CancellationToken ct = default);
+        Task<LedgerExposureReport> GetExposureReportAsync(string eventId, CancellationToken ct = default);
     }
 
     public class BankLedgerExposureMapperService : IBankLedgerExposureMapperService
@@ -213,10 +216,78 @@ namespace Fabric.Data.Services.SettlementAuthority
             return $"Contradiction index: {contradictionIndex:P0}. Bank narrative contains indicators of delayed or disputed settlement.";
         }
 
+        public async Task<LedgerExposureResult> MapLedgerExposureAsync(LedgerExposureInput input, CancellationToken ct = default)
+        {
+            var operationId = $"BLEM-MAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            try
+            {
+                var result = await MapExposureAsync(new ExposureInput
+                {
+                    EventId = input.EventId,
+                    KoreId = input.KoreId,
+                    UETR = input.UETR,
+                    BankName = input.BankName,
+                    BankSwift = input.BankSwift,
+                    Amount = input.Amount,
+                    Currency = input.Currency,
+                    BankNarrative = input.BankNarrative,
+                    KoreNetNarrative = input.KoreNetNarrative
+                }, ct);
+                return new LedgerExposureResult
+                {
+                    OperationId = operationId,
+                    ExposureId = result.ExposureId,
+                    EventId = input.EventId,
+                    Success = result.Success,
+                    TrapState = result.TrapState,
+                    HoldClassification = result.HoldClassification,
+                    ContradictionIndex = result.ContradictionIndex,
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new LedgerExposureResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<NarrativeContradictionResult> AnalyzeNarrativeContradictionAsync(string eventId, CancellationToken ct = default)
+        {
+            var operationId = $"BLEM-NARR-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var exposures = await _dbContext.SettlementAuthorityLedgerExposures.Where(e => e.EventId == eventId).ToListAsync(ct);
+                if (!exposures.Any()) return new NarrativeContradictionResult { OperationId = operationId, EventId = eventId, Success = true, ContradictionIndex = 0, ContradictionDetails = "No exposures found" };
+
+                var avgContradiction = exposures.Average(e => e.NarrativeContradictionIndex ?? 0);
+                var details = avgContradiction > 0.5m ? "High contradiction detected between bank and KoreNet narratives" : avgContradiction > 0.2m ? "Moderate contradiction detected" : "Low or no contradiction detected";
+
+                return new NarrativeContradictionResult { OperationId = operationId, EventId = eventId, Success = true, ContradictionIndex = avgContradiction, ContradictionDetails = details };
+            }
+            catch (Exception ex) { return new NarrativeContradictionResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<LedgerExposureReport> GetExposureReportAsync(string eventId, CancellationToken ct = default)
+        {
+            try
+            {
+                var exposures = await _dbContext.SettlementAuthorityLedgerExposures.Where(e => e.EventId == eventId).ToListAsync(ct);
+                return new LedgerExposureReport
+                {
+                    ReportId = Guid.NewGuid().ToString(),
+                    EventId = eventId,
+                    GeneratedAt = DateTime.UtcNow,
+                    TotalExposures = exposures.Count,
+                    ActiveExposures = exposures.Count(e => e.IsExposureActive),
+                    TrapStateBreakdown = exposures.GroupBy(e => e.TrapState).ToDictionary(g => g.Key, g => g.Count()),
+                    TotalExposedAmount = exposures.Sum(e => e.Amount ?? 0),
+                    AverageContradictionIndex = exposures.Any() ? exposures.Average(e => (double)(e.NarrativeContradictionIndex ?? 0)) : 0
+                };
+            }
+            catch (Exception ex) { return new LedgerExposureReport { ReportId = "ERROR", EventId = eventId, GeneratedAt = DateTime.UtcNow }; }
+        }
+
         private string ComputeHash(string content) { using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
     }
 
-    public class ExposureInput { public string? EventId { get; set; } public string? KoreId { get; set; } public string? UETR { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public decimal? Amount { get; set; } public string? Currency { get; set; } public string? BankNarrative { get; set; } public string? KoreNetNarrative { get; set; } public DateTime? SlaBreachTimestamp { get; set; } public int? SlaBreachMinutes { get; set; } }
+    public class ExposureInput{ public string? EventId { get; set; } public string? KoreId { get; set; } public string? UETR { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public decimal? Amount { get; set; } public string? Currency { get; set; } public string? BankNarrative { get; set; } public string? KoreNetNarrative { get; set; } public DateTime? SlaBreachTimestamp { get; set; } public int? SlaBreachMinutes { get; set; } }
     public class ExposureResult { public string? OperationId { get; set; } public string? ExposureId { get; set; } public string? EventId { get; set; } public bool Success { get; set; } public string? TrapState { get; set; } public string? HoldClassification { get; set; } public decimal? ContradictionIndex { get; set; } public string? Error { get; set; } }
     public class ExposureReportResult { public string? OperationId { get; set; } public bool Success { get; set; } public ExposureReport? Report { get; set; } public string? Error { get; set; } }
     public class ExposureReport { public string? ReportId { get; set; } public string? EventId { get; set; } public DateTime GeneratedAt { get; set; } public int TotalExposures { get; set; } public int ActiveExposures { get; set; } public Dictionary<string, int> TrapStateBreakdown { get; set; } = new(); public decimal TotalExposedAmount { get; set; } public double AverageContradictionIndex { get; set; } public List<ExposureItem> Exposures { get; set; } = new(); }
