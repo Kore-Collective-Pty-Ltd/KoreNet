@@ -138,3 +138,44 @@ metrics:
   enabled: true
   path: "/metrics"
   port: 9090
+
+# Visibility Watchdog configuration
+visibilityWatchdog:
+  enabled: true
+  checkIntervalSeconds: 60
+  maxPaymentsPerBatch: 100
+  sla:
+    defaultEscalationLadderMinutes: [15, 30, 60, 120]
+    maxEscalationLevel: 4
+    rails:
+      eft:
+        escalationLadderMinutes: [30, 60, 120, 240]
+      swift:
+        escalationLadderMinutes: [15, 30, 60, 120]
+      sepa:
+        escalationLadderMinutes: [15, 30, 60, 120]
+      fedwire:
+        escalationLadderMinutes: [10, 20, 40, 80]
+      rtp:
+        escalationLadderMinutes: [5, 10, 20, 40]
+      ach:
+        escalationLadderMinutes: [60, 120, 240, 480]
+  escalation:
+    teams:
+      opsPaymentsWebhookUrl: ""
+      opsEscalationsWebhookUrl: ""
+      opsCriticalWebhookUrl: ""
+    email:
+      fromEmail: "ops@korenet.cloud"
+      fromName: "KoreNet Operations"
+      opsDistroEmail: ["ops@korenet.cloud"]
+      bankLiaisonDistroEmail: ["banking@korenet.cloud"]
+      managementDistroEmail: ["management@korenet.cloud"]
+    crm:
+      apiEndpoint: ""
+      level1Queue: "L1-Support"
+      level2Queue: "L2-Operations"
+      level3Queue: "L3-Engineering"
+      level4Queue: "L4-Management"
+    serviceBus:
+      topicName: "visibility-escalations"
