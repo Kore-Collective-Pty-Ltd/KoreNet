@@ -19,11 +19,14 @@ namespace Fabric.Data.Services.SettlementAuthority
     {
         Task<SettlementAssertionResult> GenerateSettlementAssertionAsync(SettlementAssertionRequest request, CancellationToken ct = default);
         Task<WithdrawalReadyResult> GenerateWithdrawalReadyConfirmationAsync(string eventId, CancellationToken ct = default);
+        Task<WithdrawalReadyResult> GenerateWithdrawalReadyConfirmationAsync(Guid eventId, CancellationToken ct = default);
         Task<TreasuryBookingResult> GenerateTreasuryBookingInstructionAsync(string eventId, CancellationToken ct = default);
+        Task<TreasuryBookingResult> GenerateTreasuryBookingInstructionAsync(Guid eventId, CancellationToken ct = default);
         Task<SettlementAuthorityPostingAssertionEntity?> GetAssertionAsync(string assertionId, CancellationToken ct = default);
         Task<List<SettlementAuthorityPostingAssertionEntity>> GetAssertionsByEventAsync(string eventId, CancellationToken ct = default);
         Task<AssertionSummary> GetAssertionSummaryAsync(CancellationToken ct = default);
         Task<SettlementAssertionResult> AssertSettlementFinalityAsync(string eventId, CancellationToken ct = default);
+        Task<SettlementAssertionResult> AssertSettlementFinalityAsync(Guid eventId, CancellationToken ct = default);
         Task<List<SettlementAuthorityPostingAssertionEntity>> GetAssertionsAsync(string eventId, CancellationToken ct = default);
         Task<SettlementAssertionSummary> GetSettlementAssertionSummaryAsync(CancellationToken ct = default);
     }
@@ -146,6 +149,11 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex) { return new WithdrawalReadyResult { OperationId = operationId, Success = false, Error = ex.Message }; }
         }
 
+        public async Task<WithdrawalReadyResult> GenerateWithdrawalReadyConfirmationAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await GenerateWithdrawalReadyConfirmationAsync(eventId.ToString(), ct);
+        }
+
         public async Task<TreasuryBookingResult> GenerateTreasuryBookingInstructionAsync(string eventId, CancellationToken ct = default)
         {
             var operationId = $"USA-TBI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
@@ -165,6 +173,11 @@ namespace Fabric.Data.Services.SettlementAuthority
                 return new TreasuryBookingResult { OperationId = operationId, AssertionId = assertion.AssertionId, Success = true, InstructionJson = JsonSerializer.Serialize(instruction) };
             }
             catch (Exception ex) { return new TreasuryBookingResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<TreasuryBookingResult> GenerateTreasuryBookingInstructionAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await GenerateTreasuryBookingInstructionAsync(eventId.ToString(), ct);
         }
 
         public async Task<SettlementAuthorityPostingAssertionEntity?> GetAssertionAsync(string assertionId, CancellationToken ct = default)
@@ -215,6 +228,11 @@ namespace Fabric.Data.Services.SettlementAuthority
                 }, ct);
             }
             catch (Exception ex) { return new SettlementAssertionResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<SettlementAssertionResult> AssertSettlementFinalityAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await AssertSettlementFinalityAsync(eventId.ToString(), ct);
         }
 
         public async Task<List<SettlementAuthorityPostingAssertionEntity>> GetAssertionsAsync(string eventId, CancellationToken ct = default)
