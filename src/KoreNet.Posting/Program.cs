@@ -1,0 +1,102 @@
+using KoreNet.Posting.Services;
+using Common.Fabric;
+using Common.Fabric.Security;
+using Common.Fabric.Audit;
+using Common.Fabric.Genesis.Activation;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCommonFabric(builder.Configuration);
+
+builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "KoreNet Posting API",
+        Version = "7.7.7",
+        Description = "Phase 2: Posting Engine - Debit/Credit Admissibility and Balance Reconciliation"
+    });
+});
+
+builder.Services.AddScoped<IPostingEngine, PostingEngine>();
+builder.Services.AddSingleton<IPostingEventPublisher, PostingEventPublisher>();
+
+builder.Services.AddActivationServices(builder.Configuration);
+
+builder.Services.AddHealthChecks()
+    .AddCheck("posting-engine", () =>
+    {
+        return Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy("Posting engine is running");
+    });
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(8080, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
+    });
+
+    options.ListenAnyIP(50051, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+    });
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Posting API v7.7.7");
+    });
+}
+
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+app.MapGrpcReflectionService();
+app.MapHealthChecks("/health");
+app.MapHealthChecks("/healthz");
+
+app.MapGet("/", () => Results.Json(new
+{
+    service = "KoreNet.Posting",
+    version = "7.7.7",
+    phase = "Phase 2 - Posting Engine",
+    status = "operational",
+    supportedCurrencies = new[] { "EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" },
+    endpoints = new[]
+    {
+        "POST /api/posting/apply",
+        "POST /api/posting/check-admissibility",
+        "GET /api/posting/balance/{vaultId}/{epochId}",
+        "POST /api/posting/reconcile",
+        "GET /api/posting/history",
+        "GET /api/posting/{postingId}",
+        "GET /api/posting/verify-chain/{vaultId}/{epochId}"
+    }
+}));
+
+Console.WriteLine("===========================================");
+Console.WriteLine("  KoreNet Posting Module v7.7.7");
+Console.WriteLine("  Phase 2: Posting Engine");
+Console.WriteLine("===========================================");
+Console.WriteLine("  HTTP/REST: http://0.0.0.0:8080");
+Console.WriteLine("  gRPC:      http://0.0.0.0:50051");
+Console.WriteLine("  Health:    http://0.0.0.0:8080/health");
+Console.WriteLine("===========================================");
+Console.WriteLine("  Supported Currencies:");
+Console.WriteLine("  EUR, USD, ZAR, USDT, USDC, BTC, ETH, BNB, SOL");
+Console.WriteLine("===========================================");
+
+app.Run();
