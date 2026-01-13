@@ -1619,21 +1619,41 @@ treasury-assert:
       - treasury-override.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LICK_VARIANT
+      value: "sovereign"
   treasuryCapabilities:
-    creditAssertion: true
-    spendBeforePost: true
-    lawyerTrustRouting: true
-    vaultLiquidityShift: true
+    creditAssertion:
+      enabled: true
+      description: "KoreNet Treasury Credit Assertion"
+      requiresLickSignature: true
+    spendBeforePost:
+      enabled: true
+      description: "Spend-before-post (policy gated)"
+      policyGated: true
+      requiresApproval: true
+    lawyerTrustRouting:
+      enabled: true
+      description: "Lawyer trust routing"
+      requiresLickSignature: true
+    vaultLiquidityShift:
+      enabled: true
+      description: "Vault-to-vault liquidity shifts"
+      requiresLickSignature: true
   lickSigning:
     enabled: true
     variant: sovereign
     requireAllActions: true
   postingRules:
-    signedInternalPosting: true
-    bankPostingReconciliation: true
+    signedInternalPosting:
+      enabled: true
+      description: "Signed internal posting once receipt is proven"
+    bankPostingReconciliation:
+      enabled: true
+      description: "Bank posting becomes reconciliation only"
   internalMessages:
     MT910: true
     CAMT: true
@@ -1688,15 +1708,28 @@ forensic-pack:
       - regulator-pack.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LICK_VARIANT
+      value: "sovereign"
   forensicPackSections:
-    executiveSummary: true
-    transactionTimeline: true
-    suppressionEvidence: true
-    bankObligations: true
-    legalAnnex: true
+    executiveSummary:
+      enabled: true
+      description: "Executive summary of incident"
+    transactionTimeline:
+      enabled: true
+      description: "Complete transaction timeline"
+    suppressionEvidence:
+      enabled: true
+      description: "Ledger suppression evidence"
+    bankObligations:
+      enabled: true
+      description: "Bank obligation mapping"
+    legalAnnex:
+      enabled: true
+      description: "Legal & regulatory annex"
   pdfGeneration:
     format: "PDF/A-3"
     digitalSignatures: true
@@ -1725,9 +1758,18 @@ forensic-pack:
     - HKMA
     - APRA
   bankBriefingTemplates:
-    postingDemand: true
-    withdrawalNotice: true
-    complianceNotice: true
+    postingDemand:
+      enabled: true
+      deadline: 24
+      escalationWarning: true
+    withdrawalNotice:
+      enabled: true
+      deadline: 48
+      escalationWarning: true
+    complianceNotice:
+      enabled: true
+      deadline: 72
+      escalationWarning: true
   outputFormats:
     - PDF
     - DOCX
