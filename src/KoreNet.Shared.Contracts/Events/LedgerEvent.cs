@@ -1,11 +1,13 @@
 namespace KoreNet.Shared.Contracts.Events;
 
 /// <summary>
-/// Domain event for ledger operations (postings, balance updates).
-/// Published to the 'ledger-events' topic.
+/// Event emitted when ledger operations occur (postings, balance updates, etc.).
+/// Published to: ledger-events topic
 /// </summary>
 public class LedgerEvent : BaseEvent
 {
+    public override string EventType => "LedgerEvent";
+
     /// <summary>
     /// Type of ledger operation.
     /// </summary>
@@ -15,11 +17,14 @@ public class LedgerEvent : BaseEvent
     /// Ledger entry ID.
     /// </summary>
     public string? EntryId { get; set; }
+    /// Ledger entry ID for the operation.
+    /// </summary>
+    public string? LedgerEntryId { get; set; }
 
     /// <summary>
     /// Account ID affected by the operation.
     /// </summary>
-    public string? AccountId { get; set; }
+    public string AccountId { get; set; } = string.Empty;
 
     /// <summary>
     /// Vault ID associated with the account.

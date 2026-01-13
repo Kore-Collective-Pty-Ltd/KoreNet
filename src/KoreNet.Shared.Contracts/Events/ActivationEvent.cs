@@ -9,6 +9,13 @@ public class ActivationEvent : BaseEvent
     /// <summary>
     /// Type of entity being activated.
     /// </summary>
+       public override string EventType => "ActivationEvent";
+
+    /// <summary>
+    /// Type of activation operation.
+    /// </summary>
+    public ActivationOperationType OperationType { get; set; }
+ 
     public ActivationEntityType EntityType { get; set; }
 
     /// <summary>
@@ -25,11 +32,12 @@ public class ActivationEvent : BaseEvent
     /// Vault ID (if applicable).
     /// </summary>
     public string? VaultId { get; set; }
-
+    
     /// <summary>
     /// Previous activation state.
     /// </summary>
-    public ActivationState PreviousState { get; set; }
+
+    public ActivationState? PreviousState { get; set; }
 
     /// <summary>
     /// New activation state.
@@ -65,6 +73,39 @@ public class ActivationEvent : BaseEvent
     /// Genesis hash for audit trail.
     /// </summary>
     public string? GenesisHash { get; set; }
+    /// User or service that initiated the activation.
+    /// </summary>
+    public string? ActivatedBy { get; set; }
+
+    /// <summary>
+    /// Activation timestamp.
+    /// </summary>
+    public DateTime? ActivatedAtUtc { get; set; }
+
+    /// <summary>
+    /// Expiration timestamp if applicable.
+    /// </summary>
+    public DateTime? ExpiresAtUtc { get; set; }
+
+    /// <summary>
+    /// Approval chain for multi-signature activations.
+    /// </summary>
+    public List<ApprovalRecord> Approvals { get; set; } = new();
+
+    /// <summary>
+    /// Compliance checks performed during activation.
+    /// </summary>
+    public List<ComplianceCheckResult> ComplianceChecks { get; set; } = new();
+}
+
+public enum ActivationOperationType
+{
+    ActivationStarted,
+    ActivationCompleted,
+    ActivationFailed,
+    Deactivated,
+    Suspended,
+    Reactivated
 }
 
 public enum ActivationEntityType
@@ -73,7 +114,9 @@ public enum ActivationEntityType
     Account,
     Card,
     Service,
-    User,
+    User
+    KoreId,
+    Wallet,
     BankProfile
 }
 
@@ -86,4 +129,22 @@ public enum ActivationState
     Expired,
     Blocked,
     UnderReview
+    Failed
+}
+
+public class ApprovalRecord
+{
+    public string ApproverId { get; set; } = string.Empty;
+    public string ApproverName { get; set; } = string.Empty;
+    public DateTime ApprovedAtUtc { get; set; }
+    public string? Signature { get; set; }
+    public string? Comments { get; set; }
+}
+
+public class ComplianceCheckResult
+{
+    public string CheckType { get; set; } = string.Empty;
+    public bool Passed { get; set; }
+    public string? Details { get; set; }
+    public DateTime CheckedAtUtc { get; set; }
 }

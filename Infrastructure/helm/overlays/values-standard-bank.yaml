@@ -67,21 +67,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "STANDARD_BANK"
-    BANK_SWIFT_CODE: "SBZAZAJJ"
-    BASE_CURRENCY: "ZAR"
-    JURISDICTION: "SARB"
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: BANK_SWIFT_CODE
+      value: "SBZAZAJJ"
+    - name: BASE_CURRENCY
+      value: "ZAR"
+    - name: JURISDICTION
+      value: "SARB"
 
 fabric-data:
   env:
-    BANK_PROFILE: "STANDARD_BANK"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "STANDARD_BANK"
-    TIER4_THRESHOLD: "250000000"
-    VELOCITY_LIMIT_HOURLY: "150"
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: TIER4_THRESHOLD
+      value: "250000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "150"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -93,23 +102,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "STANDARD_BANK"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "150000000"
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "150000000"
 
 compliance:
   env:
-    BANK_PROFILE: "STANDARD_BANK"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,FICA,POPIA,NCA"
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,FICA,POPIA,NCA"
 
 koresettlement:
   env:
-    BANK_PROFILE: "STANDARD_BANK"
-    SETTLEMENT_WINDOWS: "SARB_SAMOS,REAL_TIME_CLEARING,AFRICA_CORRESPONDENT,ICBC_CHANNEL"
-    DOMESTIC_CUTOFF: "16:30"
-    INTERNATIONAL_CUTOFF: "14:30"
+    - name: BANK_PROFILE
+      value: "STANDARD_BANK"
+    - name: SETTLEMENT_WINDOWS
+      value: "SARB_SAMOS,REAL_TIME_CLEARING,AFRICA_CORRESPONDENT,ICBC_CHANNEL"
+    - name: DOMESTIC_CUTOFF
+      value: "16:30"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:30"
 
 paymentRails:
   realTime:
