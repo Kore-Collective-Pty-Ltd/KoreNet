@@ -22,6 +22,12 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<List<SettlementAuthorityEvidencePackEntity>> GetPacksByEventAsync(string eventId, CancellationToken ct = default);
         Task<List<SettlementAuthorityEvidencePackEntity>> GetPacksByRegulatorAsync(string regulator, CancellationToken ct = default);
         Task<REPGSummary> GetGeneratorSummaryAsync(CancellationToken ct = default);
+        Task<EvidencePackResult> GenerateEvidencePackAsync(EvidencePackRequest request, CancellationToken ct = default);
+        Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<string> eventIds, string regulator, CancellationToken ct = default);
+        Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<Guid> eventIds, string regulator, CancellationToken ct = default);
+        Task<EvidencePackResult> GeneratePackForRegulatorAsync(string eventId, string regulator, CancellationToken ct = default);
+        Task<EvidencePackResult> GeneratePackForRegulatorAsync(Guid eventId, string regulator, CancellationToken ct = default);
+        Task<List<SettlementAuthorityEvidencePackEntity>> GetEvidencePacksAsync(string eventId, CancellationToken ct = default);
     }
 
     public class RegulatorEvidencePackGeneratorService : IRegulatorEvidencePackGeneratorService
@@ -204,10 +210,56 @@ namespace Fabric.Data.Services.SettlementAuthority
             };
         }
 
+        public async Task<EvidencePackResult> GenerateEvidencePackAsync(EvidencePackRequest request, CancellationToken ct = default)
+        {
+            return await GeneratePackAsync(new EvidencePackInput
+            {
+                EventId = request.EventId,
+                KoreId = request.KoreId,
+                Regulator = request.Regulator
+            }, ct);
+        }
+
+        public async Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<string> eventIds, string regulator, CancellationToken ct = default)
+        {
+            var operationId = $"REPG-BULK-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var results = new List<string>();
+                foreach (var eventId in eventIds)
+                {
+                    var result = await GeneratePackForEventAsync(eventId, regulator, ct);
+                    if (result.Success && result.PackId != null) results.Add(result.PackId);
+                }
+                return new EvidencePackResult { OperationId = operationId, Success = true, PackId = string.Join(",", results), Regulator = regulator };
+            }
+            catch (Exception ex) { return new EvidencePackResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<EvidencePackResult> GeneratePackForRegulatorAsync(string eventId, string regulator, CancellationToken ct = default)
+        {
+            return await GeneratePackForEventAsync(eventId, regulator, ct);
+        }
+
+        public async Task<EvidencePackResult> GeneratePackForRegulatorAsync(Guid eventId, string regulator, CancellationToken ct = default)
+        {
+            return await GeneratePackForEventAsync(eventId.ToString(), regulator, ct);
+        }
+
+        public async Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<Guid> eventIds, string regulator, CancellationToken ct = default)
+        {
+            return await GenerateBulkEvidencePackAsync(eventIds.Select(e => e.ToString()).ToList(), regulator, ct);
+        }
+
+        public async Task<List<SettlementAuthorityEvidencePackEntity>> GetEvidencePacksAsync(string eventId, CancellationToken ct = default)
+        {
+            return await GetPacksByEventAsync(eventId, ct);
+        }
+
         private string ComputeHash(string content) { using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
     }
 
-    public class RegulatorConfig { public string Name { get; set; } = string.Empty; public string Country { get; set; } = string.Empty; public string Jurisdiction { get; set; } = string.Empty; public string[] RequiredSections { get; set; } = Array.Empty<string>(); }
+    public class RegulatorConfig{ public string Name { get; set; } = string.Empty; public string Country { get; set; } = string.Empty; public string Jurisdiction { get; set; } = string.Empty; public string[] RequiredSections { get; set; } = Array.Empty<string>(); }
     public class EvidencePackInput { public string? EventId { get; set; } public string? KoreId { get; set; } public string? Regulator { get; set; } public string? BankName { get; set; } public decimal? Amount { get; set; } public string? Currency { get; set; } }
     public class EvidencePackResult { public string? OperationId { get; set; } public string? PackId { get; set; } public bool Success { get; set; } public string? Regulator { get; set; } public string? PackJson { get; set; } public string? Error { get; set; } }
     public class EvidencePackContent { public string? PackId { get; set; } public string? EventId { get; set; } public string? KoreId { get; set; } public string? Regulator { get; set; } public string? RegulatorName { get; set; } public string? Jurisdiction { get; set; } public DateTime GeneratedAt { get; set; } public List<AckProof> AckProofs { get; set; } = new(); public List<TimelineItem> PostingTimeline { get; set; } = new(); public List<ExposureMapItem> ExposureMap { get; set; } = new(); public LegalAssertion? LegalAssertion { get; set; } public TreasuryBookingInstruction? TreasuryBookingInstruction { get; set; } }
