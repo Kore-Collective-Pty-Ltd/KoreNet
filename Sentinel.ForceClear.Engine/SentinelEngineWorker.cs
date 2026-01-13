@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Sentinel.ForceClear.Application.Services;
@@ -18,6 +19,7 @@ namespace Sentinel.ForceClear.Engine;
 public class SentinelEngineWorker : BackgroundService
 {
     private readonly ILogger<SentinelEngineWorker> _logger;
+    private readonly ILoggerFactory _loggerFactory;
     private readonly IConfiguration _configuration;
     private readonly ISentinelForceClearService _sentinelService;
     private readonly IServiceBusPublisher _serviceBusPublisher;
@@ -26,12 +28,14 @@ public class SentinelEngineWorker : BackgroundService
 
     public SentinelEngineWorker(
         ILogger<SentinelEngineWorker> logger,
+        ILoggerFactory loggerFactory,
         IConfiguration configuration,
         ISentinelForceClearService sentinelService,
         IServiceBusPublisher serviceBusPublisher,
         TuningPackLoader tuningPackLoader)
     {
         _logger = logger;
+        _loggerFactory = loggerFactory;
         _configuration = configuration;
         _sentinelService = sentinelService;
         _serviceBusPublisher = serviceBusPublisher;
@@ -55,7 +59,7 @@ public class SentinelEngineWorker : BackgroundService
         {
             _subscriber = new AzureServiceBusSubscriber(
                 serviceBusConnectionString,
-                _logger as ILogger<AzureServiceBusSubscriber> ?? throw new InvalidOperationException(),
+                _loggerFactory.CreateLogger<AzureServiceBusSubscriber>(),
                 ProcessFundEventAsync,
                 ProcessLedgerSignalAsync);
 

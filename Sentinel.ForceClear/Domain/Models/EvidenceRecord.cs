@@ -219,65 +219,61 @@ public class EvidencePackage
     /// </summary>
     public string GeneratePdfLayoutJson()
     {
-        var layout = new
+        var decisionSummary = new Dictionary<string, object?>
         {
-            title = "Sentinel Force Clear Evidence Package",
-            subtitle = $"Decision ID: {DecisionId}",
-            generatedAt = CreatedAt.ToString("O"),
-            sections = new[]
+            ["decisionId"] = Decision?.Id,
+            ["bankName"] = Decision?.BankName,
+            ["accountNumber"] = Decision?.AccountNumber,
+            ["classification"] = Decision?.Classification.ToString(),
+            ["outcome"] = Decision?.Outcome.ToString(),
+            ["fundStatus"] = Decision?.FundStatus.ToString(),
+            ["triggeredRules"] = Decision?.TriggeredRules,
+            ["requiredActions"] = Decision?.RequiredActions.Select(a => a.ToString()).ToList()
+        };
+
+        var evidenceChain = new Dictionary<string, object>
+        {
+            ["evidenceCount"] = EvidenceRecords.Count,
+            ["merkleRoot"] = MerkleRoot,
+            ["records"] = EvidenceRecords.Select(e => new Dictionary<string, object>
             {
-                new
-                {
-                    title = "Decision Summary",
-                    content = new
-                    {
-                        decisionId = Decision?.Id,
-                        bankName = Decision?.BankName,
-                        accountNumber = Decision?.AccountNumber,
-                        classification = Decision?.Classification.ToString(),
-                        outcome = Decision?.Outcome.ToString(),
-                        fundStatus = Decision?.FundStatus.ToString(),
-                        triggeredRules = Decision?.TriggeredRules,
-                        requiredActions = Decision?.RequiredActions.Select(a => a.ToString()).ToList()
-                    }
-                },
-                new
-                {
-                    title = "Evidence Chain",
-                    content = new
-                    {
-                        evidenceCount = EvidenceRecords.Count,
-                        merkleRoot = MerkleRoot,
-                        records = EvidenceRecords.Select(e => new
-                        {
-                            id = e.Id,
-                            type = e.EvidenceType,
-                            hash = e.Hash,
-                            prevHash = e.PrevHash,
-                            sequenceNumber = e.SequenceNumber,
-                            createdAt = e.CreatedAt.ToString("O")
-                        }).ToList()
-                    }
-                },
-                new
-                {
-                    title = "Refusal Record",
-                    content = Decision?.RefusalRecord != null ? new
-                    {
-                        refusalId = Decision.RefusalRecord.RefusalId,
-                        decisionMaker = Decision.RefusalRecord.DecisionMaker,
-                        department = Decision.RefusalRecord.Department,
-                        legalBasisCitation = Decision.RefusalRecord.LegalBasisCitation,
-                        duration = Decision.RefusalRecord.Duration,
-                        scope = Decision.RefusalRecord.Scope,
-                        regulatoryEscalationReady = Decision.RefusalRecord.RegulatoryEscalationReady
-                    } : null
-                }
-            },
-            footer = new
+                ["id"] = e.Id,
+                ["type"] = e.EvidenceType,
+                ["hash"] = e.Hash,
+                ["prevHash"] = e.PrevHash,
+                ["sequenceNumber"] = e.SequenceNumber,
+                ["createdAt"] = e.CreatedAt.ToString("O")
+            }).ToList()
+        };
+
+        var refusalRecord = Decision?.RefusalRecord != null ? new Dictionary<string, object?>
+        {
+            ["refusalId"] = Decision.RefusalRecord.RefusalId,
+            ["decisionMaker"] = Decision.RefusalRecord.DecisionMaker,
+            ["department"] = Decision.RefusalRecord.Department,
+            ["legalBasisCitation"] = Decision.RefusalRecord.LegalBasisCitation,
+            ["duration"] = Decision.RefusalRecord.Duration,
+            ["scope"] = Decision.RefusalRecord.Scope,
+            ["regulatoryEscalationReady"] = Decision.RefusalRecord.RegulatoryEscalationReady
+        } : null;
+
+        var sections = new List<Dictionary<string, object?>>
+        {
+            new() { ["title"] = "Decision Summary", ["content"] = decisionSummary },
+            new() { ["title"] = "Evidence Chain", ["content"] = evidenceChain },
+            new() { ["title"] = "Refusal Record", ["content"] = refusalRecord }
+        };
+
+        var layout = new Dictionary<string, object?>
+        {
+            ["title"] = "Sentinel Force Clear Evidence Package",
+            ["subtitle"] = $"Decision ID: {DecisionId}",
+            ["generatedAt"] = CreatedAt.ToString("O"),
+            ["sections"] = sections,
+            ["footer"] = new Dictionary<string, object>
             {
-                packageHash = PackageHash,
-                disclaimer = "This document is generated by Sentinel Force Clear system for regulatory submission."
+                ["packageHash"] = PackageHash,
+                ["disclaimer"] = "This document is generated by Sentinel Force Clear system for regulatory submission."
             }
         };
 
