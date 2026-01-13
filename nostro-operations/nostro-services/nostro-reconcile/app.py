@@ -22,7 +22,7 @@ LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 TOLERANCE_AMOUNT = float(os.getenv("TOLERANCE_AMOUNT", "0.01"))
 RECONCILE_MODE = os.getenv("RECONCILE_MODE", "two_way")
 NOSTRO_API_URL = os.getenv(
-    "NOSTRO_API_URL", "http://sentinel-api.korenet.svc.cluster.local"
+    "NOSTRO_API_URL", "http://sentinel-api.default.svc.cluster.local"
 )
 
 logging.basicConfig(
