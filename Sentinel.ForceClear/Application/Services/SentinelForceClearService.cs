@@ -28,9 +28,9 @@ public interface ISentinelForceClearService
 /// <summary>
 /// Implementation of the Sentinel Force Clear service
 /// </summary>
-public class SentinelForceClearService : ISentinelForceClearService
+public class SentinelForceClearServiceImpl : ISentinelForceClearService
 {
-    private readonly ILogger<SentinelForceClearService> _logger;
+    private readonly ILogger<SentinelForceClearServiceImpl> _logger;
     private readonly RuleEngine _ruleEngine;
     private readonly TuningPackLoader _tuningPackLoader;
     private readonly IDecisionRepository _decisionRepository;
@@ -40,8 +40,8 @@ public class SentinelForceClearService : ISentinelForceClearService
     private readonly IServiceBusPublisher _serviceBusPublisher;
     private readonly IBankAdapterFactory _bankAdapterFactory;
 
-    public SentinelForceClearService(
-        ILogger<SentinelForceClearService> logger,
+    public SentinelForceClearServiceImpl(
+        ILogger<SentinelForceClearServiceImpl> logger,
         RuleEngine ruleEngine,
         TuningPackLoader tuningPackLoader,
         IDecisionRepository decisionRepository,
