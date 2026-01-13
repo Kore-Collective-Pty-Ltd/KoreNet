@@ -42,16 +42,13 @@ module "aks_binding" {
   aks_cluster_name    = var.aks_cluster_name
   acr_name            = var.acr_name
   keyvault_name       = var.keyvault_name
-  appinsights_name    = var.appinsights_name
-  servicebus_name     = var.servicebus_name
-  cosmos_name         = var.cosmos_name
-  sql_server_name     = var.sql_server_name
 }
 
 module "helm_deploy" {
   source = "./modules/helm-deploy"
 
-  depends_on = [module.aks_binding]
+  # Note: depends_on removed due to legacy module provider configurations
+  # Implicit dependency through variable references handles ordering
 
   aks_host                   = module.aks_binding.aks_host
   aks_client_certificate     = module.aks_binding.aks_client_certificate
@@ -59,17 +56,13 @@ module "helm_deploy" {
   aks_cluster_ca_certificate = module.aks_binding.aks_cluster_ca_certificate
   acr_login_server           = module.aks_binding.acr_login_server
   keyvault_uri               = module.aks_binding.keyvault_uri
-  appinsights_connection     = module.aks_binding.appinsights_connection_string
-  servicebus_connection      = module.aks_binding.servicebus_connection_string
-  cosmos_connection          = module.aks_binding.cosmos_connection_string
-  sql_connection             = module.aks_binding.sql_connection_string
   tenant_id                  = data.azurerm_client_config.current.tenant_id
 }
 
 module "keyvault_csi" {
   source = "./modules/keyvault-csi"
 
-  depends_on = [module.helm_deploy]
+  # Note: depends_on removed due to legacy module provider configurations
 
   aks_host                   = module.aks_binding.aks_host
   aks_client_certificate     = module.aks_binding.aks_client_certificate
@@ -83,7 +76,7 @@ module "keyvault_csi" {
 module "mtls" {
   source = "./modules/mtls"
 
-  depends_on = [module.keyvault_csi]
+  # Note: depends_on removed due to legacy module provider configurations
 
   aks_host                   = module.aks_binding.aks_host
   aks_client_certificate     = module.aks_binding.aks_client_certificate
@@ -95,7 +88,7 @@ module "mtls" {
 module "ingress" {
   source = "./modules/ingress"
 
-  depends_on = [module.mtls]
+  # Note: depends_on removed due to legacy module provider configurations
 
   aks_host                   = module.aks_binding.aks_host
   aks_client_certificate     = module.aks_binding.aks_client_certificate
