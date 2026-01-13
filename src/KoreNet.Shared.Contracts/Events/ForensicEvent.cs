@@ -1,168 +1,146 @@
 namespace KoreNet.Shared.Contracts.Events;
 
 /// <summary>
-/// Event emitted when forensic operations occur (evidence collection, bundle creation, etc.).
-/// Published to: forensic-events topic
-/// This event type is APPEND-ONLY - no updates or deletes permitted.
+/// Domain event for forensic evidence collection.
+/// Published to the 'forensic-events' topic. APPEND-ONLY - cannot be modified or deleted.
 /// </summary>
 public class ForensicEvent : BaseEvent
 {
-    public override string EventType => "ForensicEvent";
+    /// <summary>
+    /// Type of forensic event.
+    /// </summary>
+    public ForensicEventType EventCategory { get; set; }
 
     /// <summary>
-    /// Unique forensic event ID.
+    /// Unique evidence bundle ID.
     /// </summary>
-    public string ForensicEventId { get; set; } = $"FORENSIC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..44];
+    public string EvidenceBundleId { get; set; } = $"EVD-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40];
 
     /// <summary>
-    /// Type of forensic operation.
+    /// Related transaction ID.
     /// </summary>
-    public ForensicOperationType OperationType { get; set; }
+    public string? TransactionId { get; set; }
 
     /// <summary>
-    /// Related alert ID that triggered the forensic investigation.
+    /// Related KoreID.
     /// </summary>
-    public string? RelatedAlertId { get; set; }
+    public string? KoreId { get; set; }
 
     /// <summary>
-    /// Related transaction reference.
+    /// Related Vault ID.
     /// </summary>
-    public string? TransactionReference { get; set; }
+    public string? VaultId { get; set; }
 
     /// <summary>
-    /// UETR if applicable.
+    /// Related UETR.
     /// </summary>
-    public string? UETR { get; set; }
+    public string? Uetr { get; set; }
 
     /// <summary>
-    /// Investigation ID for grouping related forensic events.
+    /// Related Sentinel alert ID.
     /// </summary>
-    public string? InvestigationId { get; set; }
+    public string? SentinelAlertId { get; set; }
 
     /// <summary>
-    /// Evidence bundle ID if a bundle was created.
+    /// Escalation tier at time of evidence collection.
     /// </summary>
-    public string? EvidenceBundleId { get; set; }
+    public int? EscalationTier { get; set; }
 
     /// <summary>
-    /// Evidence bundle path.
+    /// Evidence description.
     /// </summary>
-    public string? EvidenceBundlePath { get; set; }
-
-    /// <summary>
-    /// Evidence bundle hash for integrity verification.
-    /// </summary>
-    public string? EvidenceBundleHash { get; set; }
-
-    /// <summary>
-    /// List of evidence items collected.
-    /// </summary>
-    public List<ForensicEvidenceItem> EvidenceItems { get; set; } = new();
-
-    /// <summary>
-    /// Investigator who initiated the forensic operation.
-    /// </summary>
-    public string? InvestigatorId { get; set; }
-
-    /// <summary>
-    /// Investigation status.
-    /// </summary>
-    public ForensicInvestigationStatus Status { get; set; }
-
-    /// <summary>
-    /// Findings summary.
-    /// </summary>
-    public string? FindingsSummary { get; set; }
-
-    /// <summary>
-    /// Severity assessment.
-    /// </summary>
-    public ForensicSeverity? Severity { get; set; }
-
-    /// <summary>
-    /// Recommended actions.
-    /// </summary>
-    public List<string> RecommendedActions { get; set; } = new();
-
-    /// <summary>
-    /// Chain of custody records.
-    /// </summary>
-    public List<ChainOfCustodyRecord> ChainOfCustody { get; set; } = new();
-
-    /// <summary>
-    /// Regulatory reporting required.
-    /// </summary>
-    public bool RegulatoryReportingRequired { get; set; }
-
-    /// <summary>
-    /// Regulatory bodies to notify.
-    /// </summary>
-    public List<string> RegulatoryBodies { get; set; } = new();
-
-    /// <summary>
-    /// Tamper-proof hash for immutability verification.
-    /// </summary>
-    public string? TamperProofHash { get; set; }
-
-    /// <summary>
-    /// Blockchain anchor transaction hash.
-    /// </summary>
-    public string? BlockchainAnchorHash { get; set; }
-}
-
-public enum ForensicOperationType
-{
-    EvidenceCollectionStarted,
-    EvidenceCollected,
-    EvidenceBundleCreated,
-    InvestigationOpened,
-    InvestigationUpdated,
-    InvestigationClosed,
-    ChainOfCustodyTransfer,
-    RegulatoryReportGenerated,
-    BlockchainAnchored
-}
-
-public enum ForensicInvestigationStatus
-{
-    Open,
-    InProgress,
-    PendingReview,
-    Closed,
-    Archived
-}
-
-public enum ForensicSeverity
-{
-    Informational,
-    Low,
-    Medium,
-    High,
-    Critical
-}
-
-public class ForensicEvidenceItem
-{
-    public string ItemId { get; set; } = Guid.NewGuid().ToString("N");
-    public string ItemType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public string? SourceSystem { get; set; }
-    public string? FilePath { get; set; }
-    public string? ContentHash { get; set; }
-    public long? SizeBytes { get; set; }
-    public DateTime CollectedAtUtc { get; set; } = DateTime.UtcNow;
-    public string? CollectedBy { get; set; }
-    public Dictionary<string, string> Metadata { get; set; } = new();
+
+    /// <summary>
+    /// Evidence artifacts (paths to files).
+    /// </summary>
+    public List<ForensicArtifact> Artifacts { get; set; } = new();
+
+    /// <summary>
+    /// Ledger hash at time of evidence collection.
+    /// </summary>
+    public string? LedgerHash { get; set; }
+
+    /// <summary>
+    /// Genesis hash for audit trail.
+    /// </summary>
+    public string? GenesisHash { get; set; }
+
+    /// <summary>
+    /// Posting timestamp (if applicable).
+    /// </summary>
+    public DateTimeOffset? PostingTimestamp { get; set; }
+
+    /// <summary>
+    /// Absence of ACK proof (if applicable).
+    /// </summary>
+    public string? AbsenceOfAckProof { get; set; }
+
+    /// <summary>
+    /// LICK signature hash.
+    /// </summary>
+    public string? LickSignatureHash { get; set; }
+
+    /// <summary>
+    /// UV event chain reference.
+    /// </summary>
+    public string? UvEventChain { get; set; }
+
+    /// <summary>
+    /// Chain of custody entries.
+    /// </summary>
+    public List<ChainOfCustodyEntry> ChainOfCustody { get; set; } = new();
+
+    /// <summary>
+    /// Whether the evidence is sealed (immutable).
+    /// </summary>
+    public bool IsSealed { get; set; }
+
+    /// <summary>
+    /// Sealed at timestamp.
+    /// </summary>
+    public DateTimeOffset? SealedAt { get; set; }
+
+    /// <summary>
+    /// Sealed by.
+    /// </summary>
+    public string? SealedBy { get; set; }
+
+    /// <summary>
+    /// Seal hash (SHA-256 of all evidence).
+    /// </summary>
+    public string? SealHash { get; set; }
 }
 
-public class ChainOfCustodyRecord
+public class ForensicArtifact
 {
-    public string RecordId { get; set; } = Guid.NewGuid().ToString("N");
+    public string ArtifactId { get; set; } = Guid.NewGuid().ToString("N");
+    public string Name { get; set; } = string.Empty;
+    public string Path { get; set; } = string.Empty;
+    public string ContentType { get; set; } = "application/octet-stream";
+    public long SizeBytes { get; set; }
+    public string ContentHash { get; set; } = string.Empty;
+    public DateTimeOffset CollectedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public class ChainOfCustodyEntry
+{
+    public string EntryId { get; set; } = Guid.NewGuid().ToString("N");
+    public DateTimeOffset Timestamp { get; set; } = DateTimeOffset.UtcNow;
     public string Action { get; set; } = string.Empty;
-    public string PerformedBy { get; set; } = string.Empty;
-    public DateTime PerformedAtUtc { get; set; } = DateTime.UtcNow;
-    public string? FromLocation { get; set; }
-    public string? ToLocation { get; set; }
+    public string Actor { get; set; } = string.Empty;
     public string? Notes { get; set; }
-    public string? Signature { get; set; }
+    public string Hash { get; set; } = string.Empty;
+}
+
+public enum ForensicEventType
+{
+    EvidenceCollection,
+    EvidenceSealing,
+    ChainOfCustodyTransfer,
+    RegulatoryPackAssembly,
+    AuditTrailSnapshot,
+    ComplianceInvestigation,
+    DisputeResolution,
+    FraudInvestigation
 }
