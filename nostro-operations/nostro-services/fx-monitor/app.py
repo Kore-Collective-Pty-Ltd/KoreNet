@@ -2,7 +2,7 @@
 """
 FX Auto-Release Monitor - South Africa
 Monitors FX queue and auto-releases qualifying transactions
-Uses Azure Event Hubs for Azure ServiceBus compatibility
+Uses Azure ServiceBus for queue messaging
 """
 
 import os
@@ -11,13 +11,12 @@ import json
 import logging
 from datetime import datetime
 from typing import List, Dict, Optional
-from azure.eventhub import EventHubConsumerClient
+from azure.servicebus import ServiceBusClient, ServiceBusReceiveMode
 import requests
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-EVENTHUB_CONNECTION_STRING = os.getenv("SERVICEBUS_CONNECTION_STRING", os.getenv("EVENTHUB_CONNECTION_STRING", ""))
-EVENTHUB_NAME = os.getenv("EVENTHUB_NAME", os.getenv("KAFKA_TOPIC", "fx.queue.za"))
-CONSUMER_GROUP = os.getenv("KAFKA_CONSUMER_GROUP", "$Default")
+SERVICEBUS_CONNECTION_STRING = os.getenv("SERVICEBUS_CONNECTION_STRING", "")
+QUEUE_NAME = os.getenv("QUEUE_NAME", os.getenv("KAFKA_TOPIC", "fx.queue.za"))
 AUTO_RELEASE_THRESHOLD = float(os.getenv("AUTO_RELEASE_THRESHOLD", "0.01"))
 MAX_AUTO_RELEASE_PER_RUN = int(os.getenv("MAX_AUTO_RELEASE_PER_RUN", "200"))
 HOLD_TIMEOUT_SECONDS = int(os.getenv("HOLD_TIMEOUT_SECONDS", "600"))
@@ -45,37 +44,48 @@ class FXMonitorService:
                 }
             )
         self.released_count = 0
-        self.consumer_client: Optional[EventHubConsumerClient] = None
+        self.servicebus_client: Optional[ServiceBusClient] = None
         self.messages: List[Dict] = []
 
-    def connect_eventhub(self) -> Optional[EventHubConsumerClient]:
-        """Connect to Azure Event Hub (ServiceBus)"""
+    def connect_servicebus(self) -> Optional[ServiceBusClient]:
+        """Connect to Azure ServiceBus"""
         try:
-            if not EVENTHUB_CONNECTION_STRING:
+            if not SERVICEBUS_CONNECTION_STRING:
                 logger.error("SERVICEBUS_CONNECTION_STRING not configured")
                 return None
             
-            self.consumer_client = EventHubConsumerClient.from_connection_string(
-                conn_str=EVENTHUB_CONNECTION_STRING,
-                consumer_group=CONSUMER_GROUP,
-                eventhub_name=EVENTHUB_NAME,
+            self.servicebus_client = ServiceBusClient.from_connection_string(
+                conn_str=SERVICEBUS_CONNECTION_STRING,
             )
-            logger.info(f"Connected to Event Hub: {EVENTHUB_NAME}")
-            return self.consumer_client
+            logger.info(f"Connected to ServiceBus, queue: {QUEUE_NAME}")
+            return self.servicebus_client
         except Exception as e:
-            logger.error(f"Failed to connect to Event Hub: {e}")
+            logger.error(f"Failed to connect to ServiceBus: {e}")
             return None
 
-    def on_event(self, partition_context, event):
-        """Process incoming event from Event Hub"""
+    def receive_messages(self) -> List[Dict]:
+        """Receive messages from ServiceBus queue"""
+        messages = []
         try:
-            if event:
-                body = event.body_as_str()
-                transaction = json.loads(body)
-                self.messages.append(transaction)
-                partition_context.update_checkpoint(event)
+            with self.servicebus_client.get_queue_receiver(
+                queue_name=QUEUE_NAME,
+                receive_mode=ServiceBusReceiveMode.PEEK_LOCK,
+                max_wait_time=30,
+            ) as receiver:
+                for msg in receiver:
+                    try:
+                        body = str(msg)
+                        transaction = json.loads(body)
+                        messages.append(transaction)
+                        receiver.complete_message(msg)
+                    except json.JSONDecodeError:
+                        logger.warning(f"Invalid JSON message: {body[:100]}")
+                        receiver.complete_message(msg)
+                    except Exception as e:
+                        logger.error(f"Error processing message: {e}")
         except Exception as e:
-            logger.error(f"Error processing event: {e}")
+            logger.error(f"Error receiving messages: {e}")
+        return messages
 
     def check_pre_funded_balance(self) -> float:
         """Check pre-funded ZAR balance"""
@@ -198,33 +208,29 @@ class FXMonitorService:
         """Main execution"""
         logger.info("Starting FX monitor service")
 
-        client = self.connect_eventhub()
+        client = self.connect_servicebus()
         if not client:
-            logger.warning("No Event Hub client available, exiting")
+            logger.warning("No ServiceBus client available, exiting")
             sys.exit(0)  # Exit cleanly for development
 
         try:
-            # Receive events for up to 60 seconds
-            logger.info("Receiving events from Event Hub...")
-            with client:
-                client.receive(
-                    on_event=self.on_event,
-                    starting_position="-1",  # Start from beginning
-                    max_wait_time=60,  # Wait up to 60 seconds for events
-                )
+            # Receive messages from ServiceBus queue
+            logger.info(f"Receiving messages from queue: {QUEUE_NAME}")
+            self.messages = self.receive_messages()
             
             # Process collected messages
             if self.messages:
+                logger.info(f"Received {len(self.messages)} messages")
                 self.process_messages()
             else:
-                logger.info("No messages received from Event Hub")
+                logger.info("No messages in queue")
                 
         except Exception as e:
             logger.exception(f"FX monitoring failed: {e}")
             sys.exit(1)
         finally:
-            if self.consumer_client:
-                self.consumer_client.close()
+            if self.servicebus_client:
+                self.servicebus_client.close()
 
 
 if __name__ == "__main__":
