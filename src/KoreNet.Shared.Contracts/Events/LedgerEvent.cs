@@ -14,6 +14,9 @@ public class LedgerEvent : BaseEvent
     public LedgerOperationType OperationType { get; set; }
 
     /// <summary>
+    /// Ledger entry ID.
+    /// </summary>
+    public string? EntryId { get; set; }
     /// Ledger entry ID for the operation.
     /// </summary>
     public string? LedgerEntryId { get; set; }
@@ -29,7 +32,12 @@ public class LedgerEvent : BaseEvent
     public string? VaultId { get; set; }
 
     /// <summary>
-    /// Amount of the ledger entry (positive for credits, negative for debits).
+    /// KoreID of the account owner.
+    /// </summary>
+    public string? KoreId { get; set; }
+
+    /// <summary>
+    /// Amount of the transaction.
     /// </summary>
     public decimal Amount { get; set; }
 
@@ -39,29 +47,39 @@ public class LedgerEvent : BaseEvent
     public string Currency { get; set; } = "USD";
 
     /// <summary>
-    /// Balance after the operation.
-    /// </summary>
-    public decimal? BalanceAfter { get; set; }
-
-    /// <summary>
     /// Debit/Credit indicator.
     /// </summary>
     public DebitCreditIndicator DebitCredit { get; set; }
 
     /// <summary>
-    /// Transaction reference (UETR, TRN, etc.).
+    /// Balance before the operation.
+    /// </summary>
+    public decimal? BalanceBefore { get; set; }
+
+    /// <summary>
+    /// Balance after the operation.
+    /// </summary>
+    public decimal? BalanceAfter { get; set; }
+
+    /// <summary>
+    /// Transaction reference.
     /// </summary>
     public string? TransactionReference { get; set; }
 
     /// <summary>
-    /// Counterparty account ID for double-entry bookkeeping.
+    /// UETR for SWIFT transactions.
     /// </summary>
-    public string? CounterpartyAccountId { get; set; }
+    public string? Uetr { get; set; }
 
     /// <summary>
-    /// General Ledger code for the posting.
+    /// Narrative/description of the transaction.
     /// </summary>
-    public string? GLCode { get; set; }
+    public string? Narrative { get; set; }
+
+    /// <summary>
+    /// Value date of the transaction.
+    /// </summary>
+    public DateTimeOffset? ValueDate { get; set; }
 
     /// <summary>
     /// Posting status.
@@ -69,30 +87,22 @@ public class LedgerEvent : BaseEvent
     public PostingStatus Status { get; set; }
 
     /// <summary>
-    /// Value date for the posting.
+    /// Genesis hash for audit trail.
     /// </summary>
-    public DateTime? ValueDate { get; set; }
-
-    /// <summary>
-    /// Narrative/description for the entry.
-    /// </summary>
-    public string? Narrative { get; set; }
-
-    /// <summary>
-    /// Ledger sync targets that should receive this event.
-    /// </summary>
-    public List<string> SyncTargets { get; set; } = new();
+    public string? GenesisHash { get; set; }
 }
 
 public enum LedgerOperationType
 {
-    PostingCreated,
-    PostingApplied,
-    PostingReversed,
-    BalanceUpdated,
-    AccountOpened,
-    AccountClosed,
-    ReconciliationCompleted
+    Credit,
+    Debit,
+    Transfer,
+    Reversal,
+    Adjustment,
+    Opening,
+    Closing,
+    Interest,
+    Fee
 }
 
 public enum DebitCreditIndicator
@@ -107,5 +117,6 @@ public enum PostingStatus
     Posted,
     Settled,
     Reversed,
-    Failed
+    Failed,
+    OnHold
 }
