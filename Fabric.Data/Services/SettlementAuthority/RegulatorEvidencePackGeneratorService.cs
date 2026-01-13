@@ -24,7 +24,9 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<REPGSummary> GetGeneratorSummaryAsync(CancellationToken ct = default);
         Task<EvidencePackResult> GenerateEvidencePackAsync(EvidencePackRequest request, CancellationToken ct = default);
         Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<string> eventIds, string regulator, CancellationToken ct = default);
+        Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<Guid> eventIds, string regulator, CancellationToken ct = default);
         Task<EvidencePackResult> GeneratePackForRegulatorAsync(string eventId, string regulator, CancellationToken ct = default);
+        Task<EvidencePackResult> GeneratePackForRegulatorAsync(Guid eventId, string regulator, CancellationToken ct = default);
         Task<List<SettlementAuthorityEvidencePackEntity>> GetEvidencePacksAsync(string eventId, CancellationToken ct = default);
     }
 
@@ -237,6 +239,16 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<EvidencePackResult> GeneratePackForRegulatorAsync(string eventId, string regulator, CancellationToken ct = default)
         {
             return await GeneratePackForEventAsync(eventId, regulator, ct);
+        }
+
+        public async Task<EvidencePackResult> GeneratePackForRegulatorAsync(Guid eventId, string regulator, CancellationToken ct = default)
+        {
+            return await GeneratePackForEventAsync(eventId.ToString(), regulator, ct);
+        }
+
+        public async Task<EvidencePackResult> GenerateBulkEvidencePackAsync(List<Guid> eventIds, string regulator, CancellationToken ct = default)
+        {
+            return await GenerateBulkEvidencePackAsync(eventIds.Select(e => e.ToString()).ToList(), regulator, ct);
         }
 
         public async Task<List<SettlementAuthorityEvidencePackEntity>> GetEvidencePacksAsync(string eventId, CancellationToken ct = default)
