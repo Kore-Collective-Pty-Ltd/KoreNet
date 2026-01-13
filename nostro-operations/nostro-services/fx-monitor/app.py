@@ -2,6 +2,7 @@
 """
 FX Auto-Release Monitor - South Africa
 Monitors FX queue and auto-releases qualifying transactions
+Uses Azure Event Hubs for Azure ServiceBus compatibility
 """
 
 import os
@@ -9,18 +10,14 @@ import sys
 import json
 import logging
 from datetime import datetime
-from typing import List, Dict
-from kafka import KafkaConsumer
+from typing import List, Dict, Optional
+from azure.eventhub import EventHubConsumerClient
 import requests
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "korenet-servicebus.servicebus.windows.net:9093")
-KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "fx.queue.za")
-KAFKA_CONSUMER_GROUP = os.getenv("KAFKA_CONSUMER_GROUP", "nostro-fx-monitor")
-KAFKA_SECURITY_PROTOCOL = os.getenv("KAFKA_SECURITY_PROTOCOL", "SASL_SSL")
-KAFKA_SASL_MECHANISM = os.getenv("KAFKA_SASL_MECHANISM", "PLAIN")
-KAFKA_SASL_USERNAME = os.getenv("KAFKA_SASL_USERNAME", "$ConnectionString")
-KAFKA_SASL_PASSWORD = os.getenv("KAFKA_SASL_PASSWORD", os.getenv("SERVICEBUS_CONNECTION_STRING", ""))
+EVENTHUB_CONNECTION_STRING = os.getenv("SERVICEBUS_CONNECTION_STRING", os.getenv("EVENTHUB_CONNECTION_STRING", ""))
+EVENTHUB_NAME = os.getenv("EVENTHUB_NAME", os.getenv("KAFKA_TOPIC", "fx.queue.za"))
+CONSUMER_GROUP = os.getenv("KAFKA_CONSUMER_GROUP", "$Default")
 AUTO_RELEASE_THRESHOLD = float(os.getenv("AUTO_RELEASE_THRESHOLD", "0.01"))
 MAX_AUTO_RELEASE_PER_RUN = int(os.getenv("MAX_AUTO_RELEASE_PER_RUN", "200"))
 HOLD_TIMEOUT_SECONDS = int(os.getenv("HOLD_TIMEOUT_SECONDS", "600"))
@@ -48,34 +45,37 @@ class FXMonitorService:
                 }
             )
         self.released_count = 0
+        self.consumer_client: Optional[EventHubConsumerClient] = None
+        self.messages: List[Dict] = []
 
-    def connect_kafka(self) -> KafkaConsumer:
-        """Connect to Kafka with SASL authentication for Azure ServiceBus"""
+    def connect_eventhub(self) -> Optional[EventHubConsumerClient]:
+        """Connect to Azure Event Hub (ServiceBus)"""
         try:
-            kafka_config = {
-                "bootstrap_servers": KAFKA_BOOTSTRAP,
-                "group_id": KAFKA_CONSUMER_GROUP,
-                "auto_offset_reset": "earliest",
-                "enable_auto_commit": True,
-                "value_deserializer": lambda m: json.loads(m.decode("utf-8")),
-            }
+            if not EVENTHUB_CONNECTION_STRING:
+                logger.error("SERVICEBUS_CONNECTION_STRING not configured")
+                return None
             
-            # Add SASL authentication if configured (required for Azure ServiceBus)
-            if KAFKA_SECURITY_PROTOCOL and KAFKA_SASL_PASSWORD:
-                kafka_config.update({
-                    "security_protocol": KAFKA_SECURITY_PROTOCOL,
-                    "sasl_mechanism": KAFKA_SASL_MECHANISM,
-                    "sasl_plain_username": KAFKA_SASL_USERNAME,
-                    "sasl_plain_password": KAFKA_SASL_PASSWORD,
-                })
-                logger.info(f"Using SASL authentication for Kafka ({KAFKA_SECURITY_PROTOCOL})")
-            
-            consumer = KafkaConsumer(KAFKA_TOPIC, **kafka_config)
-            logger.info(f"Connected to Kafka topic {KAFKA_TOPIC}")
-            return consumer
+            self.consumer_client = EventHubConsumerClient.from_connection_string(
+                conn_str=EVENTHUB_CONNECTION_STRING,
+                consumer_group=CONSUMER_GROUP,
+                eventhub_name=EVENTHUB_NAME,
+            )
+            logger.info(f"Connected to Event Hub: {EVENTHUB_NAME}")
+            return self.consumer_client
         except Exception as e:
-            logger.error(f"Failed to connect to Kafka: {e}")
+            logger.error(f"Failed to connect to Event Hub: {e}")
             return None
+
+    def on_event(self, partition_context, event):
+        """Process incoming event from Event Hub"""
+        try:
+            if event:
+                body = event.body_as_str()
+                transaction = json.loads(body)
+                self.messages.append(transaction)
+                partition_context.update_checkpoint(event)
+        except Exception as e:
+            logger.error(f"Error processing event: {e}")
 
     def check_pre_funded_balance(self) -> float:
         """Check pre-funded ZAR balance"""
@@ -156,9 +156,9 @@ class FXMonitorService:
             logger.error(f"Error releasing transaction: {e}")
             return False
 
-    def process_fx_queue(self, consumer: KafkaConsumer):
-        """Process FX queue messages"""
-        logger.info("Starting FX queue processing")
+    def process_messages(self):
+        """Process collected messages from Event Hub"""
+        logger.info(f"Processing {len(self.messages)} messages")
 
         balance = self.check_pre_funded_balance()
         if balance < PRE_FUNDED_MINIMUM_ZAR:
@@ -169,14 +169,13 @@ class FXMonitorService:
             return
 
         processed = 0
-        for message in consumer:
+        for transaction in self.messages:
             if self.released_count >= MAX_AUTO_RELEASE_PER_RUN:
                 logger.info(
                     f"Reached max auto-release limit: {MAX_AUTO_RELEASE_PER_RUN}"
                 )
                 break
 
-            transaction = message.value
             should_release, reason = self.should_auto_release(transaction)
 
             if should_release:
@@ -199,19 +198,33 @@ class FXMonitorService:
         """Main execution"""
         logger.info("Starting FX monitor service")
 
-        consumer = self.connect_kafka()
-        if not consumer:
-            logger.warning("No Kafka consumer available, exiting")
+        client = self.connect_eventhub()
+        if not client:
+            logger.warning("No Event Hub client available, exiting")
             sys.exit(0)  # Exit cleanly for development
 
         try:
-            self.process_fx_queue(consumer)
+            # Receive events for up to 60 seconds
+            logger.info("Receiving events from Event Hub...")
+            with client:
+                client.receive(
+                    on_event=self.on_event,
+                    starting_position="-1",  # Start from beginning
+                    max_wait_time=60,  # Wait up to 60 seconds for events
+                )
+            
+            # Process collected messages
+            if self.messages:
+                self.process_messages()
+            else:
+                logger.info("No messages received from Event Hub")
+                
         except Exception as e:
             logger.exception(f"FX monitoring failed: {e}")
             sys.exit(1)
         finally:
-            if consumer:
-                consumer.close()
+            if self.consumer_client:
+                self.consumer_client.close()
 
 
 if __name__ == "__main__":
