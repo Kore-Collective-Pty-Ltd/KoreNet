@@ -19,10 +19,14 @@ namespace Fabric.Data.Services.SettlementAuthority
     {
         Task<WithdrawalPlanResult> CreateWithdrawalPlanAsync(WithdrawalPlanRequest request, CancellationToken ct = default);
         Task<WithdrawalExecutionResult> ExecuteWithdrawalPlanAsync(string planId, CancellationToken ct = default);
+        Task<WithdrawalExecutionResult> ExecuteWithdrawalPlanAsync(Guid planId, CancellationToken ct = default);
         Task<WithdrawalStepResult> ExecuteWithdrawalStepAsync(string stepId, CancellationToken ct = default);
+        Task<WithdrawalStepResult> ExecuteWithdrawalStepAsync(Guid stepId, CancellationToken ct = default);
         Task<WithdrawalPlanResult> AdaptToBlockAsync(string planId, string blockReason, CancellationToken ct = default);
+        Task<WithdrawalPlanResult> AdaptToBlockAsync(Guid planId, string blockReason, CancellationToken ct = default);
         Task<List<SettlementAuthorityWithdrawalPlanEntity>> GetWithdrawalPlansAsync(string? status = null, CancellationToken ct = default);
         Task<WithdrawalPlaybook> GeneratePlaybookAsync(string planId, CancellationToken ct = default);
+        Task<WithdrawalPlaybook> GeneratePlaybookAsync(Guid planId, CancellationToken ct = default);
         Task<WithdrawalChoreographySummary> GetChoreographySummaryAsync(CancellationToken ct = default);
     }
 
@@ -280,6 +284,26 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex) { return new WithdrawalChoreographySummary { Error = ex.Message }; }
         }
 
+        public async Task<WithdrawalExecutionResult> ExecuteWithdrawalPlanAsync(Guid planId, CancellationToken ct = default)
+        {
+            return await ExecuteWithdrawalPlanAsync(planId.ToString(), ct);
+        }
+
+        public async Task<WithdrawalStepResult> ExecuteWithdrawalStepAsync(Guid stepId, CancellationToken ct = default)
+        {
+            return await ExecuteWithdrawalStepAsync(stepId.ToString(), ct);
+        }
+
+        public async Task<WithdrawalPlanResult> AdaptToBlockAsync(Guid planId, string blockReason, CancellationToken ct = default)
+        {
+            return await AdaptToBlockAsync(planId.ToString(), blockReason, ct);
+        }
+
+        public async Task<WithdrawalPlaybook> GeneratePlaybookAsync(Guid planId, CancellationToken ct = default)
+        {
+            return await GeneratePlaybookAsync(planId.ToString(), ct);
+        }
+
         private List<SettlementAuthorityWithdrawalPlanStepEntity> GenerateWithdrawalSteps(WithdrawalPlanRequest request, WithdrawalStrategy strategy, string planId)
         {
             var steps = new List<SettlementAuthorityWithdrawalPlanStepEntity>();
@@ -327,10 +351,10 @@ namespace Fabric.Data.Services.SettlementAuthority
     public class BankWithdrawalConfig { public string BankCode { get; set; } = string.Empty; public string BankName { get; set; } = string.Empty; public string BIC { get; set; } = string.Empty; public string Jurisdiction { get; set; } = string.Empty; public decimal MaxSingleWithdrawal { get; set; } public decimal DailyLimit { get; set; } public string[] SupportedChannels { get; set; } = Array.Empty<string>(); }
     public class WithdrawalPlanRequest { public string? PlanName { get; set; } public string Strategy { get; set; } = "SIMULTANEOUS"; public decimal TotalAmount { get; set; } public string? Currency { get; set; } public DateTime? ScheduledStartTime { get; set; } public List<BankAllocation>? BankAllocations { get; set; } }
     public class BankAllocation { public string BankCode { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } }
-    public class WithdrawalPlanResult { public string? OperationId { get; set; } public string? PlanId { get; set; } public bool Success { get; set; } public string? PlanStatus { get; set; } public string? Strategy { get; set; } public decimal TotalAmount { get; set; } public string? Currency { get; set; } public int StepCount { get; set; } public List<WithdrawalStepSummary> Steps { get; set; } = new(); public string? PlanHash { get; set; } public string? LickSignature { get; set; } public string? Error { get; set; } }
+    public class WithdrawalPlanResult { public string? OperationId { get; set; } public string? PlanId { get; set; } public bool Success { get; set; } public string? PlanStatus { get; set; } public string? Strategy { get; set; } public decimal TotalAmount { get; set; } public string? Currency { get; set; } public int StepCount { get; set; } public List<WithdrawalStepSummary> Steps { get; set; } = new(); public string? PlanHash { get; set; } public string? LickSignature { get; set; } public string? Error { get; set; } public string? Message { get; set; } }
     public class WithdrawalStepSummary { public string? StepId { get; set; } public int StepOrder { get; set; } public string? BankCode { get; set; } public decimal Amount { get; set; } public string? StepStatus { get; set; } public DateTime? ScheduledAt { get; set; } }
     public class WithdrawalExecutionResult { public string? OperationId { get; set; } public string? PlanId { get; set; } public bool Success { get; set; } public string? PlanStatus { get; set; } public int CompletedSteps { get; set; } public int FailedSteps { get; set; } public int BlockedSteps { get; set; } public decimal TotalAmount { get; set; } public List<WithdrawalStepResult> ExecutedSteps { get; set; } = new(); public string? Error { get; set; } }
-    public class WithdrawalStepResult { public string? OperationId { get; set; } public string? StepId { get; set; } public string? PlanId { get; set; } public bool Success { get; set; } public string? StepStatus { get; set; } public string? BankCode { get; set; } public decimal Amount { get; set; } public string? AssertionId { get; set; } public string? EvidencePackId { get; set; } public DateTime ExecutedAt { get; set; } public string? Error { get; set; } }
+    public class WithdrawalStepResult { public string? OperationId { get; set; } public string? StepId { get; set; } public string? PlanId { get; set; } public bool Success { get; set; } public string? StepStatus { get; set; } public string? BankCode { get; set; } public decimal Amount { get; set; } public string? AssertionId { get; set; } public string? EvidencePackId { get; set; } public DateTime ExecutedAt { get; set; } public string? Error { get; set; } public string? WithdrawalReference { get; set; } }
     public class WithdrawalPlaybook { public string? PlaybookId { get; set; } public string? PlanId { get; set; } public string? PlanName { get; set; } public string? Strategy { get; set; } public DateTime GeneratedAt { get; set; } public decimal TotalAmount { get; set; } public string? Currency { get; set; } public int BankCount { get; set; } public List<PlaybookStep> Steps { get; set; } = new(); public string? AuditHash { get; set; } public string? Error { get; set; } }
     public class PlaybookStep { public int StepOrder { get; set; } public string? StepId { get; set; } public string? BankCode { get; set; } public string? BankName { get; set; } public decimal Amount { get; set; } public string? Currency { get; set; } public string? StepStatus { get; set; } public string? Channel { get; set; } public DateTime? ScheduledAt { get; set; } }
     public class WithdrawalChoreographySummary { public DateTime GeneratedAt { get; set; } public int TotalPlans { get; set; } public int ActivePlans { get; set; } public int CompletedPlans { get; set; } public int FailedPlans { get; set; } public int BlockedPlans { get; set; } public decimal TotalAmountPlanned { get; set; } public decimal TotalAmountWithdrawn { get; set; } public decimal OverallSuccessRate { get; set; } public List<RecentPlanSummary> RecentPlans { get; set; } = new(); public string? Error { get; set; } }
