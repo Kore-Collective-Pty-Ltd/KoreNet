@@ -17,10 +17,10 @@ spec:
         app: posting
         version: "7.7.7"
     spec:
-      serviceAccountName: Korenet-deploy
+      serviceAccountName: korenet-deploy
       containers:
       - name: posting
-        image: korenetsacr.azurecr.io/posting:7.7.7
+        image: korenetsacr.azurecr.io/korenet/posting:7.7.7
         ports:
         - containerPort: 8080
           name: http
