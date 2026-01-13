@@ -1,5 +1,3 @@
-
-!.github/workflows/*.yml
 # AKS Client Certificates - NEVER commit private keys!
 # Backup files (to prevent merge conflict marker CI failures)
 # Backup files created by automated merge-marker removal
@@ -54,6 +52,8 @@
 *.tgz
 *.user
 *.yml
+!.github/workflows/*.yml
+!.github/workflows/*.yaml
 *.zip
 *_production_*.json
 *settlement*_pack_*.txt
