@@ -340,6 +340,60 @@ az monitor app-insights query \
   --analytics-query "requests | summarize count() by bin(timestamp, 1h)"
 ```
 
+## Smoke Tests
+
+After deployment, run the smoke test harness to validate end-to-end functionality:
+
+```bash
+# Set environment variables
+export API_BASE_URL="https://api.korenet.cloud"
+export ARTIFACTS_PATH="/data/artifacts"
+export BANK_PROFILE="FNB"
+
+# Run smoke tests
+./tests/smoke/run-smoke-tests.sh
+```
+
+### Smoke Test Coverage
+
+The smoke tests validate:
+
+1. **Genesis Seal (9.1)** - POST /genesis/seal, verify genesis.anchor.json + genesis.anchor.pdf created, run verifier CLI -> MATCH
+2. **Activation (9.2)** - Call activation start/complete, assert state == ACTIVE
+3. **Posting (9.3)** - Post credit entry, assert ledger entry inserted and balance updated
+4. **Recognition (9.4)** - Generate pack for FNB and HSBC Germany, assert PDF+CSV+MD present
+5. **Sentinel/Forensics (9.5)** - Simulate non-posting condition, assert sentinel alert emitted, assert forensics evidence bundle produced
+
+### Expected Output
+
+```
+==============================================
+  SMOKE TEST SUMMARY
+==============================================
+
+  PASSED:  X
+  FAILED:  0
+  SKIPPED: Y
+
+  OVERALL: PASS
+```
+
+## Database Migration
+
+Run the database initialization script before first deployment:
+
+```bash
+# Using sqlcmd
+sqlcmd -S koresql0001.database.windows.net -d KoreNetLedger -U <admin-user> -P <password> -i scripts/migrations/init-database.sql
+```
+
+This creates:
+- GenesisAnchors table (APPEND-ONLY with triggers)
+- ForensicEvents table (APPEND-ONLY with triggers)
+- LedgerAccounts, LedgerEntries, AccountBalances tables
+- LiquidityStates, EvidenceBundles tables
+- Append-only enforcement triggers for immutability
+
 ## Support
 
 For deployment issues, contact:
