@@ -1,0 +1,203 @@
+# Sentinel Enforcement Engine
+# Version: 7.7.7
+# PASSIVE/ASSERTIVE/ENFORCEMENT modes with 6-tier escalation
+
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/sentinel-enforce
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+serviceAccount:
+  create: true
+  automount: true
+  name: "sentinel-enforce"
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: sentinel-enforce.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: enforcement.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  tls:
+    - hosts:
+        - sentinel-enforce.korenet.cloud
+        - enforcement.korenet.cloud
+      secretName: korenetcloud
+
+resources:
+  limits:
+    cpu: "4"
+    memory: 4Gi
+  requests:
+    cpu: "1"
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  DOTNET_ENVIRONMENT: "Production"
+  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  POSTGRES_DATABASE: "korenet_fabric"
+  POSTGRES_PORT: "5432"
+  POSTGRES_SSL_MODE: "Require"
+  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+  REDIS_PORT: "6380"
+  REDIS_SSL: "true"
+  SERVICE_BUS_NAMESPACE: "korenet-servicebus"
+  KEY_VAULT_URI: "https://koreconfigsa.vault.azure.net"
+  LICK_VARIANT: "sovereign"
+  SENTINEL_MODE: "LIVE"
+  BLOCKCHAIN_MODE: "PRODUCTION"
+  AUDIT_RETENTION_DAYS: "2555"
+
+# Enforcement modes
+enforcementModes:
+  passive:
+    enabled: true
+    description: "Monitor only - no automatic actions"
+  assertive:
+    enabled: true
+    description: "Demand posting - issue notices"
+  enforcement:
+    enabled: true
+    description: "Withdrawal + regulator escalation"
+
+# Default enforcement mode
+defaultMode: "PASSIVE"
+
+# 6-tier escalation configuration
+escalationTiers:
+  tier0:
+    name: "OBSERVATION"
+    slaHours: 24
+    autoTrigger: true
+    actions:
+      - "start_ack_timer"
+      - "correlate_ids"
+      - "passive_poll_external"
+  tier1:
+    name: "TECHNICAL_NUDGE"
+    slaHours: 48
+    autoTrigger: true
+    actions:
+      - "generate_technical_inquiry_pack"
+      - "notify_ops_light"
+  tier2:
+    name: "OPERATIONS_ESCALATION"
+    slaHours: 72
+    autoTrigger: true
+    actions:
+      - "compile_ops_evidence_pack"
+      - "request_block_classification"
+  tier3:
+    name: "COMPLIANCE_NOTICE"
+    slaHours: 120
+    autoTrigger: true
+    actions:
+      - "generate_compliance_notice"
+      - "log_for_audit"
+  tier4:
+    name: "EXECUTIVE_NOTICE"
+    slaHours: 168
+    autoTrigger: true
+    actions:
+      - "generate_executive_brief"
+      - "notify_executive_channel"
+  tier5:
+    name: "REGULATORY_READINESS"
+    slaHours: 0
+    autoTrigger: false
+    humanGateRequired: true
+    actions:
+      - "assemble_regulatory_pack"
+      - "freeze_replay_actions"
+
+# Human gate configuration
+humanGate:
+  mode: "SINGLE_STEP"
+  requiredActor: "bryan@korenet.cloud"
+  enforceStrictIdentity: true
+  allowDelegation: false
+
+# Global policies
+globalPolicies:
+  noSilentFailures: true
+  escalationMonotonic: true
+  evidenceRequired: true
+  accuseNever: true
+  recordAlways: true
+
+# Sentinel rules
+sentinelRules:
+  ackWithoutPosting:
+    enabled: true
+    trigger: "ACK exists AND posting not completed within SLA"
+    actions:
+      - "issue_posting_demand_notice"
+      - "prepare_withdrawal_instruction"
+      - "escalate_to_bank_treasury_ops"
+      - "package_regulator_evidence_bundle"
+  t0Breach:
+    enabled: true
+    trigger: "T+0 SLA breach"
+    action: "treasury_escalation"
+  t1Breach:
+    enabled: true
+    trigger: "T+1 SLA breach"
+    action: "withdrawal_prep"
+  ledgerMismatch:
+    enabled: true
+    trigger: "Ledger balance mismatch detected"
+    action: "forensic_pack"
+  repeatPattern:
+    enabled: true
+    trigger: "Repeat incident pattern detected"
+    action: "regulator_auto_brief"
+
+probes:
+  liveness:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    httpGet:
+      path: /health/ready
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
