@@ -1,0 +1,329 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "serviceBusConnectionString": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Azure Service Bus connection string for sentinel-escalation topic"
+      }
+    },
+    "sentinelEnforceEndpoint": {
+      "type": "string",
+      "defaultValue": "https://sentinel-enforce.korenet.cloud/api/escalate"
+    },
+    "forensicPackEndpoint": {
+      "type": "string",
+      "defaultValue": "https://forensic.korenet.cloud/api/generate"
+    },
+    "slackWebhookUrl": {
+      "type": "string",
+      "defaultValue": "https://hooks.slack.com/triggers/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"
+    },
+    "humanGateEmail": {
+      "type": "string",
+      "defaultValue": "bryan@korenet.cloud"
+    }
+  },
+  "triggers": {
+    "When_escalation_event_received": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['servicebus']['connectionId']"
+          }
+        },
+        "method": "get",
+        "path": "/@{encodeURIComponent('sentinel-escalation')}/subscriptions/@{encodeURIComponent('escalation-handler')}/messages/head",
+        "queries": {
+          "subscriptionType": "Main"
+        }
+      },
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 1
+      }
+    }
+  },
+  "actions": {
+    "Parse_Escalation_Event": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@triggerBody()?['ContentData']",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "koreId": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "currentTier": { "type": "string" },
+            "previousTier": { "type": "string" },
+            "escalationReason": { "type": "string" },
+            "sourceBank": { "type": "string" },
+            "amount": { "type": "number" },
+            "currency": { "type": "string" },
+            "slaDurationHours": { "type": "number" },
+            "requiresHumanGate": { "type": "boolean" },
+            "timestamp": { "type": "string" }
+          }
+        }
+      },
+      "runAfter": {}
+    },
+    "Switch_On_Tier": {
+      "type": "Switch",
+      "expression": "@body('Parse_Escalation_Event')?['currentTier']",
+      "cases": {
+        "OBSERVATION": {
+          "case": "OBSERVATION",
+          "actions": {
+            "Start_ACK_Timer": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('sentinelEnforceEndpoint')",
+                "headers": {
+                  "Content-Type": "application/json",
+                  "x-lick-variant": "sovereign"
+                },
+                "body": {
+                  "action": "START_ACK_TIMER",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "tier": "OBSERVATION",
+                  "slaHours": 24
+                }
+              }
+            }
+          }
+        },
+        "TECHNICAL_NUDGE": {
+          "case": "TECHNICAL_NUDGE",
+          "actions": {
+            "Generate_Technical_Inquiry_Pack": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('forensicPackEndpoint')",
+                "headers": {
+                  "Content-Type": "application/json",
+                  "x-lick-variant": "sovereign"
+                },
+                "body": {
+                  "packType": "TECHNICAL_INQUIRY",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                  "tone": "neutral_technical",
+                  "slaHours": 48
+                }
+              }
+            },
+            "Notify_Ops_Light": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('slackWebhookUrl')",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "text": "Sentinel Tier 1 - Technical Nudge",
+                  "blocks": [
+                    {
+                      "type": "section",
+                      "text": {
+                        "type": "mrkdwn",
+                        "text": "*Sentinel Escalation - TECHNICAL_NUDGE*\nKoreID: @{body('Parse_Escalation_Event')?['koreId']}\nBank: @{body('Parse_Escalation_Event')?['sourceBank']}\nAmount: @{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "OPERATIONS_ESCALATION": {
+          "case": "OPERATIONS_ESCALATION",
+          "actions": {
+            "Compile_Ops_Evidence_Pack": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('forensicPackEndpoint')",
+                "headers": {
+                  "Content-Type": "application/json",
+                  "x-lick-variant": "sovereign"
+                },
+                "body": {
+                  "packType": "OPS_EVIDENCE",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                  "requestBlockClassification": true,
+                  "slaHours": 72
+                }
+              }
+            }
+          }
+        },
+        "COMPLIANCE_NOTICE": {
+          "case": "COMPLIANCE_NOTICE",
+          "actions": {
+            "Generate_Compliance_Notice": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('forensicPackEndpoint')",
+                "headers": {
+                  "Content-Type": "application/json",
+                  "x-lick-variant": "sovereign"
+                },
+                "body": {
+                  "packType": "COMPLIANCE_NOTICE",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                  "tone": "formal_record",
+                  "logForAudit": true,
+                  "slaHours": 120
+                }
+              }
+            }
+          }
+        },
+        "EXECUTIVE_NOTICE": {
+          "case": "EXECUTIVE_NOTICE",
+          "actions": {
+            "Generate_Executive_Brief": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('forensicPackEndpoint')",
+                "headers": {
+                  "Content-Type": "application/json",
+                  "x-lick-variant": "sovereign"
+                },
+                "body": {
+                  "packType": "EXECUTIVE_BRIEF",
+                  "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                  "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                  "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                  "tone": "executive_factual",
+                  "slaHours": 168
+                }
+              }
+            },
+            "Notify_Executive_Channel": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('slackWebhookUrl')",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "text": "URGENT: Sentinel Tier 4 - Executive Notice Required",
+                  "blocks": [
+                    {
+                      "type": "section",
+                      "text": {
+                        "type": "mrkdwn",
+                        "text": "*URGENT: Sentinel Escalation - EXECUTIVE_NOTICE*\nKoreID: @{body('Parse_Escalation_Event')?['koreId']}\nBank: @{body('Parse_Escalation_Event')?['sourceBank']}\nAmount: @{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}\nSLA Duration: @{body('Parse_Escalation_Event')?['slaDurationHours']} hours"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "REGULATORY_READINESS": {
+          "case": "REGULATORY_READINESS",
+          "actions": {
+            "Check_Human_Gate": {
+              "type": "If",
+              "expression": {
+                "equals": ["@body('Parse_Escalation_Event')?['requiresHumanGate']", true]
+              },
+              "actions": {
+                "Send_Human_Gate_Approval_Request": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "@parameters('slackWebhookUrl')",
+                    "headers": {
+                      "Content-Type": "application/json"
+                    },
+                    "body": {
+                      "text": "CRITICAL: Human Gate Approval Required - Regulatory Readiness",
+                      "blocks": [
+                        {
+                          "type": "section",
+                          "text": {
+                            "type": "mrkdwn",
+                            "text": "*CRITICAL: HUMAN GATE REQUIRED*\n*Tier: REGULATORY_READINESS*\nKoreID: @{body('Parse_Escalation_Event')?['koreId']}\nBank: @{body('Parse_Escalation_Event')?['sourceBank']}\nAmount: @{body('Parse_Escalation_Event')?['currency']} @{body('Parse_Escalation_Event')?['amount']}\n\n*Required Actor:* bryan@korenet.cloud\n*Action:* Approve regulatory pack submission"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "Assemble_Regulatory_Pack": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "@parameters('forensicPackEndpoint')",
+                    "headers": {
+                      "Content-Type": "application/json",
+                      "x-lick-variant": "sovereign"
+                    },
+                    "body": {
+                      "packType": "REGULATORY_SUBMISSION",
+                      "koreId": "@body('Parse_Escalation_Event')?['koreId']",
+                      "correlationId": "@body('Parse_Escalation_Event')?['correlationId']",
+                      "sourceBank": "@body('Parse_Escalation_Event')?['sourceBank']",
+                      "freezeReplayActions": true,
+                      "awaitingHumanAck": true,
+                      "supportedRegulators": ["SARB", "FED", "ECB", "FCA", "BIS"]
+                    }
+                  },
+                  "runAfter": {
+                    "Send_Human_Gate_Approval_Request": ["Succeeded"]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Log_Missing_Human_Gate": {
+                    "type": "Compose",
+                    "inputs": {
+                      "error": "REGULATORY_READINESS tier requires human gate approval",
+                      "koreId": "@body('Parse_Escalation_Event')?['koreId']"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "default": {
+        "actions": {
+          "Log_Unknown_Tier": {
+            "type": "Compose",
+            "inputs": {
+              "warning": "Unknown escalation tier",
+              "tier": "@body('Parse_Escalation_Event')?['currentTier']",
+              "koreId": "@body('Parse_Escalation_Event')?['koreId']"
+            }
+          }
+        }
+      },
+      "runAfter": {
+        "Parse_Escalation_Event": ["Succeeded"]
+      }
+    }
+  },
+  "outputs": {}
+}
