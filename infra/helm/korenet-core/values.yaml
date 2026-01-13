@@ -292,6 +292,14 @@ sentinel:
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: Production
+    - name: SENTINEL_MODE
+      value: "Active"
+    - name: SENTINEL_POLICY_BOUNDARY
+      value: "GeneratePacksOnly"
+    - name: SENTINEL_AUTO_GENERATE_OPS_PACKS
+      value: "true"
+    - name: SENTINEL_HUMAN_GATE_ACTOR
+      value: "bryan@korenet.cloud"
     - name: SLA__CriticalResponseTimeMs
       value: "3000"
     - name: SLA__WarningResponseTimeMs

@@ -81,11 +81,16 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/sentinel/status")]
         public IActionResult GetStatus()
         {
+            var currentMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
+            var policyBoundary = Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY") ?? "GeneratePacksOnly";
+            
             return Ok(new
             {
                 service = "Sentinel",
                 status = "operational",
                 version = "7.7.7",
+                mode = currentMode,
+                policyBoundary = policyBoundary,
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
                 {
@@ -93,8 +98,112 @@ namespace KoreNet.API.Controllers
                     "observation_tracking",
                     "alert_management",
                     "compliance_reporting",
-                    "sla_monitoring"
+                    "sla_monitoring",
+                    "ops_pack_generation",
+                    "evidence_capture",
+                    "escalation_management"
                 }
+            });
+        }
+
+        /// <summary>
+        /// Get current Sentinel operational mode.
+        /// Modes: Observer (0), Active (1), Forensic (2), Autonomous (3)
+        /// </summary>
+        [HttpGet("api/sentinel/mode")]
+        [HttpGet("api/v1/sentinel/mode")]
+        public IActionResult GetMode()
+        {
+            var currentMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
+            var policyBoundary = Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY") ?? "GeneratePacksOnly";
+            var autoGenerateOpsPacks = Environment.GetEnvironmentVariable("SENTINEL_AUTO_GENERATE_OPS_PACKS") ?? "true";
+            var humanGateActor = Environment.GetEnvironmentVariable("SENTINEL_HUMAN_GATE_ACTOR") ?? "bryan@korenet.cloud";
+
+            return Ok(new
+            {
+                success = true,
+                mode = currentMode,
+                modeDescription = currentMode switch
+                {
+                    "Observer" => "Monitor only, no actions taken. Passive monitoring of transaction states.",
+                    "Active" => "Generate ops packs. Creates operational packages for detected issues.",
+                    "Forensic" => "Auto-capture evidence. Automatically captures evidence on anomaly detection.",
+                    "Autonomous" => "Policy-bounded execution. Auto-escalates through tiers 0-4 with human gate at tier 5.",
+                    _ => "Unknown mode"
+                },
+                policyBoundary = policyBoundary,
+                autoGenerateOpsPacks = bool.Parse(autoGenerateOpsPacks),
+                humanGateActor = humanGateActor,
+                escalationTiers = new[]
+                {
+                    new { tier = 0, name = "OBSERVATION", slaHours = 24, autoTrigger = true },
+                    new { tier = 1, name = "TECHNICAL_NUDGE", slaHours = 48, autoTrigger = true },
+                    new { tier = 2, name = "OPERATIONS_ESCALATION", slaHours = 72, autoTrigger = true },
+                    new { tier = 3, name = "COMPLIANCE_NOTICE", slaHours = 120, autoTrigger = true },
+                    new { tier = 4, name = "EXECUTIVE_NOTICE", slaHours = 168, autoTrigger = true },
+                    new { tier = 5, name = "REGULATORY_READINESS", slaHours = 0, autoTrigger = false }
+                },
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        /// <summary>
+        /// Set Sentinel operational mode.
+        /// Modes: Observer, Active, Forensic, Autonomous
+        /// </summary>
+        [HttpPost("api/sentinel/mode")]
+        [HttpPost("api/v1/sentinel/mode")]
+        public IActionResult SetMode([FromBody] SentinelModeRequest request)
+        {
+            _logger.LogInformation(
+                "SENTINEL_MODE: Mode change requested to {Mode} by {RequestedBy}: {Reason}",
+                request?.Mode, request?.RequestedBy ?? "system", request?.Reason ?? "No reason provided");
+
+            var validModes = new[] { "Observer", "Active", "Forensic", "Autonomous" };
+            if (string.IsNullOrEmpty(request?.Mode) || !validModes.Contains(request.Mode, StringComparer.OrdinalIgnoreCase))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "Invalid mode",
+                    validModes = validModes,
+                    message = "Mode must be one of: Observer, Active, Forensic, Autonomous"
+                });
+            }
+
+            // In production, this would update the configuration store
+            // For now, we acknowledge the request and return the new mode
+            var previousMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
+            
+            // Set the environment variable (note: this only affects the current process)
+            Environment.SetEnvironmentVariable("SENTINEL_MODE", request.Mode);
+
+            var policyBoundary = request.Mode switch
+            {
+                "Observer" => "ObserveOnly",
+                "Active" => "GeneratePacksOnly",
+                "Forensic" => "GeneratePacksOnly",
+                "Autonomous" => "FullWithHumanGate",
+                _ => "ObserveOnly"
+            };
+            Environment.SetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY", policyBoundary);
+
+            _logger.LogInformation(
+                "SENTINEL_MODE: Mode changed from {PreviousMode} to {NewMode}, PolicyBoundary: {PolicyBoundary}",
+                previousMode, request.Mode, policyBoundary);
+
+            return Ok(new
+            {
+                success = true,
+                previousMode = previousMode,
+                newMode = request.Mode,
+                policyBoundary = policyBoundary,
+                autoGenerateOpsPacks = request.Mode == "Active" || request.Mode == "Autonomous",
+                autoCaptureEvidence = request.Mode == "Forensic" || request.Mode == "Autonomous",
+                autoEscalate = request.Mode == "Autonomous",
+                changedAt = DateTime.UtcNow,
+                changedBy = request?.RequestedBy ?? "system",
+                reason = request?.Reason ?? "No reason provided"
             });
         }
 
@@ -179,5 +288,12 @@ namespace KoreNet.API.Controllers
         public string? SourceAccount { get; set; }
         public string? DestinationVault { get; set; }
         public object? Metadata { get; set; }
+    }
+
+    public class SentinelModeRequest
+    {
+        public string? Mode { get; set; }
+        public string? RequestedBy { get; set; }
+        public string? Reason { get; set; }
     }
 }
