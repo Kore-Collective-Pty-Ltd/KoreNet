@@ -1,0 +1,220 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "serviceBusConnectionString": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Azure Service Bus connection string for korenet-events topic"
+      }
+    },
+    "sentinelEnforceEndpoint": {
+      "type": "string",
+      "defaultValue": "https://sentinel-enforce.korenet.cloud/api/enforce"
+    },
+    "forensicPackEndpoint": {
+      "type": "string",
+      "defaultValue": "https://forensic.korenet.cloud/api/generate"
+    },
+    "treasuryAssertEndpoint": {
+      "type": "string",
+      "defaultValue": "https://treasury-assert.korenet.cloud/api/assert"
+    }
+  },
+  "triggers": {
+    "When_ledger_event_received": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['servicebus']['connectionId']"
+          }
+        },
+        "method": "get",
+        "path": "/@{encodeURIComponent('korenet-events')}/subscriptions/@{encodeURIComponent('ledger-truth-subscription')}/messages/head",
+        "queries": {
+          "subscriptionType": "Main"
+        }
+      },
+      "recurrence": {
+        "frequency": "Second",
+        "interval": 30
+      }
+    }
+  },
+  "actions": {
+    "Parse_Ledger_Event": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@triggerBody()?['ContentData']",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "eventType": { "type": "string" },
+            "koreId": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "messageType": { "type": "string" },
+            "bankAckReceived": { "type": "boolean" },
+            "postingCompleted": { "type": "boolean" },
+            "slaBreached": { "type": "boolean" },
+            "slaDurationHours": { "type": "number" },
+            "ledgerImpairmentType": { "type": "string" },
+            "amount": { "type": "number" },
+            "currency": { "type": "string" },
+            "sourceBank": { "type": "string" },
+            "destinationBank": { "type": "string" },
+            "timestamp": { "type": "string" }
+          }
+        }
+      },
+      "runAfter": {}
+    },
+    "Check_ACK_Without_Posting": {
+      "type": "If",
+      "expression": {
+        "and": [
+          {
+            "equals": ["@body('Parse_Ledger_Event')?['bankAckReceived']", true]
+          },
+          {
+            "equals": ["@body('Parse_Ledger_Event')?['postingCompleted']", false]
+          }
+        ]
+      },
+      "actions": {
+        "Invoke_Sentinel_Enforcement": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@parameters('sentinelEnforceEndpoint')",
+            "headers": {
+              "Content-Type": "application/json",
+              "x-lick-variant": "sovereign"
+            },
+            "body": {
+              "koreId": "@body('Parse_Ledger_Event')?['koreId']",
+              "correlationId": "@body('Parse_Ledger_Event')?['correlationId']",
+              "eventType": "ACK_WITHOUT_POSTING",
+              "messageType": "@body('Parse_Ledger_Event')?['messageType']",
+              "sourceBank": "@body('Parse_Ledger_Event')?['sourceBank']",
+              "amount": "@body('Parse_Ledger_Event')?['amount']",
+              "currency": "@body('Parse_Ledger_Event')?['currency']",
+              "slaDurationHours": "@body('Parse_Ledger_Event')?['slaDurationHours']",
+              "enforcementMode": "PASSIVE",
+              "timestamp": "@utcNow()"
+            }
+          }
+        }
+      },
+      "runAfter": {
+        "Parse_Ledger_Event": ["Succeeded"]
+      }
+    },
+    "Check_SLA_Breach": {
+      "type": "If",
+      "expression": {
+        "equals": ["@body('Parse_Ledger_Event')?['slaBreached']", true]
+      },
+      "actions": {
+        "Escalate_To_Treasury_Ops": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@parameters('treasuryAssertEndpoint')",
+            "headers": {
+              "Content-Type": "application/json",
+              "x-lick-variant": "sovereign"
+            },
+            "body": {
+              "koreId": "@body('Parse_Ledger_Event')?['koreId']",
+              "correlationId": "@body('Parse_Ledger_Event')?['correlationId']",
+              "eventType": "SLA_BREACH_ESCALATION",
+              "slaDurationHours": "@body('Parse_Ledger_Event')?['slaDurationHours']",
+              "amount": "@body('Parse_Ledger_Event')?['amount']",
+              "currency": "@body('Parse_Ledger_Event')?['currency']",
+              "sourceBank": "@body('Parse_Ledger_Event')?['sourceBank']",
+              "assertCreditPosting": true,
+              "timestamp": "@utcNow()"
+            }
+          }
+        },
+        "Generate_Forensic_Pack": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@parameters('forensicPackEndpoint')",
+            "headers": {
+              "Content-Type": "application/json",
+              "x-lick-variant": "sovereign"
+            },
+            "body": {
+              "koreId": "@body('Parse_Ledger_Event')?['koreId']",
+              "correlationId": "@body('Parse_Ledger_Event')?['correlationId']",
+              "packType": "SLA_BREACH",
+              "sourceBank": "@body('Parse_Ledger_Event')?['sourceBank']",
+              "amount": "@body('Parse_Ledger_Event')?['amount']",
+              "currency": "@body('Parse_Ledger_Event')?['currency']",
+              "slaDurationHours": "@body('Parse_Ledger_Event')?['slaDurationHours']",
+              "includeRegulatorAnnex": true,
+              "timestamp": "@utcNow()"
+            }
+          },
+          "runAfter": {
+            "Escalate_To_Treasury_Ops": ["Succeeded"]
+          }
+        }
+      },
+      "runAfter": {
+        "Check_ACK_Without_Posting": ["Succeeded", "Skipped"]
+      }
+    },
+    "Check_Ledger_Impairment": {
+      "type": "If",
+      "expression": {
+        "not": {
+          "equals": ["@body('Parse_Ledger_Event')?['ledgerImpairmentType']", null]
+        }
+      },
+      "actions": {
+        "Generate_Impairment_Forensic_Pack": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@parameters('forensicPackEndpoint')",
+            "headers": {
+              "Content-Type": "application/json",
+              "x-lick-variant": "sovereign"
+            },
+            "body": {
+              "koreId": "@body('Parse_Ledger_Event')?['koreId']",
+              "correlationId": "@body('Parse_Ledger_Event')?['correlationId']",
+              "packType": "LEDGER_IMPAIRMENT",
+              "impairmentType": "@body('Parse_Ledger_Event')?['ledgerImpairmentType']",
+              "sourceBank": "@body('Parse_Ledger_Event')?['sourceBank']",
+              "amount": "@body('Parse_Ledger_Event')?['amount']",
+              "currency": "@body('Parse_Ledger_Event')?['currency']",
+              "includeRegulatorAnnex": true,
+              "timestamp": "@utcNow()"
+            }
+          }
+        }
+      },
+      "runAfter": {
+        "Check_SLA_Breach": ["Succeeded", "Skipped"]
+      }
+    },
+    "Log_Event_Processing": {
+      "type": "Compose",
+      "inputs": {
+        "status": "processed",
+        "koreId": "@body('Parse_Ledger_Event')?['koreId']",
+        "correlationId": "@body('Parse_Ledger_Event')?['correlationId']",
+        "processedAt": "@utcNow()"
+      },
+      "runAfter": {
+        "Check_Ledger_Impairment": ["Succeeded", "Skipped"]
+      }
+    }
+  },
+  "outputs": {}
+}

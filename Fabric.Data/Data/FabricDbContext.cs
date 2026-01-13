@@ -5,6 +5,8 @@ using Fabric.Data.Entities.Dashboard;
 using Fabric.Data.Entities.CardIssuance;
 using Fabric.Data.Entities.SettlementAuthority;
 
+using Fabric.Data.Entities.LedgerAssertion;
+
 using System;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
@@ -149,6 +151,15 @@ namespace Fabric.Data.Data
                 public DbSet<SettlementAuthorityAuditHashEntity> SettlementAuthorityAuditHashes { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
+
+
+                                // Ledger Assertion & Release Engine entities (Version 7.7.7)
+                                public DbSet<LedgerTruthEventEntity> LedgerTruthEvents { get; set; }
+                                public DbSet<ShadowLedgerMappingEntity> ShadowLedgerMappings { get; set; }
+                                public DbSet<TreasuryOverridePostingEntity> TreasuryOverridePostings { get; set; }
+                                public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
+                                public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
+
         {
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
