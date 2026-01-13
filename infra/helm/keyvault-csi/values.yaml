@@ -1,0 +1,69 @@
+global:
+  namespace: "korenet"
+
+azure:
+  tenantId: ""
+  keyvaultName: "koreconfigsa"
+  keyvaultCertsName: "korenet-kv"
+  usePodIdentity: false
+  useVMManagedIdentity: true
+  userAssignedIdentityID: ""
+
+secrets:
+  applicationSecrets:
+    - objectName: "jwt-secret-key"
+      objectType: "secret"
+      objectAlias: "JWT_SECRET_KEY"
+    - objectName: "UNIVERSAL-LICK-HMAC-KEY"
+      objectType: "secret"
+      objectAlias: "UNIVERSAL_LICK_HMAC_KEY"
+    - objectName: "OVEX-JWT-TOKEN"
+      objectType: "secret"
+      objectAlias: "OVEX_JWT_TOKEN"
+    - objectName: "FabricDb-ConnectionString"
+      objectType: "secret"
+      objectAlias: "FABRIC_DB_CONNECTION_STRING"
+    - objectName: "RabbitMQ-ConnectionString"
+      objectType: "secret"
+      objectAlias: "RABBITMQ_CONNECTION_STRING"
+    - objectName: "Redis-ConnectionString"
+      objectType: "secret"
+      objectAlias: "REDIS_CONNECTION_STRING"
+    - objectName: "WISE-API-KEY"
+      objectType: "secret"
+      objectAlias: "WISE_API_KEY"
+    - objectName: "STRIPE-SECRET-KEY"
+      objectType: "secret"
+      objectAlias: "STRIPE_SECRET_KEY"
+    - objectName: "BITCOIN-RPC-PASSWORD"
+      objectType: "secret"
+      objectAlias: "BITCOIN_RPC_PASSWORD"
+    - objectName: "VALR-API-KEY"
+      objectType: "secret"
+      objectAlias: "VALR_API_KEY"
+    - objectName: "VALR-API-SECRET"
+      objectType: "secret"
+      objectAlias: "VALR_API_SECRET"
+    - objectName: "OKX-API-KEY"
+      objectType: "secret"
+      objectAlias: "OKX_API_KEY"
+    - objectName: "OKX-SECRET-KEY"
+      objectType: "secret"
+      objectAlias: "OKX_SECRET_KEY"
+
+  tlsCertificates:
+    - objectName: "korenetcloud"
+      objectType: "secret"
+      objectAlias: "korenetcloud"
+    - objectName: "korenetvip"
+      objectType: "secret"
+      objectAlias: "korenetvip"
+
+secretProviderClass:
+  name: "azure-keyvault-secrets"
+  tlsName: "azure-keyvault-tls"
+
+syncSecrets:
+  enabled: true
+  secretName: "korenet-keyvault-secrets"
+  tlsSecretName: "korenetcloud"
