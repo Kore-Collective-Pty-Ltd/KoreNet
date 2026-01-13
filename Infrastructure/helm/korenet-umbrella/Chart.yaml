@@ -889,3 +889,13 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/forensic-pack"
     condition: forensic-pack.enabled
+  # KoreNet Messaging - Azure Service Bus, RabbitMQ, Redis messaging with failover
+  - name: messaging
+    version: 7.7.7
+    repository: "file://./charts/messaging"
+    condition: messaging.enabled
+  # KoreNet Observability - Structured logging, App Insights, OpenTelemetry
+  - name: observability
+    version: 7.7.7
+    repository: "file://./charts/observability"
+    condition: observability.enabled
