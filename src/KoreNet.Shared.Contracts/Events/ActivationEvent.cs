@@ -9,7 +9,7 @@ public class ActivationEvent : BaseEvent
     /// <summary>
     /// Type of entity being activated.
     /// </summary>
-       public override string EventType => "ActivationEvent";
+       public new string EventType => "ActivationEvent";
 
     /// <summary>
     /// Type of activation operation.
@@ -114,7 +114,7 @@ public enum ActivationEntityType
     Account,
     Card,
     Service,
-    User
+    User,
     KoreId,
     Wallet,
     BankProfile
@@ -128,7 +128,7 @@ public enum ActivationState
     Deactivated,
     Expired,
     Blocked,
-    UnderReview
+    UnderReview,
     Failed
 }
 

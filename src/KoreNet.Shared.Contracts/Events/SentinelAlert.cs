@@ -6,7 +6,7 @@ namespace KoreNet.Shared.Contracts.Events;
 /// </summary>
 public class SentinelAlert : BaseEvent
 {
-    public override string EventType => "SentinelAlert";
+    public new string EventType => "SentinelAlert";
 
     /// <summary>
     /// Unique alert ID.
@@ -122,9 +122,9 @@ public class SentinelAlert : BaseEvent
     public decimal? ThresholdBreached { get; set; }
 
     /// <summary>
-    /// Actual value that triggered the breach.
+    /// Actual value that triggered the breach (decimal).
     /// </summary>
-    public decimal? ActualValue { get; set; }
+    public decimal? ActualValueDecimal { get; set; }
 
     /// <summary>
     /// KRPT trigger conditions that fired.
@@ -195,9 +195,9 @@ public class SentinelAlert : BaseEvent
     public List<string> RelatedAlertIds { get; set; } = new();
 
     /// <summary>
-    /// Evidence collected for the alert.
+    /// Evidence records collected for the alert.
     /// </summary>
-    public List<AlertEvidence> Evidence { get; set; } = new();
+    public List<AlertEvidence> EvidenceRecords { get; set; } = new();
 }
 
 public enum SentinelAlertType
@@ -252,6 +252,8 @@ public enum AlertStatus
     Resolved,
     Closed,
     Suppressed
+}
+
 public enum EscalationState
 {
     Observation,
