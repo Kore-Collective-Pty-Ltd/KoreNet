@@ -331,3 +331,6 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+# Alias for backward compatibility
+AdvancedDeployment = DeploymentManager
