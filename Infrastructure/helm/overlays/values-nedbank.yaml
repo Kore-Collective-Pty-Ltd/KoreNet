@@ -62,21 +62,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "NEDBANK"
-    BANK_SWIFT_CODE: "ABORJJXX"
-    BASE_CURRENCY: "ZAR"
-    JURISDICTION: "SARB"
+    - name: BANK_PROFILE
+      value: "NEDBANK"
+    - name: BANK_SWIFT_CODE
+      value: "ABORJJXX"
+    - name: BASE_CURRENCY
+      value: "ZAR"
+    - name: JURISDICTION
+      value: "SARB"
 
 fabric-data:
   env:
-    BANK_PROFILE: "NEDBANK"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "NEDBANK"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "NEDBANK"
-    TIER4_THRESHOLD: "175000000"
-    VELOCITY_LIMIT_HOURLY: "110"
+    - name: BANK_PROFILE
+      value: "NEDBANK"
+    - name: TIER4_THRESHOLD
+      value: "175000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "110"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -86,23 +95,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "NEDBANK"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "75000000"
+    - name: BANK_PROFILE
+      value: "NEDBANK"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "75000000"
 
 compliance:
   env:
-    BANK_PROFILE: "NEDBANK"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,FICA,POPIA,NCA"
+    - name: BANK_PROFILE
+      value: "NEDBANK"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,FICA,POPIA,NCA"
 
 koresettlement:
   env:
-    BANK_PROFILE: "NEDBANK"
-    SETTLEMENT_WINDOWS: "SARB_SAMOS,REAL_TIME_CLEARING"
-    DOMESTIC_CUTOFF: "16:00"
-    INTERNATIONAL_CUTOFF: "14:00"
+    - name: BANK_PROFILE
+      value: "NEDBANK"
+    - name: SETTLEMENT_WINDOWS
+      value: "SARB_SAMOS,REAL_TIME_CLEARING"
+    - name: DOMESTIC_CUTOFF
+      value: "16:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:00"
 
 paymentRails:
   realTime:

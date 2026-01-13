@@ -68,21 +68,30 @@ global:
 
 korenet-api:
   env:
-    BANK_PROFILE: "BOFA"
-    BANK_SWIFT_CODE: "BOFAUS3N"
-    BASE_CURRENCY: "USD"
-    JURISDICTION: "OCC"
+    - name: BANK_PROFILE
+      value: "BOFA"
+    - name: BANK_SWIFT_CODE
+      value: "BOFAUS3N"
+    - name: BASE_CURRENCY
+      value: "USD"
+    - name: JURISDICTION
+      value: "OCC"
 
 fabric-data:
   env:
-    BANK_PROFILE: "BOFA"
-    LEDGER_SYNC_MODE: "REAL_TIME"
+    - name: BANK_PROFILE
+      value: "BOFA"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
 
 sentinel:
   env:
-    BANK_PROFILE: "BOFA"
-    TIER4_THRESHOLD: "400000000"
-    VELOCITY_LIMIT_HOURLY: "175"
+    - name: BANK_PROFILE
+      value: "BOFA"
+    - name: TIER4_THRESHOLD
+      value: "400000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "175"
   krptTriggers:
     - "AMOUNT_EXCEEDS_TIER4"
     - "VELOCITY_BREACH"
@@ -94,23 +103,34 @@ sentinel:
 
 treasury:
   env:
-    BANK_PROFILE: "BOFA"
-    DEBIT_SOURCE: "VAULT"
-    FALLBACK_SOURCE: "NOSTRO"
-    OVERDRAFT_ALLOWED: "true"
-    OVERDRAFT_LIMIT: "250000000"
+    - name: BANK_PROFILE
+      value: "BOFA"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: OVERDRAFT_ALLOWED
+      value: "true"
+    - name: OVERDRAFT_LIMIT
+      value: "250000000"
 
 compliance:
   env:
-    BANK_PROFILE: "BOFA"
-    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,BSA_AML,OFAC,DODD_FRANK,SOX,FCPA"
+    - name: BANK_PROFILE
+      value: "BOFA"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,BSA_AML,OFAC,DODD_FRANK,SOX,FCPA"
 
 koresettlement:
   env:
-    BANK_PROFILE: "BOFA"
-    SETTLEMENT_WINDOWS: "FEDWIRE,CHIPS,ACH,SWIFT_GPI"
-    DOMESTIC_CUTOFF: "17:00"
-    INTERNATIONAL_CUTOFF: "15:00"
+    - name: BANK_PROFILE
+      value: "BOFA"
+    - name: SETTLEMENT_WINDOWS
+      value: "FEDWIRE,CHIPS,ACH,SWIFT_GPI"
+    - name: DOMESTIC_CUTOFF
+      value: "17:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "15:00"
 
 paymentRails:
   ach:

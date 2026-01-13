@@ -361,66 +361,33 @@ chmod +x smoke-test.sh
 # Run in-cluster
 kubectl run smoke-test --rm -it --image=curlimages/curl -- \
     /bin/sh -c "curl -sf https://api.korenet.cloud/health && echo 'Health check passed'"
+After deployment, run the smoke test harness to validate end-to-end functionality:
+
+```bash
+# Set environment variables
+export API_BASE_URL="https://api.korenet.cloud"
+export ARTIFACTS_PATH="/data/artifacts"
+export BANK_PROFILE="FNB"
+
+# Run smoke tests
+./tests/smoke/run-smoke-tests.sh
 ```
 
 ### Smoke Test Coverage
 
 The smoke tests validate:
 
-1. **Genesis Seal (9.1)**: POST /genesis/seal creates genesis.anchor.json + genesis.anchor.pdf, verifier CLI returns MATCH
-2. **Activation (9.2)**: Activation start/complete results in state == ACTIVE
-3. **Posting (9.3)**: Credit entry creates ledger entry and updates balance
-4. **Recognition (9.4)**: Pack generation for FNB and HSBC_DE produces PDF+CSV+MD artifacts
-5. **Sentinel/Forensics (9.5)**: Non-posting condition triggers sentinel alert and forensics evidence bundle
+1. **Genesis Seal (9.1)** - POST /genesis/seal, verify genesis.anchor.json + genesis.anchor.pdf created, run verifier CLI -> MATCH
+2. **Activation (9.2)** - Call activation start/complete, assert state == ACTIVE
+3. **Posting (9.3)** - Post credit entry, assert ledger entry inserted and balance updated
+4. **Recognition (9.4)** - Generate pack for FNB and HSBC Germany, assert PDF+CSV+MD present
+5. **Sentinel/Forensics (9.5)** - Simulate non-posting condition, assert sentinel alert emitted, assert forensics evidence bundle produced
 
 ### Expected Output
 
 ```
 ==============================================
 SMOKE TEST SUMMARY
-==============================================
-Passed:  X
-Failed:  0
-Skipped: Y
-==============================================
-ALL TESTS PASSED
-```
-
-## Release Artifacts
-
-After successful deployment, the following artifacts are available:
-
-| Artifact | Location | Description |
-|----------|----------|-------------|
-| Core Package | /release/korenet-core.zip | Code + charts + terraform + configs |
-| Bank Packs | /release/banks/<bank>/ops-pack-sample.zip | Sample operations packs per bank |
-| Artifacts | /data/artifacts/ | Genesis anchors, recognition packs, forensics bundles |
-
-### Generating Release Package
-
-```bash
-cd /home/ubuntu/repos/KoreNet
-
-# Create release directory structure
-mkdir -p release/banks/{fnb,capitec,absa,nedbank,standard,hsbc,barclays,lloyds,qnb,citi,bofa,jpm,abnamro}
-
-# Package core release
-zip -r release/korenet-core.zip \
-    src/ \
-    Infrastructure/helm/ \
-    Infrastructure/terraform/ \
-    config/ \
-    tests/smoke/ \
-    docs/deploy.md \
-    -x "*.git*" -x "node_modules/*" -x "bin/*" -x "obj/*"
-
-# Generate sample ops packs (requires running services)
-for bank in fnb capitec absa nedbank standard hsbc barclays lloyds qnb citi bofa jpm abnamro; do
-    curl -sf "https://api.korenet.cloud/api/v1/recognition/generate-pack?bankProfile=${bank^^}&packType=SAMPLE" \
-        -o "release/banks/${bank}/ops-pack-sample.zip"
-done
-```
-
 ## Support
 
 For deployment issues, contact:
