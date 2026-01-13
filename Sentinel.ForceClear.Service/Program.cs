@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Azure.Cosmos;
 using Serilog;
 using Sentinel.ForceClear.Application.Services;
+using Sentinel.ForceClear.Domain.Models;
 using Sentinel.ForceClear.Domain.Rules;
 using Sentinel.ForceClear.Infrastructure.Adapters;
 using Sentinel.ForceClear.Infrastructure.BlobStorage;
@@ -133,7 +134,7 @@ public class Program
             builder.Services.AddSingleton<IBankAdapterFactory, BankAdapterFactory>();
 
             // Register main service
-            builder.Services.AddSingleton<ISentinelForceClearService, SentinelForceClearService>();
+            builder.Services.AddSingleton<ISentinelForceClearService, SentinelForceClearServiceImpl>();
 
             // Health checks
             builder.Services.AddHealthChecks();
@@ -226,12 +227,12 @@ public class InMemoryEvidenceRepository : IEvidenceRepository
 
     public Task<IEnumerable<EvidenceRecord>> GetByDecisionIdAsync(string decisionId)
     {
-        lock (_lock) { return Task.FromResult(_evidence.Values.Where(e => e.DecisionId == decisionId).OrderBy(e => e.SequenceNumber)); }
+        lock (_lock) { return Task.FromResult<IEnumerable<EvidenceRecord>>(_evidence.Values.Where(e => e.DecisionId == decisionId).OrderBy(e => e.SequenceNumber).ToList()); }
     }
 
     public Task<IEnumerable<EvidenceRecord>> GetByPeriodAsync(DateTime start, DateTime end)
     {
-        lock (_lock) { return Task.FromResult(_evidence.Values.Where(e => e.CreatedAt >= start && e.CreatedAt <= end).OrderBy(e => e.CreatedAt)); }
+        lock (_lock) { return Task.FromResult<IEnumerable<EvidenceRecord>>(_evidence.Values.Where(e => e.CreatedAt >= start && e.CreatedAt <= end).OrderBy(e => e.CreatedAt).ToList()); }
     }
 }
 
@@ -253,7 +254,7 @@ public class InMemoryMerkleRootRepository : IMerkleRootRepository
 
     public Task<IEnumerable<MerkleRootRecord>> GetByDateAsync(DateTime date)
     {
-        lock (_lock) { return Task.FromResult(_roots.Values.Where(r => r.PeriodStart.Date == date.Date).OrderBy(r => r.PeriodStart)); }
+        lock (_lock) { return Task.FromResult<IEnumerable<MerkleRootRecord>>(_roots.Values.Where(r => r.PeriodStart.Date == date.Date).OrderBy(r => r.PeriodStart).ToList()); }
     }
 }
 
