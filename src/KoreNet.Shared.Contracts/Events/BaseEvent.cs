@@ -4,52 +4,52 @@ namespace KoreNet.Shared.Contracts.Events;
 
 /// <summary>
 /// Base class for all KoreNet domain events.
-/// Provides consistent structure for event-driven communication.
+/// Provides common properties for event tracking and correlation.
 /// </summary>
 public abstract class BaseEvent
 {
     /// <summary>
     /// Unique event ID.
     /// </summary>
-    public string EventId { get; set; } = $"EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40];
+    public string EventId { get; set; } = Guid.NewGuid().ToString("N");
 
     /// <summary>
-    /// Event type discriminator for deserialization.
+    /// Event type name (derived from class name).
     /// </summary>
-    public abstract string EventType { get; }
+    public string EventType => GetType().Name;
 
     /// <summary>
-    /// Event version for schema evolution.
+    /// Correlation ID for distributed tracing.
     /// </summary>
-    public string EventVersion { get; set; } = "1.0.0";
+    public string CorrelationId { get; set; } = CorrelationContext.GenerateCorrelationId();
 
     /// <summary>
-    /// Timestamp when the event occurred.
-    /// </summary>
-    public DateTime OccurredAtUtc { get; set; } = DateTime.UtcNow;
-
-    /// <summary>
-    /// Correlation context for distributed tracing.
-    /// </summary>
-    public CorrelationContext Correlation { get; set; } = new();
-
-    /// <summary>
-    /// Source service that emitted the event.
-    /// </summary>
-    public string SourceService { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Epoch ID when relevant to genesis operations.
+    /// Epoch ID (when relevant for genesis operations).
     /// </summary>
     public string? EpochId { get; set; }
 
     /// <summary>
-    /// Bank profile code when relevant to bank operations.
+    /// Bank profile code (when relevant for bank-specific operations).
     /// </summary>
     public string? BankProfile { get; set; }
 
     /// <summary>
-    /// Genesis hash for audit trail anchoring.
+    /// Timestamp when the event occurred.
     /// </summary>
-    public string? GenesisHash { get; set; }
+    public DateTimeOffset OccurredAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// Service that generated the event.
+    /// </summary>
+    public string? SourceService { get; set; }
+
+    /// <summary>
+    /// Event version for schema evolution.
+    /// </summary>
+    public string Version { get; set; } = "1.0.0";
+
+    /// <summary>
+    /// Additional metadata for the event.
+    /// </summary>
+    public Dictionary<string, string> Metadata { get; set; } = new();
 }

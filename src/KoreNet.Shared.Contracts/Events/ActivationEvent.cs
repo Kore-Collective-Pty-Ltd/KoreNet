@@ -1,31 +1,42 @@
 namespace KoreNet.Shared.Contracts.Events;
 
 /// <summary>
-/// Event emitted when activation state changes occur.
-/// Published to: ledger-events topic (activation sub-type)
+/// Domain event for activation state changes.
+/// Published when vaults, accounts, or services change activation state.
 /// </summary>
 public class ActivationEvent : BaseEvent
 {
-    public override string EventType => "ActivationEvent";
+    /// <summary>
+    /// Type of entity being activated.
+    /// </summary>
+       public override string EventType => "ActivationEvent";
 
     /// <summary>
     /// Type of activation operation.
     /// </summary>
     public ActivationOperationType OperationType { get; set; }
+ 
+    public ActivationEntityType EntityType { get; set; }
 
     /// <summary>
-    /// Entity ID being activated (vault, account, KoreID, etc.).
+    /// ID of the entity being activated.
     /// </summary>
     public string EntityId { get; set; } = string.Empty;
 
     /// <summary>
-    /// Type of entity being activated.
+    /// KoreID associated with the entity.
     /// </summary>
-    public ActivationEntityType EntityType { get; set; }
+    public string? KoreId { get; set; }
 
+    /// <summary>
+    /// Vault ID (if applicable).
+    /// </summary>
+    public string? VaultId { get; set; }
+    
     /// <summary>
     /// Previous activation state.
     /// </summary>
+
     public ActivationState? PreviousState { get; set; }
 
     /// <summary>
@@ -39,6 +50,29 @@ public class ActivationEvent : BaseEvent
     public string? Reason { get; set; }
 
     /// <summary>
+    /// User or system that initiated the activation.
+    /// </summary>
+    public string? InitiatedBy { get; set; }
+
+    /// <summary>
+    /// Approval reference (if approval was required).
+    /// </summary>
+    public string? ApprovalReference { get; set; }
+
+    /// <summary>
+    /// Effective date of the activation.
+    /// </summary>
+    public DateTimeOffset EffectiveDate { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// Expiry date (if applicable).
+    /// </summary>
+    public DateTimeOffset? ExpiryDate { get; set; }
+
+    /// <summary>
+    /// Genesis hash for audit trail.
+    /// </summary>
+    public string? GenesisHash { get; set; }
     /// User or service that initiated the activation.
     /// </summary>
     public string? ActivatedBy { get; set; }
@@ -78,8 +112,10 @@ public enum ActivationEntityType
 {
     Vault,
     Account,
-    KoreId,
     Card,
+    Service,
+    User
+    KoreId,
     Wallet,
     BankProfile
 }
@@ -91,6 +127,8 @@ public enum ActivationState
     Suspended,
     Deactivated,
     Expired,
+    Blocked,
+    UnderReview
     Failed
 }
 
