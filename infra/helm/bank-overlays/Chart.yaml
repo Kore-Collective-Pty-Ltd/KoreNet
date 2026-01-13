@@ -1,0 +1,17 @@
+apiVersion: v2
+name: bank-overlays
+description: KoreNet Bank Overlays Helm Chart for South African and International Banks
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+
+keywords:
+  - korenet
+  - banking
+  - overlays
+  - swift
+  - rtgs
+
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud
