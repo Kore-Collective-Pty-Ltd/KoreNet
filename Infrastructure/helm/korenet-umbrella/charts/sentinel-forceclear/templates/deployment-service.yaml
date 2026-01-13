@@ -1,0 +1,100 @@
+{{- if .Values.service.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sentinel-forceclear.fullname" . }}-service
+  labels:
+    {{- include "sentinel-forceclear.labels" . | nindent 4 }}
+    app.kubernetes.io/component: service
+spec:
+  replicas: {{ .Values.service.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "sentinel-forceclear.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: service
+  template:
+    metadata:
+      labels:
+        {{- include "sentinel-forceclear.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: service
+    spec:
+      serviceAccountName: {{ include "sentinel-forceclear.serviceAccountName" . }}
+      containers:
+        - name: sentinel-service
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.service.image.repository }}:{{ .Values.service.image.tag | default .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.service.image.pullPolicy }}
+          ports:
+            - name: grpc
+              containerPort: {{ .Values.service.ports.grpc }}
+              protocol: TCP
+            - name: health
+              containerPort: {{ .Values.service.ports.health }}
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: Sentinel__TuningPackPath
+              value: {{ .Values.tuningPacks.mountPath }}
+            {{- if .Values.keyVault.enabled }}
+            - name: KeyVault__VaultUri
+              value: "https://{{ .Values.keyVault.vaultName }}.vault.azure.net/"
+            {{- end }}
+          envFrom:
+            {{- if .Values.keyVault.enabled }}
+            - secretRef:
+                name: {{ include "sentinel-forceclear.fullname" . }}-secrets
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.healthCheck.path }}
+              port: health
+            initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
+            periodSeconds: {{ .Values.healthCheck.periodSeconds }}
+            timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
+            failureThreshold: {{ .Values.healthCheck.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.healthCheck.path }}
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.service.resources | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.tuningPacks.enabled }}
+            - name: tuning-packs
+              mountPath: {{ .Values.tuningPacks.mountPath }}
+              readOnly: true
+            {{- end }}
+            {{- if .Values.keyVault.enabled }}
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            {{- end }}
+      volumes:
+        {{- if .Values.tuningPacks.enabled }}
+        - name: tuning-packs
+          configMap:
+            name: {{ include "sentinel-forceclear.fullname" . }}-tuning-packs
+        {{- end }}
+        {{- if .Values.keyVault.enabled }}
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "sentinel-forceclear.fullname" . }}-secrets
+        {{- end }}
+      {{- with .Values.service.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.service.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.service.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

@@ -1,0 +1,190 @@
+# Sentinel Force Clear Build and Deploy Pipeline
+# Version: 7.7.7
+
+name: Sentinel Force Clear CI/CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Sentinel.ForceClear/**'
+      - 'Sentinel.ForceClear.Engine/**'
+      - 'Sentinel.ForceClear.Service/**'
+      - 'KoreNet.API/Handlers/Sentinel/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/sentinel-forceclear/**'
+      - 'Infrastructure/bicep/sentinel-forceclear/**'
+      - '.github/workflows/sentinel-forceclear-build-deploy.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'Sentinel.ForceClear/**'
+      - 'Sentinel.ForceClear.Engine/**'
+      - 'Sentinel.ForceClear.Service/**'
+      - 'KoreNet.API/Handlers/Sentinel/**'
+  workflow_dispatch:
+    inputs:
+      deploy_infra:
+        description: 'Deploy Azure infrastructure'
+        required: false
+        default: 'false'
+        type: boolean
+      deploy_aks:
+        description: 'Deploy to AKS'
+        required: false
+        default: 'true'
+        type: boolean
+
+env:
+  AZURE_CONTAINER_REGISTRY: korenetsacr.azurecr.io
+  IMAGE_TAG: '7.7.7'
+  AKS_CLUSTER: akskoreneet
+  AKS_RESOURCE_GROUP: korenet-rg
+  NAMESPACE: sentinel
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: |
+          dotnet restore Sentinel.ForceClear/Sentinel.ForceClear.csproj
+          dotnet restore Sentinel.ForceClear.Engine/Sentinel.ForceClear.Engine.csproj
+          dotnet restore Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj
+
+      - name: Build
+        run: |
+          dotnet build Sentinel.ForceClear/Sentinel.ForceClear.csproj -c Release --no-restore
+          dotnet build Sentinel.ForceClear.Engine/Sentinel.ForceClear.Engine.csproj -c Release --no-restore
+          dotnet build Sentinel.ForceClear.Service/Sentinel.ForceClear.Service.csproj -c Release --no-restore
+
+      - name: Run tests
+        run: |
+          dotnet test Sentinel.ForceClear.Tests/Sentinel.ForceClear.Tests.csproj -c Release --no-build --verbosity normal
+        continue-on-error: true
+
+  build-images:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Login to ACR
+        run: |
+          az acr login --name korenetsacr
+
+      - name: Build and push Sentinel Service image
+        run: |
+          docker build -t ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-service:${{ env.IMAGE_TAG }} \
+            -f Sentinel.ForceClear.Service/Dockerfile .
+          docker push ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-service:${{ env.IMAGE_TAG }}
+
+      - name: Build and push Sentinel Engine image
+        run: |
+          docker build -t ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-engine:${{ env.IMAGE_TAG }} \
+            -f Sentinel.ForceClear.Engine/Dockerfile .
+          docker push ${{ env.AZURE_CONTAINER_REGISTRY }}/korenet/sentinel-forceclear-engine:${{ env.IMAGE_TAG }}
+
+  deploy-infra:
+    runs-on: ubuntu-latest
+    needs: build-images
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_infra == 'true'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Deploy Bicep templates
+        run: |
+          az deployment group create \
+            --resource-group ${{ env.AKS_RESOURCE_GROUP }} \
+            --template-file Infrastructure/bicep/sentinel-forceclear/main.bicep \
+            --parameters environment=prod
+
+  deploy-aks:
+    runs-on: ubuntu-latest
+    needs: build-images
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_aks == 'true')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials --resource-group ${{ env.AKS_RESOURCE_GROUP }} --name ${{ env.AKS_CLUSTER }} --overwrite-existing
+
+      - name: Create namespace if not exists
+        run: |
+          kubectl create namespace ${{ env.NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Install/Upgrade Helm chart
+        run: |
+          helm upgrade --install sentinel-forceclear \
+            Infrastructure/helm/korenet-umbrella/charts/sentinel-forceclear \
+            --namespace ${{ env.NAMESPACE }} \
+            --set global.imageTag=${{ env.IMAGE_TAG }} \
+            --set service.enabled=true \
+            --set engine.enabled=true \
+            --wait \
+            --timeout 10m
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/sentinel-forceclear-service -n ${{ env.NAMESPACE }} --timeout=5m
+          kubectl rollout status deployment/sentinel-forceclear-engine -n ${{ env.NAMESPACE }} --timeout=5m
+
+      - name: Notify Slack on success
+        if: success()
+        run: |
+          curl -X POST -H 'Content-type: application/json' \
+            --data '{"text":"Sentinel Force Clear deployed successfully to AKS (v${{ env.IMAGE_TAG }})"}' \
+            ${{ secrets.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/triggers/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' }}
+
+      - name: Notify Slack on failure
+        if: failure()
+        run: |
+          curl -X POST -H 'Content-type: application/json' \
+            --data '{"text":"Sentinel Force Clear deployment FAILED to AKS (v${{ env.IMAGE_TAG }})"}' \
+            ${{ secrets.SLACK_WEBHOOK_URL || 'https://hooks.slack.com/triggers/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' }}

@@ -1,0 +1,51 @@
+{{- if .Values.messaging.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-messaging-config
+  labels:
+    app.kubernetes.io/name: messaging
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion }}
+    app.kubernetes.io/component: messaging
+    app.kubernetes.io/part-of: korenet
+data:
+  messaging.json: |
+    {
+      "Messaging": {
+        "EnableServiceBus": {{ .Values.messaging.serviceBus.enabled }},
+        "EnableRabbitMQ": {{ .Values.messaging.rabbitMQ.enabled }},
+        "EnableRedis": {{ .Values.messaging.redis.enabled }},
+        "UseFailover": {{ .Values.messaging.failover.enabled }},
+        "ServiceBus": {
+          "Topics": [
+            {{- range $index, $topic := .Values.messaging.serviceBus.topics }}
+            {{- if $index }},{{ end }}
+            {
+              "Name": "{{ $topic.name }}",
+              "Subscriptions": [
+                {{- range $subIndex, $sub := $topic.subscriptions }}
+                {{- if $subIndex }},{{ end }}
+                "{{ $sub }}"
+                {{- end }}
+              ]
+            }
+            {{- end }}
+          ]
+        },
+        "RabbitMQ": {
+          "HostName": "{{ .Values.messaging.rabbitMQ.host }}",
+          "Port": {{ .Values.messaging.rabbitMQ.port }},
+          "UserName": "{{ .Values.messaging.rabbitMQ.username }}",
+          "VirtualHost": "{{ .Values.messaging.rabbitMQ.virtualHost }}"
+        },
+        "Redis": {
+          "Host": "{{ .Values.messaging.redis.host }}",
+          "Port": {{ .Values.messaging.redis.port }}
+        },
+        "Encryption": {
+          "Enabled": {{ .Values.messaging.encryption.enabled }}
+        }
+      }
+    }
+{{- end }}
