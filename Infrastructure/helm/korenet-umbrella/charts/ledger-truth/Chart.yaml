@@ -1,0 +1,19 @@
+apiVersion: v2
+name: ledger-truth
+description: KoreNet Ledger Truth Detection Service - MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2 listeners and correlators
+version: 7.7.7
+appVersion: "7.7.7"
+type: application
+keywords:
+  - korenet
+  - ledger-truth
+  - mt103
+  - mt202
+  - swift
+  - camt
+  - fedwire
+  - target2
+  - treasury
+maintainers:
+  - name: Bryan Maiden
+    email: bryan@korenet.cloud
