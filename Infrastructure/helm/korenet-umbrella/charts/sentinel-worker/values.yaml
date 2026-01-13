@@ -151,13 +151,13 @@ visibilityWatchdog:
       eft:
         escalationLadderMinutes: [30, 60, 120, 240]
       swift:
-        escalationLadderMinutes: [15, 30, 60, 120]
+        escalationLadderMinutes: [60, 120, 240, 480]
       sepa:
         escalationLadderMinutes: [15, 30, 60, 120]
       fedwire:
-        escalationLadderMinutes: [10, 20, 40, 80]
+        escalationLadderMinutes: [15, 30, 60, 120]
       rtp:
-        escalationLadderMinutes: [5, 10, 20, 40]
+        escalationLadderMinutes: [5, 15, 30, 60]
       ach:
         escalationLadderMinutes: [60, 120, 240, 480]
   escalation:
@@ -166,16 +166,16 @@ visibilityWatchdog:
       opsEscalationsWebhookUrl: ""
       opsCriticalWebhookUrl: ""
     email:
-      fromEmail: "ops@korenet.cloud"
-      fromName: "KoreNet Operations"
+      fromEmail: "sentinel@korenet.cloud"
+      fromName: "KoreNet Sentinel"
       opsDistroEmail: ["ops@korenet.cloud"]
       bankLiaisonDistroEmail: ["banking@korenet.cloud"]
       managementDistroEmail: ["management@korenet.cloud"]
     crm:
       apiEndpoint: ""
-      level1Queue: "L1-Support"
-      level2Queue: "L2-Operations"
-      level3Queue: "L3-Engineering"
-      level4Queue: "L4-Management"
+      level1Queue: "sentinel-l1"
+      level2Queue: "sentinel-l2"
+      level3Queue: "sentinel-l3"
+      level4Queue: "sentinel-l4"
     serviceBus:
-      topicName: "visibility-escalations"
+      topicName: "sentinel-escalations"
