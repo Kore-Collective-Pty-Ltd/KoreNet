@@ -1,0 +1,135 @@
+# Ledger Truth Detection Service
+# Version: 7.7.7
+# Detects bank-acknowledged but unposted funds via MT103/MT202/MT910/MT950, CAMT.053/054, Fedwire, TARGET2
+
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/ledger-truth
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+serviceAccount:
+  create: true
+  automount: true
+  name: "ledger-truth"
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: ledger-truth.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  tls:
+    - hosts:
+        - ledger-truth.korenet.cloud
+      secretName: korenetcloud
+
+resources:
+  limits:
+    cpu: "2"
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  DOTNET_ENVIRONMENT: "Production"
+  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  POSTGRES_DATABASE: "korenet_fabric"
+  POSTGRES_PORT: "5432"
+  POSTGRES_SSL_MODE: "Require"
+  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+  REDIS_PORT: "6380"
+  REDIS_SSL: "true"
+  SERVICE_BUS_NAMESPACE: "korenet-servicebus"
+  KEY_VAULT_URI: "https://koreconfigsa.vault.azure.net"
+  LICK_VARIANT: "sovereign"
+  BLOCKCHAIN_MODE: "PRODUCTION"
+  AUDIT_RETENTION_DAYS: "2555"
+
+# Message type listeners configuration
+messageListeners:
+  mt103:
+    enabled: true
+    correlationEnabled: true
+    slaHours: 24
+  mt202:
+    enabled: true
+    correlationEnabled: true
+    slaHours: 24
+  mt910:
+    enabled: true
+    correlationEnabled: true
+    slaHours: 24
+  mt950:
+    enabled: true
+    correlationEnabled: true
+    slaHours: 24
+  camt053:
+    enabled: true
+    correlationEnabled: true
+    slaHours: 24
+  camt054:
+    enabled: true
+    correlationEnabled: true
+    slaHours: 24
+  fedwire:
+    enabled: true
+    correlationEnabled: true
+    slaHours: 24
+  target2:
+    enabled: true
+    correlationEnabled: true
+    slaHours: 24
+
+# Core rule: If bank ACK or clearing confirmation exists, funds are considered received
+ledgerTruthRule:
+  enabled: true
+  rule: "ACK_EXISTS_FUNDS_RECEIVED"
+  persistToLedgerTruthEvents: true
+  triggerSentinelOnSlaBreach: true
+
+probes:
+  liveness:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    httpGet:
+      path: /health/ready
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

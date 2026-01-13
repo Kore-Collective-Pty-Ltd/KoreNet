@@ -1,0 +1,99 @@
+using KoreNet.Activation.Services;
+using Common.Fabric;
+using Common.Fabric.Security;
+using Common.Fabric.Audit;
+using Common.Fabric.Genesis.Activation;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCommonFabric(builder.Configuration);
+
+builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "KoreNet Activation API",
+        Version = "7.7.7",
+        Description = "Phase 2: Activation State Machine and Posting Enforcement API"
+    });
+});
+
+builder.Services.AddScoped<IActivationService, ActivationService>();
+builder.Services.AddSingleton<IActivationEventPublisher, ActivationEventPublisher>();
+
+builder.Services.AddActivationServices(builder.Configuration);
+
+builder.Services.AddHealthChecks()
+    .AddCheck("activation-service", () =>
+    {
+        return Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy("Activation service is running");
+    });
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(8080, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
+    });
+
+    options.ListenAnyIP(50051, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+    });
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Activation API v7.7.7");
+    });
+}
+
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+app.MapGrpcReflectionService();
+app.MapHealthChecks("/health");
+app.MapHealthChecks("/healthz");
+
+app.MapGet("/", () => Results.Json(new
+{
+    service = "KoreNet.Activation",
+    version = "7.7.7",
+    phase = "Phase 2 - Activation + Posting Engine",
+    status = "operational",
+    endpoints = new[]
+    {
+        "POST /api/activation/start",
+        "POST /api/activation/complete",
+        "GET /api/activation/status/{epochId}",
+        "GET /api/activation/history/{epochId}",
+        "GET /api/activation/posting-allowed/{epochId}",
+        "POST /api/activation/suspend",
+        "POST /api/activation/resume",
+        "POST /api/activation/deactivate"
+    }
+}));
+
+Console.WriteLine("===========================================");
+Console.WriteLine("  KoreNet Activation Module v7.7.7");
+Console.WriteLine("  Phase 2: Activation + Posting Engine");
+Console.WriteLine("===========================================");
+Console.WriteLine("  HTTP/REST: http://0.0.0.0:8080");
+Console.WriteLine("  gRPC:      http://0.0.0.0:50051");
+Console.WriteLine("  Health:    http://0.0.0.0:8080/health");
+Console.WriteLine("===========================================");
+
+app.Run();
