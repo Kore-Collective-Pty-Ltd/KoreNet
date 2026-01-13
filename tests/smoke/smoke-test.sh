@@ -2,15 +2,53 @@
 # KoreNet Smoke Test Harness
 # Version: 7.7.7
 # Purpose: End-to-end validation of KoreNet integration
-# Usage: ./smoke-test.sh [--api-url <url>] [--bank-profile <profile>]
+# Usage: ./smoke-test.sh [--api-url <url>] [--bank-profile <profile>] [--jwt-token <token>]
 
 set -e
 
 # Configuration
-API_BASE_URL="${KORENET_API_URL:-https://api.korenet.cloud/api/v1}"
+API_BASE_URL="${KORENET_API_URL:-https://api.korenet.cloud/api}"
 BANK_PROFILE="${BANK_PROFILE:-FNB}"
 ARTIFACT_PATH="${ARTIFACT_STORAGE_PATH:-/data/artifacts}"
 CORRELATION_ID="smoke-$(date +%s)-$(uuidgen | cut -d'-' -f1)"
+
+# JWT Authentication - retrieve from Azure Key Vault or environment
+JWT_SECRET="${KORENET_JWT_SECRET:-}"
+JWT_TOKEN="${KORENET_JWT_TOKEN:-}"
+
+# If no token provided, try to retrieve from Azure Key Vault
+if [[ -z "$JWT_TOKEN" ]] && [[ -z "$JWT_SECRET" ]]; then
+    if command -v az &> /dev/null; then
+        JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret --query value -o tsv 2>/dev/null || echo "")
+    fi
+fi
+
+# Generate JWT token if we have the secret
+generate_jwt_token() {
+    local secret="$1"
+    local header='{"alg":"HS256","typ":"JWT"}'
+    local payload=$(cat <<EOF
+{
+    "sub": "smoke-test",
+    "iss": "korenet",
+    "aud": "korenet-api",
+    "exp": $(($(date +%s) + 3600)),
+    "iat": $(date +%s),
+    "roles": ["admin", "smoke-test"],
+    "permissions": ["genesis.seal", "activation.manage", "posting.apply", "recognition.generate", "sentinel.observe", "forensics.read"]
+}
+EOF
+)
+    local header_b64=$(echo -n "$header" | base64 -w0 | tr '+/' '-_' | tr -d '=')
+    local payload_b64=$(echo -n "$payload" | base64 -w0 | tr '+/' '-_' | tr -d '=')
+    local signature=$(echo -n "${header_b64}.${payload_b64}" | openssl dgst -sha256 -hmac "$secret" -binary | base64 -w0 | tr '+/' '-_' | tr -d '=')
+    echo "${header_b64}.${payload_b64}.${signature}"
+}
+
+# Generate token if we have secret but no token
+if [[ -z "$JWT_TOKEN" ]] && [[ -n "$JWT_SECRET" ]]; then
+    JWT_TOKEN=$(generate_jwt_token "$JWT_SECRET")
+fi
 
 # Colors for output
 RED='\033[0;31m'
@@ -38,8 +76,17 @@ while [[ $# -gt 0 ]]; do
             ARTIFACT_PATH="$2"
             shift 2
             ;;
+        --jwt-token)
+            JWT_TOKEN="$2"
+            shift 2
+            ;;
+        --jwt-secret)
+            JWT_SECRET="$2"
+            JWT_TOKEN=$(generate_jwt_token "$JWT_SECRET")
+            shift 2
+            ;;
         --help)
-            echo "Usage: $0 [--api-url <url>] [--bank-profile <profile>] [--artifact-path <path>]"
+            echo "Usage: $0 [--api-url <url>] [--bank-profile <profile>] [--artifact-path <path>] [--jwt-token <token>] [--jwt-secret <secret>]"
             exit 0
             ;;
         *)
@@ -56,8 +103,15 @@ echo "API URL: $API_BASE_URL"
 echo "Bank Profile: $BANK_PROFILE"
 echo "Artifact Path: $ARTIFACT_PATH"
 echo "Correlation ID: $CORRELATION_ID"
+echo "JWT Auth: $(if [[ -n "$JWT_TOKEN" ]]; then echo "Enabled"; else echo "Disabled"; fi)"
 echo "=============================================="
 echo ""
+
+# Build auth header
+AUTH_HEADER=""
+if [[ -n "$JWT_TOKEN" ]]; then
+    AUTH_HEADER="-H \"Authorization: Bearer ${JWT_TOKEN}\""
+fi
 
 # Helper functions
 log_pass() {
@@ -81,10 +135,39 @@ log_info() {
 
 check_api_health() {
     log_info "Checking API health..."
-    if curl -sf "${API_BASE_URL}/health" > /dev/null 2>&1; then
+    local auth_header=""
+    if [[ -n "$JWT_TOKEN" ]]; then
+        auth_header="-H \"Authorization: Bearer ${JWT_TOKEN}\""
+    fi
+    if eval curl -sf "${API_BASE_URL}/health" $auth_header > /dev/null 2>&1; then
         return 0
     else
         return 1
+    fi
+}
+
+# Helper function for authenticated API calls
+api_call() {
+    local method="$1"
+    local endpoint="$2"
+    local data="$3"
+    
+    local auth_args=""
+    if [[ -n "$JWT_TOKEN" ]]; then
+        auth_args="-H \"Authorization: Bearer ${JWT_TOKEN}\""
+    fi
+    
+    if [[ -n "$data" ]]; then
+        eval curl -sf -X "$method" "${API_BASE_URL}${endpoint}" \
+            -H "Content-Type: application/json" \
+            -H "X-Correlation-ID: ${CORRELATION_ID}" \
+            $auth_args \
+            -d "'$data'" 2>&1 || true
+    else
+        eval curl -sf -X "$method" "${API_BASE_URL}${endpoint}" \
+            -H "Content-Type: application/json" \
+            -H "X-Correlation-ID: ${CORRELATION_ID}" \
+            $auth_args 2>&1 || true
     fi
 }
 
@@ -111,13 +194,10 @@ test_genesis_seal() {
 EOF
 )
 
-    log_info "Calling POST /genesis/seal with epoch_id: ${epoch_id}"
+    log_info "Calling POST /Genesis/seal with epoch_id: ${epoch_id}"
     
     local response
-    response=$(curl -sf -X POST "${API_BASE_URL}/genesis/seal" \
-        -H "Content-Type: application/json" \
-        -H "X-Correlation-ID: ${CORRELATION_ID}" \
-        -d "${genesis_payload}" 2>&1) || true
+    response=$(api_call POST "/Genesis/seal" "$genesis_payload")
     
     if [[ -n "$response" ]]; then
         local genesis_hash=$(echo "$response" | jq -r '.genesisHash // empty' 2>/dev/null)
@@ -184,10 +264,7 @@ EOF
 )
 
     local start_response
-    start_response=$(curl -sf -X POST "${API_BASE_URL}/activation/start" \
-        -H "Content-Type: application/json" \
-        -H "X-Correlation-ID: ${CORRELATION_ID}" \
-        -d "${start_payload}" 2>&1) || true
+    start_response=$(api_call POST "/CreditLineActivation/activate" "$start_payload")
     
     if [[ -n "$start_response" ]]; then
         local activation_id=$(echo "$start_response" | jq -r '.activationId // empty' 2>/dev/null)
@@ -208,10 +285,7 @@ EOF
 )
 
             local complete_response
-            complete_response=$(curl -sf -X POST "${API_BASE_URL}/activation/complete" \
-                -H "Content-Type: application/json" \
-                -H "X-Correlation-ID: ${CORRELATION_ID}" \
-                -d "${complete_payload}" 2>&1) || true
+            complete_response=$(api_call POST "/Auth/activation/complete" "$complete_payload")
             
             if [[ -n "$complete_response" ]]; then
                 local state=$(echo "$complete_response" | jq -r '.state // empty' 2>/dev/null)
@@ -262,10 +336,7 @@ EOF
 )
 
     local response
-    response=$(curl -sf -X POST "${API_BASE_URL}/posting/apply" \
-        -H "Content-Type: application/json" \
-        -H "X-Correlation-ID: ${CORRELATION_ID}" \
-        -d "${posting_payload}" 2>&1) || true
+    response=$(api_call POST "/Posting/apply" "$posting_payload")
     
     if [[ -n "$response" ]]; then
         local ledger_entry_id=$(echo "$response" | jq -r '.ledgerEntryId // empty' 2>/dev/null)
@@ -313,10 +384,7 @@ EOF
 )
 
         local response
-        response=$(curl -sf -X POST "${API_BASE_URL}/recognition/generate-pack" \
-            -H "Content-Type: application/json" \
-            -H "X-Correlation-ID: ${CORRELATION_ID}" \
-            -d "${pack_payload}" 2>&1) || true
+        response=$(api_call POST "/Recognition/generate-pack" "$pack_payload")
         
         if [[ -n "$response" ]]; then
             local pack_id=$(echo "$response" | jq -r '.packId // empty' 2>/dev/null)
@@ -391,10 +459,7 @@ EOF
 )
 
     local response
-    response=$(curl -sf -X POST "${API_BASE_URL}/sentinel/report-condition" \
-        -H "Content-Type: application/json" \
-        -H "X-Correlation-ID: ${CORRELATION_ID}" \
-        -d "${sentinel_payload}" 2>&1) || true
+    response=$(api_call POST "/Sentinel/report-condition" "$sentinel_payload")
     
     if [[ -n "$response" ]]; then
         local alert_id=$(echo "$response" | jq -r '.alertId // empty' 2>/dev/null)
@@ -407,8 +472,7 @@ EOF
             log_info "Checking for forensics evidence bundle..."
             
             local forensics_response
-            forensics_response=$(curl -sf "${API_BASE_URL}/forensics/evidence/${transaction_id}" \
-                -H "X-Correlation-ID: ${CORRELATION_ID}" 2>&1) || true
+            forensics_response=$(api_call GET "/Forensics/evidence/${transaction_id}" "")
             
             if [[ -n "$forensics_response" ]]; then
                 local bundle_id=$(echo "$forensics_response" | jq -r '.bundleId // empty' 2>/dev/null)
