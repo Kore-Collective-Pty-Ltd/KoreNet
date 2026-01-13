@@ -1738,3 +1738,91 @@ forensic-pack:
     footer: true
     confidentialityNotice: true
     registrationNumber: "2020/118214/07"
+
+# KoreNet Messaging - Azure Service Bus, RabbitMQ, Redis messaging with failover
+messaging:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/messaging
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  serviceBus:
+    enabled: true
+    topics:
+      - ledger-events
+      - sentinel-alerts
+      - artifact-generated
+      - forensic-events
+  rabbitMQ:
+    enabled: true
+    host: rabbitmq.korenet.svc
+    port: 5672
+    exchanges:
+      - ledger-events
+      - sentinel-alerts
+      - artifact-generated
+      - forensic-events
+  redis:
+    enabled: true
+    host: redis.korenet.svc
+    port: 6379
+    channels:
+      - ledger-events
+      - sentinel-alerts
+      - artifact-generated
+      - forensic-events
+  failover:
+    enabled: true
+    primaryProvider: RabbitMQ
+    secondaryProvider: Redis
+    fallbackProvider: ServiceBus
+    healthCheckIntervalSeconds: 30
+    maxRetries: 3
+  encryption:
+    enabled: true
+    algorithm: AES-256-CBC
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    BLOCKCHAIN_MODE: PRODUCTION
+
+# KoreNet Observability - Structured logging, App Insights, OpenTelemetry
+observability:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/observability
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  logging:
+    enabled: true
+    level: Information
+    format: json
+    sinks:
+      console: true
+      file: true
+      appInsights: true
+  appInsights:
+    enabled: true
+    samplingPercentage: 100
+    enableAdaptiveSampling: false
+  openTelemetry:
+    enabled: true
+    serviceName: KoreNet
+    exporters:
+      azureMonitor: true
+      prometheus: true
+  tracing:
+    enabled: true
+    samplingRate: 1.0
+    propagators:
+      - W3CTraceContext
+      - W3CBaggage
+  metrics:
+    enabled: true
+    prometheus:
+      enabled: true
+      port: 9090
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    BLOCKCHAIN_MODE: PRODUCTION
