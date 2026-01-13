@@ -1,0 +1,120 @@
+# Helm Values Overlay - Qatar National Bank (QNB)
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-qnb.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/qnb.yaml"
+    bankCode: "QNB"
+    bankName: "Qatar National Bank (Q.P.S.C.)"
+    swiftCode: "QNBAQAQA"
+
+  jurisdiction:
+    country: "QA"
+    regulator: "QCB"
+    region: "EMEA"
+    timezone: "Asia/Qatar"
+
+  ledger:
+    baseCurrency: "QAR"
+    reconciliationMode: "T+1"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 1000000000
+      dailyAggregate: 5000000000
+      weeklyAggregate: 25000000000
+      monthlyAggregate: 100000000000
+    alerts:
+      tier1: 2000000
+      tier2: 20000000
+      tier3: 100000000
+      tier4: 250000000
+    velocity:
+      maxTransactionsPerHour: 60
+      maxTransactionsPerDay: 300
+      maxUniqueRecipients: 30
+
+  posting:
+    domesticSLA: "PT4H"
+    internationalSLA: "P1D"
+    cutoffTime: "14:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "UN_CONSOLIDATED"
+      - "QCB_SANCTIONS"
+      - "GCC_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "IL"
+
+korenet-api:
+  env:
+    BANK_PROFILE: "QNB"
+    BANK_SWIFT_CODE: "QNBAQAQA"
+    BASE_CURRENCY: "QAR"
+    JURISDICTION: "QCB"
+
+fabric-data:
+  env:
+    BANK_PROFILE: "QNB"
+    LEDGER_SYNC_MODE: "T+1"
+
+sentinel:
+  env:
+    BANK_PROFILE: "QNB"
+    TIER4_THRESHOLD: "250000000"
+    VELOCITY_LIMIT_HOURLY: "60"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "SHARIA_COMPLIANCE_CHECK"
+
+treasury:
+  env:
+    BANK_PROFILE: "QNB"
+    DEBIT_SOURCE: "CORRESPONDENT"
+    FALLBACK_SOURCE: "NOSTRO"
+    OVERDRAFT_ALLOWED: "false"
+    OVERDRAFT_LIMIT: "0"
+    PREFUNDING_REQUIRED: "true"
+
+compliance:
+  env:
+    BANK_PROFILE: "QNB"
+    COMPLIANCE_FRAMEWORKS: "FATF,Basel III,QCB_REGULATIONS,MENAFATF,GCC_AML"
+
+koresettlement:
+  env:
+    BANK_PROFILE: "QNB"
+    SETTLEMENT_WINDOWS: "QATAR_RTGS,GCC_RTGS,SWIFT_GPI"
+    DOMESTIC_CUTOFF: "14:00"
+    INTERNATIONAL_CUTOFF: "12:00"
+
+paymentRails:
+  rtgs:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 50
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 40
+  wire:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 45
