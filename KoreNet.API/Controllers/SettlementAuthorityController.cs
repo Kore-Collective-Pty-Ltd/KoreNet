@@ -9,9 +9,15 @@ using Fabric.Data.Services.SettlementAuthority;
 
 namespace KoreNet.API.Controllers
 {
+    /// <summary>
+    /// Settlement Authority Controller - Version 7.7.7
+    /// KoreNet Settlement Authority System - Deterministic Settlement Assertion
+    /// Transforms KoreNet from payment participant to Settlement Authority
+    /// Scope: GLOBAL | ALL REGIONS | ALL BANKS | ALL ACTIVE LEDGERS
+    /// </summary>
     [ApiController]
     [Route("api/settlement-authority")]
-    [AllowAnonymous]
+    [Authorize]
     public class SettlementAuthorityController : ControllerBase
     {
         private readonly IDeterministicPostingEngineService _dpeService;
@@ -49,13 +55,29 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
-        #region DPE - Deterministic Posting Engine
+        #region Deterministic Posting Engine (DPE)
 
+        /// <summary>
+        /// Process bank ACK and trigger deterministic posting
+        /// Rule: ACK = settlement. No MT910/CAMT by SLA = breach.
+        /// </summary>
         [HttpPost("dpe/process-bank-ack")]
-        public async Task<IActionResult> ProcessBankAck([FromBody] BankAckInput request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ProcessBankAck(
+            [FromBody] BankAckInput request,
+            CancellationToken ct = default)
         {
             try
             {
+                _logger.LogInformation(
+                    "DPE API: Processing bank ACK - UETR={UETR}, Bank={Bank}",
+                    request.UETR, request.BankName);
+
+                var result = await _dpeService.ProcessBankAckAsync(request, ct);
+
                 if (result.Success)
                 {
                     return Ok(new
@@ -90,167 +112,387 @@ namespace KoreNet.API.Controllers
         /// Process MT103 message and trigger deterministic posting
         /// </summary>
         [HttpPost("dpe/process-mt103")]
-        public async Task<IActionResult> ProcessMT103([FromBody] MT103Input request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ProcessMT103(
+            [FromBody] MT103Input request,
+            CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("DPE: Processing MT103 - UETR={UETR}", request.UETR);
+                _logger.LogInformation(
+                    "DPE API: Processing MT103 - UETR={UETR}, TRN={TRN}",
+                    request.UETR, request.TRN);
+
                 var result = await _dpeService.ProcessMT103Async(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = $"MT103 processed - EventId: {result.EventId}",
+                        data = result
+                    });
+                }
+                else
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "MT103 processing failed",
+                        error = result.Error
+                    });
+                }
             }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DPE API: MT103 processing error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
+        /// <summary>
+        /// Process Fedwire message (IMAD/OMAD)
+        /// </summary>
         [HttpPost("dpe/process-fedwire")]
-        public async Task<IActionResult> ProcessFedwire([FromBody] FedwireInput request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ProcessFedwire(
+            [FromBody] FedwireInput request,
+            CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("DPE: Processing Fedwire - IMAD={IMAD}", request.IMAD);
+                _logger.LogInformation(
+                    "DPE API: Processing Fedwire - IMAD={IMAD}, OMAD={OMAD}",
+                    request.IMAD, request.OMAD);
+
                 var result = await _dpeService.ProcessFedwireAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = $"Fedwire processed - EventId: {result.EventId}",
+                        data = result
+                    });
+                }
+                else
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Fedwire processing failed",
+                        error = result.Error
+                    });
+                }
             }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DPE API: Fedwire processing error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
+        /// <summary>
+        /// Process SEPA message
+        /// </summary>
         [HttpPost("dpe/process-sepa")]
-        public async Task<IActionResult> ProcessSEPA([FromBody] SEPAInput request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ProcessSEPA(
+            [FromBody] SEPAInput request,
+            CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("DPE: Processing SEPA - UETR={UETR}", request.UETR);
+                _logger.LogInformation(
+                    "DPE API: Processing SEPA - UETR={UETR}",
+                    request.UETR);
+
                 var result = await _dpeService.ProcessSEPAAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = $"SEPA processed - EventId: {result.EventId}",
+                        data = result
+                    });
+                }
+                else
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "SEPA processing failed",
+                        error = result.Error
+                    });
+                }
             }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DPE API: SEPA processing error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
+        /// <summary>
+        /// Process TARGET2 message
+        /// </summary>
         [HttpPost("dpe/process-target2")]
-        public async Task<IActionResult> ProcessTARGET2([FromBody] TARGET2Input request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(DeterministicPostingResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ProcessTARGET2(
+            [FromBody] TARGET2Input request,
+            CancellationToken ct = default)
         {
             try
             {
-                _logger.LogInformation("DPE: Processing TARGET2 - UETR={UETR}", request.UETR);
+                _logger.LogInformation(
+                    "DPE API: Processing TARGET2 - UETR={UETR}",
+                    request.UETR);
+
                 var result = await _dpeService.ProcessTARGET2Async(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
-        [HttpPost("dpe/post-internally/{eventId}")]
-        public async Task<IActionResult> PostInternally(string eventId, CancellationToken ct = default)
-        {
-            try
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = $"TARGET2 processed - EventId: {result.EventId}",
+                        data = result
+                    });
+                }
+                else
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "TARGET2 processing failed",
+                        error = result.Error
+                    });
+                }
+            }
+            catch (Exception ex)
             {
-                var result = await _dpeService.PostInternallyAsync(eventId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
+                _logger.LogError(ex, "DPE API: TARGET2 processing error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
         }
 
-        [HttpPost("dpe/generate-synthetic-mt910/{eventId}")]
-        public async Task<IActionResult> GenerateSyntheticMT910(string eventId, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _dpeService.GenerateSyntheticMT910Async(eventId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpPost("dpe/generate-synthetic-camt/{eventId}")]
-        public async Task<IActionResult> GenerateSyntheticCAMT(string eventId, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _dpeService.GenerateSyntheticCamtAsync(eventId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpPost("dpe/emit-posting-demand/{eventId}")]
-        public async Task<IActionResult> EmitPostingDemand(string eventId, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _dpeService.EmitPostingDemandAsync(eventId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
+        /// <summary>
+        /// Generate posting demand for an event
+        /// </summary>
         [HttpPost("dpe/generate-posting-demand/{eventId}")]
-        public async Task<IActionResult> GeneratePostingDemand(string eventId, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(PostingDemandResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GeneratePostingDemand(
+            string eventId,
+            CancellationToken ct = default)
         {
             try
             {
+                _logger.LogInformation("DPE API: Generating posting demand - EventId={EventId}", eventId);
+
                 var result = await _dpeService.GeneratePostingDemandAsync(eventId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = $"Posting demand generated - OperationId: {result.OperationId}",
+                        data = result
+                    });
+                }
+                else
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Posting demand generation failed",
+                        error = result.Error
+                    });
+                }
             }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DPE API: Posting demand generation error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
-        [HttpGet("dpe/pending-events")]
-        public async Task<IActionResult> GetPendingEvents(CancellationToken ct = default)
+        /// <summary>
+        /// Generate synthetic MT910 for an event
+        /// </summary>
+        [HttpPost("dpe/generate-synthetic-mt910/{eventId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(SyntheticMessageResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateSyntheticMT910(
+            string eventId,
+            CancellationToken ct = default)
         {
             try
             {
-                var result = await _dpeService.GetPendingEventsAsync(ct);
-                return Ok(new { success = true, count = result.Count, data = result });
+                _logger.LogInformation("DPE API: Generating synthetic MT910 - EventId={EventId}", eventId);
+
+                var result = await _dpeService.GenerateSyntheticMT910Async(eventId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = "Synthetic MT910 generated",
+                        data = result
+                    });
+                }
+                else
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Synthetic MT910 generation failed",
+                        error = result.Error
+                    });
+                }
             }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DPE API: Synthetic MT910 generation error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
+        /// <summary>
+        /// Get pending postings
+        /// </summary>
         [HttpGet("dpe/pending-postings")]
+        [AllowAnonymous]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetPendingPostings(CancellationToken ct = default)
         {
             try
             {
                 var result = await _dpeService.GetPendingPostingsAsync(ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
-        [HttpGet("dpe/summary")]
-        public async Task<IActionResult> GetDPESummary(CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _dpeService.GetEngineSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
+                return Ok(new
+                {
+                    success = true,
+                    count = result.Count,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "DPE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DPE API: Get pending postings error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
         #endregion
 
-        #region BLEM - Bank Ledger Exposure Mapper
+        #region Bank Ledger Exposure Mapper (BLEM)
 
+        /// <summary>
+        /// Map ledger exposure for an event
+        /// Infer trap states: suspense, AML, forensics, compliance, technical-received
+        /// </summary>
         [HttpPost("blem/map-exposure")]
-        public async Task<IActionResult> MapExposure([FromBody] ExposureInput request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(LedgerExposureResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> MapLedgerExposure(
+            [FromBody] LedgerExposureInput request,
+            CancellationToken ct = default)
         {
             try
             {
-                var result = await _blemService.MapExposureAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "BLEM error"); return StatusCode(500, new { error = ex.Message }); }
-        }
+                _logger.LogInformation(
+                    "BLEM API: Mapping ledger exposure - EventId={EventId}, Bank={Bank}",
+                    request.EventId, request.BankName);
 
-        [HttpPost("blem/map-ledger-exposure")]
-        public async Task<IActionResult> MapLedgerExposure([FromBody] LedgerExposureInput request, CancellationToken ct = default)
-        {
-            try
-            {
                 var result = await _blemService.MapLedgerExposureAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = $"Ledger exposure mapped - TrapState: {result.TrapState}",
+                        data = result
+                    });
+                }
+                else
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Ledger exposure mapping failed",
+                        error = result.Error
+                    });
+                }
             }
-            catch (Exception ex) { _logger.LogError(ex, "BLEM error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "BLEM API: Ledger exposure mapping error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
+        /// <summary>
+        /// Infer trap state for an event
+        /// </summary>
         [HttpPost("blem/infer-trap-state/{eventId}")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(LedgerExposureResult), 200)]
@@ -262,11 +504,10 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                _logger.LogInformation("BLEM API: Inferring trap state - EventId={EventId}", eventId);
+
                 var result = await _blemService.InferTrapStateAsync(eventId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "BLEM error"); return StatusCode(500, new { error = ex.Message }); }
-        }
+
                 if (result.Success)
                 {
                     return Ok(new
@@ -344,81 +585,86 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _blemService.GenerateExposureReportAsync(eventId, ct);
-                return Ok(new { success = true, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "BLEM error"); return StatusCode(500, new { error = ex.Message }); }
-        }
+                _logger.LogInformation("BLEM API: Analyzing narrative contradiction - EventId={EventId}", eventId);
 
-        [HttpPost("blem/analyze-contradiction/{eventId}")]
-        public async Task<IActionResult> AnalyzeNarrativeContradiction(string eventId, CancellationToken ct = default)
-        {
-            try
-            {
                 var result = await _blemService.AnalyzeNarrativeContradictionAsync(eventId, ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "BLEM error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "BLEM API: Narrative contradiction analysis error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
+        /// <summary>
+        /// Get active exposures
+        /// </summary>
         [HttpGet("blem/active-exposures")]
-        public async Task<IActionResult> GetActiveExposures(CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetActiveExposures(
+            [FromQuery] string? bankName,
+            CancellationToken ct = default)
         {
             try
             {
-                var result = await _blemService.GetActiveExposuresAsync(ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "BLEM error"); return StatusCode(500, new { error = ex.Message }); }
-        }
+                var result = string.IsNullOrEmpty(bankName) 
+                    ? await _blemService.GetActiveExposuresAsync(ct)
+                    : await _blemService.GetExposuresByBankAsync(bankName, ct);
 
-        [HttpGet("blem/exposures-by-bank/{bankName}")]
-        public async Task<IActionResult> GetExposuresByBank(string bankName, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _blemService.GetExposuresByBankAsync(bankName, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
+                return Ok(new
+                {
+                    success = true,
+                    count = result.Count,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "BLEM error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("blem/summary")]
-        public async Task<IActionResult> GetBLEMSummary(CancellationToken ct = default)
-        {
-            try
+            catch (Exception ex)
             {
-                var result = await _blemService.GetMapperSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
+                _logger.LogError(ex, "BLEM API: Get active exposures error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "BLEM error"); return StatusCode(500, new { error = ex.Message }); }
         }
 
         #endregion
 
-        #region REPG - Regulator Evidence Pack Generator
+        #region Regulator Evidence Pack Generator (R-EPG)
 
+        /// <summary>
+        /// Generate evidence pack for regulator
+        /// Auto-build PDF+JSON+ZIP packs for: SARB/FSCA (ZA), ECB/BaFin (EU), FCA (UK), Federal Reserve (US)
+        /// </summary>
         [HttpPost("repg/generate-pack")]
-        public async Task<IActionResult> GenerateEvidencePack([FromBody] EvidencePackInput request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(EvidencePackResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateEvidencePack(
+            [FromBody] EvidencePackRequest request,
+            CancellationToken ct = default)
         {
             try
             {
-                var result = await _repgService.GeneratePackAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "REPG error"); return StatusCode(500, new { error = ex.Message }); }
-        }
+                _logger.LogInformation(
+                    "R-EPG API: Generating evidence pack - EventId={EventId}, Regulator={Regulator}",
+                    request.EventId, request.Regulator);
 
-        [HttpPost("repg/generate-pack-request")]
-        public async Task<IActionResult> GenerateEvidencePackRequest([FromBody] EvidencePackRequest request, CancellationToken ct = default)
-        {
-            try
-            {
                 var result = await _repgService.GenerateEvidencePackAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "REPG error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
                 if (result.Success)
                 {
@@ -583,40 +829,6 @@ namespace KoreNet.API.Controllers
                     error = ex.Message
                 });
             }
-            catch (Exception ex) { _logger.LogError(ex, "REPG error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("repg/packs/by-event/{eventId}")]
-        public async Task<IActionResult> GetPacksByEvent(string eventId, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _repgService.GetPacksByEventAsync(eventId, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "REPG error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("repg/packs/by-regulator/{regulator}")]
-        public async Task<IActionResult> GetPacksByRegulator(string regulator, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _repgService.GetPacksByRegulatorAsync(regulator, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "REPG error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("repg/summary")]
-        public async Task<IActionResult> GetREPGSummary(CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _repgService.GetGeneratorSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "REPG error"); return StatusCode(500, new { error = ex.Message }); }
         }
 
         #endregion
@@ -739,16 +951,7 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("ESCALATION API: Advancing tier - EscalationId={EscalationId}", escalationId);
 
-        [HttpPost("sentinel/advance-escalation-tier/{escalationId}")]
-        public async Task<IActionResult> AdvanceEscalationTier(string escalationId, CancellationToken ct = default)
-        {
-            try
-            {
                 var result = await _escalationService.AdvanceEscalationTierAsync(escalationId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "Sentinel error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
                 if (result.Success)
                 {
@@ -875,92 +1078,79 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _escalationService.AcknowledgeHumanGateAsync(escalationId, approver, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "Sentinel error"); return StatusCode(500, new { error = ex.Message }); }
-        }
+                var result = await _escalationService.GetEscalationSummaryAsync(ct);
 
-        [HttpGet("sentinel/active-escalations")]
-        public async Task<IActionResult> GetActiveEscalations(CancellationToken ct = default)
-        {
-            try
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
+            }
+            catch (Exception ex)
             {
-                var result = await _escalationService.GetActiveEscalationsAsync(ct);
-                return Ok(new { success = true, count = result.Count, data = result });
+                _logger.LogError(ex, "ESCALATION API: Get summary error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Sentinel error"); return StatusCode(500, new { error = ex.Message }); }
         }
 
-        [HttpGet("sentinel/escalations/by-event/{eventId}")]
-        public async Task<IActionResult> GetEscalationsByEvent(string eventId, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _escalationService.GetEscalationsByEventAsync(eventId, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "Sentinel error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpPost("sentinel/process-sla-breaches")]
-        public async Task<IActionResult> ProcessSlaBreaches(CancellationToken ct = default)
-        {
-            try
-            {
-                await _escalationService.ProcessSlaBreachesAsync(ct);
-                return Ok(new { success = true, message = "SLA breaches processed" });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "Sentinel error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpPost("sentinel/process-pending")]
+        /// <summary>
+        /// Process pending escalations
+        /// </summary>
+        [HttpPost("escalation/process-pending")]
+        [AllowAnonymous]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> ProcessPendingEscalations(CancellationToken ct = default)
         {
             try
             {
                 await _escalationService.ProcessPendingEscalationsAsync(ct);
-                return Ok(new { success = true, message = "Pending escalations processed" });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "Sentinel error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
-        [HttpGet("sentinel/summary")]
-        public async Task<IActionResult> GetSentinelSummary(CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _escalationService.GetSentinelSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
+                return Ok(new
+                {
+                    success = true,
+                    message = "Pending escalations processed"
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Sentinel error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("sentinel/escalation-summary")]
-        public async Task<IActionResult> GetEscalationSummary(CancellationToken ct = default)
-        {
-            try
+            catch (Exception ex)
             {
-                var result = await _escalationService.GetEscalationSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
+                _logger.LogError(ex, "ESCALATION API: Process pending error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Sentinel error"); return StatusCode(500, new { error = ex.Message }); }
         }
 
         #endregion
 
-        #region USA - Universal Settlement Assertion
+        #region Universal Settlement Assertion (USA)
 
+        /// <summary>
+        /// Generate settlement assertion certificate
+        /// Overrides bank denial narratives
+        /// </summary>
         [HttpPost("usa/generate-assertion")]
-        public async Task<IActionResult> GenerateSettlementAssertion([FromBody] SettlementAssertionRequest request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(SettlementAssertionResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateSettlementAssertion(
+            [FromBody] SettlementAssertionRequest request,
+            CancellationToken ct = default)
         {
             try
             {
+                _logger.LogInformation(
+                    "USA API: Generating settlement assertion - EventId={EventId}",
+                    request.EventId);
+
                 var result = await _usaService.GenerateSettlementAssertionAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "USA error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
                 if (result.Success)
                 {
@@ -1009,10 +1199,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("USA API: Generating withdrawal-ready confirmation - EventId={EventId}", eventId);
 
                 var result = await _usaService.GenerateWithdrawalReadyConfirmationAsync(eventId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "USA error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
                 if (result.Success)
                 {
@@ -1061,10 +1247,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("USA API: Generating treasury booking instruction - EventId={EventId}", eventId);
 
                 var result = await _usaService.GenerateTreasuryBookingInstructionAsync(eventId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "USA error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
                 if (result.Success)
                 {
@@ -1188,48 +1370,49 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _usaService.GetAssertionsByEventAsync(eventId, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "USA error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("usa/summary")]
-        public async Task<IActionResult> GetUSASummary(CancellationToken ct = default)
-        {
-            try
-            {
                 var result = await _usaService.GetAssertionSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "USA error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "USA API: Get summary error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
         #endregion
 
-        #region FRNE - Force Release Notice Engine
+        #region Force Release Notice Engine
 
-        [HttpPost("frne/generate-notice")]
-        public async Task<IActionResult> GenerateNotice([FromBody] ForceReleaseInput request, CancellationToken ct = default)
+        /// <summary>
+        /// Generate force release notice for a bank
+        /// Auto-generate bank-specific notices (PDF/DOCX/JSON) for 13+ banks
+        /// </summary>
+        [HttpPost("frn/generate-notice")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ForceReleaseNoticeResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GenerateForceReleaseNotice(
+            [FromBody] ForceReleaseNoticeRequest request,
+            CancellationToken ct = default)
         {
             try
             {
-                var result = await _frnService.GenerateNoticeAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
+                _logger.LogInformation(
+                    "FRN API: Generating force release notice - EventId={EventId}, Bank={Bank}",
+                    request.EventId, request.BankName);
 
-        [HttpPost("frne/generate-notice-request")]
-        public async Task<IActionResult> GenerateForceReleaseNotice([FromBody] ForceReleaseNoticeRequest request, CancellationToken ct = default)
-        {
-            try
-            {
                 var result = await _frnService.GenerateForceReleaseNoticeAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
                 if (result.Success)
                 {
@@ -1371,92 +1554,63 @@ namespace KoreNet.API.Controllers
                     data = result
                 });
             }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpPost("frne/generate-bulk-notices")]
-        public async Task<IActionResult> GenerateBulkNotices([FromBody] List<string> eventIds, CancellationToken ct = default)
-        {
-            try
+            catch (Exception ex)
             {
-                var result = await _frnService.GenerateBulkNoticesAsync(eventIds, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
+                _logger.LogError(ex, "FRN API: Get notices error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
         }
 
-        [HttpPost("frne/mark-delivered/{noticeId}")]
-        public async Task<IActionResult> MarkNoticeDelivered(string noticeId, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _frnService.MarkNoticeDeliveredAsync(noticeId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("frne/notices/by-event/{eventId}")]
-        public async Task<IActionResult> GetNoticesByEvent(string eventId, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _frnService.GetNoticesByEventAsync(eventId, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("frne/notices/by-bank/{bankName}")]
-        public async Task<IActionResult> GetNoticesByBank(string bankName, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _frnService.GetNoticesByBankAsync(bankName, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("frne/pending-notices")]
-        public async Task<IActionResult> GetPendingNotices(CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _frnService.GetPendingNoticesAsync(ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("frne/summary")]
-        public async Task<IActionResult> GetFRNESummary(CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _frnService.GetEngineSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("frne/notice-summary")]
+        /// <summary>
+        /// Get notice summary
+        /// </summary>
+        [HttpGet("frn/summary")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ForceReleaseNoticeSummary), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetNoticeSummary(CancellationToken ct = default)
         {
             try
             {
                 var result = await _frnService.GetNoticeSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "FRNE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "FRN API: Get summary error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
         #endregion
 
-        #region RAS - Regulator Auto-Submission
+        #region Regulator Auto-Submission
 
+        /// <summary>
+        /// Submit to regulator
+        /// Policy modes: OFF, MANUAL_APPROVAL, AUTO_ON_T+1, AUTO_ON_NARRATIVE_LIE
+        /// </summary>
         [HttpPost("ras/submit")]
-        public async Task<IActionResult> SubmitToRegulator([FromBody] SubmissionInput request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(SubmissionResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> SubmitToRegulator(
+            [FromBody] SubmissionRequest request,
+            CancellationToken ct = default)
         {
             try
             {
@@ -1593,228 +1747,408 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _rasService.SubmitPackAsync(packId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpPost("ras/approve/{caseId}")]
-        public async Task<IActionResult> ApproveSubmission(string caseId, [FromQuery] string approver, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _rasService.ApproveSubmissionAsync(caseId, approver, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpPost("ras/approve-manual/{caseId}")]
-        public async Task<IActionResult> ApproveManualSubmission(string caseId, [FromQuery] string approver, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _rasService.ApproveManualSubmissionAsync(caseId, approver, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("ras/pending-cases")]
-        public async Task<IActionResult> GetPendingCases(CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _rasService.GetPendingCasesAsync(ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("ras/pending-submissions")]
-        public async Task<IActionResult> GetPendingSubmissions(CancellationToken ct = default)
-        {
-            try
-            {
                 var result = await _rasService.GetPendingSubmissionsAsync(ct);
-                return Ok(new { success = true, count = result.Count, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    count = result.Count,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RAS API: Get pending submissions error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
-        [HttpGet("ras/submitted-cases")]
-        public async Task<IActionResult> GetSubmittedCases(CancellationToken ct = default)
+        /// <summary>
+        /// Get submitted cases
+        /// </summary>
+        [HttpGet("ras/submitted")]
+        [AllowAnonymous]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetSubmittedCases(
+            [FromQuery] string? regulator,
+            CancellationToken ct = default)
         {
             try
             {
                 var result = await _rasService.GetSubmittedCasesAsync(ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
-        [HttpGet("ras/cases/by-regulator/{regulator}")]
-        public async Task<IActionResult> GetCasesByRegulator(string regulator, CancellationToken ct = default)
-        {
-            try
+                return Ok(new
+                {
+                    success = true,
+                    count = result.Count,
+                    data = result
+                });
+            }
+            catch (Exception ex)
             {
-                var result = await _rasService.GetCasesByRegulatorAsync(regulator, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
+                _logger.LogError(ex, "RAS API: Get submitted cases error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
         }
 
-        [HttpPost("ras/process-auto-submissions")]
-        public async Task<IActionResult> ProcessAutoSubmissions(CancellationToken ct = default)
-        {
-            try
-            {
-                await _rasService.ProcessAutoSubmissionsAsync(ct);
-                return Ok(new { success = true, message = "Auto-submissions processed" });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpPost("ras/process-auto-submission-queue")]
-        public async Task<IActionResult> ProcessAutoSubmissionQueue(CancellationToken ct = default)
-        {
-            try
-            {
-                await _rasService.ProcessAutoSubmissionQueueAsync(ct);
-                return Ok(new { success = true, message = "Auto-submission queue processed" });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("ras/summary")]
-        public async Task<IActionResult> GetRASSummary(CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _rasService.GetServiceSummaryAsync(ct);
-                return Ok(new { success = true, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
+        /// <summary>
+        /// Get submission policy summary
+        /// </summary>
         [HttpGet("ras/policy-summary")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(SubmissionPolicySummary), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetSubmissionPolicySummary(CancellationToken ct = default)
         {
             try
             {
                 var result = await _rasService.GetSubmissionPolicySummaryAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "RAS error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RAS API: Get policy summary error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
+        }
+
+        /// <summary>
+        /// Process auto-submission queue
+        /// </summary>
+        [HttpPost("ras/process-queue")]
+        [AllowAnonymous]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ProcessAutoSubmissionQueue(CancellationToken ct = default)
+        {
+            try
+            {
+                await _rasService.ProcessAutoSubmissionQueueAsync(ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Auto-submission queue processed"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RAS API: Process queue error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
         #endregion
 
-        #region Dashboard - Sentinel War Room
+        #region Sentinel War-Room Dashboard
 
+        /// <summary>
+        /// Get war-room dashboard
+        /// Live views: Settlement heatmap, ACK vs posting gaps, Active escalations, Evidence pack registry
+        /// </summary>
         [HttpGet("dashboard")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(WarRoomDashboard), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetDashboard(CancellationToken ct = default)
         {
             try
             {
                 var result = await _dashboardService.GetDashboardAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Dashboard error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DASHBOARD API: Get dashboard error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
+        /// <summary>
+        /// Get settlement heatmap
+        /// </summary>
         [HttpGet("dashboard/heatmap")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(SettlementHeatmap), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetSettlementHeatmap(CancellationToken ct = default)
         {
             try
             {
                 var result = await _dashboardService.GetSettlementHeatmapAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Dashboard error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DASHBOARD API: Get heatmap error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
-        [HttpGet("dashboard/ack-posting-gaps")]
+        /// <summary>
+        /// Get ACK vs posting gaps
+        /// </summary>
+        [HttpGet("dashboard/ack-gaps")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(AckPostingGapReport), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetAckPostingGaps(CancellationToken ct = default)
         {
             try
             {
                 var result = await _dashboardService.GetAckPostingGapsAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Dashboard error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DASHBOARD API: Get ACK gaps error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
-        [HttpGet("dashboard/active-escalations")]
+        /// <summary>
+        /// Get active escalations view
+        /// </summary>
+        [HttpGet("dashboard/escalations")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ActiveEscalationsView), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetActiveEscalationsView(CancellationToken ct = default)
         {
             try
             {
                 var result = await _dashboardService.GetActiveEscalationsAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Dashboard error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DASHBOARD API: Get escalations error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
-        [HttpGet("dashboard/evidence-pack-registry")]
+        /// <summary>
+        /// Get evidence pack registry
+        /// </summary>
+        [HttpGet("dashboard/evidence-packs")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(EvidencePackRegistry), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetEvidencePackRegistry(CancellationToken ct = default)
         {
             try
             {
                 var result = await _dashboardService.GetEvidencePackRegistryAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Dashboard error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DASHBOARD API: Get evidence packs error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
-        [HttpGet("dashboard/ledger-exposure-map")]
+        /// <summary>
+        /// Get ledger exposure map
+        /// </summary>
+        [HttpGet("dashboard/exposure-map")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(LedgerExposureMap), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetLedgerExposureMap(CancellationToken ct = default)
         {
             try
             {
                 var result = await _dashboardService.GetLedgerExposureMapAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Dashboard error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DASHBOARD API: Get exposure map error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
-        [HttpGet("dashboard/withdrawal-choreography")]
+        /// <summary>
+        /// Get withdrawal choreography status
+        /// </summary>
+        [HttpGet("dashboard/withdrawal-status")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(WithdrawalChoreographyStatus), 200)]
+        [ProducesResponseType(500)]
         public async Task<IActionResult> GetWithdrawalChoreographyStatus(CancellationToken ct = default)
         {
             try
             {
                 var result = await _dashboardService.GetWithdrawalChoreographyStatusAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "Dashboard error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DASHBOARD API: Get withdrawal status error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
-        [HttpPost("dashboard/control-action")]
-        public async Task<IActionResult> ExecuteControlAction([FromBody] ControlActionRequest request, CancellationToken ct = default)
+        /// <summary>
+        /// Execute control action
+        /// Controls: Generate notice, Generate pack, Arm auto-submit
+        /// </summary>
+        [HttpPost("dashboard/control")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ControlActionResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> ExecuteControlAction(
+            [FromBody] ControlActionRequest request,
+            CancellationToken ct = default)
         {
             try
             {
+                _logger.LogInformation(
+                    "DASHBOARD API: Executing control action - Action={Action}, EventId={EventId}",
+                    request.Action, request.EventId);
+
                 var result = await _dashboardService.ExecuteControlActionAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, message = result.Message });
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = result.Message,
+                        data = result
+                    });
+                }
+                else
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = result.Message
+                    });
+                }
             }
-            catch (Exception ex) { _logger.LogError(ex, "Dashboard error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DASHBOARD API: Control action error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
         #endregion
 
-        #region WCE - Withdrawal Choreography Engine
+        #region Withdrawal Choreography Engine
 
+        /// <summary>
+        /// Create withdrawal plan
+        /// Strategies: simultaneous, staggered, low-noise, decoy-then-main
+        /// </summary>
         [HttpPost("wce/create-plan")]
-        public async Task<IActionResult> CreateWithdrawalPlan([FromBody] WithdrawalPlanRequest request, CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(WithdrawalPlanResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> CreateWithdrawalPlan(
+            [FromBody] WithdrawalPlanRequest request,
+            CancellationToken ct = default)
         {
             try
             {
+                _logger.LogInformation(
+                    "WCE API: Creating withdrawal plan - Strategy={Strategy}, Amount={Amount}",
+                    request.Strategy, request.TotalAmount);
+
                 var result = await _wceService.CreateWithdrawalPlanAsync(request, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "WCE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
                 if (result.Success)
                 {
@@ -1863,10 +2197,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("WCE API: Executing withdrawal plan - PlanId={PlanId}", planId);
 
                 var result = await _wceService.ExecuteWithdrawalPlanAsync(planId, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "WCE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
 
                 if (result.Success)
                 {
@@ -2043,56 +2373,91 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _wceService.ExecuteWithdrawalStepAsync(planId.ToString(), ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "WCE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
+                _logger.LogInformation("WCE API: Generating playbook - PlanId={PlanId}", planId);
 
-        [HttpPost("wce/adapt-to-block/{planId}")]
-        public async Task<IActionResult> AdaptToBlock(string planId, [FromQuery] string blockReason, CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _wceService.AdaptToBlockAsync(planId, blockReason, ct);
-                return result.Success ? Ok(new { success = true, data = result }) : BadRequest(new { success = false, error = result.Error });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "WCE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("wce/active-plans")]
-        public async Task<IActionResult> GetActivePlans(CancellationToken ct = default)
-        {
-            try
-            {
-                var result = await _wceService.GetWithdrawalPlansAsync(null, ct);
-                return Ok(new { success = true, count = result.Count, data = result });
-            }
-            catch (Exception ex) { _logger.LogError(ex, "WCE error"); return StatusCode(500, new { error = ex.Message }); }
-        }
-
-        [HttpGet("wce/playbook/{planId}")]
-        public async Task<IActionResult> GeneratePlaybook(string planId, CancellationToken ct = default)
-        {
-            try
-            {
                 var result = await _wceService.GeneratePlaybookAsync(planId, ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "WCE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "WCE API: Generate playbook error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
+        /// <summary>
+        /// Get choreography summary
+        /// </summary>
         [HttpGet("wce/summary")]
-        public async Task<IActionResult> GetWCESummary(CancellationToken ct = default)
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(WithdrawalChoreographySummary), 200)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> GetChoreographySummary(CancellationToken ct = default)
         {
             try
             {
                 var result = await _wceService.GetChoreographySummaryAsync(ct);
-                return Ok(new { success = true, data = result });
+
+                return Ok(new
+                {
+                    success = true,
+                    data = result
+                });
             }
-            catch (Exception ex) { _logger.LogError(ex, "WCE error"); return StatusCode(500, new { error = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "WCE API: Get summary error");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
 
         #endregion
     }
+
+    #region Request Models
+
+    public class BulkEvidencePackRequest
+    {
+        public List<Guid>? EventIds { get; set; }
+        public string? Regulator { get; set; }
+    }
+
+    public class HumanGateAckRequest
+    {
+        public Guid EscalationId { get; set; }
+        public string Actor { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class BulkNoticeRequest
+    {
+        public List<Guid>? EventIds { get; set; }
+    }
+
+    public class ManualApprovalRequest
+    {
+        public Guid CaseId { get; set; }
+        public string Approver { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class AdaptToBlockRequest
+    {
+        public string BlockReason { get; set; } = string.Empty;
+    }
+
+    #endregion
 }
