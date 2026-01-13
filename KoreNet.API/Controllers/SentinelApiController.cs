@@ -97,6 +97,65 @@ namespace KoreNet.API.Controllers
                 }
             });
         }
+
+        /// <summary>
+        /// Report a condition to Sentinel for monitoring and alerting.
+        /// Used for detecting non-posting conditions and other anomalies.
+        /// </summary>
+        [HttpPost("api/Sentinel/report-condition")]
+        [HttpPost("api/v1/Sentinel/report-condition")]
+        public IActionResult ReportCondition([FromBody] SentinelConditionRequest request)
+        {
+            _logger.LogInformation(
+                "SENTINEL_REPORT: Condition {Condition} reported for transaction {TransactionId}",
+                request?.Condition, request?.TransactionId);
+
+            var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+
+            // Determine if alert should be emitted based on condition
+            var alertEmitted = request?.Condition?.ToUpper() switch
+            {
+                "ARRIVAL_CONFIRMED_NOT_POSTED" => true,
+                "SETTLEMENT_DELAYED" => true,
+                "COMPLIANCE_HOLD" => true,
+                "BALANCE_MISMATCH" => true,
+                _ => false
+            };
+
+            // Determine escalation tier based on condition severity
+            var escalationTier = request?.Condition?.ToUpper() switch
+            {
+                "ARRIVAL_CONFIRMED_NOT_POSTED" => 0, // OBSERVATION
+                "SETTLEMENT_DELAYED" => 1, // TECHNICAL_NUDGE
+                "COMPLIANCE_HOLD" => 2, // OPERATIONS_ESCALATION
+                "BALANCE_MISMATCH" => 3, // COMPLIANCE_NOTICE
+                _ => 0
+            };
+
+            return Ok(new
+            {
+                success = true,
+                alertId = alertId,
+                alertEmitted = alertEmitted,
+                transactionId = request?.TransactionId,
+                condition = request?.Condition,
+                correlationId = request?.CorrelationId,
+                escalationTier = escalationTier,
+                escalationTierName = escalationTier switch
+                {
+                    0 => "OBSERVATION",
+                    1 => "TECHNICAL_NUDGE",
+                    2 => "OPERATIONS_ESCALATION",
+                    3 => "COMPLIANCE_NOTICE",
+                    4 => "EXECUTIVE_NOTICE",
+                    5 => "REGULATORY_READINESS",
+                    _ => "OBSERVATION"
+                },
+                reportedAt = DateTime.UtcNow,
+                status = alertEmitted ? "ALERT_EMITTED" : "LOGGED",
+                nextAction = alertEmitted ? "MONITOR_FOR_RESOLUTION" : "NO_ACTION_REQUIRED"
+            });
+        }
     }
 
     public class SentinelObservationRequest
@@ -106,5 +165,19 @@ namespace KoreNet.API.Controllers
         public string Severity { get; set; }
         public string Description { get; set; }
         public object Metadata { get; set; }
+    }
+
+    public class SentinelConditionRequest
+    {
+        public string? TransactionId { get; set; }
+        public string? CorrelationId { get; set; }
+        public string? BankProfile { get; set; }
+        public string? Condition { get; set; }
+        public string? ArrivalTimestamp { get; set; }
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? SourceAccount { get; set; }
+        public string? DestinationVault { get; set; }
+        public object? Metadata { get; set; }
     }
 }
