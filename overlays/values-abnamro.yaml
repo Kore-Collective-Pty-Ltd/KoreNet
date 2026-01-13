@@ -1,0 +1,45 @@
+# ABN AMRO - Netherlands
+# Bank Profile Overlay for KoreNet Deployment
+
+bankProfile:
+  code: "ABNAMRO"
+  name: "ABN AMRO"
+  swiftCode: "ABNANL2A"
+  country: "NL"
+  currency: "EUR"
+  regulator: "DNB"
+  timezone: "Europe/Amsterdam"
+
+banks:
+  abnamro:
+    enabled: true
+    name: "ABN AMRO"
+    swiftCode: "ABNANL2A"
+    country: "NL"
+    currency: "EUR"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.abnamro.nl"
+      ledgerModel: "CORRESPONDENT"
+      accountingStandard: "IFRS"
+      settlementWindow: "T+1"
+
+sentinelThresholds:
+  singleTransaction: 50000000
+  dailyAggregate: 250000000
+  tier1Alert: 5000000
+  tier2Alert: 25000000
+  tier3Alert: 50000000
+  tier4Alert: 250000000
+
+paymentRails:
+  - type: "SEPA"
+    enabled: true
+    priority: 1
+  - type: "TARGET2"
+    enabled: true
+    priority: 2
+  - type: "SWIFT"
+    enabled: true
+    priority: 3
