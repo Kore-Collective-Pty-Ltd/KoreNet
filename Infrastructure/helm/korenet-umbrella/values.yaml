@@ -1432,9 +1432,12 @@ ledger-truth:
       - ledger-truth.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LICK_VARIANT
+      value: "sovereign"
   messageListeners:
     MT103: true
     MT202: true
