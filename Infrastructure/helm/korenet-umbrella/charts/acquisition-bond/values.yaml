@@ -115,17 +115,28 @@ affinity:
           topologyKey: kubernetes.io/hostname
 
 env:
-  ASPNETCORE_ENVIRONMENT: "Production"
-  ASPNETCORE_URLS: "http://+:8080"
-  BLOCKCHAIN_MODE: "PRODUCTION"
-  LLOYDS_INTEGRATION_MODE: "PRODUCTION"
-  PLATFORM_ACCESS_MODE: "LIVE"
-  SENTINEL_MONITORING_ENABLED: "true"
-  COSMOSDB_MIRRORING_ENABLED: "true"
-  KORELEDGER_SYNC_ENABLED: "true"
-  KOREID_AMLKYC_ENABLED: "true"
-  LICK_SIGNATURE_VALIDATION_ENABLED: "true"
-  KORECHAIN_NOTARIZATION_ENABLED: "true"
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: LLOYDS_INTEGRATION_MODE
+    value: "PRODUCTION"
+  - name: PLATFORM_ACCESS_MODE
+    value: "LIVE"
+  - name: SENTINEL_MONITORING_ENABLED
+    value: "true"
+  - name: COSMOSDB_MIRRORING_ENABLED
+    value: "true"
+  - name: KORELEDGER_SYNC_ENABLED
+    value: "true"
+  - name: KOREID_AMLKYC_ENABLED
+    value: "true"
+  - name: LICK_SIGNATURE_VALIDATION_ENABLED
+    value: "true"
+  - name: KORECHAIN_NOTARIZATION_ENABLED
+    value: "true"
 
 secrets:
   keyVaultName: "koreconfigsa"
