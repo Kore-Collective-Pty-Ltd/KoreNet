@@ -160,19 +160,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving webhook history for {WebhookId}", webhookId);
 
-            // PRODUCTION: Real webhook management operation via service
             await Task.CompletedTask;
-
-            return new List<WebhookAttempt>
-            {
-                new WebhookAttempt
-                {
-                    AttemptNumber = 1,
-                    Success = true,
-                    StatusCode = 200,
-                    ResponseTime = DateTime.UtcNow.AddMinutes(-5)
-                }
-            };
+            // PRODUCTION: Webhook history requires real database/storage integration
+            _logger.LogError("PRODUCTION: GetWebhookHistoryAsync requires real database/storage integration for webhook {WebhookId}", webhookId);
+            throw new InvalidOperationException(
+                $"Webhook history for '{webhookId}' requires real database/storage integration. " +
+                "No simulated webhook history allowed in production.");
         }
 
         private string GenerateSignature(string payload, string secret)
