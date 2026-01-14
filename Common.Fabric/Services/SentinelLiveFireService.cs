@@ -712,14 +712,14 @@ namespace Common.Fabric.Services
 
         #region Private Helper Methods
 
-        private async Task<EscalationResult> ExecuteImmediateEscalationAsync(
+        private async Task<SentinelEscalationResult> ExecuteImmediateEscalationAsync(
             string triggerId,
             Guid koreId,
             string triggerType,
             string message,
             CancellationToken ct)
         {
-            var escalationResult = new EscalationResult
+            var escalationResult = new SentinelEscalationResult
             {
                 EscalationId = $"ESC-{triggerId}",
                 TriggerId = triggerId,
@@ -792,13 +792,13 @@ namespace Common.Fabric.Services
             return true;
         }
 
-        private async Task<ReconciliationResult> ForceReconciliationAsync(
+        private async Task<SentinelReconciliationResult> ForceReconciliationAsync(
             Guid koreId,
             decimal internalAmount,
             decimal acknowledgedAmount,
             CancellationToken ct)
         {
-            var reconciliationResult = new ReconciliationResult
+            var reconciliationResult = new SentinelReconciliationResult
             {
                 ReconciliationId = $"RECON-{Guid.NewGuid():N}",
                 KoreId = koreId,
@@ -989,7 +989,7 @@ namespace Common.Fabric.Services
         public TimeSpan? TimeToSlaDeadline { get; set; }
         public bool MonitoringActive { get; set; }
         public bool AlreadyConverged { get; set; }
-        public EscalationResult? EscalationResult { get; set; }
+        public SentinelEscalationResult? EscalationResult { get; set; }
         public bool ConvergenceObligationReasserted { get; set; }
         public Guid? EvidencePackId { get; set; }
         public List<string> ActionsTaken { get; set; } = new();
@@ -1020,7 +1020,7 @@ namespace Common.Fabric.Services
         public bool AvailabilityMismatch { get; set; }
         public bool VisibilityCoherent { get; set; }
         public bool UpstreamMutationFrozen { get; set; }
-        public ReconciliationResult? ReconciliationResult { get; set; }
+        public SentinelReconciliationResult? ReconciliationResult { get; set; }
         public Guid? RegulatorProofId { get; set; }
         public List<string> ActionsTaken { get; set; } = new();
         public List<string> Errors { get; set; } = new();
