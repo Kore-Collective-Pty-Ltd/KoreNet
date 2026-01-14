@@ -203,26 +203,22 @@ namespace KoreNet.API.Services
 
         private async Task<(bool IsValid, string AuthCode, string Reason)> ValidateWithRbzAsync(ForcedCreditRequest request)
         {
-            // PRODUCTION: Real RBZ FIC compliance operation via service
             await Task.CompletedTask;
-
-            var isValid = request.TotalAmount <= 10000000000m; // 10B limit
-            var reason = isValid ? "Approved" : "Exceeds RBZ transaction limits";
-            var authCode = isValid ? $"RBZ_{DateTime.UtcNow:yyyyMMddHHmmss}" : string.Empty;
-
-            return (isValid, authCode, reason);
+            // PRODUCTION: RBZ validation requires real Reserve Bank of Zimbabwe API integration
+            _logger.LogError("PRODUCTION: ValidateWithRbzAsync requires real RBZ API integration for request {RequestId}", request.RequestId);
+            throw new InvalidOperationException(
+                "RBZ validation requires real Reserve Bank of Zimbabwe API integration. " +
+                "No hardcoded amount limits or timestamp-based auth codes allowed in production.");
         }
 
         private async Task<(bool IsValid, string ClearanceCode, string Reason)> ValidateWithFicAsync(ForcedCreditRequest request)
         {
-            // PRODUCTION: Real RBZ FIC compliance operation via service
             await Task.CompletedTask;
-
-            var isValid = !request.OriginCountry.Equals("SANCTIONED_COUNTRY");
-            var reason = isValid ? "Cleared" : "Failed sanctions screening";
-            var clearanceCode = isValid ? $"FIC_{DateTime.UtcNow:yyyyMMddHHmmss}" : string.Empty;
-
-            return (isValid, clearanceCode, reason);
+            // PRODUCTION: FIC validation requires real Financial Intelligence Centre API integration
+            _logger.LogError("PRODUCTION: ValidateWithFicAsync requires real FIC API integration for request {RequestId}", request.RequestId);
+            throw new InvalidOperationException(
+                "FIC validation requires real Financial Intelligence Centre API integration. " +
+                "No hardcoded country checks or timestamp-based clearance codes allowed in production.");
         }
     }
 }
