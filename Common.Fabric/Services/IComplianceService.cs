@@ -16,7 +16,7 @@ namespace Common.Fabric.Services
         Task<LegalHoldResult> RemoveLegalHoldAsync(string holdId, string removedBy, string reason, CancellationToken ct = default);
         Task<LegalHoldResult> GetLegalHoldStatusAsync(Guid koreId, CancellationToken ct = default);
         Task<List<LegalHoldResult>> GetActiveLegalHoldsAsync(CancellationToken ct = default);
-        Task<ComplianceReportResult> GenerateComplianceReportAsync(ComplianceReportRequest request, CancellationToken ct = default);
+        Task<ComplianceReportResult> GenerateComplianceReportAsync(ComplianceServiceReportRequest request, CancellationToken ct = default);
     }
 
     public class ComplianceCheckRequest
@@ -71,7 +71,7 @@ namespace Common.Fabric.Services
         public bool Success { get; set; }
     }
 
-    public class ComplianceReportRequest
+    public class ComplianceServiceReportRequest
     {
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
