@@ -79,14 +79,22 @@ namespace KoreCard.Module.Services
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
         {
-            _logger.LogInformation("Production transaction pattern validation for {TransactionId}", transactionId);
-            return await Task.FromResult(true);
+            await Task.CompletedTask;
+            // PRODUCTION: Transaction pattern validation requires real ML model integration
+            _logger.LogError("PRODUCTION: ValidateTransactionPatternAsync requires real ML model integration for transaction {TransactionId}", transactionId);
+            throw new InvalidOperationException(
+                $"Transaction pattern validation for {transactionId} requires real ML model integration. " +
+                "No simulated true validation results allowed in production.");
         }
 
         public async Task<RiskScore> CalculateRiskScoreAsync(string accountId)
         {
-            _logger.LogInformation("Production risk score calculation for account {AccountId}", accountId);
-            return await Task.FromResult(new RiskScore { Score = 0.1m, Level = "LOW" });
+            await Task.CompletedTask;
+            // PRODUCTION: Risk score calculation requires real ML model integration
+            _logger.LogError("PRODUCTION: CalculateRiskScoreAsync requires real ML model integration for account {AccountId}", accountId);
+            throw new InvalidOperationException(
+                $"Risk score calculation for account {accountId} requires real ML model integration. " +
+                "No simulated LOW risk scores allowed in production.");
         }
 
         private double CalculateProductionRiskScore(TransactionAnalysisRequest request)
