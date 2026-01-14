@@ -839,22 +839,42 @@ public class OmegaKoreCardService : IOmegaKoreCardService
 
     private async Task<SettlementProcessResult> ProcessInstantSettlementAsync(GlobalSettlementRequest request, decimal amount, string currency, CancellationToken cancellationToken)
     {
-        return new SettlementProcessResult { Success = true };
+        await Task.CompletedTask;
+        // PRODUCTION: Instant settlement requires real settlement rail integration
+        throw new InvalidOperationException(
+            $"Instant settlement requires real settlement rail integration. " +
+            $"TransactionKoreId: {request.TransactionKoreId}, Amount: {amount} {currency}. " +
+            "No simulated settlement results allowed in production.");
     }
 
     private async Task<SettlementProcessResult> ProcessSameDaySettlementAsync(GlobalSettlementRequest request, decimal amount, string currency, CancellationToken cancellationToken)
     {
-        return new SettlementProcessResult { Success = true };
+        await Task.CompletedTask;
+        // PRODUCTION: Same-day settlement requires real settlement rail integration
+        throw new InvalidOperationException(
+            $"Same-day settlement requires real settlement rail integration. " +
+            $"TransactionKoreId: {request.TransactionKoreId}, Amount: {amount} {currency}. " +
+            "No simulated settlement results allowed in production.");
     }
 
     private async Task<SettlementProcessResult> ProcessNextDaySettlementAsync(GlobalSettlementRequest request, decimal amount, string currency, CancellationToken cancellationToken)
     {
-        return new SettlementProcessResult { Success = true };
+        await Task.CompletedTask;
+        // PRODUCTION: Next-day settlement requires real settlement rail integration
+        throw new InvalidOperationException(
+            $"Next-day settlement requires real settlement rail integration. " +
+            $"TransactionKoreId: {request.TransactionKoreId}, Amount: {amount} {currency}. " +
+            "No simulated settlement results allowed in production.");
     }
 
     private async Task<SettlementProcessResult> ProcessBatchSettlementAsync(GlobalSettlementRequest request, decimal amount, string currency, CancellationToken cancellationToken)
     {
-        return new SettlementProcessResult { Success = true };
+        await Task.CompletedTask;
+        // PRODUCTION: Batch settlement requires real settlement rail integration
+        throw new InvalidOperationException(
+            $"Batch settlement requires real settlement rail integration. " +
+            $"TransactionKoreId: {request.TransactionKoreId}, Amount: {amount} {currency}. " +
+            "No simulated settlement results allowed in production.");
     }
 
     private async Task<MT103Confirmation> GenerateMT103ConfirmationAsync(string settlementKoreId, GlobalSettlementRequest request, decimal amount, string currency, CancellationToken cancellationToken)
