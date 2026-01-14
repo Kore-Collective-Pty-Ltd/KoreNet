@@ -1485,10 +1485,14 @@ sentinel-enforce:
       - enforcement.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
-    ENFORCEMENT_MODE: PASSIVE
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LICK_VARIANT
+      value: "sovereign"
+    - name: ENFORCEMENT_MODE
+      value: "PASSIVE"
   enforcementModes:
     PASSIVE:
       description: "Monitor only - no automatic actions"
