@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/sentinel-inbound-worker
+  repository: korenetsacr.azurecr.io/sentinel-inbound-worker
   pullPolicy: IfNotPresent
   tag: "7.7.7"
 

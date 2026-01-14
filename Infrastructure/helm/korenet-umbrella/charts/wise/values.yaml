@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/wise
+  repository: korenetsacr.azurecr.io/wise
   pullPolicy: Always
   tag: "7.7.7"
 

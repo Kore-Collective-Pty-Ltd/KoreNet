@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/korenation
+  repository: korenetsacr.azurecr.io/korenation
   pullPolicy: Always
   tag: 4.5.2
 imagePullSecrets:
