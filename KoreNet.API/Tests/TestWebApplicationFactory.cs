@@ -63,6 +63,7 @@ namespace KoreNet.API.Tests
                     options.AddPolicy("PdfView", policy => policy.RequireAuthenticatedUser());
                     options.AddPolicy("KoreVaultRead", policy => policy.RequireAuthenticatedUser());
                     options.AddPolicy("KoreVaultWrite", policy => policy.RequireAuthenticatedUser());
+                    options.AddPolicy("SentinelAdmin", policy => policy.RequireAuthenticatedUser());
                 });
             });
         }
