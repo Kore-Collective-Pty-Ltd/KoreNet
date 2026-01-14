@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/koreswiftnet
+  repository: korenetsacr.azurecr.io/koreswiftnet
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets: []
