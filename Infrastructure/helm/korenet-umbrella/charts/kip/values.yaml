@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/kip
+  repository: korenetsacr.azurecr.io/kip
   pullPolicy: Always
   tag: "7.7.7"
 

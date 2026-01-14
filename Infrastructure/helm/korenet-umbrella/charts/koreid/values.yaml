@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/koreid
+  repository: korenetsacr.azurecr.io/koreid
   pullPolicy: IfNotPresent
   tag: 7.7.7
 imagePullSecrets: []
