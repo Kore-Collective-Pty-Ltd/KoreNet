@@ -21,6 +21,10 @@ public class SentinelInboundDbContext : DbContext
     public DbSet<SentinelRegulatorBriefingEntity> RegulatorBriefings { get; set; } = null!;
     public DbSet<SentinelSubmissionEntity> Submissions { get; set; } = null!;
     public DbSet<SentinelInboundSignalEntity> Signals { get; set; } = null!;
+    public DbSet<SentinelShadowModeStateEntity> ShadowModeStates { get; set; } = null!;
+    public DbSet<SentinelShadowModeDetectionEntity> ShadowModeDetections { get; set; } = null!;
+    public DbSet<SentinelLiveFireStateEntity> LiveFireStates { get; set; } = null!;
+    public DbSet<SentinelLiveFireActionEntity> LiveFireActions { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -189,6 +193,43 @@ public class SentinelInboundDbContext : DbContext
             entity.HasIndex(e => new { e.Processed, e.ReceivedAtUtc });
 
             entity.Property(e => e.Amount).HasPrecision(18, 4);
+        });
+
+        modelBuilder.Entity<SentinelShadowModeStateEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.UpdatedAtUtc);
+        });
+
+        modelBuilder.Entity<SentinelShadowModeDetectionEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.DetectionId).IsUnique();
+            entity.HasIndex(e => e.CriterionType);
+            entity.HasIndex(e => e.IncidentId);
+            entity.HasIndex(e => e.KoreId);
+            entity.HasIndex(e => e.DetectedAtUtc);
+            entity.HasIndex(e => new { e.CriterionType, e.DetectedAtUtc });
+        });
+
+        modelBuilder.Entity<SentinelLiveFireStateEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.UpdatedAtUtc);
+        });
+
+        modelBuilder.Entity<SentinelLiveFireActionEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.ActionId).IsUnique();
+            entity.HasIndex(e => e.IncidentId);
+            entity.HasIndex(e => e.EscalationLevel);
+            entity.HasIndex(e => e.ActionType);
+            entity.HasIndex(e => e.WasEnforced);
+            entity.HasIndex(e => e.Mode);
+            entity.HasIndex(e => e.CreatedAtUtc);
+            entity.HasIndex(e => new { e.IncidentId, e.EscalationLevel });
+            entity.HasIndex(e => new { e.WasEnforced, e.Mode });
         });
     }
 }

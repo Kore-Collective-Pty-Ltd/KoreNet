@@ -157,6 +157,17 @@ namespace Fabric.Data.Data
                 public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
                 public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
 
+                // Omega Prompt - Foundational Invariants Layer (FIL) entities (Version 7.7.7)
+                // Phase 1: Transcendental Compilation - Make invalid states impossible
+                // Phase 2: Inevitability Wiring - Make convergence unavoidable
+                // Core Axioms: No action without identity, No state change without authority,
+                // No ledger entry without ownership, Acknowledged value cannot be suppressed
+                public DbSet<Entities.Invariants.FoundationalInvariantEntity> FoundationalInvariants { get; set; }
+                public DbSet<Entities.Invariants.InvariantViolationEntity> InvariantViolations { get; set; }
+                public DbSet<Entities.Invariants.AxiomaticStateMachineEntity> AxiomaticStateMachines { get; set; }
+                public DbSet<Entities.Invariants.AcknowledgementEventEntity> AcknowledgementEvents { get; set; }
+                public DbSet<Entities.Invariants.ConvergenceObligationEntity> ConvergenceObligations { get; set; }
+
                 protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
