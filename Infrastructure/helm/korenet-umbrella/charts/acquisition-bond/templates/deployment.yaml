@@ -42,8 +42,9 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-        {{- if .Values.env }}
-        {{- toYaml .Values.env | nindent 8 }}
+        {{- range $key, $value := .Values.env }}
+        - name: {{ $key | quote }}
+          value: {{ $value | quote }}
         {{- end }}
         - name: COSMOSDB_ACCOUNT_NAME
           value: {{ .Values.cosmosDb.accountName | quote }}
