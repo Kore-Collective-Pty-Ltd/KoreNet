@@ -118,7 +118,7 @@ readinessProbe:
 
 # Environment configuration
 env:
-  ASPNETCORE_ENVIRONMENT: Production
+  ASPNETCORE_ENVIRONMENT: "Production"
   ASPNETCORE_URLS: "http://+:8080;http://+:50051"
   PROGRAM_CODE: "KOREONE_GLOBAL_BLACK_WE"
   SCHEME: "MASTERCARD"
