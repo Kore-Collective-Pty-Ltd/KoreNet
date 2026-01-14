@@ -1,6 +1,6 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/stripe-webhook-injector
+  repository: korenetsacr.azurecr.io/stripe-webhook-injector
   pullPolicy: IfNotPresent
   tag: 7.7.7
 imagePullSecrets:

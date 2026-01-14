@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/watchdog
+  repository: korenetsacr.azurecr.io/watchdog
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets:
