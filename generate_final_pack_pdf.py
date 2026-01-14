@@ -218,9 +218,9 @@ def generate_final_pack_pdf():
     ]
     for i, item in enumerate(toc_items, 1):
         story.append(Paragraph(f"{i}. {item}", styles['TOCItem']))
-    story.append(PageBreak())
+    story.append(Spacer(1, 0.3*inch))
     
-    # ==================== SECTION 1: TRANSACTION CORE ====================
+    # ==================== SECTION 1: TRANSACTION CORE (Under TOC) ====================
     add_section_header(story, styles, 1, "TRANSACTION CORE SUMMARY")
     
     core_data = [
