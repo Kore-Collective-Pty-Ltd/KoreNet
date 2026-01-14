@@ -16,7 +16,7 @@ fullnameOverride: "koreone-card-issuance"
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
   annotations: {}
 
 podAnnotations:
