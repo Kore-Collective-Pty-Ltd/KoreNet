@@ -168,7 +168,7 @@ namespace Common.Fabric.Services
 
         public async Task<List<SovereignCloudRegion>> GetAvailableSovereignCloudsAsync()
         {
-            // PRODUCTION: Real electronic sovereign clouds operation via service
+            // Returns the configured sovereign clouds from initialization
             await Task.CompletedTask;
             return _sovereignClouds.Values.ToList();
         }
