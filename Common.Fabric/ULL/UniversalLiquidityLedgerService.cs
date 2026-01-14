@@ -479,70 +479,110 @@ namespace Common.Fabric.ULL
         {
             _logger.LogInformation("Syncing ledger {LedgerId}", ledgerId);
             await Task.CompletedTask;
-            return new ULLSyncResult { Success = true, LedgerId = ledgerId, SyncedAt = DateTime.UtcNow };
+            // PRODUCTION: Ledger sync requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Ledger sync requires real Fabric.Data gRPC integration. " +
+                $"LedgerId: {ledgerId}. " +
+                "No simulated sync results allowed in production.");
         }
 
         public async Task<ULLMergeResult> MergeLedgerAsync(string sourceLedgerId, string targetLedgerId, CancellationToken ct = default)
         {
             _logger.LogInformation("Merging ledger {SourceLedgerId} into {TargetLedgerId}", sourceLedgerId, targetLedgerId);
             await Task.CompletedTask;
-            return new ULLMergeResult { Success = true, SourceLedgerId = sourceLedgerId, TargetLedgerId = targetLedgerId, MergedAt = DateTime.UtcNow };
+            // PRODUCTION: Ledger merge requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Ledger merge requires real Fabric.Data gRPC integration. " +
+                $"SourceLedgerId: {sourceLedgerId}, TargetLedgerId: {targetLedgerId}. " +
+                "No simulated merge results allowed in production.");
         }
 
         public async Task<Services.BlockchainAnchorResult> AnchorToBlockchainAsync(string operationId, CancellationToken ct = default)
         {
             _logger.LogInformation("Anchoring operation {OperationId} to blockchain", operationId);
             await Task.CompletedTask;
-            return new Services.BlockchainAnchorResult { Success = true, TransactionHash = $"0x{operationId}", AnchoredAt = DateTime.UtcNow };
+            // PRODUCTION: Blockchain anchoring requires real KoreChain validator integration
+            throw new InvalidOperationException(
+                $"Blockchain anchoring requires real KoreChain validator integration. " +
+                $"OperationId: {operationId}. " +
+                "No simulated transaction hashes (0x{operationId}) allowed in production.");
         }
 
         public async Task<ULLAuthAckResult> OverrideAuthAckAsync(string operationId, CancellationToken ct = default)
         {
             _logger.LogInformation("Overriding auth ack for operation {OperationId}", operationId);
             await Task.CompletedTask;
-            return new ULLAuthAckResult { Success = true, OperationId = operationId, AcknowledgedAt = DateTime.UtcNow };
+            // PRODUCTION: Auth ack override requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Auth ack override requires real Fabric.Data gRPC integration. " +
+                $"OperationId: {operationId}. " +
+                "No simulated auth ack results allowed in production.");
         }
 
         public async Task<ULLCreditResult> CreditAccountAsync(string accountId, decimal amount, string currency, CancellationToken ct = default)
         {
             _logger.LogInformation("Crediting account {AccountId} with {Amount} {Currency}", accountId, amount, currency);
             await Task.CompletedTask;
-            return new ULLCreditResult { Success = true, AccountId = accountId, Amount = amount, Currency = currency, CreditedAt = DateTime.UtcNow };
+            // PRODUCTION: Account credit requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Account credit requires real Fabric.Data gRPC integration. " +
+                $"AccountId: {accountId}, Amount: {amount} {currency}. " +
+                "No simulated credit results allowed in production.");
         }
 
         public async Task<Models.ReconciliationResult> ReconcileSettlementAsync(string releaseId, decimal amount, string currency, CancellationToken ct = default)
         {
             _logger.LogInformation("Reconciling settlement {ReleaseId} for {Amount} {Currency}", releaseId, amount, currency);
             await Task.CompletedTask;
-            return new Models.ReconciliationResult { Success = true, ReleaseId = releaseId, SettlementAmount = amount, ReconciledAt = DateTime.UtcNow };
+            // PRODUCTION: Settlement reconciliation requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Settlement reconciliation requires real Fabric.Data gRPC integration. " +
+                $"ReleaseId: {releaseId}, Amount: {amount} {currency}. " +
+                "No simulated reconciliation results allowed in production.");
         }
 
         public async Task<ULLSmartContractSyncResult> SyncToSmartContractAsync(string contractAddress, CancellationToken ct = default)
         {
             _logger.LogInformation("Syncing to smart contract {ContractAddress}", contractAddress);
             await Task.CompletedTask;
-            return new ULLSmartContractSyncResult { Success = true, ContractAddress = contractAddress, SyncedAt = DateTime.UtcNow };
+            // PRODUCTION: Smart contract sync requires real blockchain integration
+            throw new InvalidOperationException(
+                $"Smart contract sync requires real blockchain integration. " +
+                $"ContractAddress: {contractAddress}. " +
+                "No simulated smart contract sync results allowed in production.");
         }
 
         public async Task<ULLGovernanceResult> RecordInGovernanceLedgerAsync(string operationId, object data, CancellationToken ct = default)
         {
             _logger.LogInformation("Recording operation {OperationId} in governance ledger", operationId);
             await Task.CompletedTask;
-            return new ULLGovernanceResult { Success = true, OperationId = operationId, RecordedAt = DateTime.UtcNow };
+            // PRODUCTION: Governance ledger recording requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Governance ledger recording requires real Fabric.Data gRPC integration. " +
+                $"OperationId: {operationId}. " +
+                "No simulated governance ledger results allowed in production.");
         }
 
         public async Task<ULLComplianceLedgerResult> RecordInComplianceLedgerAsync(string operationId, object data, CancellationToken ct = default)
         {
             _logger.LogInformation("Recording operation {OperationId} in compliance ledger", operationId);
             await Task.CompletedTask;
-            return new ULLComplianceLedgerResult { Success = true, OperationId = operationId, RecordedAt = DateTime.UtcNow };
+            // PRODUCTION: Compliance ledger recording requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Compliance ledger recording requires real Fabric.Data gRPC integration. " +
+                $"OperationId: {operationId}. " +
+                "No simulated compliance ledger results allowed in production.");
         }
 
         public async Task<decimal> GetAvailableBalanceAsync(string accountId, string currency, CancellationToken ct = default)
         {
             _logger.LogInformation("Getting available balance for account {AccountId} in {Currency}", accountId, currency);
             await Task.CompletedTask;
-            return 1000000m;
+            // PRODUCTION: Balance retrieval requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Balance retrieval requires real Fabric.Data gRPC integration. " +
+                $"AccountId: {accountId}, Currency: {currency}. " +
+                "No hardcoded balance values (1000000m) allowed in production.");
         }
 
         public async Task<ULLAccountSyncResult> SyncAllAccountsAsync(CancellationToken ct = default)
