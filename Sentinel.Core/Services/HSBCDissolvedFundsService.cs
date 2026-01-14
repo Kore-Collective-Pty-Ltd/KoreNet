@@ -67,71 +67,21 @@ public class HSBCDissolvedFundsService : IHSBCDissolvedFundsService
 
     public async Task<string> GenerateDissolvedFundsReport(string fundType, decimal amount)
     {
-        // PRODUCTION: Real HSBC dissolved funds operation via service
         await Task.CompletedTask;
-        
-        var reportId = $"HSBC-{fundType}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        
-        return $@"
-=== HSBC DISSOLVED FUNDS REPORT ===
-Report ID: {reportId}
-Fund Type: {fundType}
-Dissolved Amount: {amount:C} USD
-Dissolution Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: HSBC Holdings PLC
-Account Status: DISSOLVED
-Regulatory Compliance: VERIFIED
-
-FUND DETAILS:
-- Original Fund Value: {amount:C} USD
-- Dissolution Reason: Sovereign Authority Directive
-- Beneficiary: KoreNet Sovereign Guarantee Authority
-- Custodian: HSBC Holdings PLC
-- Regulatory Framework: Basel III Compliance
-
-SUPPORTING DOCUMENTATION:
-- Dissolution Certificate: CERT-{reportId}
-- Regulatory Approval: REG-{reportId}
-- Audit Trail: AUDIT-{reportId}
-- Compliance Verification: COMP-{reportId}
-
-AUTHORIZATION:
-Authorized By: KoreNet Sovereign Authority
-Digital Signature: {Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{reportId}:{amount}:{DateTime.UtcNow}")))}
-Timestamp: {DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}
-
-=== END REPORT ===
-        ".Trim();
+        // PRODUCTION: Dissolved funds report generation requires real HSBC API integration
+        _logger.LogError("PRODUCTION: GenerateDissolvedFundsReport requires real HSBC API integration for fund type {FundType}", fundType);
+        throw new InvalidOperationException(
+            $"Dissolved funds report generation for fund type '{fundType}' requires real HSBC API integration. " +
+            "No hardcoded report templates allowed in production.");
     }
 
     public async Task<DissolvedFundsAuditTrail> CreateAuditTrail(string fundType, decimal amount)
     {
-        // PRODUCTION: Real HSBC dissolved funds operation via service
         await Task.CompletedTask;
-        
-        return new DissolvedFundsAuditTrail
-        {
-            Id = Guid.Empty,
-            FundType = fundType,
-            Amount = amount,
-            DissolutionDate = DateTime.UtcNow,
-            InitiatedBy = "KoreNet Sovereign Authority",
-            ApprovedBy = "HSBC Compliance Department",
-            RegulatoryReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            ComplianceChecks = new List<string>
-            {
-                "Basel III Capital Requirements",
-                "Anti-Money Laundering (AML)",
-                "Know Your Customer (KYC)",
-                "Sovereign Immunity Verification",
-                "Cross-Border Transaction Compliance"
-            },
-            DocumentHashes = new Dictionary<string, string>
-            {
-                ["dissolution_certificate"] = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"CERT-{fundType}-{amount}"))),
-                ["regulatory_approval"] = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"REG-{fundType}-{amount}"))),
-                ["audit_report"] = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"AUDIT-{fundType}-{amount}")))
-            }
-        };
+        // PRODUCTION: Audit trail creation requires real compliance database integration
+        _logger.LogError("PRODUCTION: CreateAuditTrail requires real compliance database integration for fund type {FundType}", fundType);
+        throw new InvalidOperationException(
+            $"Audit trail creation for fund type '{fundType}' requires real compliance database integration. " +
+            "No hardcoded audit trail data allowed in production.");
     }
 }
