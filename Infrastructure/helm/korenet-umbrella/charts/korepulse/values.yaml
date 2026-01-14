@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/korepulse
+  repository: korenetsacr.azurecr.io/korepulse
   pullPolicy: IfNotPresent
   tag: 7.7.7
 imagePullSecrets: []

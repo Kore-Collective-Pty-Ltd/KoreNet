@@ -1,7 +1,7 @@
 replicaCount: 3
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/auth
+  repository: korenetsacr.azurecr.io/auth
   pullPolicy: Always
   tag: "7.7.7"
 
