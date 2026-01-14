@@ -101,139 +101,82 @@ namespace KoreNet.API.Services
 
         public async Task<FundsMovementResult> ProcessFundsMovementAsync(FundsMovementRequest request)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-
-            var nostroManagement = await ProcessNostroManagementAsync(request);
-            var liquidityOptimization = await ProcessLiquidityOptimizationAsync(request);
-
-            return new FundsMovementResult
-            {
-                TransactionId = request.TransactionId,
-                Status = "APPROVED",
-                ApprovalWorkflow = request.ApprovalWorkflow,
-                NostroManagement = nostroManagement,
-                LiquidityOptimization = liquidityOptimization,
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+            // PRODUCTION: Funds movement requires real treasury/nostro management service integration
+            _logger.LogError("PRODUCTION: ProcessFundsMovementAsync requires real treasury service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Funds movement for transaction '{request.TransactionId}' requires real treasury/nostro management service integration. " +
+                "No simulated Status=APPROVED results allowed in production.");
         }
 
         public async Task<InstrumentValidationResult> ValidateInstrumentAsync(InstrumentValidationRequest request)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-
-            var validatedInstruments = new List<ValidatedInstrument>();
-
-            foreach (var instrument in request.Instruments)
-            {
-                var validation = await ValidateSingleInstrumentAsync(instrument);
-                validatedInstruments.Add(validation);
-            }
-
-            return new InstrumentValidationResult
-            {
-                TransactionId = request.TransactionId,
-                Status = "VALIDATED",
-                ValidatedInstruments = validatedInstruments,
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+            // PRODUCTION: Instrument validation requires real instrument registry/validation service integration
+            _logger.LogError("PRODUCTION: ValidateInstrumentAsync requires real instrument validation service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Instrument validation for transaction '{request.TransactionId}' requires real instrument registry/validation service integration. " +
+                "No simulated Status=VALIDATED results allowed in production.");
         }
 
         public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-
-            var jurisdictionResults = new List<JurisdictionResult>();
-
-            foreach (var jurisdiction in request.Jurisdictions)
-            {
-                var result = await ValidateJurisdictionAsync(jurisdiction, request);
-                jurisdictionResults.Add(result);
-            }
-
-            var overallCompliance = jurisdictionResults.All(j => j.IsCompliant);
-
-            return new ComplianceValidationResult
-            {
-                TransactionId = request.TransactionId,
-                IsCompliant = overallCompliance,
-                JurisdictionResults = jurisdictionResults.ToDictionary(j => j.Jurisdiction, j => (object)j),
-                ComplianceScore = jurisdictionResults.Average(j => j.ComplianceScore),
-                Timestamp = DateTime.UtcNow
-            };
+            // PRODUCTION: Compliance validation requires real AML/KYC/regulatory compliance service integration
+            _logger.LogError("PRODUCTION: ValidateComplianceAsync requires real compliance service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Compliance validation for transaction '{request.TransactionId}' requires real AML/KYC/regulatory compliance service integration. " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private async Task<string> ProcessNostroManagementAsync(FundsMovementRequest request)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-            return $"AUTO_BALANCED_{request.Currency}_NOSTRO_{DateTime.UtcNow:yyyyMMddHHmmss}";
+            // PRODUCTION: Nostro management requires real correspondent banking service integration
+            _logger.LogError("PRODUCTION: ProcessNostroManagementAsync requires real nostro management service integration");
+            throw new InvalidOperationException(
+                "Nostro management requires real correspondent banking service integration. " +
+                "No simulated nostro balance strings allowed in production.");
         }
 
         private async Task<string> ProcessLiquidityOptimizationAsync(FundsMovementRequest request)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-            return $"QUANTUM_LIQUIDITY_ENGINE_{request.Amount}_{request.Currency}";
+            // PRODUCTION: Liquidity optimization requires real treasury/liquidity management service integration
+            _logger.LogError("PRODUCTION: ProcessLiquidityOptimizationAsync requires real liquidity management service integration");
+            throw new InvalidOperationException(
+                "Liquidity optimization requires real treasury/liquidity management service integration. " +
+                "No simulated liquidity strings allowed in production.");
         }
 
         private async Task<ValidatedInstrument> ValidateSingleInstrumentAsync(string instrument)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-
-            var instrumentType = DetermineInstrumentType(instrument);
-            var isValid = await ValidateInstrumentTypeAsync(instrumentType, instrument);
-
-            return new ValidatedInstrument
-            {
-                Instrument = instrument,
-                Type = instrumentType,
-                IsValid = isValid,
-                ValidationMethod = GetValidationMethod(instrumentType),
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+            // PRODUCTION: Single instrument validation requires real instrument registry service integration
+            _logger.LogError("PRODUCTION: ValidateSingleInstrumentAsync requires real instrument validation service integration for instrument {Instrument}", instrument);
+            throw new InvalidOperationException(
+                $"Single instrument validation for '{instrument}' requires real instrument registry service integration. " +
+                "No simulated IsValid results allowed in production.");
         }
 
         private async Task<JurisdictionResult> ValidateJurisdictionAsync(string jurisdiction, ComplianceValidationRequest request)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-
-            var complianceScore = jurisdiction switch
-            {
-                "FATF_Quantum" => 0.999,
-                "UCC_AutoFile" => 0.998,
-                "Tax_Treaty_Validation" => 0.997,
-                _ => 0.995
-            };
-
-            return new JurisdictionResult
-            {
-                Jurisdiction = jurisdiction,
-                IsCompliant = complianceScore >= 0.95,
-                ComplianceScore = complianceScore,
-                ValidationMethod = "Quantum_Pattern_Matching",
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+            // PRODUCTION: Jurisdiction validation requires real regulatory compliance service integration
+            _logger.LogError("PRODUCTION: ValidateJurisdictionAsync requires real regulatory compliance service integration for jurisdiction {Jurisdiction}", jurisdiction);
+            throw new InvalidOperationException(
+                $"Jurisdiction validation for '{jurisdiction}' requires real regulatory compliance service integration. " +
+                "No simulated compliance scores allowed in production.");
         }
 
         private async Task<string> GenerateQuantumReceiptAsync(string transactionId, QuantumPostmanRequest request)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-
-            var receiptData = new
-            {
-                transactionId,
-                quantumSignature = $"ENTANGLED_CONFIRMATION_{transactionId}",
-                blockHash = $"QUANTUM_BLOCK_{DateTime.UtcNow.Ticks}",
-                entanglementProof = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
-            };
-
-            return JsonSerializer.Serialize(receiptData);
+            // PRODUCTION: Quantum receipt generation requires real quantum signing/HSM service integration
+            _logger.LogError("PRODUCTION: GenerateQuantumReceiptAsync requires real quantum signing service integration for transaction {TransactionId}", transactionId);
+            throw new InvalidOperationException(
+                $"Quantum receipt generation for transaction '{transactionId}' requires real quantum signing/HSM service integration. " +
+                "No simulated quantum signatures or block hashes allowed in production.");
         }
 
         private string DetermineInstrumentType(string instrument)
@@ -248,9 +191,12 @@ namespace KoreNet.API.Services
 
         private async Task<bool> ValidateInstrumentTypeAsync(string instrumentType, string instrument)
         {
-            // PRODUCTION: Real quantum postman operation via service
             await Task.CompletedTask;
-            return instrumentType != "UNKNOWN";
+            // PRODUCTION: Instrument type validation requires real instrument registry service integration
+            _logger.LogError("PRODUCTION: ValidateInstrumentTypeAsync requires real instrument registry service integration for type {InstrumentType}", instrumentType);
+            throw new InvalidOperationException(
+                $"Instrument type validation for '{instrumentType}' requires real instrument registry service integration. " +
+                "No simulated validation results allowed in production.");
         }
 
         private string GetValidationMethod(string instrumentType)
