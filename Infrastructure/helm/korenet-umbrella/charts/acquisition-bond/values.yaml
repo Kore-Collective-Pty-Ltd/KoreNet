@@ -2,7 +2,7 @@
 replicaCount: 3
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/acquisition-bond
+  repository: korenetsacr.azurecr.io/acquisition-bond
   pullPolicy: Always
   tag: "7.7.7"
 
