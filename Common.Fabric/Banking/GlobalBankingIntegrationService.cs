@@ -501,7 +501,7 @@ namespace Common.Fabric.Banking
             // PRODUCTION: Mainframe legacy call requires real 3270 terminal emulation integration
             throw new InvalidOperationException(
                 $"Mainframe legacy call requires real 3270 terminal emulation integration. " +
-                $"SystemId: {request.SystemId}. " +
+                $"SystemType: {request.SystemType}. " +
                 "No simulated IsSuccess=true responses allowed in production.");
         }
     }
@@ -517,7 +517,7 @@ namespace Common.Fabric.Banking
             // PRODUCTION: AS/400 legacy call requires real IBM i Access integration
             throw new InvalidOperationException(
                 $"AS/400 legacy call requires real IBM i Access integration. " +
-                $"SystemId: {request.SystemId}. " +
+                $"SystemType: {request.SystemType}. " +
                 "No simulated IsSuccess=true responses allowed in production.");
         }
     }
@@ -533,7 +533,7 @@ namespace Common.Fabric.Banking
             // PRODUCTION: COBOL legacy call requires real CICS/IMS transaction integration
             throw new InvalidOperationException(
                 $"COBOL legacy call requires real CICS/IMS transaction integration. " +
-                $"SystemId: {request.SystemId}. " +
+                $"SystemType: {request.SystemType}. " +
                 "No simulated IsSuccess=true responses allowed in production.");
         }
     }
@@ -549,7 +549,7 @@ namespace Common.Fabric.Banking
             // PRODUCTION: FTP legacy call requires real SFTP/FTPS file transfer integration
             throw new InvalidOperationException(
                 $"FTP legacy call requires real SFTP/FTPS file transfer integration. " +
-                $"SystemId: {request.SystemId}. " +
+                $"SystemType: {request.SystemType}. " +
                 "No simulated IsSuccess=true responses allowed in production.");
         }
     }
@@ -565,7 +565,7 @@ namespace Common.Fabric.Banking
             // PRODUCTION: Fixed-width legacy call requires real batch file processing integration
             throw new InvalidOperationException(
                 $"Fixed-width legacy call requires real batch file processing integration. " +
-                $"SystemId: {request.SystemId}. " +
+                $"SystemType: {request.SystemType}. " +
                 "No simulated IsSuccess=true responses allowed in production.");
         }
     }
@@ -581,7 +581,7 @@ namespace Common.Fabric.Banking
             // PRODUCTION: Generic legacy call requires real system-specific integration
             throw new InvalidOperationException(
                 $"Generic legacy call requires real system-specific integration. " +
-                $"SystemId: {request.SystemId}. " +
+                $"SystemType: {request.SystemType}. " +
                 "No simulated IsSuccess=true responses allowed in production.");
         }
     }
