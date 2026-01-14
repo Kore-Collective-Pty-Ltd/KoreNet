@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/uv
+  repository: korenetsacr.azurecr.io/uv
   pullPolicy: Always
   tag: "7.7.7"
 

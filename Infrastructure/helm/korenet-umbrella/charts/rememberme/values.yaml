@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/rememberme
+  repository: korenetsacr.azurecr.io/rememberme
   pullPolicy: Always
   tag: "7.7.7"
 

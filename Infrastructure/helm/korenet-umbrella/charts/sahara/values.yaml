@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/sahara
+  repository: korenetsacr.azurecr.io/sahara
   pullPolicy: Always
   tag: "7.7.7"
 
