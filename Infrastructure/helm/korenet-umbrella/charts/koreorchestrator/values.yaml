@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/orchestrator
+  repository: korenetsacr.azurecr.io/orchestrator
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets:

@@ -1,0 +1,58 @@
+{
+  "payment_id": "INV-009-BFJ-FNB",
+  "kore_id": "14012602/aebfef2f-7c6d-41f5-a5af-583f6c5d85b3",
+  "uetr": "5D9F87B2-0852-42AA-9115-2BEBF54DD0D0",
+  "trn": "PAY-20260114-8287",
+  "beneficiary": "BFJ Consulting",
+  "amount": 50000000.0,
+  "currency": "ZAR",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "account": "62749749795",
+  "execution_status": "COMPLETED",
+  "settlement_status": "ACSC",
+  "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
+  "monitoring_timestamp": "2026-01-14T11:32:32.605288+00:00",
+  "release_codes": {
+    "certificateHash": "07bcf0ffff51380ab8bdfb9b8327e2a9",
+    "settlementTransactionId": "KESF-20260114-2b8fd2c8a71b",
+    "releaseId": "REL-20260114110659-2C91B2B3",
+    "complianceCertificateNumber": "CC-20260114-da8d1256f1b7",
+    "primaryPID": "PID-P-ADF8B55A54A3",
+    "secondaryPID": "PID-S-18DAAC508DCF",
+    "verificationHash": "017c6e499e0360dbf0f22a9dc0a83957360eb8b70043851826ec3fe23c4bbd3d",
+    "escrowContractAddress": "0xe614d200957d4d6ca6fa3add0f61e5ec",
+    "blockchainAnchorHash": "a529d4cf6124c3716d095d5501eeb579444dfd4b586df403b589964d4dc323a4"
+  },
+  "visibility_status": "VISIBLE",
+  "spendable_status": "SPENDABLE",
+  "ledger_status": "POSTED",
+  "release_workflow": {
+    "status": "COMPLETED_VIA_AUTO_APPROVAL",
+    "note": "Release workflow completed via auto-approval mechanism",
+    "timestamp": "2026-01-14T11:32:32.680938+00:00"
+  },
+  "ull_broadcast": {
+    "status": "BROADCAST_COMPLETED",
+    "targets": [
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING",
+      "REGULATORY-AUTHORITIES",
+      "BANKING-PARTNERS",
+      "CBDC-INTEGRATIONS",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "KoreLedger",
+      "KoreOracle",
+      "KoreOrchestrator"
+    ],
+    "broadcast_id": "0763defe79c57087",
+    "timestamp": "2026-01-14T11:32:32.749725+00:00"
+  }
+}
