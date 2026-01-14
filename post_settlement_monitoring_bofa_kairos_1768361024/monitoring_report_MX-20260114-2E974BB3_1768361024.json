@@ -1,0 +1,57 @@
+{
+  "reportId": "MON-E55A64F341FC",
+  "reportType": "POST_SETTLEMENT_MONITORING",
+  "generatedAt": "2026-01-14T03:23:44.996164+00:00",
+  "sessionId": 1768361024,
+  "transferSummary": {
+    "transferId": "MX-20260114-2E974BB3",
+    "koreId": "KORE-TXN-70A90F00-26011403",
+    "uetr": "4e5ca594-9f08-4b2c-b735-95d1edc1d90e",
+    "amount": 1000000000.0,
+    "currency": "USD",
+    "formattedAmount": "USD 1,000,000,000.00",
+    "beneficiary": "Kairos Solutions, Inc",
+    "beneficiaryAccount": "325187123637",
+    "beneficiaryRouting": "026009593",
+    "beneficiaryBank": "Bank of America, N.A."
+  },
+  "monitoringStatus": {
+    "coreLedgerState": "PENDING",
+    "koreLedgerState": "SYNCED",
+    "apoStatus": "VISIBLE",
+    "bankAckReceived": false,
+    "escalationTier": 0,
+    "slaDeadline": "2026-01-15T03:23:44.996164+00:00"
+  },
+  "criticalSignals": {
+    "ledger_progression_ok": false,
+    "no_duplication_ok": true,
+    "bank_acks_incrementing": false,
+    "error_buckets_clear": true,
+    "human_gates_paused": true,
+    "audit_artifacts_emitting": true,
+    "overall_status": "ATTENTION_REQUIRED"
+  },
+  "errorBuckets": {
+    "compliance_blocked": 0,
+    "schema_reject": 0,
+    "beneficiary_unmapped": 0,
+    "duplicate_detected": 0,
+    "timeout_errors": 0,
+    "fedwire_reject": 0,
+    "ofac_hold": 0
+  },
+  "auditStatus": {
+    "artifactsGenerated": 6,
+    "monitoringHash": "338643594e8a2a34ad6afa85f484609438e5f2b5cff411aff95f569f382eba1b"
+  },
+  "recommendations": [
+    "Monitor ledger progression - settlement pending",
+    "Await bank acknowledgment - may require follow-up"
+  ],
+  "lickAuthentication": {
+    "signature": "D26BC2EC7D159C6D473CBF55A4767FF3979FE704077BFC75D4CD5FB0274E36DA",
+    "variant": "MONITORING",
+    "status": "VERIFIED"
+  }
+}
