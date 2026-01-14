@@ -1,6 +1,6 @@
 # Sentinel Core Configuration
 # KoreNet Risk and Policy Triggering System
-# Version: 1.0
+# Version: 1.1 - Active Mode Enabled
 
 sentinel:
   version: 1
