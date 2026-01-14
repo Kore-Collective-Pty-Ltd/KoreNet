@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Interfaces;
@@ -59,223 +60,371 @@ namespace KoreNet.API.Orchestration.Adapters
         public async Task<OrchestrationResult> RouterAsync(RouterRequest request)
         {
             _logger.LogInformation("Processing Kore Router request");
-            return new OrchestrationResult { Success = true, Message = "Router processed successfully", Result = new { Service = "Router" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Router requires real service integration
+            throw new InvalidOperationException(
+                "Router requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> TreasuryAsync(TreasuryRequest request)
         {
             _logger.LogInformation("Processing Treasury request");
-            return new OrchestrationResult { Success = true, Message = "Treasury processed successfully", Result = new { Service = "Treasury" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Treasury requires real service integration
+            throw new InvalidOperationException(
+                "Treasury requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> GovernanceAsync(GovernanceRequest request)
         {
             _logger.LogInformation("Processing Governance request");
-            return new OrchestrationResult { Success = true, Message = "Governance processed successfully", Result = new { Service = "Governance" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Governance requires real service integration
+            throw new InvalidOperationException(
+                "Governance requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> ComplianceAsync(ComplianceRequest request)
         {
             _logger.LogInformation("Processing Compliance request");
-            return new OrchestrationResult { Success = true, Message = "Compliance processed successfully", Result = new { Service = "Compliance" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Compliance requires real service integration
+            throw new InvalidOperationException(
+                "Compliance requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KoreNowAsync(KoreNowRequest request)
         {
             _logger.LogInformation("Processing KoreNow request");
-            return new OrchestrationResult { Success = true, Message = "KoreNow processed successfully", Result = new { Service = "KoreNow" } };
+            await Task.CompletedTask;
+            // PRODUCTION: KoreNow requires real service integration
+            throw new InvalidOperationException(
+                "KoreNow requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KoreIdAsync(KoreIdRequest request)
         {
             _logger.LogInformation("Processing KoreId request");
-            return new OrchestrationResult { Success = true, Message = "KoreId processed successfully", Result = new { Service = "KoreId" } };
+            await Task.CompletedTask;
+            // PRODUCTION: KoreId requires real service integration
+            throw new InvalidOperationException(
+                "KoreId requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KorePulseAsync(KorePulseRequest request)
         {
             _logger.LogInformation("Processing KorePulse request");
-            return new OrchestrationResult { Success = true, Message = "KorePulse processed successfully", Result = new { Service = "KorePulse" } };
+            await Task.CompletedTask;
+            // PRODUCTION: KorePulse requires real service integration
+            throw new InvalidOperationException(
+                "KorePulse requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KoreHQAsync(KoreHQRequest request)
         {
             _logger.LogInformation("Processing KoreHQ request");
-            return new OrchestrationResult { Success = true, Message = "KoreHQ processed successfully", Result = new { Service = "KoreHQ" } };
+            await Task.CompletedTask;
+            // PRODUCTION: KoreHQ requires real service integration
+            throw new InvalidOperationException(
+                "KoreHQ requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> QuestAsync(QuestRequest request)
         {
             _logger.LogInformation("Processing Quest request");
-            return new OrchestrationResult { Success = true, Message = "Quest processed successfully", Result = new { Service = "Quest" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Quest requires real service integration
+            throw new InvalidOperationException(
+                "Quest requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> ITTAsync(ITTRequest request)
         {
             _logger.LogInformation("Processing ITT request");
-            return new OrchestrationResult { Success = true, Message = "ITT processed successfully", Result = new { Service = "ITT" } };
+            await Task.CompletedTask;
+            // PRODUCTION: ITT requires real service integration
+            throw new InvalidOperationException(
+                "ITT requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KIPAsync(KIPRequest request)
         {
             _logger.LogInformation("Processing KIP request");
-            return new OrchestrationResult { Success = true, Message = "KIP processed successfully", Result = new { Service = "KIP" } };
+            await Task.CompletedTask;
+            // PRODUCTION: KIP requires real service integration
+            throw new InvalidOperationException(
+                "KIP requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> SaharaAsync(SaharaRequest request)
         {
             _logger.LogInformation("Processing Sahara request");
-            return new OrchestrationResult { Success = true, Message = "Sahara processed successfully", Result = new { Service = "Sahara" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Sahara requires real service integration
+            throw new InvalidOperationException(
+                "Sahara requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> RRRAsync(RRRRequest request)
         {
             _logger.LogInformation("Processing RRR request");
-            return new OrchestrationResult { Success = true, Message = "RRR processed successfully", Result = new { Service = "RRR" } };
+            await Task.CompletedTask;
+            // PRODUCTION: RRR requires real service integration
+            throw new InvalidOperationException(
+                "RRR requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> SymbolicAsync(SymbolicRequest request)
         {
             _logger.LogInformation("Processing Symbolic request");
-            return new OrchestrationResult { Success = true, Message = "Symbolic processed successfully", Result = new { Service = "Symbolic" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Symbolic requires real service integration
+            throw new InvalidOperationException(
+                "Symbolic requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> PassportAsync(PassportRequest request)
         {
             _logger.LogInformation("Processing Passport request");
-            return new OrchestrationResult { Success = true, Message = "Passport processed successfully", Result = new { Service = "Passport" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Passport requires real service integration
+            throw new InvalidOperationException(
+                "Passport requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> SatelliteAsync(SatelliteRequest request)
         {
             _logger.LogInformation("Processing Satellite request");
-            return new OrchestrationResult { Success = true, Message = "Satellite processed successfully", Result = new { Service = "Satellite" } };
+            await Task.CompletedTask;
+            // PRODUCTION: Satellite requires real service integration
+            throw new InvalidOperationException(
+                "Satellite requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KoreNationAsync(KoreNationRequest request)
         {
             _logger.LogInformation("Processing KoreNation request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "KoreNation processed successfully", Result = new { Service = "KoreNation", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: KoreNation requires real service integration
+            throw new InvalidOperationException(
+                "KoreNation requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KoreSocietyAsync(KoreSocietyRequest request)
         {
             _logger.LogInformation("Processing KoreSociety request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true, Message = "KoreSociety processed successfully", Result = new { Service = "KoreSociety", Action = request.Action } };
+            await Task.CompletedTask;
+            // PRODUCTION: KoreSociety requires real service integration
+            throw new InvalidOperationException(
+                "KoreSociety requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KoreChainAsync(KoreChainRequest request)
         {
             _logger.LogInformation("Processing KoreChain request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "KoreChain processed successfully", Result = new { Service = "KoreChain", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: KoreChain requires real service integration
+            throw new InvalidOperationException(
+                "KoreChain requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> GlobalPassportAsync(GlobalPassportRequest request)
         {
             _logger.LogInformation("Processing GlobalPassport request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true, Message = "GlobalPassport processed successfully", Result = new { Service = "GlobalPassport", Action = request.Action } };
+            await Task.CompletedTask;
+            // PRODUCTION: GlobalPassport requires real service integration
+            throw new InvalidOperationException(
+                "GlobalPassport requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> SymbolicAdvancedAsync(SymbolicAdvancedRequest request)
         {
             _logger.LogInformation("Processing Symbolic Advanced request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "SymbolicAdvanced processed successfully", Result = new { Service = "SymbolicAdvanced", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: SymbolicAdvanced requires real service integration
+            throw new InvalidOperationException(
+                "SymbolicAdvanced requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> QuestAdvancedAsync(QuestAdvancedRequest request)
         {
             _logger.LogInformation("Processing Quest Advanced request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true, Message = "QuestAdvanced processed successfully", Result = new { Service = "QuestAdvanced", Action = request.Action } };
+            await Task.CompletedTask;
+            // PRODUCTION: QuestAdvanced requires real service integration
+            throw new InvalidOperationException(
+                "QuestAdvanced requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> OneKoreAsync(OneKoreRequest request)
         {
             _logger.LogInformation("Processing OneKore request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "OneKore processed successfully", Result = new { Service = "OneKore", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: OneKore requires real service integration
+            throw new InvalidOperationException(
+                "OneKore requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KoreHQAdvancedAsync(KoreHQAdvancedRequest request)
         {
             _logger.LogInformation("Processing KoreHQ Advanced request: {Command}", request.Command);
-            return new OrchestrationResult { Success = true, Message = "KoreHQAdvanced processed successfully", Result = new { Service = "KoreHQAdvanced", Command = request.Command } };
+            await Task.CompletedTask;
+            // PRODUCTION: KoreHQAdvanced requires real service integration
+            throw new InvalidOperationException(
+                "KoreHQAdvanced requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KESFAsync(KESFRequest request)
         {
             _logger.LogInformation("Processing KESF request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "KESF processed successfully", Result = new { Service = "KESF", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: KESF requires real service integration
+            throw new InvalidOperationException(
+                "KESF requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> OmniversalAsync(OmniversalRequest request)
         {
             _logger.LogInformation("Processing Omniversal request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true, Message = "Omniversal processed successfully", Result = new { Service = "Omniversal", Action = request.Action } };
+            await Task.CompletedTask;
+            // PRODUCTION: Omniversal requires real service integration
+            throw new InvalidOperationException(
+                "Omniversal requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> PortalAsync(PortalRequest request)
         {
             _logger.LogInformation("Processing Portal request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true, Message = "Portal processed successfully", Result = new { Service = "Portal", Action = request.Action } };
+            await Task.CompletedTask;
+            // PRODUCTION: Portal requires real service integration
+            throw new InvalidOperationException(
+                "Portal requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> ITTAdvancedAsync(ITTAdvancedRequest request)
         {
             _logger.LogInformation("Processing ITT Advanced request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "ITTAdvanced processed successfully", Result = new { Service = "ITTAdvanced", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: ITTAdvanced requires real service integration
+            throw new InvalidOperationException(
+                "ITTAdvanced requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KIPAdvancedAsync(KIPAdvancedRequest request)
         {
             _logger.LogInformation("Processing KIP Advanced request: {Workflow}", request.Workflow);
-            return new OrchestrationResult { Success = true, Message = "KIPAdvanced processed successfully", Result = new { Service = "KIPAdvanced", Workflow = request.Workflow } };
+            await Task.CompletedTask;
+            // PRODUCTION: KIPAdvanced requires real service integration
+            throw new InvalidOperationException(
+                "KIPAdvanced requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> SettlementAsync(SettlementRequest request)
         {
             _logger.LogInformation("Processing Settlement request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "Settlement processed successfully", Result = new { Service = "Settlement", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: Settlement requires real service integration
+            throw new InvalidOperationException(
+                "Settlement requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> ReleaseAsync(ReleaseRequest request)
         {
             _logger.LogInformation("Processing Release request: {Workflow}", request.Workflow);
-            return new OrchestrationResult { Success = true, Message = "Release processed successfully", Result = new { Service = "Release", Workflow = request.Workflow } };
+            await Task.CompletedTask;
+            // PRODUCTION: Release requires real service integration
+            throw new InvalidOperationException(
+                "Release requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> KIPResyncAsync(KIPResyncRequest request)
         {
             _logger.LogInformation("Processing KIP Resync request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true, Message = "KIPResync processed successfully", Result = new { Service = "KIPResync", Action = request.Action } };
+            await Task.CompletedTask;
+            // PRODUCTION: KIPResync requires real service integration
+            throw new InvalidOperationException(
+                "KIPResync requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> MASSAsync(MASSRequest request)
         {
             _logger.LogInformation("Processing MASS request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "MASS processed successfully", Result = new { Service = "MASS", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: MASS requires real service integration
+            throw new InvalidOperationException(
+                "MASS requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> GetBackAsync(GetBackRequest request)
         {
             _logger.LogInformation("Processing GetBack request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true, Message = "GetBack processed successfully", Result = new { Service = "GetBack", Action = request.Action } };
+            await Task.CompletedTask;
+            // PRODUCTION: GetBack requires real service integration
+            throw new InvalidOperationException(
+                "GetBack requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> AfriCommodityNexusAsync(AfriCommodityNexusRequest request)
         {
             _logger.LogInformation("Processing Afri-Commodity Nexus request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "AfriCommodityNexus processed successfully", Result = new { Service = "AfriCommodityNexus", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: AfriCommodityNexus requires real service integration
+            throw new InvalidOperationException(
+                "AfriCommodityNexus requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> SaharaSandAsync(SaharaSandRequest request)
         {
             _logger.LogInformation("Processing Sahara Sand request: {Route}", request.Route);
-            return new OrchestrationResult { Success = true, Message = "SaharaSand processed successfully", Result = new { Service = "SaharaSand", Route = request.Route } };
+            await Task.CompletedTask;
+            // PRODUCTION: SaharaSand requires real service integration
+            throw new InvalidOperationException(
+                "SaharaSand requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
         
         public async Task<OrchestrationResult> RRRAdvancedAsync(RRRAdvancedRequest request)
         {
             _logger.LogInformation("Processing RRR Advanced request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true, Message = "RRRAdvanced processed successfully", Result = new { Service = "RRRAdvanced", Operation = request.Operation } };
+            await Task.CompletedTask;
+            // PRODUCTION: RRRAdvanced requires real service integration
+            throw new InvalidOperationException(
+                "RRRAdvanced requires real service integration. " +
+                "No simulated Success=true responses allowed in production.");
         }
     }
     
