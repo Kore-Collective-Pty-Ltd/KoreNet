@@ -455,6 +455,9 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
     
+    // Sentinel Admin policy for Shadow Mode management and live-fire transition
+    options.AddPolicy("SentinelAdmin", p => p.RequireRole("sentinel.admin"));
+    
     options.AddPolicy("ZeroTrust", policy =>
     {
         policy.RequireAuthenticatedUser();
