@@ -155,31 +155,31 @@ public class KoreNetController : ControllerBase
 
     private async Task<bool> ValidateZKProofAsync(string circuitId, decimal[]? publicInputs, byte[]? proof)
     {
-        // PRODUCTION: Real KoreNet operation via service
         await Task.CompletedTask;
-        return proof != null && proof.Length > 0 && publicInputs != null && publicInputs.Length > 0;
+        // PRODUCTION: ZK proof validation requires real ZKP verification service (Groth16, PLONK, etc.)
+        _logger.LogError("PRODUCTION: ValidateZKProofAsync requires real ZKP verification service for circuit {CircuitId}", circuitId);
+        throw new InvalidOperationException(
+            $"ZK proof validation for circuit '{circuitId}' requires real ZKP verification service (Groth16, PLONK, etc.). " +
+            "No simple null/length checks allowed in production.");
     }
 
     private Task<string> AnchorResultAsync(bool isValid, string circuitId)
     {
-        using var sha256 = SHA256.Create();
-        var data = Encoding.UTF8.GetBytes($"{circuitId}:{isValid}:{DateTime.UtcNow:O}");
-        var hash = sha256.ComputeHash(data);
-        
-        return Task.FromResult(Convert.ToHexString(hash));
+        // PRODUCTION: Result anchoring requires real blockchain anchoring service
+        _logger.LogError("PRODUCTION: AnchorResultAsync requires real blockchain anchoring service for circuit {CircuitId}", circuitId);
+        throw new InvalidOperationException(
+            $"Result anchoring for circuit '{circuitId}' requires real blockchain anchoring service. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<FormulaExecutionResult> ExecuteInSecureEnclaveAsync(string formulaId, Dictionary<string, object>? parameters)
     {
-        // PRODUCTION: Real KoreNet operation via service
         await Task.CompletedTask;
-        
-        return new FormulaExecutionResult
-        {
-            Output = new { result = "computed_value", timestamp = DateTime.UtcNow },
-            Proof = Convert.ToBase64String(Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("ZKP_PROOF_DATA") ?? "zkp_proof_data")),
-            AuditId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_AUDIT_ID"), out var auditId) ? auditId.ToString() : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_AUDIT_ID"), out var fallbackAuditId) ? fallbackAuditId.ToString() : new Guid("55555555-6666-7777-8888-999999999999").ToString()
-        };
+        // PRODUCTION: Secure enclave execution requires real SGX/TrustZone enclave integration
+        _logger.LogError("PRODUCTION: ExecuteInSecureEnclaveAsync requires real SGX/TrustZone enclave integration for formula {FormulaId}", formulaId);
+        throw new InvalidOperationException(
+            $"Secure enclave execution for formula '{formulaId}' requires real SGX/TrustZone enclave integration. " +
+            "No environment variable proof data or hardcoded audit IDs allowed in production.");
     }
 }
 

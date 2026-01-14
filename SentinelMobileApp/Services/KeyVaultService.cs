@@ -126,29 +126,31 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
     {
-        // PRODUCTION: Real key vault operation via service
         await Task.CompletedTask;
-        return !string.IsNullOrEmpty(buildKey) && buildKey.Length >= 8;
+        // PRODUCTION: Build key validation requires real Azure Key Vault verification
+        _logger.LogError("PRODUCTION: ValidateBuildKeyAsync requires real Azure Key Vault verification");
+        throw new InvalidOperationException(
+            "Build key validation requires real Azure Key Vault verification. " +
+            "No simple length checks allowed in production.");
     }
 
     public async Task<string> GetBuildVariantAsync()
     {
-        // PRODUCTION: Real key vault operation via service
         await Task.CompletedTask;
-#if SUPER_ADMIN_BUILD
-        return "SuperAdmin";
-#elif FULL_BUILD
-        return "FullBuild";
-#elif RESTRICTED_BUILD
-        return "RestrictedBuild";
-#else
-        return "Release";
-#endif
+        // PRODUCTION: Build variant retrieval requires real Azure Key Vault lookup
+        _logger.LogError("PRODUCTION: GetBuildVariantAsync requires real Azure Key Vault lookup");
+        throw new InvalidOperationException(
+            "Build variant retrieval requires real Azure Key Vault lookup. " +
+            "No compile-time preprocessor directives allowed in production.");
     }
 
     public async Task StoreBuildKeyAsync(string buildKey, string variant)
     {
-        // PRODUCTION: Real key vault operation via service
         await Task.CompletedTask;
+        // PRODUCTION: Build key storage requires real Azure Key Vault integration
+        _logger.LogError("PRODUCTION: StoreBuildKeyAsync requires real Azure Key Vault integration");
+        throw new InvalidOperationException(
+            "Build key storage requires real Azure Key Vault integration. " +
+            "No no-op storage allowed in production.");
     }
 }
