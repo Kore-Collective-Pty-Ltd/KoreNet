@@ -1141,7 +1141,7 @@ namespace Common.Fabric.Services
         public List<string> Errors { get; set; } = new();
     }
 
-    public class EscalationResult
+    public class SentinelEscalationResult
     {
         public string EscalationId { get; set; } = string.Empty;
         public string TriggerId { get; set; } = string.Empty;
@@ -1153,7 +1153,7 @@ namespace Common.Fabric.Services
         public bool Success { get; set; }
     }
 
-    public class ReconciliationResult
+    public class SentinelReconciliationResult
     {
         public string ReconciliationId { get; set; } = string.Empty;
         public Guid KoreId { get; set; }
