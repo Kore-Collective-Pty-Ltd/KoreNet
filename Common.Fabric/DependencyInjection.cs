@@ -495,6 +495,13 @@ namespace Common.Fabric
             services.AddScoped<IEscalationService, EscalationService>();
             services.AddScoped<ILedgerService, LedgerService>();
             services.AddScoped<IComplianceService, ComplianceService>();
+            
+            // Phase 4 Seal Service - Final phase of KoreNet Totality Execution
+            // Version 7.7.7 - Implements the Seal mechanism from Omega Prompt
+            // Responsibilities: Lock schemas, Lock invariants, Enable production monitoring,
+            // Generate execution checksum
+            // CRITICAL: Nothing is considered live without the checksum
+            services.AddScoped<IPhase4SealService, Phase4SealService>();
 
             return services;
         }
