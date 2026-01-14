@@ -285,9 +285,12 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new UniversalApiResponse { IsSuccess = true, RequestId = request.RequestId };
+            // PRODUCTION: SWIFT API execution requires real SWIFT Alliance gateway integration
+            throw new InvalidOperationException(
+                $"SWIFT API execution requires real SWIFT Alliance gateway integration. " +
+                $"RequestId: {request.RequestId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -310,9 +313,12 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new UniversalApiResponse { IsSuccess = true, RequestId = request.RequestId };
+            // PRODUCTION: SEPA API execution requires real SEPA clearing integration
+            throw new InvalidOperationException(
+                $"SEPA API execution requires real SEPA clearing integration. " +
+                $"RequestId: {request.RequestId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -335,9 +341,12 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new UniversalApiResponse { IsSuccess = true, RequestId = request.RequestId };
+            // PRODUCTION: Fedwire API execution requires real Federal Reserve integration
+            throw new InvalidOperationException(
+                $"Fedwire API execution requires real Federal Reserve integration. " +
+                $"RequestId: {request.RequestId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -360,9 +369,12 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new UniversalApiResponse { IsSuccess = true, RequestId = request.RequestId };
+            // PRODUCTION: CHAPS API execution requires real Bank of England RTGS integration
+            throw new InvalidOperationException(
+                $"CHAPS API execution requires real Bank of England RTGS integration. " +
+                $"RequestId: {request.RequestId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -385,9 +397,12 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new UniversalApiResponse { IsSuccess = true, RequestId = request.RequestId };
+            // PRODUCTION: RTP API execution requires real TCH RTP network integration
+            throw new InvalidOperationException(
+                $"RTP API execution requires real TCH RTP network integration. " +
+                $"RequestId: {request.RequestId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -410,9 +425,12 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new UniversalApiResponse { IsSuccess = true, RequestId = request.RequestId };
+            // PRODUCTION: Open Banking API execution requires real PSD2/Open Banking integration
+            throw new InvalidOperationException(
+                $"Open Banking API execution requires real PSD2/Open Banking integration. " +
+                $"RequestId: {request.RequestId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -435,9 +453,12 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new UniversalApiResponse { IsSuccess = true, RequestId = request.RequestId };
+            // PRODUCTION: ISO 20022 API execution requires real ISO 20022 message gateway integration
+            throw new InvalidOperationException(
+                $"ISO 20022 API execution requires real ISO 20022 message gateway integration. " +
+                $"RequestId: {request.RequestId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -460,9 +481,12 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new UniversalApiResponse { IsSuccess = true, RequestId = request.RequestId };
+            // PRODUCTION: Universal Banking API execution requires real banking gateway integration
+            throw new InvalidOperationException(
+                $"Universal Banking API execution requires real banking gateway integration. " +
+                $"RequestId: {request.RequestId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -473,9 +497,12 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new LegacySystemResponse { IsSuccess = true };
+            // PRODUCTION: Mainframe legacy call requires real 3270 terminal emulation integration
+            throw new InvalidOperationException(
+                $"Mainframe legacy call requires real 3270 terminal emulation integration. " +
+                $"SystemId: {request.SystemId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -486,9 +513,12 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new LegacySystemResponse { IsSuccess = true };
+            // PRODUCTION: AS/400 legacy call requires real IBM i Access integration
+            throw new InvalidOperationException(
+                $"AS/400 legacy call requires real IBM i Access integration. " +
+                $"SystemId: {request.SystemId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -499,9 +529,12 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new LegacySystemResponse { IsSuccess = true };
+            // PRODUCTION: COBOL legacy call requires real CICS/IMS transaction integration
+            throw new InvalidOperationException(
+                $"COBOL legacy call requires real CICS/IMS transaction integration. " +
+                $"SystemId: {request.SystemId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -512,9 +545,12 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new LegacySystemResponse { IsSuccess = true };
+            // PRODUCTION: FTP legacy call requires real SFTP/FTPS file transfer integration
+            throw new InvalidOperationException(
+                $"FTP legacy call requires real SFTP/FTPS file transfer integration. " +
+                $"SystemId: {request.SystemId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -525,9 +561,12 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new LegacySystemResponse { IsSuccess = true };
+            // PRODUCTION: Fixed-width legacy call requires real batch file processing integration
+            throw new InvalidOperationException(
+                $"Fixed-width legacy call requires real batch file processing integration. " +
+                $"SystemId: {request.SystemId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 
@@ -538,9 +577,12 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
             await Task.CompletedTask;
-            return new LegacySystemResponse { IsSuccess = true };
+            // PRODUCTION: Generic legacy call requires real system-specific integration
+            throw new InvalidOperationException(
+                $"Generic legacy call requires real system-specific integration. " +
+                $"SystemId: {request.SystemId}. " +
+                "No simulated IsSuccess=true responses allowed in production.");
         }
     }
 }
