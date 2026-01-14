@@ -1,0 +1,49 @@
+{
+  "monitoring_id": "PSM-MX-20260114-9BBF",
+  "transfer_id": "MX-20260114-9BBF",
+  "kore_id": "KORE-TXN-3CCD2CA7-EE06",
+  "uetr": "2033DFC6-0B94-4AE0-864D-015FC6D26B83",
+  "enabled": true,
+  "monitoring_start": "2026-01-14T03:40:08.982021+00:00",
+  "escalation_tiers": {
+    "tier_0_observation": {
+      "sla_hours": 24,
+      "status": "ACTIVE"
+    },
+    "tier_1_technical_nudge": {
+      "sla_hours": 48,
+      "status": "PENDING"
+    },
+    "tier_2_operations_escalation": {
+      "sla_hours": 72,
+      "status": "PENDING"
+    },
+    "tier_3_compliance_notice": {
+      "sla_hours": 120,
+      "status": "PENDING"
+    },
+    "tier_4_executive_notice": {
+      "sla_hours": 168,
+      "status": "PENDING"
+    },
+    "tier_5_regulatory_readiness": {
+      "sla_hours": null,
+      "status": "HUMAN_GATE",
+      "actor": "bryan@korenet.cloud"
+    }
+  },
+  "monitoring_signals": {
+    "ledger_progression": "MONITORING",
+    "no_duplication": "VERIFIED",
+    "bank_acks": "AWAITING",
+    "error_buckets": "CLEAR",
+    "human_gates": "NOT_TRIGGERED",
+    "audit_artifacts": "EMITTING"
+  },
+  "sentinel_config": {
+    "sla_check_interval_seconds": 60,
+    "batch_size": 100,
+    "outbox_dispatcher_interval_seconds": 30,
+    "max_retries": 3
+  }
+}
