@@ -4,7 +4,7 @@
 replicaCount: 3
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/koreone-card-issuance
+  repository: korenetsacr.azurecr.io/koreone-card-issuance
   tag: "7.7.7"
   pullPolicy: Always
 
