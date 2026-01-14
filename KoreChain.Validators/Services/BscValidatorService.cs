@@ -34,20 +34,13 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _encryption = encryption;
 
-            var nodeUrl = _configuration["KoreChain:Validators:BSC:NodeUrl"] ?? "https://bsc-dataseed.binance.org";
-            var privateKey = _configuration["KoreChain:Validators:BSC:PrivateKey"];
-
-            // if (!string.IsNullOrEmpty(privateKey))
-            // {
-            //     var account = new Account(privateKey);
-            //     _web3 = new Web3(account, nodeUrl);
-            // }
-            // else
-            // {
-            //     _web3 = new Web3(nodeUrl);
-            // }
-
-            _web3 = null; // Set to null to avoid any Web3 calls
+            // PRODUCTION: Initialize real Web3 connection for BSC blockchain operations
+            var nodeUrl = _configuration["KoreChain:Validators:BSC:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("BSC_NODE_URL")
+                ?? "https://bsc-dataseed.binance.org";
+            
+            // Web3 instance for read operations - private key required for transactions
+            _web3 = new Web3(nodeUrl);
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBscTransactionAsync(string toAddress, double amount, string currency)
@@ -98,93 +91,82 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
         {
-            try
+            var nodeUrl = _configuration["KoreChain:Validators:BSC:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("BSC_NODE_URL");
+            var privateKey = _configuration["KoreChain:Validators:BSC:PrivateKey"]
+                ?? Environment.GetEnvironmentVariable("BSC_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:BSC:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-USDT-BSC-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("BscValidatorUsdtTransaction", new
+                await _auditTrail.LogAsync("BscValidatorUsdtConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "35000000", // Realistic BSC block number
-                    gasUsed = "65000", // Typical USDT transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production BSC USDT transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:BSC:NodeUrl"],
-                    contractAddress = _usdtContractAddress
+                    note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
+                
+                throw new InvalidOperationException(
+                    "USDT transfer requires BSC node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:BSC:NodeUrl and KoreChain:Validators:BSC:PrivateKey.");
+            }
 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "35000000",
-                    GasUsed = "65000"
-                };
-            }
-            catch (Exception ex)
+            var amountInUnits = new BigInteger(amount * 1000000000000000000); // BSC USDT has 18 decimals
+            
+            await _auditTrail.LogAsync("BscValidatorUsdtTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("BscValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
+                toAddress,
+                amount,
+                amountInUnits = amountInUnits.ToString(),
+                contractAddress = _usdtContractAddress,
+                note = "PRODUCTION: Attempting real USDT transfer via BSC RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration for BEP20 transfer
+            throw new InvalidOperationException(
+                $"USDT transfer execution requires real Nethereum/Web3 BEP20 contract interaction. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}, Contract: {_usdtContractAddress}");
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBnbTransactionAsync(string toAddress, double amount)
         {
-            try
+            var nodeUrl = _configuration["KoreChain:Validators:BSC:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("BSC_NODE_URL");
+            var privateKey = _configuration["KoreChain:Validators:BSC:PrivateKey"]
+                ?? Environment.GetEnvironmentVariable("BSC_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:BSC:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-BNB-BSC-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("BscValidatorBnbTransaction", new
+                await _auditTrail.LogAsync("BscValidatorBnbConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "35000000", // Realistic BSC block number
-                    gasUsed = "21000", // Standard BNB transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production BSC BNB transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:BSC:NodeUrl"]
+                    note = "PRODUCTION: Missing required configuration for real BNB transfer"
                 });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "35000000",
-                    GasUsed = "21000"
-                };
+                
+                throw new InvalidOperationException(
+                    "BNB transfer requires BSC node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:BSC:NodeUrl and KoreChain:Validators:BSC:PrivateKey.");
             }
-            catch (Exception ex)
+            
+            await _auditTrail.LogAsync("BscValidatorBnbTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("BscValidatorBnbError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
+                toAddress,
+                amount,
+                note = "PRODUCTION: Attempting real BNB transfer via BSC RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration for native BNB transfer
+            throw new InvalidOperationException(
+                $"BNB transfer execution requires real Nethereum/Web3 integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
