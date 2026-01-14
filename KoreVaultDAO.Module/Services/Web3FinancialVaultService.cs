@@ -288,40 +288,32 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<PrepareResult> PrepareParticipantAsync(string participant, TwoPhaseCommitRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            var isReady = !participant.Contains("FAIL");
-
-            return new PrepareResult
-            {
-                Participant = participant,
-                IsReady = isReady,
-                PrepareTimestamp = DateTime.UtcNow,
-                Message = isReady ? "Prepared successfully" : "Preparation failed"
-            };
+            // PRODUCTION: Two-phase commit preparation requires real distributed transaction coordinator integration
+            _logger.LogError("PRODUCTION: PrepareParticipantAsync requires real distributed transaction coordinator integration for participant {Participant}", participant);
+            throw new InvalidOperationException(
+                $"Two-phase commit preparation for participant '{participant}' requires real distributed transaction coordinator integration. " +
+                "No simulated IsReady results allowed in production.");
         }
 
         private async Task<CommitResult> CommitParticipantAsync(string participant, TwoPhaseCommitRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return new CommitResult
-            {
-                Participant = participant,
-                IsCommitted = true,
-                CommitTimestamp = DateTime.UtcNow,
-                TransactionHash = await _encryption.GenerateHashAsync($"{participant}_{request.Operation}_{DateTime.UtcNow.Ticks}")
-            };
+            // PRODUCTION: Two-phase commit requires real distributed transaction coordinator integration
+            _logger.LogError("PRODUCTION: CommitParticipantAsync requires real distributed transaction coordinator integration for participant {Participant}", participant);
+            throw new InvalidOperationException(
+                $"Two-phase commit for participant '{participant}' requires real distributed transaction coordinator integration. " +
+                "No simulated IsCommitted=true or local hash generation allowed in production.");
         }
 
         private async Task AbortTransactionAsync(string transactionId, List<string> participants)
         {
             await _auditTrail.LogAsync("TransactionAborted", new { transactionId, participants });
-            foreach (var participant in participants)
-            {
-                // PRODUCTION: Real Web3 vault operation via service
-                await Task.CompletedTask;
-            }
+            // PRODUCTION: Transaction abort requires real distributed transaction coordinator integration
+            _logger.LogError("PRODUCTION: AbortTransactionAsync requires real distributed transaction coordinator integration for transaction {TransactionId}", transactionId);
+            throw new InvalidOperationException(
+                $"Transaction abort for '{transactionId}' requires real distributed transaction coordinator integration. " +
+                "No simulated abort operations allowed in production.");
         }
 
         private async Task<NodeSyncResult> SynchronizeNodeAsync(string node, LedgerSyncRequest request)
@@ -358,121 +350,92 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<(string Resolution, List<string> Steps)> ResolveBalanceMismatchAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return ("Balance reconciled using quantum atomic proof cascade", new List<string>
-            {
-                "Identified balance discrepancy across vault network",
-                "Applied quantum atomic proof cascade synchronization",
-                "Verified balance consistency using merkle tree validation",
-                "Updated all affected vault states atomically"
-            });
+            // PRODUCTION: Balance mismatch resolution requires real vault reconciliation service integration
+            _logger.LogError("PRODUCTION: ResolveBalanceMismatchAsync requires real vault reconciliation service integration");
+            throw new InvalidOperationException(
+                "Balance mismatch resolution requires real vault reconciliation service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveTransactionOrderingAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return ("Transaction ordering resolved using timestamp consensus", new List<string>
-            {
-                "Analyzed conflicting transaction timestamps",
-                "Applied BFT consensus algorithm",
-                "Established canonical transaction order",
-                "Updated ledger with resolved ordering"
-            });
+            // PRODUCTION: Transaction ordering resolution requires real BFT consensus service integration
+            _logger.LogError("PRODUCTION: ResolveTransactionOrderingAsync requires real BFT consensus service integration");
+            throw new InvalidOperationException(
+                "Transaction ordering resolution requires real BFT consensus service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveStateDivergenceAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return ("State divergence resolved using merkle tree comparison", new List<string>
-            {
-                "Detected state divergence across network nodes",
-                "Generated merkle tree snapshots for comparison",
-                "Identified divergent state transitions",
-                "Applied state reconciliation using quantum proofs",
-                "Synchronized all nodes to canonical state"
-            });
+            // PRODUCTION: State divergence resolution requires real merkle tree comparison service integration
+            _logger.LogError("PRODUCTION: ResolveStateDivergenceAsync requires real merkle tree comparison service integration");
+            throw new InvalidOperationException(
+                "State divergence resolution requires real merkle tree comparison service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveVaultSynchronizationAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return ("Vault synchronization conflict resolved using KoreTunnel-ZK protocol", new List<string>
-            {
-                "Identified vault synchronization conflicts",
-                "Applied KoreTunnel-ZK synchronization protocol",
-                "Verified vault state consistency",
-                "Updated satellite vault configurations"
-            });
+            // PRODUCTION: Vault synchronization resolution requires real KoreTunnel-ZK protocol integration
+            _logger.LogError("PRODUCTION: ResolveVaultSynchronizationAsync requires real KoreTunnel-ZK protocol integration");
+            throw new InvalidOperationException(
+                "Vault synchronization resolution requires real KoreTunnel-ZK protocol integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveRolePermissionConflictAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return ("Role permission conflict resolved using RBAC hierarchy", new List<string>
-            {
-                "Analyzed conflicting role permissions",
-                "Applied RBAC hierarchy resolution rules",
-                "Updated role permission matrix",
-                "Validated access control consistency"
-            });
+            // PRODUCTION: Role permission conflict resolution requires real RBAC service integration
+            _logger.LogError("PRODUCTION: ResolveRolePermissionConflictAsync requires real RBAC service integration");
+            throw new InvalidOperationException(
+                "Role permission conflict resolution requires real RBAC service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveGenericConflictAsync(ConflictResolutionRequest request)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return ("Generic conflict resolved using default resolution strategy", new List<string>
-            {
-                "Applied default conflict resolution algorithm",
-                "Logged conflict details for analysis",
-                "Implemented fallback resolution strategy"
-            });
+            // PRODUCTION: Generic conflict resolution requires real conflict resolution service integration
+            _logger.LogError("PRODUCTION: ResolveGenericConflictAsync requires real conflict resolution service integration");
+            throw new InvalidOperationException(
+                "Generic conflict resolution requires real conflict resolution service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<ValidationResult> ValidateUserRoleAsync(string userId, string role)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            var validRoles = new[] { "ADMIN", "AUDITOR", "OPERATOR", "READ_ONLY" };
-            var isValid = validRoles.Contains(role);
-
-            return new ValidationResult
-            {
-                IsValid = isValid,
-                Message = isValid ? $"User {userId} has valid role {role}" : $"Invalid role {role} for user {userId}"
-            };
+            // PRODUCTION: User role validation requires real RBAC/identity service integration
+            _logger.LogError("PRODUCTION: ValidateUserRoleAsync requires real RBAC/identity service integration for user {UserId}", userId);
+            throw new InvalidOperationException(
+                $"User role validation for '{userId}' requires real RBAC/identity service integration. " +
+                "No simulated IsValid results allowed in production.");
         }
 
         private async Task<ValidationResult> ValidateOperationPermissionAsync(string role, string operation)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            var permissions = GetRolePermissions(role);
-            var isValid = permissions.Contains(operation);
-
-            return new ValidationResult
-            {
-                IsValid = isValid,
-                Message = isValid ? $"Role {role} has permission for {operation}" : $"Role {role} lacks permission for {operation}"
-            };
+            // PRODUCTION: Operation permission validation requires real RBAC service integration
+            _logger.LogError("PRODUCTION: ValidateOperationPermissionAsync requires real RBAC service integration for role {Role} operation {Operation}", role, operation);
+            throw new InvalidOperationException(
+                $"Operation permission validation for role '{role}' operation '{operation}' requires real RBAC service integration. " +
+                "No simulated IsValid results allowed in production.");
         }
 
         private async Task<ValidationResult> ValidateVaultAccessAsync(string userId, string vaultId)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            var isValid = !string.IsNullOrEmpty(userId) && !string.IsNullOrEmpty(vaultId);
-
-            return new ValidationResult
-            {
-                IsValid = isValid,
-                Message = isValid ? $"User {userId} has access to vault {vaultId}" : "Invalid vault access configuration"
-            };
+            // PRODUCTION: Vault access validation requires real vault access control service integration
+            _logger.LogError("PRODUCTION: ValidateVaultAccessAsync requires real vault access control service integration for user {UserId} vault {VaultId}", userId, vaultId);
+            throw new InvalidOperationException(
+                $"Vault access validation for user '{userId}' vault '{vaultId}' requires real vault access control service integration. " +
+                "No simulated IsValid results allowed in production.");
         }
 
         private List<string> GetRolePermissions(string role)
@@ -489,60 +452,42 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<MasterVaultResult> InitializeMasterVaultAsync(string vaultId, string complianceFramework)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return new MasterVaultResult
-            {
-                VaultId = vaultId,
-                Type = "FinancialVault",
-                Specification = "RFC-8888",
-                ComplianceFramework = complianceFramework,
-                Status = "INITIALIZED",
-                InitializationTimestamp = DateTime.UtcNow
-            };
+            // PRODUCTION: Master vault initialization requires real Fabric.Data gRPC integration
+            _logger.LogError("PRODUCTION: InitializeMasterVaultAsync requires real Fabric.Data gRPC integration for vault {VaultId}", vaultId);
+            throw new InvalidOperationException(
+                $"Master vault initialization for '{vaultId}' requires real Fabric.Data gRPC integration. " +
+                "No simulated Status=INITIALIZED results allowed in production.");
         }
 
         private async Task<SatelliteVaultResult> InitializeSatelliteVaultAsync(SatelliteVaultConfig config, string masterVaultId)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return new SatelliteVaultResult
-            {
-                VaultId = config.VaultId,
-                MasterVaultId = masterVaultId,
-                SyncProtocol = "KoreTunnel-ZK",
-                Status = "SYNCHRONIZED",
-                InitializationTimestamp = DateTime.UtcNow
-            };
+            // PRODUCTION: Satellite vault initialization requires real KoreTunnel-ZK protocol integration
+            _logger.LogError("PRODUCTION: InitializeSatelliteVaultAsync requires real KoreTunnel-ZK protocol integration for vault {VaultId}", config.VaultId);
+            throw new InvalidOperationException(
+                $"Satellite vault initialization for '{config.VaultId}' requires real KoreTunnel-ZK protocol integration. " +
+                "No simulated Status=SYNCHRONIZED results allowed in production.");
         }
 
         private async Task<SyncProtocolResult> InitializeKoreTunnelZkSyncAsync(string networkId, MasterVaultResult master, List<SatelliteVaultResult> satellites)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return new SyncProtocolResult
-            {
-                Protocol = "KoreTunnel-ZK",
-                NetworkId = networkId,
-                MasterVaultId = master.VaultId,
-                SatelliteCount = satellites.Count,
-                SyncInterval = 0.3,
-                Status = "ACTIVE"
-            };
+            // PRODUCTION: KoreTunnel-ZK sync initialization requires real ZK protocol integration
+            _logger.LogError("PRODUCTION: InitializeKoreTunnelZkSyncAsync requires real ZK protocol integration for network {NetworkId}", networkId);
+            throw new InvalidOperationException(
+                $"KoreTunnel-ZK sync initialization for network '{networkId}' requires real ZK protocol integration. " +
+                "No simulated Status=ACTIVE results allowed in production.");
         }
 
         private async Task<PaymentChannelResult> InitializeInterVaultPaymentChannelsAsync(string networkId)
         {
-            // PRODUCTION: Real Web3 vault operation via service
             await Task.CompletedTask;
-            return new PaymentChannelResult
-            {
-                NetworkId = networkId,
-                Throughput = "5M TPS",
-                FinalityTime = 0.2,
-                ChannelCount = 10,
-                Status = "ACTIVE"
-            };
+            // PRODUCTION: Inter-vault payment channel initialization requires real payment channel service integration
+            _logger.LogError("PRODUCTION: InitializeInterVaultPaymentChannelsAsync requires real payment channel service integration for network {NetworkId}", networkId);
+            throw new InvalidOperationException(
+                $"Inter-vault payment channel initialization for network '{networkId}' requires real payment channel service integration. " +
+                "No simulated Status=ACTIVE or fake throughput results allowed in production.");
         }
     }
 
