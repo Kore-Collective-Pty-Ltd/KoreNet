@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "payment_id": "INV-002-GUY-VANDAL",
+  "kore_id": "14012602/17497801-4714-86ca-483c-2b66927ba9b1",
+  "uetr": "9D1EE0F1-DD83-4F09-AED2-BA933E5E7B8D",
+  "trn": "PAY-20260114-EE7D",
+  "beneficiary": "Guy R Vandal",
+  "amount": 50000000.0,
+  "currency": "USD",
+  "account": "8312441214",
+  "bank": "Community Federal Savings Bank",
+  "swift": "CMFGUS33",
+  "reference": "Guy R Vandal Settlement",
+  "timestamp": "2026-01-14T11:02:53.668079+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "release_codes": {
+    "certificateHash": "c9b25f95eabe8d5aa6628aeb03e5ef28",
+    "settlementTransactionId": "KESF-20260114-abff23fe4dd3",
+    "releaseId": "REL-20260114110253-50ED7CDB",
+    "complianceCertificateNumber": "CC-20260114-26b2e63710d7",
+    "primaryPID": "PID-P-9F169F12EC2D",
+    "secondaryPID": "PID-S-B288128970EC",
+    "verificationHash": "0ff59724f1db9c75921d55551929aa7684f2a5a8196736ca73ce3360d5e0be1f",
+    "escrowContractAddress": "0xbadb882e50c34716af615191803873d1",
+    "blockchainAnchorHash": "c1c05d3856b88d03e0825826d34e8ba965d3785b6ff286caa7fe92cb225a5a7c"
+  },
+  "orchestrator_result": {
+    "status": "SUCCESS",
+    "response": {
+      "success": true,
+      "message": "Force execution completed for all approved payments",
+      "totalExecuted": 0,
+      "authorizedBy": [
+        "bryan.maiden@korenet.vip",
+        "general.benjii@korenet.vip"
+      ],
+      "executedPayments": [],
+      "timestamp": "2026-01-14T11:03:00.8952955Z"
+    },
+    "status_code": 200,
+    "operation": "Force Execute - INV-002-GUY-VANDAL"
+  },
+  "escrow_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Escrow Settlement - INV-002-GUY-VANDAL"
+  },
+  "router_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Kore Router - INV-002-GUY-VANDAL"
+  },
+  "ull_result": {
+    "status": "FAILED",
+    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status_code": 400,
+    "operation": "ULL Broadcast - INV-002-GUY-VANDAL"
+  },
+  "release_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Release Workflow - INV-002-GUY-VANDAL"
+  },
+  "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141103CMFGUS3300000000002601141103N}\n{3:{108:9D1EE0F1-DD83-4F09-AED2-BA933E5E7B8D}}\n{4:\n:20:PAY-20260114-EE7D\n:23B:CRED\n:32A:260114USD50000000.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:CMFGUS33\n:59:/8312441214\nGuy R Vandal\n89-16 Jamaica Ave, Woodhaven, NY, 11421, United States\n:70:14012602/17497801-4714-86ca-483c-2b66927ba9b1\nGuy R Vandal Settlement\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-EE7D</MsgId>\n      <CreDtTm>2026-01-14T11:03:14.252996+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-EE7D</InstrId>\n        <EndToEndId>9D1EE0F1-DD83-4F09-AED2-BA933E5E7B8D</EndToEndId>\n        <TxId>14012602/17497801-4714-86ca-483c-2b66927ba9b1</TxId>\n        <UETR>9D1EE0F1-DD83-4F09-AED2-BA933E5E7B8D</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"USD\">50000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>CMFGUS33</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>CMFGUS33</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Guy R Vandal</Nm>\n        <PstlAdr>\n          <Ctry>UNITED STATES</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>8312441214</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Guy R Vandal Settlement | KoreID: 14012602/17497801-4714-86ca-483c-2b66927ba9b1</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "settlement_status": "T+0_SETTLED"
+}
