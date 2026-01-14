@@ -396,8 +396,11 @@ namespace LICK.Module.Services
                     amount = action.Amount,
                     description = action.Description
                 });
-                // PRODUCTION: Real liquidity pool operation via service
-                await Task.CompletedTask;
+                // PRODUCTION: Rebalancing action execution requires real liquidity pool smart contract integration
+                _logger.LogError("PRODUCTION: ExecuteRebalancingActionsAsync requires real liquidity pool smart contract integration for action {ActionType}", action.Type);
+                throw new InvalidOperationException(
+                    $"Rebalancing action '{action.Type}' requires real liquidity pool smart contract integration. " +
+                    "No simulated rebalancing actions allowed in production.");
             }
         }
 
