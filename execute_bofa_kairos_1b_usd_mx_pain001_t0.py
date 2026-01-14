@@ -614,7 +614,7 @@ def build_mt103_message(
 {KORE_COLLECTIVE_NAME}
 KoreNet Primary Settlement Node
 Reference: {TRANSFER_CONFIG['reference']}
-:52A:{KORENET_SOURCE['swift_code']}
+:52A:ABORNETVXXX
 :53A:KORENETVXXX
 :57A:{BENEFICIARY['swift_code']}
 :59:/{BENEFICIARY['account_number']}
