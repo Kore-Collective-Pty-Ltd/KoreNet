@@ -121,7 +121,7 @@ namespace Common.Fabric.Services
         public bool LockAllInvariants { get; set; } = true;
     }
 
-    public class InvariantLockResult
+    public class Phase4InvariantLockResult
     {
         public bool Success { get; set; }
         public int InvariantsLocked { get; set; }
@@ -174,7 +174,7 @@ namespace Common.Fabric.Services
         public bool IncludeConfigurationHashes { get; set; } = true;
     }
 
-    public class ExecutionChecksumResult
+    public class Phase4ExecutionChecksumResult
     {
         public bool Success { get; set; }
         public string ExecutionChecksum { get; set; } = string.Empty;
