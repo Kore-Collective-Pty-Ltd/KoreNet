@@ -265,7 +265,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     result.ImpairmentsDetected,
                     result.EnforcementActionsTriggered
                 });
-                result.LickSignature = await _lickSigner.SignAsync(lickPayload, LICK_VARIANT_VNEXTPLUS);
+                result.LickSignature = _lickSigner.Sign(lickPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 result.LickTimestamp = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("VNextPlus.EnforcementCycleCompleted", new
@@ -616,10 +616,10 @@ namespace Common.Fabric.Services.LedgerAssertion
                                 {
                                     KoreId = enforcement.KoreId,
                                     BankSwift = enforcement.BankSwift,
-                                    Amount = enforcement.Amount ?? 0,
+                                    Amount = enforcement.Amount,
                                     Currency = enforcement.Currency ?? "USD",
-                                    DemandType = "SLA_BREACH",
-                                    Urgency = "HIGH"
+                                    DemandReason = "SLA_BREACH - Automatic escalation due to posting delay",
+                                    IssuedBy = "VNextPlusOrchestrator"
                                 }, ct);
 
                             if (postingDemandResult.Success)
@@ -652,7 +652,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 
                 // Monitor SLA compliance
                 var slaResult = await _sentinelService.MonitorSlaComplianceAsync(1000, ct);
-                result.SlaBreachesDetected = slaResult?.SlaBreachCount ?? 0;
+                result.SlaBreachesDetected = slaResult?.SlaBreachedActions ?? 0;
 
                 result.Success = true;
 
@@ -732,7 +732,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     preparedAt = DateTime.UtcNow,
                     evidenceHash = ComputeHash(submissionRecord.EvidenceBundleJson)
                 });
-                submissionRecord.LickSignature = await _lickSigner.SignAsync(lickPayload, LICK_VARIANT_VNEXTPLUS);
+                submissionRecord.LickSignature = _lickSigner.Sign(lickPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 submissionRecord.LickTimestamp = DateTime.UtcNow;
 
                 // Check if human gate required (Tier 5+)
@@ -937,7 +937,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     settlementRecord.TreasuryAssertionReference,
                     settlementRecord.CertificateHash
                 });
-                settlementRecord.LickSignature = await _lickSigner.SignAsync(lickPayload, LICK_VARIANT_VNEXTPLUS);
+                settlementRecord.LickSignature = _lickSigner.Sign(lickPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 settlementRecord.LickTimestamp = DateTime.UtcNow;
 
                 // Mirror settlement on both ledgers
@@ -1067,7 +1067,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     withdrawalRecord.WithdrawalInstructionReference,
                     withdrawalRecord.CountdownDeadline
                 });
-                withdrawalRecord.LickSignature = await _lickSigner.SignAsync(lickPayload, LICK_VARIANT_VNEXTPLUS);
+                withdrawalRecord.LickSignature = _lickSigner.Sign(lickPayload, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 withdrawalRecord.LickTimestamp = DateTime.UtcNow;
 
                 _withdrawalRecords[orchestrationId.ToString()] = withdrawalRecord;
@@ -1489,9 +1489,9 @@ namespace Common.Fabric.Services.LedgerAssertion
             };
         }
 
-        private WithdrawalInstruction GenerateWithdrawalInstruction(WithdrawalOrchestrationRecord record)
+        private VNextPlusWithdrawalInstruction GenerateWithdrawalInstruction(WithdrawalOrchestrationRecord record)
         {
-            return new WithdrawalInstruction
+            return new VNextPlusWithdrawalInstruction
             {
                 InstructionId = Guid.NewGuid(),
                 OrchestrationId = record.Id,
@@ -1899,7 +1899,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         public string LegalStatement { get; set; }
     }
 
-    public class WithdrawalInstruction
+    public class VNextPlusWithdrawalInstruction
     {
         public Guid InstructionId { get; set; }
         public Guid OrchestrationId { get; set; }
