@@ -30,6 +30,10 @@ ingress:
   enabled: true
   className: nginx
   hosts:
+    - host: sentinel.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
     - host: sentinel-enforce.korenet.cloud
       paths:
         - path: /
@@ -44,6 +48,7 @@ ingress:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
   tls:
     - hosts:
+        - sentinel.korenet.cloud
         - sentinel-enforce.korenet.cloud
         - enforcement.korenet.cloud
       secretName: korenetcloud
