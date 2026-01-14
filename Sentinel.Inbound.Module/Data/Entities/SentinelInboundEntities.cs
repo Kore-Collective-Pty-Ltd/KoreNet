@@ -921,3 +921,70 @@ public class SentinelShadowModeDetectionEntity
     [Column("created_at_utc")]
     public DateTime CreatedAtUtc { get; set; }
 }
+
+/// <summary>
+/// Stores Live-Fire enforcement state for Sentinel Phase B.
+/// Phase B: Live-Fire Enforcement - actual enforcement actions enabled after shadow mode exit criteria met.
+/// </summary>
+[Table("sentinel_live_fire_states")]
+public class SentinelLiveFireStateEntity
+{
+    [Key]
+    [Column("id")]
+    public long Id { get; set; }
+
+    [Required]
+    [Column("state_json")]
+    public string StateJson { get; set; } = "{}";
+
+    [Required]
+    [Column("updated_at_utc")]
+    public DateTime UpdatedAtUtc { get; set; }
+}
+
+/// <summary>
+/// Tracks Live-Fire enforcement actions taken or suppressed.
+/// Records whether each enforcement action was actually executed (Live-Fire) or just logged (Shadow).
+/// </summary>
+[Table("sentinel_live_fire_actions")]
+public class SentinelLiveFireActionEntity
+{
+    [Key]
+    [Column("id")]
+    public long Id { get; set; }
+
+    [Required]
+    [Column("action_id")]
+    [MaxLength(100)]
+    public string ActionId { get; set; } = string.Empty;
+
+    [Required]
+    [Column("incident_id")]
+    [MaxLength(100)]
+    public string IncidentId { get; set; } = string.Empty;
+
+    [Required]
+    [Column("escalation_level")]
+    public int EscalationLevel { get; set; }
+
+    [Required]
+    [Column("action_type")]
+    [MaxLength(100)]
+    public string ActionType { get; set; } = string.Empty;
+
+    [Required]
+    [Column("was_enforced")]
+    public bool WasEnforced { get; set; }
+
+    [Required]
+    [Column("mode")]
+    [MaxLength(50)]
+    public string Mode { get; set; } = "Shadow";
+
+    [Column("details")]
+    public string? Details { get; set; }
+
+    [Required]
+    [Column("created_at_utc")]
+    public DateTime CreatedAtUtc { get; set; }
+}
