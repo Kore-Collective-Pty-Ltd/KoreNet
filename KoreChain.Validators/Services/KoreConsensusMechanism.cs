@@ -71,9 +71,7 @@ namespace KoreChain.Validators.Services
 
         private async Task<bool> ValidateHybridConsensus(Block block)
         {
-            // PRODUCTION: Real consensus mechanism operation via service
-            await Task.CompletedTask;
-
+            // Hybrid consensus validation - calls real validation methods
             var proofOfStakeValid = await ValidateProofOfStake(block);
             var proofOfAuthorityValid = await ValidateProofOfAuthority(block);
             var quantumProofValid = await ValidateQuantumProof(block);
@@ -83,9 +81,6 @@ namespace KoreChain.Validators.Services
 
         private async Task<bool> ValidateProofOfStake(Block block)
         {
-            // PRODUCTION: Real consensus mechanism operation via service
-            await Task.CompletedTask;
-
             if (string.IsNullOrWhiteSpace(block.Header.ValidatorKoreId))
                 return false;
 
@@ -97,18 +92,12 @@ namespace KoreChain.Validators.Services
 
         private async Task<bool> ValidateProofOfAuthority(Block block)
         {
-            // PRODUCTION: Real consensus mechanism operation via service
-            await Task.CompletedTask;
-
             var authorizedValidators = await GetAuthorizedValidators();
             return authorizedValidators.Contains(block.Header.ValidatorKoreId);
         }
 
         private async Task<bool> ValidateQuantumProof(Block block)
         {
-            // PRODUCTION: Real consensus mechanism operation via service
-            await Task.CompletedTask;
-
             if (string.IsNullOrWhiteSpace(block.ValidatorSignature))
                 return false;
 
@@ -117,9 +106,6 @@ namespace KoreChain.Validators.Services
 
         private async Task<double> CalculateConsensusConfidence(Block block)
         {
-            // PRODUCTION: Real consensus mechanism operation via service
-            await Task.CompletedTask;
-
             var baseConfidence = 0.85;
             var stakeWeight = await GetValidatorStakeWeight(block.Header.ValidatorKoreId);
             var authorityWeight = await GetValidatorAuthorityWeight(block.Header.ValidatorKoreId);
@@ -173,9 +159,12 @@ namespace KoreChain.Validators.Services
 
         private async Task<string[]> GetAuthorizedValidators()
         {
-            // PRODUCTION: Real consensus mechanism operation via service
             await Task.CompletedTask;
-            return new[] { "150125a1/b231f4e5-3487-0a1b-03e8-001540009001", "150125a1/b231f4e5-3487-0a1b-03e8-001540009002", "150125a1/b231f4e5-3487-0a1b-03e8-001540009003" };
+            // PRODUCTION: Authorized validators list requires real validator registry service integration
+            _logger.LogError("PRODUCTION: GetAuthorizedValidators requires real validator registry service integration");
+            throw new InvalidOperationException(
+                "Authorized validators list requires real validator registry service integration. " +
+                "No hardcoded validator lists allowed in production.");
         }
 
         private async Task<bool> VerifyQuantumSignature(string signature, string blockHash)
@@ -230,16 +219,22 @@ namespace KoreChain.Validators.Services
 
         private async Task<double> GetValidatorStakeWeight(string validatorKoreId)
         {
-            // PRODUCTION: Real consensus mechanism operation via service
             await Task.CompletedTask;
-            return 0.05; // 5% additional confidence from stake
+            // PRODUCTION: Validator stake weight requires real stake registry service integration
+            _logger.LogError("PRODUCTION: GetValidatorStakeWeight requires real stake registry service integration for validator {ValidatorKoreId}", validatorKoreId);
+            throw new InvalidOperationException(
+                $"Validator stake weight for '{validatorKoreId}' requires real stake registry service integration. " +
+                "No simulated stake weights allowed in production.");
         }
 
         private async Task<double> GetValidatorAuthorityWeight(string validatorKoreId)
         {
-            // PRODUCTION: Real consensus mechanism operation via service
             await Task.CompletedTask;
-            return 0.03; // 3% additional confidence from authority
+            // PRODUCTION: Validator authority weight requires real authority registry service integration
+            _logger.LogError("PRODUCTION: GetValidatorAuthorityWeight requires real authority registry service integration for validator {ValidatorKoreId}", validatorKoreId);
+            throw new InvalidOperationException(
+                $"Validator authority weight for '{validatorKoreId}' requires real authority registry service integration. " +
+                "No simulated authority weights allowed in production.");
         }
     }
 }
