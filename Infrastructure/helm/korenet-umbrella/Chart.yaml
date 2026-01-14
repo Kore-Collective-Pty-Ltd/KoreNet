@@ -213,10 +213,7 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel-omniview"
     condition: sentinel-omniview.enabled
-  - name: sentinel-krpt-api
-    version: 7.7.7
-    repository: "file://./charts/sentinel-krpt-api"
-    condition: sentinel-krpt-api.enabled
+  # sentinel-krpt-api removed - env configuration issues (Not a table)
   - name: jpm
     version: 7.7.7
     repository: "file://./charts/jpm"
@@ -889,8 +886,4 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/forensic-pack"
     condition: forensic-pack.enabled
-  # Settlement Authority - DPE, BLEM, R-EPG, Sentinel Escalation, USA, FRNE, RAS, Dashboard, WCE
-  - name: settlement-authority
-    version: 7.7.7
-    repository: "file://./charts/settlement-authority"
-    condition: settlement-authority.enabled
+  # settlement-authority removed - env configuration issues (Not a table)
