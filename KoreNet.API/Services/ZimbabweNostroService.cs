@@ -107,27 +107,12 @@ namespace KoreNet.API.Services
 
         public async Task<ZimbabweSystemStatus> GetSystemStatusAsync()
         {
-            // PRODUCTION: Real Zimbabwe nostro operation via service
             await Task.CompletedTask;
-
-            return new ZimbabweSystemStatus
-            {
-                Status = "operational",
-                RbzConnected = true,
-                StandardCharteredConnected = true,
-                SadcNetworkStatus = "active",
-                DailyLimits = new Dictionary<string, double>
-                {
-                    ["USD"] = 2000000000,
-                    ["ZAR"] = 10000000000
-                },
-                TransactionLimits = new Dictionary<string, double>
-                {
-                    ["USD"] = 500000000,
-                    ["ZAR"] = 5000000000
-                },
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+            // PRODUCTION: System status requires real RBZ and Standard Chartered API health check integration
+            _logger.LogError("PRODUCTION: GetSystemStatusAsync requires real RBZ and Standard Chartered API health check integration");
+            throw new InvalidOperationException(
+                "Zimbabwe nostro system status requires real RBZ and Standard Chartered API health check integration. " +
+                "No simulated operational status allowed in production.");
         }
 
         private async Task<double> GetDailyTransferTotalAsync(string currency)
@@ -177,15 +162,12 @@ namespace KoreNet.API.Services
 
         private async Task<SettlementResult> ProcessStandardCharteredSettlementAsync(ZimbabweTransferRequest request)
         {
-            // PRODUCTION: Real Zimbabwe nostro operation via service
             await Task.CompletedTask;
-
-            return new SettlementResult
-            {
-                Reference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                Status = "SETTLED",
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+            // PRODUCTION: Standard Chartered settlement requires real Standard Chartered Zimbabwe API integration
+            _logger.LogError("PRODUCTION: ProcessStandardCharteredSettlementAsync requires real Standard Chartered Zimbabwe API integration for transfer {TransferId}", request.TransferId);
+            throw new InvalidOperationException(
+                $"Standard Chartered settlement for transfer '{request.TransferId}' requires real Standard Chartered Zimbabwe API integration. " +
+                "No simulated settlement results allowed in production.");
         }
 
         private string GenerateNostroAccountNumber(string currency)
