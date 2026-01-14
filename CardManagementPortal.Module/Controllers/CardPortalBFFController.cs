@@ -1821,8 +1821,15 @@ public class CardPortalBFFController : ControllerBase
             // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-{cardId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            // PRODUCTION: UV signature and Sentinel trace generation requires KoreIdService integration
+            // No Guid.NewGuid() allowed for production signatures/traces
+            throw new InvalidOperationException(
+                "UV signature and Sentinel trace generation requires KoreIdService integration. " +
+                "No Guid.NewGuid() allowed for production signatures/traces. " +
+                "Inject IKoreIdService and use GenerateKoreId(KoreIdType.Lick) for signatures.");
+#pragma warning disable CS0162 // Unreachable code detected
+            var uvSignature = "PRODUCTION_REQUIRED";
+            var sentinelTrace = "PRODUCTION_REQUIRED";
 
             return Ok(new
             {
