@@ -86,40 +86,12 @@ namespace LICK.Module.Services
 
         private async Task<List<string>> CheckArbitrageTriggers(DynamicPoolRequest request)
         {
-            // PRODUCTION: Real liquidity pool operation via service
             await Task.CompletedTask;
-
-            var triggers = new List<string>();
-
-            foreach (var vault in request.VaultBalances)
-            {
-                var vaultId = vault.Key;
-                var balance = vault.Value;
-
-                if (vaultId.Contains("EUR") && balance < 50000000000.0)
-                {
-                    triggers.Add($"EUR vault {vaultId} below minimum reserve");
-                }
-
-                if (vaultId.Contains("USD") && balance < 40000000000.0)
-                {
-                    triggers.Add($"USD vault {vaultId} below minimum reserve");
-                }
-
-                var imbalanceRatio = Math.Abs(balance - request.TotalDebits / request.VaultBalances.Count) / balance;
-                if (imbalanceRatio > 0.15)
-                {
-                    triggers.Add($"Vault {vaultId} liquidity imbalance > 15%");
-                }
-            }
-
-            var currentHour = DateTime.UtcNow.Hour;
-            if (currentHour >= 8 && currentHour <= 16)
-            {
-                triggers.Add("ECB FX window active - arbitrage opportunities available");
-            }
-
-            return triggers;
+            // PRODUCTION: Arbitrage trigger detection requires real market data feed integration
+            _logger.LogError("PRODUCTION: CheckArbitrageTriggers requires real market data feed integration (Bloomberg, Reuters, etc.)");
+            throw new InvalidOperationException(
+                "Arbitrage trigger detection requires real market data feed integration (Bloomberg, Reuters, etc.). " +
+                "No hardcoded threshold checks or time-based triggers allowed in production.");
         }
 
         public async Task<RebalancingResult> ExecuteRebalancingAsync(RebalancingRequest request)
