@@ -167,7 +167,14 @@ public class SovereignOnboardingService : ISovereignOnboardingService
                 DocumentCount = requiredDocuments.Length
             });
 
-            return await Task.FromResult(allPresent);
+            // PRODUCTION: Document validation requires real document verification service
+            if (!allPresent)
+            {
+                return false;
+            }
+            throw new InvalidOperationException(
+                "Document validation requires real document verification service integration. " +
+                "No simulated true validation results allowed in production.");
         }
         catch (Exception ex)
         {
@@ -192,7 +199,10 @@ public class SovereignOnboardingService : ISovereignOnboardingService
                 Timestamp = DateTime.UtcNow
             });
 
-            return await Task.FromResult(true);
+            // PRODUCTION: Whitelisting requires real whitelist service integration
+            throw new InvalidOperationException(
+                $"Whitelisting entity {entityId} requires real whitelist service integration. " +
+                "No simulated true whitelist results allowed in production.");
         }
         catch (Exception ex)
         {
