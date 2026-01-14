@@ -589,14 +589,21 @@ namespace Common.Fabric.ULL
         {
             _logger.LogInformation("Syncing all accounts");
             await Task.CompletedTask;
-            return new ULLAccountSyncResult { Success = true, AccountsSynced = 100, SyncedAt = DateTime.UtcNow };
+            // PRODUCTION: Account sync requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                "Account sync requires real Fabric.Data gRPC integration. " +
+                "No simulated AccountsSynced=100 results allowed in production.");
         }
 
         public async Task<ULLFinalSyncResult> ExecuteFinalSyncAsync(string operationId, CancellationToken ct = default)
         {
             _logger.LogInformation("Executing final sync for operation {OperationId}", operationId);
             await Task.CompletedTask;
-            return new ULLFinalSyncResult { Success = true, OperationId = operationId, FinalizedAt = DateTime.UtcNow };
+            // PRODUCTION: Final sync requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"Final sync requires real Fabric.Data gRPC integration. " +
+                $"OperationId: {operationId}. " +
+                "No simulated final sync results allowed in production.");
         }
     }
 
