@@ -20,7 +20,7 @@ replicaCount: 3
 
 # Image configuration
 image:
-  repository: korenetsacr.azurecr.io/korenet/jpm
+  repository: korenetsacr.azurecr.io/jpm
   tag: "7.7.7"
   pullPolicy: Always
 
