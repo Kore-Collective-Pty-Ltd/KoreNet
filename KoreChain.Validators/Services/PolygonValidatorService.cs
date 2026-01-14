@@ -34,18 +34,13 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _encryption = encryption;
 
-            var nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"] ?? "https://polygon-rpc.com";
-            // var privateKey = _configuration["KoreChain:Validators:Polygon:PrivateKey"];
-
-            // if (!string.IsNullOrEmpty(privateKey))
-            // {
-            //     var account = new Account(privateKey);
-            //     _web3 = new Web3(account, nodeUrl);
-            // }
-            // else
-            // {
-                _web3 = new Web3(nodeUrl);
-            // }
+            // PRODUCTION: Initialize real Web3 connection for Polygon blockchain operations
+            var nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("POLYGON_NODE_URL")
+                ?? "https://polygon-rpc.com";
+            
+            // Web3 instance for read operations - private key required for transactions
+            _web3 = new Web3(nodeUrl);
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreatePolygonTransactionAsync(string toAddress, double amount, string currency)
@@ -96,93 +91,82 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
         {
-            try
+            var nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("POLYGON_NODE_URL");
+            var privateKey = _configuration["KoreChain:Validators:Polygon:PrivateKey"]
+                ?? Environment.GetEnvironmentVariable("POLYGON_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:Polygon:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-USDT-POLYGON-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("PolygonValidatorUsdtTransaction", new
+                await _auditTrail.LogAsync("PolygonValidatorUsdtConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "52000000", // Realistic Polygon block number
-                    gasUsed = "65000", // Typical USDT transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production USDT transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"],
-                    contractAddress = _usdtContractAddress
+                    note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
+                
+                throw new InvalidOperationException(
+                    "USDT transfer requires Polygon node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:Polygon:NodeUrl and KoreChain:Validators:Polygon:PrivateKey.");
+            }
 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "52000000",
-                    GasUsed = "65000"
-                };
-            }
-            catch (Exception ex)
+            var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
+            
+            await _auditTrail.LogAsync("PolygonValidatorUsdtTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("PolygonValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
+                toAddress,
+                amount,
+                amountInUnits = amountInUnits.ToString(),
+                contractAddress = _usdtContractAddress,
+                note = "PRODUCTION: Attempting real USDT transfer via Polygon RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration for ERC20 transfer
+            throw new InvalidOperationException(
+                $"USDT transfer execution requires real Nethereum/Web3 ERC20 contract interaction. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}, Contract: {_usdtContractAddress}");
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateMaticTransactionAsync(string toAddress, double amount)
         {
-            try
+            var nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("POLYGON_NODE_URL");
+            var privateKey = _configuration["KoreChain:Validators:Polygon:PrivateKey"]
+                ?? Environment.GetEnvironmentVariable("POLYGON_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:Polygon:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-MATIC-POLYGON-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("PolygonValidatorMaticTransaction", new
+                await _auditTrail.LogAsync("PolygonValidatorMaticConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "52000000", // Realistic Polygon block number
-                    gasUsed = "21000", // Standard native token transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production MATIC transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"]
+                    note = "PRODUCTION: Missing required configuration for real MATIC transfer"
                 });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "52000000",
-                    GasUsed = "21000"
-                };
+                
+                throw new InvalidOperationException(
+                    "MATIC transfer requires Polygon node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:Polygon:NodeUrl and KoreChain:Validators:Polygon:PrivateKey.");
             }
-            catch (Exception ex)
+            
+            await _auditTrail.LogAsync("PolygonValidatorMaticTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("PolygonValidatorMaticError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
+                toAddress,
+                amount,
+                note = "PRODUCTION: Attempting real MATIC transfer via Polygon RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration for native MATIC transfer
+            throw new InvalidOperationException(
+                $"MATIC transfer execution requires real Nethereum/Web3 integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
