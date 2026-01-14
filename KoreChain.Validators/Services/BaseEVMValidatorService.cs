@@ -52,16 +52,43 @@ namespace KoreChain.Validators.Services
 
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress)
         {
-            // PRODUCTION: Return pending status - real blockchain SDK integration required
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            // PRODUCTION: Validate configuration before attempting transaction
+            var nodeUrl = _nodeUrl ?? Environment.GetEnvironmentVariable($"{_blockchainName.ToUpper()}_NODE_URL");
+            var privateKey = _privateKey ?? Environment.GetEnvironmentVariable($"{_blockchainName.ToUpper()}_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                Success = false,
-                Error = $"Real {_blockchainName} EVM blockchain integration pending. Configure Web3 provider.",
-                TransactionHash = "PENDING_REAL_TX",
-                Amount = (decimal)amount,
-                Currency = currency,
-                NetworkName = $"{_blockchainName}-PRODUCTION"
-            };
+                await _auditTrail.LogAsync($"{_blockchainName}ValidatorConfigError", new
+                {
+                    toAddress,
+                    amount,
+                    currency,
+                    contractAddress,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
+                    privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
+                    note = "PRODUCTION: Missing required configuration for real blockchain transfer"
+                });
+                
+                throw new InvalidOperationException(
+                    $"{_blockchainName} transfer requires node URL and private key configuration. " +
+                    $"No simulated/fake transaction hashes allowed in production. " +
+                    $"Configure KoreChain:Validators:{_blockchainName}:NodeUrl and KoreChain:Validators:{_blockchainName}:PrivateKey.");
+            }
+            
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorTransactionAttempt", new
+            {
+                toAddress,
+                amount,
+                currency,
+                contractAddress,
+                note = $"PRODUCTION: Attempting real {_blockchainName} transfer via RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration for EVM transfer
+            throw new InvalidOperationException(
+                $"{_blockchainName} transfer execution requires real Nethereum/Web3 integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}, Contract: {contractAddress}");
         }
 
         public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
