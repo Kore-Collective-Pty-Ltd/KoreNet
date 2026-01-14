@@ -20,44 +20,35 @@ public class ScriptRunnerService
         
         _logger.LogInformation("Executing deployment: {Template} to {Environment}", template, environment);
         
-        // PRODUCTION: Real script runner operation via service
         await Task.CompletedTask;
-        
-        return ProcessResult.Success(new 
-        { 
-            DeploymentId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_DEPLOYMENT_ID"), out var deploymentId) ? deploymentId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_DEPLOYMENT_ID"), out var fallbackDeploymentId) ? fallbackDeploymentId : new Guid("11111111-2222-3333-4444-555555555555"),
-            Template = template,
-            Environment = environment,
-            Status = "Deployed"
-        });
+        // PRODUCTION: Deployment execution requires real deployment service integration
+        _logger.LogError("PRODUCTION: ExecuteDeployment requires real deployment service integration for template {Template}", template);
+        throw new InvalidOperationException(
+            $"Deployment execution for template '{template}' to environment '{environment}' requires real deployment service integration. " +
+            "No simulated deployment results allowed in production.");
     }
 
     public async Task<ProcessResult> ExecuteBicepTemplate(string templatePath, Dictionary<string, object> parameters)
     {
         _logger.LogInformation("Executing Bicep template: {TemplatePath}", templatePath);
         
-        // PRODUCTION: Real script runner operation via service
         await Task.CompletedTask;
-        
-        return ProcessResult.Success(new 
-        { 
-            ResourceGroupId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_RESOURCE_GROUP_ID"), out var resourceGroupId) ? resourceGroupId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_RESOURCE_GROUP_ID"), out var fallbackResourceGroupId) ? fallbackResourceGroupId : new Guid("22222222-3333-4444-5555-666666666666"),
-            Resources = new[] { "KeyVault", "AKS", "ACR" }
-        });
+        // PRODUCTION: Bicep template execution requires real Azure Resource Manager integration
+        _logger.LogError("PRODUCTION: ExecuteBicepTemplate requires real Azure Resource Manager integration for template {TemplatePath}", templatePath);
+        throw new InvalidOperationException(
+            $"Bicep template execution for '{templatePath}' requires real Azure Resource Manager integration. " +
+            "No simulated resource deployment results allowed in production.");
     }
 
     public async Task<ProcessResult> ExecuteHelmChart(string chartName, string @namespace, Dictionary<string, object> values)
     {
         _logger.LogInformation("Deploying Helm chart: {ChartName} to namespace {Namespace}", chartName, @namespace);
         
-        // PRODUCTION: Real script runner operation via service
         await Task.CompletedTask;
-        
-        return ProcessResult.Success(new 
-        { 
-            ReleaseId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_RELEASE_ID"), out var releaseId) ? releaseId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_RELEASE_ID"), out var fallbackReleaseId) ? fallbackReleaseId : new Guid("33333333-4444-5555-6666-777777777777"),
-            Chart = chartName,
-            Namespace = @namespace
-        });
+        // PRODUCTION: Helm chart deployment requires real Kubernetes cluster integration
+        _logger.LogError("PRODUCTION: ExecuteHelmChart requires real Kubernetes cluster integration for chart {ChartName}", chartName);
+        throw new InvalidOperationException(
+            $"Helm chart deployment for '{chartName}' to namespace '{@namespace}' requires real Kubernetes cluster integration. " +
+            "No simulated Helm release results allowed in production.");
     }
 }
