@@ -1,7 +1,7 @@
 replicaCount: 3
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/settlement-authority
+  repository: korenetsacr.azurecr.io/settlement-authority
   pullPolicy: Always
   tag: "7.7.7"
 

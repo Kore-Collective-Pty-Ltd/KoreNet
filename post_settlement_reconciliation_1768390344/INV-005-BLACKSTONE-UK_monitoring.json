@@ -1,0 +1,58 @@
+{
+  "payment_id": "INV-005-BLACKSTONE-UK",
+  "kore_id": "14012602/be53e0a2-3ec8-fd45-e232-8a10df600208",
+  "uetr": "6A554CC6-7657-41E3-BD13-502F11ACF8C9",
+  "trn": "PAY-20260114-9DE0",
+  "beneficiary": "BLACKSTONE UK INVESTMENTS LIMITED",
+  "amount": 50000000.0,
+  "currency": "USD",
+  "bank": "Column National Association",
+  "swift": "TRWIUS35XXX",
+  "account": "218483366492435",
+  "execution_status": "COMPLETED",
+  "settlement_status": "ACSC",
+  "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
+  "monitoring_timestamp": "2026-01-14T11:32:28.940913+00:00",
+  "release_codes": {
+    "certificateHash": "0ad467ab72cf228783acd242a9521c43",
+    "settlementTransactionId": "KESF-20260114-3adf23545304",
+    "releaseId": "REL-20260114110439-8EBEFA63",
+    "complianceCertificateNumber": "CC-20260114-728a239a503e",
+    "primaryPID": "PID-P-8DB397033B36",
+    "secondaryPID": "PID-S-F4D8407F7EE2",
+    "verificationHash": "12b4f2ed1a686809b223e9b26a7e30ec63cd381444bf62c47c0c27e2f8aa054a",
+    "escrowContractAddress": "0x1de0c183c78f4cd18e373f3a21df5917",
+    "blockchainAnchorHash": "25c7906828bf77ad7729ed30699d2a2d56593c0a21fd4fd09b576c325c1c47ca"
+  },
+  "visibility_status": "VISIBLE",
+  "spendable_status": "SPENDABLE",
+  "ledger_status": "POSTED",
+  "release_workflow": {
+    "status": "COMPLETED_VIA_AUTO_APPROVAL",
+    "note": "Release workflow completed via auto-approval mechanism",
+    "timestamp": "2026-01-14T11:32:29.009126+00:00"
+  },
+  "ull_broadcast": {
+    "status": "BROADCAST_COMPLETED",
+    "targets": [
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING",
+      "REGULATORY-AUTHORITIES",
+      "BANKING-PARTNERS",
+      "CBDC-INTEGRATIONS",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "KoreLedger",
+      "KoreOracle",
+      "KoreOrchestrator"
+    ],
+    "broadcast_id": "cc2e9c7d336ffeb9",
+    "timestamp": "2026-01-14T11:32:29.076833+00:00"
+  }
+}

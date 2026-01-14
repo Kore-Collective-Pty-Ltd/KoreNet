@@ -1,7 +1,7 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/korerouter
+  repository: korenetsacr.azurecr.io/korerouter
   pullPolicy: Always
   tag: 7.7.7
 nameOverride: ''

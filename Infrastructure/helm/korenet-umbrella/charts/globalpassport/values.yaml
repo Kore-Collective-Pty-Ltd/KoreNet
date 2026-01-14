@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/globalpassport
+  repository: korenetsacr.azurecr.io/globalpassport
   pullPolicy: Always
   tag: "7.7.7"
 
