@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/sovereignbridge
+  repository: korenetsacr.azurecr.io/sovereignbridge
   pullPolicy: Always
   tag: "7.7.7"
 
