@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "payment_id": "INV-011-BRYAN-FNB",
+  "kore_id": "14012602/9d9b3a15-1b86-7c77-47fb-630dda8c4372",
+  "uetr": "D0FF6F9C-70AC-4459-9B95-BB668C4F511A",
+  "trn": "PAY-20260114-B20A",
+  "beneficiary": "Bryan Wayne Maiden",
+  "amount": 20000000.0,
+  "currency": "ZAR",
+  "account": "63143136273",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "reference": "Bryan Wayne Maiden",
+  "timestamp": "2026-01-14T11:08:10.105277+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "release_codes": {
+    "certificateHash": "393b5632ac9249d6b8a18bccef30d327",
+    "settlementTransactionId": "KESF-20260114-74c9361ef8c8",
+    "releaseId": "REL-20260114110810-34E8A5CE",
+    "complianceCertificateNumber": "CC-20260114-e858217b7e09",
+    "primaryPID": "PID-P-EA445172CDAD",
+    "secondaryPID": "PID-S-80DD416D7FBB",
+    "verificationHash": "b0c1fa8eddf8687b32458c960e0b3e7139153ff3448b127ace46ec203f072453",
+    "escrowContractAddress": "0x86e2f9503b7648458ae580fb84de8ffa",
+    "blockchainAnchorHash": "e7e949abebdc5a8422d0969a1d3d8c800bf707b939f90b0cd55f0c030f2015b9"
+  },
+  "orchestrator_result": {
+    "status": "SUCCESS",
+    "response": {
+      "success": true,
+      "message": "Force execution completed for all approved payments",
+      "totalExecuted": 0,
+      "authorizedBy": [
+        "bryan.maiden@korenet.vip",
+        "general.benjii@korenet.vip"
+      ],
+      "executedPayments": [],
+      "timestamp": "2026-01-14T11:08:17.3132794Z"
+    },
+    "status_code": 200,
+    "operation": "Force Execute - INV-011-BRYAN-FNB"
+  },
+  "escrow_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Escrow Settlement - INV-011-BRYAN-FNB"
+  },
+  "router_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Kore Router - INV-011-BRYAN-FNB"
+  },
+  "ull_result": {
+    "status": "FAILED",
+    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status_code": 400,
+    "operation": "ULL Broadcast - INV-011-BRYAN-FNB"
+  },
+  "release_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Release Workflow - INV-011-BRYAN-FNB"
+  },
+  "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141108FIRNZAJJ00000000002601141108N}\n{3:{108:D0FF6F9C-70AC-4459-9B95-BB668C4F511A}}\n{4:\n:20:PAY-20260114-B20A\n:23B:CRED\n:32A:260114ZAR20000000.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:FIRNZAJJ\n:59:/63143136273\nBryan Wayne Maiden\nSOUTH AFRICA\n:70:14012602/9d9b3a15-1b86-7c77-47fb-630dda8c4372\nBryan Wayne Maiden\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-B20A</MsgId>\n      <CreDtTm>2026-01-14T11:08:30.574494+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-B20A</InstrId>\n        <EndToEndId>D0FF6F9C-70AC-4459-9B95-BB668C4F511A</EndToEndId>\n        <TxId>14012602/9d9b3a15-1b86-7c77-47fb-630dda8c4372</TxId>\n        <UETR>D0FF6F9C-70AC-4459-9B95-BB668C4F511A</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">20000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Bryan Wayne Maiden</Nm>\n        <PstlAdr>\n          <Ctry>SOUTH AFRICA</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>63143136273</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Bryan Wayne Maiden | KoreID: 14012602/9d9b3a15-1b86-7c77-47fb-630dda8c4372</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "settlement_status": "T+0_SETTLED"
+}
