@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Sentinel.Inbound.Module.Services.LiveFire;
 using Sentinel.Inbound.Module.Services.ShadowMode;
 
 namespace Sentinel.Inbound.Module.Controllers;
@@ -19,15 +20,18 @@ public class ShadowModeController : ControllerBase
     private readonly ILogger<ShadowModeController> _logger;
     private readonly IShadowModeService _shadowModeService;
     private readonly IExitCriteriaDetector _exitCriteriaDetector;
+    private readonly ILiveFireEnforcementService _liveFireService;
 
     public ShadowModeController(
         ILogger<ShadowModeController> logger,
         IShadowModeService shadowModeService,
-        IExitCriteriaDetector exitCriteriaDetector)
+        IExitCriteriaDetector exitCriteriaDetector,
+        ILiveFireEnforcementService liveFireService)
     {
         _logger = logger;
         _shadowModeService = shadowModeService;
         _exitCriteriaDetector = exitCriteriaDetector;
+        _liveFireService = liveFireService;
     }
 
     /// <summary>
@@ -107,11 +111,19 @@ public class ShadowModeController : ControllerBase
     }
 
     /// <summary>
-    /// Transition from Shadow Mode to Live-Fire enforcement.
+    /// Transition from Shadow Mode to Live-Fire enforcement (Phase B).
     /// Requires all exit criteria to be met:
     /// - ACK-without-POST detected
     /// - Visibility mismatch logged
     /// - Spendability block without legal hold recorded
+    /// 
+    /// This enables actual enforcement actions after shadow mode validation.
+    /// Operating Philosophy (vNext+++):
+    /// - Banks do not define truth
+    /// - Posting is reconciliation not permission
+    /// - Silence is evidence
+    /// - Delay is liability
+    /// - Liquidity must move
     /// </summary>
     [HttpPost("transition-to-live-fire")]
     [ProducesResponseType(typeof(ShadowModeTransitionResult), 200)]
@@ -145,7 +157,34 @@ public class ShadowModeController : ControllerBase
             });
         }
 
-        return Ok(result);
+        var exitSummaryJson = result.ExitCriteriaSummary != null
+            ? System.Text.Json.JsonSerializer.Serialize(result.ExitCriteriaSummary)
+            : "Exit criteria met";
+
+        var liveFireEnabled = await _liveFireService.EnableLiveFireAsync(
+            request.AuthorizedBy,
+            exitSummaryJson,
+            ct);
+
+        if (!liveFireEnabled)
+        {
+            _logger.LogWarning("Live-Fire service was already enabled");
+        }
+
+        _logger.LogCritical(
+            "PHASE B LIVE-FIRE ENFORCEMENT ACTIVATED: AuthorizedBy={AuthorizedBy}, " +
+            "AllExitCriteriaMet=true, EnforcementEnabled=true",
+            request.AuthorizedBy);
+
+        return Ok(new
+        {
+            result.Success,
+            result.TransitionedAtUtc,
+            result.ExitCriteriaSummary,
+            result.LiveFireEnabled,
+            EnforcementMode = "LIVE_FIRE",
+            Message = "Phase B Live-Fire Enforcement is now active. All escalations will be enforced."
+        });
     }
 
     /// <summary>
