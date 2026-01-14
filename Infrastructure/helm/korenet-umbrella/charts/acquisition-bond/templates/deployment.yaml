@@ -43,7 +43,7 @@ spec:
           protocol: TCP
         env:
         {{- range $key, $value := .Values.env }}
-        - name: {{ $key }}
+        - name: {{ $key | quote }}
           value: {{ $value | quote }}
         {{- end }}
         - name: COSMOSDB_ACCOUNT_NAME
