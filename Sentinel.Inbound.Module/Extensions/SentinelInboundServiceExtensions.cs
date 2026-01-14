@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Sentinel.Inbound.Module.Config;
 using Sentinel.Inbound.Module.Data;
 using Sentinel.Inbound.Module.Services;
+using Sentinel.Inbound.Module.Services.LiveFire;
 using Sentinel.Inbound.Module.Services.ShadowMode;
 
 namespace Sentinel.Inbound.Module.Extensions;
@@ -52,6 +53,8 @@ public static class SentinelInboundServiceExtensions
         services.AddSingleton<IShadowModeEvidenceLogger, ShadowModeEvidenceLogger>();
         services.AddScoped<IExitCriteriaDetector, ExitCriteriaDetector>();
 
+        services.AddSingleton<ILiveFireEnforcementService, LiveFireEnforcementService>();
+
         services.AddHttpClient("SentinelWebhook", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(30);
@@ -91,6 +94,8 @@ public static class SentinelInboundServiceExtensions
         services.AddSingleton<IShadowModeService, ShadowModeService>();
         services.AddSingleton<IShadowModeEvidenceLogger, ShadowModeEvidenceLogger>();
         services.AddScoped<IExitCriteriaDetector, ExitCriteriaDetector>();
+
+        services.AddSingleton<ILiveFireEnforcementService, LiveFireEnforcementService>();
 
         services.AddHttpClient("SentinelWebhook", client =>
         {
