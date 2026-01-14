@@ -19,6 +19,7 @@ using Common.Fabric.KoreChain;
 using Common.Fabric.GAPA;
 using Common.Fabric.Services.Sentinel;
 using Common.Fabric.GBCC;
+using Common.Fabric.Services.LedgerAssertion;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -455,6 +456,18 @@ namespace Common.Fabric
 
             // Settlement Authority services are registered in Fabric.Data.DependencyInjection.AddFabricData()
             // See Fabric.Data/Services/SettlementAuthority/ for implementations
+
+            // KoreNet vNext+++ Enforcement Engines
+            // Version 7.7.7 - Sovereign Execution Mode
+            // 7 Core Engines: Ledger Truth, Shadow Ledger & Impairment Detection, Sentinel Enforcement,
+            // Automated Regulator Submission (ARS), Cross-Bank Pattern Exposure (CBPE),
+            // Treasury-to-Treasury Direct Settlement (TTDS), Pre-emptive Withdrawal Orchestration (PWO)
+            // Operating Philosophy: Banks do not define truth, Posting is reconciliation not permission,
+            // Silence is evidence, Delay is liability, Liquidity must move
+            services.AddScoped<ILedgerTruthDetectionService, LedgerTruthDetectionService>();
+            services.AddScoped<IShadowLedgerMappingService, ShadowLedgerMappingService>();
+            services.AddScoped<ISentinelEnforcementService, SentinelEnforcementService>();
+            services.AddScoped<IVNextPlusOrchestrator, VNextPlusOrchestrator>();
 
             return services;
         }
