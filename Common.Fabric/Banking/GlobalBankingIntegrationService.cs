@@ -233,6 +233,7 @@ namespace Common.Fabric.Banking
 
     public class LegacySystemRequest
     {
+        public string SystemId { get; set; } = string.Empty;
         public string SystemType { get; set; } = string.Empty;
         public string Operation { get; set; } = string.Empty;
         public byte[] RawData { get; set; } = Array.Empty<byte>();
