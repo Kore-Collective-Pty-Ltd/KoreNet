@@ -236,7 +236,7 @@ namespace Common.Fabric.Services
         }
 
         public async Task<ComplianceReportResult> GenerateComplianceReportAsync(
-            ComplianceReportRequest request,
+            ComplianceServiceReportRequest request,
             CancellationToken ct = default)
         {
             var result = new ComplianceReportResult

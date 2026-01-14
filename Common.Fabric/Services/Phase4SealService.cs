@@ -38,7 +38,7 @@ namespace Common.Fabric.Services
         /// <summary>
         /// Lock all invariants to prevent modifications.
         /// </summary>
-        Task<InvariantLockResult> LockInvariantsAsync(InvariantLockRequest request, CancellationToken ct = default);
+        Task<SealInvariantLockResult> LockInvariantsAsync(InvariantLockRequest request, CancellationToken ct = default);
 
         /// <summary>
         /// Enable production monitoring for all components.
@@ -48,7 +48,7 @@ namespace Common.Fabric.Services
         /// <summary>
         /// Generate the execution checksum that validates the entire deployment.
         /// </summary>
-        Task<ExecutionChecksumResult> GenerateExecutionChecksumAsync(ExecutionChecksumRequest request, CancellationToken ct = default);
+        Task<SealExecutionChecksumResult> GenerateExecutionChecksumAsync(ExecutionChecksumRequest request, CancellationToken ct = default);
 
         /// <summary>
         /// Verify an existing execution checksum.
@@ -87,9 +87,9 @@ namespace Common.Fabric.Services
         public DateTime SealedAt { get; set; }
         public string SealedBy { get; set; } = string.Empty;
         public SchemaLockResult? SchemaLockResult { get; set; }
-        public InvariantLockResult? InvariantLockResult { get; set; }
+        public SealInvariantLockResult? InvariantLockResult { get; set; }
         public MonitoringActivationResult? MonitoringResult { get; set; }
-        public ExecutionChecksumResult? ChecksumResult { get; set; }
+        public SealExecutionChecksumResult? ChecksumResult { get; set; }
         public List<string> Errors { get; set; } = new();
         public string Message { get; set; } = string.Empty;
     }
@@ -121,7 +121,7 @@ namespace Common.Fabric.Services
         public bool LockAllInvariants { get; set; } = true;
     }
 
-    public class Phase4InvariantLockResult
+    public class SealInvariantLockResult
     {
         public bool Success { get; set; }
         public int InvariantsLocked { get; set; }
@@ -174,7 +174,7 @@ namespace Common.Fabric.Services
         public bool IncludeConfigurationHashes { get; set; } = true;
     }
 
-    public class Phase4ExecutionChecksumResult
+    public class SealExecutionChecksumResult
     {
         public bool Success { get; set; }
         public string ExecutionChecksum { get; set; } = string.Empty;
@@ -457,11 +457,11 @@ namespace Common.Fabric.Services
             return await Task.FromResult(result);
         }
 
-        public async Task<InvariantLockResult> LockInvariantsAsync(InvariantLockRequest request, CancellationToken ct = default)
+        public async Task<SealInvariantLockResult> LockInvariantsAsync(InvariantLockRequest request, CancellationToken ct = default)
         {
             _logger.LogInformation("Phase 4 Seal: Locking invariants by {LockedBy}", request.LockedBy);
 
-            var result = new InvariantLockResult
+            var result = new SealInvariantLockResult
             {
                 LockedAt = DateTime.UtcNow,
                 LockedBy = request.LockedBy
@@ -581,11 +581,11 @@ namespace Common.Fabric.Services
             return await Task.FromResult(result);
         }
 
-        public async Task<ExecutionChecksumResult> GenerateExecutionChecksumAsync(ExecutionChecksumRequest request, CancellationToken ct = default)
+        public async Task<SealExecutionChecksumResult> GenerateExecutionChecksumAsync(ExecutionChecksumRequest request, CancellationToken ct = default)
         {
             _logger.LogInformation("Phase 4 Seal: Generating execution checksum by {GeneratedBy}", request.GeneratedBy);
 
-            var result = new ExecutionChecksumResult
+            var result = new SealExecutionChecksumResult
             {
                 GeneratedAt = DateTime.UtcNow,
                 GeneratedBy = request.GeneratedBy,
