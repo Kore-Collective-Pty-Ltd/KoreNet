@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-01-12T03:03:56.262185+00:00",
-    "total_isins": 82
+    "last_updated": "2026-01-14T05:55:59.836934+00:00",
+    "total_isins": 83
   },
   "isins": {
     "GB9BAFA78579": {
@@ -2873,6 +2873,48 @@
           "telephone": "+1-720-434-5188"
         },
         "custodian": null
+      }
+    },
+    "USE129E4DA52": {
+      "isin": "USE129E4DA52",
+      "coreledger_isin": "CLBK20260114EB1D25",
+      "registration_id": "ISIN-REG-391848DB7458",
+      "instrument_type": "SOVEREIGN_SURETY_BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kairos Solutions, Inc.",
+      "principal": 5000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-01-14T05:55:59.835398",
+      "maturity_date": "2036-01-12T05:55:59.835398",
+      "ncd_id": "SSB_1768370159_KAIROS_5B_USD",
+      "coreledger_ref": "CLBK202601141D86EF",
+      "deposit_reference": "CLR-SSB-5B-USD-KAIROS",
+      "registration_timestamp": "2026-01-14T05:55:59.836884+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "7e22bc0900bd90d3438d0e617b02850cf529ee4a59cd9133c9350d1d2cbcad82",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "bond_type": "SOVEREIGN_SURETY_BOND",
+        "callable_status": "IMMEDIATELY_CALLABLE",
+        "lloyds_wrap_percentage": 200,
+        "exchange_registrations": [
+          "BINANCE",
+          "OKX"
+        ],
+        "beneficiary_contact": "Michael Ma",
+        "beneficiary_address": "29 Strathmore, Ladera Ranch, CA 92694, United States",
+        "settlement_bank": "Bank of America",
+        "settlement_routing": "026009593",
+        "settlement_account": "325187123637"
       }
     }
   }
