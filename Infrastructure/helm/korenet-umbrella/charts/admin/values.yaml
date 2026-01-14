@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/controlcenter-backend
+  repository: korenetsacr.azurecr.io/controlcenter-backend
   pullPolicy: IfNotPresent
   tag: 7.7.7
 imagePullSecrets: []
