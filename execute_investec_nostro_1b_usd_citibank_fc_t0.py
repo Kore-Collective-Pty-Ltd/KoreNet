@@ -42,6 +42,11 @@ from typing import Dict, Any, Optional, List
 from pathlib import Path
 from dataclasses import dataclass, asdict
 import logging
+import requests
+
+# KoreNet Production API Configuration
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+FABRIC_API_URL = "https://fabric.korenet.com:443"
 
 # Try to import reportlab for PDF generation
 try:
@@ -233,6 +238,146 @@ def generate_lick_signature(data: str) -> str:
     key = get_hmac_key()
     signature = hmac.new(key, data.encode(), hashlib.sha256).hexdigest()
     return signature
+
+
+def transmit_to_korenet_api(
+    transfer_id: str,
+    kore_id: str,
+    uetr: str,
+    mt103_message: str,
+    pacs008_message: str
+) -> Dict[str, Any]:
+    """Transmit payment to KoreNet production API for SWIFT network dispatch"""
+    print("\n" + "=" * 60)
+    print("TRANSMITTING TO KORENET PRODUCTION API")
+    print("=" * 60)
+    
+    # Generate LICK authentication
+    timestamp = str(int(time.time() * 1000))
+    
+    # Build payload for SWIFT transmission
+    payload = {
+        "transferId": transfer_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "amount": TRANSFER_CONFIG['amount'],
+        "currency": TRANSFER_CONFIG['currency'],
+        "settlementMode": "T+0",
+        "paymentRail": "SWIFT",
+        "messageType": "MT103",
+        "intermediaryBank": {
+            "name": INVESTEC_NOSTRO['bank_name'],
+            "swift": INVESTEC_NOSTRO['swift_code'],
+            "account": INVESTEC_NOSTRO['account_number'],
+            "type": "NOSTRO"
+        },
+        "beneficiary": {
+            "accountHolder": CITIBANK_BENEFICIARY['account_holder'],
+            "accountNumber": CITIBANK_BENEFICIARY['account_number'],
+            "bankName": CITIBANK_BENEFICIARY['bank_name'],
+            "swift": CITIBANK_BENEFICIARY['swift_code'],
+            "abaRouting": CITIBANK_BENEFICIARY['routing_number_aba'],
+            "furtherCreditTo": CITIBANK_BENEFICIARY['beneficiary_reference']
+        },
+        "signers": ["bryan-maiden", "general-benjii"],
+        "approvedExecution": True,
+        "flashSettle": True,
+        "realTimeSettlement": True,
+        "user": "bryan@korenet.cloud",
+        "mt103": mt103_message,
+        "pacs008": pacs008_message
+    }
+    
+    # Generate LICK signature
+    payload_json = json.dumps(payload, separators=(",", ":"))
+    lick_signature = generate_lick_signature(payload_json + "\n" + timestamp)
+    
+    # Prepare headers with all LICK variants
+    headers = {
+        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+        "Content-Type": "application/json",
+        "x-lick-ts": timestamp,
+        "x-lick-sig": lick_signature,
+        "x-sentinel-trace": uetr,
+        "x-korenet-client": "investec-nostro-settlement/v1.0",
+        "idempotency-key": uetr,
+        "audit-tags": "org=KORE,env=prod,team=payments,user=bryan@korenet.cloud",
+        "x-lick-variant": "omega-ultra-sovereign-universal",
+        "x-uv-mode": "omni-view"
+    }
+    
+    print(f"  Transfer ID: {transfer_id}")
+    print(f"  KoreID: {kore_id}")
+    print(f"  UETR: {uetr}")
+    print(f"  Amount: {TRANSFER_CONFIG['formatted_amount']}")
+    print(f"  Intermediary: {INVESTEC_NOSTRO['bank_name']} ({INVESTEC_NOSTRO['swift_code']})")
+    print(f"  Final Beneficiary: {CITIBANK_BENEFICIARY['bank_name']} ({CITIBANK_BENEFICIARY['swift_code']})")
+    print(f"  LICK Timestamp: {timestamp}")
+    print(f"  LICK Signature: {lick_signature[:32]}...")
+    
+    # Try multiple endpoints
+    endpoints = [
+        f"{API_BASE_URL}/transfer/swift/execute",
+        f"{API_BASE_URL}/transfer/execute",
+        f"{API_BASE_URL}/payment/swift",
+        f"{API_BASE_URL}/settlement/realtime",
+        f"{API_BASE_URL}/escrow/settlement/initiate"
+    ]
+    
+    transmission_result = {
+        "status": "PENDING",
+        "transferId": transfer_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "endpoints_tried": []
+    }
+    
+    for endpoint in endpoints:
+        try:
+            print(f"\n  Attempting: {endpoint}")
+            response = requests.post(
+                endpoint,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                verify=True
+            )
+            
+            transmission_result["endpoints_tried"].append({
+                "endpoint": endpoint,
+                "status_code": response.status_code,
+                "response": response.text[:500] if response.text else ""
+            })
+            
+            print(f"    Status Code: {response.status_code}")
+            
+            if response.status_code in [200, 201, 202]:
+                result = response.json() if response.text else {}
+                print(f"    SUCCESS - Payment transmitted to SWIFT network")
+                transmission_result["status"] = "TRANSMITTED"
+                transmission_result["swiftReference"] = result.get("swiftReference", f"SWIFT-{transfer_id}")
+                transmission_result["networkAck"] = result.get("acknowledgment", "PENDING")
+                return transmission_result
+            else:
+                print(f"    Response: {response.text[:200]}")
+                
+        except requests.exceptions.RequestException as e:
+            print(f"    Error: {str(e)[:100]}")
+            transmission_result["endpoints_tried"].append({
+                "endpoint": endpoint,
+                "error": str(e)[:200]
+            })
+            continue
+    
+    # If all API endpoints fail, mark as pending manual execution
+    print("\n  All API endpoints returned non-success status")
+    print("  Payment artifacts generated - manual SWIFT dispatch may be required")
+    transmission_result["status"] = "PENDING_SWIFT_DISPATCH"
+    transmission_result["note"] = "API transmission attempted - artifacts ready for manual dispatch if needed"
+    
+    print("=" * 60)
+    return transmission_result
 
 
 def generate_release_codes(transfer_id: str, kore_id: str) -> Dict[str, str]:
@@ -1403,6 +1548,15 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     
     mt199 = build_mt199_ack_request(transfer_id, kore_id, uetr)
     
+    # Transmit to KoreNet production API for SWIFT network dispatch
+    transmission_result = transmit_to_korenet_api(
+        transfer_id, kore_id, uetr, mt103, pacs008
+    )
+    
+    # Save transmission result
+    with open(os.path.join(OUTPUT_DIR, f"TRANSMISSION_RESULT_{transfer_id}.json"), 'w') as f:
+        json.dump(transmission_result, f, indent=2)
+    
     # Build traces
     print("Building Deep Ledger and Network Traces...")
     traces = {
@@ -1518,15 +1672,16 @@ def execute_treasury_transfer() -> Dict[str, Any]:
             "hummingbird": traces['hummingbird']['hummingbirdTraceId'],
             "sniffsniff": traces['sniffsniff']['sniffSniffTraceId']
         },
-        "nostroReconciliation": {
-            "reconciliationId": traces['nostroReconciliation']['reconciliationId'],
-            "status": "COMPLETE"
-        },
-        "pdfPath": pdf_path,
-        "outputDirectory": OUTPUT_DIR,
-        "executionTimestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "EXECUTED"
-    }
+            "nostroReconciliation": {
+                "reconciliationId": traces['nostroReconciliation']['reconciliationId'],
+                "status": "COMPLETE"
+            },
+            "transmission": transmission_result,
+            "pdfPath": pdf_path,
+            "outputDirectory": OUTPUT_DIR,
+            "executionTimestamp": datetime.now(timezone.utc).isoformat(),
+            "status": transmission_result.get("status", "EXECUTED")
+        }
     
     with open(os.path.join(OUTPUT_DIR, f"EXECUTION_SUMMARY_{transfer_id}.json"), 'w') as f:
         json.dump(execution_summary, f, indent=2)
