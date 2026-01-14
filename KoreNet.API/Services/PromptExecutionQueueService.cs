@@ -192,30 +192,42 @@ namespace KoreNet.API.Services
 
         private async Task<object> ExecuteVaultOperationPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            // PRODUCTION: Real prompt execution queue operation via service
             await Task.CompletedTask;
-            return new { success = true, operation = "vault_operation" };
+            // PRODUCTION: Vault operation prompt requires real vault service integration
+            _logger.LogError("PRODUCTION: ExecuteVaultOperationPromptAsync requires real vault service integration for execution {ExecutionId}", request.ExecutionId);
+            throw new InvalidOperationException(
+                $"Vault operation prompt execution '{request.ExecutionId}' requires real vault service integration. " +
+                "No simulated vault operations allowed in production.");
         }
 
         private async Task<object> ExecuteTransferOperationPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            // PRODUCTION: Real prompt execution queue operation via service
             await Task.CompletedTask;
-            return new { success = true, operation = "transfer_operation" };
+            // PRODUCTION: Transfer operation prompt requires real transfer service integration
+            _logger.LogError("PRODUCTION: ExecuteTransferOperationPromptAsync requires real transfer service integration for execution {ExecutionId}", request.ExecutionId);
+            throw new InvalidOperationException(
+                $"Transfer operation prompt execution '{request.ExecutionId}' requires real transfer service integration. " +
+                "No simulated transfer operations allowed in production.");
         }
 
         private async Task<object> ExecuteComplianceCheckPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            // PRODUCTION: Real prompt execution queue operation via service
             await Task.CompletedTask;
-            return new { success = true, operation = "compliance_check" };
+            // PRODUCTION: Compliance check prompt requires real compliance service integration
+            _logger.LogError("PRODUCTION: ExecuteComplianceCheckPromptAsync requires real compliance service integration for execution {ExecutionId}", request.ExecutionId);
+            throw new InvalidOperationException(
+                $"Compliance check prompt execution '{request.ExecutionId}' requires real compliance service integration. " +
+                "No simulated compliance checks allowed in production.");
         }
 
         private async Task<object> ExecuteUserMigrationPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            // PRODUCTION: Real prompt execution queue operation via service
             await Task.CompletedTask;
-            return new { success = true, operation = "user_migration" };
+            // PRODUCTION: User migration prompt requires real migration service integration
+            _logger.LogError("PRODUCTION: ExecuteUserMigrationPromptAsync requires real migration service integration for execution {ExecutionId}", request.ExecutionId);
+            throw new InvalidOperationException(
+                $"User migration prompt execution '{request.ExecutionId}' requires real migration service integration. " +
+                "No simulated user migrations allowed in production.");
         }
 
         private AutoCorrectionResult ApplyAutoCorrection(PromptExecutionRequest request, Exception ex)
