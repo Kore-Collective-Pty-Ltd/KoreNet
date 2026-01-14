@@ -50,9 +50,12 @@ public class SARBGenesisService : ISARBGenesisService
     public async Task<SARBGenesisResult> GetSARBApprovalStatusAsync(string filingId)
     {
         _logger.LogInformation("Getting SARB approval status: {FilingId}", filingId);
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        return new SARBGenesisResult(true, filingId, new { status = "APPROVED" }, "SARB approval status: APPROVED");
+        // PRODUCTION: SARB approval status requires real SARB regulatory API integration
+        _logger.LogError("PRODUCTION: GetSARBApprovalStatusAsync requires real SARB regulatory API integration for filing {FilingId}", filingId);
+        throw new InvalidOperationException(
+            $"SARB approval status for filing '{filingId}' requires real SARB regulatory API integration. " +
+            "No simulated Status=APPROVED results allowed in production.");
     }
 
     public async Task<SARBGenesisResult> ValidateExchangeControlAsync(string transactionId, decimal amount, string currency)
