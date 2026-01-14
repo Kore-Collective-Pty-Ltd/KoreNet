@@ -60,7 +60,7 @@ public class SlaEngine : ISlaEngine
     {
         var slaMinutes = DetermineSlaMinutes(hints);
         var slaDueAtUtc = armedAtUtc.AddMinutes(slaMinutes);
-        
+
         _logger.LogInformation(
             "SLA due time calculated: Armed at {ArmedAt}, Due at {DueAt} ({Minutes} minutes)",
             armedAtUtc.ToString("O"),

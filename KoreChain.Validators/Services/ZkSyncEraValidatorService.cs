@@ -41,7 +41,11 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            await Task.CompletedTask;
+            // PRODUCTION: Validator status check requires real ZkSyncEra node health check
+            throw new InvalidOperationException(
+                "Validator status check requires real ZkSyncEra node health check. " +
+                "No hardcoded true values allowed in production.");
         }
     }
 }
