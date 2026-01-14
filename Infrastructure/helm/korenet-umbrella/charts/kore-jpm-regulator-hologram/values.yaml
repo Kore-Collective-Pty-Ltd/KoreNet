@@ -37,7 +37,7 @@ service:
   httpPort: 8080
   grpcPort: 50051
   targetHttpPort: 8080
-  grpcTargetPort: 50051
+  targetGrpcPort: 50051
 
 ingress:
   enabled: true
