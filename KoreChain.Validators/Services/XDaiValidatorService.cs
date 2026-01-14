@@ -39,17 +39,21 @@ namespace KoreChain.Validators.Services
                     Error = "Transaction hash cannot be null or empty"
                 };
             }
-
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
-            {
-                Success = true,
-                TransactionHash = txHash
-            };
+            await Task.CompletedTask;
+            // PRODUCTION: Transaction validation requires real XDai blockchain RPC query
+            throw new InvalidOperationException(
+                $"Transaction validation requires real XDai blockchain RPC query. " +
+                $"TxHash: {txHash}. " +
+                "No simulated Success=true validation results allowed in production.");
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            await Task.CompletedTask;
+            // PRODUCTION: Validator status check requires real XDai node health check
+            throw new InvalidOperationException(
+                "Validator status check requires real XDai node health check. " +
+                "No hardcoded true values allowed in production.");
         }
     }
 }
