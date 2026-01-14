@@ -469,6 +469,40 @@ namespace Common.Fabric
             services.AddScoped<ISentinelEnforcementService, SentinelEnforcementService>();
             services.AddScoped<IVNextPlusOrchestrator, VNextPlusOrchestrator>();
 
+            // Omega Prompt - KoreNet Totality Execution Services
+            // Version 7.7.7 - Foundational Invariants Layer (FIL) and Coherence Activation
+            // Phase 1: Transcendental Compilation - Make invalid states impossible
+            // Phase 2: Inevitability Wiring - Make convergence unavoidable
+            // Phase 3: Coherence Activation - Self-audit, self-correct, self-prove
+            // Phase 4: Seal - Lock schemas, lock invariants, generate execution checksum
+            // Core Axioms: No action without identity, No state change without authority,
+            // No ledger entry without ownership, Acknowledged value cannot be suppressed,
+            // Outcomes converge deterministically
+            services.AddScoped<IFoundationalInvariantsLayerService, FoundationalInvariantsLayerService>();
+            services.AddScoped<ICoherenceActivationService, CoherenceActivationService>();
+            
+            // Sentinel Live-Fire Service - Deterministic Controls (NOT alerts)
+            // Version 7.7.7 - Implements Triggers A-D from Omega Prompt
+            // TRIGGER A: Acknowledged but not posted within SLA window
+            // TRIGGER B: Visibility mismatch (internal ledger != acknowledged amount)
+            // TRIGGER C: Spendability block without legal hold
+            // TRIGGER D: Time-domain violation (retroactive mutation or post-ACK reclassification)
+            // NO HUMAN APPROVAL ALLOWED for automatic escalation
+            services.AddScoped<ISentinelLiveFireService, SentinelLiveFireService>();
+            
+            // Supporting Services for Sentinel Live-Fire and FIL
+            services.AddScoped<IEvidencePackService, EvidencePackService>();
+            services.AddScoped<IEscalationService, EscalationService>();
+            services.AddScoped<ILedgerService, LedgerService>();
+            services.AddScoped<IComplianceService, ComplianceService>();
+            
+            // Phase 4 Seal Service - Final phase of KoreNet Totality Execution
+            // Version 7.7.7 - Implements the Seal mechanism from Omega Prompt
+            // Responsibilities: Lock schemas, Lock invariants, Enable production monitoring,
+            // Generate execution checksum
+            // CRITICAL: Nothing is considered live without the checksum
+            services.AddScoped<IPhase4SealService, Phase4SealService>();
+
             return services;
         }
     }
