@@ -1722,16 +1722,18 @@ namespace KoreNet.API.Handlers
 
         private (string sortCode, string accountNumber, string iban) GenerateValidUKAccountNumber(string bankCode)
         {
-            var random = new Random();
+            // PRODUCTION: UK account number generation requires real bank API integration
+            throw new InvalidOperationException(
+                "UK account number generation requires real bank API integration. " +
+                "No Random() account number generation allowed in production. " +
+                "Integrate with HSBC UK banking API for real account provisioning.");
+#pragma warning disable CS0162 // Unreachable code detected
             var sortCode = "400516"; // HSBC UK London Main Branch
-            
-            var accountNumber = random.Next(10000000, 99999999).ToString("D8");
-            
+            var accountNumber = "00000000"; // Placeholder - real implementation required
             var checkDigits = CalculateIBANCheckDigits("GB", bankCode, sortCode, accountNumber);
-            
             var iban = $"GB{checkDigits}{bankCode}{sortCode}{accountNumber}";
-            
             return (sortCode, accountNumber, iban);
+#pragma warning restore CS0162 // Unreachable code detected
         }
 
     }
