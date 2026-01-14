@@ -33,9 +33,8 @@ spec:
               containerPort: {{ .Values.service.grpc.targetPort }}
               protocol: TCP
           env:
-            {{- range $key, $value := .Values.env }}
-            - name: {{ $key }}
-              value: {{ $value | quote }}
+            {{- if .Values.env }}
+            {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
             - name: ENFORCEMENT_MODE
               value: {{ .Values.defaultMode | quote }}
@@ -45,6 +44,14 @@ spec:
             {{- toYaml .Values.probes.readiness | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: vnextplus-config
+              mountPath: /app/config/vnextplus
+              readOnly: true
+      volumes:
+        - name: vnextplus-config
+          configMap:
+            name: {{ include "sentinel-enforce.fullname" . }}-vnextplus-rules
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

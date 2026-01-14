@@ -12,7 +12,7 @@ spec:
     protocol: TCP
     name: http
   - port: {{ .Values.service.grpcPort }}
-    targetPort: {{ .Values.service.grpcTargetPort }}
+    targetPort: {{ .Values.service.targetGrpcPort }}
     protocol: TCP
     name: grpc
   selector:

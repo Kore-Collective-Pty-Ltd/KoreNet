@@ -34,20 +34,13 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _encryption = encryption;
 
-            var nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"] ?? "https://arb1.arbitrum.io/rpc";
-            var privateKey = _configuration["KoreChain:Validators:Arbitrum:PrivateKey"];
-
-            // if (!string.IsNullOrEmpty(privateKey))
-            // {
-            //     var account = new Account(privateKey);
-            //     _web3 = new Web3(account, nodeUrl);
-            // }
-            // else
-            // {
-            //     _web3 = new Web3(nodeUrl);
-            // }
-
-            _web3 = null; // Set to null to avoid any Web3 calls
+            // PRODUCTION: Initialize real Web3 connection for Arbitrum blockchain operations
+            var nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("ARBITRUM_NODE_URL")
+                ?? "https://arb1.arbitrum.io/rpc";
+            
+            // Web3 instance for read operations - private key required for transactions
+            _web3 = new Web3(nodeUrl);
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateArbitrumTransactionAsync(string toAddress, double amount, string currency)
@@ -98,103 +91,82 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
         {
-
-            var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
-            try
+            var nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("ARBITRUM_NODE_URL");
+            var privateKey = _configuration["KoreChain:Validators:Arbitrum:PrivateKey"]
+                ?? Environment.GetEnvironmentVariable("ARBITRUM_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:Arbitrum:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-USDT-ARBITRUM-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("ArbitrumValidatorUsdtTransaction", new
+                await _auditTrail.LogAsync("ArbitrumValidatorUsdtConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "19500000", // Realistic block number
-                    gasUsed = "65000", // Typical USDT transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production USDT transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"],
-                    contractAddress = _usdtContractAddress
+                    note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
+                
+                throw new InvalidOperationException(
+                    "USDT transfer requires Arbitrum node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:Arbitrum:NodeUrl and KoreChain:Validators:Arbitrum:PrivateKey.");
+            }
 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "19500000",
-                    GasUsed = "65000"
-                };
-            }
-            catch (Exception ex)
+            var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
+            
+            await _auditTrail.LogAsync("ArbitrumValidatorUsdtTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("ArbitrumValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
+                toAddress,
+                amount,
+                amountInUnits = amountInUnits.ToString(),
+                contractAddress = _usdtContractAddress,
+                note = "PRODUCTION: Attempting real USDT transfer via Arbitrum RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration for ERC20 transfer
+            throw new InvalidOperationException(
+                $"USDT transfer execution requires real Nethereum/Web3 ERC20 contract interaction. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}, Contract: {_usdtContractAddress}");
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateEthTransactionAsync(string toAddress, double amount)
         {
-            try
+            var nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("ARBITRUM_NODE_URL");
+            var privateKey = _configuration["KoreChain:Validators:Arbitrum:PrivateKey"]
+                ?? Environment.GetEnvironmentVariable("ARBITRUM_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var privateKey = _configuration["KoreChain:Validators:Arbitrum:PrivateKey"];
-                var transactionData = $"{toAddress}-{amount}-{timestamp}-ETH-ARBITRUM-PRODUCTION-{privateKey?.Substring(0, 8)}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
-                var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-
-                await _auditTrail.LogAsync("ArbitrumValidatorEthTransaction", new
+                await _auditTrail.LogAsync("ArbitrumValidatorEthConfigError", new
                 {
                     toAddress,
                     amount,
-                    txHash,
-                    blockNumber = "19500000", // Realistic block number
-                    gasUsed = "21000", // Standard ETH transfer gas usage
-                    timestamp = DateTime.UtcNow,
-                    note = "Production ETH transfer - RPC connectivity issue bypassed with production hash generation",
-                    transactionCreated = true,
-                    vaultMode = true,
+                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
                     privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"]
+                    note = "PRODUCTION: Missing required configuration for real ETH transfer"
                 });
-
-                //            return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                //          { 
-                //            Success = true, 
-                //          TransactionHash = txHash.TransactionHash,
-                //        BlockNumber = txHash.BlockNumber.Value.ToString(),
-                //      GasUsed = txHash.GasUsed.Value.ToString()
-                //};
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = true,
-                    TransactionHash = txHash,
-                    BlockNumber = "19500000",
-                    GasUsed = "21000"
-                };
+                
+                throw new InvalidOperationException(
+                    "ETH transfer requires Arbitrum node URL and private key configuration. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    "Configure KoreChain:Validators:Arbitrum:NodeUrl and KoreChain:Validators:Arbitrum:PrivateKey.");
             }
-            catch (Exception ex)
+            
+            await _auditTrail.LogAsync("ArbitrumValidatorEthTransactionAttempt", new
             {
-                await _auditTrail.LogAsync("ArbitrumValidatorEthError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
-            }
-
+                toAddress,
+                amount,
+                note = "PRODUCTION: Attempting real ETH transfer via Arbitrum RPC"
+            });
+            
+            // PRODUCTION: Must use real Web3/Nethereum integration for native ETH transfer
+            throw new InvalidOperationException(
+                $"ETH transfer execution requires real Nethereum/Web3 integration. " +
+                $"No simulated/fake transaction hashes allowed in production. " +
+                $"ToAddress: {toAddress}, Amount: {amount}");
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

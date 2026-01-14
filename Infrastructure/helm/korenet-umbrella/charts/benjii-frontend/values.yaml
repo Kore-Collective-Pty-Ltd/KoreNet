@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/benjii-frontend
+  repository: korenetsacr.azurecr.io/benjii-frontend
   pullPolicy: Always
   tag: "7.7.7"
 

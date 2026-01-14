@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/celestial-quantum-orchestrator
+  repository: korenetsacr.azurecr.io/celestial-quantum-orchestrator
   pullPolicy: IfNotPresent
   tag: 7.7.7
 
@@ -9,11 +9,11 @@ imagePullSecrets:
   - name: acr-secret
 
 nameOverride: ""
-fullnameOverride: ""
+fullnameOverride: "cqo"
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 podAnnotations:
   prometheus.io/scrape: "true"

@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/korepayx
+  repository: korenetsacr.azurecr.io/korepayx
   pullPolicy: Always
   tag: "7.7.7"
 
