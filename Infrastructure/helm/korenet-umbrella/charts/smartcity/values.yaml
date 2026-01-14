@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/smartcity
+  repository: korenetsacr.azurecr.io/smartcity
   pullPolicy: Always
   tag: "7.7.7"
 

@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/paystack
+  repository: korenetsacr.azurecr.io/paystack
   pullPolicy: Always
   tag: "7.7.7"
 

@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/globalmesh
+  repository: korenetsacr.azurecr.io/globalmesh
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets:

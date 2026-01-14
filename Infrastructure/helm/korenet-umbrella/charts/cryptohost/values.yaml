@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/cryptohost-service
+  repository: korenetsacr.azurecr.io/cryptohost-service
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets:

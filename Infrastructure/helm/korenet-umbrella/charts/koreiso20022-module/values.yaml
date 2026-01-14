@@ -1,7 +1,7 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/koreiso20022-module
+  repository: korenetsacr.azurecr.io/koreiso20022-module
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets:
