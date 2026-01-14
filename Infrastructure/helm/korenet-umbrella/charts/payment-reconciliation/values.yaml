@@ -1,3 +1,4 @@
+fullnameOverride: "pay-recon"
 replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/payment-reconciliation
