@@ -66,13 +66,11 @@ public class PaymentsController : ControllerBase
                 return BadRequest(new { error = "PCI-DSS compliance validation failed" });
             }
 
-            // PRODUCTION: Real payment operation via service
-            await Task.CompletedTask;
-
-            var transactionId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : new Guid("12345678-1234-5678-9abc-123456789012");
-            
-            _logger.LogInformation("Payment processed successfully. Transaction ID: {TransactionId}", 
-                transactionId);
+            // PRODUCTION: Payment processing requires real payment gateway integration
+            _logger.LogError("PRODUCTION: ProcessPayment requires real payment gateway integration (SWIFT, SEPA, RTP, etc.)");
+            throw new InvalidOperationException(
+                "Payment processing requires real payment gateway integration (SWIFT, SEPA, RTP, etc.). " +
+                "No environment variable transaction IDs allowed in production.");
 
             return Ok(new
             {
