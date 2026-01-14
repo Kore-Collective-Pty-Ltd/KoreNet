@@ -129,3 +129,4 @@ payment_artifacts/
 *.tfplan
 tfplan
 *.tgz
+bofa_treasury_10m_kairos_mx_t0_*/
