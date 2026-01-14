@@ -704,43 +704,61 @@ namespace KMA.Module.Services
         private async Task<object> ExecuteKMATransferAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA transfer");
-            await Task.Delay(10, ct);
-            return new { Success = true, TransferId = Guid.NewGuid().ToString() };
+            await Task.CompletedTask;
+            // PRODUCTION: KMA transfer requires real treasury/ledger integration
+            throw new InvalidOperationException(
+                "KMA transfer requires real treasury/ledger integration. " +
+                "No simulated Success=true with Guid.NewGuid() allowed in production.");
         }
 
         private async Task<object> ExecuteKMAInfinityPullAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA infinity pull");
-            await Task.Delay(10, ct);
-            return new { Success = true, PullId = Guid.NewGuid().ToString() };
+            await Task.CompletedTask;
+            // PRODUCTION: KMA infinity pull requires real treasury integration
+            throw new InvalidOperationException(
+                "KMA infinity pull requires real treasury integration. " +
+                "No simulated Success=true with Guid.NewGuid() allowed in production.");
         }
 
         private async Task<object> ExecuteKMATreasuryPullAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA treasury pull");
-            await Task.Delay(10, ct);
-            return new { Success = true, PullId = Guid.NewGuid().ToString() };
+            await Task.CompletedTask;
+            // PRODUCTION: KMA treasury pull requires real treasury integration
+            throw new InvalidOperationException(
+                "KMA treasury pull requires real treasury integration. " +
+                "No simulated Success=true with Guid.NewGuid() allowed in production.");
         }
 
         private async Task<object> ExecuteKMACryptoConversionAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA crypto conversion");
-            await Task.Delay(10, ct);
-            return new { Success = true, ConversionId = Guid.NewGuid().ToString() };
+            await Task.CompletedTask;
+            // PRODUCTION: KMA crypto conversion requires real exchange/blockchain integration
+            throw new InvalidOperationException(
+                "KMA crypto conversion requires real exchange/blockchain integration. " +
+                "No simulated Success=true with Guid.NewGuid() allowed in production.");
         }
 
         private async Task<object> ExecuteKMAAddressRegistrationAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA address registration");
-            await Task.Delay(10, ct);
-            return new { Success = true, AddressId = Guid.NewGuid().ToString() };
+            await Task.CompletedTask;
+            // PRODUCTION: KMA address registration requires real KoreID service integration
+            throw new InvalidOperationException(
+                "KMA address registration requires real KoreID service integration. " +
+                "No simulated Success=true with Guid.NewGuid() allowed in production.");
         }
 
         private async Task<object> ExecuteKMAMoneyVisibilityAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA money visibility");
-            await Task.Delay(10, ct);
-            return new { Success = true, VisibilityId = Guid.NewGuid().ToString() };
+            await Task.CompletedTask;
+            // PRODUCTION: KMA money visibility requires real ULL/ledger integration
+            throw new InvalidOperationException(
+                "KMA money visibility requires real ULL/ledger integration. " +
+                "No simulated Success=true with Guid.NewGuid() allowed in production.");
         }
 
         private List<string> GetModuleCapabilities(string moduleName)

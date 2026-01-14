@@ -27,12 +27,11 @@ spec:
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
         - name: grpc
-          containerPort: {{ .Values.service.grpcTargetPort }}
+          containerPort: {{ .Values.service.targetGrpcPort }}
           protocol: TCP
         env:
-          {{- range $key, $value := .Values.env }}
-          - name: {{ $key }}
-            value: {{ $value | quote }}
+          {{- if .Values.env }}
+          {{- toYaml .Values.env | nindent 12 }}
           {{- end }}
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
