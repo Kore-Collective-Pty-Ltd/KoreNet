@@ -859,3 +859,65 @@ public class SentinelInboundSignalEntity
     [Column("created_at_utc")]
     public DateTime CreatedAtUtc { get; set; }
 }
+
+/// <summary>
+/// Stores Shadow Mode state for Sentinel dry-run to live-fire transition.
+/// Phase A: Shadow Mode (24-72 hours) - all triggers execute but enforcement is suppressed.
+/// </summary>
+[Table("sentinel_shadow_mode_states")]
+public class SentinelShadowModeStateEntity
+{
+    [Key]
+    [Column("id")]
+    public long Id { get; set; }
+
+    [Required]
+    [Column("config_json")]
+    public string ConfigJson { get; set; } = "{}";
+
+    [Required]
+    [Column("updated_at_utc")]
+    public DateTime UpdatedAtUtc { get; set; }
+}
+
+/// <summary>
+/// Tracks Shadow Mode exit criteria detections.
+/// </summary>
+[Table("sentinel_shadow_mode_detections")]
+public class SentinelShadowModeDetectionEntity
+{
+    [Key]
+    [Column("id")]
+    public long Id { get; set; }
+
+    [Required]
+    [Column("detection_id")]
+    [MaxLength(100)]
+    public string DetectionId { get; set; } = string.Empty;
+
+    [Required]
+    [Column("criterion_type")]
+    [MaxLength(100)]
+    public string CriterionType { get; set; } = string.Empty;
+
+    [Required]
+    [Column("incident_id")]
+    [MaxLength(100)]
+    public string IncidentId { get; set; } = string.Empty;
+
+    [Required]
+    [Column("kore_id")]
+    [MaxLength(34)]
+    public string KoreId { get; set; } = string.Empty;
+
+    [Column("details_json")]
+    public string? DetailsJson { get; set; }
+
+    [Required]
+    [Column("detected_at_utc")]
+    public DateTime DetectedAtUtc { get; set; }
+
+    [Required]
+    [Column("created_at_utc")]
+    public DateTime CreatedAtUtc { get; set; }
+}
