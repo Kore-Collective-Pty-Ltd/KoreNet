@@ -46,5 +46,7 @@ autoscaling:
   maxReplicas: 10
   targetCPUUtilizationPercentage: 75
 env:
-  ASPNETCORE_ENVIRONMENT: Production
-  ASPNETCORE_URLS: http://+:80;http://+:50051;http://+:8080
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:80;http://+:50051;http://+:8080"

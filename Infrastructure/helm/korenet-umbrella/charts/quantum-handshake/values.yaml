@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/quantum-handshake
+  repository: korenetsacr.azurecr.io/quantum-handshake
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets:
