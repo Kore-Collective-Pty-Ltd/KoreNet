@@ -33,7 +33,7 @@ spec:
               service:
                 name: {{ include "auth.fullname" $ }}
                 port:
-                  number: {{ $.Values.service.port }}
+                  number: {{ $.Values.service.http.port }}
           {{- end }}
     {{- end }}
 {{- end }}
