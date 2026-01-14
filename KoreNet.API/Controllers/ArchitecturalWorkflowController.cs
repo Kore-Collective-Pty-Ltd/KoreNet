@@ -135,24 +135,11 @@ namespace KoreNet.API.Controllers
         [HttpGet("workflow-status")]
         public async Task<IActionResult> GetWorkflowStatus()
         {
-            // PRODUCTION: Real architectural workflow operation via service
             await Task.CompletedTask;
-            
-            return Ok(new
-            {
-                architecturalComponents = new
-                {
-                    biometricAuth = "OPERATIONAL",
-                    quantumComplianceEngine = "OPERATIONAL", 
-                    multiAssetSettlementLayer = "OPERATIONAL",
-                    atomicSettlementExecution = "OPERATIONAL",
-                    insuranceWrapModule = "OPERATIONAL",
-                    koreNationGovernance = "OPERATIONAL"
-                },
-                systemStatus = "FULLY_OPERATIONAL",
-                version = "7.7.7",
-                lastHealthCheck = DateTime.UtcNow
-            });
+            // PRODUCTION: Workflow status requires real architectural component health check integration
+            throw new InvalidOperationException(
+                "Workflow status requires real architectural component health check integration. " +
+                "No hardcoded OPERATIONAL status allowed in production.");
         }
     }
 
