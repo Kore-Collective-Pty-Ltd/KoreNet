@@ -35,20 +35,13 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _encryption = encryption;
 
-            // var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] ?? "http://localhost:8545";
-            // var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
-
-            // if (!string.IsNullOrEmpty(privateKey))
-            // {
-            //     var account = new Account(privateKey);
-            //     _web3 = new Web3(account, nodeUrl);
-            // }
-            // else
-            // {
-            //     _web3 = new Web3(nodeUrl);
-            // }
-
-            _web3 = null; // Set to null to avoid any Web3 calls
+            // PRODUCTION: Initialize real Web3 connection for Ethereum blockchain operations
+            var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] 
+                ?? Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+                ?? "https://rpc.ankr.com/eth";
+            
+            // Web3 instance for read operations - private key required for transactions
+            _web3 = new Web3(nodeUrl);
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateEthereumTransactionAsync(string toAddress, double amount, string currency)
