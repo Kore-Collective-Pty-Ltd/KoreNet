@@ -118,23 +118,12 @@ namespace KoreNet.API.Services
 
         public async Task<WalletBalance> GetWalletBalancesAsync(string walletId, CancellationToken ct = default)
         {
-            // PRODUCTION: Real multi currency wallet operation via service
             await Task.CompletedTask;
-
-            return new WalletBalance
-            {
-                WalletId = walletId,
-                Balances = new Dictionary<string, decimal>
-                {
-                    ["EUR"] = 1000.00m,
-                    ["USD"] = 1200.00m,
-                    ["ZAR"] = 20000.00m,
-                    ["USDT"] = 500.00m,
-                    ["BTC"] = 0.01m,
-                    ["ETH"] = 0.5m
-                },
-                LastUpdated = DateTime.UtcNow
-            };
+            // PRODUCTION: Wallet balance retrieval requires real vault/wallet service integration
+            _logger.LogError("PRODUCTION: GetWalletBalancesAsync requires real vault/wallet service integration for wallet {WalletId}", walletId);
+            throw new InvalidOperationException(
+                $"Wallet balance retrieval for '{walletId}' requires real vault/wallet service integration. " +
+                "No simulated balances allowed in production.");
         }
 
         private string GetVaultType(string currency)
