@@ -59,20 +59,34 @@ autoscaling:
   targetMemoryUtilizationPercentage: 80
 
 env:
-  ASPNETCORE_ENVIRONMENT: "Production"
-  DOTNET_ENVIRONMENT: "Production"
-  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
-  POSTGRES_DATABASE: "korenet_fabric"
-  POSTGRES_PORT: "5432"
-  POSTGRES_SSL_MODE: "Require"
-  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
-  REDIS_PORT: "6380"
-  REDIS_SSL: "true"
-  SERVICE_BUS_NAMESPACE: "korenet-servicebus"
-  KEY_VAULT_URI: "https://koreconfigsa.vault.azure.net"
-  LICK_VARIANT: "sovereign"
-  BLOCKCHAIN_MODE: "PRODUCTION"
-  AUDIT_RETENTION_DAYS: "2555"
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: DOTNET_ENVIRONMENT
+    value: "Production"
+  - name: POSTGRES_HOST
+    value: "korenetprog.postgres.database.azure.com"
+  - name: POSTGRES_DATABASE
+    value: "korenet_fabric"
+  - name: POSTGRES_PORT
+    value: "5432"
+  - name: POSTGRES_SSL_MODE
+    value: "Require"
+  - name: REDIS_HOST
+    value: "korenet-redis.redis.cache.windows.net"
+  - name: REDIS_PORT
+    value: "6380"
+  - name: REDIS_SSL
+    value: "true"
+  - name: SERVICE_BUS_NAMESPACE
+    value: "korenet-servicebus"
+  - name: KEY_VAULT_URI
+    value: "https://koreconfigsa.vault.azure.net"
+  - name: LICK_VARIANT
+    value: "sovereign"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: AUDIT_RETENTION_DAYS
+    value: "2555"
 
 # Message type listeners configuration
 messageListeners:
