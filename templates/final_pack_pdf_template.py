@@ -241,7 +241,12 @@ def generate_final_pack_pdf():
     table = Table(core_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style())
     story.append(table)
-    story.append(Spacer(1, 0.2*inch))
+    add_page_footer(story, styles)
+    story.append(PageBreak())
+    
+    # ==================== ORDERING & BENEFICIARY PAGE ====================
+    story.append(Paragraph("ORDERING CUSTOMER & BENEFICIARY DETAILS", styles['KoreHeader']))
+    story.append(Spacer(1, 0.3*inch))
     
     story.append(Paragraph("Ordering Customer (Debtor)", styles['KoreSubHeader']))
     debtor_data = [
@@ -258,7 +263,7 @@ def generate_final_pack_pdf():
     table = Table(debtor_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style())
     story.append(table)
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Spacer(1, 0.3*inch))
     
     story.append(Paragraph("Beneficiary (Creditor)", styles['KoreSubHeader']))
     creditor_data = [
