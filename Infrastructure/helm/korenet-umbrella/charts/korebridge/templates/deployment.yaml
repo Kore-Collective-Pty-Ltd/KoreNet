@@ -27,7 +27,7 @@ spec:
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
         - name: grpc
-          containerPort: {{ .Values.service.grpcTargetPort }}
+          containerPort: {{ .Values.service.targetGrpcPort }}
           protocol: TCP
         env:
           {{- if .Values.env }}
