@@ -92,8 +92,10 @@ enforcementModes:
     enabled: true
     description: "Withdrawal + regulator escalation"
 
-# Default enforcement mode
-defaultMode: "PASSIVE"
+# Default enforcement mode - vNext+++ ASSERTIVE MODE
+# Operating Philosophy: Banks do not define truth, Posting is reconciliation not permission,
+# Silence is evidence, Delay is liability, Liquidity must move
+defaultMode: "ASSERTIVE"
 
 # 6-tier escalation configuration
 escalationTiers:
