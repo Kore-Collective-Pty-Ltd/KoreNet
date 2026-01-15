@@ -46,26 +46,6 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             throw new InvalidOperationException(
                 $"Groth16 proof generation for circuit '{request.CircuitType}' requires real ZK-SNARK proving service integration. " +
                 "No simulated proof strings allowed in production.");
-
-            await _auditTrail.LogAsync("Groth16ProofGenerated", new
-            {
-                proofId,
-                circuitType = request.CircuitType,
-                proofHash,
-                publicInputsCount = publicInputs.Length,
-                verificationKey = request.VerificationKey
-            });
-
-            return new ZkProofResult
-            {
-                ProofId = proofId,
-                Proof = proof,
-                PublicInputs = publicInputs,
-                ProofType = "Groth16",
-                ProofHash = proofHash,
-                IsValid = true,
-                GenerationTimestamp = DateTime.UtcNow
-            };
         }
 
         public async Task<ZkProofResult> GeneratePlonkProofAsync(PlonkRequest request)
@@ -86,26 +66,6 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             throw new InvalidOperationException(
                 $"Plonk proof generation for circuit '{request.CircuitType}' requires real ZK-SNARK proving service integration. " +
                 "No simulated proof strings allowed in production.");
-
-            await _auditTrail.LogAsync("PlonkProofGenerated", new
-            {
-                proofId,
-                circuitType = request.CircuitType,
-                proofHash,
-                publicInputsCount = publicInputs.Length,
-                universalSetup = request.UniversalSetup
-            });
-
-            return new ZkProofResult
-            {
-                ProofId = proofId,
-                Proof = proof,
-                PublicInputs = publicInputs,
-                ProofType = "Plonk",
-                ProofHash = proofHash,
-                IsValid = true,
-                GenerationTimestamp = DateTime.UtcNow
-            };
         }
 
         public async Task<bool> VerifyZkProofAsync(ZkProofVerificationRequest request)
@@ -122,16 +82,6 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             throw new InvalidOperationException(
                 $"ZK proof verification for proof '{request.ProofId}' requires real ZK-SNARK verification service integration. " +
                 "No simulated validation logic allowed in production.");
-
-            await _auditTrail.LogAsync("ZkProofVerificationCompleted", new
-            {
-                proofId = request.ProofId,
-                proofType = request.ProofType,
-                isValid = isValid,
-                verificationMethod = "Quantum-Enhanced Verification"
-            });
-
-            return isValid;
         }
 
         public async Task<QuantumResistantProofResult> GenerateQuantumResistantProofAsync(QuantumResistantProofRequest request)
@@ -152,30 +102,6 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             throw new InvalidOperationException(
                 $"Quantum-resistant proof generation for algorithm '{request.Algorithm}' requires real post-quantum cryptography service integration. " +
                 "No simulated proof strings allowed in production.");
-
-            var proofHash = await _encryption.GenerateHashAsync(quantumProof);
-            var publicKey = await GenerateQuantumPublicKeyAsync(request.Algorithm);
-
-            await _auditTrail.LogAsync("QuantumResistantProofGenerated", new
-            {
-                proofId,
-                algorithm = request.Algorithm,
-                proofHash,
-                securityLevel = request.SecurityLevel,
-                publicKeyHash = await _encryption.GenerateHashAsync(publicKey)
-            });
-
-            return new QuantumResistantProofResult
-            {
-                ProofId = proofId,
-                Proof = quantumProof,
-                Algorithm = request.Algorithm,
-                SecurityLevel = request.SecurityLevel,
-                PublicKey = publicKey,
-                ProofHash = proofHash,
-                IsQuantumResistant = true,
-                GenerationTimestamp = DateTime.UtcNow
-            };
         }
 
         private string[] GeneratePublicInputs(List<string> circuitInputs)
