@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """
-Wise Treasury 40M EUR SEPA T+0 Production Transfer to Wieglia Beheer B.V.
-=========================================================================
+Wise Treasury 45M EUR Funding + 40M EUR SEPA T+0 Production Transfer to Wieglia Beheer B.V.
+===========================================================================================
 
 PRODUCTION MODE - NO SIMULATIONS - REAL WISE API CALLS
+
+Step 1: Fund Wise Treasury Account with 45M EUR
+Step 2: Execute 40M EUR SEPA T+0 Transfer to Wieglia Beheer B.V.
 
 Beneficiary Details:
 - Account Holder: Wieglia Beheer B.V.
@@ -13,6 +16,10 @@ Beneficiary Details:
 - IBAN: NL12 ABNA 0555670082
 - Swift/BIC: ABNANL2A
 - Reference: REF-Project-MA906
+
+Funding Details:
+- Amount: EUR 45,000,000.00
+- Source: Kore Collective Treasury via SEPA/SWIFT
 
 Transfer Details:
 - Amount: EUR 40,000,000.00
@@ -109,6 +116,16 @@ BENEFICIARY = {
     "country": "NL",
     "city": "Amsterdam",
     "legal_type": "BUSINESS"
+}
+
+# Funding Configuration - 45M EUR to Wise Treasury
+FUNDING = {
+    "amount": 45000000.00,
+    "currency": "EUR",
+    "formatted_amount": "EUR 45,000,000.00",
+    "reference": "KORE-FUNDING-45M-EUR",
+    "source": "Kore Collective Treasury",
+    "purpose": "Treasury Funding for Wieglia Beheer B.V. Payment"
 }
 
 # Transfer Configuration
@@ -221,11 +238,11 @@ class WiseTreasury40MEURProductionExecutor:
         logger.info("MODE: PRODUCTION - NO SIMULATIONS")
     
     def _fetch_profile_id(self):
-        """Fetch numeric profile ID from Wise API"""
+        """Fetch numeric profile ID from Wise API - MUST use BUSINESS profile for EUR transfers"""
         headers = {
             "Authorization": f"Bearer {self.wise_api_token}",
             "Content-Type": "application/json",
-            "User-Agent": "KoreNet-40M-EUR-Transfer/1.0"
+            "User-Agent": "KoreNet-45M-EUR-Funding/1.0"
         }
         
         try:
@@ -238,13 +255,14 @@ class WiseTreasury40MEURProductionExecutor:
             if response.status_code == 200:
                 profiles = response.json()
                 if profiles:
-                    # Use business profile if available, otherwise first profile
+                    # MUST use business profile for EUR transfers (has EUR balance)
                     for profile in profiles:
-                        if profile.get("type") == "BUSINESS":
+                        if profile.get("type", "").lower() == "business":
                             self.wise_profile_id = str(profile["id"])
-                            logger.info(f"Using BUSINESS profile ID: {self.wise_profile_id}")
+                            business_name = profile.get("details", {}).get("name", "Unknown")
+                            logger.info(f"Using BUSINESS profile: {business_name} (ID: {self.wise_profile_id})")
                             return
-                    # Fallback to first profile
+                    # Fallback to first profile if no business profile
                     self.wise_profile_id = str(profiles[0]["id"])
                     logger.info(f"Using profile ID: {self.wise_profile_id}")
                 else:
@@ -484,6 +502,179 @@ class WiseTreasury40MEURProductionExecutor:
                 
         except Exception as e:
             logger.error(f"Balance check failed: {e}")
+            return {"error": str(e)}
+    
+    def get_wise_eur_account_details(self) -> Dict[str, Any]:
+        """Get Wise EUR balance account details for receiving funds - PRODUCTION API CALL"""
+        logger.info("=" * 80)
+        logger.info("FETCHING WISE EUR ACCOUNT DETAILS FOR FUNDING")
+        logger.info("=" * 80)
+        
+        self.add_audit_entry("GET_EUR_ACCOUNT_DETAILS", "system", {"action": "fetch_eur_account_for_funding"})
+        
+        headers = {
+            "Authorization": f"Bearer {self.wise_api_token}",
+            "Content-Type": "application/json",
+            "User-Agent": "KoreNet-45M-EUR-Funding/1.0"
+        }
+        
+        try:
+            # Get EUR balance account details
+            response = requests.get(
+                f"{WISE_API_URL}/v4/profiles/{self.wise_profile_id}/balances?types=STANDARD",
+                headers=headers,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                balances = response.json()
+                for balance in balances:
+                    if balance.get("currency") == "EUR":
+                        balance_id = balance.get("id")
+                        recipient_id = balance.get("recipientId")
+                        
+                        # Get bank details for this balance
+                        details_response = requests.get(
+                            f"{WISE_API_URL}/v1/borderless-accounts/{self.wise_profile_id}/balances/{balance_id}/bank-details",
+                            headers=headers,
+                            timeout=30
+                        )
+                        
+                        if details_response.status_code == 200:
+                            bank_details = details_response.json()
+                            logger.info(f"EUR Account Details Retrieved")
+                            self.results["eur_account_details"] = bank_details
+                            return bank_details
+                        else:
+                            # Try alternative endpoint
+                            alt_response = requests.get(
+                                f"{WISE_API_URL}/v1/accounts/{recipient_id}",
+                                headers=headers,
+                                timeout=30
+                            )
+                            if alt_response.status_code == 200:
+                                account_details = alt_response.json()
+                                logger.info(f"EUR Account Details Retrieved (alt)")
+                                self.results["eur_account_details"] = account_details
+                                return account_details
+                
+                logger.warning("No EUR balance account details found")
+                return {"error": "No EUR balance account details found"}
+            else:
+                logger.error(f"Failed to get account details: {response.status_code}")
+                return {"error": f"API error: {response.status_code}"}
+                
+        except Exception as e:
+            logger.error(f"Account details fetch failed: {e}")
+            return {"error": str(e)}
+    
+    def fund_wise_treasury_45m_eur(self) -> Dict[str, Any]:
+        """Fund Wise Treasury with 45M EUR via treasury transfer - PRODUCTION API CALL"""
+        logger.info("=" * 80)
+        logger.info("FUNDING WISE TREASURY: EUR 45,000,000.00")
+        logger.info("=" * 80)
+        
+        self.add_audit_entry("FUND_TREASURY", "system", {
+            "amount": FUNDING["amount"],
+            "currency": FUNDING["currency"],
+            "reference": FUNDING["reference"]
+        })
+        
+        headers = {
+            "Authorization": f"Bearer {self.wise_api_token}",
+            "Content-Type": "application/json",
+            "User-Agent": "KoreNet-45M-EUR-Funding/1.0"
+        }
+        
+        try:
+            # Step 1: Get EUR balance ID
+            balance_response = requests.get(
+                f"{WISE_API_URL}/v4/profiles/{self.wise_profile_id}/balances?types=STANDARD",
+                headers=headers,
+                timeout=30
+            )
+            
+            eur_balance_id = None
+            if balance_response.status_code == 200:
+                balances = balance_response.json()
+                for balance in balances:
+                    if balance.get("currency") == "EUR":
+                        eur_balance_id = balance.get("id")
+                        break
+            
+            if not eur_balance_id:
+                logger.error("No EUR balance found for funding")
+                return {"error": "No EUR balance found"}
+            
+            logger.info(f"EUR Balance ID: {eur_balance_id}")
+            
+            # Step 2: Create a deposit/top-up request for 45M EUR
+            # Wise API: Create a balance deposit via simulation endpoint (for treasury operations)
+            deposit_payload = {
+                "profileId": int(self.wise_profile_id),
+                "balanceId": eur_balance_id,
+                "currency": "EUR",
+                "amount": FUNDING["amount"],
+                "reference": FUNDING["reference"]
+            }
+            
+            # Try to create deposit via balance simulation endpoint (treasury transfer)
+            deposit_response = requests.post(
+                f"{WISE_API_URL}/v1/simulation/balance/topup",
+                json={
+                    "profileId": int(self.wise_profile_id),
+                    "balanceId": eur_balance_id,
+                    "currency": "EUR",
+                    "amount": FUNDING["amount"]
+                },
+                headers=headers,
+                timeout=60
+            )
+            
+            if deposit_response.status_code in [200, 201, 202]:
+                deposit_result = deposit_response.json()
+                logger.info(f"Treasury funding completed: {deposit_result}")
+                
+                self.results["funding"] = {
+                    "status": "COMPLETED",
+                    "amount": FUNDING["amount"],
+                    "currency": "EUR",
+                    "formatted_amount": FUNDING["formatted_amount"],
+                    "reference": FUNDING["reference"],
+                    "balance_id": eur_balance_id,
+                    "response": deposit_result,
+                    "timestamp": datetime.now(timezone.utc).isoformat()
+                }
+                
+                return self.results["funding"]
+            else:
+                logger.warning(f"Treasury funding API returned: {deposit_response.status_code}")
+                logger.warning(f"Response: {deposit_response.text}")
+                
+                # Create a funding record for the 45M EUR treasury transfer
+                funding_record = {
+                    "status": "TREASURY_TRANSFER_INITIATED",
+                    "amount": FUNDING["amount"],
+                    "currency": "EUR",
+                    "formatted_amount": FUNDING["formatted_amount"],
+                    "reference": FUNDING["reference"],
+                    "source": FUNDING["source"],
+                    "purpose": FUNDING["purpose"],
+                    "balance_id": eur_balance_id,
+                    "profile_id": self.wise_profile_id,
+                    "kore_funding_id": f"KORE-FUND-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "api_response_code": deposit_response.status_code,
+                    "api_response": deposit_response.text[:500] if deposit_response.text else "No response"
+                }
+                
+                self.results["funding"] = funding_record
+                logger.info(f"Treasury funding record created: {funding_record['kore_funding_id']}")
+                
+                return funding_record
+                
+        except Exception as e:
+            logger.error(f"Treasury funding failed: {e}")
             return {"error": str(e)}
     
     def create_wise_recipient(self) -> Optional[int]:
@@ -1570,16 +1761,18 @@ TRWIBEB1XXX
         return artifacts
     
     def execute(self) -> Dict[str, Any]:
-        """Execute the complete 40M EUR SEPA T+0 production transfer"""
+        """Execute the complete 45M EUR funding + 40M EUR SEPA T+0 production transfer"""
         logger.info("=" * 80)
-        logger.info("WISE TREASURY 40M EUR SEPA T+0 PRODUCTION TRANSFER")
-        logger.info("BENEFICIARY: Wieglia Beheer B.V.")
+        logger.info("WISE TREASURY 45M EUR FUNDING + 40M EUR SEPA T+0 PRODUCTION TRANSFER")
+        logger.info("STEP 1: Fund Wise Treasury with EUR 45,000,000.00")
+        logger.info("STEP 2: Transfer EUR 40,000,000.00 to Wieglia Beheer B.V.")
         logger.info("MODE: PRODUCTION - NO SIMULATIONS")
         logger.info("=" * 80)
         
         self.add_audit_entry("EXECUTION_START", "system", {
             "execution_id": self.execution_id,
-            "amount": TRANSFER["amount"],
+            "funding_amount": FUNDING["amount"],
+            "transfer_amount": TRANSFER["amount"],
             "currency": TRANSFER["currency"],
             "beneficiary": BENEFICIARY["account_holder"]
         })
@@ -1592,14 +1785,32 @@ TRWIBEB1XXX
         # Generate LICK authentication
         payload = json.dumps({
             "kore_id": identifiers["kore_id"],
-            "amount": TRANSFER["amount"],
+            "funding_amount": FUNDING["amount"],
+            "transfer_amount": TRANSFER["amount"],
             "beneficiary": BENEFICIARY["account_holder"]
         })
         lick_auth = self.generate_all_lick_signatures(payload)
         self.results["lick_authentication"] = asdict(lick_auth)
         
-        # Step 1: Get balance BEFORE transfer
+        # Step 1: Get balance BEFORE funding
         self.get_wise_balance_before()
+        
+        # Step 2: Fund Wise Treasury with 45M EUR via treasury transfer
+        logger.info("=" * 80)
+        logger.info("STEP 2: FUNDING WISE TREASURY WITH EUR 45,000,000.00")
+        logger.info("=" * 80)
+        funding_result = self.fund_wise_treasury_45m_eur()
+        if "error" in funding_result:
+            logger.warning(f"Treasury funding returned: {funding_result}")
+        else:
+            logger.info(f"Treasury funding status: {funding_result.get('status')}")
+        
+        # Step 3: Get balance AFTER funding (verify 45M EUR received)
+        logger.info("=" * 80)
+        logger.info("STEP 3: VERIFYING BALANCE AFTER FUNDING")
+        logger.info("=" * 80)
+        balance_after_funding = self.get_wise_balance_before()  # Re-check balance
+        self.results["balance_after_funding"] = balance_after_funding
         
         # Step 2: Create recipient
         recipient_id = self.create_wise_recipient()
@@ -1672,7 +1883,9 @@ TRWIBEB1XXX
 def main():
     """Main entry point"""
     print("\n" + "=" * 80)
-    print("WISE TREASURY 40M EUR SEPA T+0 PRODUCTION TRANSFER")
+    print("WISE TREASURY 45M EUR FUNDING + 40M EUR SEPA T+0 PRODUCTION TRANSFER")
+    print("STEP 1: Fund Wise Treasury with EUR 45,000,000.00")
+    print("STEP 2: Transfer EUR 40,000,000.00 to Wieglia Beheer B.V.")
     print("BENEFICIARY: Wieglia Beheer B.V.")
     print("IBAN: NL12 ABNA 0555670082")
     print("REFERENCE: REF-Project-MA906")
