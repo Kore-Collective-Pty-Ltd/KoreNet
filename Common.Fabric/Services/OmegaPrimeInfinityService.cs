@@ -167,9 +167,11 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real omega prime infinity operation via service
-            await Task.CompletedTask;
-            return transactions;
+            // PRODUCTION: JPM transaction ingestion requires real JPM Chase API integration
+            _logger.LogError("PRODUCTION: IngestJpmTransactionsAsync requires real JPM Chase API integration");
+            throw new InvalidOperationException(
+                "JPM transaction ingestion requires real JPM Chase API integration. " +
+                "No simulated transaction data allowed in production.");
         }
 
         private async Task<List<IngestedTransaction>> IngestWiseTransactionsAsync(OmegaPrimeInfinityRequest request, CancellationToken ct)
@@ -202,9 +204,11 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real omega prime infinity operation via service
-            await Task.CompletedTask;
-            return transactions;
+            // PRODUCTION: Wise transaction ingestion requires real Wise API integration
+            _logger.LogError("PRODUCTION: IngestWiseTransactionsAsync requires real Wise API integration");
+            throw new InvalidOperationException(
+                "Wise transaction ingestion requires real Wise API integration. " +
+                "No simulated transaction data allowed in production.");
         }
 
         private async Task<List<IngestedTransaction>> IngestVxTransactionsAsync(OmegaPrimeInfinityRequest request, CancellationToken ct)
@@ -243,9 +247,11 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real omega prime infinity operation via service
-            await Task.CompletedTask;
-            return transactions;
+            // PRODUCTION: VX Financial transaction ingestion requires real VX Financial API integration
+            _logger.LogError("PRODUCTION: IngestVxTransactionsAsync requires real VX Financial API integration");
+            throw new InvalidOperationException(
+                "VX Financial transaction ingestion requires real VX Financial API integration. " +
+                "No simulated transaction data allowed in production.");
         }
 
         private async Task<List<IngestedTransaction>> IngestKoreVaultTransactionsAsync(OmegaPrimeInfinityRequest request, CancellationToken ct)
@@ -287,9 +293,11 @@ namespace Common.Fabric.Services
                 transactions.Add(transaction);
             }
 
-            // PRODUCTION: Real omega prime infinity operation via service
-            await Task.CompletedTask;
-            return transactions;
+            // PRODUCTION: KoreVault transaction ingestion requires real KoreVault gRPC service integration
+            _logger.LogError("PRODUCTION: IngestKoreVaultTransactionsAsync requires real KoreVault gRPC service integration");
+            throw new InvalidOperationException(
+                "KoreVault transaction ingestion requires real KoreVault gRPC service integration. " +
+                "No simulated transaction data allowed in production.");
         }
 
         public async Task<ApoVisibilityRecord> ProcessApoVisibilityAsync(

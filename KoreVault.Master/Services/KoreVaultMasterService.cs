@@ -267,95 +267,82 @@ namespace KoreVault.Master.Services
 
         private async Task<VaultCreationResult> CreateMasterVaultAsync(MasterVaultRequest request)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new VaultCreationResult
-            {
-                VaultId = request.VaultId,
-                Balance = request.SeedLiquidity,
-                Status = "ACTIVE"
-            };
+            // PRODUCTION: Master vault creation requires real Fabric.Data gRPC integration
+            _logger.LogError("PRODUCTION: CreateMasterVaultAsync requires real Fabric.Data gRPC integration for vault {VaultId}", request.VaultId);
+            throw new InvalidOperationException(
+                $"Master vault creation for '{request.VaultId}' requires real Fabric.Data gRPC integration. " +
+                "No simulated vault creation allowed in production.");
         }
 
         private async Task<ModuleActivationResult> EnablePaymentModulesAsync(string[] modules)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new ModuleActivationResult
-            {
-                EnabledModules = modules.ToList(),
-                ActivationTime = DateTime.UtcNow
-            };
+            // PRODUCTION: Payment module activation requires real module registry integration
+            _logger.LogError("PRODUCTION: EnablePaymentModulesAsync requires real module registry integration for modules: {Modules}", string.Join(", ", modules));
+            throw new InvalidOperationException(
+                $"Payment module activation for [{string.Join(", ", modules)}] requires real module registry integration. " +
+                "No simulated module activation allowed in production.");
         }
 
         private async Task<ComplianceSetupResult> SetupComplianceControlsAsync()
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new ComplianceSetupResult
-            {
-                ComplianceLevel = "STRICT",
-                MonitoringSystems = new[] { "Chainalysis", "Elliptic", "ComplyAdvantage" }
-            };
+            // PRODUCTION: Compliance setup requires real compliance monitoring service integration
+            _logger.LogError("PRODUCTION: SetupComplianceControlsAsync requires real compliance monitoring service integration");
+            throw new InvalidOperationException(
+                "Compliance controls setup requires real compliance monitoring service integration (Chainalysis, Elliptic, ComplyAdvantage). " +
+                "No simulated compliance setup allowed in production.");
         }
 
         private async Task<QuantumInitResult> InitializeQuantumSecurityAsync()
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new QuantumInitResult
-            {
-                IsEnabled = true,
-                Algorithm = "CRYSTALS-Kyber-1024",
-                KeyRotationScheduled = true
-            };
+            // PRODUCTION: Quantum security initialization requires real HSM/quantum key management integration
+            _logger.LogError("PRODUCTION: InitializeQuantumSecurityAsync requires real HSM/quantum key management integration");
+            throw new InvalidOperationException(
+                "Quantum security initialization requires real HSM/quantum key management integration (CRYSTALS-Kyber-1024). " +
+                "No simulated quantum security allowed in production.");
         }
 
         private async Task<OpportunityDetectionResult> DetectArbitrageOpportunityAsync(ArbitrageRequest request)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new OpportunityDetectionResult
-            {
-                OpportunityExists = true,
-                ExpectedProfit = 0.35,
-                RiskLevel = "LOW"
-            };
+            // PRODUCTION: Arbitrage opportunity detection requires real market data and liquidity analysis integration
+            _logger.LogError("PRODUCTION: DetectArbitrageOpportunityAsync requires real market data integration for sources: {Sources}", string.Join(", ", request.LiquiditySources ?? Array.Empty<string>()));
+            throw new InvalidOperationException(
+                "Arbitrage opportunity detection requires real market data and liquidity analysis integration. " +
+                "No simulated OpportunityExists=true results allowed in production.");
         }
 
         private async Task<PreApprovalResult> GetArbitragePreApprovalAsync(ArbitrageRequest request)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new PreApprovalResult
-            {
-                IsApproved = true,
-                ApprovalLevel = "KoreID_T3"
-            };
+            // PRODUCTION: Arbitrage pre-approval requires real KoreID authorization service integration
+            _logger.LogError("PRODUCTION: GetArbitragePreApprovalAsync requires real KoreID authorization service integration");
+            throw new InvalidOperationException(
+                "Arbitrage pre-approval requires real KoreID authorization service integration. " +
+                "No simulated IsApproved=true results allowed in production.");
         }
 
         private async Task<AtomicSwapResult> ExecuteAtomicSwapsAsync(ArbitrageRequest request)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new AtomicSwapResult
-            {
-                SwapCount = 3,
-                ExecutionTime = TimeSpan.FromSeconds(2.18),
-                TotalVolume = 15000000.00
-            };
+            // PRODUCTION: Atomic swap execution requires real blockchain/DEX integration
+            _logger.LogError("PRODUCTION: ExecuteAtomicSwapsAsync requires real blockchain/DEX integration");
+            throw new InvalidOperationException(
+                "Atomic swap execution requires real blockchain/DEX integration with KoreChain validators. " +
+                "No simulated swap results allowed in production.");
         }
 
         private async Task<SettlementVerificationResult> VerifyKoreChainSettlementAsync(AtomicSwapResult swaps)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new SettlementVerificationResult
-            {
-                IsVerified = true,
-                BlockHeight = 1000000,
-                ConfirmationTime = TimeSpan.FromSeconds(0.2)
-            };
+            // PRODUCTION: KoreChain settlement verification requires real blockchain indexer integration
+            _logger.LogError("PRODUCTION: VerifyKoreChainSettlementAsync requires real blockchain indexer integration");
+            throw new InvalidOperationException(
+                "KoreChain settlement verification requires real blockchain indexer integration. " +
+                "No simulated IsVerified=true or fake BlockHeight results allowed in production.");
         }
 
         private double CalculateProfitRealized(AtomicSwapResult swaps)
@@ -370,58 +357,42 @@ namespace KoreVault.Master.Services
 
         private async Task<ComplianceCheckResult> ValidateAMLAsync(ComplianceRequest request)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new ComplianceCheckResult
-            {
-                CheckType = "AML",
-                IsCompliant = true,
-                Score = 0.99,
-                Systems = new[] { "Elliptic", "Chainalysis" },
-                Result = "clear"
-            };
+            // PRODUCTION: AML validation requires real AML screening service integration (Elliptic, Chainalysis)
+            _logger.LogError("PRODUCTION: ValidateAMLAsync requires real AML screening service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"AML validation for transaction '{request.TransactionId}' requires real AML screening service integration (Elliptic, Chainalysis). " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private async Task<ComplianceCheckResult> ValidateSanctionsAsync(ComplianceRequest request)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new ComplianceCheckResult
-            {
-                CheckType = "Sanctions",
-                IsCompliant = true,
-                Score = 1.0,
-                Systems = new[] { "OFAC", "EU_UN", "UNSC" },
-                Result = "0 matches"
-            };
+            // PRODUCTION: Sanctions validation requires real sanctions screening service integration (OFAC, EU_UN, UNSC)
+            _logger.LogError("PRODUCTION: ValidateSanctionsAsync requires real sanctions screening service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Sanctions validation for transaction '{request.TransactionId}' requires real sanctions screening service integration (OFAC, EU_UN, UNSC). " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private async Task<ComplianceCheckResult> ValidateTravelRuleAsync(ComplianceRequest request)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new ComplianceCheckResult
-            {
-                CheckType = "Travel Rule",
-                IsCompliant = true,
-                Score = 0.98,
-                Systems = new[] { "IVMS101" },
-                Result = "compliant"
-            };
+            // PRODUCTION: Travel Rule validation requires real IVMS101 compliance service integration
+            _logger.LogError("PRODUCTION: ValidateTravelRuleAsync requires real IVMS101 compliance service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Travel Rule validation for transaction '{request.TransactionId}' requires real IVMS101 compliance service integration. " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private async Task<ComplianceCheckResult> ValidateRegulatorySandboxAsync(ComplianceRequest request)
         {
-            // PRODUCTION: Real vault master operation via service
             await Task.CompletedTask;
-            return new ComplianceCheckResult
-            {
-                CheckType = "Regulatory Sandbox",
-                IsCompliant = true,
-                Score = 0.97,
-                Systems = new[] { "MAS", "EU_Banking" },
-                Result = "validated"
-            };
+            // PRODUCTION: Regulatory sandbox validation requires real regulatory compliance service integration
+            _logger.LogError("PRODUCTION: ValidateRegulatorySandboxAsync requires real regulatory compliance service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Regulatory sandbox validation for transaction '{request.TransactionId}' requires real regulatory compliance service integration (MAS, EU_Banking). " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private string[] GetApplicableFrameworks(string jurisdiction)

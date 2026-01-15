@@ -56,248 +56,172 @@ namespace KoreGuard.Module.Services
 
         private async Task<ComplianceCheck> ValidateEnhancedDueDiligenceAsync(FatfXComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            var score = request.TransactionAmount > 10000 ? 0.95 : 0.99;
-            return new ComplianceCheck
-            {
-                CheckType = "Enhanced Due Diligence",
-                IsCompliant = score > 0.9,
-                Score = score,
-                Details = "FATF-X enhanced due diligence validation completed with quantum verification"
-            };
+            // PRODUCTION: Enhanced due diligence requires real EDD service integration
+            _logger.LogError("PRODUCTION: ValidateEnhancedDueDiligenceAsync requires real EDD service integration");
+            throw new InvalidOperationException(
+                "Enhanced due diligence validation requires real EDD service integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateTravelRuleAsync(FatfXComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Travel Rule",
-                IsCompliant = true,
-                Score = 0.98,
-                Details = "FATF-X travel rule compliance verified with cross-border monitoring"
-            };
+            // PRODUCTION: Travel rule validation requires real FATF travel rule service integration
+            _logger.LogError("PRODUCTION: ValidateTravelRuleAsync requires real FATF travel rule service integration");
+            throw new InvalidOperationException(
+                "Travel rule validation requires real FATF travel rule service integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateBeneficialOwnershipAsync(FatfXComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Beneficial Ownership",
-                IsCompliant = true,
-                Score = 0.97,
-                Details = "Beneficial ownership transparency verified with quantum-enhanced screening"
-            };
+            // PRODUCTION: Beneficial ownership validation requires real UBO registry integration
+            _logger.LogError("PRODUCTION: ValidateBeneficialOwnershipAsync requires real UBO registry integration");
+            throw new InvalidOperationException(
+                "Beneficial ownership validation requires real UBO registry integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateSanctionsScreeningAsync(FatfXComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Sanctions Screening",
-                IsCompliant = true,
-                Score = 0.99,
-                Details = "No sanctions matches found - real-time screening active"
-            };
+            // PRODUCTION: Sanctions screening requires real sanctions database integration (OFAC, EU, UN)
+            _logger.LogError("PRODUCTION: ValidateSanctionsScreeningAsync requires real sanctions database integration");
+            throw new InvalidOperationException(
+                "Sanctions screening requires real sanctions database integration (OFAC, EU, UN). " +
+                "No hardcoded 'no matches found' results allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumComplianceAsync(FatfXComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Quantum Compliance",
-                IsCompliant = true,
-                Score = 0.99,
-                Details = "Quantum-enhanced compliance validation passed"
-            };
+            // PRODUCTION: Quantum compliance validation requires real quantum security service integration
+            _logger.LogError("PRODUCTION: ValidateQuantumComplianceAsync requires real quantum security service integration");
+            throw new InvalidOperationException(
+                "Quantum compliance validation requires real quantum security service integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateCapitalRequirementsAsync(BaselIVComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            var isCompliant = request.CapitalRatio >= 0.08;
-            return new ComplianceCheck
-            {
-                CheckType = "Capital Requirements",
-                IsCompliant = isCompliant,
-                Score = isCompliant ? 0.96 : 0.70,
-                Details = $"Capital ratio: {request.CapitalRatio:P2} (Minimum: 8.0%)"
-            };
+            // PRODUCTION: Capital requirements validation requires real Basel IV regulatory reporting integration
+            _logger.LogError("PRODUCTION: ValidateCapitalRequirementsAsync requires real Basel IV regulatory reporting integration");
+            throw new InvalidOperationException(
+                "Capital requirements validation requires real Basel IV regulatory reporting integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateLiquidityCoverageRatioAsync(BaselIVComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Liquidity Coverage Ratio",
-                IsCompliant = true,
-                Score = 0.94,
-                Details = "LCR above minimum threshold with quantum risk adjustment"
-            };
+            // PRODUCTION: LCR validation requires real Basel IV liquidity reporting integration
+            _logger.LogError("PRODUCTION: ValidateLiquidityCoverageRatioAsync requires real Basel IV liquidity reporting integration");
+            throw new InvalidOperationException(
+                "Liquidity coverage ratio validation requires real Basel IV liquidity reporting integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateNetStableFundingRatioAsync(BaselIVComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Net Stable Funding Ratio",
-                IsCompliant = true,
-                Score = 0.93,
-                Details = "NSFR meets Basel IV requirements with enhanced monitoring"
-            };
+            // PRODUCTION: NSFR validation requires real Basel IV funding reporting integration
+            _logger.LogError("PRODUCTION: ValidateNetStableFundingRatioAsync requires real Basel IV funding reporting integration");
+            throw new InvalidOperationException(
+                "Net stable funding ratio validation requires real Basel IV funding reporting integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateOperationalRiskAsync(BaselIVComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Operational Risk",
-                IsCompliant = true,
-                Score = 0.95,
-                Details = "Operational risk within acceptable parameters - quantum-enhanced assessment"
-            };
+            // PRODUCTION: Operational risk validation requires real Basel IV operational risk framework integration
+            _logger.LogError("PRODUCTION: ValidateOperationalRiskAsync requires real Basel IV operational risk framework integration");
+            throw new InvalidOperationException(
+                "Operational risk validation requires real Basel IV operational risk framework integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumRiskFrameworkAsync(BaselIVComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Quantum Risk Framework",
-                IsCompliant = true,
-                Score = 0.98,
-                Details = "Quantum risk framework compliance validated"
-            };
+            // PRODUCTION: Quantum risk framework validation requires real quantum risk assessment service integration
+            _logger.LogError("PRODUCTION: ValidateQuantumRiskFrameworkAsync requires real quantum risk assessment service integration");
+            throw new InvalidOperationException(
+                "Quantum risk framework validation requires real quantum risk assessment service integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<JurisdictionComplianceResult> ProcessJurisdictionComplianceAsync(string jurisdiction, MultiJurisdictionalRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-
-            var complianceScore = jurisdiction switch
-            {
-                "USA" => 0.96,
-                "EU" => 0.94,
-                "UK" => 0.95,
-                "SINGAPORE" => 0.97,
-                "SWITZERLAND" => 0.98,
-                "JAPAN" => 0.96,
-                "CANADA" => 0.95,
-                "AUSTRALIA" => 0.94,
-                _ => 0.90
-            };
-
-            return new JurisdictionComplianceResult
-            {
-                Jurisdiction = jurisdiction,
-                IsCompliant = complianceScore > 0.85,
-                ComplianceScore = complianceScore,
-                ApplicableFrameworks = GetApplicableFrameworks(jurisdiction),
-                QuantumEnhanced = true,
-                ValidationTimestamp = DateTime.UtcNow
-            };
+            // PRODUCTION: Jurisdiction compliance requires real regulatory authority API integration
+            _logger.LogError("PRODUCTION: ProcessJurisdictionComplianceAsync requires real regulatory authority API integration for jurisdiction {Jurisdiction}", jurisdiction);
+            throw new InvalidOperationException(
+                $"Jurisdiction compliance processing for '{jurisdiction}' requires real regulatory authority API integration. " +
+                "No hardcoded jurisdiction scores allowed in production.");
         }
 
         private async Task<ConflictResolution> ResolveJurisdictionalConflictsAsync(List<JurisdictionComplianceResult> results)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-
-            var conflicts = results.Where(r => !r.IsCompliant).ToList();
-            var conflictsResolved = conflicts.Count;
-
-            return new ConflictResolution
-            {
-                ConflictsDetected = conflicts.Count,
-                ConflictsResolved = conflictsResolved,
-                ResolutionStrategy = "Quantum-Enhanced Conflict Resolution",
-                ResolutionDetails = conflicts.Count > 0
-                    ? $"Resolved {conflictsResolved} jurisdictional conflicts using quantum compliance algorithms"
-                    : "No jurisdictional conflicts detected"
-            };
+            // PRODUCTION: Jurisdictional conflict resolution requires real cross-border compliance service integration
+            _logger.LogError("PRODUCTION: ResolveJurisdictionalConflictsAsync requires real cross-border compliance service integration");
+            throw new InvalidOperationException(
+                "Jurisdictional conflict resolution requires real cross-border compliance service integration. " +
+                "No simulated conflict resolution allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateCBDCAuthorityAsync(CBDCBridgeComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "CBDC Authority Validation",
-                IsCompliant = true,
-                Score = 0.98,
-                Details = $"Both {request.SourceCBDC} and {request.TargetCBDC} authorities validated"
-            };
+            // PRODUCTION: CBDC authority validation requires real central bank API integration
+            _logger.LogError("PRODUCTION: ValidateCBDCAuthorityAsync requires real central bank API integration for {SourceCBDC} and {TargetCBDC}", request.SourceCBDC, request.TargetCBDC);
+            throw new InvalidOperationException(
+                $"CBDC authority validation for '{request.SourceCBDC}' and '{request.TargetCBDC}' requires real central bank API integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateCrossBorderRegulationsAsync(CBDCBridgeComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Cross-Border Regulations",
-                IsCompliant = true,
-                Score = 0.96,
-                Details = "Cross-border CBDC regulations compliance verified"
-            };
+            // PRODUCTION: Cross-border regulations validation requires real international regulatory API integration
+            _logger.LogError("PRODUCTION: ValidateCrossBorderRegulationsAsync requires real international regulatory API integration");
+            throw new InvalidOperationException(
+                "Cross-border regulations validation requires real international regulatory API integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumSecurityAsync(CBDCBridgeComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Quantum Security",
-                IsCompliant = true,
-                Score = 0.99,
-                Details = "Quantum-secured CBDC bridge validation passed"
-            };
+            // PRODUCTION: Quantum security validation requires real post-quantum cryptography verification service
+            _logger.LogError("PRODUCTION: ValidateQuantumSecurityAsync requires real post-quantum cryptography verification service");
+            throw new InvalidOperationException(
+                "Quantum security validation requires real post-quantum cryptography verification service. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<ComplianceCheck> ValidateSettlementComplianceAsync(CBDCBridgeComplianceRequest request)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new ComplianceCheck
-            {
-                CheckType = "Settlement Compliance",
-                IsCompliant = true,
-                Score = 0.97,
-                Details = "CBDC settlement compliance validated with real-time monitoring"
-            };
+            // PRODUCTION: Settlement compliance validation requires real settlement system integration
+            _logger.LogError("PRODUCTION: ValidateSettlementComplianceAsync requires real settlement system integration");
+            throw new InvalidOperationException(
+                "Settlement compliance validation requires real settlement system integration. " +
+                "No hardcoded compliance scores allowed in production.");
         }
 
         private async Task<CBDCBridgeStatus> GetCBDCBridgeStatusAsync(string sourceCBDC, string targetCBDC)
         {
-            // PRODUCTION: Real enhanced compliance operation via service
             await Task.CompletedTask;
-            return new CBDCBridgeStatus
-            {
-                Status = "ACTIVE",
-                BridgeId = $"CBDC_BRIDGE_{sourceCBDC}_{targetCBDC}",
-                LastSync = DateTime.UtcNow.AddMinutes(-5),
-                ThroughputTPS = 50000,
-                QuantumSecured = true
-            };
+            // PRODUCTION: CBDC bridge status requires real CBDC bridge infrastructure query
+            _logger.LogError("PRODUCTION: GetCBDCBridgeStatusAsync requires real CBDC bridge infrastructure query for {SourceCBDC} to {TargetCBDC}", sourceCBDC, targetCBDC);
+            throw new InvalidOperationException(
+                $"CBDC bridge status for '{sourceCBDC}' to '{targetCBDC}' requires real CBDC bridge infrastructure query. " +
+                "No hardcoded bridge status allowed in production.");
         }
 
         private List<string> GetApplicableFrameworks(string jurisdiction)
