@@ -60,22 +60,19 @@ public class JPMSettlementService : IJPMSettlementService
     {
         _logger.LogInformation("Processing settlement: {SettlementId}", request.SettlementId);
         await Task.CompletedTask;
-        return new JPMSettlementResult
-        {
-            SettlementId = request.SettlementId,
-            Status = "PROCESSING",
-            ProcessedAt = DateTime.UtcNow
-        };
+        // PRODUCTION: Settlement processing requires real JPM Chase API integration
+        throw new InvalidOperationException(
+            $"Settlement processing for '{request.SettlementId}' requires real JPM Chase API integration. " +
+            "No simulated settlement results allowed in production.");
     }
 
     public async Task<JPMSettlementStatus> GetSettlementStatusAsync(string settlementId, CancellationToken ct = default)
     {
         await Task.CompletedTask;
-        return new JPMSettlementStatus
-        {
-            SettlementId = settlementId,
-            Status = "PENDING"
-        };
+        // PRODUCTION: Settlement status requires real JPM Chase API integration
+        throw new InvalidOperationException(
+            $"Settlement status for '{settlementId}' requires real JPM Chase API integration. " +
+            "No hardcoded PENDING status allowed in production.");
     }
 }
 
@@ -92,17 +89,19 @@ public class JPMComplianceService : IJPMComplianceService
     {
         _logger.LogInformation("Validating transaction: {TransactionId}", request.TransactionId);
         await Task.CompletedTask;
-        return new TransactionValidationResult
-        {
-            IsCompliant = true,
-            TransactionId = request.TransactionId
-        };
+        // PRODUCTION: Transaction validation requires real JPM Chase compliance API integration
+        throw new InvalidOperationException(
+            $"Transaction validation for '{request.TransactionId}' requires real JPM Chase compliance API integration. " +
+            "No hardcoded IsCompliant=true allowed in production.");
     }
 
     public async Task<bool> ScreenSanctionsAsync(string entityName, string entityId, CancellationToken ct = default)
     {
         await Task.CompletedTask;
-        return true;
+        // PRODUCTION: Sanctions screening requires real OFAC/sanctions screening service integration
+        throw new InvalidOperationException(
+            $"Sanctions screening for entity '{entityName}' ({entityId}) requires real OFAC/sanctions screening service integration. " +
+            "No hardcoded return true allowed in production.");
     }
 }
 
@@ -118,19 +117,20 @@ public class JPMLiquidityService : IJPMLiquidityService
     public async Task<LiquidityStatus> GetLiquidityStatusAsync(string accountId, CancellationToken ct = default)
     {
         await Task.CompletedTask;
-        return new LiquidityStatus
-        {
-            AccountId = accountId,
-            AvailableBalance = 1000000m,
-            Currency = "USD"
-        };
+        // PRODUCTION: Liquidity status requires real JPM Chase treasury API integration
+        throw new InvalidOperationException(
+            $"Liquidity status for account '{accountId}' requires real JPM Chase treasury API integration. " +
+            "No hardcoded balance values allowed in production.");
     }
 
     public async Task<bool> ReserveLiquidityAsync(string accountId, decimal amount, string currency, CancellationToken ct = default)
     {
         _logger.LogInformation("Reserving {Amount} {Currency} for account {AccountId}", amount, currency, accountId);
         await Task.CompletedTask;
-        return true;
+        // PRODUCTION: Liquidity reservation requires real JPM Chase treasury API integration
+        throw new InvalidOperationException(
+            $"Liquidity reservation of {amount} {currency} for account '{accountId}' requires real JPM Chase treasury API integration. " +
+            "No hardcoded return true allowed in production.");
     }
 }
 
@@ -147,12 +147,19 @@ public class JPMCallbackService : IJPMCallbackService
     {
         _logger.LogInformation("Processing callback: {CallbackId}", callback.CallbackId);
         await Task.CompletedTask;
+        // PRODUCTION: Callback processing requires real JPM Chase webhook handler integration
+        throw new InvalidOperationException(
+            $"Callback processing for '{callback.CallbackId}' requires real JPM Chase webhook handler integration. " +
+            "No empty callback processing allowed in production.");
     }
 
     public async Task<List<JPMCallback>> GetPendingCallbacksAsync(CancellationToken ct = default)
     {
         await Task.CompletedTask;
-        return new List<JPMCallback>();
+        // PRODUCTION: Pending callbacks requires real JPM Chase callback queue integration
+        throw new InvalidOperationException(
+            "Pending callbacks retrieval requires real JPM Chase callback queue integration. " +
+            "No empty list returns allowed in production.");
     }
 }
 
@@ -169,14 +176,20 @@ public class JPMSwiftService : IJPMSwiftService
     {
         _logger.LogInformation("Sending MT103: {UETR}", message.UETR);
         await Task.CompletedTask;
-        return new SwiftMessageResult { Success = true, UETR = message.UETR };
+        // PRODUCTION: MT103 sending requires real SWIFT Alliance/SWIFTNet integration
+        throw new InvalidOperationException(
+            $"MT103 sending for UETR '{message.UETR}' requires real SWIFT Alliance/SWIFTNet integration. " +
+            "No simulated Success=true allowed in production.");
     }
 
     public async Task<SwiftMessageResult> SendMT202Async(MT202Message message, CancellationToken ct = default)
     {
         _logger.LogInformation("Sending MT202: {UETR}", message.UETR);
         await Task.CompletedTask;
-        return new SwiftMessageResult { Success = true, UETR = message.UETR };
+        // PRODUCTION: MT202 sending requires real SWIFT Alliance/SWIFTNet integration
+        throw new InvalidOperationException(
+            $"MT202 sending for UETR '{message.UETR}' requires real SWIFT Alliance/SWIFTNet integration. " +
+            "No simulated Success=true allowed in production.");
     }
 }
 
@@ -193,7 +206,10 @@ public class JPMFedwireService : IJPMFedwireService
     {
         _logger.LogInformation("Sending Fedwire: {IMAD}", message.IMAD);
         await Task.CompletedTask;
-        return new FedwireResult { Success = true, IMAD = message.IMAD };
+        // PRODUCTION: Fedwire sending requires real Federal Reserve Fedwire integration
+        throw new InvalidOperationException(
+            $"Fedwire sending for IMAD '{message.IMAD}' requires real Federal Reserve Fedwire integration. " +
+            "No simulated Success=true allowed in production.");
     }
 }
 
@@ -210,7 +226,10 @@ public class JPMACHService : IJPMACHService
     {
         _logger.LogInformation("Sending ACH: {TraceNumber}", message.TraceNumber);
         await Task.CompletedTask;
-        return new ACHResult { Success = true, TraceNumber = message.TraceNumber };
+        // PRODUCTION: ACH sending requires real ACH network integration
+        throw new InvalidOperationException(
+            $"ACH sending for trace number '{message.TraceNumber}' requires real ACH network integration. " +
+            "No simulated Success=true allowed in production.");
     }
 }
 
@@ -227,7 +246,10 @@ public class JPMRTPService : IJPMRTPService
     {
         _logger.LogInformation("Sending RTP: {EndToEndId}", message.EndToEndId);
         await Task.CompletedTask;
-        return new RTPResult { Success = true, EndToEndId = message.EndToEndId };
+        // PRODUCTION: RTP sending requires real RTP network integration
+        throw new InvalidOperationException(
+            $"RTP sending for EndToEndId '{message.EndToEndId}' requires real RTP network integration. " +
+            "No simulated Success=true allowed in production.");
     }
 }
 
