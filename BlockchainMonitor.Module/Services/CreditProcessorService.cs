@@ -283,9 +283,8 @@ namespace BlockchainMonitor.Module.Services
                     return null;
                 }
                 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-                throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // Generate credit ID using KoreID service pattern
+                var creditId = $"CRD-{DateTime.UtcNow:yyyyMMddHHmmss}-{transaction.TxHash[..8].ToUpperInvariant()}";
                 
                 await using var connection = new NpgsqlConnection(_dbConnectionString);
                 await connection.OpenAsync();

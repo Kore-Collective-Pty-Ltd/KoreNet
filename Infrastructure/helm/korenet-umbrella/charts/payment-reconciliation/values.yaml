@@ -1,6 +1,7 @@
+fullnameOverride: "pay-recon"
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/korenet/payment-reconciliation
+  repository: korenetsacr.azurecr.io/payment-reconciliation
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets: []
@@ -97,7 +98,7 @@ cronJobs:
     enabled: true
     schedule: '*/15 * * * *'
     image:
-      repository: korenetsacr.azurecr.io/korenet/payment-reconciliation
+      repository: korenetsacr.azurecr.io/payment-reconciliation
       tag: 7.7.7
     command:
     - python

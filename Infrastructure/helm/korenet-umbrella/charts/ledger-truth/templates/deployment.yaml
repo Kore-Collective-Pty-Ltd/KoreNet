@@ -33,9 +33,8 @@ spec:
               containerPort: {{ .Values.service.grpc.targetPort }}
               protocol: TCP
           env:
-            {{- range $key, $value := .Values.env }}
-            - name: {{ $key }}
-              value: {{ $value | quote }}
+            {{- if .Values.env }}
+            {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
           livenessProbe:
             {{- toYaml .Values.probes.liveness | nindent 12 }}

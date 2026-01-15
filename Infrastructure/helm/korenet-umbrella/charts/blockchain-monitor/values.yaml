@@ -1,7 +1,7 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/blockchain-monitor
+  repository: korenetsacr.azurecr.io/blockchain-monitor
   pullPolicy: Always
   tag: 7.7.7
 imagePullSecrets:

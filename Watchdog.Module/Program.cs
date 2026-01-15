@@ -214,7 +214,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -224,6 +224,10 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
     
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
+    
+    // Get optional services from DI container
+    var lickSigner = context.RequestServices.GetService<ILickSigner>();
+    var auditTrail = context.RequestServices.GetService<IAuditTrail>();
     
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
