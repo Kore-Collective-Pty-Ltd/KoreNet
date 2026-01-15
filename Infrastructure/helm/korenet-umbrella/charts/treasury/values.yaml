@@ -1,7 +1,7 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/treasury
+  repository: korenetsacr.azurecr.io/treasury
   pullPolicy: Always
   tag: 7.7.7
 nameOverride: ''

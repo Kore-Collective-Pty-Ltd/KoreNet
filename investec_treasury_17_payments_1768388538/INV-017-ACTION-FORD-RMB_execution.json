@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "payment_id": "INV-017-ACTION-FORD-RMB",
+  "kore_id": "14012602/f8eeb0ee-8fc6-4ca4-95b5-170fc0895315",
+  "uetr": "5DB3A4EB-78EE-485F-AF6F-FCD3A83FE0A4",
+  "trn": "PAY-20260114-2850",
+  "beneficiary": "ACTION FORD KRUGERSDORP",
+  "amount": 13879864.0,
+  "currency": "ZAR",
+  "account": "62939357051",
+  "bank": "RMB",
+  "swift": "FIRNZAJJ",
+  "reference": "Action Ford Krugersdorp",
+  "timestamp": "2026-01-14T11:11:40.235455+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "release_codes": {
+    "certificateHash": "26722197052ff5aca5cbbc46e6e9cbd0",
+    "settlementTransactionId": "KESF-20260114-bdb1231b52b9",
+    "releaseId": "REL-20260114111140-C953A0E2",
+    "complianceCertificateNumber": "CC-20260114-0144af5cda27",
+    "primaryPID": "PID-P-3EF79BAE3FFB",
+    "secondaryPID": "PID-S-241EC934058D",
+    "verificationHash": "1e02097190b357870d4615e7a0825ed3b60d8c18673f840262cfc8d34ee40533",
+    "escrowContractAddress": "0x285b456c639f434d878b0b0451ca37d7",
+    "blockchainAnchorHash": "91ab6fccf0bcb9082ffa06374247f4e78e2a0cd1fc3158e186cf259c0845fc74"
+  },
+  "orchestrator_result": {
+    "status": "SUCCESS",
+    "response": {
+      "success": true,
+      "message": "Force execution completed for all approved payments",
+      "totalExecuted": 0,
+      "authorizedBy": [
+        "bryan.maiden@korenet.vip",
+        "general.benjii@korenet.vip"
+      ],
+      "executedPayments": [],
+      "timestamp": "2026-01-14T11:11:47.4754301Z"
+    },
+    "status_code": 200,
+    "operation": "Force Execute - INV-017-ACTION-FORD-RMB"
+  },
+  "escrow_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Escrow Settlement - INV-017-ACTION-FORD-RMB"
+  },
+  "router_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Kore Router - INV-017-ACTION-FORD-RMB"
+  },
+  "ull_result": {
+    "status": "FAILED",
+    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status_code": 400,
+    "operation": "ULL Broadcast - INV-017-ACTION-FORD-RMB"
+  },
+  "release_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Release Workflow - INV-017-ACTION-FORD-RMB"
+  },
+  "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141112FIRNZAJJ00000000002601141112N}\n{3:{108:5DB3A4EB-78EE-485F-AF6F-FCD3A83FE0A4}}\n{4:\n:20:PAY-20260114-2850\n:23B:CRED\n:32A:260114ZAR13879864.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:FIRNZAJJ\n:59:/62939357051\nACTION FORD KRUGERSDORP\nSOUTH AFRICA\n:70:14012602/f8eeb0ee-8fc6-4ca4-95b5-170fc0895315\nAction Ford Krugersdorp\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-2850</MsgId>\n      <CreDtTm>2026-01-14T11:12:00.721054+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-2850</InstrId>\n        <EndToEndId>5DB3A4EB-78EE-485F-AF6F-FCD3A83FE0A4</EndToEndId>\n        <TxId>14012602/f8eeb0ee-8fc6-4ca4-95b5-170fc0895315</TxId>\n        <UETR>5DB3A4EB-78EE-485F-AF6F-FCD3A83FE0A4</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">13879864.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>ACTION FORD KRUGERSDORP</Nm>\n        <PstlAdr>\n          <Ctry>SOUTH AFRICA</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>62939357051</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Action Ford Krugersdorp | KoreID: 14012602/f8eeb0ee-8fc6-4ca4-95b5-170fc0895315</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "settlement_status": "T+0_SETTLED"
+}
