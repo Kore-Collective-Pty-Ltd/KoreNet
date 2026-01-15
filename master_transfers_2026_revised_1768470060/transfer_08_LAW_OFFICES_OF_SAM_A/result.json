@@ -1,0 +1,16 @@
+{
+  "id": 8,
+  "name": "LAW OFFICES OF SAM A. EIDY",
+  "bank": "Bank Of America",
+  "account": "375027268330",
+  "bic": "BOFAUS3N",
+  "from": "Citibank",
+  "type": "FED WIRE",
+  "amount": 49000000,
+  "currency": "USD",
+  "uetr": "b24f5605-84c4-4263-b00f-cf449244069c",
+  "trn": "FDW-20260115-D4B6",
+  "koreid": "KORE-20260115094100-F8288B7A",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}
