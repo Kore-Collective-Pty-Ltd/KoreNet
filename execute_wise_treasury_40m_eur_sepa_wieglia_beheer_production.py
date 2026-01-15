@@ -1429,7 +1429,7 @@ TRWIBEB1XXX
                 f"{timestamp_str}{TRANSFER['amount']}{identifiers['kore_id']}".encode()
             ).hexdigest(),
             "escrowContractAddress": f"0x{uuid.uuid4().hex[:40]}",
-            "blockchainAnchorHash": f"0x{hashlib.sha256(f'{identifiers['kore_id']}{timestamp_str}'.encode()).hexdigest()}",
+            "blockchainAnchorHash": "0x" + hashlib.sha256((identifiers['kore_id'] + timestamp_str).encode()).hexdigest(),
             "treasuryAuthCode": f"TREAS-AUTH-{uuid.uuid4().hex[:8].upper()}",
             "sepaTrackerId": f"SEPA-{uuid.uuid4().hex[:12].upper()}"
         }
