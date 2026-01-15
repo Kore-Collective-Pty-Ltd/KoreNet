@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/sentinel-worker
+  repository: korenetsacr.azurecr.io/sentinel-worker
   pullPolicy: IfNotPresent
   tag: "7.7.7"
 
@@ -12,7 +12,7 @@ fullnameOverride: ""
 serviceAccount:
   create: false
   annotations: {}
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 podAnnotations: {}
 

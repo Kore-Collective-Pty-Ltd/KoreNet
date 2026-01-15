@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/sentinel-inbound-worker
+  repository: korenetsacr.azurecr.io/sentinel-inbound-worker
   pullPolicy: IfNotPresent
   tag: "7.7.7"
 
@@ -13,7 +13,7 @@ fullnameOverride: ""
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 podAnnotations:
   prometheus.io/scrape: "true"

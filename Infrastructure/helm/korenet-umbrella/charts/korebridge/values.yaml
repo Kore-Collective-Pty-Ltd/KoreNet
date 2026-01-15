@@ -9,7 +9,7 @@ service:
   targetPort: 8008
   name: http
   grpcPort: 50051
-  grpcTargetPort: 50051
+  targetGrpcPort: 50051
 ingress:
   enabled: true
   className: nginx
@@ -46,26 +46,46 @@ autoscaling:
   maxReplicas: 10
   targetCPUUtilizationPercentage: 75
 env:
-  ASPNETCORE_ENVIRONMENT: Production
-  ASPNETCORE_URLS: http://+:8008;http://+:5008
-  KoreChain__Endpoint: https://api.korechain.io
-  KoreChain__Network: KoreChain
-  KoreChain__Transport: http
-  KoreChain__TimeoutSeconds: '30'
-  KoreChain__ApiKeySecretName: jwt-api-key
-  Azure__KeyVault__Url: https://koreconfigsa.vault.azure.net/
-  MessageBus__RabbitMQ__Host: rabbitmq.korenet.svc.cluster.local
-  MessageBus__RabbitMQ__Port: '5672'
-  Redis__ConnectionString: redis.korenet.svc.cluster.local:6379
-  BLOCKCHAIN_MODE: PRODUCTION
-  BRIDGE_MODE: production
-  ENABLE_ESCROW: 'true'
-  ENABLE_ORACLE: 'true'
-  ENABLE_ROUTER: 'true'
-  ENABLE_KORENOW: 'true'
-  ENABLE_UNIVERSAL_LICK: 'true'
-  ENABLE_ML_FEED: 'true'
-  ENABLE_MILITARY_VALIDATION: 'true'
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8008;http://+:5008"
+  - name: KoreChain__Endpoint
+    value: "https://api.korechain.io"
+  - name: KoreChain__Network
+    value: "KoreChain"
+  - name: KoreChain__Transport
+    value: "http"
+  - name: KoreChain__TimeoutSeconds
+    value: "30"
+  - name: KoreChain__ApiKeySecretName
+    value: "jwt-api-key"
+  - name: Azure__KeyVault__Url
+    value: "https://koreconfigsa.vault.azure.net/"
+  - name: MessageBus__RabbitMQ__Host
+    value: "rabbitmq.korenet.svc.cluster.local"
+  - name: MessageBus__RabbitMQ__Port
+    value: "5672"
+  - name: Redis__ConnectionString
+    value: "redis.korenet.svc.cluster.local:6379"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: BRIDGE_MODE
+    value: "production"
+  - name: ENABLE_ESCROW
+    value: "true"
+  - name: ENABLE_ORACLE
+    value: "true"
+  - name: ENABLE_ROUTER
+    value: "true"
+  - name: ENABLE_KORENOW
+    value: "true"
+  - name: ENABLE_UNIVERSAL_LICK
+    value: "true"
+  - name: ENABLE_ML_FEED
+    value: "true"
+  - name: ENABLE_MILITARY_VALIDATION
+    value: "true"
 serviceAccount:
   create: true
   automount: true

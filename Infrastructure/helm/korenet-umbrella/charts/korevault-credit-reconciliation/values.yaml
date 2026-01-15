@@ -14,7 +14,7 @@ service:
   targetPort: 80
   name: http
   grpcPort: 50051
-  grpcTargetPort: 50051
+  targetGrpcPort: 50051
 ingress:
   enabled: true
   className: nginx
