@@ -188,37 +188,12 @@ namespace KoreVault.Master.Services
 
         private async Task<ArbitrageOpportunity> AnalyzeLiquiditySourceAsync(string liquiditySource, ArbitrageDetectionRequest request)
         {
-            // PRODUCTION: Real cross vault arbitrage via service
             await Task.CompletedTask;
-
-            var fxSpread = liquiditySource switch
-            {
-                "KV-MASTER-EUR" => 0.0028,
-                "KV-NY-USD" => 0.0032,
-                "KV-SG-SGD" => 0.0025,
-                _ => 0.0015
-            };
-
-            var liquidityImbalance = liquiditySource switch
-            {
-                "KV-MASTER-EUR" => 0.12,
-                "KV-NY-USD" => 0.18,
-                "KV-SG-SGD" => 0.08,
-                _ => 0.05
-            };
-
-            var profitPotential = Math.Max(0, fxSpread - 0.0025) + Math.Max(0, liquidityImbalance - 0.15) * 0.1;
-
-            return new ArbitrageOpportunity
-            {
-                SourceVault = liquiditySource,
-                TargetVault = GetOptimalTargetVault(liquiditySource),
-                ProfitPotential = profitPotential,
-                FXSpread = fxSpread,
-                LiquidityImbalance = liquidityImbalance,
-                EstimatedVolume = CalculateOptimalVolume(liquiditySource, profitPotential),
-                TimeWindow = TimeSpan.FromMinutes(15)
-            };
+            // PRODUCTION: Liquidity source analysis requires real market data and FX rate integration
+            _logger.LogError("PRODUCTION: AnalyzeLiquiditySourceAsync requires real market data integration for source {LiquiditySource}", liquiditySource);
+            throw new InvalidOperationException(
+                $"Liquidity source analysis for '{liquiditySource}' requires real market data and FX rate integration. " +
+                "No simulated FX spreads or liquidity imbalance values allowed in production.");
         }
 
         private async Task<ArbitrageRiskAssessmentResult> AssessExecutionRiskAsync(ArbitrageExecutionRequest request)
@@ -235,58 +210,32 @@ namespace KoreVault.Master.Services
 
         private async Task<PreApprovalResult> GetPreApprovalAsync(ArbitrageExecutionRequest request)
         {
-            // PRODUCTION: Real cross vault arbitrage via service
             await Task.CompletedTask;
-
-            var approvalLevel = request.Amount switch
-            {
-                < 1000000 => "KoreID_Auto",
-                < 10000000 => "KoreID_T3",
-                < 100000000 => "KoreID_T4",
-                _ => "KoreID_T5"
-            };
-
-            return new PreApprovalResult
-            {
-                IsApproved = true,
-                ApprovalLevel = approvalLevel,
-                DenialReason = string.Empty
-            };
+            // PRODUCTION: Pre-approval requires real KoreID authorization service integration
+            _logger.LogError("PRODUCTION: GetPreApprovalAsync requires real KoreID authorization service integration for amount {Amount}", request.Amount);
+            throw new InvalidOperationException(
+                $"Pre-approval for amount {request.Amount} requires real KoreID authorization service integration. " +
+                "No simulated IsApproved=true results allowed in production.");
         }
 
         private async Task<List<AtomicSwapResult>> ExecuteAtomicSwapsAsync(ArbitrageExecutionRequest request)
         {
-            // PRODUCTION: Real cross vault arbitrage via service
             await Task.CompletedTask;
-
-            var swapResults = new List<AtomicSwapResult>
-            {
-                new AtomicSwapResult
-                {
-                    SwapId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    SourceVault = request.SourceVault,
-                    TargetVault = request.TargetVault,
-                    Amount = request.Amount,
-                    ProfitRealized = request.ExpectedProfit * 0.95,
-                    ExecutionTime = TimeSpan.FromMilliseconds(150),
-                    Status = "COMPLETED"
-                }
-            };
-
-            return swapResults;
+            // PRODUCTION: Atomic swap execution requires real blockchain/DEX integration
+            _logger.LogError("PRODUCTION: ExecuteAtomicSwapsAsync requires real blockchain/DEX integration for vault {SourceVault} to {TargetVault}", request.SourceVault, request.TargetVault);
+            throw new InvalidOperationException(
+                $"Atomic swap execution from '{request.SourceVault}' to '{request.TargetVault}' requires real blockchain/DEX integration. " +
+                "No simulated swap results or Status=COMPLETED allowed in production.");
         }
 
         private async Task<SettlementVerificationResult> VerifySettlementAsync(List<AtomicSwapResult> swapResults)
         {
-            // PRODUCTION: Real cross vault arbitrage via service
             await Task.CompletedTask;
-
-            return new SettlementVerificationResult
-            {
-                IsVerified = swapResults.All(s => s.Status == "COMPLETED"),
-                BlockHeight = 12345678,
-                ConfirmationTime = TimeSpan.FromSeconds(30)
-            };
+            // PRODUCTION: Settlement verification requires real blockchain indexer integration
+            _logger.LogError("PRODUCTION: VerifySettlementAsync requires real blockchain indexer integration for {SwapCount} swaps", swapResults.Count);
+            throw new InvalidOperationException(
+                $"Settlement verification for {swapResults.Count} swaps requires real blockchain indexer integration. " +
+                "No simulated IsVerified=true or fake BlockHeight results allowed in production.");
         }
 
         private double CalculateExposureRisk(ArbitrageRiskRequest request)
@@ -304,9 +253,12 @@ namespace KoreVault.Master.Services
 
         private async Task<double> CalculateLiquidityRiskAsync(ArbitrageRiskRequest request)
         {
-            // PRODUCTION: Real cross vault arbitrage via service
             await Task.CompletedTask;
-            return 0.12;
+            // PRODUCTION: Liquidity risk calculation requires real market data integration
+            _logger.LogError("PRODUCTION: CalculateLiquidityRiskAsync requires real market data integration for vault {VaultId}", request.VaultId);
+            throw new InvalidOperationException(
+                $"Liquidity risk calculation for vault '{request.VaultId}' requires real market data integration. " +
+                "No simulated risk values allowed in production.");
         }
 
         private double CalculateTimeConstraintRisk()

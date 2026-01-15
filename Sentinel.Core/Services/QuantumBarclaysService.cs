@@ -72,51 +72,55 @@ public class QuantumBarclaysService : IQuantumBarclaysService
 
     public async Task<List<VaultPairing>> GetActivePairings()
     {
-        // PRODUCTION: Real Quantum Barclays operation via service
         await Task.CompletedTask;
-        return new List<VaultPairing>();
+        // PRODUCTION: Active pairings retrieval requires real Barclays API integration
+        _logger.LogError("PRODUCTION: GetActivePairings requires real Barclays API integration");
+        throw new InvalidOperationException(
+            "Active pairings retrieval requires real Barclays API integration. " +
+            "No empty list simulation allowed in production.");
     }
 
     public async Task<string> ExecuteSecureTransfer(SecureTransferRequest request)
     {
-        // PRODUCTION: Real Quantum Barclays operation via service
         await Task.CompletedTask;
-        return Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSFER_ID"), out var transferId) ? transferId.ToString() : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSFER_ID"), out var fallbackTransferId) ? fallbackTransferId.ToString() : new Guid("12345678-1234-5678-9abc-123456789012").ToString();
+        // PRODUCTION: Secure transfer requires real Barclays payment API integration
+        _logger.LogError("PRODUCTION: ExecuteSecureTransfer requires real Barclays payment API integration");
+        throw new InvalidOperationException(
+            "Secure transfer execution requires real Barclays payment API integration. " +
+            "No environment variable fallback IDs allowed in production.");
     }
 
     public async Task<string> ExecuteQuantumTransferAsync(decimal amount, string fromVault, string toVault)
     {
-        try
-        {
-            _logger.LogInformation("Executing quantum transfer: {Amount} from {FromVault} to {ToVault}", 
-                amount, fromVault, toVault);
-            
-            // PRODUCTION: Real Quantum Barclays operation via service
-            await Task.CompletedTask;
-            
-            var transferId = Guid.NewGuid();
-            return $"QT-{DateTime.UtcNow:yyyyMMdd}-{transferId:N}"[..16].ToUpper();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Quantum transfer failed");
-            throw;
-        }
+        _logger.LogInformation("Executing quantum transfer: {Amount} from {FromVault} to {ToVault}", 
+            amount, fromVault, toVault);
+        
+        await Task.CompletedTask;
+        // PRODUCTION: Quantum transfer requires real quantum-secured payment rail integration
+        _logger.LogError("PRODUCTION: ExecuteQuantumTransferAsync requires real quantum-secured payment rail integration");
+        throw new InvalidOperationException(
+            $"Quantum transfer from '{fromVault}' to '{toVault}' requires real quantum-secured payment rail integration. " +
+            "No Guid.NewGuid() transfer IDs allowed in production.");
     }
 
     private async Task<string> CreateSecurePairing(VaultPairingRequest request)
     {
-        // PRODUCTION: Real Quantum Barclays operation via service
-            await Task.CompletedTask;
-        var pairingGuid = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_PAIRING_ID"), out var pairingId) ? pairingId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_PAIRING_ID"), out var fallbackPairingId) ? fallbackPairingId : new Guid("87654321-4321-8765-dcba-210987654321");
-        return $"PAIR-{DateTime.UtcNow:yyyyMMdd}-{pairingGuid.ToString("N")[..8].ToUpper()}";
+        await Task.CompletedTask;
+        // PRODUCTION: Secure pairing requires real Barclays vault pairing API
+        _logger.LogError("PRODUCTION: CreateSecurePairing requires real Barclays vault pairing API for vault {VaultId}", request.VaultId);
+        throw new InvalidOperationException(
+            $"Secure pairing for vault '{request.VaultId}' requires real Barclays vault pairing API. " +
+            "No environment variable fallback IDs allowed in production.");
     }
 
     private async Task<bool> ValidateFalcon512Signature(byte[] signature, Guid vaultId)
     {
-        // PRODUCTION: Real Quantum Barclays operation via service
         await Task.CompletedTask;
-        return signature.Length > 0 && vaultId != Guid.Empty;
+        // PRODUCTION: Falcon-512 signature validation requires real post-quantum cryptography library
+        _logger.LogError("PRODUCTION: ValidateFalcon512Signature requires real post-quantum cryptography library for vault {VaultId}", vaultId);
+        throw new InvalidOperationException(
+            $"Falcon-512 signature validation for vault '{vaultId}' requires real post-quantum cryptography library. " +
+            "No simple length/empty checks allowed in production.");
     }
 
     public async Task<string> GetMT103TraceAsync(string transactionId)

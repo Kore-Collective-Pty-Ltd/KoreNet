@@ -215,17 +215,12 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 
     public async Task<List<RemediationAction>> GetRemediationOptions(Guid entityId)
     {
-        // PRODUCTION: Real family director monitoring operation via service
         await Task.CompletedTask;
-        
-        return new List<RemediationAction>
-        {
-            new() { ActionType = "FREEZE_ACCOUNTS", Description = "Freeze all monitored accounts", Severity = "HIGH" },
-            new() { ActionType = "ENHANCED_MONITORING", Description = "Enable enhanced monitoring", Severity = "MEDIUM" },
-            new() { ActionType = "REQUIRE_APPROVAL", Description = "Require manual approval for transactions", Severity = "MEDIUM" },
-            new() { ActionType = "ALERT_COMPLIANCE", Description = "Alert compliance team", Severity = "LOW" },
-            new() { ActionType = "GENERATE_REPORT", Description = "Generate detailed activity report", Severity = "LOW" }
-        };
+        // PRODUCTION: Remediation options must be retrieved from real compliance service
+        _logger.LogError("PRODUCTION: GetRemediationOptions requires real compliance service integration for entity {EntityId}", entityId);
+        throw new InvalidOperationException(
+            $"Remediation options retrieval requires real compliance service integration. " +
+            $"No hardcoded remediation lists allowed in production. EntityId: {entityId}");
     }
 
     public async Task<bool> ExecuteRemediation(Guid entityId, string actionType)

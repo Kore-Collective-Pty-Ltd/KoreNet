@@ -99,45 +99,32 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<List<ActivityLogEntry>> GetAuditLogsAsync(DateTime? startDate = null, DateTime? endDate = null, string? userId = null, string? component = null)
     {
-        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
-        return new List<ActivityLogEntry>
-        {
-            new ActivityLogEntry
-            {
-                Id = Guid.NewGuid().ToString(),
-                Timestamp = DateTime.UtcNow,
-                UserId = userId ?? "system",
-                Component = component ?? "KeyVault",
-                Action = "GetSecret",
-                Description = "Mock audit log entry"
-            }
-        };
+        // PRODUCTION: Audit logs retrieval requires real Azure Monitor/Log Analytics integration
+        _logger.LogError("PRODUCTION: GetAuditLogsAsync requires real Azure Monitor/Log Analytics integration");
+        throw new InvalidOperationException(
+            "Audit logs retrieval requires real Azure Monitor/Log Analytics integration. " +
+            "No mock audit log entries allowed in production.");
     }
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
     {
-        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
-        return new List<PaymentApproval>
-        {
-            new PaymentApproval
-            {
-                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                Amount = 1000000.00m,
-                Currency = "USD",
-                Status = "Pending",
-                RequestedBy = "system",
-                CreatedDate = DateTime.UtcNow
-            }
-        };
+        // PRODUCTION: Payment approvals retrieval requires real approval workflow database integration
+        _logger.LogError("PRODUCTION: GetPaymentApprovalsAsync requires real approval workflow database integration");
+        throw new InvalidOperationException(
+            "Payment approvals retrieval requires real approval workflow database integration. " +
+            "No mock payment approvals allowed in production.");
     }
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
     {
-        // PRODUCTION: Real KeyVault operation via service
         await Task.CompletedTask;
-        return !string.IsNullOrEmpty(buildKey) && buildKey.Length >= 8;
+        // PRODUCTION: Build key validation requires real Azure Key Vault secret comparison
+        _logger.LogError("PRODUCTION: ValidateBuildKeyAsync requires real Azure Key Vault secret comparison");
+        throw new InvalidOperationException(
+            "Build key validation requires real Azure Key Vault secret comparison. " +
+            "No local string length validation allowed in production.");
     }
 
     public async Task<string> GetBuildVariantAsync()
