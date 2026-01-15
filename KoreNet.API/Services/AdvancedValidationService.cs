@@ -103,31 +103,55 @@ namespace KoreNet.API.Services
         private async Task ValidateSchema(dynamic request, ValidationResult result)
         {
             await Task.CompletedTask;
+            // PRODUCTION: Schema validation requires real JSON schema validation service integration
+            throw new InvalidOperationException(
+                "Schema validation requires real JSON schema validation service integration. " +
+                "No empty validation allowed in production.");
         }
 
         private async Task ValidateSecurity(dynamic request, ValidationResult result)
         {
             await Task.CompletedTask;
+            // PRODUCTION: Security validation requires real security service integration
+            throw new InvalidOperationException(
+                "Security validation requires real security service integration. " +
+                "No empty validation allowed in production.");
         }
 
         private async Task ValidateBusinessLogic(dynamic request, ValidationResult result)
         {
             await Task.CompletedTask;
+            // PRODUCTION: Business logic validation requires real business rules engine integration
+            throw new InvalidOperationException(
+                "Business logic validation requires real business rules engine integration. " +
+                "No empty validation allowed in production.");
         }
 
         private async Task ValidateCompliance(dynamic request, ValidationResult result)
         {
             await Task.CompletedTask;
+            // PRODUCTION: Compliance validation requires real compliance service integration
+            throw new InvalidOperationException(
+                "Compliance validation requires real compliance service integration. " +
+                "No empty validation allowed in production.");
         }
 
         private async Task ValidateResponseStructure(dynamic response, ValidationResult result)
         {
             await Task.CompletedTask;
+            // PRODUCTION: Response structure validation requires real validation service integration
+            throw new InvalidOperationException(
+                "Response structure validation requires real validation service integration. " +
+                "No empty validation allowed in production.");
         }
 
         private async Task ValidateDataIntegrity(dynamic response, ValidationResult result)
         {
             await Task.CompletedTask;
+            // PRODUCTION: Data integrity validation requires real data integrity service integration
+            throw new InvalidOperationException(
+                "Data integrity validation requires real data integrity service integration. " +
+                "No empty validation allowed in production.");
         }
 
         private List<BusinessRule> GetBusinessRules(string ruleSet)
@@ -166,7 +190,10 @@ namespace KoreNet.API.Services
         private async Task<bool> EvaluateRule(BusinessRule rule, dynamic data)
         {
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Rule evaluation requires real business rules engine integration
+            throw new InvalidOperationException(
+                $"Rule evaluation for '{rule.Name}' requires real business rules engine integration. " +
+                "No hardcoded return true allowed in production.");
         }
     }
 
