@@ -92,45 +92,23 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
     public async Task<SovereignGenesisFlowResult> GetFlowStatusAsync(string flowId)
     {
         _logger.LogInformation("Getting flow status: {FlowId}", flowId);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var statusData = new Dictionary<string, object>
-        {
-            ["flowId"] = flowId,
-            ["status"] = "IN_PROGRESS",
-            ["currentStep"] = 150,
-            ["totalSteps"] = 333,
-            ["completionPercentage"] = 45.0m,
-            ["estimatedCompletion"] = DateTime.UtcNow.AddMinutes(30)
-        };
-
-        return new SovereignGenesisFlowResult(true, flowId, 150, 333, statusData, "Flow status retrieved");
+        // PRODUCTION: Flow status retrieval requires real Genesis flow service integration
+        throw new InvalidOperationException(
+            $"Flow status retrieval for '{flowId}' requires real Genesis flow service integration. " +
+            "No hardcoded status data allowed in production.");
     }
 
     public async Task<SovereignGenesisFlowResult> ValidateFlowCompletionAsync(string flowId)
     {
         _logger.LogInformation("Validating flow completion: {FlowId}", flowId);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var validationData = new Dictionary<string, object>
-        {
-            ["flowId"] = flowId,
-            ["isComplete"] = true,
-            ["validatedAt"] = DateTime.UtcNow,
-            ["validationChecks"] = new[]
-            {
-                new { check = "ALL_STEPS_EXECUTED", passed = true },
-                new { check = "COMPLIANCE_VALIDATED", passed = true },
-                new { check = "SIGNATURES_VERIFIED", passed = true },
-                new { check = "LEDGER_ANCHORED", passed = true }
-            }
-        };
-
-        return new SovereignGenesisFlowResult(true, flowId, 333, 333, validationData, "Flow completion validated");
+        // PRODUCTION: Flow completion validation requires real Genesis flow service integration
+        throw new InvalidOperationException(
+            $"Flow completion validation for '{flowId}' requires real Genesis flow service integration. " +
+            "No hardcoded validation data allowed in production.");
     }
 
     public Task<GenesisFlowStep[]> GetAllStepsAsync()
@@ -141,19 +119,12 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
     private async Task<object> ExecuteStepInternalAsync(string flowId, GenesisFlowStep step, Dictionary<string, object> parameters)
     {
         _logger.LogDebug("Executing step {StepNumber}: {StepName}", step.StepNumber, step.StepName);
-
-        // PendingIntegration: Real step execution requires actual genesis flow service integration
         await Task.CompletedTask;
 
-        return new
-        {
-            stepNumber = step.StepNumber,
-            stepName = step.StepName,
-            category = step.Category,
-            executedAt = DateTime.UtcNow,
-            status = "COMPLETED",
-            outputs = step.Outputs
-        };
+        // PRODUCTION: Step execution requires real Genesis flow service integration
+        throw new InvalidOperationException(
+            $"Step execution for step {step.StepNumber} ({step.StepName}) in flow '{flowId}' requires real Genesis flow service integration. " +
+            "No hardcoded step results allowed in production.");
     }
 
     private static int GetPhaseForStep(int stepNumber) => stepNumber switch
