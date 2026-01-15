@@ -99,59 +99,22 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Verifying bank account for user {UserId}, bank: {Bank}", userId, bankCode);
 
-            // PRODUCTION: Real banking integration operation via service
             await Task.CompletedTask;
-
-            var isValid = !string.IsNullOrEmpty(accountNumber) && accountNumber.Length >= 10;
-
-            await _auditTrail.LogAsync("BANK_ACCOUNT_VERIFIED", new
-            {
-                userId,
-                bankCode,
-                accountNumber = $"***{accountNumber.Substring(accountNumber.Length - 4)}",
-                isValid,
-                timestamp = DateTime.UtcNow
-            });
-
-            return new BankVerificationResult
-            {
-                Success = isValid,
-                BankCode = bankCode,
-                AccountNumberMasked = $"***{accountNumber.Substring(accountNumber.Length - 4)}",
-                AccountHolderVerified = true,
-                VerifiedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Bank account verification requires real bank API integration
+            _logger.LogError("PRODUCTION: VerifyBankAccountAsync requires real bank API integration for bank {BankCode}", bankCode);
+            throw new InvalidOperationException(
+                $"Bank account verification for bank '{bankCode}' requires real bank API integration. " +
+                "No simulated verification results allowed in production.");
         }
 
         private async Task<LinkedBankAccount?> LinkBankAccountAsync(string userId, string bank, CancellationToken ct)
         {
-            // PRODUCTION: Real banking integration operation via service
             await Task.CompletedTask;
-
-            var accountNumber = bank switch
-            {
-                "CAPITEC" => "1234567890",
-                "FNB" => "62123456789",
-                "NEDBANK" => "1234567890",
-                "ABSA" => "4012345678",
-                _ => null
-            };
-
-            if (accountNumber == null)
-            {
-                return null;
-            }
-
-            return new LinkedBankAccount
-            {
-                BankCode = bank,
-                BankName = GetBankName(bank),
-                AccountNumber = accountNumber,
-                AccountType = "CURRENT",
-                AccountHolderName = "Production User",
-                LinkedAt = DateTime.UtcNow,
-                Status = "ACTIVE"
-            };
+            // PRODUCTION: Bank account linking requires real bank Open Banking API integration
+            _logger.LogError("PRODUCTION: LinkBankAccountAsync requires real bank Open Banking API integration for bank {Bank}", bank);
+            throw new InvalidOperationException(
+                $"Bank account linking for bank '{bank}' requires real bank Open Banking API integration. " +
+                "No hardcoded account numbers allowed in production.");
         }
 
         private string GetBankName(string bankCode)

@@ -631,205 +631,259 @@ namespace KMA.Module.Services
 
         private async Task<bool> SelectOptimalRailAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Selecting optimal rail for {Currency}", koreId, request.Currency);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Rail selection requires real payment rail routing service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: SelectOptimalRailAsync requires real payment rail routing service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Rail selection for {request.Currency} requires real payment rail routing service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateCorridorAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating corridor", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Corridor validation requires real cross-border corridor service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateCorridorAsync requires real cross-border corridor service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Corridor validation requires real cross-border corridor service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateComplianceAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating compliance", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance validation requires real AML/KYC/Sanctions service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateComplianceAsync requires real compliance service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Compliance validation requires real AML/KYC/Sanctions service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateSecurityAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating security", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Security validation requires real HSM/security layer service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateSecurityAsync requires real security layer service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Security validation requires real HSM/security layer service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateAIMLAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating AI/ML", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: AI/ML validation requires real fraud detection/risk assessment service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateAIMLAsync requires real AI/ML service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] AI/ML validation requires real fraud detection/risk assessment service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateBridgeAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating bridge", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Bridge validation requires real blockchain bridge service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateBridgeAsync requires real blockchain bridge service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Bridge validation requires real blockchain bridge service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> CheckLiquidityAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Checking liquidity", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Liquidity check requires real treasury/liquidity management service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: CheckLiquidityAsync requires real liquidity management service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Liquidity check requires real treasury/liquidity management service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> EnrichFXRatesAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Enriching FX rates", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: FX rate enrichment requires real FX oracle/rate service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: EnrichFXRatesAsync requires real FX rate service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] FX rate enrichment requires real FX oracle/rate service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateBeneficiaryAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating beneficiary", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Beneficiary validation requires real KYC/identity verification service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateBeneficiaryAsync requires real beneficiary verification service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Beneficiary validation requires real KYC/identity verification service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ScreenSanctionsAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Screening sanctions", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Sanctions screening requires real OFAC/sanctions list service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ScreenSanctionsAsync requires real sanctions screening service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Sanctions screening requires real OFAC/sanctions list service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateAMLAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating AML", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: AML validation requires real anti-money laundering service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateAMLAsync requires real AML service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] AML validation requires real anti-money laundering service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> VerifyKYCAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Verifying KYC", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: KYC verification requires real identity verification service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: VerifyKYCAsync requires real KYC service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] KYC verification requires real identity verification service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> PrepareEscrowAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Preparing escrow", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Escrow preparation requires real escrow smart contract service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: PrepareEscrowAsync requires real escrow service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Escrow preparation requires real escrow smart contract service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> GenerateMT103Async(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Generating MT103", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: MT103 generation requires real SWIFT message generation service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: GenerateMT103Async requires real SWIFT message service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] MT103 generation requires real SWIFT message generation service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> InitializeAuditTrailAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Initializing audit trail", koreId);
-            await Task.CompletedTask;
-            return true;
+            try
+            {
+                // PRODUCTION: Real audit trail initialization via injected service
+                await _auditTrail.LogAsync("KMA.SwiftSettlement.AuditInitialized", new
+                {
+                    koreId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    timestamp = DateTime.UtcNow
+                });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Failed to initialize audit trail", koreId);
+                return false;
+            }
         }
 
         private async Task<bool> BroadcastToULLAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Broadcasting to ULL", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: ULL broadcast requires real Universal Liquidity Ledger service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: BroadcastToULLAsync requires real ULL service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] ULL broadcast requires real Universal Liquidity Ledger service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ReleaseEscrowAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Releasing escrow", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Escrow release requires real escrow smart contract service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: ReleaseEscrowAsync requires real escrow service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Escrow release requires real escrow smart contract service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> UpdateVisibilityAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Updating visibility", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Visibility update requires real OmniView/visibility service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: UpdateVisibilityAsync requires real visibility service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Visibility update requires real OmniView/visibility service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> SyncLedgerAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Syncing ledger", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Ledger sync requires real ledger/database service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: SyncLedgerAsync requires real ledger service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Ledger sync requires real ledger/database service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> DispatchNotificationsAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Dispatching notifications", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Notification dispatch requires real notification/messaging service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: DispatchNotificationsAsync requires real notification service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Notification dispatch requires real notification/messaging service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> FinalizeAuditAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Finalizing audit", koreId);
-            await Task.CompletedTask;
-            return true;
+            try
+            {
+                // PRODUCTION: Real audit finalization via injected service
+                await _auditTrail.LogAsync("KMA.SwiftSettlement.AuditFinalized", new
+                {
+                    koreId,
+                    status = "FINALIZED",
+                    timestamp = DateTime.UtcNow
+                });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Failed to finalize audit", koreId);
+                return false;
+            }
         }
 
         private async Task<bool> GenerateComplianceReportAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Generating compliance report", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance report generation requires real compliance reporting service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: GenerateComplianceReportAsync requires real compliance reporting service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Compliance report generation requires real compliance reporting service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> AnchorToBlockchainAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Anchoring to blockchain", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Blockchain anchoring requires real blockchain node/validator service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: AnchorToBlockchainAsync requires real blockchain service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Blockchain anchoring requires real blockchain node/validator service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateSettlementRailsAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Orchestrating settlement rails", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Settlement rail orchestration requires real payment rail gateway integration
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateSettlementRailsAsync requires real settlement rail service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Settlement rail orchestration requires real payment rail gateway integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateCrossBorderCorridorsAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Orchestrating cross-border corridors", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Cross-border corridor orchestration requires real FX/corridor service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateCrossBorderCorridorsAsync requires real corridor service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Cross-border corridor orchestration requires real FX/corridor service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateComplianceFrameworksAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Orchestrating compliance frameworks", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance framework orchestration requires real regulatory compliance service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateComplianceFrameworksAsync requires real compliance framework service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Compliance framework orchestration requires real regulatory compliance service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateBlockchainBridgesAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Orchestrating blockchain bridges", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Blockchain bridge orchestration requires real cross-chain bridge service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateBlockchainBridgesAsync requires real blockchain bridge service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Blockchain bridge orchestration requires real cross-chain bridge service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateSecurityLayersAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Orchestrating security layers", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Security layer orchestration requires real HSM/security service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateSecurityLayersAsync requires real security layer service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Security layer orchestration requires real HSM/security service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateAIMLModelsAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Orchestrating AI/ML models", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: AI/ML model orchestration requires real AI/ML inference service integration
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateAIMLModelsAsync requires real AI/ML service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] AI/ML model orchestration requires real AI/ML inference service integration. No simulated true results allowed in production.");
         }
 
         private string SelectBridgeForConversion(string fromCurrency, string toCurrency)

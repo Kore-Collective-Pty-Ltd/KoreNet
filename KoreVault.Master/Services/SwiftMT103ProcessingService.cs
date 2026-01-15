@@ -256,33 +256,22 @@ AUTHORIZATION: {request.Authorization}
 
         private async Task<ComplianceScreeningResult> ApplyComplianceScreeningAsync(SwiftMT103Request request)
         {
-            // PRODUCTION: Real SWIFT MT103 processing via service
             await Task.CompletedTask;
-
-            return new ComplianceScreeningResult
-            {
-                Status = "PASSED",
-                AMLScreening = "PASSED",
-                SanctionsCheck = "CLEARED",
-                FincenReporting = "FILED",
-                ComplianceScore = 0.98
-            };
+            // PRODUCTION: Compliance screening requires real AML/Sanctions service integration
+            _logger.LogError("PRODUCTION: ApplyComplianceScreeningAsync requires real AML/Sanctions service integration for beneficiary {Beneficiary}", request.BeneficiaryCustomer);
+            throw new InvalidOperationException(
+                $"Compliance screening for beneficiary '{request.BeneficiaryCustomer}' requires real AML/Sanctions service integration. " +
+                "No simulated Status=PASSED results allowed in production.");
         }
 
         private async Task<QuantumEncryptionResult> ApplyQuantumEncryptionAsync(string message)
         {
-            // PRODUCTION: Real SWIFT MT103 processing via service
             await Task.CompletedTask;
-
-            var signature = $"CRYSTALS_DILITHIUM_{DateTime.UtcNow.Ticks}";
-            var encryptedHash = await _encryption.GenerateHashAsync(message + signature);
-
-            return new QuantumEncryptionResult
-            {
-                IsEncrypted = true,
-                Signature = signature,
-                EncryptedHash = encryptedHash
-            };
+            // PRODUCTION: Quantum encryption requires real HSM/quantum cryptography integration
+            _logger.LogError("PRODUCTION: ApplyQuantumEncryptionAsync requires real HSM/quantum cryptography integration");
+            throw new InvalidOperationException(
+                "Quantum encryption requires real HSM/quantum cryptography integration (CRYSTALS-Dilithium). " +
+                "No simulated IsEncrypted=true or fake signatures allowed in production.");
         }
 
         private TimeSpan CalculateSettlementTime(List<SwiftRoutingHop> hops)
