@@ -298,23 +298,29 @@ namespace Common.Fabric.Services
 
         private async Task<bool> PerformAMLCheckAsync(ComplianceCheckRequest request, CancellationToken ct)
         {
-            // In production, this would integrate with AML screening services
             await Task.CompletedTask;
-            return true; // Pass by default
+            // PRODUCTION: AML check requires real AML screening service integration
+            throw new InvalidOperationException(
+                $"AML check for KoreId '{request.KoreId}' requires real AML screening service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> PerformKYCCheckAsync(ComplianceCheckRequest request, CancellationToken ct)
         {
-            // In production, this would integrate with KYC verification services
             await Task.CompletedTask;
-            return true; // Pass by default
+            // PRODUCTION: KYC check requires real KYC verification service integration
+            throw new InvalidOperationException(
+                $"KYC check for KoreId '{request.KoreId}' requires real KYC verification service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> PerformSanctionsCheckAsync(ComplianceCheckRequest request, CancellationToken ct)
         {
-            // In production, this would integrate with sanctions screening services (OFAC, EU, UN)
             await Task.CompletedTask;
-            return true; // Pass by default
+            // PRODUCTION: Sanctions check requires real sanctions screening service integration (OFAC, EU, UN)
+            throw new InvalidOperationException(
+                $"Sanctions check for KoreId '{request.KoreId}' requires real sanctions screening service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         #endregion

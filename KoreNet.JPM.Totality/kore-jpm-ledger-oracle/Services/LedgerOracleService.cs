@@ -518,9 +518,11 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         private async Task<decimal> GetBalanceAtDateAsync(string accountId, string? currency, DateTime date, CancellationToken ct)
         {
-            // PRODUCTION: Real ledger oracle operation via service
             await Task.CompletedTask;
-            return 0m;
+            // PRODUCTION: Balance at date requires real ledger oracle database integration
+            throw new InvalidOperationException(
+                $"Balance at date for account '{accountId}' requires real ledger oracle database integration. " +
+                "No hardcoded 0m balance allowed in production.");
         }
     }
 }
