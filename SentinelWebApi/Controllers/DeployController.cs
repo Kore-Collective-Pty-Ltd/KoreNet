@@ -94,17 +94,12 @@ public class DeployController : ControllerBase
     [HttpGet("status/{deploymentId}")]
     public async Task<IActionResult> GetDeploymentStatus(Guid deploymentId)
     {
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        
-        return Ok(new
-        {
-            DeploymentId = deploymentId,
-            Status = "Completed",
-            Progress = 100,
-            StartedAt = DateTime.UtcNow.AddMinutes(-10),
-            CompletedAt = DateTime.UtcNow.AddMinutes(-2)
-        });
+        // PRODUCTION: Deployment status requires real Azure/Kubernetes deployment tracking
+        _logger.LogError("PRODUCTION: GetDeploymentStatus requires real Azure/Kubernetes deployment tracking for deployment {DeploymentId}", deploymentId);
+        throw new InvalidOperationException(
+            $"Deployment status for '{deploymentId}' requires real Azure/Kubernetes deployment tracking. " +
+            "No hardcoded 'Completed' status allowed in production.");
     }
 }
 

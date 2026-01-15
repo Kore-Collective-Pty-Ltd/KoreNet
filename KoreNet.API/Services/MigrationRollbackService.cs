@@ -141,17 +141,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating rollback plan for migration {MigrationId}", migrationId);
 
-            // PRODUCTION: Real migration rollback operation via service
             await Task.CompletedTask;
-
-            return new List<MigrationRollbackAction>
-            {
-                new MigrationRollbackAction { ActionType = "REVOKE_TOKENS", Status = "PENDING" },
-                new MigrationRollbackAction { ActionType = "REMOVE_ROLES", Status = "PENDING" },
-                new MigrationRollbackAction { ActionType = "DEACTIVATE_VAULT", Status = "PENDING" },
-                new MigrationRollbackAction { ActionType = "UNLINK_BANK_ACCOUNTS", Status = "PENDING" },
-                new MigrationRollbackAction { ActionType = "MARK_USER_INACTIVE", Status = "PENDING" }
-            };
+            // PRODUCTION: Rollback plan generation requires real migration state service integration
+            _logger.LogError("PRODUCTION: GetRollbackPlanAsync requires real migration state service integration for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Rollback plan generation for migration '{migrationId}' requires real migration state service integration. " +
+                "No hardcoded rollback action lists allowed in production.");
         }
     }
 

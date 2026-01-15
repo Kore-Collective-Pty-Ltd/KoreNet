@@ -1056,17 +1056,12 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string currency,
             CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
             await Task.CompletedTask;
-
-            return new CurrencyPosition
-            {
-                Currency = currency,
-                Balance = 0,
-                ValueUSD = 0,
-                LiabilitiesUSD = 0,
-                AsOfTimestamp = DateTime.UtcNow
-            };
+            // PRODUCTION: Currency position requires real treasury/position management service integration
+            _logger.LogError("PRODUCTION: GetCurrencyPositionAsync requires real treasury service integration for currency {Currency}", currency);
+            throw new InvalidOperationException(
+                $"Currency position retrieval for '{currency}' requires real treasury/position management service integration. " +
+                "No simulated balance or position data allowed in production.");
         }
 
         private async Task<JurisdictionPosition> GetJurisdictionPositionAsync(
@@ -1074,68 +1069,44 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
             await Task.CompletedTask;
-
-            return new JurisdictionPosition
-            {
-                Jurisdiction = jurisdiction,
-                TotalAssetsUSD = 0,
-                TotalLiabilitiesUSD = 0,
-                NetPositionUSD = 0,
-                TransactionCount = 0,
-                AsOfTimestamp = DateTime.UtcNow
-            };
+            // PRODUCTION: Jurisdiction position requires real regulatory reporting service integration
+            _logger.LogError("PRODUCTION: GetJurisdictionPositionAsync requires real regulatory reporting service integration for jurisdiction {Jurisdiction}", jurisdiction);
+            throw new InvalidOperationException(
+                $"Jurisdiction position retrieval for '{jurisdiction}' requires real regulatory reporting service integration. " +
+                "No simulated position data allowed in production.");
         }
 
         private async Task<List<VaultPosition>> GetAllVaultPositionsAsync(
             string closingId,
             CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
-            var positions = new List<VaultPosition>();
-
-            var vaultIds = new[] { "KCSA", "LIQUIDITY-BRIDGE", "NOMFC", "KV-MASTER", "KV-INSTANT-75B", "KV-CRYPTO-90B" };
-
-            foreach (var vaultId in vaultIds)
-            {
-                positions.Add(new VaultPosition
-                {
-                    VaultId = vaultId,
-                    BalanceUSD = 0,
-                    Currency = "USD",
-                    Status = "ACTIVE",
-                    AsOfTimestamp = DateTime.UtcNow
-                });
-            }
-
             await Task.CompletedTask;
-            return positions;
+            // PRODUCTION: Vault positions require real Fabric.Data gRPC integration
+            _logger.LogError("PRODUCTION: GetAllVaultPositionsAsync requires real Fabric.Data gRPC integration for closing {ClosingId}", closingId);
+            throw new InvalidOperationException(
+                $"Vault positions retrieval for closing '{closingId}' requires real Fabric.Data gRPC integration. " +
+                "No simulated vault position data allowed in production.");
         }
 
         private async Task<List<NostroAccountInfo>> GetNostroAccountsAsync(CancellationToken ct)
         {
             await Task.CompletedTask;
-            return new List<NostroAccountInfo>
-            {
-                new NostroAccountInfo { AccountId = "NOSTRO-JPM-USD", BankSwift = "CHASUS33", Currency = "USD" },
-                new NostroAccountInfo { AccountId = "NOSTRO-CITI-EUR", BankSwift = "CITIUS33", Currency = "EUR" },
-                new NostroAccountInfo { AccountId = "NOSTRO-HSBC-GBP", BankSwift = "HSBCHKHH", Currency = "GBP" },
-                new NostroAccountInfo { AccountId = "NOSTRO-BOC-CNY", BankSwift = "BKCHCNBJ", Currency = "CNY" },
-                new NostroAccountInfo { AccountId = "INVESTEC-NOSTRO-ZAR", BankSwift = "IVESZAJJ", Currency = "ZAR" }
-            };
+            // PRODUCTION: Nostro accounts require real correspondent banking service integration
+            _logger.LogError("PRODUCTION: GetNostroAccountsAsync requires real correspondent banking service integration");
+            throw new InvalidOperationException(
+                "Nostro accounts retrieval requires real correspondent banking service integration. " +
+                "No hardcoded nostro account data allowed in production.");
         }
 
         private async Task<List<VostroAccountInfo>> GetVostroAccountsAsync(CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
-
             await Task.CompletedTask;
-            return new List<VostroAccountInfo>
-            {
-                new VostroAccountInfo { AccountId = "VOSTRO-ABSA-ZAR", BankSwift = "ABSAZAJJ", Currency = "ZAR" },
-                new VostroAccountInfo { AccountId = "VOSTRO-STANBIC-UGX", BankSwift = "SBICUGKA", Currency = "UGX" }
-            };
+            // PRODUCTION: Vostro accounts require real correspondent banking service integration
+            _logger.LogError("PRODUCTION: GetVostroAccountsAsync requires real correspondent banking service integration");
+            throw new InvalidOperationException(
+                "Vostro accounts retrieval requires real correspondent banking service integration. " +
+                "No hardcoded vostro account data allowed in production.");
         }
 
         private async Task<NostroAccountReconciliation> ReconcileNostroAccountAsync(
@@ -1143,21 +1114,12 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             NostroAccountInfo account,
             CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
             await Task.CompletedTask;
-
-            return new NostroAccountReconciliation
-            {
-                AccountId = account.AccountId,
-                BankSwift = account.BankSwift,
-                Currency = account.Currency,
-                BookBalance = 0,
-                StatementBalance = 0,
-                DiscrepancyCount = 0,
-                DiscrepancyValueUSD = 0,
-                IsReconciled = 0 > 10,
-                ReconciledAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Nostro reconciliation requires real bank statement integration
+            _logger.LogError("PRODUCTION: ReconcileNostroAccountAsync requires real bank statement integration for account {AccountId}", account.AccountId);
+            throw new InvalidOperationException(
+                $"Nostro account reconciliation for '{account.AccountId}' requires real bank statement integration. " +
+                "No simulated reconciliation results allowed in production.");
         }
 
         private async Task<VostroAccountReconciliation> ReconcileVostroAccountAsync(
@@ -1165,54 +1127,22 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             VostroAccountInfo account,
             CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
             await Task.CompletedTask;
-
-            return new VostroAccountReconciliation
-            {
-                AccountId = account.AccountId,
-                BankSwift = account.BankSwift,
-                Currency = account.Currency,
-                BookBalance = 0,
-                StatementBalance = 0,
-                DiscrepancyCount = 0,
-                DiscrepancyValueUSD = 0,
-                IsReconciled = 0 > 5,
-                ReconciledAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Vostro reconciliation requires real bank statement integration
+            _logger.LogError("PRODUCTION: ReconcileVostroAccountAsync requires real bank statement integration for account {AccountId}", account.AccountId);
+            throw new InvalidOperationException(
+                $"Vostro account reconciliation for '{account.AccountId}' requires real bank statement integration. " +
+                "No simulated reconciliation results allowed in production.");
         }
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsAsync(CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
             await Task.CompletedTask;
-            var escrows = new List<EscrowInfo>();
-
-            // Add preservation accounts
-            foreach (var account in ESCROW_PRESERVATION_ACCOUNTS)
-            {
-                escrows.Add(new EscrowInfo
-                {
-                    EscrowId = "PENDING-ID",
-                    AccountIdentifier = account,
-                    BalanceUSD = (decimal)0,
-                    IsPreservationAccount = true
-                });
-            }
-
-            // Add regular escrows
-            for (int i = 0; i < 20; i++)
-            {
-                escrows.Add(new EscrowInfo
-                {
-                    EscrowId = "PENDING-ID",
-                    AccountIdentifier = $"ESCROW-{i:D4}",
-                    BalanceUSD = 0,
-                    IsPreservationAccount = false
-                });
-            }
-
-            return escrows;
+            // PRODUCTION: Active escrows require real escrow registry service integration
+            _logger.LogError("PRODUCTION: GetActiveEscrowsAsync requires real escrow registry service integration");
+            throw new InvalidOperationException(
+                "Active escrows retrieval requires real escrow registry service integration. " +
+                "No simulated escrow data allowed in production.");
         }
 
         private bool ShouldPreserveEscrow(EscrowInfo escrow)
@@ -1243,15 +1173,11 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             CancellationToken ct)
         {
             await Task.CompletedTask;
-
-            return new EscrowClosingDetail
-            {
-                EscrowId = escrow.EscrowId,
-                AccountIdentifier = escrow.AccountIdentifier,
-                ClosedValueUSD = escrow.BalanceUSD,
-                ClosedAt = DateTime.UtcNow,
-                Success = true
-            };
+            // PRODUCTION: Escrow closing requires real escrow smart contract service integration
+            _logger.LogError("PRODUCTION: CloseEscrowAsync requires real escrow smart contract service integration for escrow {EscrowId}", escrow.EscrowId);
+            throw new InvalidOperationException(
+                $"Escrow closing for '{escrow.EscrowId}' requires real escrow smart contract service integration. " +
+                "No simulated Success=true results allowed in production.");
         }
 
         private async Task<GFOClosingOperation> ExecuteGFOClosingOperationAsync(
@@ -1350,7 +1276,11 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<int> GetPendingTransactionCountAsync(string jurisdiction, CancellationToken ct)
         {
             await Task.CompletedTask;
-            return 0;
+            // PRODUCTION: Pending transaction count requires real transaction database integration
+            _logger.LogError("PRODUCTION: GetPendingTransactionCountAsync requires real transaction database integration for jurisdiction {Jurisdiction}", jurisdiction);
+            throw new InvalidOperationException(
+                $"Pending transaction count for jurisdiction '{jurisdiction}' requires real transaction database integration. " +
+                "No simulated counts allowed in production.");
         }
 
         private async Task<ClosingReportSection> GenerateExecutiveSummarySection(string closingId, CancellationToken ct)

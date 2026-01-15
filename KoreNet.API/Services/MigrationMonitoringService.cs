@@ -89,22 +89,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving active migration alerts");
 
-            // PRODUCTION: Real migration monitoring operation via service
             await Task.CompletedTask;
-
-            return new List<MigrationAlert>
-            {
-                new MigrationAlert
-                {
-                    AlertId = Guid.Empty.ToString("N"),
-                    MigrationId = "test-migration-id",
-                    AlertType = "SLOW_PROGRESS",
-                    Message = "Migration progress slower than expected",
-                    Severity = AlertSeverity.WARNING,
-                    CreatedAt = DateTime.UtcNow.AddMinutes(-5),
-                    IsAcknowledged = false
-                }
-            };
+            // PRODUCTION: Active alerts retrieval requires real alert management service integration
+            _logger.LogError("PRODUCTION: GetActiveAlertsAsync requires real alert management service integration");
+            throw new InvalidOperationException(
+                "Active alerts retrieval requires real alert management service integration. " +
+                "No hardcoded test alerts allowed in production.");
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -112,22 +102,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving monitoring metrics for migration {MigrationId}", migrationId);
 
-            // PRODUCTION: Real migration monitoring operation via service
             await Task.CompletedTask;
-
-            return new MonitoringMetrics
-            {
-                MigrationId = migrationId,
-                CpuUsagePercent = 45.3,
-                MemoryUsageMB = 512,
-                NetworkLatencyMs = 25,
-                DatabaseConnectionsActive = 5,
-                CacheHitRate = 87.5,
-                ActiveRequests = 3,
-                AverageResponseTimeMs = 150,
-                ErrorRate = 0.5,
-                CollectedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Monitoring metrics retrieval requires real metrics collection service integration
+            _logger.LogError("PRODUCTION: GetMonitoringMetricsAsync requires real metrics collection service integration for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Monitoring metrics retrieval for migration '{migrationId}' requires real metrics collection service integration. " +
+                "No hardcoded CPU/memory/latency values allowed in production.");
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -177,67 +157,52 @@ namespace KoreNet.API.Services
 
         private async Task<Models.HealthCheck> CheckMigrationProgressAsync(string migrationId, CancellationToken ct)
         {
-            // PRODUCTION: Real migration monitoring operation via service
             await Task.CompletedTask;
-
-            return new Models.HealthCheck
-            {
-                Name = "Migration Progress",
-                Status = "HEALTHY",
-                Message = "Migration progressing normally"
-            };
+            // PRODUCTION: Migration progress check requires real migration tracking service integration
+            _logger.LogError("PRODUCTION: CheckMigrationProgressAsync requires real migration tracking service integration for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Migration progress check for '{migrationId}' requires real migration tracking service integration. " +
+                "No hardcoded HEALTHY status allowed in production.");
         }
 
         private async Task<Models.HealthCheck> CheckCacheHealthAsync(string migrationId, CancellationToken ct)
         {
-            // PRODUCTION: Real migration monitoring operation via service
             await Task.CompletedTask;
-
-            return new Models.HealthCheck
-            {
-                Name = "Cache Health",
-                Status = "HEALTHY",
-                Message = "Cache responding normally"
-            };
+            // PRODUCTION: Cache health check requires real Redis/cache service integration
+            _logger.LogError("PRODUCTION: CheckCacheHealthAsync requires real Redis/cache service integration for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Cache health check for '{migrationId}' requires real Redis/cache service integration. " +
+                "No hardcoded HEALTHY status allowed in production.");
         }
 
         private async Task<Models.HealthCheck> CheckBlockchainHealthAsync(string migrationId, CancellationToken ct)
         {
-            // PRODUCTION: Real migration monitoring operation via service
             await Task.CompletedTask;
-
-            return new Models.HealthCheck
-            {
-                Name = "Blockchain Connectivity",
-                Status = "HEALTHY",
-                Message = "Blockchain anchoring operational"
-            };
+            // PRODUCTION: Blockchain health check requires real blockchain node connectivity verification
+            _logger.LogError("PRODUCTION: CheckBlockchainHealthAsync requires real blockchain node connectivity verification for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Blockchain health check for '{migrationId}' requires real blockchain node connectivity verification. " +
+                "No hardcoded HEALTHY status allowed in production.");
         }
 
         private async Task<Models.HealthCheck> CheckDatabaseHealthAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real migration monitoring operation via service
             await Task.CompletedTask;
-
-            return new Models.HealthCheck
-            {
-                Name = "Database Connection",
-                Status = "HEALTHY",
-                Message = "Database connections healthy"
-            };
+            // PRODUCTION: Database health check requires real database connectivity verification
+            _logger.LogError("PRODUCTION: CheckDatabaseHealthAsync requires real database connectivity verification");
+            throw new InvalidOperationException(
+                "Database health check requires real database connectivity verification. " +
+                "No hardcoded HEALTHY status allowed in production.");
         }
 
         private async Task<Models.HealthCheck> CheckExternalServicesAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real migration monitoring operation via service
             await Task.CompletedTask;
-
-            return new Models.HealthCheck
-            {
-                Name = "External Services",
-                Status = "HEALTHY",
-                Message = "All external services operational"
-            };
+            // PRODUCTION: External services health check requires real service endpoint verification
+            _logger.LogError("PRODUCTION: CheckExternalServicesAsync requires real service endpoint verification");
+            throw new InvalidOperationException(
+                "External services health check requires real service endpoint verification. " +
+                "No hardcoded HEALTHY status allowed in production.");
         }
     }
 

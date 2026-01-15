@@ -315,43 +315,32 @@ namespace KoreNet.API.Services
 
         private async Task<PaymentChannelValidationResult> ValidateSwiftMessageAsync(string swiftMessage)
         {
-            // PRODUCTION: Real payment channel operation via service
             await Task.CompletedTask;
-            var isValid = !string.IsNullOrEmpty(swiftMessage) &&
-                         (swiftMessage.Contains("MT103") || swiftMessage.Contains("PACS.008"));
-            return new PaymentChannelValidationResult
-            {
-                IsValid = isValid,
-                Error = isValid ? null : "Invalid SWIFT message format - must be MT103 or PACS.008"
-            };
+            // PRODUCTION: SWIFT message validation requires real SWIFT Alliance integration
+            _logger.LogError("PRODUCTION: ValidateSwiftMessageAsync requires real SWIFT Alliance integration");
+            throw new InvalidOperationException(
+                "SWIFT message validation requires real SWIFT Alliance integration. " +
+                "No local string matching allowed in production.");
         }
 
         private async Task<PaymentChannelValidationResult> ValidateUsdcContractAsync(UsdcToFedNowRequest request)
         {
-            // PRODUCTION: Real payment channel operation via service
             await Task.CompletedTask;
-            var isValid = !string.IsNullOrEmpty(request.UsdcContractAddress) &&
-                         request.UsdcAmount > 0 &&
-                         request.UsdcContractAddress.StartsWith("0x");
-            return new PaymentChannelValidationResult
-            {
-                IsValid = isValid,
-                Error = isValid ? null : "Invalid USDC contract address or amount"
-            };
+            // PRODUCTION: USDC contract validation requires real blockchain RPC integration
+            _logger.LogError("PRODUCTION: ValidateUsdcContractAsync requires real blockchain RPC integration for contract {Contract}", request.UsdcContractAddress);
+            throw new InvalidOperationException(
+                $"USDC contract validation for '{request.UsdcContractAddress}' requires real blockchain RPC integration. " +
+                "No local address format checking allowed in production.");
         }
 
         private async Task<PaymentChannelValidationResult> ValidateVisaCardAsync(VisaToSkrXRequest request)
         {
-            // PRODUCTION: Real payment channel operation via service
             await Task.CompletedTask;
-            var isValid = !string.IsNullOrEmpty(request.VisaCardNumber) &&
-                         request.Amount > 0 &&
-                         request.VisaCardNumber.Length >= 16;
-            return new PaymentChannelValidationResult
-            {
-                IsValid = isValid,
-                Error = isValid ? null : "Invalid Visa card number or amount"
-            };
+            // PRODUCTION: Visa card validation requires real Visa network API integration
+            _logger.LogError("PRODUCTION: ValidateVisaCardAsync requires real Visa network API integration");
+            throw new InvalidOperationException(
+                "Visa card validation requires real Visa network API integration. " +
+                "No local card number length checking allowed in production.");
         }
 
         private async Task<TokenGenerationResult> GenerateErc7689TokenAsync(SwiftToErc7689Request request)
@@ -372,28 +361,22 @@ namespace KoreNet.API.Services
 
         private async Task<SkrXMintingResult> MintSkrXTokensAsync(VisaToSkrXRequest request)
         {
-            // PRODUCTION: Real payment channel operation via service
             await Task.CompletedTask;
-            return new SkrXMintingResult
-            {
-                TokenAmount = request.Amount,
-                WalletAddress = request.SkrXWalletAddress,
-                TransactionHash = await _encryption.GenerateHashAsync($"SKRX_{request.Amount}_{DateTime.UtcNow.Ticks}"),
-                MintingTime = 0.3
-            };
+            // PRODUCTION: SKR-X token minting requires real smart contract integration
+            _logger.LogError("PRODUCTION: MintSkrXTokensAsync requires real smart contract integration for wallet {Wallet}", request.SkrXWalletAddress);
+            throw new InvalidOperationException(
+                $"SKR-X token minting for wallet '{request.SkrXWalletAddress}' requires real smart contract integration. " +
+                "No local hash generation for transaction IDs allowed in production.");
         }
 
         private async Task<QuantumEntanglementProof> GenerateQuantumEntanglementProofAsync(QuantumAtomicSwapRequest request)
         {
-            // PRODUCTION: Real payment channel operation via service
             await Task.CompletedTask;
-            return new QuantumEntanglementProof
-            {
-                ProofId = $"QEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                EntanglementHash = await _encryption.GenerateHashAsync($"{request.SourceAsset}:{request.TargetAsset}:{DateTime.UtcNow.Ticks}"),
-                QuantumState = "ENTANGLED",
-                SwapProof = $"QUANTUM_SWAP_PROOF_{DateTime.UtcNow.Ticks}"
-            };
+            // PRODUCTION: Quantum entanglement proof requires real quantum cryptography service integration
+            _logger.LogError("PRODUCTION: GenerateQuantumEntanglementProofAsync requires real quantum cryptography service integration");
+            throw new InvalidOperationException(
+                "Quantum entanglement proof generation requires real quantum cryptography service integration. " +
+                "No simulated quantum proofs or local hash generation allowed in production.");
         }
     }
 

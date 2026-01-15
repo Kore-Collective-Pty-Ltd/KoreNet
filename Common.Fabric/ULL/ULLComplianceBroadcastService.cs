@@ -1264,40 +1264,44 @@ namespace Common.Fabric.ULL
         {
             _logger.LogInformation("Broadcasting operation {OperationId} to hub {HubId}", operationId, hubId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Hub broadcast requires real ULL hub network integration
+            _logger.LogError("PRODUCTION: BroadcastToHubAsync requires real ULL hub network integration for hub {HubId}", hubId);
+            throw new InvalidOperationException(
+                $"Hub broadcast for operation '{operationId}' to hub '{hubId}' requires real ULL hub network integration. " +
+                "No simulated true results allowed in production.");
         }
 
         public async Task<ULLCompletionBroadcastResult> BroadcastCompletionAsync(string operationId, string broadcastType, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting completion for operation {OperationId} with type {BroadcastType}", operationId, broadcastType);
             await Task.CompletedTask;
-            return new ULLCompletionBroadcastResult
-            {
-                Success = true,
-                OperationId = operationId,
-                BroadcastType = broadcastType,
-                BroadcastedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Completion broadcast requires real ULL broadcast network integration
+            _logger.LogError("PRODUCTION: BroadcastCompletionAsync requires real ULL broadcast network integration for operation {OperationId}", operationId);
+            throw new InvalidOperationException(
+                $"Completion broadcast for operation '{operationId}' requires real ULL broadcast network integration. " +
+                "No simulated Success=true results allowed in production.");
         }
 
         public async Task<bool> BroadcastToTargetAsync(string broadcastId, string target, string broadcastType, bool overrideAuthAck, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting {BroadcastId} to target {Target} with type {BroadcastType}", broadcastId, target, broadcastType);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Target broadcast requires real ULL target network integration
+            _logger.LogError("PRODUCTION: BroadcastToTargetAsync requires real ULL target network integration for target {Target}", target);
+            throw new InvalidOperationException(
+                $"Target broadcast for '{broadcastId}' to target '{target}' requires real ULL target network integration. " +
+                "No simulated true results allowed in production.");
         }
 
         public async Task<ULLEscrowReleaseBroadcastResult> BroadcastEscrowReleaseAsync(string escrowId, string releaseType, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting escrow release for {EscrowId} with type {ReleaseType}", escrowId, releaseType);
             await Task.CompletedTask;
-            return new ULLEscrowReleaseBroadcastResult
-            {
-                Success = true,
-                EscrowId = escrowId,
-                ReleaseType = releaseType,
-                BroadcastedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Escrow release broadcast requires real ULL escrow broadcast network integration
+            _logger.LogError("PRODUCTION: BroadcastEscrowReleaseAsync requires real ULL escrow broadcast network integration for escrow {EscrowId}", escrowId);
+            throw new InvalidOperationException(
+                $"Escrow release broadcast for '{escrowId}' requires real ULL escrow broadcast network integration. " +
+                "No simulated Success=true results allowed in production.");
         }
     }
 

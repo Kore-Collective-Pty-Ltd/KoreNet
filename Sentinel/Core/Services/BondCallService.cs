@@ -72,16 +72,13 @@ public class BondCallService : IBondCallService
                 .Where(b => b.IsActive)
                 .ToListAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // PRODUCTION: Real bond call operation via service
-            await Task.CompletedTask;
-            return new List<Bond>
-            {
-                new() { Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_BOND_ID_1"), out var bondId1) ? bondId1 : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_BOND_ID_1"), out var fallbackBondId1) ? fallbackBondId1 : new Guid("11111111-1111-1111-1111-111111111111"), Type = "issued", Value = 1000000, IsActive = true },
-                new() { Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_BOND_ID_2"), out var bondId2) ? bondId2 : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_BOND_ID_2"), out var fallbackBondId2) ? fallbackBondId2 : new Guid("22222222-2222-2222-2222-222222222222"), Type = "autobot", Value = 500000, IsActive = true },
-                new() { Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_BOND_ID_3"), out var bondId3) ? bondId3 : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_BOND_ID_3"), out var fallbackBondId3) ? fallbackBondId3 : new Guid("33333333-3333-3333-3333-333333333333"), Type = "unicorn", Value = 2000000, IsActive = true }
-            };
+            // PRODUCTION: Bond retrieval requires real database or bond service integration
+            _logger.LogError(ex, "PRODUCTION: GetActiveBonds database query failed, requires real bond service integration");
+            throw new InvalidOperationException(
+                "Bond retrieval requires real database or bond service integration. " +
+                "No hardcoded bond lists with demo IDs allowed in production.");
         }
     }
 
@@ -171,23 +168,31 @@ public class BondCallService : IBondCallService
 
     private async Task<string> ExecuteBondIssuance(BondIssuanceRequest request)
     {
-        // PRODUCTION: Real bond call operation via service
         await Task.CompletedTask;
-        var bondGuid = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_BOND_ISSUANCE_ID"), out var bondId) ? bondId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_BOND_ISSUANCE_ID"), out var fallbackBondId) ? fallbackBondId : new Guid("55555555-5555-5555-5555-555555555555");
-        return $"BOND-{DateTime.UtcNow:yyyyMMdd}-{bondGuid.ToString("N")[..8].ToUpper()}";
+        // PRODUCTION: Bond issuance requires real bond registry service integration
+        _logger.LogError("PRODUCTION: ExecuteBondIssuance requires real bond registry service integration");
+        throw new InvalidOperationException(
+            $"Bond issuance requires real bond registry service integration. " +
+            $"No hardcoded demo bond IDs allowed in production. BondType: {request.BondType}");
     }
 
     private async Task CreateInsuranceWrapper(string bondId, Guid custodianId)
     {
-        // PRODUCTION: Real bond call operation via service
         await Task.CompletedTask;
-        _logger.LogInformation("Insurance wrapper created for bond {BondId} with custodian {CustodianId}", bondId, custodianId);
+        // PRODUCTION: Insurance wrapper creation requires real insurance service integration
+        _logger.LogError("PRODUCTION: CreateInsuranceWrapper requires real insurance service integration");
+        throw new InvalidOperationException(
+            $"Insurance wrapper creation requires real insurance service integration. " +
+            $"No simulated insurance wrapping allowed in production. BondId: {bondId}");
     }
 
     private async Task NotarizeSuretyBond(string bondId)
     {
-        // PRODUCTION: Real bond call operation via service
         await Task.CompletedTask;
-        _logger.LogInformation("Surety bond notarized for {BondId}", bondId);
+        // PRODUCTION: Surety bond notarization requires real notary service integration
+        _logger.LogError("PRODUCTION: NotarizeSuretyBond requires real notary service integration");
+        throw new InvalidOperationException(
+            $"Surety bond notarization requires real notary service integration. " +
+            $"No simulated notarization allowed in production. BondId: {bondId}");
     }
 }
