@@ -82,21 +82,23 @@ public class OracleConsensusService : IOracleConsensusService
     public async Task<ConsensusResult> ValidateConsensusAsync(string consensusId)
     {
         _logger.LogInformation("Validating consensus: {ConsensusId}", consensusId);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        return new ConsensusResult(true, consensusId, 12, "Consensus validated");
+        // PRODUCTION: Consensus validation requires real oracle consensus service integration
+        throw new InvalidOperationException(
+            $"Consensus validation for '{consensusId}' requires real oracle consensus service integration. " +
+            "No hardcoded consensus results allowed in production.");
     }
 
     public async Task<ConsensusResult> FinalizeConsensusAsync(string consensusId)
     {
         _logger.LogInformation("Finalizing consensus: {ConsensusId}", consensusId);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        return new ConsensusResult(true, consensusId, 12, "Consensus finalized");
+        // PRODUCTION: Consensus finalization requires real oracle consensus service integration
+        throw new InvalidOperationException(
+            $"Consensus finalization for '{consensusId}' requires real oracle consensus service integration. " +
+            "No hardcoded consensus results allowed in production.");
     }
 }
 
