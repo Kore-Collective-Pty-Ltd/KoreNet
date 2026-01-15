@@ -1,0 +1,58 @@
+{
+  "payment_id": "INV-012-ANDREA-FNB",
+  "kore_id": "14012602/a44f72fe-74a9-c1b7-fc4c-9eaed19f9270",
+  "uetr": "2F5F75E0-D1E3-4067-9685-59FAAC7E552E",
+  "trn": "PAY-20260114-C526",
+  "beneficiary": "Andrea Rahme",
+  "amount": 33000000.0,
+  "currency": "ZAR",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "account": "62780639319",
+  "execution_status": "COMPLETED",
+  "settlement_status": "ACSC",
+  "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
+  "monitoring_timestamp": "2026-01-14T11:32:35.352266+00:00",
+  "release_codes": {
+    "certificateHash": "299f731340703f35eb3c220c0c303b6d",
+    "settlementTransactionId": "KESF-20260114-3283dc5bb9a7",
+    "releaseId": "REL-20260114110845-6295713D",
+    "complianceCertificateNumber": "CC-20260114-44e148258bd7",
+    "primaryPID": "PID-P-B05835787C66",
+    "secondaryPID": "PID-S-9782DAF5E9D5",
+    "verificationHash": "9aebd166c5273fa0d3a5721af39a66ee9f770c7dc2748521b59f7a26fde51d5a",
+    "escrowContractAddress": "0x14eaabcfe50b4a2cba037a8a35ea57fd",
+    "blockchainAnchorHash": "0626a4acad3c13d463c826b2c6ad94f848e1096970f88c428b156a6bf457f0b5"
+  },
+  "visibility_status": "VISIBLE",
+  "spendable_status": "SPENDABLE",
+  "ledger_status": "POSTED",
+  "release_workflow": {
+    "status": "COMPLETED_VIA_AUTO_APPROVAL",
+    "note": "Release workflow completed via auto-approval mechanism",
+    "timestamp": "2026-01-14T11:32:35.420507+00:00"
+  },
+  "ull_broadcast": {
+    "status": "BROADCAST_COMPLETED",
+    "targets": [
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING",
+      "REGULATORY-AUTHORITIES",
+      "BANKING-PARTNERS",
+      "CBDC-INTEGRATIONS",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "KoreLedger",
+      "KoreOracle",
+      "KoreOrchestrator"
+    ],
+    "broadcast_id": "53183152fb83c349",
+    "timestamp": "2026-01-14T11:32:35.488394+00:00"
+  }
+}

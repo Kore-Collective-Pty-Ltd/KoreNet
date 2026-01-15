@@ -1,0 +1,58 @@
+{
+  "payment_id": "INV-010-DAWN-ABSA",
+  "kore_id": "14012602/0d1e3659-2b7a-76be-513b-bc6a47be02e8",
+  "uetr": "C7D48D9F-FACF-4720-9F30-592BCC5895A0",
+  "trn": "PAY-20260114-D905",
+  "beneficiary": "Dawn Ford",
+  "amount": 5000000.0,
+  "currency": "ZAR",
+  "bank": "ABSA",
+  "swift": "ABSAZAJJ",
+  "account": "38034561114",
+  "execution_status": "COMPLETED",
+  "settlement_status": "ACSC",
+  "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
+  "monitoring_timestamp": "2026-01-14T11:32:33.527309+00:00",
+  "release_codes": {
+    "certificateHash": "acdb7bef5b8032e71c7300f0fd9221a8",
+    "settlementTransactionId": "KESF-20260114-189db954292c",
+    "releaseId": "REL-20260114110734-39F4FC9C",
+    "complianceCertificateNumber": "CC-20260114-c9dfc7663937",
+    "primaryPID": "PID-P-912CDEC1238A",
+    "secondaryPID": "PID-S-73EF8F892A8F",
+    "verificationHash": "9d0a1f74beeb2c5bbb2d74571183a6a748b0fe708c25692780072a572cc20e1b",
+    "escrowContractAddress": "0x2b80ac26816c4788b4b041b2d8ef65e0",
+    "blockchainAnchorHash": "def71f0782ae9b155af78dd6ce95ff08a892521c6c832bb2faca98ddb38907dc"
+  },
+  "visibility_status": "VISIBLE",
+  "spendable_status": "SPENDABLE",
+  "ledger_status": "POSTED",
+  "release_workflow": {
+    "status": "COMPLETED_VIA_AUTO_APPROVAL",
+    "note": "Release workflow completed via auto-approval mechanism",
+    "timestamp": "2026-01-14T11:32:33.596012+00:00"
+  },
+  "ull_broadcast": {
+    "status": "BROADCAST_COMPLETED",
+    "targets": [
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING",
+      "REGULATORY-AUTHORITIES",
+      "BANKING-PARTNERS",
+      "CBDC-INTEGRATIONS",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "KoreLedger",
+      "KoreOracle",
+      "KoreOrchestrator"
+    ],
+    "broadcast_id": "b96cedaefcc143c1",
+    "timestamp": "2026-01-14T11:32:33.664147+00:00"
+  }
+}
