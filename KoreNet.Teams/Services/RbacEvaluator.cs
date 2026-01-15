@@ -209,4 +209,53 @@ public sealed class RbacEvaluator : IRbacEvaluator
             _ => _options.EnforceStrict ? Array.Empty<string>() : new[] { TeamsConstants.RbacRoles.Admin }
         };
     }
+
+    /// <inheritdoc />
+    public Task<RbacEvaluationResult> EvaluateAsync(
+        string actorAadId,
+        IEnumerable<string> actorGroups,
+        string requiredRole,
+        string action)
+    {
+        var groupsList = actorGroups.ToList();
+        var actorRoles = GetRolesForGroups(groupsList);
+
+        _logger.LogDebug("Evaluating RBAC async for actor {ActorId} with groups [{Groups}], required role {RequiredRole}, action {Action}",
+            actorAadId, string.Join(", ", groupsList), requiredRole, action);
+
+        // Check if actor has admin role and admin override is allowed
+        if (_options.AllowAdminOverride && actorRoles.Contains(TeamsConstants.RbacRoles.Admin))
+        {
+            _logger.LogDebug("Actor {ActorId} has admin role, granting access via admin override", actorAadId);
+            return Task.FromResult(new RbacEvaluationResult
+            {
+                IsAuthorized = true,
+                MatchedRole = TeamsConstants.RbacRoles.Admin
+            });
+        }
+
+        // Check if actor has the required role
+        var hasRequiredRole = actorRoles.Any(actual => actual.Equals(requiredRole, StringComparison.OrdinalIgnoreCase));
+
+        if (hasRequiredRole)
+        {
+            _logger.LogDebug("Actor {ActorId} has required role {RequiredRole}, granting access", actorAadId, requiredRole);
+            return Task.FromResult(new RbacEvaluationResult
+            {
+                IsAuthorized = true,
+                MatchedRole = requiredRole
+            });
+        }
+
+        // Access denied
+        var denialReason = $"Actor does not have required role: {requiredRole}";
+        _logger.LogWarning("RBAC denied for actor {ActorId}: {Reason}", actorAadId, denialReason);
+
+        return Task.FromResult(new RbacEvaluationResult
+        {
+            IsAuthorized = false,
+            MatchedRole = string.Empty,
+            DenialReason = denialReason
+        });
+    }
 }

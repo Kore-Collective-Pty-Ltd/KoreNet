@@ -300,4 +300,18 @@ public sealed class CardTokenSigner : ICardTokenSigner
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(data));
         return Convert.ToBase64String(hash);
     }
+
+    /// <inheritdoc />
+    public Task<CardTokenVerificationResponse> ValidateTokenAsync(string token)
+    {
+        var response = VerifyToken(token);
+        return Task.FromResult(response);
+    }
+
+    /// <inheritdoc />
+    public Task<string> GenerateTokenAsync(Guid caseId, string action, Guid correlationId)
+    {
+        var token = CreateToken(caseId, action, correlationId);
+        return Task.FromResult(token);
+    }
 }
