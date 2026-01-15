@@ -783,5 +783,246 @@ namespace KMA.Module.Controllers
         }
 
         #endregion
+
+        #region Omega Celestial Sovereign Quantum Orchestration
+
+        /// <summary>
+        /// Initialize Omega Celestial Sovereign Quantum State
+        /// Full ecosystem cross-integration with 97+ KoreNet modules
+        /// </summary>
+        [HttpPost("omega/initialize")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(OmegaOrchestrationResult), 200)]
+        public async Task<IActionResult> InitializeOmegaState(CancellationToken ct)
+        {
+            _logger.LogInformation("Initializing Omega Celestial Sovereign Quantum State");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.InitializeOmegaStateAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate full ecosystem operation
+        /// Cross-integrates with all 97+ KoreNet modules including KoreQuest, OneKore, KoreHQ,
+        /// GlobalPassport, KoreID, KoreVault, PayLockx, PayBlockx, KoreChain, blockchain, escrow
+        /// </summary>
+        [HttpPost("omega/orchestrate")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(OmegaOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateEcosystem(
+            [FromBody] OmegaOrchestrationRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating ecosystem operation: {Operation}", request.Operation);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateFullEcosystemAsync(
+                request.Operation,
+                request.Parameters ?? new Dictionary<string, object>(),
+                ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get cross-ecosystem integration status
+        /// Shows status of all 97+ modules, blockchain networks, settlement rails
+        /// </summary>
+        [HttpGet("omega/status")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(CrossEcosystemIntegrationStatus), 200)]
+        public async Task<IActionResult> GetEcosystemStatus(CancellationToken ct)
+        {
+            _logger.LogInformation("Getting cross-ecosystem integration status");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var status = await orchestrator.GetEcosystemIntegrationStatusAsync(ct);
+            return Ok(status);
+        }
+
+        /// <summary>
+        /// Execute military-sovereign-grade audit
+        /// Comprehensive security, compliance, and sovereign checks
+        /// </summary>
+        [HttpPost("omega/audit/{operationId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(MilitarySovereignAuditResult), 200)]
+        public async Task<IActionResult> ExecuteMilitaryAudit(
+            [FromRoute] string operationId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Executing military-sovereign audit for operation: {OperationId}", operationId);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.ExecuteMilitarySovereignAuditAsync(operationId, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Verify transcendental compliance
+        /// Omniversal identity verification, quantum state coherence, celestial protocol alignment
+        /// </summary>
+        [HttpPost("omega/compliance/{entityId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(TranscendentalComplianceResult), 200)]
+        public async Task<IActionResult> VerifyTranscendentalCompliance(
+            [FromRoute] string entityId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Verifying transcendental compliance for entity: {EntityId}", entityId);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.VerifyTranscendentalComplianceAsync(entityId, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get quantum mesh state
+        /// Shows mesh nodes, quantum channels, coherence, and entanglement fidelity
+        /// </summary>
+        [HttpGet("omega/quantum-mesh")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(QuantumMeshStateResult), 200)]
+        public async Task<IActionResult> GetQuantumMeshState(CancellationToken ct)
+        {
+            _logger.LogInformation("Getting quantum mesh state");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.GetQuantumMeshStateAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate blockchain escrow operation
+        /// Smart contract integration with multi-sig release and compliance clearance
+        /// </summary>
+        [HttpPost("omega/blockchain-escrow")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(OmegaOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateBlockchainEscrow(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating blockchain escrow operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateBlockchainEscrowAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate passport and KoreID operation
+        /// Identity verification with biometric and document validation
+        /// </summary>
+        [HttpPost("omega/passport-koreid")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(OmegaOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestratePassportKoreId(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating passport and KoreID operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestratePassportKoreIdAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate PayLockx and PayBlockx operation
+        /// Vault locking and command service activation
+        /// </summary>
+        [HttpPost("omega/paylockx-payblockx")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(OmegaOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestratePayLockxPayBlockx(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating PayLockx and PayBlockx operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestratePayLockxPayBlockxAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate KoreChain operation
+        /// Blockchain anchoring with immutable audit trail
+        /// </summary>
+        [HttpPost("omega/korechain")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(OmegaOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateKoreChain(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating KoreChain operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateKoreChainAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        #endregion
     }
+}
+
+/// <summary>
+/// Request model for Omega orchestration operations
+/// </summary>
+public class OmegaOrchestrationRequest
+{
+    public string Operation { get; set; } = string.Empty;
+    public Dictionary<string, object>? Parameters { get; set; }
 }
