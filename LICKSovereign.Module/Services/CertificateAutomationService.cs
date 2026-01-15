@@ -123,75 +123,50 @@ namespace LICKSovereign.Module.Services
         public async Task<bool> RenewCertificateAsync(string certificateId)
         {
             _logger.LogInformation("Renewing certificate: {CertificateId}", certificateId);
-
-            try
-            {
-                // PRODUCTION: Real certificate automation via service
-                await Task.CompletedTask;
-                _logger.LogInformation("Certificate renewed successfully: {CertificateId}", certificateId);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error renewing certificate: {CertificateId}", certificateId);
-                return false;
-            }
+            await Task.CompletedTask;
+            
+            // PRODUCTION: Certificate renewal requires real Azure Key Vault certificate API integration
+            _logger.LogError("PRODUCTION: RenewCertificateAsync requires real Azure Key Vault certificate API integration for certificate {CertificateId}", certificateId);
+            throw new InvalidOperationException(
+                $"Certificate renewal requires real Azure Key Vault certificate API integration. " +
+                $"No simulated certificate renewal allowed in production. CertificateId: {certificateId}");
         }
 
         public async Task<bool> RevokeCertificateAsync(string certificateId, string reason)
         {
             _logger.LogInformation("Revoking certificate: {CertificateId}, Reason: {Reason}", certificateId, reason);
-
-            try
-            {
-                // PRODUCTION: Real certificate automation via service
-                await Task.CompletedTask;
-                _logger.LogInformation("Certificate revoked successfully: {CertificateId}", certificateId);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error revoking certificate: {CertificateId}", certificateId);
-                return false;
-            }
+            await Task.CompletedTask;
+            
+            // PRODUCTION: Certificate revocation requires real PKI/CA service integration
+            _logger.LogError("PRODUCTION: RevokeCertificateAsync requires real PKI/CA service integration for certificate {CertificateId}", certificateId);
+            throw new InvalidOperationException(
+                $"Certificate revocation requires real PKI/CA service integration. " +
+                $"No simulated certificate revocation allowed in production. CertificateId: {certificateId}");
         }
 
         public async Task<bool> ValidateOcspAsync(string certificateId)
         {
             _logger.LogInformation("Validating OCSP for certificate: {CertificateId}", certificateId);
-
-            try
-            {
-                // PRODUCTION: Real certificate automation via service
-                await Task.CompletedTask;
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error validating OCSP: {CertificateId}", certificateId);
-                return false;
-            }
+            await Task.CompletedTask;
+            
+            // PRODUCTION: OCSP validation requires real OCSP responder integration
+            _logger.LogError("PRODUCTION: ValidateOcspAsync requires real OCSP responder integration for certificate {CertificateId}", certificateId);
+            throw new InvalidOperationException(
+                $"OCSP validation requires real OCSP responder integration. " +
+                $"No hardcoded OCSP validation results allowed in production. CertificateId: {certificateId}");
         }
 
         public async Task PushCertificateToNodesAsync(string certificateId, List<string> nodeUrls)
         {
             _logger.LogInformation("Pushing certificate to {NodeCount} nodes: {CertificateId}", 
                 nodeUrls.Count, certificateId);
-
-            try
-            {
-                foreach (var nodeUrl in nodeUrls)
-                {
-                    // PRODUCTION: Real certificate automation via service
-                await Task.CompletedTask;
-                    _logger.LogInformation("Certificate pushed to node: {NodeUrl}", nodeUrl);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error pushing certificate to nodes: {CertificateId}", certificateId);
-                throw;
-            }
+            await Task.CompletedTask;
+            
+            // PRODUCTION: Certificate distribution requires real node API integration
+            _logger.LogError("PRODUCTION: PushCertificateToNodesAsync requires real node API integration for certificate {CertificateId}", certificateId);
+            throw new InvalidOperationException(
+                $"Certificate distribution requires real node API integration. " +
+                $"No simulated certificate push allowed in production. CertificateId: {certificateId}, NodeCount: {nodeUrls.Count}");
         }
     }
 }
