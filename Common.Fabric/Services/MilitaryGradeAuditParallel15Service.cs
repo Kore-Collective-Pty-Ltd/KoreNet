@@ -387,28 +387,40 @@ namespace Common.Fabric.Services
         {
             _logger.LogDebug("[{KoreId}] Executing audit layer: {Layer}", koreId, layer);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Audit layer execution requires real audit service integration
+            throw new InvalidOperationException(
+                $"Audit layer execution for '{layer}' requires real audit service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> ValidateComplianceAsync(string framework, MilitaryAuditRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating compliance: {Framework}", koreId, framework);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance validation requires real compliance service integration
+            throw new InvalidOperationException(
+                $"Compliance validation for '{framework}' requires real compliance service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> ValidateSecurityStandardAsync(string standard, MilitaryAuditRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating security standard: {Standard}", koreId, standard);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Security standard validation requires real security service integration
+            throw new InvalidOperationException(
+                $"Security standard validation for '{standard}' requires real security service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> BroadcastToMonitoringChannelAsync(string channel, MilitaryAuditRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Broadcasting to monitoring channel: {Channel}", koreId, channel);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Monitoring broadcast requires real SIEM/monitoring service integration
+            throw new InvalidOperationException(
+                $"Monitoring broadcast to '{channel}' requires real SIEM/monitoring service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private string GenerateKoreId(string prefix)
