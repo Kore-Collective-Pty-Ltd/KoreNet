@@ -27,6 +27,9 @@ builder.Services.AddSingleton<IEventProcessor, EventProcessor>();
 // Register Tiered Escalation service
 builder.Services.AddSingleton<ITieredEscalationService, TieredEscalationService>();
 
+// Register ACK→POST Monitoring service (hard SLA boundary enforcement)
+builder.Services.AddSingleton<IAckPostMonitoringService, AckPostMonitoringService>();
+
 // Register Visibility Watchdog services
 builder.Services.AddVisibilityWatchdog(builder.Configuration);
 
@@ -35,6 +38,7 @@ builder.Services.AddHostedService<ServiceBusSubscriptionWorker>();
 builder.Services.AddHostedService<SlaTimerWorker>();
 builder.Services.AddHostedService<OutboxDispatcherWorker>();
 builder.Services.AddHostedService<TieredEscalationWorker>();
+builder.Services.AddHostedService<AckPostMonitoringWorker>(); // Hard SLA boundary enforcement for ACK→POST
 
 var host = builder.Build();
 host.Run();
