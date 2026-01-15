@@ -34,9 +34,11 @@ namespace Common.Fabric.Clients
 
         public async Task<bool> NotifyDeploymentAsync(string deploymentId, string status, long timestamp, string source)
         {
-            // PRODUCTION: Real gRPC operation via service
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Deployment notification requires real gRPC service call to Fabric.Data
+            throw new InvalidOperationException(
+                $"Deployment notification for '{deploymentId}' requires real gRPC service call to Fabric.Data. " +
+                "No simulated true results allowed in production.");
         }
 
         public void Dispose()

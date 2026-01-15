@@ -353,43 +353,22 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
-            // PRODUCTION: Real escrow smart contract operation via service
             await Task.CompletedTask;
-            
-            return new EscrowDetails
-            {
-                EscrowId = escrowId,
-                Depositor = "0x1234...5678",
-                Beneficiary = "0xABCD...EFGH",
-                Agent = "0x9876...5432",
-                Amount = 1000000,
-                TokenAddress = "0x0000000000000000000000000000000000000000", // ETH
-                State = "FUNDED",
-                CreatedAt = DateTime.UtcNow.AddDays(-7),
-                Purpose = "Cross-border transaction escrow",
-                IsRegulatory = true,
-                ConditionsMet = 2,
-                TotalConditions = 3
-            };
+            // PRODUCTION: Escrow details must be retrieved from real blockchain/database - no hardcoded data allowed
+            _logger.LogError("PRODUCTION: GetEscrowDetailsAsync requires real blockchain/database integration for escrow {EscrowId}", escrowId);
+            throw new InvalidOperationException(
+                $"Escrow details retrieval for '{escrowId}' requires real blockchain/database integration. " +
+                "No simulated/fake escrow data allowed in production.");
         }
 
         public async Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("Getting escrow system statistics");
-            // PRODUCTION: Real escrow smart contract operation via service
             await Task.CompletedTask;
-            
-            return new EscrowSystemStats
-            {
-                TotalEscrows = 0,
-                TotalValue = 0,
-                ReleasedValue = 0,
-                MinimumEscrowAmount = 0,
-                MaximumEscrowAmount = 0,
-                ActiveEscrows = 0,
-                CompletedEscrows = 0,
-                LastUpdated = DateTime.UtcNow
-            };
+            // PRODUCTION: System statistics must be retrieved from real database - no hardcoded data allowed
+            _logger.LogError("PRODUCTION: GetSystemStatisticsAsync requires real database integration for escrow statistics");
+            throw new InvalidOperationException(
+                "Escrow system statistics retrieval requires real database integration. " +
+                "No simulated/fake statistics allowed in production.");
         }
 
         private static string GenerateEscrowId(string chain)

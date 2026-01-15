@@ -56,45 +56,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating performance report for migration {MigrationId}", migrationId);
 
-            // PRODUCTION: Real migration analytics operation via service
             await Task.CompletedTask;
-
-            var report = new MigrationPerformanceReport
-            {
-                MigrationId = migrationId,
-                TotalDurationSeconds = 745,
-                StageBreakdown = new List<StagePerformance>
-                {
-                    new StagePerformance { Stage = "INITIALIZING", DurationSeconds = 5, PercentageOfTotal = 0.7 },
-                    new StagePerformance { Stage = "VALIDATING_SANDBOX_USER", DurationSeconds = 10, PercentageOfTotal = 1.3 },
-                    new StagePerformance { Stage = "KYC_AML_CHECK", DurationSeconds = 120, PercentageOfTotal = 16.1 },
-                    new StagePerformance { Stage = "BIOMETRIC_VERIFICATION", DurationSeconds = 90, PercentageOfTotal = 12.1 },
-                    new StagePerformance { Stage = "OFAC_SCREENING", DurationSeconds = 150, PercentageOfTotal = 20.1 },
-                    new StagePerformance { Stage = "CREATING_PRODUCTION_USER", DurationSeconds = 30, PercentageOfTotal = 4.0 },
-                    new StagePerformance { Stage = "GENERATING_TOKENS", DurationSeconds = 20, PercentageOfTotal = 2.7 },
-                    new StagePerformance { Stage = "ASSIGNING_ROLES", DurationSeconds = 15, PercentageOfTotal = 2.0 },
-                    new StagePerformance { Stage = "CREATING_VAULT", DurationSeconds = 200, PercentageOfTotal = 26.8 },
-                    new StagePerformance { Stage = "LINKING_BANK_ACCOUNTS", DurationSeconds = 80, PercentageOfTotal = 10.7 },
-                    new StagePerformance { Stage = "ANCHORING_BLOCKCHAIN", DurationSeconds = 25, PercentageOfTotal = 3.4 }
-                },
-                BottleneckStages = new List<string> { "OFAC_SCREENING", "CREATING_VAULT" },
-                Recommendations = new List<string>
-                {
-                    "Consider caching OFAC screening results for faster processing",
-                    "Optimize vault creation by pre-allocating resources",
-                    "Implement parallel processing for bank account linking"
-                },
-                GeneratedAt = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("PERFORMANCE_REPORT_GENERATED", new
-            {
-                migrationId,
-                totalDurationSeconds = report.TotalDurationSeconds,
-                timestamp = DateTime.UtcNow
-            });
-
-            return report;
+            // PRODUCTION: Performance report generation requires real analytics database integration
+            _logger.LogError("PRODUCTION: GeneratePerformanceReportAsync requires real analytics database integration for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Performance report generation for migration '{migrationId}' requires real analytics database integration. " +
+                "No hardcoded stage breakdowns or recommendations allowed in production.");
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
