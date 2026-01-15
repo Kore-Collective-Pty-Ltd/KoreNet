@@ -180,103 +180,42 @@ namespace KoreVault.Master.Services
 
         private async Task<QuantumKeyGenerationResult> GenerateQuantumResistantKeysAsync(KeyRotationRequest request)
         {
-            // PRODUCTION: Real quantum key rotation via service
             await Task.CompletedTask;
-
-            var keyIds = new List<string>();
-            var keyCount = request.KeyType switch
-            {
-                "root_keys" => 3,
-                "transaction_keys" => 10,
-                "backup_keys" => 5,
-                _ => 1
-            };
-
-            for (int i = 0; i < keyCount; i++)
-            {
-                var keyId = $"{request.Algorithm}_{request.KeyType}_{DateTime.UtcNow.Ticks}_{i}";
-                keyIds.Add(keyId);
-            }
-
-            return new QuantumKeyGenerationResult
-            {
-                KeyIds = keyIds,
-                Algorithm = request.Algorithm,
-                KeyStrength = "NIST-PQC-L5",
-                GeneratedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Quantum key generation requires real HSM/quantum key service integration
+            _logger.LogError("PRODUCTION: GenerateQuantumResistantKeysAsync requires real HSM/quantum key service integration for algorithm {Algorithm}", request.Algorithm);
+            throw new InvalidOperationException(
+                $"Quantum key generation for algorithm '{request.Algorithm}' requires real HSM/quantum key service integration. " +
+                "No simulated key IDs or fake key generation allowed in production.");
         }
 
         private async Task<DualSigningSetupResult> SetupDualSigningPeriodAsync(QuantumKeyGenerationResult newKeys, KeyRotationRequest request)
         {
-            // PRODUCTION: Real quantum key rotation via service
             await Task.CompletedTask;
-
-            var dualSigningPeriod = request.KeyType switch
-            {
-                "root_keys" => TimeSpan.FromDays(18),
-                "transaction_keys" => TimeSpan.FromHours(2),
-                "backup_keys" => TimeSpan.FromDays(7),
-                _ => TimeSpan.FromDays(1)
-            };
-
-            return new DualSigningSetupResult
-            {
-                Period = dualSigningPeriod,
-                StartTime = DateTime.UtcNow,
-                EndTime = DateTime.UtcNow.Add(dualSigningPeriod),
-                Status = "ACTIVE"
-            };
+            // PRODUCTION: Dual signing setup requires real key management service integration
+            _logger.LogError("PRODUCTION: SetupDualSigningPeriodAsync requires real key management service integration for key type {KeyType}", request.KeyType);
+            throw new InvalidOperationException(
+                $"Dual signing setup for key type '{request.KeyType}' requires real key management service integration. " +
+                "No simulated Status=ACTIVE results allowed in production.");
         }
 
         private async Task<KeyDistributionResult> DistributeKeysToVaultNodesAsync(QuantumKeyGenerationResult newKeys)
         {
-            // PRODUCTION: Real quantum key rotation via service
             await Task.CompletedTask;
-
-            var distributionNodes = new List<string>
-            {
-                "KV-MASTER-EUR-500B",
-                "KV-INSTANT-75B",
-                "KV-CRYPTO-90B",
-                "KV-COMPLIANCE-15B"
-            };
-
-            var distributionResults = new Dictionary<string, bool>();
-            foreach (var node in distributionNodes)
-            {
-                distributionResults[node] = true;
-            }
-
-            return new KeyDistributionResult
-            {
-                Status = "DISTRIBUTED",
-                NodesUpdated = distributionResults.Count,
-                DistributionResults = distributionResults,
-                DistributedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Key distribution requires real vault node network integration
+            _logger.LogError("PRODUCTION: DistributeKeysToVaultNodesAsync requires real vault node network integration for {KeyCount} keys", newKeys.KeyIds.Count);
+            throw new InvalidOperationException(
+                $"Key distribution for {newKeys.KeyIds.Count} keys requires real vault node network integration. " +
+                "No simulated Status=DISTRIBUTED results allowed in production.");
         }
 
         private async Task<KeyValidationResult> ValidateKeyRotationAsync(QuantumKeyGenerationResult newKeys)
         {
-            // PRODUCTION: Real quantum key rotation via service
             await Task.CompletedTask;
-
-            var validationTests = new List<string>
-            {
-                "Key strength validation",
-                "Algorithm compliance check",
-                "Cross-vault compatibility test",
-                "Quantum resistance verification"
-            };
-
-            return new KeyValidationResult
-            {
-                Status = "VALIDATED",
-                ValidationTests = validationTests,
-                AllTestsPassed = true,
-                ValidatedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Key validation requires real cryptographic validation service integration
+            _logger.LogError("PRODUCTION: ValidateKeyRotationAsync requires real cryptographic validation service integration for {KeyCount} keys", newKeys.KeyIds.Count);
+            throw new InvalidOperationException(
+                $"Key validation for {newKeys.KeyIds.Count} keys requires real cryptographic validation service integration. " +
+                "No simulated Status=VALIDATED or AllTestsPassed=true results allowed in production.");
         }
 
         private DateTime CalculateNextRotationDate(string keyType)
@@ -303,38 +242,32 @@ namespace KoreVault.Master.Services
 
         private async Task<List<string>> ExecutePhase1NewKeyGenerationAsync(KeyMigrationRequest request)
         {
-            // PRODUCTION: Real quantum key rotation via service
             await Task.CompletedTask;
-            return new List<string>
-            {
-                $"Generated new {request.ToAlgorithm} keys",
-                "Validated key strength and compliance",
-                "Prepared keys for distribution"
-            };
+            // PRODUCTION: Phase 1 key generation requires real HSM/quantum key service integration
+            _logger.LogError("PRODUCTION: ExecutePhase1NewKeyGenerationAsync requires real HSM/quantum key service integration for algorithm {Algorithm}", request.ToAlgorithm);
+            throw new InvalidOperationException(
+                $"Phase 1 key generation for algorithm '{request.ToAlgorithm}' requires real HSM/quantum key service integration. " +
+                "No simulated migration steps allowed in production.");
         }
 
         private async Task<List<string>> ExecutePhase2DualSigningAsync(KeyMigrationRequest request)
         {
-            // PRODUCTION: Real quantum key rotation via service
             await Task.CompletedTask;
-            return new List<string>
-            {
-                "Activated dual-signing mode",
-                $"Both {request.FromAlgorithm} and {request.ToAlgorithm} signatures active",
-                "Monitoring signature validation across all vaults"
-            };
+            // PRODUCTION: Phase 2 dual signing requires real key management service integration
+            _logger.LogError("PRODUCTION: ExecutePhase2DualSigningAsync requires real key management service integration for algorithms {From} -> {To}", request.FromAlgorithm, request.ToAlgorithm);
+            throw new InvalidOperationException(
+                $"Phase 2 dual signing for algorithms '{request.FromAlgorithm}' -> '{request.ToAlgorithm}' requires real key management service integration. " +
+                "No simulated dual-signing activation allowed in production.");
         }
 
         private async Task<List<string>> ExecutePhase3LegacyRetirementAsync(KeyMigrationRequest request)
         {
-            // PRODUCTION: Real quantum key rotation via service
             await Task.CompletedTask;
-            return new List<string>
-            {
-                $"Retired legacy {request.FromAlgorithm} keys",
-                $"Activated {request.ToAlgorithm} as primary algorithm",
-                "Completed key migration across all vault nodes"
-            };
+            // PRODUCTION: Phase 3 legacy retirement requires real key management service integration
+            _logger.LogError("PRODUCTION: ExecutePhase3LegacyRetirementAsync requires real key management service integration for retiring {Algorithm}", request.FromAlgorithm);
+            throw new InvalidOperationException(
+                $"Phase 3 legacy retirement for algorithm '{request.FromAlgorithm}' requires real key management service integration. " +
+                "No simulated key retirement allowed in production.");
         }
     }
 

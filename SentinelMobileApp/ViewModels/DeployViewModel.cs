@@ -113,31 +113,10 @@ public partial class DeployViewModel : ObservableObject
         {
             AddLog("🔍 Validating deployment configuration...");
             
-            // PRODUCTION: Real validation performed by Azure SDK
-            await Task.CompletedTask;
-            
-            var validationResults = new[]
-            {
-                "✅ Azure subscription access verified",
-                "✅ Resource group permissions confirmed",
-                "✅ GPU quota availability checked",
-                "✅ Network configuration validated",
-                "✅ Security policies verified",
-                "✅ Bicep template syntax validated",
-                "✅ Helm chart dependencies resolved"
-            };
-
-            foreach (var result in validationResults)
-            {
-                AddLog(result);
-                // PRODUCTION: Real deploy operation via service
-                await Task.CompletedTask;
-            }
-
-            AddLog("✅ Configuration validation completed successfully!");
-            
-            DeploymentStatus = "Configuration Valid";
-            HasDeploymentStatus = true;
+            // PRODUCTION: Configuration validation requires real Azure SDK integration
+            throw new InvalidOperationException(
+                "Configuration validation requires real Azure SDK integration. " +
+                "No hardcoded validation results allowed in production.");
         }
         catch (Exception ex)
         {
@@ -159,25 +138,10 @@ public partial class DeployViewModel : ObservableObject
         {
             AddLog("🔄 Initiating rollback procedure...");
             
-            var rollbackSteps = new[]
-            {
-                "📋 Identifying previous stable deployment",
-                "🛑 Stopping current deployment",
-                "🔄 Switching traffic to previous version",
-                "🗑️ Cleaning up failed resources",
-                "✅ Rollback completed successfully"
-            };
-
-            foreach (var step in rollbackSteps)
-            {
-                AddLog(step);
-                // PRODUCTION: Real deploy operation via service
-                await Task.CompletedTask;
-            }
-
-            DeploymentStatus = "Rolled Back";
-            DeploymentProgress = "100%";
-            HasDeploymentStatus = true;
+            // PRODUCTION: Rollback requires real Azure/Kubernetes deployment management
+            throw new InvalidOperationException(
+                "Rollback requires real Azure/Kubernetes deployment management. " +
+                "No simulated rollback steps allowed in production.");
         }
         catch (Exception ex)
         {
@@ -255,13 +219,10 @@ public partial class DeployViewModel : ObservableObject
                 _ => new[] { "✅ Deployment completed" }
             };
 
-            for (int i = 0; i < deploymentSteps.Length; i++)
-            {
-                AddLog(deploymentSteps[i]);
-                DeploymentProgress = $"{((i + 1) * 100 / deploymentSteps.Length)}%";
-                // PRODUCTION: Real deploy operation via service
-                await Task.CompletedTask;
-            }
+            // PRODUCTION: Deployment execution requires real Azure/Kubernetes deployment service
+            throw new InvalidOperationException(
+                $"Deployment execution for '{deploymentType}' requires real Azure/Kubernetes deployment service. " +
+                "No simulated deployment steps allowed in production.");
 
             var result = await _triggerService.SendTriggerAsync(trigger);
             AddLog($"📡 Backend response: {result}");
