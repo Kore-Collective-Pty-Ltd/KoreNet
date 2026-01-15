@@ -74,4 +74,20 @@ public interface ICardTokenSigner
     /// </summary>
     /// <returns>Nonce string</returns>
     string GenerateNonce();
+
+    /// <summary>
+    /// Validates a card token asynchronously.
+    /// </summary>
+    /// <param name="token">Token to validate</param>
+    /// <returns>Verification response with IsValid and Error properties</returns>
+    Task<CardTokenVerificationResponse> ValidateTokenAsync(string token);
+
+    /// <summary>
+    /// Generates a signed card token asynchronously.
+    /// </summary>
+    /// <param name="caseId">Case ID</param>
+    /// <param name="action">Action type</param>
+    /// <param name="correlationId">Correlation ID</param>
+    /// <returns>Signed token string</returns>
+    Task<string> GenerateTokenAsync(Guid caseId, string action, Guid correlationId);
 }

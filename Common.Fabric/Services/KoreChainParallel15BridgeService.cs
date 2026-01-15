@@ -387,7 +387,10 @@ namespace Common.Fabric.Services
         {
             _logger.LogDebug("Validating token: {Token}", token);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Token validation requires real token registry service integration
+            throw new InvalidOperationException(
+                $"Token validation for '{token}' requires real token registry service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateBridgeAsync(string bridge, CancellationToken ct)
@@ -401,140 +404,200 @@ namespace Common.Fabric.Services
         {
             _logger.LogDebug("Validating liquidity for {Amount} {Token}", request.Amount, request.TokenSymbol);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Liquidity validation requires real liquidity pool service integration
+            throw new InvalidOperationException(
+                $"Liquidity validation for {request.Amount} {request.TokenSymbol} requires real liquidity pool service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateOraclePriceAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating oracle price for {Token}", request.TokenSymbol);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Oracle price validation requires real oracle service integration (Chainlink, Band, etc.)
+            throw new InvalidOperationException(
+                $"Oracle price validation for '{request.TokenSymbol}' requires real oracle service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> EstimateGasAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Estimating gas for transfer");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Gas estimation requires real blockchain RPC integration
+            throw new InvalidOperationException(
+                "Gas estimation requires real blockchain RPC integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateComplianceAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating compliance");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance validation requires real compliance service integration
+            throw new InvalidOperationException(
+                "Compliance validation requires real compliance service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateSecurityAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating security");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Security validation requires real security service integration
+            throw new InvalidOperationException(
+                "Security validation requires real security service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateRateLimitAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating rate limit");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Rate limit validation requires real rate limiting service integration
+            throw new InvalidOperationException(
+                "Rate limit validation requires real rate limiting service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateWhitelistAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating whitelist");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Whitelist validation requires real whitelist registry service integration
+            throw new InvalidOperationException(
+                "Whitelist validation requires real whitelist registry service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateBlacklistAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating blacklist");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Blacklist validation requires real blacklist registry service integration
+            throw new InvalidOperationException(
+                "Blacklist validation requires real blacklist registry service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateAMLAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating AML");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: AML validation requires real AML screening service integration
+            throw new InvalidOperationException(
+                "AML validation requires real AML screening service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateKYCAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating KYC");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: KYC validation requires real KYC verification service integration
+            throw new InvalidOperationException(
+                "KYC validation requires real KYC verification service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateSanctionsAsync(KoreChainBridgeRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Validating sanctions");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Sanctions validation requires real sanctions screening service integration (OFAC, EU, UN)
+            throw new InvalidOperationException(
+                "Sanctions validation requires real sanctions screening service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ExecuteBridgeTransferAsync(KoreChainBridgeRequest request, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing bridge transfer", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Bridge transfer execution requires real blockchain bridge integration
+            throw new InvalidOperationException(
+                $"Bridge transfer execution for KoreId '{koreId}' requires real blockchain bridge integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ConfirmSourceTransactionAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Confirming source transaction", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Source transaction confirmation requires real blockchain RPC integration
+            throw new InvalidOperationException(
+                $"Source transaction confirmation for KoreId '{koreId}' requires real blockchain RPC integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ConfirmBridgeTransactionAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Confirming bridge transaction", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Bridge transaction confirmation requires real bridge protocol integration
+            throw new InvalidOperationException(
+                $"Bridge transaction confirmation for KoreId '{koreId}' requires real bridge protocol integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ConfirmDestinationTransactionAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Confirming destination transaction", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Destination transaction confirmation requires real blockchain RPC integration
+            throw new InvalidOperationException(
+                $"Destination transaction confirmation for KoreId '{koreId}' requires real blockchain RPC integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> UpdateLedgerAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Updating ledger", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Ledger update requires real KoreLedger/ULL service integration
+            throw new InvalidOperationException(
+                $"Ledger update for KoreId '{koreId}' requires real KoreLedger/ULL service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> LogAuditAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Logging audit", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Audit logging requires real audit trail service integration
+            throw new InvalidOperationException(
+                $"Audit logging for KoreId '{koreId}' requires real audit trail service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> SendNotificationAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Sending notification", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Notification sending requires real notification service integration
+            throw new InvalidOperationException(
+                $"Notification sending for KoreId '{koreId}' requires real notification service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> BroadcastToULLAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Broadcasting to ULL", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: ULL broadcast requires real Fabric.Data gRPC integration
+            throw new InvalidOperationException(
+                $"ULL broadcast for KoreId '{koreId}' requires real Fabric.Data gRPC integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> GenerateComplianceReportAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Generating compliance report", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance report generation requires real compliance service integration
+            throw new InvalidOperationException(
+                $"Compliance report generation for KoreId '{koreId}' requires real compliance service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateNetworkAsync(BlockchainNetworkConfig network, CancellationToken ct)
@@ -548,14 +611,20 @@ namespace Common.Fabric.Services
         {
             _logger.LogDebug("Validating bridge protocol: {Bridge}", bridge);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Bridge protocol validation requires real bridge service integration
+            throw new InvalidOperationException(
+                $"Bridge protocol validation for '{bridge}' requires real bridge service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private async Task<bool> ValidateCorridorAsync(string from, string to, CancellationToken ct)
         {
             _logger.LogDebug("Validating corridor: {From} -> {To}", from, to);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Corridor validation requires real cross-chain corridor service integration
+            throw new InvalidOperationException(
+                $"Corridor validation for '{from}' -> '{to}' requires real cross-chain corridor service integration. " +
+                "No hardcoded return true allowed in production.");
         }
 
         private string GenerateKoreId(string prefix)
