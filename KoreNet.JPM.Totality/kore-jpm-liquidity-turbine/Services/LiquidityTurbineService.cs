@@ -530,21 +530,11 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         private async Task<ScenarioResult> SimulateScenarioAsync(string entityId, StressScenario scenario, LiquidityStatus? status, CancellationToken ct)
         {
-            // PRODUCTION: Real turbine operation via service
             await Task.CompletedTask;
-            var currentLiquidity = status?.AvailableLiquidity ?? 0;
-            var stressedLiquidity = currentLiquidity * (1 - scenario.WithdrawalRate);
-            var minimumRequired = CalculateMinimumRequired(entityId);
-
-            return new ScenarioResult
-            {
-                ScenarioName = scenario.Name,
-                InitialLiquidity = currentLiquidity,
-                StressedLiquidity = stressedLiquidity,
-                MinimumRequired = minimumRequired,
-                Shortfall = Math.Max(0, minimumRequired - stressedLiquidity),
-                Passed = stressedLiquidity >= minimumRequired
-            };
+            // PRODUCTION: Stress test scenario simulation requires real liquidity turbine service integration
+            throw new InvalidOperationException(
+                $"Stress test scenario '{scenario.Name}' for entity '{entityId}' requires real liquidity turbine service integration. " +
+                "No hardcoded scenario results allowed in production.");
         }
 
         private List<string> GenerateRecommendations(List<ScenarioResult> results)
@@ -561,30 +551,38 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         private async Task<decimal> GetHQLAAsync(string entityId, CancellationToken ct)
         {
-            // PRODUCTION: Real turbine operation via service
             await Task.CompletedTask;
-            return 10000000m;
+            // PRODUCTION: HQLA calculation requires real liquidity turbine service integration
+            throw new InvalidOperationException(
+                $"HQLA calculation for entity '{entityId}' requires real liquidity turbine service integration. " +
+                "No hardcoded 10000000m value allowed in production.");
         }
 
         private async Task<decimal> GetNetCashOutflowsAsync(string entityId, CancellationToken ct)
         {
-            // PRODUCTION: Real turbine operation via service
             await Task.CompletedTask;
-            return 8000000m;
+            // PRODUCTION: Net cash outflows calculation requires real liquidity turbine service integration
+            throw new InvalidOperationException(
+                $"Net cash outflows calculation for entity '{entityId}' requires real liquidity turbine service integration. " +
+                "No hardcoded 8000000m value allowed in production.");
         }
 
         private async Task<decimal> GetAvailableStableFundingAsync(string entityId, CancellationToken ct)
         {
-            // PRODUCTION: Real turbine operation via service
             await Task.CompletedTask;
-            return 15000000m;
+            // PRODUCTION: Available stable funding calculation requires real liquidity turbine service integration
+            throw new InvalidOperationException(
+                $"Available stable funding calculation for entity '{entityId}' requires real liquidity turbine service integration. " +
+                "No hardcoded 15000000m value allowed in production.");
         }
 
         private async Task<decimal> GetRequiredStableFundingAsync(string entityId, CancellationToken ct)
         {
-            // PRODUCTION: Real turbine operation via service
             await Task.CompletedTask;
-            return 12000000m;
+            // PRODUCTION: Required stable funding calculation requires real liquidity turbine service integration
+            throw new InvalidOperationException(
+                $"Required stable funding calculation for entity '{entityId}' requires real liquidity turbine service integration. " +
+                "No hardcoded 12000000m value allowed in production.");
         }
     }
 }

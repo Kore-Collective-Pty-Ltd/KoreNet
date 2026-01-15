@@ -31,6 +31,18 @@ public interface IAdaptiveCardFactory
     /// <param name="caseDto">Case data</param>
     /// <param name="approvalDto">Approval data</param>
     /// <param name="cardToken">Signed card token</param>
+    /// <returns>Adaptive Card JSON</returns>
+    string CreateApprovalCard(
+        TeamsCaseDto caseDto,
+        TeamsApprovalDto approvalDto,
+        string cardToken);
+
+    /// <summary>
+    /// Creates an Approval Card for Treasury/Compliance approvers with correlation ID.
+    /// </summary>
+    /// <param name="caseDto">Case data</param>
+    /// <param name="approvalDto">Approval data</param>
+    /// <param name="cardToken">Signed card token</param>
     /// <param name="correlationId">Correlation ID</param>
     /// <returns>Adaptive Card JSON</returns>
     string CreateApprovalCard(
