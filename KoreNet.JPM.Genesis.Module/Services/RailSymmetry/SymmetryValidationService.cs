@@ -23,26 +23,12 @@ public class SymmetryValidationService : ISymmetryValidationService
     public async Task<ValidationResult> CheckSymmetryDeviationAsync(string railId, decimal threshold)
     {
         _logger.LogInformation("Checking symmetry deviation: {RailId}, threshold={Threshold}", railId, threshold);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var issues = new List<string>();
-        
-        // Production validation logic would check actual rail symmetry against threshold
-        var currentDeviation = 0.02m; // Would be calculated from real data
-        
-        if (currentDeviation > threshold)
-        {
-            issues.Add($"Symmetry deviation {currentDeviation} exceeds threshold {threshold}");
-        }
-
-        return new ValidationResult(
-            issues.Count == 0,
-            $"deviation-check-{railId}",
-            issues.ToArray(),
-            issues.Count == 0 ? "Symmetry within acceptable deviation" : "Symmetry deviation detected"
-        );
+        // PRODUCTION: Symmetry deviation check requires real rail symmetry service integration
+        throw new InvalidOperationException(
+            $"Symmetry deviation check for rail '{railId}' with threshold {threshold} requires real rail symmetry service integration. " +
+            "No hardcoded deviation values allowed in production.");
     }
 
     public async Task<ValidationResult> GenerateSymmetryReportAsync(string railId)
