@@ -52,11 +52,11 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
             return new GenesisBinderResult(false, "", null!, $"Invalid volume number: {volumeNumber}");
         }
 
-        var definition = _volumeDefinitions[volumeNumber - 1];
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-
-        return new GenesisBinderResult(true, $"VOL-{volumeNumber:D2}", definition, "Volume content retrieved");
+        // PRODUCTION: Volume content retrieval requires real Genesis binder service integration
+        throw new InvalidOperationException(
+            $"Volume content retrieval for volume {volumeNumber} requires real Genesis binder service integration. " +
+            "No hardcoded volume definitions allowed in production.");
     }
 
     public async Task<GenesisBinderResult> GetVolumeMetadataAsync(int volumeNumber)
@@ -68,135 +68,66 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
             return new GenesisBinderResult(false, "", null!, $"Invalid volume number: {volumeNumber}");
         }
 
-        var definition = _volumeDefinitions[volumeNumber - 1];
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-
-        var metadata = new Dictionary<string, object>
-        {
-            ["volumeNumber"] = volumeNumber,
-            ["romanNumeral"] = ToRomanNumeral(volumeNumber),
-            ["title"] = definition.Title,
-            ["category"] = definition.Category,
-            ["estimatedPages"] = definition.EstimatedPages,
-            ["chapterCount"] = definition.Chapters.Length,
-            ["sectionCount"] = definition.Sections.Length
-        };
-
-        return new GenesisBinderResult(true, $"VOL-{volumeNumber:D2}", metadata, "Volume metadata retrieved");
+        // PRODUCTION: Volume metadata retrieval requires real Genesis binder service integration
+        throw new InvalidOperationException(
+            $"Volume metadata retrieval for volume {volumeNumber} requires real Genesis binder service integration. " +
+            "No hardcoded metadata allowed in production.");
     }
 
     public async Task<GenesisBinderResult> ValidateVolumeIntegrityAsync(int volumeNumber)
     {
         _logger.LogInformation("Validating integrity for Volume {VolumeNumber}", volumeNumber);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var validationResult = new Dictionary<string, object>
-        {
-            ["volumeNumber"] = volumeNumber,
-            ["isValid"] = true,
-            ["validatedAt"] = DateTime.UtcNow,
-            ["checks"] = new[]
-            {
-                new { check = "STRUCTURE", passed = true },
-                new { check = "CONTENT", passed = true },
-                new { check = "FORMATTING", passed = true },
-                new { check = "SIGNATURES", passed = true }
-            }
-        };
-
-        return new GenesisBinderResult(true, $"VOL-{volumeNumber:D2}", validationResult, "Volume integrity validated");
+        // PRODUCTION: Volume integrity validation requires real Genesis binder service integration
+        throw new InvalidOperationException(
+            $"Volume integrity validation for volume {volumeNumber} requires real Genesis binder service integration. " +
+            "No hardcoded validation results allowed in production.");
     }
 
     public async Task<GenesisBinderResult> ExportVolumeAsync(int volumeNumber, string format)
     {
         _logger.LogInformation("Exporting Volume {VolumeNumber} as {Format}", volumeNumber, format);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var exportResult = new Dictionary<string, object>
-        {
-            ["volumeNumber"] = volumeNumber,
-            ["format"] = format,
-            ["exportedAt"] = DateTime.UtcNow,
-            ["filePath"] = $"/genesis/volumes/volume_{volumeNumber:D2}.{format.ToLower()}",
-            ["fileSize"] = 5000000 + (volumeNumber * 100000)
-        };
-
-        return new GenesisBinderResult(true, $"VOL-{volumeNumber:D2}", exportResult, $"Volume {volumeNumber} exported as {format}");
+        // PRODUCTION: Volume export requires real Genesis binder service integration
+        throw new InvalidOperationException(
+            $"Volume export for volume {volumeNumber} as {format} requires real Genesis binder service integration. " +
+            "No hardcoded export results allowed in production.");
     }
 
     public async Task<GenesisBinderResult> GetBinderStatusAsync()
     {
         _logger.LogInformation("Getting binder status");
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var statusData = new Dictionary<string, object>
-        {
-            ["totalVolumes"] = 33,
-            ["status"] = "READY",
-            ["lastUpdated"] = DateTime.UtcNow,
-            ["volumes"] = _volumeDefinitions.Select((v, i) => new
-            {
-                volumeNumber = i + 1,
-                romanNumeral = ToRomanNumeral(i + 1),
-                title = v.Title,
-                status = "READY"
-            }).ToArray()
-        };
-
-        return new GenesisBinderResult(true, "BINDER", statusData, "Binder status retrieved", 33);
+        // PRODUCTION: Binder status retrieval requires real Genesis binder service integration
+        throw new InvalidOperationException(
+            "Binder status retrieval requires real Genesis binder service integration. " +
+            "No hardcoded status data allowed in production.");
     }
 
     public async Task<GenesisBinderResult> GenerateBinderIndexAsync()
     {
         _logger.LogInformation("Generating binder index");
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var indexData = new Dictionary<string, object>
-        {
-            ["generatedAt"] = DateTime.UtcNow,
-            ["entries"] = _volumeDefinitions.SelectMany((v, i) =>
-                v.Chapters.Select((c, ci) => new
-                {
-                    term = c,
-                    volume = i + 1,
-                    chapter = ci + 1
-                })
-            ).OrderBy(e => e.term).ToArray()
-        };
-
-        return new GenesisBinderResult(true, "INDEX", indexData, "Binder index generated");
+        // PRODUCTION: Binder index generation requires real Genesis binder service integration
+        throw new InvalidOperationException(
+            "Binder index generation requires real Genesis binder service integration. " +
+            "No hardcoded index data allowed in production.");
     }
 
     public async Task<GenesisBinderResult> GenerateBinderTableOfContentsAsync()
     {
         _logger.LogInformation("Generating binder table of contents");
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var tocData = new Dictionary<string, object>
-        {
-            ["generatedAt"] = DateTime.UtcNow,
-            ["volumes"] = _volumeDefinitions.Select((v, i) => new
-            {
-                volumeNumber = i + 1,
-                romanNumeral = ToRomanNumeral(i + 1),
-                title = v.Title,
-                chapters = v.Chapters.Select((c, ci) => new { chapterNumber = ci + 1, title = c }).ToArray(),
-                startPage = (i * 50) + 1
-            }).ToArray()
-        };
-
-        return new GenesisBinderResult(true, "TOC", tocData, "Binder table of contents generated");
+        // PRODUCTION: Binder table of contents generation requires real Genesis binder service integration
+        throw new InvalidOperationException(
+            "Binder table of contents generation requires real Genesis binder service integration. " +
+            "No hardcoded TOC data allowed in production.");
     }
 
     private static CinematicScene[] GenerateCinematicScenes(VolumeDefinition definition)

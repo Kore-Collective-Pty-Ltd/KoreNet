@@ -62,6 +62,14 @@ public interface ICaseStateMachine
     /// <param name="eventType">Event type that caused the state</param>
     /// <returns>Recommended next action</returns>
     string GetRecommendedNextAction(int state, string? eventType = null);
+
+    /// <summary>
+    /// Computes the next state based on current state and event type.
+    /// </summary>
+    /// <param name="currentState">Current state value</param>
+    /// <param name="eventType">Event type that triggers the transition</param>
+    /// <returns>Next state value</returns>
+    int ComputeNextState(int currentState, string eventType);
 }
 
 /// <summary>
