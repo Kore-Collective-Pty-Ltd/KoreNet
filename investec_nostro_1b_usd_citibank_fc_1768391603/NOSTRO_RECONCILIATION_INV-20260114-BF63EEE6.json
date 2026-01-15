@@ -1,0 +1,41 @@
+{
+  "reconciliationId": "RECON-D4EF90AE5C69",
+  "transferId": "INV-20260114-BF63EEE6",
+  "koreId": "KORE-TXN-F2EB448D-26011411",
+  "uetr": "84bb8aea-7461-4da5-b728-ded1dc157780",
+  "timestamp": "2026-01-14T11:53:23.572190+00:00",
+  "nostroAccount": {
+    "bank": "Investec Bank Limited",
+    "bic": "IVESZAJJXXX",
+    "accountNumber": "50023258486",
+    "accountName": "KoreNet INF-01-SOV Vault Custody"
+  },
+  "transactionDetails": {
+    "amount": 1000000000.0,
+    "currency": "USD",
+    "valueDate": "2026-01-14",
+    "settlementType": "T+0"
+  },
+  "reconciliationStatus": {
+    "debitPosted": true,
+    "debitTimestamp": "2026-01-14T11:53:23.572190+00:00",
+    "creditForwarded": true,
+    "creditForwardTimestamp": "2026-01-14T11:53:53.572190+00:00",
+    "nostroBalanceUpdated": true,
+    "reconciliationComplete": true
+  },
+  "furtherCredit": {
+    "bank": "CITIBANK N.A.",
+    "bic": "CITIUS33",
+    "accountNumber": "6877035346",
+    "accountHolder": "Elaine D. Papas, Attorney at Law",
+    "beneficiaryReference": "US Energy Group Inc.",
+    "expectedCreditTime": "2026-01-14T11:55:23.572190+00:00"
+  },
+  "auditTrail": {
+    "initiatedBy": "KoreNet Settlement Node",
+    "approvedBy": "Treasury_Signer",
+    "verifiedBy": "Legal_Signer",
+    "lickSignature": "4c8e9eaa26c6e00b88e4f25b4b029e35cb926b4c882eb7fbd8ce537067e052b5"
+  }
+}

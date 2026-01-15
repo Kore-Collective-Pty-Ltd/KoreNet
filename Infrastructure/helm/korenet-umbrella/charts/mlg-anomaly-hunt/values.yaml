@@ -4,7 +4,7 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/mlg-anomaly-hunt
+  repository: korenetsacr.azurecr.io/mlg-anomaly-hunt
   tag: "7.7.7"
   pullPolicy: IfNotPresent
 

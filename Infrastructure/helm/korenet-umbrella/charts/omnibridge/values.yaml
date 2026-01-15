@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/omnibridge
+  repository: korenetsacr.azurecr.io/omnibridge
   pullPolicy: Always
   tag: "7.7.7"
 

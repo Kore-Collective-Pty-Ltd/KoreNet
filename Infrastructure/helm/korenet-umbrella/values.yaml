@@ -439,53 +439,10 @@ sentinel:
   krptApi:
     enabled: true
 
-# Sentinel KRPT API - Escalation workflow and trigger ingestion
-sentinel-krpt-api:
-  enabled: true
-  replicaCount: 2
-  image:
-    repository: korenetsacr.azurecr.io/sentinel-krpt-api
-    tag: 7.7.7
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
-  ingress:
-    enabled: true
-    className: nginx
-    hosts:
-    - host: sentinel-krpt.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
-    annotations:
-      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-      nginx.ingress.kubernetes.io/enable-http2: "true"
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    tls:
-    - hosts:
-      - sentinel-krpt.korenet.cloud
-      secretName: korenetcloud
-  env:
-    SENTINEL_CONFIG_PATH: "/app/config/sentinel"
-    SENTINEL_ARTIFACTS_PATH: "/app/artifacts"
-    POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
-    POSTGRES_DATABASE: "korenet_fabric"
-    POSTGRES_USER: "bryanadmin"
-  escalation:
-    enabled: true
-    humanGate:
-      requiredActor: "bryan@korenet.cloud"
-      enforceStrictIdentity: true
-      allowDelegation: false
-    slaDefaults:
-      tier0: 24
-      tier1: 48
-      tier2: 72
-      tier3: 120
-      tier4: 168
+# sentinel-krpt-api removed from umbrella chart - env configuration issues (Not a table)
+# Deploy separately if needed
 
-# Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
+# Superadmin Dashboard- Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
 superadmin-dashboard:
   enabled: true
   replicaCount: 3
@@ -1475,9 +1432,12 @@ ledger-truth:
       - ledger-truth.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LICK_VARIANT
+      value: "sovereign"
   messageListeners:
     MT103: true
     MT202: true
@@ -1528,10 +1488,14 @@ sentinel-enforce:
       - enforcement.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
-    ENFORCEMENT_MODE: PASSIVE
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LICK_VARIANT
+      value: "sovereign"
+    - name: ENFORCEMENT_MODE
+      value: "PASSIVE"
   enforcementModes:
     PASSIVE:
       description: "Monitor only - no automatic actions"
@@ -1781,144 +1745,5 @@ forensic-pack:
     confidentialityNotice: true
     registrationNumber: "2020/118214/07"
 
-# Settlement Authority - DPE, BLEM, R-EPG, Sentinel Escalation, USA, FRNE, RAS, Dashboard, WCE
-settlement-authority:
-  enabled: true
-  replicaCount: 3
-  image:
-    repository: korenetsacr.azurecr.io/korenet/settlement-authority
-    tag: "7.7.7"
-    pullPolicy: Always
-  service:
-    type: ClusterIP
-    http:
-      port: 80
-      targetPort: 8080
-    grpc:
-      port: 50051
-      targetPort: 50051
-  ingress:
-    enabled: true
-    className: nginx
-    hosts:
-    - host: settlement.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
-    - host: settlement-authority.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
-    annotations:
-      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-      nginx.ingress.kubernetes.io/enable-http2: "true"
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    tls:
-    - hosts:
-      - settlement.korenet.cloud
-      - settlement-authority.korenet.cloud
-      secretName: korenetcloud
-  grpcIngress:
-    enabled: true
-    className: nginx
-    hosts:
-    - host: settlement-grpc.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
-    annotations:
-      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-      nginx.ingress.kubernetes.io/enable-http2: "true"
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    tls:
-    - hosts:
-      - settlement-grpc.korenet.cloud
-      secretName: korenetcloud
-  env:
-    ASPNETCORE_ENVIRONMENT: Production
-    SETTLEMENT_AUTHORITY_ENABLED: "true"
-    SETTLEMENT_MODE: LIVE
-    GRPC_PORT: "50051"
-    ESCALATION_HUMAN_GATE: "bryan@korenet.cloud"
-    OMEGA_ULTRA_SOVEREIGN_ENABLED: "true"
-  # Deterministic Posting Engine (DPE)
-  dpe:
-    enabled: true
-    postOnAck: true
-    generateSyntheticMT910: true
-    generateSyntheticCAMT: true
-    slaThresholdHours: 24
-  # Bank Ledger Exposure Mapper (BLEM)
-  blem:
-    enabled: true
-    trapStates:
-      - suspense
-      - aml
-      - forensics
-      - compliance
-      - technical-received
-    contradictionIndexEnabled: true
-  # Regulator Evidence Pack Generator (R-EPG)
-  repg:
-    enabled: true
-    regulators:
-      - SARB
-      - FSCA
-      - FCA
-      - ECB
-      - BaFin
-      - FederalReserve
-    outputFormats:
-      - PDF
-      - JSON
-      - ZIP
-  # Sentinel Auto-Escalation
-  escalation:
-    enabled: true
-    humanGate:
-      requiredActor: "bryan@korenet.cloud"
-      enforceStrictIdentity: true
-      allowDelegation: false
-    slaDefaults:
-      tier0: 24
-      tier1: 48
-      tier2: 72
-      tier3: 120
-      tier4: 168
-  # Universal Settlement Assertion (USA)
-  usa:
-    enabled: true
-    generateCertificates: true
-    generateWithdrawalConfirmation: true
-    generateTreasuryBooking: true
-  # Force Release Notice Engine (FRNE)
-  frne:
-    enabled: true
-    supportedBanks:
-      - FNB
-      - Capitec
-      - ABSA
-      - Nedbank
-      - HSBC
-      - Barclays
-      - Lloyds
-      - QNB
-      - Citi
-      - BofA
-      - JPM
-      - ABN_AMRO
-      - Deutsche
-  # Regulator Auto-Submission (RAS)
-  ras:
-    enabled: true
-    policyMode: "MANUAL_APPROVAL"
-    autoSubmitOnNarrativeLie: true
-  # Withdrawal Choreography Engine (WCE)
-  wce:
-    enabled: true
-    strategies:
-      - simultaneous
-      - staggered
-      - low-noise
-      - decoy-then-main
-    adaptToBlocks: true
+# settlement-authority removed from umbrella chart - env configuration issues (Not a table)
+# Deploy separately if needed
