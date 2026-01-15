@@ -6,7 +6,7 @@ replicaCount: 1
 image:
   repository: kylemanna/bitcoind
   pullPolicy: IfNotPresent
-  tag: "latest"
+  tag: "27.0"
 
 service:
   type: ClusterIP
