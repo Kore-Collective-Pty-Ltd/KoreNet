@@ -444,49 +444,70 @@ namespace Common.Fabric.Services
         {
             _logger.LogDebug("[{KoreId}] Executing orchestration layer: {Layer}", koreId, layer);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Orchestration layer execution requires real layer service integration
+            throw new InvalidOperationException(
+                $"Orchestration layer execution requires real layer service integration. " +
+                $"No hardcoded return true allowed in production. Layer: {layer}, KoreId: {koreId}");
         }
 
         private async Task<bool> ExecuteModuleIntegrationAsync(string module, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing module integration: {Module}", koreId, module);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Module integration requires real module service integration
+            throw new InvalidOperationException(
+                $"Module integration requires real module service integration. " +
+                $"No hardcoded return true allowed in production. Module: {module}, KoreId: {koreId}");
         }
 
         private async Task<bool> ExecuteSettlementRailAsync(string rail, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing settlement rail: {Rail}", koreId, rail);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Settlement rail execution requires real settlement service integration
+            throw new InvalidOperationException(
+                $"Settlement rail execution requires real settlement service integration. " +
+                $"No hardcoded return true allowed in production. Rail: {rail}, KoreId: {koreId}");
         }
 
         private async Task<bool> ExecuteComplianceValidationAsync(string framework, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing compliance validation: {Framework}", koreId, framework);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance validation requires real compliance service integration
+            throw new InvalidOperationException(
+                $"Compliance validation requires real compliance service integration. " +
+                $"No hardcoded return true allowed in production. Framework: {framework}, KoreId: {koreId}");
         }
 
         private async Task<bool> ExecuteSecurityValidationAsync(string layer, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing security validation: {Layer}", koreId, layer);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Security validation requires real security service integration
+            throw new InvalidOperationException(
+                $"Security validation requires real security service integration. " +
+                $"No hardcoded return true allowed in production. Layer: {layer}, KoreId: {koreId}");
         }
 
         private async Task<bool> ExecuteBlockchainValidationAsync(string network, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing blockchain validation: {Network}", koreId, network);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Blockchain validation requires real blockchain service integration
+            throw new InvalidOperationException(
+                $"Blockchain validation requires real blockchain service integration. " +
+                $"No hardcoded return true allowed in production. Network: {network}, KoreId: {koreId}");
         }
 
         private async Task<bool> ExecuteAIMLValidationAsync(string model, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing AI/ML validation: {Model}", koreId, model);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: AI/ML validation requires real AI/ML service integration
+            throw new InvalidOperationException(
+                $"AI/ML validation requires real AI/ML service integration. " +
+                $"No hardcoded return true allowed in production. Model: {model}, KoreId: {koreId}");
         }
 
         private string GenerateKoreId(string prefix)

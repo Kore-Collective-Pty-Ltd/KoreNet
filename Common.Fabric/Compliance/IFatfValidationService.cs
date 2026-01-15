@@ -15,39 +15,38 @@ namespace Common.Fabric.Compliance
     {
         public async Task<ThresholdCheckResult> CheckThresholdRequirementAsync(decimal amount, string currency, CancellationToken ct = default)
         {
-            // PRODUCTION: Real FATF validation via service
             await Task.CompletedTask;
-            return new ThresholdCheckResult
-            {
-                IsCompliant = true,
-                ThresholdMet = amount >= 1000,
-                ThresholdAmount = 1000
-            };
+            // PRODUCTION: FATF threshold validation requires real compliance service integration
+            throw new InvalidOperationException(
+                $"FATF threshold validation requires real compliance service integration. " +
+                $"No hardcoded IsCompliant=true allowed in production. Amount: {amount} {currency}");
         }
 
         public async Task<BeneficiaryValidationResult> ValidateBeneficiaryDataAsync(BeneficiaryInfo info, CancellationToken ct = default)
         {
-            // PRODUCTION: Real FATF validation via service
             await Task.CompletedTask;
-            return new BeneficiaryValidationResult { IsValid = true };
+            // PRODUCTION: FATF beneficiary validation requires real compliance service integration
+            throw new InvalidOperationException(
+                "FATF beneficiary validation requires real compliance service integration. " +
+                "No hardcoded IsValid=true allowed in production.");
         }
 
         public async Task<OriginatorValidationResult> ValidateOriginatorDataAsync(OriginatorInfo info, CancellationToken ct = default)
         {
-            // PRODUCTION: Real FATF validation via service
             await Task.CompletedTask;
-            return new OriginatorValidationResult { IsValid = true };
+            // PRODUCTION: FATF originator validation requires real compliance service integration
+            throw new InvalidOperationException(
+                "FATF originator validation requires real compliance service integration. " +
+                "No hardcoded IsValid=true allowed in production.");
         }
 
         public async Task<EncryptionValidationResult> ValidateZeroKnowledgeProofAsync(EncryptedData data, CancellationToken ct = default)
         {
-            // PRODUCTION: Real FATF validation via service
             await Task.CompletedTask;
-            return new EncryptionValidationResult
-            {
-                IsValid = true,
-                ValidationMethod = "CRYSTALS-Kyber-ZKP"
-            };
+            // PRODUCTION: ZKP validation requires real cryptographic service integration
+            throw new InvalidOperationException(
+                "Zero-knowledge proof validation requires real cryptographic service integration. " +
+                "No hardcoded IsValid=true allowed in production.");
         }
     }
 }

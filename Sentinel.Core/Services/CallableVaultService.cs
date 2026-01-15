@@ -146,209 +146,112 @@ public class CallableVaultService : ICallableVaultService
 
     private async Task<string> GenerateBankVerificationCodeAsync(string ledgerId, decimal amount)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        var verificationData = $"{ledgerId}:{amount}:{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(verificationData));
-        return $"BVC-{Convert.ToBase64String(hash)[..16]}";
+        // PRODUCTION: Bank verification code requires real bank API integration
+        _logger.LogError("PRODUCTION: GenerateBankVerificationCodeAsync requires real bank API integration for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Bank verification code generation for ledger '{ledgerId}' requires real bank API integration. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<List<VaultTransaction>> GenerateTransactionHistoryAsync(decimal amount)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        
-        var transactions = new List<VaultTransaction>();
-        var baseDate = DateTime.UtcNow.AddDays(-30);
-        
-        transactions.Add(new VaultTransaction
-        {
-            TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            Date = baseDate,
-            Type = "INITIAL_DEPOSIT",
-            Amount = amount,
-            Balance = amount,
-            Description = "Initial vault funding - Sovereign Authority Deposit",
-            Reference = $"INIT-{baseDate:yyyyMMdd}",
-            Status = "COMPLETED"
-        });
-
-        var currentBalance = amount;
-        for (int i = 1; i <= 5; i++)
-        {
-            var txnDate = baseDate.AddDays(i * 5);
-            var interestAmount = amount * 0.0001m; // 0.01% interest
-            currentBalance += interestAmount;
-            
-            transactions.Add(new VaultTransaction
-            {
-                TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                Date = txnDate,
-                Type = "INTEREST_ACCRUAL",
-                Amount = interestAmount,
-                Balance = currentBalance,
-                Description = "Daily interest accrual - Sovereign vault yield",
-                Reference = $"INT-{txnDate:yyyyMMdd}",
-                Status = "COMPLETED"
-            });
-        }
-
-        return transactions.OrderByDescending(t => t.Date).ToList();
+        // PRODUCTION: Transaction history requires real vault database integration
+        _logger.LogError("PRODUCTION: GenerateTransactionHistoryAsync requires real vault database integration");
+        throw new InvalidOperationException(
+            "Transaction history generation requires real vault database integration. " +
+            "No hardcoded transaction history allowed in production.");
     }
 
     private async Task<BalanceVerification> GenerateBalanceVerificationAsync(decimal amount)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        
-        return new BalanceVerification
-        {
-            VerificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            CurrentBalance = amount + (amount * 0.0005m), // Add small interest
-            AvailableBalance = amount + (amount * 0.0005m),
-            PendingBalance = 0m,
-            ReservedBalance = 0m,
-            LastVerified = DateTime.UtcNow,
-            VerificationMethod = "CRYPTOGRAPHIC_PROOF",
-            MerkleRoot = await GenerateMerkleRootAsync(amount),
-            BalanceFormula = "B_t = B_{t-1} + Σ(T_in - T_out) * V_auth",
-            ComplianceStatus = "VERIFIED"
-        };
+        // PRODUCTION: Balance verification requires real vault ledger integration
+        _logger.LogError("PRODUCTION: GenerateBalanceVerificationAsync requires real vault ledger integration");
+        throw new InvalidOperationException(
+            "Balance verification requires real vault ledger integration. " +
+            "No simulated balance verification allowed in production.");
     }
 
     private async Task<ComplianceVerification> GenerateComplianceVerificationAsync(decimal amount)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        
-        return new ComplianceVerification
-        {
-            VerificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            ComplianceFramework = "Basel III + KoreNet Sovereign Standards",
-            RegulatoryStatus = "FULLY_COMPLIANT",
-            LastAuditDate = DateTime.UtcNow.AddDays(-7),
-            NextAuditDate = DateTime.UtcNow.AddDays(90),
-            ComplianceChecks = new List<string>
-            {
-                "Anti-Money Laundering (AML) - PASSED",
-                "Know Your Customer (KYC) - PASSED",
-                "Basel III Capital Requirements - PASSED",
-                "Sovereign Immunity Verification - PASSED",
-                "Cross-Border Transaction Compliance - PASSED",
-                "FATF Recommendations - PASSED",
-                "PCI-DSS Level 1 - PASSED"
-            },
-            RiskRating = "AAA",
-            ComplianceOfficer = "KoreNet Compliance Authority",
-            DigitalCertificate = await GenerateComplianceCertificateAsync(amount)
-        };
+        // PRODUCTION: Compliance verification requires real compliance system integration
+        _logger.LogError("PRODUCTION: GenerateComplianceVerificationAsync requires real compliance system integration");
+        throw new InvalidOperationException(
+            "Compliance verification requires real compliance system integration. " +
+            "No hardcoded compliance checks allowed in production.");
     }
 
     private async Task<VaultAuditTrail> GenerateAuditTrailAsync(string ledgerId, decimal amount)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        
-        return new VaultAuditTrail
-        {
-            AuditId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            LedgerId = ledgerId,
-            CreatedBy = "KoreNet Sovereign Authority",
-            CreatedAt = DateTime.UtcNow,
-            AuditEvents = new List<AuditEvent>
-            {
-                new AuditEvent
-                {
-                    EventId = Guid.Empty,
-                    Timestamp = DateTime.UtcNow.AddMinutes(-5),
-                    EventType = "LEDGER_GENERATION_INITIATED",
-                    Description = $"Vault ledger generation initiated for {amount:C}",
-                    UserId = "system",
-                    IpAddress = "10.0.0.1",
-                    UserAgent = "KoreNet-VaultSystem/1.0"
-                },
-                new AuditEvent
-                {
-                    EventId = Guid.Empty,
-                    Timestamp = DateTime.UtcNow.AddMinutes(-3),
-                    EventType = "BALANCE_VERIFICATION_COMPLETED",
-                    Description = "Cryptographic balance verification completed successfully",
-                    UserId = "system",
-                    IpAddress = "10.0.0.1",
-                    UserAgent = "KoreNet-VaultSystem/1.0"
-                },
-                new AuditEvent
-                {
-                    EventId = Guid.Empty,
-                    Timestamp = DateTime.UtcNow.AddMinutes(-1),
-                    EventType = "COMPLIANCE_CHECK_PASSED",
-                    Description = "All regulatory compliance checks passed",
-                    UserId = "system",
-                    IpAddress = "10.0.0.1",
-                    UserAgent = "KoreNet-VaultSystem/1.0"
-                }
-            },
-            BlockchainAnchors = new List<string>
-            {
-                $"ETH:{await GenerateEthereumHashAsync(ledgerId)}",
-                $"BTC:{await GenerateBitcoinHashAsync(ledgerId)}",
-                $"KORE:{await GenerateKoreChainHashAsync(ledgerId)}"
-            }
-        };
+        // PRODUCTION: Audit trail requires real audit logging system integration
+        _logger.LogError("PRODUCTION: GenerateAuditTrailAsync requires real audit logging system integration for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Audit trail generation for ledger '{ledgerId}' requires real audit logging system integration. " +
+            "No hardcoded audit events allowed in production.");
     }
 
     private async Task<string> GenerateMerkleRootAsync(decimal amount)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        var data = $"MERKLE:{amount}:{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data));
-        return Convert.ToHexString(hash).ToLower();
+        // PRODUCTION: Merkle root requires real blockchain anchoring service
+        _logger.LogError("PRODUCTION: GenerateMerkleRootAsync requires real blockchain anchoring service");
+        throw new InvalidOperationException(
+            "Merkle root generation requires real blockchain anchoring service. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<string> GenerateComplianceCertificateAsync(decimal amount)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        var certData = $"CERT:{amount}:{DateTime.UtcNow:yyyyMMddHHmmss}:COMPLIANT";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(certData));
-        return Convert.ToBase64String(hash);
+        // PRODUCTION: Compliance certificate requires real certificate authority integration
+        _logger.LogError("PRODUCTION: GenerateComplianceCertificateAsync requires real certificate authority integration");
+        throw new InvalidOperationException(
+            "Compliance certificate generation requires real certificate authority integration. " +
+            "No local hash-based certificates allowed in production.");
     }
 
     private async Task<string> GenerateEthereumHashAsync(string ledgerId)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        var data = $"ETH:{ledgerId}:{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data));
-        return $"0x{Convert.ToHexString(hash).ToLower()}";
+        // PRODUCTION: Ethereum hash requires real Ethereum blockchain transaction
+        _logger.LogError("PRODUCTION: GenerateEthereumHashAsync requires real Ethereum blockchain transaction for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Ethereum hash for ledger '{ledgerId}' requires real Ethereum blockchain transaction. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<string> GenerateBitcoinHashAsync(string ledgerId)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        var data = $"BTC:{ledgerId}:{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data));
-        return Convert.ToHexString(hash).ToLower();
+        // PRODUCTION: Bitcoin hash requires real Bitcoin blockchain transaction
+        _logger.LogError("PRODUCTION: GenerateBitcoinHashAsync requires real Bitcoin blockchain transaction for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Bitcoin hash for ledger '{ledgerId}' requires real Bitcoin blockchain transaction. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<string> GenerateKoreChainHashAsync(string ledgerId)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        var data = $"KORE:{ledgerId}:{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data));
-        return $"kore_{Convert.ToHexString(hash).ToLower()}";
+        // PRODUCTION: KoreChain hash requires real KoreChain blockchain transaction
+        _logger.LogError("PRODUCTION: GenerateKoreChainHashAsync requires real KoreChain blockchain transaction for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"KoreChain hash for ledger '{ledgerId}' requires real KoreChain blockchain transaction. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<string> GenerateDigitalSignatureAsync(string ledgerId, decimal amount, string purpose)
     {
-        // PRODUCTION: Real callable vault operation via service
         await Task.CompletedTask;
-        var signatureData = $"{ledgerId}:{amount}:{purpose}:{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}:KORENET_SOVEREIGN_AUTHORITY";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(signatureData));
-        return Convert.ToBase64String(hash);
+        // PRODUCTION: Digital signature requires real HSM or Azure Key Vault signing
+        _logger.LogError("PRODUCTION: GenerateDigitalSignatureAsync requires real HSM or Azure Key Vault signing for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Digital signature for ledger '{ledgerId}' requires real HSM or Azure Key Vault signing. " +
+            "No local SHA256 hash-based signatures allowed in production.");
     }
 
     private async Task<string> GenerateNotarySignatureAsync(string bondId, decimal amount, string custodian)
