@@ -168,46 +168,19 @@ namespace Common.Fabric.Services
 
         private async Task<QuantumDimensionState> AggregateQuantumDimensionAsync(QuantumDimension dimension, string koreId, CancellationToken ct)
         {
-            try
-            {
-                var client = _httpClientFactory.CreateClient("QuantumService");
-                var endpoint = $"https://quantum.korenet.cloud/dimension/{dimension.DimensionId}/state";
+            var client = _httpClientFactory.CreateClient("QuantumService");
+            var endpoint = $"https://quantum.korenet.cloud/dimension/{dimension.DimensionId}/state";
 
-                using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
-                request.Headers.Add("X-KoreID", koreId);
-                request.Headers.Add("X-Dimension-Level", dimension.Level.ToString());
+            using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+            request.Headers.Add("X-KoreID", koreId);
+            request.Headers.Add("X-Dimension-Level", dimension.Level.ToString());
 
-                // PendingIntegration: Real quantum state measurement requires actual quantum service integration
-                await Task.CompletedTask;
-
-                return new QuantumDimensionState
-                {
-                    DimensionId = dimension.DimensionId,
-                    DimensionName = dimension.Name,
-                    DimensionLevel = dimension.Level,
-                    IsCoherent = false,
-                    IsEntangled = false,
-                    InSuperposition = false,
-                    CoherenceLevel = 0.0,
-                    StateVector = GenerateStateVector(),
-                    MeasurementTime = DateTime.UtcNow,
-                    Status = "PendingIntegration"
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "[{KoreId}] Failed to aggregate quantum dimension {DimensionId}", koreId, dimension.DimensionId);
-                return new QuantumDimensionState
-                {
-                    DimensionId = dimension.DimensionId,
-                    DimensionName = dimension.Name,
-                    DimensionLevel = dimension.Level,
-                    IsCoherent = false,
-                    CoherenceLevel = 0,
-                    Status = "ERROR",
-                    ErrorMessage = ex.Message
-                };
-            }
+            // PRODUCTION: Quantum state measurement requires real quantum service integration
+            _logger.LogError("PRODUCTION: AggregateQuantumDimensionAsync requires real quantum service integration for dimension {DimensionId}", dimension.DimensionId);
+            await Task.CompletedTask;
+            throw new InvalidOperationException(
+                $"Quantum state measurement for dimension '{dimension.DimensionId}' requires real quantum service integration. " +
+                "No simulated quantum state data allowed in production.");
         }
 
         private string GenerateStateVector()
