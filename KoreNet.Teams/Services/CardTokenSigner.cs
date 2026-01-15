@@ -300,4 +300,22 @@ public sealed class CardTokenSigner : ICardTokenSigner
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(data));
         return Convert.ToBase64String(hash);
     }
+
+    /// <inheritdoc />
+    public async Task<CardTokenValidationResult> ValidateTokenAsync(string token)
+    {
+        var result = VerifyToken(token);
+        await Task.CompletedTask;
+        return result.IsValid
+            ? CardTokenValidationResult.Success()
+            : CardTokenValidationResult.Failure(result.Error ?? "Token validation failed");
+    }
+
+    /// <inheritdoc />
+    public async Task<string> GenerateTokenAsync(Guid caseId, string action, Guid correlationId)
+    {
+        var token = CreateToken(caseId, action, correlationId);
+        await Task.CompletedTask;
+        return token;
+    }
 }
