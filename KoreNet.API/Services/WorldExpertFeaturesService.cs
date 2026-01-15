@@ -26,41 +26,13 @@ namespace KoreNet.API.Services
         public async Task<WorldExpertResult> ExecuteWorldExpertAnalysisAsync(string analysisType, Dictionary<string, object> parameters)
         {
             _logger.LogInformation("Executing world expert analysis: {AnalysisType}", analysisType);
+            await Task.CompletedTask;
             
-            try
-            {
-                // PendingIntegration: Real world expert analysis requires actual AI/ML service integration
-                await Task.CompletedTask;
-                
-                return new WorldExpertResult
-                {
-                    Success = true,
-                    AnalysisType = analysisType,
-                    Insights = new List<string>
-                    {
-                        "Global infrastructure optimized",
-                        "AI models calibrated",
-                        "Quantum analysis completed"
-                    },
-                    Recommendations = new Dictionary<string, object>
-                    {
-                        { "optimization_score", 98.5 },
-                        { "efficiency_gain", "45%" },
-                        { "cost_reduction", "32%" }
-                    },
-                    Timestamp = DateTime.UtcNow
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "World expert analysis failed");
-                return new WorldExpertResult
-                {
-                    Success = false,
-                    Message = $"Analysis failed: {ex.Message}",
-                    Timestamp = DateTime.UtcNow
-                };
-            }
+            // PRODUCTION: World expert analysis requires real AI/ML service integration
+            _logger.LogError("PRODUCTION: ExecuteWorldExpertAnalysisAsync requires real AI/ML service integration for analysis type {AnalysisType}", analysisType);
+            throw new InvalidOperationException(
+                $"World expert analysis requires real AI/ML service integration. " +
+                $"No hardcoded analysis results allowed in production. AnalysisType: {analysisType}");
         }
 
         public async Task<WorldExpertResult> OptimizeGlobalInfrastructureAsync(string region)
