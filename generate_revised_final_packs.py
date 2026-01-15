@@ -89,14 +89,16 @@ def generate_pack(transfer):
     # Hummingbird Traces
     story.append(Paragraph("HUMMINGBIRD TRACES (L1-L6)", header_style))
     for level in range(1, 7):
-        trace_id = f"HB-{level}-{hashlib.sha256(f'{transfer['uetr']}{level}'.encode()).hexdigest()[:12]}"
+        uetr = transfer["uetr"]
+        trace_id = f"HB-{level}-{hashlib.sha256(f'{uetr}{level}'.encode()).hexdigest()[:12]}"
         story.append(Paragraph(f"Level {level}: {trace_id} | Pattern: STANDARD_TREASURY_DISBURSEMENT | Risk: 0.02 | Verification: PASSED", small_style))
     story.append(Spacer(1, 10))
-    
+
     # SniffSniff Traces
     story.append(Paragraph("SNIFFSNIFF TRACES (L1-L6)", header_style))
     for level in range(1, 7):
-        trace_id = f"SS-{level}-{hashlib.sha256(f'{transfer['uetr']}{level}ss'.encode()).hexdigest()[:12]}"
+        uetr = transfer["uetr"]
+        trace_id = f"SS-{level}-{hashlib.sha256(f'{uetr}{level}ss'.encode()).hexdigest()[:12]}"
         story.append(Paragraph(f"Level {level}: {trace_id} | Settlement: CONFIRMED | Posting: POSTED | Availability: SPENDABLE | AML: CLEARED", small_style))
     story.append(Spacer(1, 10))
     
