@@ -452,6 +452,12 @@ public sealed class RbacEvaluationResponse
     public bool Allowed { get; set; }
 
     /// <summary>
+    /// Whether the actor is authorized (alias for Allowed)
+    /// </summary>
+    [JsonPropertyName("isAuthorized")]
+    public bool IsAuthorized { get; set; }
+
+    /// <summary>
     /// Actor Azure AD ID
     /// </summary>
     [JsonPropertyName("actorAadId")]
@@ -474,6 +480,12 @@ public sealed class RbacEvaluationResponse
     /// </summary>
     [JsonPropertyName("groups")]
     public List<string> Groups { get; set; } = new();
+
+    /// <summary>
+    /// The role that matched for authorization
+    /// </summary>
+    [JsonPropertyName("matchedRole")]
+    public string? MatchedRole { get; set; }
 
     /// <summary>
     /// Denial reason if not allowed
