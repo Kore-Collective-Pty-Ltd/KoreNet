@@ -1,0 +1,245 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/teams-integration
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: false
+  automount: true
+  annotations: {}
+  name: "Korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+
+podLabels:
+  app.kubernetes.io/component: teams-integration
+  korenet.cloud/tier: "integration"
+  korenet.cloud/teams: "true"
+
+podSecurityContext:
+  fsGroup: 101
+  runAsNonRoot: true
+  runAsUser: 101
+
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: teams.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: teams-bot.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - teams.korenet.cloud
+        - teams-bot.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: teams-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - teams-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Teams Integration Configuration
+teams:
+  enabled: true
+  graph:
+    tenantId: ""
+    clientId: ""
+    certThumbprint: ""
+    teamId: ""
+    channels:
+      ops: ""
+      treasury: ""
+      compliance: ""
+      bankEscalations: ""
+      fnb: ""
+      capitec: ""
+      absa: ""
+      standardbank: ""
+      nedbank: ""
+    allowListBanks:
+      - FNB
+      - CAPITEC
+      - ABSA
+      - STANDARDBANK
+      - NEDBANK
+  bot:
+    appId: ""
+    messagingEndpoint: "https://teams-bot.korenet.cloud/api/messages"
+  approval:
+    requiredApprovers: 2
+    requiredGroups:
+      - "Treasury Exec Approvers"
+      - "Compliance Exec Approvers"
+    expirationMinutes: 60
+  lick:
+    baseUrl: "https://lick.korenet.cloud"
+    timeoutSeconds: 30
+    requiredScopes:
+      - "sentinel.execute"
+      - "approval.verify"
+  storage:
+    escalationPackContainer: "escalation-packs"
+    auditLogContainer: "teams-audit-logs"
+  serviceBus:
+    eventsTopicName: "korenet-events"
+    teamsSubscriptionName: "teams-integration"
+    casesQueueName: "teams-cases"
+    maxConcurrentCalls: 10
+    prefetchCount: 20
+    maxDeliveryCount: 5
+  cardSecurity:
+    tokenTtlSeconds: 3600
+
+# RBAC Configuration
+rbac:
+  enabled: true
+  groupMappings:
+    treasuryExecApprovers: "APPROVER_TREASURY"
+    complianceExecApprovers: "APPROVER_COMPLIANCE"
+    korenetOpsOperators: "OPERATOR"
+    sentinelUsers: "SENTINEL_EXECUTOR"
+
+# Cross-Integration
+crossIntegration:
+  enabled: true
+  sentinel:
+    enabled: true
+    endpoint: "http://sentinel.korenet.svc.cluster.local:8080"
+  korenetApi:
+    enabled: true
+    endpoint: "http://korenet-api.korenet.svc.cluster.local:8080"
+  fabricData:
+    enabled: true
+    endpoint: "http://fabric-data.korenet.svc.cluster.local:50051"
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: TEAMS_INTEGRATION_ENABLED
+    value: "true"
+  - name: GRPC_PORT
+    value: "50051"
+  - name: HTTP_PORT
+    value: "8080"
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: JWT__Issuer
+    value: "korenet.cloud"
+  - name: JWT__Audience
+    value: "teams.korenet.cloud"
+  - name: Teams__Graph__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: tenant-id
+        optional: true
+  - name: Teams__Graph__ClientId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: client-id
+        optional: true
+  - name: Teams__CardSecurity__HmacSecret
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: card-hmac-secret
+        optional: true
+  - name: ServiceBus__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: servicebus-connection
+        optional: true
+  - name: Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection
+        optional: true
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5

@@ -1,0 +1,397 @@
+using Microsoft.Extensions.Options;
+using KoreNet.Sentinel.Worker.Models;
+using KoreNet.Sentinel.Worker.Services;
+
+namespace KoreNet.Sentinel.Worker;
+
+/// <summary>
+/// Background worker that enforces hard convergence across the complete payment chain:
+/// ACK -> POST -> SPENDABLE -> DESTINATION
+/// 
+/// Key principles:
+/// - Received != done
+/// - Posted != done  
+/// - DESTINATION_CREDITED = done (only terminal state)
+/// - Anything else must escalate
+/// 
+/// Implements mandatory hold attribution:
+/// - Any delay beyond SLA must be tagged as: LEGAL_HOLD, COMPLIANCE_REVIEW, TECHNICAL_PROCESSING,
+///   AML_HOLD, FRAUD_PENDING, SANCTIONS_REVIEW, or REGULATORY_HOLD
+/// - Untagged delays = incoherent state = automatic escalation
+/// - Silence is not an option
+/// </summary>
+public class ConvergenceEnforcementWorker : BackgroundService
+{
+    private readonly ITieredEscalationService _escalationService;
+    private readonly IConvergenceTrackingService _convergenceService;
+    private readonly SentinelTieredConfig _config;
+    private readonly ILogger<ConvergenceEnforcementWorker> _logger;
+
+    private readonly int _checkIntervalSeconds;
+    private readonly int _maxTransactionsPerBatch;
+
+    public ConvergenceEnforcementWorker(
+        ITieredEscalationService escalationService,
+        IConvergenceTrackingService convergenceService,
+        IOptions<SentinelTieredConfig> config,
+        ILogger<ConvergenceEnforcementWorker> logger)
+    {
+        _escalationService = escalationService;
+        _convergenceService = convergenceService;
+        _config = config.Value;
+        _logger = logger;
+
+        _checkIntervalSeconds = 60;
+        _maxTransactionsPerBatch = 100;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _logger.LogInformation(
+            "ConvergenceEnforcementWorker starting in {Mode} mode - " +
+            "HARD CONVERGENCE ENFORCEMENT: ACK({AckToPost}h) -> POST({PostToSpendable}h) -> " +
+            "SPENDABLE({SpendableToDestination}h) -> DESTINATION",
+            _config.Mode,
+            _config.Convergence.AckToPostHours,
+            _config.Convergence.PostToSpendableHours,
+            _config.Convergence.SpendableToDestinationHours);
+
+        _logger.LogInformation(
+            "Finality condition: Only DESTINATION_CREDITED is terminal. " +
+            "Mandatory hold attribution: {EscalateUntagged}. " +
+            "Valid hold reasons: {ValidReasons}",
+            _config.Convergence.EscalateUntaggedDelays ? "ENABLED" : "DISABLED",
+            string.Join(", ", _config.Convergence.ValidHoldReasons));
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                if (_config.Mode == "LIVE")
+                {
+                    await ProcessConvergenceEnforcementCycleAsync(stoppingToken);
+                }
+                else
+                {
+                    _logger.LogDebug(
+                        "Sentinel not in LIVE mode (current: {Mode}). " +
+                        "Convergence enforcement in shadow mode.",
+                        _config.Mode);
+
+                    await ProcessShadowModeCycleAsync(stoppingToken);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in convergence enforcement cycle");
+
+                if (_config.GlobalPolicies.NoSilentFailures)
+                {
+                    _logger.LogCritical(
+                        "NoSilentFailures policy: Convergence enforcement error logged for audit. " +
+                        "Transaction finality may be compromised.");
+                }
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(_checkIntervalSeconds), stoppingToken);
+        }
+
+        _logger.LogInformation("ConvergenceEnforcementWorker stopped");
+    }
+
+    /// <summary>
+    /// Main enforcement cycle that detects stalled transactions and enforces convergence.
+    /// </summary>
+    private async Task ProcessConvergenceEnforcementCycleAsync(CancellationToken cancellationToken)
+    {
+        _logger.LogDebug("Starting convergence enforcement cycle (LIVE mode - enforcement active)...");
+
+        try
+        {
+            var stats = await _convergenceService.GetConvergenceStatsAsync(cancellationToken);
+
+            _logger.LogDebug(
+                "Convergence stats: Total={Total}, Initiated={Initiated}, ACK={Ack}, " +
+                "Posted={Posted}, Spendable={Spendable}, Destination={Destination}, " +
+                "WithHold={WithHold}, WithoutHold={WithoutHold}",
+                stats.TotalTracked, stats.AtInitiated, stats.AtAckReceived,
+                stats.AtPosted, stats.AtSpendable, stats.AtDestinationCredited,
+                stats.WithValidHold, stats.WithoutHold);
+
+            await ProcessStageEnforcementAsync(
+                ConvergenceStage.ACK_RECEIVED,
+                _config.Convergence.GetSlaForStage(1),
+                "ACK_TO_POST_SLA_BREACH",
+                cancellationToken);
+
+            await ProcessStageEnforcementAsync(
+                ConvergenceStage.POSTED,
+                _config.Convergence.GetSlaForStage(2),
+                "POST_TO_SPENDABLE_SLA_BREACH",
+                cancellationToken);
+
+            await ProcessStageEnforcementAsync(
+                ConvergenceStage.SPENDABLE,
+                _config.Convergence.GetSlaForStage(3),
+                "SPENDABLE_TO_DESTINATION_SLA_BREACH",
+                cancellationToken);
+
+            if (_config.Convergence.EscalateUntaggedDelays)
+            {
+                await ProcessUntaggedDelaysAsync(cancellationToken);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in convergence enforcement cycle");
+        }
+    }
+
+    /// <summary>
+    /// Processes enforcement for a specific convergence stage.
+    /// </summary>
+    private async Task ProcessStageEnforcementAsync(
+        ConvergenceStage stage,
+        TimeSpan slaThreshold,
+        string triggerReason,
+        CancellationToken cancellationToken)
+    {
+        var stalledTransactions = await _convergenceService.GetStalledTransactionsAsync(
+            slaThreshold, _maxTransactionsPerBatch, cancellationToken);
+
+        var transactionsAtStage = stalledTransactions
+            .Where(t => t.CurrentStage == stage)
+            .ToList();
+
+        if (transactionsAtStage.Count == 0)
+        {
+            return;
+        }
+
+        _logger.LogWarning(
+            "HARD CONVERGENCE BOUNDARY: Found {Count} transactions stalled at {Stage} " +
+            "(SLA: {SlaHours}h)",
+            transactionsAtStage.Count, stage, slaThreshold.TotalHours);
+
+        foreach (var transaction in transactionsAtStage)
+        {
+            if (cancellationToken.IsCancellationRequested)
+                break;
+
+            await ProcessStalledTransactionAsync(
+                transaction, stage, slaThreshold, triggerReason, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Processes a single stalled transaction and triggers escalation.
+    /// </summary>
+    private async Task ProcessStalledTransactionAsync(
+        ConvergenceTransaction transaction,
+        ConvergenceStage stage,
+        TimeSpan slaThreshold,
+        string triggerReason,
+        CancellationToken cancellationToken)
+    {
+        var timeInStage = DateTime.UtcNow - transaction.LastStageChangeAt;
+
+        if (transaction.HasValidHold)
+        {
+            var holdDuration = DateTime.UtcNow - (transaction.HoldStartedAt ?? transaction.LastStageChangeAt);
+            var maxHoldDuration = _config.Convergence.GetHoldMaxDuration(transaction.HoldReason!);
+
+            if (holdDuration <= maxHoldDuration)
+            {
+                _logger.LogDebug(
+                    "Transaction {KoreId} has valid hold ({HoldReason}) within SLA. " +
+                    "Hold duration: {HoldDuration}h, Max: {MaxDuration}h",
+                    transaction.KoreId, transaction.HoldReason,
+                    holdDuration.TotalHours.ToString("F1"),
+                    maxHoldDuration.TotalHours.ToString("F1"));
+                return;
+            }
+
+            triggerReason = "HOLD_SLA_EXCEEDED";
+            _logger.LogWarning(
+                "Transaction {KoreId} hold SLA exceeded. Reason: {HoldReason}, " +
+                "Duration: {HoldDuration}h, Max: {MaxDuration}h",
+                transaction.KoreId, transaction.HoldReason,
+                holdDuration.TotalHours.ToString("F1"),
+                maxHoldDuration.TotalHours.ToString("F1"));
+        }
+
+        _logger.LogWarning(
+            "CONVERGENCE ENFORCEMENT: Transaction {KoreId} stalled at {Stage}. " +
+            "Time in stage: {TimeInStage}h, SLA: {SlaThreshold}h. " +
+            "Beneficiary: {BeneficiaryName} ({BeneficiaryAccount}). " +
+            "TRIGGERING AUTOMATIC ESCALATION.",
+            transaction.KoreId, stage,
+            timeInStage.TotalHours.ToString("F1"),
+            slaThreshold.TotalHours.ToString("F1"),
+            transaction.BeneficiaryName, transaction.BeneficiaryAccount);
+
+        await TriggerEscalationAsync(
+            transaction, stage, triggerReason, timeInStage, slaThreshold, cancellationToken);
+    }
+
+    /// <summary>
+    /// Processes transactions with untagged delays (no hold reason).
+    /// Untagged delays = incoherent state = automatic escalation.
+    /// </summary>
+    private async Task ProcessUntaggedDelaysAsync(CancellationToken cancellationToken)
+    {
+        var minSla = TimeSpan.FromHours(_config.Convergence.AckToPostHours);
+        var stalledTransactions = await _convergenceService.GetStalledTransactionsAsync(
+            minSla, _maxTransactionsPerBatch, cancellationToken);
+
+        var untaggedTransactions = stalledTransactions
+            .Where(t => !t.HasValidHold && !t.IsTerminal)
+            .ToList();
+
+        if (untaggedTransactions.Count == 0)
+        {
+            return;
+        }
+
+        _logger.LogWarning(
+            "MANDATORY HOLD ATTRIBUTION: Found {Count} transactions with untagged delays. " +
+            "Silence is not an option - triggering automatic escalation.",
+            untaggedTransactions.Count);
+
+        foreach (var transaction in untaggedTransactions)
+        {
+            if (cancellationToken.IsCancellationRequested)
+                break;
+
+            var timeInStage = DateTime.UtcNow - transaction.LastStageChangeAt;
+            var slaThreshold = _config.Convergence.GetSlaForStage((int)transaction.CurrentStage);
+
+            _logger.LogWarning(
+                "UNTAGGED DELAY: Transaction {KoreId} at {Stage} without hold attribution. " +
+                "Time in stage: {TimeInStage}h. This is an incoherent state.",
+                transaction.KoreId, transaction.CurrentStage,
+                timeInStage.TotalHours.ToString("F1"));
+
+            await TriggerEscalationAsync(
+                transaction,
+                transaction.CurrentStage,
+                "UNTAGGED_DELAY",
+                timeInStage,
+                slaThreshold,
+                cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Triggers escalation for a stalled transaction.
+    /// </summary>
+    private async Task TriggerEscalationAsync(
+        ConvergenceTransaction transaction,
+        ConvergenceStage stalledStage,
+        string triggerReason,
+        TimeSpan timeInStage,
+        TimeSpan slaThreshold,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var existingCase = await _escalationService.GetCaseByKoreIdAsync(
+                transaction.KoreId, cancellationToken);
+
+            if (existingCase != null)
+            {
+                _logger.LogDebug(
+                    "Transaction {KoreId} already has escalation case {CaseId} at Tier {Tier}",
+                    transaction.KoreId, existingCase.CaseId, existingCase.CurrentTier);
+                return;
+            }
+
+            var escalationCase = await _escalationService.CreateCaseAsync(
+                transaction.KoreId,
+                transaction.CorrelationId,
+                transaction.SwiftBic,
+                transaction.Country,
+                cancellationToken);
+
+            _logger.LogWarning(
+                "ESCALATION CASE CREATED: {CaseId} for KoreId {KoreId}. " +
+                "Trigger: {TriggerReason}, StalledStage: {StalledStage}. " +
+                "Tier 0 (OBSERVATION) entered. Next escalation at: {NextEscalation}",
+                escalationCase.CaseId,
+                transaction.KoreId,
+                triggerReason,
+                stalledStage,
+                escalationCase.NextEscalationAt);
+
+            await _convergenceService.RecordEscalationAsync(
+                transaction.KoreId,
+                escalationCase.CaseId,
+                stalledStage,
+                triggerReason,
+                timeInStage,
+                slaThreshold,
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Error triggering escalation for transaction {KoreId}",
+                transaction.KoreId);
+        }
+    }
+
+    /// <summary>
+    /// Shadow mode cycle for dry-run validation without enforcement.
+    /// </summary>
+    private async Task ProcessShadowModeCycleAsync(CancellationToken cancellationToken)
+    {
+        _logger.LogDebug("Starting convergence enforcement cycle (SHADOW mode - logging only)...");
+
+        try
+        {
+            var stats = await _convergenceService.GetConvergenceStatsAsync(cancellationToken);
+
+            if (stats.TotalTracked > 0)
+            {
+                _logger.LogInformation(
+                    "SHADOW MODE: Convergence stats - Total={Total}, " +
+                    "Non-terminal without hold={WithoutHold}. " +
+                    "Would enforce in LIVE mode.",
+                    stats.TotalTracked, stats.WithoutHold);
+            }
+
+            var minSla = TimeSpan.FromHours(_config.Convergence.AckToPostHours);
+            var stalledTransactions = await _convergenceService.GetStalledTransactionsAsync(
+                minSla, _maxTransactionsPerBatch, cancellationToken);
+
+            if (stalledTransactions.Count > 0)
+            {
+                _logger.LogInformation(
+                    "SHADOW MODE: Detected {Count} stalled transactions. " +
+                    "Would escalate in LIVE mode.",
+                    stalledTransactions.Count);
+
+                foreach (var transaction in stalledTransactions.Take(10))
+                {
+                    var timeInStage = DateTime.UtcNow - transaction.LastStageChangeAt;
+                    _logger.LogInformation(
+                        "SHADOW MODE DETECTION: KoreId={KoreId}, Stage={Stage}, " +
+                        "TimeInStage={TimeInStage}h, HasHold={HasHold}, HoldReason={HoldReason}",
+                        transaction.KoreId,
+                        transaction.CurrentStage,
+                        timeInStage.TotalHours.ToString("F1"),
+                        transaction.HasValidHold,
+                        transaction.HoldReason ?? "NONE");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in shadow mode convergence enforcement");
+        }
+    }
+}
