@@ -408,175 +408,250 @@ namespace Common.Fabric.Services
         {
             _logger.LogDebug("Validating compliance");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance validation requires real compliance service integration
+            throw new InvalidOperationException(
+                $"Compliance validation requires real compliance service integration. " +
+                $"No hardcoded return true allowed in production. Amount: {request.Amount} {request.Currency}");
         }
 
         private async Task<bool> ValidateAMLAsync(PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("Validating AML");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: AML validation requires real AML service integration
+            throw new InvalidOperationException(
+                $"AML validation requires real AML service integration. " +
+                $"No hardcoded return true allowed in production. Amount: {request.Amount} {request.Currency}");
         }
 
         private async Task<bool> ValidateKYCAsync(PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("Validating KYC");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: KYC validation requires real KYC service integration
+            throw new InvalidOperationException(
+                $"KYC validation requires real KYC service integration. " +
+                $"No hardcoded return true allowed in production. Source: {request.SourceAccount}");
         }
 
         private async Task<bool> ValidateSanctionsAsync(PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("Validating sanctions");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Sanctions validation requires real OFAC/sanctions service integration
+            throw new InvalidOperationException(
+                $"Sanctions validation requires real OFAC/sanctions service integration. " +
+                $"No hardcoded return true allowed in production. Destination: {request.DestinationAccount}");
         }
 
         private async Task<bool> ValidateFraudAsync(PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("Validating fraud");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Fraud validation requires real fraud detection service integration
+            throw new InvalidOperationException(
+                $"Fraud validation requires real fraud detection service integration. " +
+                $"No hardcoded return true allowed in production. Amount: {request.Amount} {request.Currency}");
         }
 
         private async Task<bool> ValidateLimitsAsync(PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("Validating limits");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Limits validation requires real limits service integration
+            throw new InvalidOperationException(
+                $"Limits validation requires real limits service integration. " +
+                $"No hardcoded return true allowed in production. Amount: {request.Amount} {request.Currency}");
         }
 
         private async Task<bool> ValidateBalanceAsync(PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("Validating balance");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Balance validation requires real balance service integration
+            throw new InvalidOperationException(
+                $"Balance validation requires real balance service integration. " +
+                $"No hardcoded return true allowed in production. Source: {request.SourceAccount}");
         }
 
         private async Task<bool> ValidateFXAsync(PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("Validating FX");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: FX validation requires real FX service integration
+            throw new InvalidOperationException(
+                $"FX validation requires real FX service integration. " +
+                $"No hardcoded return true allowed in production. Currency: {request.Currency}");
         }
 
         private async Task<bool> ValidateFeesAsync(PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("Validating fees");
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Fees validation requires real fees service integration
+            throw new InvalidOperationException(
+                $"Fees validation requires real fees service integration. " +
+                $"No hardcoded return true allowed in production. Rail: {request.PaymentRail}");
         }
 
         private async Task<bool> ExecutePaymentTransactionAsync(PaymentParallel15Request request, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing payment transaction", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Payment execution requires real payment gateway integration
+            throw new InvalidOperationException(
+                $"Payment execution requires real payment gateway integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> UpdateLedgerAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Updating ledger", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Ledger update requires real ledger service integration
+            throw new InvalidOperationException(
+                $"Ledger update requires real ledger service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> ConfirmSettlementAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Confirming settlement", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Settlement confirmation requires real settlement service integration
+            throw new InvalidOperationException(
+                $"Settlement confirmation requires real settlement service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> BroadcastToULLAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Broadcasting to ULL", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: ULL broadcast requires real ULL service integration
+            throw new InvalidOperationException(
+                $"ULL broadcast requires real ULL service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> LogAuditAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Logging audit", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Audit logging requires real audit service integration
+            throw new InvalidOperationException(
+                $"Audit logging requires real audit service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> GenerateComplianceReportAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Generating compliance report", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Compliance report generation requires real compliance service integration
+            throw new InvalidOperationException(
+                $"Compliance report generation requires real compliance service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> SendNotificationsAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Sending notifications", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Notification sending requires real notification service integration
+            throw new InvalidOperationException(
+                $"Notification sending requires real notification service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> GenerateReceiptAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Generating receipt", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Receipt generation requires real receipt service integration
+            throw new InvalidOperationException(
+                $"Receipt generation requires real receipt service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> GenerateMT103Async(string koreId, PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Generating MT103", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: MT103 generation requires real SWIFT message service integration
+            throw new InvalidOperationException(
+                $"MT103 generation requires real SWIFT message service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> GeneratePACS008Async(string koreId, PaymentParallel15Request request, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Generating PACS.008", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: PACS.008 generation requires real ISO20022 message service integration
+            throw new InvalidOperationException(
+                $"PACS.008 generation requires real ISO20022 message service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> GeneratePDFPackAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Generating PDF pack", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: PDF pack generation requires real document service integration
+            throw new InvalidOperationException(
+                $"PDF pack generation requires real document service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> AnchorToBlockchainAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Anchoring to blockchain", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Blockchain anchoring requires real blockchain service integration
+            throw new InvalidOperationException(
+                $"Blockchain anchoring requires real blockchain service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> ReleaseEscrowAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Releasing escrow", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Escrow release requires real escrow service integration
+            throw new InvalidOperationException(
+                $"Escrow release requires real escrow service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> SyncVaultAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Syncing vault", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Vault sync requires real vault service integration
+            throw new InvalidOperationException(
+                $"Vault sync requires real vault service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> SyncMasterVaultAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Syncing master vault", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Master vault sync requires real master vault service integration
+            throw new InvalidOperationException(
+                $"Master vault sync requires real master vault service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private async Task<bool> FinalConfirmationAsync(string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Final confirmation", koreId);
             await Task.CompletedTask;
-            return true;
+            // PRODUCTION: Final confirmation requires real confirmation service integration
+            throw new InvalidOperationException(
+                $"Final confirmation requires real confirmation service integration. " +
+                $"No hardcoded return true allowed in production. KoreId: {koreId}");
         }
 
         private string GenerateKoreId(string prefix)
