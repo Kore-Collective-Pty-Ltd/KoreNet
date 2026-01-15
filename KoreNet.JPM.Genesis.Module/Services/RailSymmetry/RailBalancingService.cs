@@ -23,19 +23,12 @@ public class RailBalancingService : IRailBalancingService
     public async Task<BalancingResult> RebalanceOnDeviationAsync(string railId, decimal deviation)
     {
         _logger.LogInformation("Rebalancing on deviation: {RailId}, deviation={Deviation}", railId, deviation);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        // Production rebalancing logic would adjust rail allocations based on deviation
-        var adjustedBalances = new decimal[] { 0.5m, 0.5m }; // Would be calculated from real data
-        
-        return new BalancingResult(
-            true,
-            $"rebalance-{railId}",
-            adjustedBalances,
-            $"Rails rebalanced to correct deviation of {deviation}"
-        );
+        // PRODUCTION: Rail rebalancing requires real rail balancing service integration
+        throw new InvalidOperationException(
+            $"Rail rebalancing for '{railId}' with deviation {deviation} requires real rail balancing service integration. " +
+            "No hardcoded balance values allowed in production.");
     }
 
     public async Task<BalancingResult> GetBalancingStatusAsync(string railId)
