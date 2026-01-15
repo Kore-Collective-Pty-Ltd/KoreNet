@@ -205,17 +205,14 @@ KoreNet Escrow Framework
 
         private async Task SendEmailAsync(string recipient, string subject, string body, CancellationToken ct)
         {
-            _logger.LogInformation("Email sent to {Recipient}: {Subject}", recipient, subject);
+            _logger.LogInformation("Attempting to send email to {Recipient}: {Subject}", recipient, subject);
 
-            await _auditTrail.LogAsync("EmailSent", new
-            {
-                recipient,
-                subject,
-                timestamp = DateTime.UtcNow
-            });
-
-            // PRODUCTION: Real notification operation via service
             await Task.CompletedTask;
+            // PRODUCTION: Email sending requires real SMTP/SendGrid/SES integration
+            _logger.LogError("PRODUCTION: SendEmailAsync requires real email service integration (SMTP, SendGrid, SES) for recipient {Recipient}", recipient);
+            throw new InvalidOperationException(
+                $"Email sending to '{recipient}' requires real email service integration. " +
+                "No simulated email sending allowed in production.");
         }
     }
 }

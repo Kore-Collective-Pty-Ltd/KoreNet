@@ -135,113 +135,93 @@ namespace KoreNet.API.Services
 
         private async Task<(string Proof, List<string> KeyShards)> InitializeDecentralizedKeyManagement(QuantumMpcRequest request)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-
-            var keyShards = new List<string>();
-            for (int i = 0; i < request.Participants.Count; i++)
-            {
-                var shardData = $"KEY_SHARD_{i}_{request.SessionId}_{DateTime.UtcNow.Ticks}";
-                var shard = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(shardData));
-                keyShards.Add(shard);
-            }
-
-            var proofData = $"KEY_MANAGEMENT_PROOF_{request.SessionKoreId}_{string.Join(",", keyShards)}";
-            var proof = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(proofData));
-
-            return (proof, keyShards);
+            // PRODUCTION: Decentralized key management requires real HSM/KMS integration for key shard generation
+            _logger.LogError("PRODUCTION: InitializeDecentralizedKeyManagement requires real HSM/KMS integration for session {SessionId}", request.SessionId);
+            throw new InvalidOperationException(
+                $"Decentralized key management for session '{request.SessionId}' requires real HSM/KMS integration. " +
+                "No simulated key shards allowed in production.");
         }
 
         private async Task<(string Result, List<string> ParticipantSignatures)> ProcessQuantumMpcComputation(
             QuantumMpcRequest request, (string Proof, List<string> KeyShards) keyManagement)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-
-            var participantSignatures = new List<string>();
-            var computationInputs = new List<string>();
-
-            foreach (var participant in request.Participants)
-            {
-                var participantInput = $"MPC_INPUT_{participant}_{request.ComputationType}";
-                computationInputs.Add(participantInput);
-
-                var signature = await GenerateParticipantSignature(participant, participantInput, keyManagement.KeyShards);
-                participantSignatures.Add(signature);
-            }
-
-            var computationResult = request.ComputationType switch
-            {
-                "THRESHOLD_SIGNATURE" => await ComputeThresholdSignature(computationInputs),
-                "SECURE_AGGREGATION" => await ComputeSecureAggregation(computationInputs),
-                "PRIVATE_SET_INTERSECTION" => await ComputePrivateSetIntersection(computationInputs),
-                _ => await ComputeGenericMpc(computationInputs)
-            };
-
-            return (computationResult, participantSignatures);
+            // PRODUCTION: Quantum MPC computation requires real multi-party computation service integration
+            _logger.LogError("PRODUCTION: ProcessQuantumMpcComputation requires real MPC service integration for session {SessionId}", request.SessionId);
+            throw new InvalidOperationException(
+                $"Quantum MPC computation for session '{request.SessionId}' requires real multi-party computation service integration. " +
+                "No simulated computation results allowed in production.");
         }
 
         private async Task<string> GenerateCrystalsDilithiumSignature(QuantumMpcRequest request, (string Result, List<string> ParticipantSignatures) mpcResult)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-
-            var signatureData = $"CRYSTALS_DILITHIUM_{request.SessionKoreId}_{mpcResult.Result}_{string.Join(",", mpcResult.ParticipantSignatures)}";
-            var dilithiumSignature = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(signatureData));
-
-            return $"DILITHIUM_SIG_{dilithiumSignature}";
+            // PRODUCTION: CRYSTALS-Dilithium signature requires real post-quantum cryptography library integration
+            _logger.LogError("PRODUCTION: GenerateCrystalsDilithiumSignature requires real CRYSTALS-Dilithium library integration for session {SessionKoreId}", request.SessionKoreId);
+            throw new InvalidOperationException(
+                $"CRYSTALS-Dilithium signature for session '{request.SessionKoreId}' requires real post-quantum cryptography library integration. " +
+                "No simulated signatures allowed in production.");
         }
 
         private async Task<double> CalculateQuantumResistanceFactor((string Result, List<string> ParticipantSignatures) mpcResult)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-
-            var baseResistance = 0.9999;
-            var participantBonus = mpcResult.ParticipantSignatures.Count * 0.00001;
-            var resultComplexity = mpcResult.Result.Length * 0.000001;
-
-            return Math.Min(0.9999, baseResistance + participantBonus + resultComplexity);
+            // PRODUCTION: Quantum resistance factor calculation requires real quantum security assessment service
+            _logger.LogError("PRODUCTION: CalculateQuantumResistanceFactor requires real quantum security assessment service");
+            throw new InvalidOperationException(
+                "Quantum resistance factor calculation requires real quantum security assessment service integration. " +
+                "No simulated resistance factors allowed in production.");
         }
 
         private async Task<string> GenerateParticipantSignature(string participant, string input, List<string> keyShards)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-            var signatureData = $"PARTICIPANT_{participant}_{input}_{string.Join(",", keyShards)}";
-            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(signatureData));
+            // PRODUCTION: Participant signature requires real HSM-backed signing service
+            _logger.LogError("PRODUCTION: GenerateParticipantSignature requires real HSM-backed signing service for participant {Participant}", participant);
+            throw new InvalidOperationException(
+                $"Participant signature for '{participant}' requires real HSM-backed signing service. " +
+                "No simulated signatures allowed in production.");
         }
 
         private async Task<string> ComputeThresholdSignature(List<string> inputs)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-            var combinedInput = string.Join(":", inputs);
-            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"THRESHOLD_{combinedInput}"));
+            // PRODUCTION: Threshold signature requires real threshold signature scheme implementation
+            _logger.LogError("PRODUCTION: ComputeThresholdSignature requires real threshold signature scheme implementation");
+            throw new InvalidOperationException(
+                "Threshold signature computation requires real threshold signature scheme implementation. " +
+                "No simulated threshold signatures allowed in production.");
         }
 
         private async Task<string> ComputeSecureAggregation(List<string> inputs)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-            var aggregatedValue = inputs.Sum(i => i.GetHashCode());
-            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"AGGREGATION_{aggregatedValue}"));
+            // PRODUCTION: Secure aggregation requires real secure multi-party aggregation protocol
+            _logger.LogError("PRODUCTION: ComputeSecureAggregation requires real secure multi-party aggregation protocol");
+            throw new InvalidOperationException(
+                "Secure aggregation computation requires real secure multi-party aggregation protocol. " +
+                "No simulated aggregation results allowed in production.");
         }
 
         private async Task<string> ComputePrivateSetIntersection(List<string> inputs)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-            var intersection = string.Join(",", inputs.Distinct());
-            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"INTERSECTION_{intersection}"));
+            // PRODUCTION: Private set intersection requires real PSI protocol implementation
+            _logger.LogError("PRODUCTION: ComputePrivateSetIntersection requires real PSI protocol implementation");
+            throw new InvalidOperationException(
+                "Private set intersection computation requires real PSI protocol implementation. " +
+                "No simulated intersection results allowed in production.");
         }
 
         private async Task<string> ComputeGenericMpc(List<string> inputs)
         {
-            // PRODUCTION: Real Barclays quantum operation via service
             await Task.CompletedTask;
-            var genericResult = string.Join("|", inputs);
-            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"GENERIC_MPC_{genericResult}"));
+            // PRODUCTION: Generic MPC requires real multi-party computation protocol implementation
+            _logger.LogError("PRODUCTION: ComputeGenericMpc requires real MPC protocol implementation");
+            throw new InvalidOperationException(
+                "Generic MPC computation requires real multi-party computation protocol implementation. " +
+                "No simulated MPC results allowed in production.");
         }
 
         public async Task<BarclaysAccountDetailsResult> RetrieveAccountDetailsAsync(BarclaysAccountRetrievalRequest request)

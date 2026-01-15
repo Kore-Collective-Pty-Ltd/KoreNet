@@ -223,21 +223,12 @@ public class HSMVaultService : IHSMVaultService
 
     public async Task<VaultOperationResult> CreateCustomRBACRoleAsync(string roleName, List<string> permissions)
     {
-        try
-        {
-            _logger.LogInformation("Simulating RBAC role creation: {RoleName} with {PermissionCount} permissions",
-                roleName, permissions.Count);
-            
-            // PRODUCTION: Real HSM vault operation via service
-            await Task.CompletedTask;
-            
-            return new VaultOperationResult { Success = true, Message = $"RBAC role '{roleName}' created successfully (simulated)" };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to create RBAC role: {RoleName}", roleName);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
-        }
+        await Task.CompletedTask;
+        // PRODUCTION: RBAC role creation requires real Azure Key Vault RBAC API integration
+        _logger.LogError("PRODUCTION: CreateCustomRBACRoleAsync requires real Azure Key Vault RBAC API integration for role {RoleName}", roleName);
+        throw new InvalidOperationException(
+            $"RBAC role creation requires real Azure Key Vault RBAC API integration. " +
+            $"No simulated RBAC role creation allowed in production. RoleName: {roleName}");
     }
 
     public async Task<List<ActivityLogEntry>> GetAuditTrailAsync(DateTime fromDate, DateTime toDate)
