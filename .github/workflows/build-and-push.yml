@@ -38,7 +38,7 @@ jobs:
     needs: discover-and-set-matrix
     runs-on: ubuntu-latest
     env:
-      IMAGE_TAG: "10.7.7"
+      IMAGE_TAG: "7.7.7"
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     strategy:
       matrix:
