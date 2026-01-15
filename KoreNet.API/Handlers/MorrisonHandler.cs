@@ -368,11 +368,12 @@ namespace KoreNet.API.Handlers
 
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // PRODUCTION: Real Morrison handler operation via service
-                await Task.CompletedTask;
-                return true;
+                throw new InvalidOperationException(
+                    $"SyncTymeCardAsync for card '{cardId}' requires real TymeBank API integration. " +
+                    $"No hardcoded return true allowed in production. Error: {ex.Message}");
             }
         }
 
@@ -412,11 +413,12 @@ namespace KoreNet.API.Handlers
 
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // PRODUCTION: Real Morrison handler operation via service
-                await Task.CompletedTask;
-                return true;
+                throw new InvalidOperationException(
+                    $"InitializeTymeCardAsync for card '{cardId}' requires real TymeBank API integration. " +
+                    $"No hardcoded return true allowed in production. Error: {ex.Message}");
             }
         }
 
@@ -468,10 +470,12 @@ namespace KoreNet.API.Handlers
                     custodian = "Bergman"
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // PRODUCTION: Real Morrison handler operation via service
-                await Task.CompletedTask;
+                throw new InvalidOperationException(
+                    $"PairCapitecCardAsync for vault '{vaultId}' requires real Capitec API integration. " +
+                    $"No silent exception swallowing allowed in production. Error: {ex.Message}");
             }
 
             return cardId;
@@ -502,11 +506,12 @@ namespace KoreNet.API.Handlers
 
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // PRODUCTION: Real Morrison handler operation via service
-                await Task.CompletedTask;
-                return true;
+                throw new InvalidOperationException(
+                    $"SyncCapitecCardAsync for card '{cardId}' requires real Capitec API integration. " +
+                    $"No hardcoded return true allowed in production. Error: {ex.Message}");
             }
         }
 
@@ -536,11 +541,12 @@ namespace KoreNet.API.Handlers
 
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // PRODUCTION: Real Morrison handler operation via service
-                await Task.CompletedTask;
-                return true;
+                throw new InvalidOperationException(
+                    $"InitializeCapitecCardAsync for card '{cardId}' requires real Capitec API integration. " +
+                    $"No hardcoded return true allowed in production. Error: {ex.Message}");
             }
         }
 
