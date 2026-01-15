@@ -322,17 +322,11 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<TransactionVisibility> BuildTransactionVisibilityAsync(string transactionId, CancellationToken ct)
         {
-            // PRODUCTION: Real visibility operation via service
             await Task.CompletedTask;
-            return new TransactionVisibility
-            {
-                TransactionId = transactionId,
-                Level = VisibilityLevel.Full,
-                APOState = APOState.VISIBLE,
-                ViewableBy = new List<string> { "Sovereign", "Regulator", "BankOfficer", "Compliance" },
-                CreatedAt = DateTime.UtcNow,
-                LastUpdated = DateTime.UtcNow
-            };
+            // PRODUCTION: Transaction visibility building requires real visibility service integration
+            throw new InvalidOperationException(
+                $"Building transaction visibility for '{transactionId}' requires real visibility service integration. " +
+                "No hardcoded visibility data allowed in production.");
         }
 
         private List<string> GetViewersForLevel(VisibilityLevel level)
@@ -350,9 +344,11 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<List<string>> GetTransactionKeysAsync(VisibilitySearchQuery query, CancellationToken ct)
         {
-            // PRODUCTION: Real visibility operation via service
             await Task.CompletedTask;
-            return new List<string>();
+            // PRODUCTION: Transaction key retrieval requires real visibility database integration
+            throw new InvalidOperationException(
+                "Transaction key retrieval requires real visibility database integration. " +
+                "No empty list returns allowed in production.");
         }
 
         private bool MatchesQuery(TransactionVisibility visibility, VisibilitySearchQuery query)
