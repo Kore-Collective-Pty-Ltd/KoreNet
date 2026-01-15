@@ -100,6 +100,13 @@ namespace KMA.Module
                         // Full production integration with real Common.Fabric orchestrators
                         services.AddSingleton<IGenesisCelestialOrchestrationService, GenesisCelestialOrchestrationService>();
 
+                        // Register Omega Celestial Sovereign Quantum Orchestrator
+                        // Version 7.7.7 - Full ecosystem cross-integration with 97+ modules
+                        // Includes: KoreQuest, OneKore, KoreHQ, GlobalPassport, KoreID, KoreVault
+                        // PayLockx, PayBlockx, KoreChain, blockchain, escrow smart contracts
+                        // Military-grade audit, transcendental compliance, quantum mesh
+                        services.AddSingleton<IOmegaCelestialSovereignQuantumOrchestrator, OmegaCelestialSovereignQuantumOrchestrator>();
+
                         // Register SWIFT Universal Settlement Service
                         // Version 7.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
                         // Full production - no stubs, mocks, simulations, or placeholders
