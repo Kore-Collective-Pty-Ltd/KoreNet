@@ -4,6 +4,7 @@ using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
 using Fabric.Data.Entities.CardIssuance;
 using Fabric.Data.Entities.SettlementAuthority;
+using Fabric.Data.Entities.Teams;
 
 using Fabric.Data.Entities.LedgerAssertion;
 
@@ -167,6 +168,14 @@ namespace Fabric.Data.Data
                 public DbSet<Entities.Invariants.AxiomaticStateMachineEntity> AxiomaticStateMachines { get; set; }
                 public DbSet<Entities.Invariants.AcknowledgementEventEntity> AcknowledgementEvents { get; set; }
                 public DbSet<Entities.Invariants.ConvergenceObligationEntity> ConvergenceObligations { get; set; }
+
+                // Microsoft Teams Integration entities (Version 7.7.7)
+                // Per KoreNet Teams Integration specification for ops visibility, approvals, and escalations
+                public DbSet<TeamsCaseEntity> TeamsCases { get; set; }
+                public DbSet<TeamsApprovalEntity> TeamsApprovals { get; set; }
+                public DbSet<TeamsApprovalDecisionEntity> TeamsApprovalDecisions { get; set; }
+                public DbSet<TeamsAuditLogEntity> TeamsAuditLogs { get; set; }
+                public DbSet<TeamsEscalationPackEntity> TeamsEscalationPacks { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -2323,6 +2332,59 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.EntityType, e.EntityId });
                 entity.HasIndex(e => new { e.IsBlockchainAnchored, e.BlockchainNetwork });
                 entity.HasIndex(e => new { e.KoreId, e.EntityType });
+            });
+
+            // Microsoft Teams Integration entity configurations (Version 7.7.7)
+            // Teams Case entity configuration
+            model.Entity<TeamsCaseEntity>(entity =>
+            {
+                entity.ToTable("teams_case", "teams");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Amount).HasPrecision(18, 4);
+            });
+
+            // Teams Approval entity configuration
+            model.Entity<TeamsApprovalEntity>(entity =>
+            {
+                entity.ToTable("teams_approval", "teams");
+                entity.HasKey(e => e.Id);
+                entity.HasOne(e => e.Case)
+                    .WithMany()
+                    .HasForeignKey(e => e.CaseId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Teams Approval Decision entity configuration
+            model.Entity<TeamsApprovalDecisionEntity>(entity =>
+            {
+                entity.ToTable("teams_approval_decision", "teams");
+                entity.HasKey(e => e.Id);
+                entity.HasOne(e => e.Approval)
+                    .WithMany()
+                    .HasForeignKey(e => e.ApprovalId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Teams Audit Log entity configuration
+            model.Entity<TeamsAuditLogEntity>(entity =>
+            {
+                entity.ToTable("teams_audit_log", "teams");
+                entity.HasKey(e => e.Id);
+                entity.HasOne(e => e.Case)
+                    .WithMany()
+                    .HasForeignKey(e => e.CaseId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // Teams Escalation Pack entity configuration
+            model.Entity<TeamsEscalationPackEntity>(entity =>
+            {
+                entity.ToTable("teams_escalation_pack", "teams");
+                entity.HasKey(e => e.Id);
+                entity.HasOne(e => e.Case)
+                    .WithMany()
+                    .HasForeignKey(e => e.CaseId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }
