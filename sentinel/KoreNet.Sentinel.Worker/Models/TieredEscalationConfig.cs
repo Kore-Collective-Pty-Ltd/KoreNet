@@ -75,7 +75,116 @@ public class SentinelTieredConfig
     /// KRPT (KoreNet Risk and Policy Triggering) configuration.
     /// </summary>
     public KrptConfig Krpt { get; set; } = new();
+
+    /// <summary>
+    /// Convergence enforcement configuration for the payment chain:
+    /// ACK → POST → SPENDABLE → DESTINATION
+    /// </summary>
+    public ConvergenceConfig Convergence { get; set; } = new();
 }
+
+/// <summary>
+/// Configuration for hard convergence enforcement across the payment chain.
+/// Each transition is time-bound and non-optional.
+/// Finality condition: DESTINATION_CREDITED is the only terminal state.
+/// </summary>
+public class ConvergenceConfig
+{
+    /// <summary>
+    /// SLA in hours for ACK → POST transition (default: 24h).
+    /// </summary>
+    public int AckToPostHours { get; set; } = 24;
+
+    /// <summary>
+    /// SLA in hours for POST → SPENDABLE transition (default: 4h).
+    /// </summary>
+    public int PostToSpendableHours { get; set; } = 4;
+
+    /// <summary>
+    /// SLA in hours for SPENDABLE → DESTINATION transition (default: 2h).
+    /// </summary>
+    public int SpendableToDestinationHours { get; set; } = 2;
+
+    /// <summary>
+    /// Total convergence SLA in hours from initiation to destination (default: 30h).
+    /// </summary>
+    public int TotalConvergenceHours { get; set; } = 30;
+
+    /// <summary>
+    /// Whether to enforce strict convergence (no exceptions).
+    /// </summary>
+    public bool StrictEnforcement { get; set; } = true;
+
+    /// <summary>
+    /// Valid hold reasons that can pause convergence.
+    /// </summary>
+    public List<string> ValidHoldReasons { get; set; } = new()
+    {
+        "LEGAL_HOLD",
+        "COMPLIANCE_REVIEW",
+        "TECHNICAL_PROCESSING",
+        "AML_HOLD",
+        "FRAUD_PENDING",
+        "SANCTIONS_REVIEW",
+        "REGULATORY_HOLD"
+    };
+
+    /// <summary>
+    /// Maximum hold duration in hours for TECHNICAL_PROCESSING.
+    /// </summary>
+    public int TechnicalProcessingMaxHours { get; set; } = 24;
+
+    /// <summary>
+    /// Maximum hold duration in hours for COMPLIANCE_REVIEW.
+    /// </summary>
+    public int ComplianceReviewMaxHours { get; set; } = 72;
+
+    /// <summary>
+    /// Maximum hold duration in hours for AML_HOLD.
+    /// </summary>
+    public int AmlHoldMaxHours { get; set; } = 120;
+
+    /// <summary>
+    /// Maximum hold duration in hours for LEGAL_HOLD.
+    /// </summary>
+    public int LegalHoldMaxHours { get; set; } = 168;
+
+    /// <summary>
+    /// Maximum hold duration in hours for REGULATORY_HOLD.
+    /// </summary>
+    public int RegulatoryHoldMaxHours { get; set; } = 336;
+
+    /// <summary>
+    /// Whether untagged delays trigger automatic escalation.
+    /// </summary>
+    public bool EscalateUntaggedDelays { get; set; } = true;
+
+    /// <summary>
+    /// Gets the SLA timespan for a specific stage transition.
+    /// </summary>
+    public TimeSpan GetSlaForStage(int stage) => stage switch
+    {
+        0 => TimeSpan.FromHours(AckToPostHours),
+        1 => TimeSpan.FromHours(AckToPostHours),
+        2 => TimeSpan.FromHours(PostToSpendableHours),
+        3 => TimeSpan.FromHours(SpendableToDestinationHours),
+        _ => TimeSpan.FromHours(AckToPostHours)
+    };
+
+    /// <summary>
+    /// Gets the maximum hold duration for a specific hold reason.
+    /// </summary>
+    public TimeSpan GetHoldMaxDuration(string holdReason) => holdReason.ToUpperInvariant() switch
+    {
+        "TECHNICAL_PROCESSING" => TimeSpan.FromHours(TechnicalProcessingMaxHours),
+        "COMPLIANCE_REVIEW" => TimeSpan.FromHours(ComplianceReviewMaxHours),
+        "AML_HOLD" => TimeSpan.FromHours(AmlHoldMaxHours),
+        "FRAUD_PENDING" => TimeSpan.FromHours(AmlHoldMaxHours),
+        "SANCTIONS_REVIEW" => TimeSpan.FromHours(LegalHoldMaxHours),
+        "LEGAL_HOLD" => TimeSpan.FromHours(LegalHoldMaxHours),
+        "REGULATORY_HOLD" => TimeSpan.FromHours(RegulatoryHoldMaxHours),
+        _ => TimeSpan.FromHours(48)
+    };
 
 /// <summary>
 /// Authority configuration for human gate and delegation.
