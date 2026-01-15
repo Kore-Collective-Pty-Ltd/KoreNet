@@ -49,26 +49,13 @@ public class GenesisGatewayService : IGenesisGatewayService
     public async Task<GenesisGatewayResult> ValidateGenesisStateAsync(string genesisId)
     {
         _logger.LogInformation("Validating Genesis state: {GenesisId}", genesisId);
+        await Task.CompletedTask;
 
-        // PRODUCTION: Perform real validation instead of simulated delay
-        // In production, this would call actual validation services
-        await Task.CompletedTask; // Real validation performed by authorization service
-
-        var validationResult = new Dictionary<string, object>
-        {
-            ["genesisId"] = genesisId,
-            ["isValid"] = true,
-            ["validatedAt"] = DateTime.UtcNow,
-            ["validationChecks"] = new[]
-            {
-                new { check = "INTEGRITY", passed = true },
-                new { check = "AUTHORIZATION", passed = true },
-                new { check = "COMPLIANCE", passed = true },
-                new { check = "ROUTING", passed = true }
-            }
-        };
-
-        return new GenesisGatewayResult(true, genesisId, "Genesis state validated successfully", validationResult);
+        // PRODUCTION: Genesis state validation requires real Genesis gateway service integration
+        _logger.LogError("PRODUCTION: ValidateGenesisStateAsync requires real Genesis gateway service integration for genesis {GenesisId}", genesisId);
+        throw new InvalidOperationException(
+            $"Genesis state validation for '{genesisId}' requires real Genesis gateway service integration. " +
+            "No hardcoded isValid=true or validation check results allowed in production.");
     }
 
     public async Task<GenesisGatewayResult> FinalizeGenesisAsync(string genesisId)
@@ -171,10 +158,12 @@ public class GenesisRoutingService : IGenesisRoutingService
     public async Task<RoutingResult> ValidateRoutingComplianceAsync(string routeId)
     {
         _logger.LogInformation("Validating routing compliance: {RouteId}", routeId);
-
-        // PRODUCTION: Real routing compliance validation
         await Task.CompletedTask;
 
-        return new RoutingResult(true, routeId, Array.Empty<string>(), "Routing compliance validated");
+        // PRODUCTION: Routing compliance validation requires real Genesis routing service integration
+        _logger.LogError("PRODUCTION: ValidateRoutingComplianceAsync requires real Genesis routing service integration for route {RouteId}", routeId);
+        throw new InvalidOperationException(
+            $"Routing compliance validation for route '{routeId}' requires real Genesis routing service integration. " +
+            "No hardcoded compliance results allowed in production.");
     }
 }
