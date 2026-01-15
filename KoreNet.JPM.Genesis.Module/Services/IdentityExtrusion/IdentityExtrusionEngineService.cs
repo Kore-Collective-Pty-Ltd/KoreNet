@@ -142,20 +142,22 @@ public class IdentityMorphService : IIdentityMorphService
     public async Task<MorphResult> ValidateMorphTransitionAsync(string morphId)
     {
         _logger.LogInformation("Validating morph transition: {MorphId}", morphId);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        return new MorphResult(true, morphId, "CURRENT", "TARGET", "Morph transition validated");
+        // PRODUCTION: Morph transition validation requires real identity morph service integration
+        throw new InvalidOperationException(
+            $"Morph transition validation for '{morphId}' requires real identity morph service integration. " +
+            "No hardcoded morph results allowed in production.");
     }
 
     public async Task<MorphResult> FinalizeMorphAsync(string morphId)
     {
         _logger.LogInformation("Finalizing morph: {MorphId}", morphId);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        return new MorphResult(true, morphId, "PREVIOUS", "CURRENT", "Morph finalized");
+        // PRODUCTION: Morph finalization requires real identity morph service integration
+        throw new InvalidOperationException(
+            $"Morph finalization for '{morphId}' requires real identity morph service integration. " +
+            "No hardcoded morph results allowed in production.");
     }
 }
