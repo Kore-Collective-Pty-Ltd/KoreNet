@@ -48,28 +48,32 @@ public class CardIssuanceService : ICardIssuanceService
 
     public async Task<List<IssuedCard>> GetActiveCards(string vaultId)
     {
-        // PRODUCTION: Real card issuance operation via service
         await Task.CompletedTask;
-        return new List<IssuedCard>
-        {
-            new() { Id = Guid.Empty, CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
-            new() { Id = Guid.Empty, CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
-        };
+        // PRODUCTION: Card retrieval requires real card management service integration
+        _logger.LogError("PRODUCTION: GetActiveCards requires real card management service integration");
+        throw new InvalidOperationException(
+            $"Card retrieval requires real card management service integration. " +
+            $"No hardcoded card lists allowed in production. VaultId: {vaultId}");
     }
 
     public async Task<bool> DeactivateCard(Guid cardId)
     {
-        // PRODUCTION: Real card issuance operation via service
         await Task.CompletedTask;
-        _logger.LogInformation("Card {CardId} deactivated", cardId);
-        return true;
+        // PRODUCTION: Card deactivation requires real card management service integration
+        _logger.LogError("PRODUCTION: DeactivateCard requires real card management service integration");
+        throw new InvalidOperationException(
+            $"Card deactivation requires real card management service integration. " +
+            $"No hardcoded return true allowed in production. CardId: {cardId}");
     }
 
     public async Task<IssuedCard> GetCardDetails(Guid cardId)
     {
-        // PRODUCTION: Real card issuance operation via service
         await Task.CompletedTask;
-        return new IssuedCard { Id = cardId, CardNumber = "****-****-****-1234", CardType = "virtual", SpendingLimit = 50000, IsActive = true };
+        // PRODUCTION: Card details retrieval requires real card management service integration
+        _logger.LogError("PRODUCTION: GetCardDetails requires real card management service integration");
+        throw new InvalidOperationException(
+            $"Card details retrieval requires real card management service integration. " +
+            $"No hardcoded card data allowed in production. CardId: {cardId}");
     }
 
     private string GenerateCardNumber(string cardType)

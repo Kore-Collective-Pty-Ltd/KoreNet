@@ -82,10 +82,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving audit trail for entity {EntityId}", entityId);
 
-            // PRODUCTION: Real KoreNation governance operation via service
             await Task.CompletedTask;
-
-            return new List<ULLAuditRecord>();
+            // PRODUCTION: Audit trail retrieval requires real audit storage service integration
+            _logger.LogError("PRODUCTION: GetAuditTrailAsync requires real audit storage service integration for entity {EntityId}", entityId);
+            throw new InvalidOperationException(
+                $"Audit trail retrieval for entity '{entityId}' requires real audit storage service integration. " +
+                "No empty list returns allowed in production.");
         }
 
         public async Task<GovernanceResult> ProcessFinalSettlementGovernanceAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount)
@@ -166,9 +168,12 @@ namespace KoreNet.API.Services
 
         private async Task<bool> CheckGovernanceCompliance(string transactionId)
         {
-            // PRODUCTION: Real KoreNation governance operation via service
             await Task.CompletedTask;
-            return !string.IsNullOrEmpty(transactionId) && transactionId.Length > 10;
+            // PRODUCTION: Governance compliance check requires real compliance service integration
+            _logger.LogError("PRODUCTION: CheckGovernanceCompliance requires real compliance service integration for transaction {TransactionId}", transactionId);
+            throw new InvalidOperationException(
+                $"Governance compliance check for transaction '{transactionId}' requires real compliance service integration. " +
+                "No string length checks allowed in production.");
         }
     }
 }

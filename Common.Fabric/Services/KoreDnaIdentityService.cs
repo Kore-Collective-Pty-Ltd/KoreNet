@@ -132,75 +132,62 @@ namespace Common.Fabric.Services
 
         public async Task<bool> ValidateBiometricHashAsync(string biometricHash, string koreId)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
             await Task.CompletedTask;
-            
-            if (string.IsNullOrWhiteSpace(biometricHash) || string.IsNullOrWhiteSpace(koreId))
-                return false;
-
-            return biometricHash.Length == 128 && _koreIdService.ValidateKoreId(koreId);
+            // PRODUCTION: Biometric hash validation requires real biometric verification service integration
+            _logger.LogError("PRODUCTION: ValidateBiometricHashAsync requires real biometric verification service integration");
+            throw new InvalidOperationException(
+                "Biometric hash validation requires real biometric verification service integration. " +
+                "No simple length checks allowed in production.");
         }
 
         public async Task<string> GenerateKoreDnaHashAsync(string biometricData, string sovereignData)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
             await Task.CompletedTask;
-            
-            var combinedData = $"{biometricData}:{sovereignData}:{DateTime.UtcNow:yyyy-MM-dd}";
-            using var sha3 = SHA512.Create();
-            var hashBytes = sha3.ComputeHash(Encoding.UTF8.GetBytes(combinedData));
-            return Convert.ToHexString(hashBytes).ToLower();
+            // PRODUCTION: KoreDNA hash generation requires real biometric processing service integration
+            _logger.LogError("PRODUCTION: GenerateKoreDnaHashAsync requires real biometric processing service integration");
+            throw new InvalidOperationException(
+                "KoreDNA hash generation requires real biometric processing service integration. " +
+                "No local SHA512 hash generation allowed in production.");
         }
 
         private async Task<string> GenerateBiometricHashAsync(string biometricData)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
             await Task.CompletedTask;
-            
-            using var sha3 = SHA512.Create();
-            var hashBytes = sha3.ComputeHash(Encoding.UTF8.GetBytes(biometricData));
-            return Convert.ToHexString(hashBytes).ToLower();
+            // PRODUCTION: Biometric hash generation requires real biometric processing service integration
+            _logger.LogError("PRODUCTION: GenerateBiometricHashAsync requires real biometric processing service integration");
+            throw new InvalidOperationException(
+                "Biometric hash generation requires real biometric processing service integration. " +
+                "No local SHA512 hash generation allowed in production.");
         }
 
         private async Task<string> GenerateQuantumSignatureAsync(string biometricHash, string koreDnaHash)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
             await Task.CompletedTask;
-            
-            var signatureData = $"QS:{biometricHash}:{koreDnaHash}:{DateTime.UtcNow.Ticks}";
-            using var sha256 = SHA256.Create();
-            var signatureBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(signatureData));
-            return Convert.ToBase64String(signatureBytes);
+            // PRODUCTION: Quantum signature generation requires real post-quantum cryptography HSM integration
+            _logger.LogError("PRODUCTION: GenerateQuantumSignatureAsync requires real post-quantum cryptography HSM integration");
+            throw new InvalidOperationException(
+                "Quantum signature generation requires real post-quantum cryptography HSM integration. " +
+                "No local SHA256 hash-based signatures allowed in production.");
         }
 
         private async Task<string> GenerateInheritanceChainHashAsync(InheritanceChainRequest request)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
             await Task.CompletedTask;
-            
-            var chainData = JsonSerializer.Serialize(new
-            {
-                originator = request.OriginatorKoreId,
-                beneficiary = request.BeneficiaryKoreId,
-                asset = request.AssetKoreId,
-                type = request.InheritanceType,
-                timestamp = DateTime.UtcNow
-            });
-            
-            using var sha256 = SHA256.Create();
-            var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(chainData));
-            return Convert.ToHexString(hashBytes).ToLower();
+            // PRODUCTION: Inheritance chain hash requires real blockchain anchoring service integration
+            _logger.LogError("PRODUCTION: GenerateInheritanceChainHashAsync requires real blockchain anchoring service integration");
+            throw new InvalidOperationException(
+                "Inheritance chain hash generation requires real blockchain anchoring service integration. " +
+                "No local SHA256 hash generation allowed in production.");
         }
 
         private async Task<string> GenerateProofOfOriginAsync(string originatorKoreId, string assetKoreId)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
             await Task.CompletedTask;
-            
-            var proofData = $"ORIGIN:{originatorKoreId}:{assetKoreId}:{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}";
-            using var sha256 = SHA256.Create();
-            var proofBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(proofData));
-            return Convert.ToBase64String(proofBytes);
+            // PRODUCTION: Proof of origin requires real provenance verification service integration
+            _logger.LogError("PRODUCTION: GenerateProofOfOriginAsync requires real provenance verification service integration for originator {OriginatorKoreId}", originatorKoreId);
+            throw new InvalidOperationException(
+                $"Proof of origin for originator '{originatorKoreId}' requires real provenance verification service integration. " +
+                "No local SHA256 hash-based proofs allowed in production.");
         }
 
         private Task<string> GenerateRegulatoryTraceAsync(InheritanceChainRequest request)
@@ -212,21 +199,12 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateSovereignAssetHashAsync(SovereignAssetProofRequest request)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
             await Task.CompletedTask;
-            
-            var assetData = JsonSerializer.Serialize(new
-            {
-                asset = request.AssetKoreId,
-                registry = request.SovereignRegistryKoreId,
-                jurisdiction = request.Jurisdiction,
-                assetClass = request.AssetClass,
-                timestamp = DateTime.UtcNow
-            });
-            
-            using var sha256 = SHA256.Create();
-            var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(assetData));
-            return Convert.ToHexString(hashBytes).ToLower();
+            // PRODUCTION: Sovereign asset hash requires real sovereign registry integration
+            _logger.LogError("PRODUCTION: GenerateSovereignAssetHashAsync requires real sovereign registry integration for asset {AssetKoreId}", request.AssetKoreId);
+            throw new InvalidOperationException(
+                $"Sovereign asset hash for asset '{request.AssetKoreId}' requires real sovereign registry integration. " +
+                "No local SHA256 hash generation allowed in production.");
         }
 
         private Task<string> GenerateTimestampedHistoryAsync(string assetKoreId)
@@ -238,20 +216,12 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateWalletAuthorizationAsync(SovereignAssetProofRequest request)
         {
-            // PRODUCTION: Real KoreDNA identity operation via service
             await Task.CompletedTask;
-            
-            var authData = JsonSerializer.Serialize(new
-            {
-                assetKoreId = request.AssetKoreId,
-                jurisdiction = request.Jurisdiction,
-                bankAuthorization = true,
-                walletAuthorization = true,
-                sovereignApproval = true,
-                timestamp = DateTime.UtcNow
-            });
-            
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(authData));
+            // PRODUCTION: Wallet authorization requires real bank and sovereign authority API integration
+            _logger.LogError("PRODUCTION: GenerateWalletAuthorizationAsync requires real bank and sovereign authority API integration for asset {AssetKoreId}", request.AssetKoreId);
+            throw new InvalidOperationException(
+                $"Wallet authorization for asset '{request.AssetKoreId}' requires real bank and sovereign authority API integration. " +
+                "No hardcoded authorization data allowed in production.");
         }
     }
 
