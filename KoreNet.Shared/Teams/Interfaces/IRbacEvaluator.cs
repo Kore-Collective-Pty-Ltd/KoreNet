@@ -95,4 +95,18 @@ public interface IRbacEvaluator
     /// <param name="actionType">Action type</param>
     /// <returns>Required roles</returns>
     IReadOnlyList<string> GetRequiredRolesForAction(string actionType);
+
+    /// <summary>
+    /// Evaluates if an actor is authorized for an action asynchronously.
+    /// </summary>
+    /// <param name="actorAadId">Actor Azure AD ID</param>
+    /// <param name="actorGroups">Actor's group memberships</param>
+    /// <param name="requiredRole">Required role for the action</param>
+    /// <param name="actionType">Action type</param>
+    /// <returns>Evaluation response</returns>
+    Task<RbacEvaluationResponse> EvaluateAsync(
+        string actorAadId,
+        IEnumerable<string> actorGroups,
+        string requiredRole,
+        string actionType);
 }
