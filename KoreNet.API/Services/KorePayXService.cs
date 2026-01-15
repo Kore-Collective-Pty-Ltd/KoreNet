@@ -146,58 +146,22 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentRailStatus> GetPaymentRailStatusAsync(string railId)
         {
-            // PRODUCTION: Real KorePay X operation via service
             await Task.CompletedTask;
-            
-            return new PaymentRailStatus
-            {
-                RailId = railId,
-                Status = "OPERATIONAL",
-                Availability = 99.9,
-                AverageSettlementTime = TimeSpan.FromSeconds(2),
-                CurrentLoad = 45.2,
-                LastUpdated = DateTime.UtcNow
-            };
+            // PRODUCTION: Payment rail status requires real payment rail monitoring service integration
+            _logger.LogError("PRODUCTION: GetPaymentRailStatusAsync requires real payment rail monitoring service integration for rail {RailId}", railId);
+            throw new InvalidOperationException(
+                $"Payment rail status for '{railId}' requires real payment rail monitoring service integration. " +
+                "No simulated OPERATIONAL status allowed in production.");
         }
 
         public async Task<List<PaymentRail>> GetAvailablePaymentRailsAsync(string sourceCurrency, string targetCurrency)
         {
-            // PRODUCTION: Real KorePay X operation via service
             await Task.CompletedTask;
-            
-            return new List<PaymentRail>
-            {
-                new PaymentRail
-                {
-                    RailId = "SWIFT-MT103",
-                    Name = "SWIFT MT103",
-                    SourceCurrency = sourceCurrency,
-                    TargetCurrency = targetCurrency,
-                    AverageSettlementTime = TimeSpan.FromHours(2),
-                    FeePercentage = 0.15,
-                    IsActive = true
-                },
-                new PaymentRail
-                {
-                    RailId = "ULL-QUANTUM",
-                    Name = "ULL Quantum Rail",
-                    SourceCurrency = sourceCurrency,
-                    TargetCurrency = targetCurrency,
-                    AverageSettlementTime = TimeSpan.FromSeconds(2),
-                    FeePercentage = 0.001,
-                    IsActive = true
-                },
-                new PaymentRail
-                {
-                    RailId = "CBDC-BRIDGE",
-                    Name = "CBDC Bridge",
-                    SourceCurrency = sourceCurrency,
-                    TargetCurrency = targetCurrency,
-                    AverageSettlementTime = TimeSpan.FromSeconds(5),
-                    FeePercentage = 0.005,
-                    IsActive = true
-                }
-            };
+            // PRODUCTION: Available payment rails requires real payment rail registry service integration
+            _logger.LogError("PRODUCTION: GetAvailablePaymentRailsAsync requires real payment rail registry service integration for {SourceCurrency} to {TargetCurrency}", sourceCurrency, targetCurrency);
+            throw new InvalidOperationException(
+                $"Available payment rails for '{sourceCurrency}' to '{targetCurrency}' requires real payment rail registry service integration. " +
+                "No simulated payment rails allowed in production.");
         }
 
         public async Task<PaymentRouteOptimization> OptimizePaymentRouteAsync(PaymentRouteRequest request)
@@ -252,9 +216,12 @@ namespace KoreNet.API.Services
 
         private async Task<string> ProcessULLOptimizedRoutingAsync(CrossBorderPaymentRequest request, PaymentRouteOptimization optimization)
         {
-            // PRODUCTION: Real KorePay X operation via service
             await Task.CompletedTask;
-            return $"ULL-ROUTE-{optimization.OptimalRail.RailId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            // PRODUCTION: ULL optimized routing requires real ULL routing service integration
+            _logger.LogError("PRODUCTION: ProcessULLOptimizedRoutingAsync requires real ULL routing service integration for optimization {OptimizationId}", optimization.OptimizationId);
+            throw new InvalidOperationException(
+                $"ULL optimized routing for optimization '{optimization.OptimizationId}' requires real ULL routing service integration. " +
+                "No simulated routing paths allowed in production.");
         }
 
         private TimeSpan CalculateSettlementTime(PaymentRail rail)

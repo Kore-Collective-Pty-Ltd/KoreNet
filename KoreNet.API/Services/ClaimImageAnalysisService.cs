@@ -74,113 +74,36 @@ namespace KoreNet.API.Services
 
         public async Task<ClaimImageAnalysisResult> ExtractClaimDataFromImageAsync(string imagePath, string claimId)
         {
-            var lenderKoreId = $"LENDER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var obligeeKoreId = $"OBLIGEE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            // PRODUCTION: Real claim image analysis operation via service
             await Task.CompletedTask;
-
-            var fileName = Path.GetFileName(imagePath).ToLower();
-            
-            if (fileName.Contains("claim1") || fileName.Contains("claim2"))
-            {
-
-                return new ClaimImageAnalysisResult
-                {
-                    Success = true,
-                    ClaimId = claimId,
-                    ExtractedAmount = fileName.Contains("claim1") ? 50_000_000m : 20_000_000m,
-                    Currency = "USD",
-                    ObligeeEntity = obligeeKoreId,
-                    LenderEntity = lenderKoreId,
-                    ClaimType = fileName.Contains("claim1") ? "OBLIGEE_CLAIM" : "LENDER_CLAIM"
-                };
-            }
-
-            return new ClaimImageAnalysisResult
-            {
-                Success = false,
-                ClaimId = claimId,
-                ErrorMessage = "Unable to extract claim data from image"
-            };
+            // PRODUCTION: Claim data extraction requires real OCR/AI image analysis service integration
+            _logger.LogError("PRODUCTION: ExtractClaimDataFromImageAsync requires real OCR/AI image analysis service integration for claim {ClaimId}", claimId);
+            throw new InvalidOperationException(
+                $"Claim data extraction for claim '{claimId}' requires real OCR/AI image analysis service integration. " +
+                "No filename-based hardcoded amounts or timestamp-based KoreIDs allowed in production.");
         }
 
         public async Task<BiometricExtractionResult> ExtractBiometricDataAsync(BiometricExtractionRequest request)
         {
             _logger.LogInformation("Extracting biometric data for claim {ClaimId}", request.ClaimId);
 
-            try
-            {
-                // PRODUCTION: Real claim image analysis operation via service
-                await Task.CompletedTask;
-
-                var biometricHash = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"BIOMETRIC_{request.EntityId}_{DateTime.UtcNow:yyyyMMddHHmmss}"));
-                var confidenceScore = 0.95;
-
-                await _auditTrail.LogAsync("BiometricDataExtracted", new
-                {
-                    claimId = request.ClaimId,
-                    entityId = request.EntityId,
-                    extractionType = request.ExtractionType,
-                    confidenceScore = confidenceScore
-                });
-
-                return new BiometricExtractionResult
-                {
-                    Success = true,
-                    BiometricHash = biometricHash,
-                    ConfidenceScore = confidenceScore
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error extracting biometric data for claim {ClaimId}", request.ClaimId);
-                return new BiometricExtractionResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
-            }
+            await Task.CompletedTask;
+            // PRODUCTION: Biometric extraction requires real biometric verification service integration
+            _logger.LogError("PRODUCTION: ExtractBiometricDataAsync requires real biometric verification service integration for claim {ClaimId}", request.ClaimId);
+            throw new InvalidOperationException(
+                $"Biometric extraction for claim '{request.ClaimId}' requires real biometric verification service integration. " +
+                "No Base64-encoded timestamp strings or hardcoded confidence scores allowed in production.");
         }
 
         public async Task<DocumentValidationResult> ValidateDocumentAsync(DocumentValidationRequest request)
         {
             _logger.LogInformation("Validating document for claim {ClaimId}", request.ClaimId);
 
-            try
-            {
-                // PRODUCTION: Real claim image analysis operation via service
-                await Task.CompletedTask;
-
-                var isValid = !string.IsNullOrEmpty(request.DocumentImageData);
-                var validationScore = isValid ? 0.92 : 0.0;
-                var extractedText = isValid ? $"Document validated for entity {request.EntityId}" : string.Empty;
-
-                await _auditTrail.LogAsync("DocumentValidated", new
-                {
-                    claimId = request.ClaimId,
-                    entityId = request.EntityId,
-                    documentType = request.DocumentType,
-                    isValid = isValid,
-                    validationScore = validationScore
-                });
-
-                return new DocumentValidationResult
-                {
-                    IsValid = isValid,
-                    DocumentType = request.DocumentType,
-                    ExtractedText = extractedText,
-                    ValidationScore = validationScore
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error validating document for claim {ClaimId}", request.ClaimId);
-                return new DocumentValidationResult
-                {
-                    IsValid = false,
-                    ErrorMessage = ex.Message
-                };
-            }
+            await Task.CompletedTask;
+            // PRODUCTION: Document validation requires real document verification service integration
+            _logger.LogError("PRODUCTION: ValidateDocumentAsync requires real document verification service integration for claim {ClaimId}", request.ClaimId);
+            throw new InvalidOperationException(
+                $"Document validation for claim '{request.ClaimId}' requires real document verification service integration. " +
+                "No simple null checks or hardcoded validation scores allowed in production.");
         }
     }
 }
