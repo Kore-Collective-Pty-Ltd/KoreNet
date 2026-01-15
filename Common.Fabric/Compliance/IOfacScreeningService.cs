@@ -15,28 +15,29 @@ namespace Common.Fabric.Compliance
     {
         public async Task<ExactMatchResult> PerformExactMatchAsync(EntityInfo entity, CancellationToken ct = default)
         {
-            // PRODUCTION: Real OFAC screening via service
             await Task.CompletedTask;
-            return new ExactMatchResult
-            {
-                IsMatch = false,
-                MatchedName = string.Empty,
-                ListType = "SDN"
-            };
+            // PRODUCTION: OFAC exact match screening requires real sanctions database integration
+            throw new InvalidOperationException(
+                $"OFAC exact match screening requires real sanctions database integration (OFAC SDN, UN, EU lists). " +
+                $"No hardcoded IsMatch=false allowed in production. Entity: {entity?.Name}");
         }
 
         public async Task<List<FuzzyMatchResult>> PerformFuzzyMatchAsync(EntityInfo entity, double threshold, CancellationToken ct = default)
         {
-            // PRODUCTION: Real OFAC screening via service
             await Task.CompletedTask;
-            return new List<FuzzyMatchResult>();
+            // PRODUCTION: OFAC fuzzy match screening requires real sanctions database integration
+            throw new InvalidOperationException(
+                $"OFAC fuzzy match screening requires real sanctions database integration. " +
+                $"No empty list returns allowed in production. Entity: {entity?.Name}, Threshold: {threshold}");
         }
 
         public async Task<List<AliasMatchResult>> PerformAliasMatchAsync(EntityInfo entity, CancellationToken ct = default)
         {
-            // PRODUCTION: Real OFAC screening via service
             await Task.CompletedTask;
-            return new List<AliasMatchResult>();
+            // PRODUCTION: OFAC alias match screening requires real sanctions database integration
+            throw new InvalidOperationException(
+                $"OFAC alias match screening requires real sanctions database integration. " +
+                $"No empty list returns allowed in production. Entity: {entity?.Name}");
         }
     }
 }

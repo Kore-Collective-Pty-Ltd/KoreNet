@@ -108,17 +108,11 @@ public class SentinelComplianceController : ControllerBase
                 }
             };
 
-            // PRODUCTION: Real compliance operation via service
-            await Task.CompletedTask;
-
-            return Ok(new
-            {
-                success = true,
-                pendingReviews = pendingReviews,
-                totalPending = pendingReviews.Count,
-                reviewedBy = userId,
-                retrievedAt = DateTime.UtcNow
-            });
+            // PRODUCTION: Pending reviews retrieval requires real compliance database integration
+            _logger.LogError("PRODUCTION: GetPendingReviews requires real compliance database integration");
+            throw new InvalidOperationException(
+                "Pending reviews retrieval requires real compliance database integration. " +
+                "No hardcoded pending review lists allowed in production.");
         }
         catch (Exception ex)
         {
@@ -143,38 +137,12 @@ public class SentinelComplianceController : ControllerBase
 
     private async Task<ComplianceCheckResult> PerformComplianceChecks(ComplianceReviewRequest request)
     {
-        // PRODUCTION: Real compliance check processing via KoreID validation service
         await Task.CompletedTask;
-
-        var legalCompliance = "PASSED";
-        var juristApproval = "APPROVED";
-        var complianceScore = 95;
-        var riskAssessment = "LOW";
-        var approvalStatus = "APPROVED";
-
-        if (request.Amount > 50_000_000_000m)
-        {
-            riskAssessment = "HIGH";
-            complianceScore = 75;
-        }
-
-        if (request.Purpose.ToLower().Contains("suspicious") || request.Purpose.ToLower().Contains("illegal"))
-        {
-            legalCompliance = "FAILED";
-            juristApproval = "REJECTED";
-            approvalStatus = "REJECTED";
-            riskAssessment = "CRITICAL";
-            complianceScore = 0;
-        }
-
-        return new ComplianceCheckResult
-        {
-            LegalCompliance = legalCompliance,
-            JuristApproval = juristApproval,
-            ComplianceScore = complianceScore,
-            RiskAssessment = riskAssessment,
-            ApprovalStatus = approvalStatus
-        };
+        // PRODUCTION: Compliance checks require real KoreID validation and compliance service integration
+        _logger.LogError("PRODUCTION: PerformComplianceChecks requires real compliance service integration for transfer {TransferId}", request.TransferId);
+        throw new InvalidOperationException(
+            $"Compliance checks for transfer '{request.TransferId}' require real compliance service integration. " +
+            "No hardcoded compliance scores or approval statuses allowed in production.");
     }
 }
 

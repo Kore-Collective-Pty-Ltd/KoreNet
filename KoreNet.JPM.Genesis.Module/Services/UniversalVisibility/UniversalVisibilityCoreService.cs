@@ -138,18 +138,11 @@ public class VisibilityAggregationService : IVisibilityAggregationService
     {
         _logger.LogInformation("Generating aggregation summary: {AggregationId}", aggregationId);
 
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-
-        var summaryData = new Dictionary<string, object>
-        {
-            ["aggregationId"] = aggregationId,
-            ["generatedAt"] = DateTime.UtcNow,
-            ["totalSources"] = 10,
-            ["totalRecords"] = 10000,
-            ["aggregationScore"] = 0.97m
-        };
-
-        return new AggregationResult(true, aggregationId, summaryData, "Aggregation summary generated");
+        // PRODUCTION: Aggregation summary generation requires real data aggregation service integration
+        _logger.LogError("PRODUCTION: GenerateAggregationSummaryAsync requires real data aggregation service integration for aggregation {AggregationId}", aggregationId);
+        throw new InvalidOperationException(
+            $"Aggregation summary generation for '{aggregationId}' requires real data aggregation service integration. " +
+            "No simulated summary data allowed in production.");
     }
 }
