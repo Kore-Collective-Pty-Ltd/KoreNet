@@ -886,4 +886,9 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/forensic-pack"
     condition: forensic-pack.enabled
+  # Microsoft Teams Integration - Ops visibility, approvals, command control, bank escalation pipeline
+  - name: teams-integration
+    version: 7.7.7
+    repository: "file://./charts/teams-integration"
+    condition: teams-integration.enabled
   # settlement-authority removed - env configuration issues (Not a table)
