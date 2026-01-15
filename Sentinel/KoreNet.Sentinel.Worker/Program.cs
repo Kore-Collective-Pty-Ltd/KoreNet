@@ -30,6 +30,9 @@ builder.Services.AddSingleton<ITieredEscalationService, TieredEscalationService>
 // Register ACK→POST Monitoring service (hard SLA boundary enforcement)
 builder.Services.AddSingleton<IAckPostMonitoringService, AckPostMonitoringService>();
 
+// Register Convergence Tracking service (hard convergence enforcement: ACK→POST→SPENDABLE→DESTINATION)
+builder.Services.AddSingleton<IConvergenceTrackingService, ConvergenceTrackingService>();
+
 // Register Visibility Watchdog services
 builder.Services.AddVisibilityWatchdog(builder.Configuration);
 
@@ -39,6 +42,7 @@ builder.Services.AddHostedService<SlaTimerWorker>();
 builder.Services.AddHostedService<OutboxDispatcherWorker>();
 builder.Services.AddHostedService<TieredEscalationWorker>();
 builder.Services.AddHostedService<AckPostMonitoringWorker>(); // Hard SLA boundary enforcement for ACK→POST
+builder.Services.AddHostedService<ConvergenceEnforcementWorker>(); // Hard convergence: ACK→POST→SPENDABLE→DESTINATION
 
 var host = builder.Build();
 host.Run();
