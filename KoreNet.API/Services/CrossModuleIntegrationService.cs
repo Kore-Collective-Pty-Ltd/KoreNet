@@ -183,9 +183,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Checking health of module {ModuleName}", moduleName);
 
-            // PRODUCTION: Real cross module integration operation via service
-            await Task.CompletedTask;
-
             var module = _registeredModules.Find(m => m.ModuleName == moduleName);
             if (module == null)
             {
@@ -199,15 +196,12 @@ namespace KoreNet.API.Services
                 };
             }
 
-            return new ModuleHealthStatus
-            {
-                ModuleName = moduleName,
-                IsHealthy = module.Enabled,
-                Status = module.Enabled ? "HEALTHY" : "DISABLED",
-                Message = module.Enabled ? "Module operational" : "Module disabled",
-                Endpoint = module.Endpoint,
-                CheckedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Module health check requires real HTTP health endpoint call
+            await Task.CompletedTask;
+            _logger.LogError("PRODUCTION: CheckModuleHealthAsync requires real HTTP health check to module endpoint {Endpoint}", module.Endpoint);
+            throw new InvalidOperationException(
+                $"Module health check for '{moduleName}' requires real HTTP health check to endpoint '{module.Endpoint}'. " +
+                "No simulated IsHealthy=true results allowed in production.");
         }
 
         public async Task<List<ModuleIntegration>> GetRegisteredModulesAsync(CancellationToken ct = default)
@@ -318,16 +312,12 @@ namespace KoreNet.API.Services
 
         public async Task<Dictionary<string, object>> ExecuteIntegrationAsync(string integrationId, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
-            // PRODUCTION: Real cross module integration operation via service
             await Task.CompletedTask;
-            
-            return new Dictionary<string, object>
-            {
-                ["IntegrationId"] = integrationId,
-                ["Status"] = "completed",
-                ["ExecutedAt"] = DateTime.UtcNow,
-                ["Result"] = "success"
-            };
+            // PRODUCTION: Integration execution requires real cross-module service integration
+            _logger.LogError("PRODUCTION: ExecuteIntegrationAsync requires real cross-module service integration for integration {IntegrationId}", integrationId);
+            throw new InvalidOperationException(
+                $"Integration execution for '{integrationId}' requires real cross-module service integration. " +
+                "No simulated Status=completed results allowed in production.");
         }
     }
 

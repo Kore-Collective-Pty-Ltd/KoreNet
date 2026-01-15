@@ -15,39 +15,38 @@ namespace Common.Fabric.Compliance
     {
         public async Task<double> CalculateRiskWeightedAssetsAsync(AssetPortfolio portfolio, CancellationToken ct = default)
         {
-            // PRODUCTION: Real Basel calculation via service
             await Task.CompletedTask;
-            return 1000000000.0;
+            // PRODUCTION: Basel III RWA calculation requires real risk calculation service
+            throw new InvalidOperationException(
+                "Basel III risk-weighted assets calculation requires real risk calculation service integration. " +
+                "No hardcoded 1000000000.0 values allowed in production.");
         }
 
         public async Task<CapitalRatios> CalculateCapitalRatiosAsync(CapitalStructure capital, double riskWeightedAssets, CancellationToken ct = default)
         {
-            // PRODUCTION: Real Basel calculation via service
             await Task.CompletedTask;
-            return new CapitalRatios
-            {
-                CommonEquityTier1Ratio = 0.12,
-                Tier1CapitalRatio = 0.14,
-                TotalCapitalRatio = 0.16
-            };
+            // PRODUCTION: Basel III capital ratios calculation requires real regulatory calculation service
+            throw new InvalidOperationException(
+                $"Basel III capital ratios calculation requires real regulatory calculation service integration. " +
+                $"No hardcoded CET1/Tier1/Total ratios allowed in production. RWA: {riskWeightedAssets}");
         }
 
         public async Task<LiquidityRatios> CalculateLiquidityRatiosAsync(LiquidityData liquidity, CancellationToken ct = default)
         {
-            // PRODUCTION: Real Basel calculation via service
             await Task.CompletedTask;
-            return new LiquidityRatios
-            {
-                LiquidityCoverageRatio = 1.25,
-                NetStableFundingRatio = 1.15
-            };
+            // PRODUCTION: Basel III liquidity ratios calculation requires real regulatory calculation service
+            throw new InvalidOperationException(
+                "Basel III liquidity ratios (LCR/NSFR) calculation requires real regulatory calculation service integration. " +
+                "No hardcoded LCR=1.25/NSFR=1.15 values allowed in production.");
         }
 
         public async Task<double> CalculateLeverageRatioAsync(CapitalStructure capital, ExposureData exposure, CancellationToken ct = default)
         {
-            // PRODUCTION: Real Basel calculation via service
             await Task.CompletedTask;
-            return 0.08;
+            // PRODUCTION: Basel III leverage ratio calculation requires real regulatory calculation service
+            throw new InvalidOperationException(
+                "Basel III leverage ratio calculation requires real regulatory calculation service integration. " +
+                "No hardcoded 0.08 values allowed in production.");
         }
     }
 }

@@ -158,40 +158,31 @@ Generate movement intelligence report.";
 
     private async Task<(double Latitude, double Longitude, double AccuracyMeters, List<string> BaseStations)> AnalyzeCellularNetworkAsync(string phoneNumber)
     {
-        _logger.LogWarning("Cellular geolocation requires MCC/MNC/LAC/CellID data. Phone number alone cannot provide coordinates. Returning analysis-only result.");
-        
-        // PRODUCTION: Real geolocation operation via service
         await Task.CompletedTask;
-        
-        return (0, 0, 0, new List<string> { "Requires network identifiers (MCC/MNC/LAC/CID)" });
+        // PRODUCTION: Cellular network analysis requires real geolocation service integration with MCC/MNC/LAC/CellID data
+        _logger.LogError("PRODUCTION: AnalyzeCellularNetworkAsync requires real geolocation service integration for phone {PhoneNumber}", phoneNumber);
+        throw new InvalidOperationException(
+            $"Cellular network analysis for phone '{phoneNumber}' requires real geolocation service integration with MCC/MNC/LAC/CellID data. " +
+            "No simulated coordinates allowed in production.");
     }
 
     private async Task<(double Latitude, double Longitude, double AccuracyMeters)> PerformTriangulationAsync(string deviceId, string[] baseStations)
     {
-        _logger.LogInformation("Triangulation requires real base station coordinates and signal data");
-        
-        // PRODUCTION: Real geolocation operation via service
         await Task.CompletedTask;
-        
-        return (0, 0, 0);
+        // PRODUCTION: Triangulation requires real base station coordinates and signal data service integration
+        _logger.LogError("PRODUCTION: PerformTriangulationAsync requires real triangulation service integration for device {DeviceId}", deviceId);
+        throw new InvalidOperationException(
+            $"Triangulation for device '{deviceId}' requires real base station coordinates and signal data service integration. " +
+            "No simulated coordinates allowed in production.");
     }
 
     private async Task<GeolocationResult[]> AnalyzeMovementPatternsAsync(string deviceId, TimeSpan duration)
     {
-        _logger.LogInformation("Movement tracking requires continuous cellular network data feed");
-        
-        // PRODUCTION: Real geolocation operation via service
         await Task.CompletedTask;
-        
-        return new[] { new GeolocationResult
-        {
-            Success = false,
-            Latitude = 0,
-            Longitude = 0,
-            AccuracyMeters = 0,
-            LocationDescription = "Movement tracking requires real-time cellular network data integration",
-            BaseStations = new List<string>(),
-            Timestamp = DateTime.UtcNow
-        }};
+        // PRODUCTION: Movement tracking requires real-time cellular network data feed service integration
+        _logger.LogError("PRODUCTION: AnalyzeMovementPatternsAsync requires real cellular network data feed service integration for device {DeviceId}", deviceId);
+        throw new InvalidOperationException(
+            $"Movement tracking for device '{deviceId}' requires real-time cellular network data feed service integration. " +
+            "No simulated movement patterns allowed in production.");
     }
 }

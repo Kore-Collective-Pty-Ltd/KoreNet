@@ -251,16 +251,12 @@ namespace Common.Fabric.Services
             string settlementId, 
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            
-            return new SettlementStatus
-            {
-                SettlementId = settlementId,
-                Status = "COMPLETED",
-                Phase = "FINALIZED",
-                CompletionPercentage = 100,
-                LastUpdated = DateTime.UtcNow
-            };
+            await Task.CompletedTask;
+            // PRODUCTION: Settlement status requires real settlement database integration
+            _logger.LogError("PRODUCTION: GetSettlementStatusAsync requires real settlement database integration for settlement {SettlementId}", settlementId);
+            throw new InvalidOperationException(
+                $"Settlement status retrieval for '{settlementId}' requires real settlement database integration. " +
+                "No simulated Status=COMPLETED results allowed in production.");
         }
 
         public async Task<MultiPartySettlementResult> ExecuteMultiPartySettlementAsync(
@@ -422,19 +418,22 @@ namespace Common.Fabric.Services
             SettlementRequest request, 
             CancellationToken ct)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return new ComplianceValidationResult
-            {
-                IsCompliant = true,
-                ProofHash = $"COMP-{Guid.NewGuid():N}",
-                Issues = new List<string>()
-            };
+            await Task.CompletedTask;
+            // PRODUCTION: Compliance validation requires real AML/KYC/Sanctions service integration
+            _logger.LogError("PRODUCTION: ValidateSettlementComplianceAsync requires real compliance service integration for settlement {SettlementId}", request.SettlementId);
+            throw new InvalidOperationException(
+                $"Compliance validation for settlement '{request.SettlementId}' requires real AML/KYC/Sanctions service integration. " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private async Task<bool> ReserveFundsAsync(SettlementRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return true;
+            await Task.CompletedTask;
+            // PRODUCTION: Fund reservation requires real vault/treasury service integration
+            _logger.LogError("PRODUCTION: ReserveFundsAsync requires real vault/treasury service integration for settlement {SettlementId}", request.SettlementId);
+            throw new InvalidOperationException(
+                $"Fund reservation for settlement '{request.SettlementId}' requires real vault/treasury service integration. " +
+                "No simulated true results allowed in production.");
         }
 
         private async Task<TransactionResult> ExecuteSettlementTransactionAsync(
@@ -464,8 +463,12 @@ namespace Common.Fabric.Services
 
         private async Task RollbackFundReservationAsync(string settlementId, CancellationToken ct)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            _logger.LogWarning("Rolling back fund reservation for settlement {SettlementId}", settlementId);
+            await Task.CompletedTask;
+            // PRODUCTION: Fund rollback requires real vault/treasury service integration
+            _logger.LogError("PRODUCTION: RollbackFundReservationAsync requires real vault/treasury service integration for settlement {SettlementId}", settlementId);
+            throw new InvalidOperationException(
+                $"Fund rollback for settlement '{settlementId}' requires real vault/treasury service integration. " +
+                "No simulated rollback allowed in production.");
         }
 
         private async Task RollbackMultiPartySettlementAsync(
@@ -507,29 +510,32 @@ namespace Common.Fabric.Services
             string transactionHash, 
             CancellationToken ct)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return new BlockchainVerificationResult
-            {
-                IsConfirmed = true,
-                Status = "CONFIRMED"
-            };
+            await Task.CompletedTask;
+            // PRODUCTION: Blockchain verification requires real blockchain node integration
+            _logger.LogError("PRODUCTION: VerifyBlockchainTransactionAsync requires real blockchain node integration for transaction {TransactionHash}", transactionHash);
+            throw new InvalidOperationException(
+                $"Blockchain verification for transaction '{transactionHash}' requires real blockchain node integration. " +
+                "No simulated IsConfirmed=true results allowed in production.");
         }
 
         private async Task<ComplianceRecordsResult> FetchComplianceRecordsAsync(string settlementId, CancellationToken ct)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return new ComplianceRecordsResult
-            {
-                IsValid = true,
-                Status = "VALID"
-            };
+            await Task.CompletedTask;
+            // PRODUCTION: Compliance records require real compliance database integration
+            _logger.LogError("PRODUCTION: FetchComplianceRecordsAsync requires real compliance database integration for settlement {SettlementId}", settlementId);
+            throw new InvalidOperationException(
+                $"Compliance records retrieval for settlement '{settlementId}' requires real compliance database integration. " +
+                "No simulated IsValid=true results allowed in production.");
         }
 
         private async Task<bool> BroadcastToTargetAsync(string target, string settlementId, CancellationToken ct)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            _logger.LogInformation("Broadcasted settlement {SettlementId} to {Target}", settlementId, target);
-            return true;
+            await Task.CompletedTask;
+            // PRODUCTION: ULL broadcast requires real message bus integration
+            _logger.LogError("PRODUCTION: BroadcastToTargetAsync requires real message bus integration for target {Target}", target);
+            throw new InvalidOperationException(
+                $"ULL broadcast to target '{target}' for settlement '{settlementId}' requires real message bus integration. " +
+                "No simulated true results allowed in production.");
         }
 
         public async Task ReserveVaultFundsAsync(string vaultId, double amount, string currency, string holdId)
