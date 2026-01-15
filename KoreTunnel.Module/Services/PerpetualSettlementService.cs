@@ -168,18 +168,22 @@ namespace KoreTunnel.Module.Services
 
         private async Task<string> GeneratePlonkProofAsync(ZkProofRequest request)
         {
-            // PRODUCTION: Real perpetual settlement operation via service
             await Task.CompletedTask;
-            var proofData = $"PLONK_PROOF_{request.CircuitType}_{DateTime.UtcNow.Ticks}";
-            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(proofData));
+            // PRODUCTION: Plonk proof generation requires real ZK-SNARK proving service integration
+            _logger.LogError("PRODUCTION: GeneratePlonkProofAsync requires real ZK-SNARK proving service integration for circuit {CircuitType}", request.CircuitType);
+            throw new InvalidOperationException(
+                $"Plonk proof generation for circuit '{request.CircuitType}' requires real ZK-SNARK proving service integration. " +
+                "No simulated proof strings allowed in production.");
         }
 
         private async Task<string> GenerateGroth16ProofAsync(ZkProofRequest request)
         {
-            // PRODUCTION: Real perpetual settlement operation via service
             await Task.CompletedTask;
-            var proofData = $"GROTH16_PROOF_{request.CircuitType}_{DateTime.UtcNow.Ticks}";
-            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(proofData));
+            // PRODUCTION: Groth16 proof generation requires real ZK-SNARK proving service integration
+            _logger.LogError("PRODUCTION: GenerateGroth16ProofAsync requires real ZK-SNARK proving service integration for circuit {CircuitType}", request.CircuitType);
+            throw new InvalidOperationException(
+                $"Groth16 proof generation for circuit '{request.CircuitType}' requires real ZK-SNARK proving service integration. " +
+                "No simulated proof strings allowed in production.");
         }
 
         private string[] GeneratePublicInputs(string transactionData)
@@ -195,29 +199,22 @@ namespace KoreTunnel.Module.Services
 
         private async Task<LayerProof> ProcessLayerSyncAsync(string layer, string settlementId)
         {
-            // PRODUCTION: Real perpetual settlement operation via service
             await Task.CompletedTask;
-            
-            var proofHash = await _encryption.GenerateHashAsync($"{layer}_{settlementId}_{DateTime.UtcNow.Ticks}");
-            
-            return new LayerProof
-            {
-                Layer = layer,
-                ProofHash = proofHash,
-                SyncStatus = "SYNCHRONIZED",
-                SyncTimestamp = DateTime.UtcNow
-            };
+            // PRODUCTION: Layer sync requires real cross-layer synchronization service integration
+            _logger.LogError("PRODUCTION: ProcessLayerSyncAsync requires real cross-layer synchronization service integration for layer {Layer}", layer);
+            throw new InvalidOperationException(
+                $"Layer sync for '{layer}' requires real cross-layer synchronization service integration. " +
+                "No simulated layer proofs allowed in production.");
         }
 
         private async Task<string> GenerateCascadeProofAsync(List<LayerProof> layerProofs)
         {
-            // PRODUCTION: Real perpetual settlement operation via service
             await Task.CompletedTask;
-            
-            var combinedHashes = string.Join(":", layerProofs.Select(p => p.ProofHash));
-            var cascadeHash = await _encryption.GenerateHashAsync(combinedHashes);
-            
-            return $"QUANTUM_CASCADE_PROOF_{cascadeHash}";
+            // PRODUCTION: Cascade proof generation requires real quantum proof aggregation service integration
+            _logger.LogError("PRODUCTION: GenerateCascadeProofAsync requires real quantum proof aggregation service integration for {LayerCount} layers", layerProofs.Count);
+            throw new InvalidOperationException(
+                $"Cascade proof generation for {layerProofs.Count} layers requires real quantum proof aggregation service integration. " +
+                "No simulated cascade proof strings allowed in production.");
         }
     }
 

@@ -346,81 +346,136 @@ namespace Common.Fabric.Security
 
         private async Task<object> AnalyzeSystemMetricsAsync()
         {
-            return new { Status = "Normal", Metrics = "Analyzed" };
+            await Task.CompletedTask;
+            // PRODUCTION: System metrics analysis requires real SIEM/monitoring integration
+            throw new InvalidOperationException(
+                "System metrics analysis requires real SIEM/monitoring integration. " +
+                "No hardcoded 'Normal' status allowed in production.");
         }
 
         private async Task<List<object>> AnalyzeBehavioralPatternsAsync()
         {
-            return new List<object>();
+            await Task.CompletedTask;
+            // PRODUCTION: Behavioral pattern analysis requires real UEBA service integration
+            throw new InvalidOperationException(
+                "Behavioral pattern analysis requires real UEBA (User and Entity Behavior Analytics) service integration. " +
+                "No empty list returns allowed in production.");
         }
 
         private async Task<List<object>> AnalyzeQuantumSignaturesAsync()
         {
-            return new List<object>();
+            await Task.CompletedTask;
+            // PRODUCTION: Quantum signature analysis requires real post-quantum cryptography verification service
+            throw new InvalidOperationException(
+                "Quantum signature analysis requires real post-quantum cryptography verification service. " +
+                "No empty list returns allowed in production.");
         }
 
         private async Task<List<object>> AnalyzeTransactionAnomaliesAsync()
         {
-            return new List<object>();
+            await Task.CompletedTask;
+            // PRODUCTION: Transaction anomaly analysis requires real fraud detection ML service integration
+            throw new InvalidOperationException(
+                "Transaction anomaly analysis requires real fraud detection ML service integration. " +
+                "No empty list returns allowed in production.");
         }
 
         private async Task<List<object>> AnalyzeAccessPatternsAsync()
         {
-            return new List<object>();
+            await Task.CompletedTask;
+            // PRODUCTION: Access pattern analysis requires real IAM/PAM service integration
+            throw new InvalidOperationException(
+                "Access pattern analysis requires real IAM/PAM (Identity and Privileged Access Management) service integration. " +
+                "No empty list returns allowed in production.");
         }
 
         private async Task<List<object>> AnalyzeComplianceViolationPatternsAsync()
         {
-            return new List<object>();
+            await Task.CompletedTask;
+            // PRODUCTION: Compliance violation pattern analysis requires real GRC platform integration
+            throw new InvalidOperationException(
+                "Compliance violation pattern analysis requires real GRC (Governance, Risk, Compliance) platform integration. " +
+                "No empty list returns allowed in production.");
         }
 
         private async Task<object> AnalyzeComplianceDriftAsync()
         {
-            return new { OverallDriftScore = 0.2, DriftAreas = new List<string>() };
+            await Task.CompletedTask;
+            // PRODUCTION: Compliance drift analysis requires real continuous compliance monitoring service
+            throw new InvalidOperationException(
+                "Compliance drift analysis requires real continuous compliance monitoring service. " +
+                "No hardcoded drift scores allowed in production.");
         }
 
         private async Task<List<string>> GeneratePredictiveComplianceInsightsAsync()
         {
-            return new List<string> { "No significant compliance drift predicted" };
+            await Task.CompletedTask;
+            // PRODUCTION: Predictive compliance insights require real ML-based compliance prediction service
+            throw new InvalidOperationException(
+                "Predictive compliance insights require real ML-based compliance prediction service. " +
+                "No hardcoded 'no drift predicted' messages allowed in production.");
         }
 
         private List<string> GenerateComplianceCorrections(object driftAnalysis)
         {
-            return new List<string>();
+            // PRODUCTION: Compliance corrections require real remediation recommendation engine
+            throw new InvalidOperationException(
+                "Compliance corrections require real remediation recommendation engine. " +
+                "No empty list returns allowed in production.");
         }
 
         private async Task UpdateFATFComplianceRulesAsync(object ruleData)
         {
-            // PRODUCTION: Real immune system operation via service
             await Task.CompletedTask;
+            // PRODUCTION: FATF compliance rule updates require real regulatory rule management service
+            throw new InvalidOperationException(
+                "FATF compliance rule updates require real regulatory rule management service. " +
+                "No no-op updates allowed in production.");
         }
 
         private async Task UpdateQuantumResistanceRulesAsync(object ruleData)
         {
-            // PRODUCTION: Real immune system operation via service
             await Task.CompletedTask;
+            // PRODUCTION: Quantum resistance rule updates require real post-quantum security policy service
+            throw new InvalidOperationException(
+                "Quantum resistance rule updates require real post-quantum security policy service. " +
+                "No no-op updates allowed in production.");
         }
 
         private async Task UpdateZeroDayProtectionRulesAsync(object ruleData)
         {
-            // PRODUCTION: Real immune system operation via service
             await Task.CompletedTask;
+            // PRODUCTION: Zero-day protection rule updates require real threat intelligence feed integration
+            throw new InvalidOperationException(
+                "Zero-day protection rule updates require real threat intelligence feed integration. " +
+                "No no-op updates allowed in production.");
         }
 
         private async Task UpdateAnomalyDetectionRulesAsync(object ruleData)
         {
-            // PRODUCTION: Real immune system operation via service
             await Task.CompletedTask;
+            // PRODUCTION: Anomaly detection rule updates require real ML model management service
+            throw new InvalidOperationException(
+                "Anomaly detection rule updates require real ML model management service. " +
+                "No no-op updates allowed in production.");
         }
 
         private async Task<int> GetActiveThreatsCountAsync()
         {
-            return 0;
+            await Task.CompletedTask;
+            // PRODUCTION: Active threat count requires real SIEM/SOC integration
+            throw new InvalidOperationException(
+                "Active threat count requires real SIEM/SOC (Security Operations Center) integration. " +
+                "No hardcoded zero threat count allowed in production.");
         }
 
         private async Task<double> GetCurrentComplianceScoreAsync()
         {
-            return 98.5;
+            await Task.CompletedTask;
+            // PRODUCTION: Compliance score requires real GRC platform integration
+            throw new InvalidOperationException(
+                "Current compliance score requires real GRC platform integration. " +
+                "No hardcoded 98.5 compliance scores allowed in production.");
         }
 
         private async Task LogThreatAssessmentAsync(ThreatAssessment assessment)

@@ -134,26 +134,22 @@ namespace KoreNet.API.Services
 
         private async Task<bool> IsHighRiskLocationAsync(string ipAddress, CancellationToken ct)
         {
-            // PRODUCTION: Real fraud detection operation via service
             await Task.CompletedTask;
-            
-            // PendingIntegration: Real geolocation check requires actual IP geolocation service integration
-            var highRiskIPs = new[] { "192.168.1.100", "10.0.0.1" };
-            return Array.Exists(highRiskIPs, ip => ip == ipAddress);
+            // PRODUCTION: High-risk location check requires real IP geolocation service integration (MaxMind, IP2Location, etc.)
+            _logger.LogError("PRODUCTION: IsHighRiskLocationAsync requires real IP geolocation service integration for IP {IpAddress}", ipAddress);
+            throw new InvalidOperationException(
+                $"High-risk location check for IP '{ipAddress}' requires real IP geolocation service integration. " +
+                "No hardcoded IP lists allowed in production.");
         }
 
         private async Task<VelocityCheckResult> CheckMigrationVelocityAsync(string userId, string ipAddress, CancellationToken ct)
         {
-            // PRODUCTION: Real fraud detection operation via service
             await Task.CompletedTask;
-
-            // PendingIntegration: Real velocity check requires actual rate limiting service integration
-            return new VelocityCheckResult
-            {
-                ExceedsThreshold = false,
-                AttemptCount = 1,
-                TimeWindow = TimeSpan.FromHours(1)
-            };
+            // PRODUCTION: Velocity check requires real rate limiting service integration (Redis, database-backed, etc.)
+            _logger.LogError("PRODUCTION: CheckMigrationVelocityAsync requires real rate limiting service integration for user {UserId}", userId);
+            throw new InvalidOperationException(
+                $"Velocity check for user '{userId}' requires real rate limiting service integration. " +
+                "No hardcoded velocity results allowed in production.");
         }
     }
 

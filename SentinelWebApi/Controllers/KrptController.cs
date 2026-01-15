@@ -91,16 +91,12 @@ public class KrptController : ControllerBase
     [HttpGet("triggers/{id}")]
     public async Task<IActionResult> GetTriggerStatus(Guid id)
     {
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
-        
-        return Ok(new
-        {
-            TriggerId = id,
-            Status = "Completed",
-            ProcessedAt = DateTime.UtcNow.AddMinutes(-5),
-            Result = "Success"
-        });
+        // PRODUCTION: Trigger status requires real trigger storage service integration
+        _logger.LogError("PRODUCTION: GetTriggerStatus requires real trigger storage service integration for trigger {TriggerId}", id);
+        throw new InvalidOperationException(
+            $"Trigger status for '{id}' requires real trigger storage service integration. " +
+            "No hardcoded 'Completed' status allowed in production.");
     }
 
     [HttpGet("pending-approvals")]
