@@ -6,7 +6,7 @@ namespace OmniView.Core.Models;
 /// </summary>
 public sealed class RepairJob
 {
-    public string Id { get; set; } = string.Empty;
+    public Guid Id { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public RepairJobStatus Status { get; set; } = RepairJobStatus.Pending;
     public string? ApprovedBy { get; set; }
