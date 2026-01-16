@@ -10,7 +10,7 @@ public sealed class KoreTransaction
     /// <summary>
     /// Unique identifier for the transaction.
     /// </summary>
-    public string Id { get; set; } = string.Empty;
+    public Guid Id { get; set; }
 
     /// <summary>
     /// KoreID associated with this transaction.
