@@ -32,12 +32,10 @@ public class BankAdapterFactory : IBankAdapterFactory
 {
     private readonly Dictionary<string, IBankAdapter> _adapters = new(StringComparer.OrdinalIgnoreCase);
     private readonly ILogger<BankAdapterFactory> _logger;
-    private readonly IBankAdapter _mockAdapter;
 
-    public BankAdapterFactory(ILogger<BankAdapterFactory> logger, MockBankAdapter mockAdapter)
+    public BankAdapterFactory(ILogger<BankAdapterFactory> logger)
     {
         _logger = logger;
-        _mockAdapter = mockAdapter;
     }
 
     public IBankAdapter GetAdapter(string bankName)
@@ -47,91 +45,14 @@ public class BankAdapterFactory : IBankAdapterFactory
             return adapter;
         }
 
-        _logger.LogWarning("No adapter registered for bank {BankName}, using mock adapter", bankName);
-        return _mockAdapter;
+        _logger.LogError("PRODUCTION ERROR: No adapter registered for bank {BankName}. All bank adapters must be explicitly registered.", bankName);
+        throw new InvalidOperationException($"No adapter registered for bank {bankName}. Production mode requires explicit adapter registration.");
     }
 
     public void RegisterAdapter(IBankAdapter adapter)
     {
         _adapters[adapter.BankName] = adapter;
         _logger.LogInformation("Registered adapter for bank {BankName}", adapter.BankName);
-    }
-}
-
-/// <summary>
-/// Mock bank adapter for development and testing
-/// Simulates: success, blocked-with-refusal, delayed
-/// </summary>
-public class MockBankAdapter : IBankAdapter
-{
-    private readonly ILogger<MockBankAdapter> _logger;
-    private readonly Random _random = new();
-
-    public string BankName => "mock";
-
-    // Simulation mode: "success", "blocked", "delayed", "random"
-    public string SimulationMode { get; set; } = "success";
-
-    // Delay in milliseconds for "delayed" mode
-    public int DelayMs { get; set; } = 5000;
-
-    public MockBankAdapter(ILogger<MockBankAdapter> logger)
-    {
-        _logger = logger;
-    }
-
-    public async Task<ActionResult> ExecuteActionAsync(ClearanceCommand command, ClearanceAction action)
-    {
-        _logger.LogInformation("Mock adapter executing action {Action} for command {CommandId}, mode={Mode}",
-            action, command.CommandId, SimulationMode);
-
-        var mode = SimulationMode;
-        if (mode == "random")
-        {
-            var modes = new[] { "success", "blocked", "delayed" };
-            mode = modes[_random.Next(modes.Length)];
-        }
-
-        switch (mode)
-        {
-            case "success":
-                return new ActionResult
-                {
-                    Action = action,
-                    Success = true,
-                    AdapterAck = $"MOCK-ACK-{Guid.NewGuid():N}"
-                };
-
-            case "blocked":
-                return new ActionResult
-                {
-                    Action = action,
-                    Success = false,
-                    ErrorMessage = "Mock adapter simulating blocked clearance - bank refused action"
-                };
-
-            case "delayed":
-                await Task.Delay(DelayMs);
-                return new ActionResult
-                {
-                    Action = action,
-                    Success = true,
-                    AdapterAck = $"MOCK-DELAYED-ACK-{Guid.NewGuid():N}"
-                };
-
-            default:
-                return new ActionResult
-                {
-                    Action = action,
-                    Success = true,
-                    AdapterAck = $"MOCK-ACK-{Guid.NewGuid():N}"
-                };
-        }
-    }
-
-    public Task<bool> HealthCheckAsync()
-    {
-        return Task.FromResult(true);
     }
 }
 
@@ -185,15 +106,57 @@ public class FnbBankAdapter : BaseBankAdapter
 
         try
         {
-            // Real implementation would call FNB API
-            // For now, simulate success
-            await Task.Delay(100); // Simulate API call
+            var requestBody = new
+            {
+                commandId = command.CommandId,
+                action = action.ToString(),
+                timestamp = DateTime.UtcNow.ToString("O")
+            };
+
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(requestBody),
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            var response = await _httpClient.PostAsync("/api/v1/clearance/execute", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("FNB API returned {StatusCode}: {Error}", response.StatusCode, errorContent);
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = $"FNB API error {response.StatusCode}: {errorContent}"
+                };
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(responseContent);
+            
+            var ackId = result.TryGetProperty("ackId", out var ackElement) 
+                ? ackElement.GetString() 
+                : result.TryGetProperty("acknowledgementId", out var ackIdElement) 
+                    ? ackIdElement.GetString() 
+                    : null;
+
+            if (string.IsNullOrEmpty(ackId))
+            {
+                _logger.LogError("FNB API response missing acknowledgement ID");
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = "FNB API response missing acknowledgement ID"
+                };
+            }
 
             return new ActionResult
             {
                 Action = action,
                 Success = true,
-                AdapterAck = $"FNB-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
+                AdapterAck = ackId
             };
         }
         catch (Exception ex)
@@ -227,14 +190,57 @@ public class AbsaBankAdapter : BaseBankAdapter
 
         try
         {
-            // Real implementation would call ABSA API
-            await Task.Delay(100); // Simulate API call
+            var requestBody = new
+            {
+                commandId = command.CommandId,
+                action = action.ToString(),
+                timestamp = DateTime.UtcNow.ToString("O")
+            };
+
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(requestBody),
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            var response = await _httpClient.PostAsync("/api/v1/clearance/execute", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("ABSA API returned {StatusCode}: {Error}", response.StatusCode, errorContent);
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = $"ABSA API error {response.StatusCode}: {errorContent}"
+                };
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(responseContent);
+            
+            var ackId = result.TryGetProperty("ackId", out var ackElement) 
+                ? ackElement.GetString() 
+                : result.TryGetProperty("acknowledgementId", out var ackIdElement) 
+                    ? ackIdElement.GetString() 
+                    : null;
+
+            if (string.IsNullOrEmpty(ackId))
+            {
+                _logger.LogError("ABSA API response missing acknowledgement ID");
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = "ABSA API response missing acknowledgement ID"
+                };
+            }
 
             return new ActionResult
             {
                 Action = action,
                 Success = true,
-                AdapterAck = $"ABSA-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
+                AdapterAck = ackId
             };
         }
         catch (Exception ex)
@@ -268,14 +274,57 @@ public class CapitecBankAdapter : BaseBankAdapter
 
         try
         {
-            // Real implementation would call Capitec API
-            await Task.Delay(100); // Simulate API call
+            var requestBody = new
+            {
+                commandId = command.CommandId,
+                action = action.ToString(),
+                timestamp = DateTime.UtcNow.ToString("O")
+            };
+
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(requestBody),
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            var response = await _httpClient.PostAsync("/api/v1/clearance/execute", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Capitec API returned {StatusCode}: {Error}", response.StatusCode, errorContent);
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = $"Capitec API error {response.StatusCode}: {errorContent}"
+                };
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(responseContent);
+            
+            var ackId = result.TryGetProperty("ackId", out var ackElement) 
+                ? ackElement.GetString() 
+                : result.TryGetProperty("acknowledgementId", out var ackIdElement) 
+                    ? ackIdElement.GetString() 
+                    : null;
+
+            if (string.IsNullOrEmpty(ackId))
+            {
+                _logger.LogError("Capitec API response missing acknowledgement ID");
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = "Capitec API response missing acknowledgement ID"
+                };
+            }
 
             return new ActionResult
             {
                 Action = action,
                 Success = true,
-                AdapterAck = $"CAPITEC-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
+                AdapterAck = ackId
             };
         }
         catch (Exception ex)
@@ -309,14 +358,57 @@ public class NedbankBankAdapter : BaseBankAdapter
 
         try
         {
-            // Real implementation would call Nedbank API
-            await Task.Delay(100); // Simulate API call
+            var requestBody = new
+            {
+                commandId = command.CommandId,
+                action = action.ToString(),
+                timestamp = DateTime.UtcNow.ToString("O")
+            };
+
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(requestBody),
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            var response = await _httpClient.PostAsync("/api/v1/clearance/execute", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Nedbank API returned {StatusCode}: {Error}", response.StatusCode, errorContent);
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = $"Nedbank API error {response.StatusCode}: {errorContent}"
+                };
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(responseContent);
+            
+            var ackId = result.TryGetProperty("ackId", out var ackElement) 
+                ? ackElement.GetString() 
+                : result.TryGetProperty("acknowledgementId", out var ackIdElement) 
+                    ? ackIdElement.GetString() 
+                    : null;
+
+            if (string.IsNullOrEmpty(ackId))
+            {
+                _logger.LogError("Nedbank API response missing acknowledgement ID");
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = "Nedbank API response missing acknowledgement ID"
+                };
+            }
 
             return new ActionResult
             {
                 Action = action,
                 Success = true,
-                AdapterAck = $"NEDBANK-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
+                AdapterAck = ackId
             };
         }
         catch (Exception ex)
@@ -350,14 +442,57 @@ public class InvestecBankAdapter : BaseBankAdapter
 
         try
         {
-            // Real implementation would call Investec API
-            await Task.Delay(100); // Simulate API call
+            var requestBody = new
+            {
+                commandId = command.CommandId,
+                action = action.ToString(),
+                timestamp = DateTime.UtcNow.ToString("O")
+            };
+
+            var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(requestBody),
+                System.Text.Encoding.UTF8,
+                "application/json");
+
+            var response = await _httpClient.PostAsync("/api/v1/clearance/execute", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Investec API returned {StatusCode}: {Error}", response.StatusCode, errorContent);
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = $"Investec API error {response.StatusCode}: {errorContent}"
+                };
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var result = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(responseContent);
+            
+            var ackId = result.TryGetProperty("ackId", out var ackElement) 
+                ? ackElement.GetString() 
+                : result.TryGetProperty("acknowledgementId", out var ackIdElement) 
+                    ? ackIdElement.GetString() 
+                    : null;
+
+            if (string.IsNullOrEmpty(ackId))
+            {
+                _logger.LogError("Investec API response missing acknowledgement ID");
+                return new ActionResult
+                {
+                    Action = action,
+                    Success = false,
+                    ErrorMessage = "Investec API response missing acknowledgement ID"
+                };
+            }
 
             return new ActionResult
             {
                 Action = action,
                 Success = true,
-                AdapterAck = $"INVESTEC-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
+                AdapterAck = ackId
             };
         }
         catch (Exception ex)
