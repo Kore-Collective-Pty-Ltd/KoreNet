@@ -2183,3 +2183,242 @@ gbcc-authority-control-plane:
     routingAdaptsInRealTime: true
     regulatorPacksSendReadyOrAutoSent: true
     directive: "If GBCC issues a decision and nothing happens, the system has failed."
+
+# GBCC Per-Bank Automation Service - Version 7.7.7
+# Per-bank automation overrides for GBCC Authority Control Plane.
+# Each bank has specific risk class, SLA timing, and automation rules.
+# 
+# FINAL GOVERNANCE ASSERTION:
+# GBCC decisions are binding instructions, not recommendations.
+# Automation executes first; explanations come later.
+# Banks adapt - or they are routed around.
+gbcc-per-bank-automation:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/gbcc-per-bank-automation
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: gbcc-automation.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: bank-automation.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - gbcc-automation.korenet.cloud
+      - bank-automation.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: GBCC_MODE
+      value: "STANDARD"
+    - name: LICK_VARIANT
+      value: "sovereign"
+    - name: LIVE_ENFORCEMENT
+      value: "true"
+    - name: DRY_RUN
+      value: "false"
+  # Global GBCC Rules
+  globalRules:
+    behaviorIndexThreshold: 70.0
+    breachCountThreshold30d: 2
+    autoDowngradeRouting: true
+    autoRegulatorSend: true
+    skipNoticePhaseOnAggressive: true
+  # Per-Bank Automation Profiles
+  bankProfiles:
+    # FNB (ZA) - Hogan Core / Suspense Risk
+    FNB:
+      bankCode: "FNB"
+      bankSwift: "FNBSZAJJ"
+      bankName: "First National Bank"
+      country: "ZA"
+      riskClass: "HIGH"
+      slaPostingMaxHours: 6
+      earlyEscalationEnabled: true
+      automationTimeline:
+        - hoursAfterSettlement: 2
+          action: "OPS_MONITOR"
+          description: "Ops + Sentinel monitor"
+        - hoursAfterSettlement: 6
+          action: "FORCE_WITHDRAWAL_PREP"
+          description: "GBCC_FORCE_WITHDRAWAL_PREP"
+        - hoursAfterSettlement: 12
+          action: "ROUTE_DOWNGRADE"
+          description: "ROUTE_DOWNGRADE(FNB)"
+        - hoursAfterSettlement: 24
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(SARB, FSCA)"
+          targetRegulators:
+            - "SARB_FSCA"
+      diversionEmphasis:
+        - "HOGAN_SUSPENSE_CORE_LEDGER_MISMATCH"
+        - "VISIBILITY_NOT_POSTING_BREACH"
+      defaultAction: "EXECUTE_WITHDRAWAL_ON_FIRST_BREACH"
+      defaultActionDescription: "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)"
+    # ABSA (ZA) - Compliance Latency Pattern
+    ABSA:
+      bankCode: "ABSA"
+      bankSwift: "ABSAZAJJ"
+      bankName: "ABSA Bank"
+      country: "ZA"
+      riskClass: "MEDIUM"
+      slaPostingMaxHours: 24
+      earlyEscalationEnabled: false
+      automationTimeline:
+        - hoursAfterSettlement: 6
+          action: "TREASURY_RECONCILIATION"
+          description: "Treasury reconciliation"
+        - hoursAfterSettlement: 24
+          action: "COMPLIANCE_ESCALATION"
+          description: "GBCC_COMPLIANCE_ESCALATION"
+        - hoursAfterSettlement: 36
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(FSCA)"
+          targetRegulators:
+            - "SARB_FSCA"
+      diversionEmphasis:
+        - "NOSTRO_VOSTRO_RECONCILIATION_DELAY"
+        - "COMPLIANCE_QUEUE_EXPOSURE"
+      defaultAction: "ROUTE_DOWNGRADE_ON_REPEAT_BREACH"
+      defaultActionDescription: "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)"
+    # CAPITEC (ZA) - Retail Masking / Treasury Incompatibility
+    CAPITEC:
+      bankCode: "CAPITEC"
+      bankSwift: "CABORAZJX"
+      bankName: "Capitec Bank"
+      country: "ZA"
+      riskClass: "VERY_HIGH"
+      slaPostingMaxHours: 2
+      earlyEscalationEnabled: true
+      earlyEscalationImmediate: true
+      automationTimeline:
+        - hoursAfterSettlement: 2
+          action: "FORCE_WITHDRAWAL_PREP"
+          description: "GBCC_FORCE_WITHDRAWAL_PREP"
+        - hoursAfterSettlement: 6
+          action: "EXECUTE_WITHDRAWAL_LIVE"
+          description: "EXECUTE_WITHDRAWAL(LIVE)"
+        - hoursAfterSettlement: 12
+          action: "ROUTE_EXIT"
+          description: "ROUTE_EXIT(CAPITEC)"
+      diversionEmphasis:
+        - "RETAIL_VISIBILITY_MASKING"
+        - "TREASURY_CREDITS_HOSTILE"
+      defaultAction: "ALWAYS_EXIT_ON_FIRST_SLA_BREACH"
+      defaultActionDescription: "ALWAYS EXIT ON FIRST SLA BREACH"
+    # DEUTSCHE (DE) - TARGET2 Clean / Visibility Lag
+    DEUTSCHE:
+      bankCode: "DEUTSCHE"
+      bankSwift: "DEUTDEFF"
+      bankName: "Deutsche Bank"
+      country: "DE"
+      riskClass: "MEDIUM_LOW"
+      slaPostingMaxHours: 24
+      earlyEscalationEnabled: false
+      automationTimeline:
+        - hoursAfterSettlement: 12
+          action: "GBCC_TREASURY_ESCALATION"
+          description: "Treasury ops escalation"
+        - hoursAfterSettlement: 24
+          action: "GBCC_NOTICE_ONLY"
+          description: "GBCC_NOTICE_ONLY"
+        - hoursAfterSettlement: 36
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(BaFin)"
+          targetRegulators:
+            - "BAFIN"
+      diversionEmphasis:
+        - "TARGET2_CONFIRMATION_VS_INTERNAL_POSTING"
+        - "OPS_QUEUE_LATENCY"
+      defaultAction: "NO_WITHDRAWAL_UNTIL_REPEAT_BREACH"
+      defaultActionDescription: "NO WITHDRAWAL UNTIL REPEAT_BREACH"
+    # ABN AMRO (NL) - Management Approval Drag
+    ABN_AMRO:
+      bankCode: "ABN_AMRO"
+      bankSwift: "ABNANL2A"
+      bankName: "ABN AMRO"
+      country: "NL"
+      riskClass: "LOW"
+      slaPostingMaxHours: 36
+      earlyEscalationEnabled: false
+      automationTimeline:
+        - hoursAfterSettlement: 24
+          action: "GBCC_TREASURY_ESCALATION"
+          description: "Internal treasury escalation"
+        - hoursAfterSettlement: 36
+          action: "GBCC_NOTICE_ONLY"
+          description: "GBCC_NOTICE_ONLY"
+      diversionEmphasis:
+        - "MANAGEMENT_SIGNOFF_DELAYS"
+      defaultAction: "NO_EARLY_WITHDRAWAL"
+      defaultActionDescription: "NO EARLY WITHDRAWAL"
+      notes: "Non-hostile but slow"
+    # JPM (US) - Direction Channel Gating
+    JPM:
+      bankCode: "JPM"
+      bankSwift: "CHASUS33"
+      bankName: "JPMorgan Chase"
+      country: "US"
+      riskClass: "MEDIUM"
+      slaPostingMaxHours: 6
+      earlyEscalationEnabled: true
+      automationTimeline:
+        - hoursAfterSettlement: 6
+          action: "GBCC_TREASURY_ESCALATION"
+          description: "GBCC_TREASURY_ESCALATION"
+        - hoursAfterSettlement: 12
+          action: "ROUTE_DOWNGRADE"
+          description: "ROUTE_DOWNGRADE(JPM)"
+        - hoursAfterSettlement: 24
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(OCC, FED)"
+          targetRegulators:
+            - "OCC_FED"
+      diversionEmphasis:
+        - "FEDWIRE_IMAD_OMAD_VS_DIRECTION_CHANNEL"
+      defaultAction: "EXECUTE_WITHDRAWAL_ON_SECOND_BREACH"
+      defaultActionDescription: "WITHDRAW ON SECOND BREACH"
+    # CITI (US) - Trust / IOLTA Limbo Exposure
+    CITI:
+      bankCode: "CITI"
+      bankSwift: "CITIUS33"
+      bankName: "Citibank"
+      country: "US"
+      riskClass: "HIGH"
+      slaPostingMaxHours: 24
+      earlyEscalationEnabled: false
+      automationTimeline:
+        - hoursAfterSettlement: 24
+          action: "LEGAL_PREP"
+          description: "GBCC_LEGAL_PREP"
+        - hoursAfterSettlement: 36
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(OCC, FED)"
+          targetRegulators:
+            - "OCC_FED"
+      diversionEmphasis:
+        - "TRUST_ACCOUNTING_BREACH_RISK"
+        - "PROVISIONAL_CREDIT_WITHOUT_POSTING"
+      defaultAction: "ESCALATE_BEFORE_WITHDRAWAL"
+      defaultActionDescription: "ESCALATE BEFORE WITHDRAWAL"
