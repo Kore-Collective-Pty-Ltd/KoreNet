@@ -1,5 +1,6 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
+using Sentinel.LedgerFinality;
 using global::Common.Fabric.Payments;
 using LICK.Module.Services;
 using KoreNet.API.Handlers;
@@ -159,6 +160,13 @@ builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, K
 // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionLayer, global::Common.Fabric.Services.UniversalAbstractionLayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
+
+// Sentinel Ledger Finality Services - Version 7.7.7
+// Irreversible Ledger Finality Enforcement System
+// Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
+// or triggers automated escalation with evidentiary force.
+builder.Services.AddSentinelLedgerFinality(builder.Configuration);
+builder.Services.AddSentinelLedgerFinalityWorkers();
 
 builder.Services.AddFabricData(builder.Configuration);
 
