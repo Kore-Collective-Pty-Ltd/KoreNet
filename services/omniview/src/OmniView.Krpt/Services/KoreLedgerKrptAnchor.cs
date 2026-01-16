@@ -70,67 +70,7 @@ public sealed class KoreLedgerKrptAnchor : IKrptLedgerAnchor
         {
             // PRODUCTION: Ledger reference ID generation requires real KoreID service integration
             _logger?.LogError("PRODUCTION: AnchorAsync requires real KoreID service for ledger reference ID generation");
-            throw new InvalidOperationException("KRPT ledger anchoring requires real KoreID service integration. No Guid.NewGuid() ledger reference IDs allowed in production.");
-
-            var anchorRequest = new KoreLedgerAnchorRequest
-            {
-                LedgerRefId = ledgerRefId,
-                EventName = trigger.Name,
-                Severity = trigger.Severity,
-                RaisedAtUtc = trigger.RaisedAtUtc,
-                SourceSystem = trigger.SourceSystem,
-                PayloadHash = payloadHash,
-                PayloadJson = trigger.PayloadJson,
-                AnchorType = "KRPT_EVENT"
-            };
-
-            var jsonContent = JsonSerializer.Serialize(anchorRequest, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                WriteIndented = false
-            });
-
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"{_ledgerUrl}/anchor/krpt")
-            {
-                Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
-            };
-
-            if (!string.IsNullOrWhiteSpace(_ledgerToken))
-            {
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _ledgerToken);
-            }
-
-            var response = await _httpClient.SendAsync(request, ct);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var responseBody = await response.Content.ReadAsStringAsync(ct);
-                _logger?.LogInformation(
-                    "Successfully anchored KRPT trigger '{TriggerName}' to KoreLedger. LedgerRefId: {LedgerRefId}, PayloadHash: {PayloadHash}",
-                    trigger.Name, ledgerRefId, payloadHash);
-
-                // Try to extract ledger ref from response, fallback to generated one
-                try
-                {
-                    var responseObj = JsonSerializer.Deserialize<KoreLedgerAnchorResponse>(responseBody, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
-                    return responseObj?.LedgerRefId ?? ledgerRefId;
-                }
-                catch
-                {
-                    return ledgerRefId;
-                }
-            }
-            else
-            {
-                var responseBody = await response.Content.ReadAsStringAsync(ct);
-                _logger?.LogWarning(
-                    "Failed to anchor KRPT trigger '{TriggerName}' to KoreLedger. Status: {StatusCode}, Response: {Response}",
-                    trigger.Name, response.StatusCode, responseBody);
-                return null;
-            }
+            throw new InvalidOperationException("KRPT ledger anchoring requires real KoreID service integration. No simulated ledger reference IDs allowed in production.");
         }
         catch (Exception ex)
         {
