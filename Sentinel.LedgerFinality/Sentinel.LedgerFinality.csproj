@@ -23,7 +23,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sentinel.Module\Sentinel.Module.csproj" />
+    <ProjectReference Include="..\Sentinel.Module\Sentinel.Module.csproj">
+      <ExcludeAssets>contentFiles</ExcludeAssets>
+    </ProjectReference>
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
