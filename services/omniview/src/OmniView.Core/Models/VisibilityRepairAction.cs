@@ -5,7 +5,7 @@ namespace OmniView.Core.Models;
 /// </summary>
 public sealed class VisibilityRepairAction
 {
-    public string Id { get; set; } = string.Empty;
+    public Guid Id { get; set; }
     public Guid VisibilityRecordId { get; set; }
     public string ActionType { get; set; } = string.Empty; // e.g. "Reconcile", "RaiseInvestigation", "AnchorToKoreChain"
     public string Description { get; set; } = string.Empty;

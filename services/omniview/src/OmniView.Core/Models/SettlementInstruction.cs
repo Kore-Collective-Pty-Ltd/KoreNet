@@ -6,7 +6,7 @@ namespace OmniView.Core.Models;
 /// </summary>
 public sealed class SettlementInstruction
 {
-    public string Id { get; set; } = string.Empty;
+    public Guid Id { get; set; }
     public string KoreId { get; set; } = string.Empty;
     public string BankName { get; set; } = string.Empty;
     public string Country { get; set; } = string.Empty;

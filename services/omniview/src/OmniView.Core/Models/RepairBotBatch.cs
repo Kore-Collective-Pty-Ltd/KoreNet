@@ -6,7 +6,7 @@ namespace OmniView.Core.Models;
 /// </summary>
 public sealed class RepairBotBatch
 {
-    public string Id { get; set; } = string.Empty;
+    public Guid Id { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public List<VisibilityRepairAction> Actions { get; set; } = new();
     public SeveritySummary SeveritySummary { get; set; } = new();
