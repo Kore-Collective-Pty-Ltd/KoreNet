@@ -2,9 +2,7 @@ namespace OmniView.Core.Models;
 
 public sealed class VisibilityRecord
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    public Guid Id { get; set; }
     public string SourceSystem { get; set; } = string.Empty;  // e.g. KoreVault, BankWebhook
     public string VaultId { get; set; } = string.Empty;
     public string? BankAccountNumber { get; set; }
