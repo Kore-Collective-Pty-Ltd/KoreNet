@@ -806,15 +806,16 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             return actions;
         }
 
-        private async Task<string> GenerateLickSignatureAsync(
+        private Task<string> GenerateLickSignatureAsync(
             string koreId,
             EscalationTier tier,
             DateTime timestamp,
             CancellationToken ct)
         {
             var payload = $"{koreId}|{tier}|{timestamp:O}";
-            var signature = await _lickSigner.SignAsync(payload, LICK_VARIANT, ct);
-            return signature;
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var signature = _lickSigner.Sign(payload, ts);
+            return Task.FromResult(signature);
         }
     }
 

@@ -421,14 +421,14 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                 _logger.LogInformation(
                     "SENTINEL_AUTHORITY: Subscribing to divergence events");
 
-                await _messageBus.SubscribeAsync("ledger-divergence-events", async (message) =>
+                await _messageBus.SubscribeAsync<string>("ledger-divergence-events", async (message) =>
                 {
                     try
                     {
-                        var eventData = JsonSerializer.Deserialize<Dictionary<string, object>>(message.ToString());
+                        var eventData = JsonSerializer.Deserialize<Dictionary<string, object>>(message);
                         if (eventData != null && eventData.TryGetValue("KoreId", out var koreIdObj))
                         {
-                            var koreId = koreIdObj.ToString();
+                            var koreId = koreIdObj?.ToString() ?? string.Empty;
                             await ExecuteAuthorityAsync(koreId, new SentinelExecutionRequest
                             {
                                 RequestedActions = new List<PreApprovedAction>
@@ -445,14 +445,14 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                     }
                 });
 
-                await _messageBus.SubscribeAsync("posting-failure-events", async (message) =>
+                await _messageBus.SubscribeAsync<string>("posting-failure-events", async (message) =>
                 {
                     try
                     {
-                        var eventData = JsonSerializer.Deserialize<Dictionary<string, object>>(message.ToString());
+                        var eventData = JsonSerializer.Deserialize<Dictionary<string, object>>(message);
                         if (eventData != null && eventData.TryGetValue("KoreId", out var koreIdObj))
                         {
-                            var koreId = koreIdObj.ToString();
+                            var koreId = koreIdObj?.ToString() ?? string.Empty;
                             await ExecuteAuthorityAsync(koreId, new SentinelExecutionRequest
                             {
                                 RequestedActions = new List<PreApprovedAction>
@@ -1003,15 +1003,16 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             };
         }
 
-        private async Task<string> GenerateLickSignatureAsync(
+        private Task<string> GenerateLickSignatureAsync(
             string koreId,
             string action,
             DateTime timestamp,
             CancellationToken ct)
         {
             var payload = $"{koreId}|{action}|{timestamp:O}";
-            var signature = await _lickSigner.SignAsync(payload, LICK_VARIANT, ct);
-            return signature;
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var signature = _lickSigner.Sign(payload, ts);
+            return Task.FromResult(signature);
         }
     }
 
