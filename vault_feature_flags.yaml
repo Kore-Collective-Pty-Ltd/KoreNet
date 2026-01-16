@@ -1,7 +1,6 @@
-
 global:
-    # Omega Ultra - GLOBALLY ACTIVATED
-    omega_ultra: true  # Omega Ultra - Ultimate tier GLOBALLY ACTIVATED
+  # Omega Ultra - GLOBALLY ACTIVATED
+  omega_ultra: true  # Omega Ultra - Ultimate tier GLOBALLY ACTIVATED
   omega777_enabled: true  # AlphaOmega (Omega777) v10.7.7 - GLOBALLY ACTIVATED
   production_mode: true
   allow_mocks: false
@@ -79,67 +78,5 @@ overrides:
     ull_enabled: true
     alphaomega_enabled: true  # AlphaOmega mirror sync - GLOBALLY ACTIVATED
 
-bank_account_details:
-  SBSA-INSTITUTIONAL-3A7B2C4D:
-    bank_name: "Standard Bank South Africa"
-    swift_code: "SBZAZAJJ"
-    account_number: "PENDING"  # User to provide
-    branch_code: "PENDING"
-    account_holder: "KoreNet Institutional Vault"
-    local_bank_id: "SBSA-INSTITUTIONAL-3A7B2C4D"
-    
-  ENBD-INSTITUTIONAL-5E8F9A1B:
-    bank_name: "Emirates NBD"
-    swift_code: "EBILAEAD"
-    account_number: "PENDING"
-    branch_code: "PENDING"
-    account_holder: "KoreNet Institutional Vault"
-    local_bank_id: "ENBD-INSTITUTIONAL-5E8F9A1B"
-    
-  BARC-INSTITUTIONAL-7C2D4E6F:
-    bank_name: "Barclays UK"
-    swift_code: "BARCGB22"
-    account_number: "PENDING"
-    branch_code: "PENDING"
-    account_holder: "KoreNet Institutional Vault"
-    local_bank_id: "BARC-INSTITUTIONAL-7C2D4E6F"
-    
-  JPMC-INSTITUTIONAL-9A4B6C8D:
-    bank_name: "JPMorgan Chase"
-    swift_code: "CHASUS33"
-    account_number: "PENDING"
-    branch_code: "PENDING"
-    account_holder: "KoreNet Institutional Vault"
-    local_bank_id: "JPMC-INSTITUTIONAL-9A4B6C8D"
-    
-  DB-INSTITUTIONAL-1B5C7D9E:
-    bank_name: "Deutsche Bank"
-    swift_code: "DEUTDEFF"
-    account_number: "PENDING"
-    branch_code: "PENDING"
-    account_holder: "KoreNet Institutional Vault"
-    local_bank_id: "DB-INSTITUTIONAL-1B5C7D9E"
-    
-  ABN-INSTITUTIONAL-3C6D8E0F:
-    bank_name: "Access Bank Nigeria"
-    swift_code: "ABNGNGLA"
-    account_number: "PENDING"
-    branch_code: "PENDING"
-    account_holder: "KoreNet Institutional Vault"
-    local_bank_id: "ABN-INSTITUTIONAL-3C6D8E0F"
-    
-  KCB-INSTITUTIONAL-5D7E9F1A:
-    bank_name: "Kenya Commercial Bank"
-    swift_code: "KCBLKENX"
-    account_number: "PENDING"
-    branch_code: "PENDING"
-    account_holder: "KoreNet Institutional Vault"
-    local_bank_id: "KCB-INSTITUTIONAL-5D7E9F1A"
-    
-  NBE-INSTITUTIONAL-7E9F0A2B:
-    bank_name: "National Bank of Egypt"
-    swift_code: "NBEGEGCX"
-    account_number: "PENDING"
-    branch_code: "PENDING"
-    account_holder: "KoreNet Institutional Vault"
-    local_bank_id: "NBE-INSTITUTIONAL-7E9F0A2B"
+# Bank account details must be configured with real account information before use
+# Add bank_account_details section with actual account numbers and branch codes when available
