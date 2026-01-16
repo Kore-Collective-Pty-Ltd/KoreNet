@@ -2,7 +2,7 @@ namespace OmniView.Core.Models;
 
 public sealed class VisibilityRecord
 {
-    public string Id { get; set; } = string.Empty;
+    public Guid Id { get; set; }
     public string SourceSystem { get; set; } = string.Empty;  // e.g. KoreVault, BankWebhook
     public string VaultId { get; set; } = string.Empty;
     public string? BankAccountNumber { get; set; }
