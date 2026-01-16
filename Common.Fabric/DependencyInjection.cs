@@ -503,6 +503,55 @@ namespace Common.Fabric
             // CRITICAL: Nothing is considered live without the checksum
             services.AddScoped<IPhase4SealService, Phase4SealService>();
 
+            // Treasury Forced Convergence System - Version 7.7.7
+            // Eliminates settled-but-unposted behavior and guarantees every transaction becomes:
+            // POSTED → AVAILABLE → SPENDABLE with irreversible escalation
+            // 
+            // Phase 1: Ledger Truth Engine - Canonical state machine with LICK-signed transitions
+            // Phase 2: Posting Failure Detector - SLA engine with per-bank overrides (T+2h → T+48h)
+            // Phase 3: Regulator Dossier Generator - PDF + JSON packs for 9 regulators
+            // Phase 4: Forced Posting Protocol - Deterministic enforcement when SETTLED && !POSTED
+            // Phase 5: Sentinel Execution Authority - Executor mode with Bank Behavior Index
+            // Phase 6: Treasury-Only Fast Lanes - TARGET2, Fedwire, RTGS priority routes
+            // Phase 7: Audit & Proof Hardening - Immutable, deterministic, tamper-evident trails
+            // 
+            // Bank-Specific SLA Overrides:
+            // FNB (ZA): AGGRESSIVE - T+6h early escalation, Hogan soft-lock detection
+            // ABSA (ZA): MEDIUM - T+24h compliance memo, Nostro/Vostro tracking
+            // Capitec (ZA): VERY_AGGRESSIVE - T+2h ops + withdrawal readiness
+            // Deutsche (DE): MEDIUM_HIGH - T+24h treasury ops, TARGET2 proof
+            // ABN AMRO (NL): HIGHER_TOLERANCE - T+24h internal escalation
+            // JPM (US): MEDIUM - T+6h treasury escalation, Fedwire IMAD/OMAD
+            // Citi (US): MEDIUM - T+24h legal+compliance, Trust/IOLTA limbo risk
+            // 
+            // SUCCESS CRITERIA (HARD GATE):
+            // Transaction NOT complete unless: POSTED==true AND AVAILABLE==true AND SPENDABLE==true
+            // If a bank can delay posting without consequence, implementation has failed.
+            services.AddScoped<Services.TreasuryForcedConvergence.ILedgerStateMachineService, Services.TreasuryForcedConvergence.LedgerStateMachineService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IPostingFailureDetectorService, Services.TreasuryForcedConvergence.PostingFailureDetectorService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IRegulatorDossierGeneratorService, Services.TreasuryForcedConvergence.RegulatorDossierGeneratorService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IForcedPostingProtocolService, Services.TreasuryForcedConvergence.ForcedPostingProtocolService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.ISentinelExecutionAuthorityService, Services.TreasuryForcedConvergence.SentinelExecutionAuthorityService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.ITreasuryFastLaneService, Services.TreasuryForcedConvergence.TreasuryFastLaneService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IAuditProofHardeningService, Services.TreasuryForcedConvergence.AuditProofHardeningService>();
+
+            // GBCC Authority Control Plane - Version 7.7.7
+            // GBCC is not advisory. GBCC is the control plane.
+            // The system must execute governance, not discuss it.
+            // 
+            // Phase 1: GBCC Decision Registry - LICK-signed decisions with immutable hash
+            // Phase 2: GBCC -> Sentinel Command Channel - FORCE_WITHDRAWAL, FORCE_REROUTE, DOWNGRADE_BANK, etc.
+            // Phase 3: Bank Accountability Ledger - Posting SLA breaches, soft-lock incidents, visibility manipulation
+            // Phase 4: Fully Automated Withdrawal Orchestration - LIVE mode, no dry-runs
+            // Phase 5: Conditional Regulator Auto-Dispatch - SARB/FSCA, BaFin, FCA, OCC/Fed, ECB/TARGET2
+            // Phase 6: Corridor Self-Healing Automation - Drain balances, reroute flows, downgrade trust
+            // Phase 7: Emergency Governance Safety Valve - Dual-signature, time-bound, fully logged
+            // 
+            // GBCC decisions directly cause execution. Withdrawals happen automatically on SLA breach.
+            // Banks are penalized without negotiation. Routing adapts in real time.
+            // If GBCC issues a decision and nothing happens, the system has failed.
+            services.AddScoped<GBCC.IGBCCAuthorityControlPlaneService, GBCC.GBCCAuthorityControlPlaneService>();
+
             return services;
         }
     }
