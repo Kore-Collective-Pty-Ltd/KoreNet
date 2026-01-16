@@ -74,6 +74,7 @@
     <ProjectReference Include="../KoreReconcile.Data/KoreReconcile.Data.csproj" />
     <ProjectReference Include="../KoreReconcile.Services/KoreReconcile.Services.csproj" />
     <ProjectReference Include="../KoreNet.Shared/KoreNet.Shared.csproj" />
+    <ProjectReference Include="../Sentinel.LedgerFinality/Sentinel.LedgerFinality.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
