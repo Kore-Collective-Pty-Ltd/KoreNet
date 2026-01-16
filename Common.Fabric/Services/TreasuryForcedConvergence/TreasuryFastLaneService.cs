@@ -926,15 +926,16 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             return Math.Max(0, Math.Min(100, score));
         }
 
-        private async Task<string> GenerateLickSignatureAsync(
+        private Task<string> GenerateLickSignatureAsync(
             string identifier,
             string action,
             DateTime timestamp,
             CancellationToken ct)
         {
             var payload = $"{identifier}|{action}|{timestamp:O}";
-            var signature = await _lickSigner.SignAsync(payload, LICK_VARIANT, ct);
-            return signature;
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var signature = _lickSigner.Sign(payload, ts);
+            return Task.FromResult(signature);
         }
     }
 

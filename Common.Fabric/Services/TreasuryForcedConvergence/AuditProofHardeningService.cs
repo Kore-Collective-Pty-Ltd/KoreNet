@@ -930,15 +930,16 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             return Convert.ToHexString(hashBytes).ToLowerInvariant();
         }
 
-        private async Task<string> GenerateLickSignatureAsync(
+        private Task<string> GenerateLickSignatureAsync(
             string koreId,
             string contentHash,
             DateTime timestamp,
             CancellationToken ct)
         {
             var payload = $"{koreId}|{contentHash}|{timestamp:O}";
-            var signature = await _lickSigner.SignAsync(payload, LICK_VARIANT, ct);
-            return signature;
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var signature = _lickSigner.Sign(payload, ts);
+            return Task.FromResult(signature);
         }
     }
 
