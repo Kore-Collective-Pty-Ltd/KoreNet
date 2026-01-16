@@ -576,6 +576,21 @@ namespace Common.Fabric
             // Banks adapt - or they are routed around.
             services.AddScoped<GBCC.IGBCCPerBankAutomationService, GBCC.GBCCPerBankAutomationService>();
 
+            // Sentinel Ledger Finality Services - Version 7.7.7
+            // Irreversible Ledger Finality Enforcement System
+            // Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
+            // or triggers automated escalation with evidentiary force.
+            // Human discretion is explicitly removed after SLA breach.
+            // 
+            // State Progression: INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE
+            // Terminal States: FAILED, REJECTED, RETURNED, VIOLATION
+            // SLA Timers: T+24h PRE-NOTICE, T+72h REGULATOR_BUNDLE, T+168h TREASURY_RECALL
+            // 
+            // Services registered via Sentinel.LedgerFinality.DependencyInjection.AddLedgerFinalityServices()
+            // Include: LedgerStateMachineService, PostingAttestationService, HardSlaClockService,
+            // RegulatorBundleService, NarrativeLockService, ReplaySettlementService,
+            // SpendabilityAssertionService, PatternCorrelationService, SentinelAutoExecutionService
+
             return services;
         }
     }
