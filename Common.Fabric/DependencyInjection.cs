@@ -503,6 +503,38 @@ namespace Common.Fabric
             // CRITICAL: Nothing is considered live without the checksum
             services.AddScoped<IPhase4SealService, Phase4SealService>();
 
+            // Treasury Forced Convergence System - Version 7.7.7
+            // Eliminates settled-but-unposted behavior and guarantees every transaction becomes:
+            // POSTED → AVAILABLE → SPENDABLE with irreversible escalation
+            // 
+            // Phase 1: Ledger Truth Engine - Canonical state machine with LICK-signed transitions
+            // Phase 2: Posting Failure Detector - SLA engine with per-bank overrides (T+2h → T+48h)
+            // Phase 3: Regulator Dossier Generator - PDF + JSON packs for 9 regulators
+            // Phase 4: Forced Posting Protocol - Deterministic enforcement when SETTLED && !POSTED
+            // Phase 5: Sentinel Execution Authority - Executor mode with Bank Behavior Index
+            // Phase 6: Treasury-Only Fast Lanes - TARGET2, Fedwire, RTGS priority routes
+            // Phase 7: Audit & Proof Hardening - Immutable, deterministic, tamper-evident trails
+            // 
+            // Bank-Specific SLA Overrides:
+            // FNB (ZA): AGGRESSIVE - T+6h early escalation, Hogan soft-lock detection
+            // ABSA (ZA): MEDIUM - T+24h compliance memo, Nostro/Vostro tracking
+            // Capitec (ZA): VERY_AGGRESSIVE - T+2h ops + withdrawal readiness
+            // Deutsche (DE): MEDIUM_HIGH - T+24h treasury ops, TARGET2 proof
+            // ABN AMRO (NL): HIGHER_TOLERANCE - T+24h internal escalation
+            // JPM (US): MEDIUM - T+6h treasury escalation, Fedwire IMAD/OMAD
+            // Citi (US): MEDIUM - T+24h legal+compliance, Trust/IOLTA limbo risk
+            // 
+            // SUCCESS CRITERIA (HARD GATE):
+            // Transaction NOT complete unless: POSTED==true AND AVAILABLE==true AND SPENDABLE==true
+            // If a bank can delay posting without consequence, implementation has failed.
+            services.AddScoped<Services.TreasuryForcedConvergence.ILedgerStateMachineService, Services.TreasuryForcedConvergence.LedgerStateMachineService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IPostingFailureDetectorService, Services.TreasuryForcedConvergence.PostingFailureDetectorService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IRegulatorDossierGeneratorService, Services.TreasuryForcedConvergence.RegulatorDossierGeneratorService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IForcedPostingProtocolService, Services.TreasuryForcedConvergence.ForcedPostingProtocolService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.ISentinelExecutionAuthorityService, Services.TreasuryForcedConvergence.SentinelExecutionAuthorityService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.ITreasuryFastLaneService, Services.TreasuryForcedConvergence.TreasuryFastLaneService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IAuditProofHardeningService, Services.TreasuryForcedConvergence.AuditProofHardeningService>();
+
             return services;
         }
     }
