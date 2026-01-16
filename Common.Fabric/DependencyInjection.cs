@@ -535,6 +535,23 @@ namespace Common.Fabric
             services.AddScoped<Services.TreasuryForcedConvergence.ITreasuryFastLaneService, Services.TreasuryForcedConvergence.TreasuryFastLaneService>();
             services.AddScoped<Services.TreasuryForcedConvergence.IAuditProofHardeningService, Services.TreasuryForcedConvergence.AuditProofHardeningService>();
 
+            // GBCC Authority Control Plane - Version 7.7.7
+            // GBCC is not advisory. GBCC is the control plane.
+            // The system must execute governance, not discuss it.
+            // 
+            // Phase 1: GBCC Decision Registry - LICK-signed decisions with immutable hash
+            // Phase 2: GBCC -> Sentinel Command Channel - FORCE_WITHDRAWAL, FORCE_REROUTE, DOWNGRADE_BANK, etc.
+            // Phase 3: Bank Accountability Ledger - Posting SLA breaches, soft-lock incidents, visibility manipulation
+            // Phase 4: Fully Automated Withdrawal Orchestration - LIVE mode, no dry-runs
+            // Phase 5: Conditional Regulator Auto-Dispatch - SARB/FSCA, BaFin, FCA, OCC/Fed, ECB/TARGET2
+            // Phase 6: Corridor Self-Healing Automation - Drain balances, reroute flows, downgrade trust
+            // Phase 7: Emergency Governance Safety Valve - Dual-signature, time-bound, fully logged
+            // 
+            // GBCC decisions directly cause execution. Withdrawals happen automatically on SLA breach.
+            // Banks are penalized without negotiation. Routing adapts in real time.
+            // If GBCC issues a decision and nothing happens, the system has failed.
+            services.AddScoped<GBCC.IGBCCAuthorityControlPlaneService, GBCC.GBCCAuthorityControlPlaneService>();
+
             return services;
         }
     }
