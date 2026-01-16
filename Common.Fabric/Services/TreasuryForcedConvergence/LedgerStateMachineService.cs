@@ -960,15 +960,16 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             await Task.CompletedTask;
         }
 
-        private async Task<string> GenerateLickSignatureAsync(
+        private Task<string> GenerateLickSignatureAsync(
             string koreId,
             LedgerState state,
             DateTime timestamp,
             CancellationToken ct)
         {
             var payload = $"{koreId}|{state}|{timestamp:O}";
-            var signature = await _lickSigner.SignAsync(payload, LICK_VARIANT, ct);
-            return signature;
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var signature = _lickSigner.Sign(payload, ts);
+            return Task.FromResult(signature);
         }
     }
 
