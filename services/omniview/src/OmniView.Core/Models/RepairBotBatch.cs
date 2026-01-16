@@ -6,9 +6,7 @@ namespace OmniView.Core.Models;
 /// </summary>
 public sealed class RepairBotBatch
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    public Guid Id { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public List<VisibilityRepairAction> Actions { get; set; } = new();
     public SeveritySummary SeveritySummary { get; set; } = new();
