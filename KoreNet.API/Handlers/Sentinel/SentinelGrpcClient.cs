@@ -42,21 +42,32 @@ public class SentinelGrpcClient : ISentinelGrpcClient
         try
         {
             using var channel = GrpcChannel.ForAddress(_sentinelServiceEndpoint);
-            // In production, this would use the generated gRPC client
-            // For now, we simulate the response
+            var client = new Sentinel.SentinelService.SentinelServiceClient(channel);
             
-            await Task.Delay(100); // Simulate network call
+            var grpcRequest = new Sentinel.EvaluateRequest
+            {
+                EventId = request.EventId,
+                BankName = request.BankName ?? string.Empty,
+                Amount = request.Amount,
+                Currency = request.Currency ?? string.Empty,
+                InternalLedgerRecognition = request.InternalLedgerRecognition,
+                ExternalBankAck = request.ExternalBankAck,
+                CorrelationId = correlationId
+            };
+
+            var grpcResponse = await client.EvaluateAsync(grpcRequest);
 
             return new EvaluateResponse
             {
-                Success = true,
-                DecisionId = Guid.NewGuid().ToString(),
-                Classification = "UNSPECIFIED",
-                Outcome = "CLEARED",
-                FundStatus = request.InternalLedgerRecognition ? "RECEIVED" : "NOT_RECEIVED",
-                TriggeredRules = new List<string>(),
-                RequiredActions = new List<string>(),
-                EvidenceHash = ComputeHash(request.EventId)
+                Success = grpcResponse.Success,
+                DecisionId = grpcResponse.DecisionId,
+                Classification = grpcResponse.Classification,
+                Outcome = grpcResponse.Outcome,
+                FundStatus = grpcResponse.FundStatus,
+                TriggeredRules = grpcResponse.TriggeredRules.ToList(),
+                RequiredActions = grpcResponse.RequiredActions.ToList(),
+                EvidenceHash = grpcResponse.EvidenceHash,
+                ErrorMessage = grpcResponse.ErrorMessage
             };
         }
         catch (Exception ex)
@@ -77,21 +88,22 @@ public class SentinelGrpcClient : ISentinelGrpcClient
         try
         {
             using var channel = GrpcChannel.ForAddress(_sentinelServiceEndpoint);
-            // In production, this would use the generated gRPC client
+            var client = new Sentinel.SentinelService.SentinelServiceClient(channel);
             
-            await Task.Delay(50); // Simulate network call
+            var grpcRequest = new Sentinel.GetDecisionRequest { DecisionId = decisionId };
+            var grpcResponse = await client.GetDecisionAsync(grpcRequest);
 
             return new DecisionResponse
             {
-                DecisionId = decisionId,
-                EventId = Guid.NewGuid().ToString(),
-                Classification = "UNSPECIFIED",
-                Outcome = "CLEARED",
-                FundStatus = "RECEIVED",
-                TriggeredRules = new List<string>(),
-                EvidenceIds = new List<string>(),
-                CreatedAt = DateTime.UtcNow.AddMinutes(-5),
-                UpdatedAt = DateTime.UtcNow
+                DecisionId = grpcResponse.DecisionId,
+                EventId = grpcResponse.EventId,
+                Classification = grpcResponse.Classification,
+                Outcome = grpcResponse.Outcome,
+                FundStatus = grpcResponse.FundStatus,
+                TriggeredRules = grpcResponse.TriggeredRules.ToList(),
+                EvidenceIds = grpcResponse.EvidenceIds.ToList(),
+                CreatedAt = grpcResponse.CreatedAt.ToDateTime(),
+                UpdatedAt = grpcResponse.UpdatedAt.ToDateTime()
             };
         }
         catch (Exception ex)
@@ -108,16 +120,22 @@ public class SentinelGrpcClient : ISentinelGrpcClient
         try
         {
             using var channel = GrpcChannel.ForAddress(_sentinelServiceEndpoint);
-            // In production, this would use the generated gRPC client
+            var client = new Sentinel.SentinelService.SentinelServiceClient(channel);
             
-            await Task.Delay(100); // Simulate network call
+            var grpcRequest = new Sentinel.PackageEvidenceRequest
+            {
+                DecisionId = decisionId,
+                IncludePdfLayout = includePdfLayout,
+                IncludeZip = includeZip
+            };
+            var grpcResponse = await client.PackageEvidenceAsync(grpcRequest);
 
             return new EvidencePackageResponse
             {
-                PackageId = Guid.NewGuid().ToString(),
-                PackageHash = ComputeHash(decisionId),
-                MerkleRoot = ComputeHash($"{decisionId}-merkle"),
-                EvidenceCount = 1
+                PackageId = grpcResponse.PackageId,
+                PackageHash = grpcResponse.PackageHash,
+                MerkleRoot = grpcResponse.MerkleRoot,
+                EvidenceCount = grpcResponse.EvidenceCount
             };
         }
         catch (Exception ex)
@@ -134,20 +152,29 @@ public class SentinelGrpcClient : ISentinelGrpcClient
         try
         {
             using var channel = GrpcChannel.ForAddress(_sentinelServiceEndpoint);
-            // In production, this would use the generated gRPC client
+            var client = new Sentinel.SentinelService.SentinelServiceClient(channel);
             
-            await Task.Delay(200); // Simulate network call
+            var grpcRequest = new Sentinel.DispatchClearanceRequest
+            {
+                DecisionId = request.DecisionId,
+                BankName = request.BankName ?? string.Empty
+            };
+            grpcRequest.Actions.AddRange(request.Actions);
+            
+            var grpcResponse = await client.DispatchClearanceAsync(grpcRequest);
 
             return new ClearanceResponse
             {
-                Success = true,
-                ClearanceId = Guid.NewGuid().ToString(),
-                Outcome = "CLEARED",
-                ActionResults = request.Actions.Select(a => new ActionResultDto
+                Success = grpcResponse.Success,
+                ClearanceId = grpcResponse.ClearanceId,
+                Outcome = grpcResponse.Outcome,
+                ErrorMessage = grpcResponse.ErrorMessage,
+                ActionResults = grpcResponse.ActionResults.Select(a => new ActionResultDto
                 {
-                    Action = a,
-                    Success = true,
-                    AdapterAck = $"ACK-{Guid.NewGuid().ToString("N").Substring(0, 8)}"
+                    Action = a.Action,
+                    Success = a.Success,
+                    AdapterAck = a.AdapterAck,
+                    ErrorMessage = a.ErrorMessage
                 }).ToList()
             };
         }
@@ -169,16 +196,21 @@ public class SentinelGrpcClient : ISentinelGrpcClient
         try
         {
             using var channel = GrpcChannel.ForAddress(_sentinelServiceEndpoint);
-            // In production, this would use the generated gRPC client
+            var client = new Sentinel.SentinelService.SentinelServiceClient(channel);
             
-            await Task.Delay(50); // Simulate network call
+            var grpcRequest = new Sentinel.GetMerkleRootRequest
+            {
+                PeriodStart = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodStart.ToUniversalTime()),
+                PeriodEnd = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodEnd.ToUniversalTime())
+            };
+            var grpcResponse = await client.GetMerkleRootAsync(grpcRequest);
 
             return new MerkleRootResponse
             {
-                MerkleRoot = ComputeHash($"{periodStart:yyyyMMddHH}-{periodEnd:yyyyMMddHH}"),
-                EvidenceCount = 10,
-                PeriodStart = periodStart,
-                PeriodEnd = periodEnd
+                MerkleRoot = grpcResponse.MerkleRoot,
+                EvidenceCount = grpcResponse.EvidenceCount,
+                PeriodStart = grpcResponse.PeriodStart.ToDateTime(),
+                PeriodEnd = grpcResponse.PeriodEnd.ToDateTime()
             };
         }
         catch (Exception ex)
@@ -186,13 +218,5 @@ public class SentinelGrpcClient : ISentinelGrpcClient
             _logger.LogError(ex, "Error calling Sentinel gRPC GetMerkleRoot");
             return null;
         }
-    }
-
-    private static string ComputeHash(string input)
-    {
-        using var sha256 = System.Security.Cryptography.SHA256.Create();
-        var bytes = System.Text.Encoding.UTF8.GetBytes(input + DateTime.UtcNow.Ticks);
-        var hash = sha256.ComputeHash(bytes);
-        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 }
