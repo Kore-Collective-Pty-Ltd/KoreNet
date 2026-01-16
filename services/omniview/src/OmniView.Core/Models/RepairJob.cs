@@ -14,7 +14,7 @@ public sealed class RepairJob
     public DateTime? ExecutedAtUtc { get; set; }
     public string? ExecutionError { get; set; }
     public List<Guid> RepairActionIds { get; set; } = new();
-    public string? BatchId { get; set; }
+    public Guid? BatchId { get; set; }
 }
 
 /// <summary>
