@@ -552,6 +552,30 @@ namespace Common.Fabric
             // If GBCC issues a decision and nothing happens, the system has failed.
             services.AddScoped<GBCC.IGBCCAuthorityControlPlaneService, GBCC.GBCCAuthorityControlPlaneService>();
 
+            // GBCC Per-Bank Automation Service - Version 7.7.7
+            // Per-bank automation overrides for GBCC Authority Control Plane.
+            // Each bank has specific risk class, SLA timing, and automation rules.
+            // 
+            // Bank Profiles:
+            // FNB (ZA): HIGH risk, 6h SLA, early escalation, Hogan suspense detection
+            // ABSA (ZA): MEDIUM risk, 24h SLA, compliance latency pattern
+            // CAPITEC (ZA): VERY_HIGH risk, 2h SLA, immediate escalation, always exit on first breach
+            // DEUTSCHE (DE): MEDIUM_LOW risk, 24h SLA, TARGET2 clean, no early withdrawal
+            // ABN_AMRO (NL): LOW risk, 36h SLA, management approval drag, no early withdrawal
+            // JPM (US): MEDIUM risk, 6h SLA, direction channel gating, withdraw on second breach
+            // CITI (US): HIGH risk, 24h SLA, trust/IOLTA limbo, escalate before withdrawal
+            // 
+            // Global GBCC Rules:
+            // IF BANK_BEHAVIOR_INDEX < THRESHOLD THEN AUTO_DOWNGRADE_ROUTING
+            // IF SAME_BANK_BREACHES >= 2 IN 30d THEN ENABLE_AUTO_REGULATOR_SEND
+            // IF GBCC_MODE == AGGRESSIVE THEN SKIP_NOTICE_PHASE
+            // 
+            // FINAL GOVERNANCE ASSERTION:
+            // GBCC decisions are binding instructions, not recommendations.
+            // Automation executes first; explanations come later.
+            // Banks adapt - or they are routed around.
+            services.AddScoped<GBCC.IGBCCPerBankAutomationService, GBCC.GBCCPerBankAutomationService>();
+
             return services;
         }
     }
