@@ -54,7 +54,7 @@
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
-    <Protobuf Include="../Sentinel.Module/Protos/sentinel.proto" GrpcServices="Client" />
+    <Protobuf Include="Protos/sentinel.proto" GrpcServices="Client" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
