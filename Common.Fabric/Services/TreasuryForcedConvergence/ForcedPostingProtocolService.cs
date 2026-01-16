@@ -472,26 +472,26 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 await _auditTrail.LogAsync("FPP.WithdrawalExecuted", new
                 {
-                    fppRecord.Id,
-                    koreId,
-                    withdrawalInstruction.Id,
-                    request.ExitRoute,
-                    request.TargetBankSwift,
-                    fppRecord.Amount,
-                    fppRecord.Currency,
-                    lickSignature
+                    FppRecordId = fppRecord.Id,
+                    KoreId = koreId,
+                    WithdrawalInstructionId = withdrawalInstruction.Id,
+                    ExitRoute = request.ExitRoute,
+                    TargetBankSwift = request.TargetBankSwift,
+                    Amount = fppRecord.Amount,
+                    Currency = fppRecord.Currency,
+                    LickSignature = lickSignature
                 });
 
                 await _messageBus.PublishAsync("fpp-withdrawal-events", new
                 {
                     EventType = "FPP_WITHDRAWAL_EXECUTED",
-                    fppRecord.Id,
-                    koreId,
+                    FppRecordId = fppRecord.Id,
+                    KoreId = koreId,
                     WithdrawalId = withdrawalInstruction.Id,
-                    request.ExitRoute,
-                    request.TargetBankSwift,
-                    fppRecord.Amount,
-                    fppRecord.Currency,
+                    ExitRoute = request.ExitRoute,
+                    TargetBankSwift = request.TargetBankSwift,
+                    Amount = fppRecord.Amount,
+                    Currency = fppRecord.Currency,
                     Timestamp = now
                 });
 
@@ -571,26 +571,26 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 await _auditTrail.LogAsync("FPP.RerouteExecuted", new
                 {
-                    fppRecord.Id,
-                    koreId,
-                    rerouteInstruction.Id,
-                    request.TargetBankSwift,
-                    request.RerouteType,
-                    fppRecord.Amount,
-                    fppRecord.Currency,
-                    lickSignature
+                    FppRecordId = fppRecord.Id,
+                    KoreId = koreId,
+                    RerouteInstructionId = rerouteInstruction.Id,
+                    TargetBankSwift = request.TargetBankSwift,
+                    RerouteType = request.RerouteType,
+                    Amount = fppRecord.Amount,
+                    Currency = fppRecord.Currency,
+                    LickSignature = lickSignature
                 });
 
                 await _messageBus.PublishAsync("fpp-reroute-events", new
                 {
                     EventType = "FPP_REROUTE_EXECUTED",
-                    fppRecord.Id,
-                    koreId,
+                    FppRecordId = fppRecord.Id,
+                    KoreId = koreId,
                     RerouteId = rerouteInstruction.Id,
-                    request.TargetBankSwift,
-                    request.RerouteType,
-                    fppRecord.Amount,
-                    fppRecord.Currency,
+                    TargetBankSwift = request.TargetBankSwift,
+                    RerouteType = request.RerouteType,
+                    Amount = fppRecord.Amount,
+                    Currency = fppRecord.Currency,
                     Timestamp = now
                 });
 
@@ -679,22 +679,22 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 await _auditTrail.LogAsync("FPP.LegalNoticeGenerated", new
                 {
-                    fppRecord.Id,
-                    koreId,
-                    legalNotice.Id,
-                    legalNotice.NoticeType,
-                    legalNotice.Tone,
-                    lickSignature
+                    FppRecordId = fppRecord.Id,
+                    KoreId = koreId,
+                    LegalNoticeId = legalNotice.Id,
+                    NoticeType = legalNotice.NoticeType,
+                    Tone = legalNotice.Tone,
+                    LickSignature = lickSignature
                 });
 
                 await _messageBus.PublishAsync("fpp-legal-notice-events", new
                 {
                     EventType = "FPP_LEGAL_NOTICE_GENERATED",
-                    fppRecord.Id,
-                    koreId,
+                    FppRecordId = fppRecord.Id,
+                    KoreId = koreId,
                     NoticeId = legalNotice.Id,
-                    legalNotice.NoticeType,
-                    legalNotice.Tone,
+                    NoticeType = legalNotice.NoticeType,
+                    Tone = legalNotice.Tone,
                     Timestamp = now
                 });
 
@@ -864,15 +864,16 @@ Generated: {DateTime.UtcNow:O}
 ";
         }
 
-        private async Task<string> GenerateLickSignatureAsync(
+        private Task<string> GenerateLickSignatureAsync(
             string koreId,
             FppAction action,
             DateTime timestamp,
             CancellationToken ct)
         {
             var payload = $"{koreId}|{action}|{timestamp:O}";
-            var signature = await _lickSigner.SignAsync(payload, LICK_VARIANT, ct);
-            return signature;
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var signature = _lickSigner.Sign(payload, ts);
+            return Task.FromResult(signature);
         }
     }
 
