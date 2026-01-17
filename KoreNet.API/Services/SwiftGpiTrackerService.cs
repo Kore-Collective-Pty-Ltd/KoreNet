@@ -248,37 +248,6 @@ namespace KoreNet.API.Services
             return finalStatuses.Contains(status.ToUpperInvariant());
         }
 
-        private async Task<GpiTrackingInfo> GetSimulatedTrackingInfoAsync(string uetr)
-        {
-            await Task.CompletedTask;
-
-            var simulatedInfo = new GpiTrackingInfo
-            {
-                UETR = uetr,
-                Status = "ACSP", // Accepted Settlement In Process
-                LastUpdated = DateTime.UtcNow,
-                StatusHistory = new List<GpiStatusUpdate>
-                {
-                    new GpiStatusUpdate
-                    {
-                        Status = "ACSP",
-                        Timestamp = DateTime.UtcNow.AddMinutes(-5),
-                        BIC = "KORENETVXXX",
-                        Message = "⚠️ SIMULATION MODE - Payment initiated by KoreNet"
-                    },
-                    new GpiStatusUpdate
-                    {
-                        Status = "PDNG",
-                        Timestamp = DateTime.UtcNow.AddMinutes(-10),
-                        BIC = "KORENETVXXX",
-                        Message = "⚠️ SIMULATION MODE - Payment validation in progress"
-                    }
-                }
-            };
-
-            TrackingCache[uetr] = simulatedInfo;
-            return simulatedInfo;
-        }
     }
 
     public static class GpiStatusExtensions
