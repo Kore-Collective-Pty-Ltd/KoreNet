@@ -409,22 +409,6 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         };
     }
 
-    public Task<string> GenerateSimulatedTransactionHashAsync(string currency, decimal amount)
-    {
-        // PRODUCTION: Simulation mode is not allowed - no mock hashes
-        _logger.LogError("GenerateSimulatedTransactionHashAsync called - simulation mode is NOT ALLOWED in production. No mock hashes will be generated.");
-        throw new InvalidOperationException(
-            "Simulated transaction hashes are not allowed in production mode. " +
-            "Use ExecuteRealBlockchainTransactionAsync for real blockchain transactions. " +
-            "No mock hashes allowed.");
-    }
-
-    public async Task<bool> IsSimulatedModeAsync()
-    {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        return _blockchainMode.ToUpper() == "SIMULATED";
-    }
-
     public async Task<string> DeliverCoinsViaValidators(string transferId, decimal amount, string currency, string targetAddress)
     {
         try
