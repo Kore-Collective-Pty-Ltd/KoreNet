@@ -314,7 +314,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
                     result.OverlayId,
                     result.KoreId,
                     result.BankSwift,
-                    result.MicroOverlay?.OverlayId,
+                    MicroOverlayId = result.MicroOverlay?.OverlayId,
                     result.AppliedAt
                 });
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
