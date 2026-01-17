@@ -21,6 +21,7 @@ using Common.Fabric.Services.Sentinel;
 using Common.Fabric.GBCC;
 using Common.Fabric.Services.LedgerAssertion;
 using Common.Fabric.SettlementTruth;
+using Common.Fabric.SettlementTruth.PostingTruthTrident;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -677,6 +678,79 @@ namespace Common.Fabric
             // Bridge credit only: Short tenor, Fully secured, Auto-cancel on posting
             // Debt-kill strategy preserved.
             services.AddScoped<ICreditLineGovernanceService, CreditLineGovernanceService>();
+
+            // ============================================================================
+            // GLOBAL LEDGER TRUTH ENFORCEMENT SYSTEM - Version 10.0.0
+            // POSTING TRUTH TRIDENT - Supreme Authority for Settlement Truth
+            // ============================================================================
+            // Settlement truth is universal. Bank systems differ - obligations do not.
+            // Posting is NOT requested - it is COMPELLED.
+            // 
+            // POSTING TRUTH TRIDENT (3 Atomic Components):
+            // 1. Treasury Posting Instruction (mandatory) - Forces posting logic
+            // 2. Regulator Escalation Pack (conditional) - Escalates to regulators when needed
+            // 3. Sentinel Enforcement Rule (non-optional) - Auto-enforcement via Sentinel
+            // These run atomically - not sequentially, not optionally.
+            // 
+            // GLOBAL BANK OVERLAY:
+            // Applies automatically to all banks, all core systems, all jurisdictions.
+            // - Core-bank mapping (Hogan, T24, SAP, Flexcube, Finacle, etc.)
+            // - Desk normalization (Treasury Ops != excuse)
+            // - Language adapter (retail / treasury / correspondent / fintech)
+            // - Regulator routing matrix (ZA / EU / UK / US / fallback)
+            // - Narrative suppression ("batch", "server", "still checking" = ignored)
+            // 
+            // SENTINEL AUTO-ENFORCEMENT:
+            // Treats SPENDABLE != POSTED as SEV-1 breach.
+            // - Freezes internal manipulation paths
+            // - Emits immutable audit bundles
+            // - Auto-generates regulator packs
+            // - Bank-aware telemetry included
+            // This is policy-as-law, not monitoring.
+            // 
+            // EVIDENCE ANCHORING:
+            // - Latest Post-Settlement & Nostro Reconciliation report
+            // - UETR cutoff locks
+            // - MT103 / MT900 / MT910 / MT950 / GPI
+            // - Ledger + chain anchoring
+            // - Human Tier-A gate confirmation
+            // No bank can downgrade this evidence.
+            // 
+            // MASTER LEDGER TRUTH ENFORCEMENT:
+            // - Canonical state machine: INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE → DESTINATION_CREDITED
+            // - Monotonic transitions (can only move forward)
+            // - Chained execution: Genesis → Transcendental → Celestial
+            // - Narrative kill-switch for suppressed narratives
+            // - Forced posting (compelled, not requested)
+            // 
+            // 6-TIER ESCALATION:
+            // Tier 0: OBSERVATION
+            // Tier 1: TECHNICAL_NUDGE
+            // Tier 2: OPS_ESCALATION
+            // Tier 3: COMPLIANCE_NOTICE
+            // Tier 4: EXECUTIVE_NOTICE
+            // Tier 5: REGULATORY_READINESS (requires human gate: bryan@korenet.cloud)
+            // ============================================================================
+
+            // Posting Truth Trident Service - Core 3 atomic components
+            // Treasury Posting Instruction + Regulator Escalation Pack + Sentinel Enforcement Rule
+            services.AddScoped<IPostingTruthTridentService, PostingTruthTridentService>();
+
+            // Global Bank Overlay Service - Bank-agnostic normalization
+            // Core-bank mapping, desk normalization, language adapter, narrative suppression
+            services.AddScoped<IGlobalBankOverlayService, GlobalBankOverlayService>();
+
+            // Master Ledger Truth Enforcement Service - Supreme authority canonical state machine
+            // Forced posting, chained execution, narrative kill-switch
+            services.AddScoped<IMasterLedgerTruthEnforcementService, MasterLedgerTruthEnforcementService>();
+
+            // Sentinel Auto-Enforcement Service - Policy-as-law enforcement
+            // SEV-1 breach detection, manipulation path freezing, immutable audit bundles
+            services.AddScoped<ISentinelAutoEnforcementService, SentinelAutoEnforcementService>();
+
+            // Evidence Anchoring Service - Immutable evidence chain
+            // SWIFT messages, UETR cutoff, ledger anchoring, Human Tier-A confirmation
+            services.AddScoped<IEvidenceAnchoringService, EvidenceAnchoringService>();
 
             return services;
         }
