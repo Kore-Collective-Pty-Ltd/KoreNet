@@ -1525,3 +1525,4 @@ static bool IsPrivateIP(IPAddress ip)
 
 public partial class Program { }
 // Trigger rebuild with all 7 new controllers included
+// Trigger build for Ledger Finality integration - 2026-01-17T02:06:52Z
