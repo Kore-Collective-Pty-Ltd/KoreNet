@@ -76,6 +76,23 @@ namespace Common.Fabric
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring
             services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
             
+            // Kore Nation Master Prompt Service - REV 7.7.7
+            // EFFECTIVE DATE: 2026-01-17
+            // THIS SERVICE IS ABSOLUTE. IT COVERS AUTHORITY -> LEDGER -> NOTIFICATION -> ENFORCEMENT -> CLOSE-OUT.
+            // HARD ASSERTIONS (NON-NEGOTIABLE):
+            // - Sovereign Principal: Bryan Wayne Maiden
+            // - Treasury Commander (Global & Regional): General Benjii
+            // - GBCC Authority: General Benjii
+            // - GFICH: Clearing & Truth only (NO FUNDS)
+            // - REV 7.7.7 supersedes ALL prior revisions
+            // PHASES:
+            // 1. AUTHORITY LOCK - Invalidate prior mandates, register REV 7.7.7 as sole authority
+            // 2. LEDGER CONVERGENCE - SETTLED -> POSTED -> AVAILABLE -> SPENDABLE
+            // 3. NOTIFICATIONS & PREADVICE - Distribute bank-specific organograms, issue Go-Live notices
+            // 4. SENTINEL ENFORCEMENT - Trigger on divergence, escalate to GBCC/Executives/Regulator
+            // TERMINATION CONDITION: Ledger state = SPENDABLE, Confirmation logged, Case closed
+            services.AddScoped<IKoreNationMasterPromptService, KoreNationMasterPromptService>();
+            
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
             // SwiftTemplateLibrary - Centralized SWIFT message templates with KoreID, ULL, BALKC, compliance, and notarization
             // Provides standardized templates for MT103, MT199, MT910, PACS.008, PAIN.001 messages
