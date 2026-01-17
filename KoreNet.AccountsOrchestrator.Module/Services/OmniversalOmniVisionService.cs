@@ -101,37 +101,10 @@ public class OmniversalOmniVisionService : IOmniversalOmniVisionService
 
     public async Task<OmniVisionSession> CreateSessionAsync(OmniVisionScope scope, CancellationToken cancellationToken = default)
     {
+        await Task.CompletedTask; // Satisfy async requirement
         // PRODUCTION: Session ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: CreateSessionAsync requires real KoreID service for session ID generation");
         throw new InvalidOperationException($"OmniVision session creation requires real KoreID service integration for session ID generation. No Guid.NewGuid() session IDs allowed in production. Scope: {scope}");
-        var keys = await GetOmniVisionKeysAsync(cancellationToken);
-        var sessionId = "PLACEHOLDER";
-        var timestamp = DateTimeOffset.UtcNow;
-
-        var sessionData = JsonSerializer.Serialize(new
-        {
-            SessionId = sessionId,
-            Scope = scope.ToString(),
-            CreatedAt = timestamp.ToUnixTimeSeconds(),
-            Layers = GetLayersForScope(scope)
-        });
-
-        using var hmac = new HMACSHA256(keys["omnivision"]);
-        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(sessionData));
-        var signature = Convert.ToHexString(hash).ToLowerInvariant();
-
-        _logger.LogInformation("Created OmniVision session {SessionId} with scope {Scope}", sessionId, scope);
-
-        return new OmniVisionSession
-        {
-            SessionId = sessionId,
-            Scope = scope,
-            Signature = signature,
-            CreatedAt = timestamp,
-            ExpiresAt = timestamp.AddHours(24),
-            ActiveLayers = GetLayersForScope(scope),
-            Status = OmniVisionStatus.Active
-        };
     }
 
     private string[] GetLayersForScope(OmniVisionScope scope)
