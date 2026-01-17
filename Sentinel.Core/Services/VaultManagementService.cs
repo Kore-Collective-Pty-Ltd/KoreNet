@@ -429,7 +429,6 @@ public class VaultManagementService : IVaultManagementService
 
     public async Task<List<VaultAccount>> GetUserVaultsAsync(string userId)
     {
-count
         await Task.CompletedTask;
         // PRODUCTION: User vault retrieval requires real vault database integration
         _logger.LogError("PRODUCTION: GetUserVaultsAsync requires real vault database integration for user {UserId}", userId);
