@@ -69,6 +69,8 @@ RUN find /src -path "*/KoreVault.Master/appsettings.json" -delete || true
 RUN find /src -path "*/Stablecoin.Module/appsettings.json" -delete || true
 RUN find /src -path "*/LICK.Module/appsettings.json" -delete || true
 RUN find /src -path "*/KoreSettlement.Module/appsettings.json" -delete || true
+RUN find /src -path "*/Sentinel.Module/appsettings.json" -delete || true
+RUN find /src -path "*/Sentinel.LedgerFinality/appsettings.json" -delete || true
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish
 
 FROM base AS final
