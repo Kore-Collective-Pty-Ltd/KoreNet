@@ -749,6 +749,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.S
 builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IFnbEWalletService, KoreNet.API.Services.FnbEWalletService>();
+builder.Services.AddHttpClient("FnbEWallet");
 builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
