@@ -688,7 +688,7 @@ namespace Common.Fabric.Services
                 result.CurrentState = currentState.ToString();
                 result.PreviousState = result.CurrentState;
 
-                // Force convergence: SETTLED -> POSTED -> AVAILABLE -> SPENDABLE
+                // Force convergence: PENDING -> POSTED -> AVAILABLE -> SPENDABLE
                 if (currentState != LedgerState.SPENDABLE)
                 {
                     var transition = await _sentinelEnforcementService.ForcePostedToAvailableToSpendableAsync(
@@ -1172,8 +1172,8 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 result.BankState = bankState.ToString();
 
                 // Check for trigger conditions
-                // 1. Settled not posted
-                if (truthState == LedgerState.SETTLED && bankState < LedgerState.POSTED)
+                // 1. Pending/Settled not posted (PENDING in SettlementTruth = transaction initiated but not posted)
+                if (truthState == LedgerState.PENDING && bankState < LedgerState.POSTED)
                 {
                     result.IsTriggered = true;
                     result.TriggerType = "SETTLED_NOT_POSTED";
@@ -1263,10 +1263,10 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 var gbccResult = await _gbccService.EscalateTransactionAsync(new GBCC.EscalationRequest
                 {
                     TransactionId = koreId,
-                    BankCode = bankCode,
-                    Reason = reason,
+                    DestinationBankCode = bankCode,
+                    FailureReason = reason,
                     RequestedBy = GBCC_AUTHORITY,
-                    Priority = "HIGH"
+                    RequestedTier = GBCC.EscalationTier.LOCAL_BANK_TREASURY_OPS
                 }, ct);
 
                 result.GBCCEscalated = gbccResult.Success;
