@@ -20,6 +20,7 @@ using Common.Fabric.GAPA;
 using Common.Fabric.Services.Sentinel;
 using Common.Fabric.GBCC;
 using Common.Fabric.Services.LedgerAssertion;
+using Common.Fabric.SettlementTruth;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -466,7 +467,7 @@ namespace Common.Fabric
             // Silence is evidence, Delay is liability, Liquidity must move
             services.AddScoped<ILedgerTruthDetectionService, LedgerTruthDetectionService>();
             services.AddScoped<IShadowLedgerMappingService, ShadowLedgerMappingService>();
-            services.AddScoped<ISentinelEnforcementService, SentinelEnforcementService>();
+            services.AddScoped<Services.LedgerAssertion.ISentinelEnforcementService, Services.LedgerAssertion.SentinelEnforcementService>();
             services.AddScoped<IVNextPlusOrchestrator, VNextPlusOrchestrator>();
 
             // Omega Prompt - KoreNet Totality Execution Services
@@ -590,6 +591,92 @@ namespace Common.Fabric
             // Include: LedgerStateMachineService, PostingAttestationService, HardSlaClockService,
             // RegulatorBundleService, NarrativeLockService, ReplaySettlementService,
             // SpendabilityAssertionService, PatternCorrelationService, SentinelAutoExecutionService
+
+            // ============================================================================
+            // GLOBAL SETTLEMENT TRUTH SYSTEM - Version 7.7.7
+            // ============================================================================
+            // Deterministic, bank-specific settlement-truth system that:
+            // - Accepts mixed proofs (Bank rails + Open Banking)
+            // - Treats deposit → outbound use as valid liquidity proof
+            // - Forces POSTED → AVAILABLE → SPENDABLE state transitions
+            // - Executes automatic escalation via Sentinel + Logic Apps
+            // - Routes incidents to country-specific regulators
+            // - Issues automated legal notices when thresholds are breached
+            // - Surfaces everything in a real-time executive dashboard
+            // - Eliminates calendar-based waiting
+            // - Preserves leverage and kills unnecessary debt
+            // 
+            // GLOBAL TRUTH PRINCIPLE: Settlement is PROVEN when:
+            // - Proof of Credit exists (Bank rail OR Open Banking)
+            // - Proof of Liquidity Use exists (Bank rail OR Open Banking)
+            // - Temporal + balance correlation is satisfied
+            // Economic reality > UI state.
+            // ============================================================================
+
+            // Section 2: Bank & Regulator Profile Service
+            // Manages 15 bank profiles with country, rails, open_banking, posting_sla_minutes,
+            // regulator (primary/secondary), legal_notice_jurisdiction, common_failure patterns
+            // Banks: FNB, ABSA, CAPITEC, JPM, DEUTSCHE, BARCLAYS, STANDARD, NEDBANK, CITI, HSBC,
+            // BOFA, WELLS, EMIRATES_NBD, ABN_AMRO, INVESTEC
+            services.AddScoped<IBankRegulatorProfileService, BankRegulatorProfileService>();
+
+            // Section 3: Proof Acceptance Engine
+            // Validates Proof of Credit (source, timestamp, positive balance delta, account ownership)
+            // Validates Proof of Liquidity Use (outbound payment, debit-capability test, balance decrease)
+            // Correlates proofs with 4 factors: temporal_proximity (≤240 min), balance_delta_match,
+            // koreid_linkage, account_match. Minimum correlation score: 2 factors required.
+            services.AddScoped<IProofAcceptanceEngineService, ProofAcceptanceEngineService>();
+
+            // Section 4: Sentinel Enforcement Service (Settlement Truth)
+            // IF Proof_of_Credit == VALID AND Proof_of_Liquidity_Use == VALID THEN
+            //   Settlement_Status = PROVEN
+            //   FORCE Ledger_State: POSTED → AVAILABLE → SPENDABLE
+            // Any conflicting bank UI state is non-authoritative.
+            services.AddScoped<SettlementTruth.ISentinelEnforcementService, SettlementTruth.SentinelEnforcementService>();
+
+            // Section 5: Logic Apps Orchestration Service
+            // Three Logic Apps workflows:
+            // 1. SettlementTruthOrchestrator - Ingest proofs, run correlation, update Sentinel state
+            // 2. ForcedAccelerationFlow - Enforce POSTED/AVAILABLE/SPENDABLE, escalate per SLA breach
+            // 3. RegulatorRoutingEngine - Route incidents to bank.regulator.primary/secondary
+            services.AddScoped<ILogicAppsOrchestrationService, LogicAppsOrchestrationService>();
+
+            // Section 6: Automated Legal Notice Issuance Service
+            // Trigger Conditions: Settlement_Status = PROVEN, SLA breach > bank.posting_sla_minutes,
+            // No named legal or regulatory hold
+            // Action: Auto-generate and issue Formal Notice of Ledger Impairment
+            // (Jurisdiction-specific, Time-stamped, Fact-only, Signed by Sentinel)
+            // Delivery: Bank treasury, Bank compliance, Routed regulator, Internal legal archive
+            services.AddScoped<IAutomatedLegalNoticeService, AutomatedLegalNoticeService>();
+
+            // Section 7: Bank-Facing Auto-Communication Service
+            // Primary: "Regulator-mandated Open Banking evidence confirms credited settlement..."
+            // If Challenged: "Open Banking data is cryptographically signed and regulator-mandated..."
+            // Final: "Please confirm whether this is a posting delay, a named compliance hold, or a ledger impairment."
+            // No fourth option.
+            services.AddScoped<IBankCommunicationService, BankCommunicationService>();
+
+            // Section 8: Real-Time Executive Dashboard Service
+            // Live Tiles: Settlement State, Bank vs Truth mismatch count, Time-in-state heatmap,
+            // SLA breach countdown, Regulator escalations issued, Legal notices sent, Treasury bypass activations
+            // Views: Board (high-level risk & exposure), Treasury (liquidity & availability),
+            // Legal/Compliance (incidents & notices)
+            // Updates are event-driven, not batch.
+            services.AddScoped<ISettlementTruthDashboardService, SettlementTruthDashboardService>();
+
+            // Section 9: Treasury Bypass Service
+            // If retail posting blocks persist:
+            // - Execute Treasury-to-Treasury liquidity bridge
+            // - Credit beneficiary liquidity immediately
+            // - Allow formal posting to trail
+            // This is liquidity substitution, not debt.
+            services.AddScoped<ITreasuryBypassService, TreasuryBypassService>();
+
+            // Section 10: Credit Line Governance Service
+            // IF Settlement_Status == PROVEN AND Acceleration_Window < 48h THEN BLOCK Long_Term_Credit
+            // Bridge credit only: Short tenor, Fully secured, Auto-cancel on posting
+            // Debt-kill strategy preserved.
+            services.AddScoped<ICreditLineGovernanceService, CreditLineGovernanceService>();
 
             return services;
         }
