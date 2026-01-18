@@ -1,0 +1,63 @@
+{{- if .Values.host.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: umbrella-ingress
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+spec:
+  ingressClassName: {{ .Values.host.ingressClassName }}
+  {{- if .Values.host.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.host.domain }}
+      secretName: {{ .Values.host.tls.secretName }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.host.domain }}
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: umbrella-api
+                port:
+                  number: 80
+          - path: /dashboard
+            pathType: Prefix
+            backend:
+              service:
+                name: umbrella-dashboard
+                port:
+                  number: 80
+          - path: /evidence
+            pathType: Prefix
+            backend:
+              service:
+                name: umbrella-evidence-worker
+                port:
+                  number: 80
+          - path: /pdf
+            pathType: Prefix
+            backend:
+              service:
+                name: umbrella-pdf-renderer
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: umbrella-dashboard
+                port:
+                  number: 80
+{{- end }}
