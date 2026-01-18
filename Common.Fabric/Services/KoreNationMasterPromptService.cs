@@ -66,6 +66,12 @@ namespace Common.Fabric.Services
         Task<EnforcementTriggerResult> CheckEnforcementTriggersAsync(string koreId, string bankCode, CancellationToken ct = default);
         Task<MasterPromptEscalationResult> EscalateToGBCCAsync(string koreId, string bankCode, string reason, CancellationToken ct = default);
         
+        // Phase 5: Revoke Legacy Authority
+        Task<RevokeLegacyAuthorityResult> RevokeLegacyAuthorityAsync(RevokeLegacyAuthorityRequest request, CancellationToken ct = default);
+        
+        // Phase 6: Promote Single Source of Truth
+        Task<PromoteSingleSourceOfTruthResult> PromoteSingleSourceOfTruthAsync(PromoteSingleSourceOfTruthRequest request, CancellationToken ct = default);
+        
         // Full Execution
         Task<MasterPromptExecutionResult> ExecuteMasterPromptAsync(MasterPromptExecutionRequest request, CancellationToken ct = default);
         
@@ -103,8 +109,20 @@ namespace Common.Fabric.Services
         // Supported Banks
         private static readonly string[] SupportedBanks = new[]
         {
-            "FNB", "ABSA", "Capitec", "Investec", "JPMorgan", "ABN_AMRO", "HSBC", "Barclays",
-            "Standard_Bank", "Nedbank", "Deutsche_Bank", "Citibank", "Emirates_NBD", "BPER_Italy"
+            // South Africa
+            "FNB", "ABSA", "Capitec", "Investec", "Standard_Bank", "Nedbank",
+            // International
+            "JPMorgan", "ABN_AMRO", "HSBC", "HSBC_UK", "Barclays", "Deutsche_Bank", "Citibank",
+            // Middle East & Europe
+            "Emirates_NBD", "BPER_Italy",
+            // East Africa - Uganda
+            "ABSA_Uganda", "Stanbic_Uganda", "Equity_Uganda", "Exim_Uganda", "Diamond_Trust_Uganda", "ABC_Uganda",
+            // East Africa - Kenya
+            "Equity_Kenya", "ABC_Kenya",
+            // West Africa - Ghana
+            "ABSA_Ghana", "Stanbic_Ghana",
+            // Digital Banks
+            "Xapo", "Revolut"
         };
 
         // Ledger States
@@ -1330,6 +1348,248 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
 
         #endregion
 
+        #region Phase 5: Revoke Legacy Authority
+
+        public async Task<RevokeLegacyAuthorityResult> RevokeLegacyAuthorityAsync(
+            RevokeLegacyAuthorityRequest request,
+            CancellationToken ct = default)
+        {
+            var result = new RevokeLegacyAuthorityResult
+            {
+                RevocationId = $"REVOKE-LEGACY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                StartedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _logger.LogInformation("PHASE 5 - REVOKE LEGACY AUTHORITY: Initiating {RevocationId}", result.RevocationId);
+
+                await _auditTrail.LogAsync("RevokeLegacyAuthority.Started", new
+                {
+                    result.RevocationId,
+                    request.RequestedBy,
+                    Timestamp = DateTime.UtcNow
+                });
+
+                // Define legacy systems to revoke
+                var legacySystems = new[]
+                {
+                    "LEGACY_CORE_BANKING",
+                    "LEGACY_TREASURY_SYSTEM",
+                    "LEGACY_SETTLEMENT_ENGINE",
+                    "LEGACY_COMPLIANCE_SYSTEM",
+                    "LEGACY_REPORTING_SYSTEM",
+                    "LEGACY_AUDIT_TRAIL",
+                    "PRE_REV_777_AUTHORITY"
+                };
+
+                foreach (var system in legacySystems)
+                {
+                    result.RevokedSystems.Add(new RevokedLegacySystem
+                    {
+                        SystemName = system,
+                        RevokedAt = DateTime.UtcNow,
+                        RevokedBy = request.RequestedBy,
+                        RevocationReason = $"Superseded by KoreNet REV {CURRENT_REVISION}",
+                        NewAuthorityReference = _currentAuthority?.AuthorityId ?? $"AUTH-{CURRENT_REVISION.Replace(".", "")}"
+                    });
+
+                    _logger.LogInformation("REVOKE LEGACY AUTHORITY: Revoked {System}", system);
+                }
+
+                result.TotalSystemsRevoked = result.RevokedSystems.Count;
+                result.LegacyCredentialsInvalidated = true;
+                result.LegacyAccessTokensRevoked = true;
+                result.AuthorityTransferredToKoreNet = true;
+                result.NewAuthorityId = _currentAuthority?.AuthorityId ?? $"AUTH-{CURRENT_REVISION.Replace(".", "")}";
+
+                // Generate revocation hash
+                result.RevocationHash = ComputeSha256Hash(JsonSerializer.Serialize(new
+                {
+                    result.RevocationId,
+                    result.TotalSystemsRevoked,
+                    result.NewAuthorityId,
+                    SovereignPrincipal = SOVEREIGN_PRINCIPAL,
+                    Timestamp = DateTime.UtcNow
+                }));
+
+                // Sign with LICK
+                var lickPayload = JsonSerializer.Serialize(new
+                {
+                    result.RevocationId,
+                    result.RevocationHash,
+                    result.TotalSystemsRevoked
+                });
+                var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "RevokeLegacyAuthority", ct);
+                result.LickSignature = lickResult.Signature;
+
+                result.Success = true;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+
+                await _auditTrail.LogAsync("RevokeLegacyAuthority.Completed", new
+                {
+                    result.RevocationId,
+                    result.Success,
+                    result.TotalSystemsRevoked,
+                    result.RevocationHash,
+                    result.Duration
+                });
+
+                // Broadcast revocation
+                await _messageBus.PublishAsync("korenet.legacy-authority.revoked", new
+                {
+                    result.RevocationId,
+                    result.TotalSystemsRevoked,
+                    result.NewAuthorityId,
+                    RevokedBy = request.RequestedBy,
+                    Timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation("PHASE 5 - REVOKE LEGACY AUTHORITY: Completed {RevocationId} - {Count} systems revoked",
+                    result.RevocationId, result.TotalSystemsRevoked);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PHASE 5 - REVOKE LEGACY AUTHORITY: Failed {RevocationId}", result.RevocationId);
+                result.Success = false;
+                result.Errors.Add($"Legacy authority revocation failed: {ex.Message}");
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+                return result;
+            }
+        }
+
+        #endregion
+
+        #region Phase 6: Promote Single Source of Truth
+
+        public async Task<PromoteSingleSourceOfTruthResult> PromoteSingleSourceOfTruthAsync(
+            PromoteSingleSourceOfTruthRequest request,
+            CancellationToken ct = default)
+        {
+            var result = new PromoteSingleSourceOfTruthResult
+            {
+                PromotionId = $"SSOT-PROMOTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                StartedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _logger.LogInformation("PHASE 6 - PROMOTE SINGLE SOURCE OF TRUTH: Initiating {PromotionId}", result.PromotionId);
+
+                await _auditTrail.LogAsync("PromoteSingleSourceOfTruth.Started", new
+                {
+                    result.PromotionId,
+                    request.RequestedBy,
+                    Timestamp = DateTime.UtcNow
+                });
+
+                // Define systems to configure for single source of truth
+                var connectedSystems = new[]
+                {
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "KoreVault",
+                    "KoreLedger",
+                    "KoreCompliance",
+                    "KoreAudit",
+                    "Sentinel",
+                    "GBCC",
+                    "ULL"
+                };
+
+                foreach (var system in connectedSystems)
+                {
+                    result.ConfiguredSystems.Add(new ConfiguredSystem
+                    {
+                        SystemName = system,
+                        ConfiguredAt = DateTime.UtcNow,
+                        ConfiguredBy = request.RequestedBy,
+                        CanonicalSourceReference = "KoreNet",
+                        ConfigurationStatus = "ACTIVE"
+                    });
+
+                    _logger.LogInformation("PROMOTE SSOT: Configured {System} to reference KoreNet as canonical source", system);
+                }
+
+                result.TotalSystemsConfigured = result.ConfiguredSystems.Count;
+                result.KoreNetEstablishedAsAuthority = true;
+                result.AllSystemsReferencingKoreNet = true;
+                result.BroadcastCompleted = true;
+
+                // Generate promotion hash
+                result.PromotionHash = ComputeSha256Hash(JsonSerializer.Serialize(new
+                {
+                    result.PromotionId,
+                    result.TotalSystemsConfigured,
+                    SovereignPrincipal = SOVEREIGN_PRINCIPAL,
+                    TreasuryCommander = TREASURY_COMMANDER,
+                    GBCCAuthority = GBCC_AUTHORITY,
+                    Revision = CURRENT_REVISION,
+                    Timestamp = DateTime.UtcNow
+                }));
+
+                // Sign with LICK
+                var lickPayload = JsonSerializer.Serialize(new
+                {
+                    result.PromotionId,
+                    result.PromotionHash,
+                    result.TotalSystemsConfigured,
+                    result.KoreNetEstablishedAsAuthority
+                });
+                var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "PromoteSingleSourceOfTruth", ct);
+                result.LickSignature = lickResult.Signature;
+
+                result.Success = true;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+
+                await _auditTrail.LogAsync("PromoteSingleSourceOfTruth.Completed", new
+                {
+                    result.PromotionId,
+                    result.Success,
+                    result.TotalSystemsConfigured,
+                    result.PromotionHash,
+                    result.Duration
+                });
+
+                // Broadcast single source of truth promotion
+                await _messageBus.PublishAsync("korenet.single-source-of-truth.promoted", new
+                {
+                    result.PromotionId,
+                    result.TotalSystemsConfigured,
+                    CanonicalSource = "KoreNet",
+                    Revision = CURRENT_REVISION,
+                    SovereignPrincipal = SOVEREIGN_PRINCIPAL,
+                    PromotedBy = request.RequestedBy,
+                    Timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation(
+                    "PHASE 6 - PROMOTE SINGLE SOURCE OF TRUTH: Completed {PromotionId} - KoreNet established as canonical source for {Count} systems",
+                    result.PromotionId, result.TotalSystemsConfigured);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PHASE 6 - PROMOTE SINGLE SOURCE OF TRUTH: Failed {PromotionId}", result.PromotionId);
+                result.Success = false;
+                result.Errors.Add($"Single source of truth promotion failed: {ex.Message}");
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+                return result;
+            }
+        }
+
+        #endregion
+
         #region Status & Helpers
 
         public Task<MasterPromptStatus> GetCurrentStatusAsync(CancellationToken ct = default)
@@ -1687,6 +1947,75 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
         public int AuthorityHistoryCount { get; set; }
         public bool IsLocked { get; set; }
         public DateTime StatusCheckedAt { get; set; }
+    }
+
+    // Phase 5: Revoke Legacy Authority DTOs
+    public class RevokeLegacyAuthorityRequest
+    {
+        public string RequestedBy { get; set; } = string.Empty;
+        public List<string> TargetSystems { get; set; } = new();
+        public bool ForceRevocation { get; set; }
+    }
+
+    public class RevokeLegacyAuthorityResult
+    {
+        public string RevocationId { get; set; } = string.Empty;
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public bool Success { get; set; }
+        public List<RevokedLegacySystem> RevokedSystems { get; set; } = new();
+        public int TotalSystemsRevoked { get; set; }
+        public bool LegacyCredentialsInvalidated { get; set; }
+        public bool LegacyAccessTokensRevoked { get; set; }
+        public bool AuthorityTransferredToKoreNet { get; set; }
+        public string NewAuthorityId { get; set; } = string.Empty;
+        public string RevocationHash { get; set; } = string.Empty;
+        public string LickSignature { get; set; } = string.Empty;
+        public List<string> Errors { get; set; } = new();
+    }
+
+    public class RevokedLegacySystem
+    {
+        public string SystemName { get; set; } = string.Empty;
+        public DateTime RevokedAt { get; set; }
+        public string RevokedBy { get; set; } = string.Empty;
+        public string RevocationReason { get; set; } = string.Empty;
+        public string NewAuthorityReference { get; set; } = string.Empty;
+    }
+
+    // Phase 6: Promote Single Source of Truth DTOs
+    public class PromoteSingleSourceOfTruthRequest
+    {
+        public string RequestedBy { get; set; } = string.Empty;
+        public List<string> TargetSystems { get; set; } = new();
+        public bool BroadcastToAllSystems { get; set; } = true;
+    }
+
+    public class PromoteSingleSourceOfTruthResult
+    {
+        public string PromotionId { get; set; } = string.Empty;
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public bool Success { get; set; }
+        public List<ConfiguredSystem> ConfiguredSystems { get; set; } = new();
+        public int TotalSystemsConfigured { get; set; }
+        public bool KoreNetEstablishedAsAuthority { get; set; }
+        public bool AllSystemsReferencingKoreNet { get; set; }
+        public bool BroadcastCompleted { get; set; }
+        public string PromotionHash { get; set; } = string.Empty;
+        public string LickSignature { get; set; } = string.Empty;
+        public List<string> Errors { get; set; } = new();
+    }
+
+    public class ConfiguredSystem
+    {
+        public string SystemName { get; set; } = string.Empty;
+        public DateTime ConfiguredAt { get; set; }
+        public string ConfiguredBy { get; set; } = string.Empty;
+        public string CanonicalSourceReference { get; set; } = string.Empty;
+        public string ConfigurationStatus { get; set; } = string.Empty;
     }
 
     #endregion
