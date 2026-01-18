@@ -258,6 +258,26 @@ global:
     rpcPassword: korenet-bitcoin-rpc-password
     rpcHost: bitcoin-core.korenet.svc.cluster.local
     rpcPort: 8332
+# Umbrella Control Plane Configuration - All 195 Banks
+config:
+  environment: PRODUCTION
+  executionMode: LIVE
+  simulation: DISABLED
+  dryRun: DISABLED
+  rollback: DISABLED
+  externalDispatchMode: APPROVAL_REQUIRED
+  totalBanks: 195
+  bankConfigSource: "infra/helm/bank-overlays/values-all-banks.yaml"
+  banks: "AI,AAM,ABL,ACS,ATL,ABS,ACP,AIM,ABL1,ASP,ABL2,AAM1,AFS,ASP1,ACM,BOC,BOC1,BOT,BZM,BANK,BANK1,BANK2,BBL,BSS,BCI,RL,SAA,SCC,IIP,SAM,TCU,ANF,AIB,AAI,AAM2,AAM3,AAM4,AAM5,AAM6,AIS,ASI,AUT,AAB,ACM1,AIM1,AIM2,AIM3,AIL,AIL1,AFG,IM,BGI,BWA,CIF,BAS,FS,OAM,SCM,AAG,AUL,ACU,ACS1,AIG,ABA,ABA1,ABA2,ABA3,ABA4,ABA5,ABA6,AFB,AFB1,AMB,AMB1,ASB,ACB,ACB1,ACB2,AGD,ACL,ACU1,AAA,AG,AG1,ACS2,ACS3,ACS4,ASI1,ASA,AAM7,CML,CPL,SPB,SSB,SSB1,SSB2,FCL,CL,AFS1,AFG1,ACB3,ABN,ASI2,ASI3,ASL,ASI4,ACG,ACM2,AAC,ACB4,ACM3,ATC,ACH,AFC,ACM4,ACM5,AFC1,AUI,AUI1,APF,ACL1,AI1,AIB1,ACL2,ADC,ADC1,ADI,ADI1,ADI2,ADI3,ADI4,ADI5,ADI6,ADI7,ADI8,CP,SMB,SVB,STL,AAA1,ADC2,ASP2,ABL3,ACA,ACS5,ACA1,ASC,ASC1,ASI5,ASI6,ACB5,AAC1,AAC2,ASC2,AIB2,ASC3,AC,AHC,AAM8,ASP3,ASP4,ABL4,ABL5,ASL1,ABB,ABB1,AHI,AHI1,AHI2,AHI3,PSB,ABR,ABZ,ABS1,ABC,ACB6,ABM,ABB2,ABK,ABM1,ABN1,ABO,ABT,ABU,ABZ1,BBU,ACF,ADF,AII,ACP1,AIM4,AIM5,ABS2,AC1,AEB"
+  blockerClasses: "CorePostingDelay,AvailabilityHold,SpendabilityHold,VisibilitySuppression,LedgerImpairment,CreditDenialDespiteProof,ReferenceMismatch,SLAExceeded"
+  dashboardSnapshotIntervalSeconds: "300"
+  stateStallThresholdSeconds: "1800"
+  slaBreachLookbackHours: "24"
+  signingProvider: LICK
+  signingRequired: "true"
+  ledgerEventStreamUrl: "https://ledger.korenet.cloud"
+  auditStoreUrl: "https://audit.korenet.cloud"
+
 common-fabric:
   enabled: true
 kcsa:
