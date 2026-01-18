@@ -1,0 +1,63 @@
+{
+  "document_id": "ESC-ACM2-20260118_181656-50AD0B49",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ACM2",
+    "name": "ACORN CAPITAL MANAGEMENT, LLC",
+    "swift": "ACNLUS31",
+    "region": "AMERICAS_NORTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "ACORN CAPITAL MANAGEMENT, LLC Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ACORN CAPITAL MANAGEMENT, LLC Treasury",
+    "compliance": "ACORN CAPITAL MANAGEMENT, LLC Compliance",
+    "operations": "ACORN CAPITAL MANAGEMENT, LLC Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 6,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 6,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 12,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 18,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 24,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 30,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 36,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC",
+    "FED",
+    "FDIC"
+  ],
+  "lick_signature": "LICK-15FAC4AC372A959EDC8FAF035302FF96",
+  "confirmation_hash": "1cb3eff557a9ce8d4e459850b5f12c914fbdf4c3c637e765b09232f14b1c3303"
+}

@@ -1,0 +1,33 @@
+{
+  "document_id": "SA-AAM-20260118_181656-6124E8BB",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "AFRICA_SOUTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AAM",
+    "name": "ABSA ASSET MANAGEMENT (PTY) LTD",
+    "swift": "ABVSZAJJ",
+    "country": "ZA",
+    "currency": "ZAR",
+    "region": "AFRICA_SOUTH",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "RTGS/SAMOS/SASWITCH"
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Core ledger vs suspense mismatch",
+    "Visibility != posting treated as breach"
+  ],
+  "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+  "lick_signature": "LICK-EF3FF181FDCF3A2DB17E6A8AD1EA4F9D",
+  "confirmation_hash": "19cb67190ec03b5bf354df6be845762c6e8595ebe1bb9379823dc91af6ac8173"
+}

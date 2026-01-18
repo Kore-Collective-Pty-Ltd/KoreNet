@@ -1,0 +1,39 @@
+{
+  "document_id": "US-CML-20260118_181656-F06FE2BA",
+  "document_type": "BALANCE_SHEET_CREDIT_ELIGIBILITY_OVERLAY",
+  "region": "AMERICAS_NORTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "CML",
+    "name": "1492 CAPITAL MANAGEMENT, LLC",
+    "swift": "CMNLUS41",
+    "country": "US",
+    "currency": "USD",
+    "region": "AMERICAS_NORTH",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 6,
+    "settlement_rail": "FEDWIRE/ACH/CHIPS"
+  },
+  "credit_eligibility": {
+    "credit_line_backing": "ELIGIBLE",
+    "margin_requirement": "ELIGIBLE",
+    "liquidity_usage": "ELIGIBLE",
+    "collateral_posting": "ELIGIBLE",
+    "regulatory_capital": "ELIGIBLE"
+  },
+  "ambiguity_elimination": "NOTHING_BEHIND_IT_NOT_VALID",
+  "settlement_confirmation_sources": [
+    "IMAD_OMAD",
+    "FEDWIRE_CHIPS",
+    "KORENET_LEDGER"
+  ],
+  "diversion_emphasis": [
+    "Fedwire IMAD/OMAD vs direction channel blocks",
+    "Credit line backing verification"
+  ],
+  "default_action": "WITHDRAW ON SECOND BREACH",
+  "lick_signature": "LICK-D22DC5538A45C92C996B3F4C9DC136C1",
+  "confirmation_hash": "2dabb6f25edaf8de3117060697a0879f65281722e4e7c8e9884b8e95c6369d31"
+}
