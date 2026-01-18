@@ -1,0 +1,369 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Common.Fabric.Services.TreasuryCryptoPurchase;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("treasury/crypto")]
+    [Authorize]
+    public class TreasuryCryptoPurchaseController : ControllerBase
+    {
+        private readonly ILogger<TreasuryCryptoPurchaseController> _logger;
+        private readonly ITreasuryCryptoPurchaseOrchestrator _orchestrator;
+
+        public TreasuryCryptoPurchaseController(
+            ILogger<TreasuryCryptoPurchaseController> logger,
+            ITreasuryCryptoPurchaseOrchestrator orchestrator)
+        {
+            _logger = logger;
+            _orchestrator = orchestrator;
+        }
+
+        /// <summary>
+        /// Create a new Treasury Crypto Purchase Intent
+        /// Workflow: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
+        /// </summary>
+        /// <remarks>
+        /// Creates a new intent for purchasing USDT with USD from Citi NY Treasury via Fedwire
+        /// and withdrawing to an ERC20 address. Requires dual-control approval before execution.
+        /// 
+        /// Non-Negotiables:
+        /// - Amount must be exactly 25,000.00 USD
+        /// - Destination wallet must be whitelisted
+        /// - Minimum 2 distinct approvers required
+        /// - LICK signing required for approvals
+        /// - Full compliance checks (KYC/AML/Sanctions/Travel Rule)
+        /// </remarks>
+        [HttpPost("usd/intent")]
+        [ProducesResponseType(typeof(CreateTreasuryCryptoIntentResponse), 200)]
+        [ProducesResponseType(typeof(CreateTreasuryCryptoIntentResponse), 400)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        public async Task<IActionResult> CreateIntent(
+            [FromBody] CreateTreasuryCryptoIntentRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: CreateIntent request received for {Amount} USD -> {Asset} ERC20",
+                request.AmountUsd, request.Asset);
+
+            if (request == null)
+            {
+                return BadRequest(new CreateTreasuryCryptoIntentResponse
+                {
+                    Success = false,
+                    Message = "Request body is required",
+                    ErrorCode = "INVALID_REQUEST"
+                });
+            }
+
+            var response = await _orchestrator.CreateIntentAsync(request, ct);
+
+            if (!response.Success)
+            {
+                _logger.LogWarning(
+                    "TreasuryCryptoPurchase API: CreateIntent failed - {ErrorCode}: {Message}",
+                    response.ErrorCode, response.Message);
+
+                return BadRequest(response);
+            }
+
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: Intent created successfully - CorrelationId: {CorrelationId}",
+                response.CorrelationId);
+
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Approve a Treasury Crypto Purchase Intent
+        /// </summary>
+        /// <remarks>
+        /// Submits a LICK-signed approval for the specified intent.
+        /// Requires minimum 2 distinct approvers before execution can proceed.
+        /// 
+        /// Approval Requirements:
+        /// - Intent must be in APPROVAL_PENDING state
+        /// - Approver must not have already approved this intent
+        /// - LICK signature must be valid for the approval payload
+        /// </remarks>
+        [HttpPost("{correlationId}/approve")]
+        [ProducesResponseType(typeof(ApproveTreasuryCryptoIntentResponse), 200)]
+        [ProducesResponseType(typeof(ApproveTreasuryCryptoIntentResponse), 400)]
+        [ProducesResponseType(typeof(ApproveTreasuryCryptoIntentResponse), 404)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        public async Task<IActionResult> ApproveIntent(
+            [FromRoute] string correlationId,
+            [FromBody] ApproveTreasuryCryptoIntentRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: ApproveIntent request received for {CorrelationId} by {Approver}",
+                correlationId, request?.ApproverKoreId);
+
+            if (string.IsNullOrWhiteSpace(correlationId))
+            {
+                return BadRequest(new ApproveTreasuryCryptoIntentResponse
+                {
+                    Success = false,
+                    Message = "Correlation ID is required",
+                    ErrorCode = "INVALID_CORRELATION_ID"
+                });
+            }
+
+            if (request == null)
+            {
+                return BadRequest(new ApproveTreasuryCryptoIntentResponse
+                {
+                    Success = false,
+                    CorrelationId = correlationId,
+                    Message = "Request body is required",
+                    ErrorCode = "INVALID_REQUEST"
+                });
+            }
+
+            request.CorrelationId = correlationId;
+
+            if (string.IsNullOrWhiteSpace(request.ApproverKoreId))
+            {
+                return BadRequest(new ApproveTreasuryCryptoIntentResponse
+                {
+                    Success = false,
+                    CorrelationId = correlationId,
+                    Message = "Approver KoreId is required",
+                    ErrorCode = "MISSING_APPROVER"
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(request.LickSignature))
+            {
+                return BadRequest(new ApproveTreasuryCryptoIntentResponse
+                {
+                    Success = false,
+                    CorrelationId = correlationId,
+                    Message = "LICK signature is required for approval",
+                    ErrorCode = "MISSING_SIGNATURE"
+                });
+            }
+
+            var response = await _orchestrator.ApproveIntentAsync(request, ct);
+
+            if (!response.Success)
+            {
+                _logger.LogWarning(
+                    "TreasuryCryptoPurchase API: ApproveIntent failed for {CorrelationId} - {ErrorCode}: {Message}",
+                    correlationId, response.ErrorCode, response.Message);
+
+                if (response.ErrorCode == "INTENT_NOT_FOUND")
+                {
+                    return NotFound(response);
+                }
+
+                return BadRequest(response);
+            }
+
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: Approval recorded for {CorrelationId} - {Current}/{Required}",
+                correlationId, response.CurrentApprovers, response.RequiredApprovers);
+
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Execute a fully approved Treasury Crypto Purchase Intent
+        /// </summary>
+        /// <remarks>
+        /// Executes the complete workflow:
+        /// 1. Initiate Fedwire via Citi NY connector
+        /// 2. Capture IMAD immediately; poll for OMAD if available
+        /// 3. Wait for Fedwire acknowledgement and settlement
+        /// 4. Credit KoreNet internal treasury liquidity
+        /// 5. Execute MARKET BUY of USDT for 25,000 USD
+        /// 6. Withdraw USDT via ERC20 to whitelisted address
+        /// 7. Wait for on-chain confirmations (default 12)
+        /// 8. Generate immutable audit pack
+        /// 
+        /// Execution Requirements:
+        /// - Intent must be in APPROVED state (all required approvals received)
+        /// - Idempotency enforced via correlationId + idempotency key
+        /// - Exactly-once execution guaranteed
+        /// 
+        /// Failure Handling:
+        /// - If withdrawal fails after order filled: USDT retained internally
+        /// - No automatic re-wire or re-buy on failure
+        /// - Manual operator action required for retry
+        /// </remarks>
+        [HttpPost("{correlationId}/execute")]
+        [ProducesResponseType(typeof(ExecuteTreasuryCryptoIntentResponse), 200)]
+        [ProducesResponseType(typeof(ExecuteTreasuryCryptoIntentResponse), 400)]
+        [ProducesResponseType(typeof(ExecuteTreasuryCryptoIntentResponse), 404)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        public async Task<IActionResult> ExecuteIntent(
+            [FromRoute] string correlationId,
+            [FromBody] ExecuteTreasuryCryptoIntentRequest? request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: ExecuteIntent request received for {CorrelationId}",
+                correlationId);
+
+            if (string.IsNullOrWhiteSpace(correlationId))
+            {
+                return BadRequest(new ExecuteTreasuryCryptoIntentResponse
+                {
+                    Success = false,
+                    Message = "Correlation ID is required",
+                    ErrorCode = "INVALID_CORRELATION_ID"
+                });
+            }
+
+            var executeRequest = request ?? new ExecuteTreasuryCryptoIntentRequest();
+            executeRequest.CorrelationId = correlationId;
+
+            var response = await _orchestrator.ExecuteIntentAsync(executeRequest, ct);
+
+            if (!response.Success)
+            {
+                _logger.LogWarning(
+                    "TreasuryCryptoPurchase API: ExecuteIntent failed for {CorrelationId} - {ErrorCode}: {Message}",
+                    correlationId, response.ErrorCode, response.Message);
+
+                if (response.ErrorCode == "INTENT_NOT_FOUND")
+                {
+                    return NotFound(response);
+                }
+
+                return BadRequest(response);
+            }
+
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: Execution completed for {CorrelationId} - Status: {Status}, TxId: {TxId}",
+                correlationId, response.Status, response.ExecutionDetails?.TxId);
+
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Get the status of a Treasury Crypto Purchase Intent
+        /// </summary>
+        /// <remarks>
+        /// Returns the current status and execution details for the specified intent.
+        /// 
+        /// Status Flow:
+        /// INITIATED -> APPROVAL_PENDING -> APPROVED -> FEDWIRE_SUBMITTED -> 
+        /// FEDWIRE_ACKED -> SETTLED -> CREDITED -> COMPLETED
+        /// 
+        /// Execution Details Include:
+        /// - IMAD/OMAD from Fedwire
+        /// - Liquidity credit amount and timestamp
+        /// - Market order details (OrderId, FilledAmount, AvgPrice, Exchange)
+        /// - Withdrawal details (WithdrawalId, TxId, Confirmations, Gas costs)
+        /// </remarks>
+        [HttpGet("{correlationId}")]
+        [ProducesResponseType(typeof(GetTreasuryCryptoIntentStatusResponse), 200)]
+        [ProducesResponseType(typeof(GetTreasuryCryptoIntentStatusResponse), 404)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        public async Task<IActionResult> GetIntentStatus(
+            [FromRoute] string correlationId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: GetIntentStatus request received for {CorrelationId}",
+                correlationId);
+
+            if (string.IsNullOrWhiteSpace(correlationId))
+            {
+                return BadRequest(new GetTreasuryCryptoIntentStatusResponse
+                {
+                    Success = false,
+                    ErrorMessage = "Correlation ID is required",
+                    ErrorCode = "INVALID_CORRELATION_ID"
+                });
+            }
+
+            var response = await _orchestrator.GetIntentStatusAsync(correlationId, ct);
+
+            if (!response.Success)
+            {
+                _logger.LogWarning(
+                    "TreasuryCryptoPurchase API: GetIntentStatus failed for {CorrelationId} - {ErrorCode}: {Message}",
+                    correlationId, response.ErrorCode, response.ErrorMessage);
+
+                if (response.ErrorCode == "INTENT_NOT_FOUND")
+                {
+                    return NotFound(response);
+                }
+
+                return BadRequest(response);
+            }
+
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: Status retrieved for {CorrelationId} - Status: {Status}",
+                correlationId, response.Status);
+
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Get the audit trail for a Treasury Crypto Purchase Intent
+        /// </summary>
+        /// <remarks>
+        /// Returns the complete immutable audit pack for the specified intent.
+        /// 
+        /// Audit Pack Contains:
+        /// - CorrelationId + KoreID
+        /// - IMAD/OMAD from Fedwire
+        /// - OrderId from exchange
+        /// - WithdrawalId + TxId from ERC20 withdrawal
+        /// - All events with signed hashes (hash-chained for immutability)
+        /// </remarks>
+        [HttpGet("{correlationId}/audit")]
+        [ProducesResponseType(typeof(GetTreasuryCryptoIntentStatusResponse), 200)]
+        [ProducesResponseType(typeof(GetTreasuryCryptoIntentStatusResponse), 404)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        public async Task<IActionResult> GetAuditTrail(
+            [FromRoute] string correlationId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation(
+                "TreasuryCryptoPurchase API: GetAuditTrail request received for {CorrelationId}",
+                correlationId);
+
+            if (string.IsNullOrWhiteSpace(correlationId))
+            {
+                return BadRequest(new { success = false, message = "Correlation ID is required" });
+            }
+
+            var response = await _orchestrator.GetIntentStatusAsync(correlationId, ct);
+
+            if (!response.Success)
+            {
+                if (response.ErrorCode == "INTENT_NOT_FOUND")
+                {
+                    return NotFound(new { success = false, message = "Intent not found" });
+                }
+
+                return BadRequest(new { success = false, message = response.ErrorMessage });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                correlationId,
+                status = response.Status.ToString(),
+                executionDetails = response.ExecutionDetails,
+                createdAt = response.CreatedAt,
+                completedAt = response.CompletedAt
+            });
+        }
+    }
+}
