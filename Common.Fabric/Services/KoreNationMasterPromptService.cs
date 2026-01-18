@@ -113,6 +113,8 @@ namespace Common.Fabric.Services
             "FNB", "ABSA", "Capitec", "Investec", "Standard_Bank", "Nedbank",
             // International
             "JPMorgan", "ABN_AMRO", "HSBC", "HSBC_UK", "Barclays", "Deutsche_Bank", "Citibank",
+            // Switzerland & Liechtenstein
+            "UBS_Zurich", "Cantonal", "LGT",
             // Middle East & Europe
             "Emirates_NBD", "BPER_Italy", "Dubai_Islamic_Bank", "FAB", "QNB", "Emirates_Islamic_Bank",
             // East Africa - Uganda
