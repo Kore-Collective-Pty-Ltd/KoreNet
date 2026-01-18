@@ -533,4 +533,179 @@ namespace KMA.Module.Models
     }
 
     #endregion
+
+    #region Payment Models
+
+    /// <summary>
+    /// Request to pay from interim holding vault
+    /// </summary>
+    public class PayFromHoldingVaultRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string HoldingVaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string DestinationType { get; set; } = string.Empty; // bank, wallet, vault, account
+        public string DestinationId { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Result of payment from holding vault
+    /// </summary>
+    public class PayFromHoldingVaultResult
+    {
+        public bool Success { get; set; }
+        public string PaymentId { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string HoldingVaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string DestinationType { get; set; } = string.Empty;
+        public string DestinationId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime InitiatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Request to pay to a linked account (bank, wallet, or vault)
+    /// </summary>
+    public class PayToLinkedAccountRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string SourceType { get; set; } = "vault"; // vault, holding, treasury, infinity
+        public string SourceId { get; set; } = string.Empty;
+        public string LinkedAccountId { get; set; } = string.Empty;
+        public string LinkedAccountType { get; set; } = string.Empty; // bank, wallet, vault
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Result of payment to linked account
+    /// </summary>
+    public class PayToLinkedAccountResult
+    {
+        public bool Success { get; set; }
+        public string PaymentId { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string SourceType { get; set; } = string.Empty;
+        public string SourceId { get; set; } = string.Empty;
+        public string LinkedAccountId { get; set; } = string.Empty;
+        public string LinkedAccountType { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public string TraceId { get; set; } = string.Empty;
+        public DateTime InitiatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Holding vault information
+    /// </summary>
+    public class HoldingVault
+    {
+        public string HoldingVaultId { get; set; } = string.Empty;
+        public string KmaAddress { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public decimal Balance { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string SourceType { get; set; } = string.Empty; // treasury, infinity
+        public string SourceId { get; set; } = string.Empty;
+        public string Status { get; set; } = "active"; // active, released, expired
+        public DateTime CreatedAt { get; set; }
+        public DateTime? ExpiresAt { get; set; }
+        public DateTime? ReleasedAt { get; set; }
+    }
+
+    /// <summary>
+    /// Linked account information
+    /// </summary>
+    public class LinkedAccount
+    {
+        public string AccountId { get; set; } = string.Empty;
+        public string KmaAddress { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string AccountType { get; set; } = string.Empty; // bank, wallet, vault
+        public string AccountName { get; set; } = string.Empty;
+        public string Provider { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public string Status { get; set; } = "active";
+        public DateTime LinkedAt { get; set; }
+        public Dictionary<string, string> Metadata { get; set; } = new();
+    }
+
+    #endregion
+
+    #region Admin/Settings Models
+
+    /// <summary>
+    /// KMA configuration settings
+    /// </summary>
+    public class KMASettings
+    {
+        public string DefaultTreasuryId { get; set; } = "BARC-TREASURY-GBP-001";
+        public string DefaultInfinityAccountId { get; set; } = "primary";
+        public string DefaultCurrency { get; set; } = "USD";
+        public bool AutoApprovalEnabled { get; set; } = true;
+        public decimal AutoApprovalLimit { get; set; } = 10_000_000m;
+        public bool InfinityPullEnabled { get; set; } = true;
+        public bool TreasuryPullEnabled { get; set; } = true;
+        public bool CryptoConversionEnabled { get; set; } = true;
+        public bool HoldingVaultEnabled { get; set; } = true;
+        public int HoldingVaultExpiryDays { get; set; } = 30;
+        public List<string> EnabledCurrencies { get; set; } = new() { "USD", "EUR", "GBP", "ZAR", "AED", "CHF" };
+        public List<string> EnabledCryptos { get; set; } = new() { "BTC", "ETH", "USDT", "USDC", "SOL", "TRX" };
+        public List<string> EnabledExchanges { get; set; } = new() { "OKX", "Binance", "OVEX", "Coinbase", "Kraken" };
+        public ComplianceSettings Compliance { get; set; } = new();
+        public DateTime LastUpdated { get; set; }
+    }
+
+    /// <summary>
+    /// Compliance settings
+    /// </summary>
+    public class ComplianceSettings
+    {
+        public bool AMLEnabled { get; set; } = true;
+        public bool SanctionsCheckEnabled { get; set; } = true;
+        public bool TravelRuleEnabled { get; set; } = true;
+        public decimal TravelRuleThreshold { get; set; } = 1000m;
+        public bool KYCRequired { get; set; } = true;
+        public string KYCLevel { get; set; } = "enhanced";
+        public List<string> BlockedCountries { get; set; } = new();
+        public List<string> HighRiskCountries { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Admin dashboard statistics
+    /// </summary>
+    public class KMAAdminStats
+    {
+        public int TotalAddresses { get; set; }
+        public int ActiveAddresses { get; set; }
+        public int TotalLinkedAccounts { get; set; }
+        public int TotalHoldingVaults { get; set; }
+        public decimal TotalVolumeUsd { get; set; }
+        public decimal TodayVolumeUsd { get; set; }
+        public int TotalTransactions { get; set; }
+        public int TodayTransactions { get; set; }
+        public int PendingCompliance { get; set; }
+        public int FailedTransactions { get; set; }
+        public Dictionary<string, decimal> VolumeBySource { get; set; } = new();
+        public Dictionary<string, int> TransactionsByType { get; set; } = new();
+        public DateTime GeneratedAt { get; set; }
+    }
+
+    #endregion
 }
