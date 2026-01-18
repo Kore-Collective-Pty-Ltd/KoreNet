@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-ASI5-20260118_181656-E78D6F04",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "ASIA_EAST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ASI5",
+    "name": "ABERDEEN STANDARD INVESTMENTS (ASIA) LIMITED",
+    "swift": "ABFMSGS1",
+    "country": "SG",
+    "currency": "USD",
+    "region": "ASIA_EAST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "CNAPS/CIPS/RTGS"
+  },
+  "settlement_system": "SEPA",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "CNAPS finality vs customer posting",
+    "Cross-border settlement complexity"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-A5CE5CA7935C16086055319DFDC20771",
+  "confirmation_hash": "cfe19897c0bfa48825c4a17c5d2464d82c0cebd4281b4c26db31a478014cb647"
+}
