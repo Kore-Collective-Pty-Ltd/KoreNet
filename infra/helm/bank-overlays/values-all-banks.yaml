@@ -1,0 +1,844 @@
+global:
+  env: "production"
+
+banks:
+  # =====================================================
+  # SOUTH AFRICAN BANKS
+  # =====================================================
+  fnb:
+    enabled: true
+    name: "First National Bank Limited"
+    swiftCode: "FIRNZAJJ"
+    branchCode: "250655"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "HIGH"
+    slaPostingMaxHours: 6
+    earlyEscalationEnabled: true
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_INSTITUTIONAL"
+      weeklyLimit: 500000000
+      dailyLimit: 150000000
+      singleTransactionLimit: 50000000
+      multiSigThreshold: 2
+
+  capitec:
+    enabled: true
+    name: "Capitec Bank Limited"
+    swiftCode: "CABORAZJX"
+    branchCode: "470010"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "VERY_HIGH"
+    slaPostingMaxHours: 2
+    earlyEscalationEnabled: true
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "RETAIL"
+      complianceLevel: "TIER_1_RETAIL"
+      weeklyLimit: 200000000
+      dailyLimit: 50000000
+      singleTransactionLimit: 10000000
+      multiSigThreshold: 2
+
+  absa:
+    enabled: true
+    name: "ABSA Bank Limited"
+    swiftCode: "ABSAZAJJ"
+    branchCode: "632005"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 24
+    earlyEscalationEnabled: false
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_INSTITUTIONAL"
+      weeklyLimit: 500000000
+      dailyLimit: 150000000
+      singleTransactionLimit: 50000000
+      multiSigThreshold: 2
+
+  investec:
+    enabled: true
+    name: "Investec Bank Limited"
+    swiftCode: "IVESZAJJ"
+    branchCode: "580105"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "PRIVATE_BANKING"
+      complianceLevel: "TIER_1_PRIVATE"
+      weeklyLimit: 1000000000
+      dailyLimit: 300000000
+      singleTransactionLimit: 100000000
+      multiSigThreshold: 3
+
+  nedbank:
+    enabled: true
+    name: "Nedbank Limited"
+    swiftCode: "NEDSZAJJ"
+    branchCode: "198765"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_INSTITUTIONAL"
+      weeklyLimit: 500000000
+      dailyLimit: 150000000
+      singleTransactionLimit: 50000000
+      multiSigThreshold: 2
+
+  standard_bank:
+    enabled: true
+    name: "Standard Bank of South Africa Limited"
+    swiftCode: "SBZAZAJJ"
+    branchCode: "051001"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_INSTITUTIONAL"
+      weeklyLimit: 500000000
+      dailyLimit: 150000000
+      singleTransactionLimit: 50000000
+      multiSigThreshold: 2
+
+  tymebank:
+    enabled: true
+    name: "TymeBank Limited"
+    swiftCode: "TABORAZJ"
+    branchCode: "678910"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "HIGH"
+    slaPostingMaxHours: 2
+    earlyEscalationEnabled: true
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "DIGITAL_RETAIL"
+      complianceLevel: "TIER_2_DIGITAL"
+      weeklyLimit: 100000000
+      dailyLimit: 25000000
+      singleTransactionLimit: 5000000
+      multiSigThreshold: 2
+
+  discovery_bank:
+    enabled: true
+    name: "Discovery Bank Limited"
+    swiftCode: "DABORAZJ"
+    branchCode: "679000"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "HIGH"
+    slaPostingMaxHours: 2
+    earlyEscalationEnabled: true
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "DIGITAL_RETAIL"
+      complianceLevel: "TIER_2_DIGITAL"
+      weeklyLimit: 100000000
+      dailyLimit: 25000000
+      singleTransactionLimit: 5000000
+      multiSigThreshold: 2
+
+  african_bank:
+    enabled: true
+    name: "African Bank Limited"
+    swiftCode: "AFBOZAJJ"
+    branchCode: "430000"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: false
+    achEnabled: true
+    riskClass: "HIGH"
+    slaPostingMaxHours: 6
+    earlyEscalationEnabled: true
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "RETAIL"
+      complianceLevel: "TIER_2_RETAIL"
+      weeklyLimit: 50000000
+      dailyLimit: 10000000
+      singleTransactionLimit: 2000000
+      multiSigThreshold: 2
+
+  bidvest_bank:
+    enabled: true
+    name: "Bidvest Bank Limited"
+    swiftCode: "BIDVZAJJ"
+    branchCode: "462005"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "CORPORATE"
+      complianceLevel: "TIER_1_CORPORATE"
+      weeklyLimit: 300000000
+      dailyLimit: 100000000
+      singleTransactionLimit: 30000000
+      multiSigThreshold: 2
+
+  sasfin:
+    enabled: true
+    name: "Sasfin Bank Limited"
+    swiftCode: "SASFZAJJ"
+    branchCode: "683000"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "CORPORATE"
+      complianceLevel: "TIER_1_CORPORATE"
+      weeklyLimit: 200000000
+      dailyLimit: 75000000
+      singleTransactionLimit: 25000000
+      multiSigThreshold: 2
+
+  grindrod_bank:
+    enabled: true
+    name: "Grindrod Bank Limited"
+    swiftCode: "GRINZAJJ"
+    branchCode: "584000"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "CORPORATE"
+      complianceLevel: "TIER_1_CORPORATE"
+      weeklyLimit: 200000000
+      dailyLimit: 75000000
+      singleTransactionLimit: 25000000
+      multiSigThreshold: 2
+
+  mercantile_bank:
+    enabled: true
+    name: "Mercantile Bank Limited"
+    swiftCode: "MERCZAJJ"
+    branchCode: "450105"
+    country: "ZA"
+    currency: "ZAR"
+    region: "AFRICA_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "SARB"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "CORPORATE"
+      complianceLevel: "TIER_1_CORPORATE"
+      weeklyLimit: 200000000
+      dailyLimit: 75000000
+      singleTransactionLimit: 25000000
+      multiSigThreshold: 2
+
+  # =====================================================
+  # UNITED STATES BANKS
+  # =====================================================
+  jpm:
+    enabled: true
+    name: "JPMorgan Chase Bank, N.A."
+    swiftCode: "CHASUS33"
+    branchCode: "021000021"
+    country: "US"
+    currency: "USD"
+    region: "AMERICAS_NORTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 6
+    earlyEscalationEnabled: true
+    regulators:
+      - "OCC"
+      - "FED"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 5000000000
+      dailyLimit: 1500000000
+      singleTransactionLimit: 500000000
+      multiSigThreshold: 3
+
+  citibank:
+    enabled: true
+    name: "Citibank, N.A."
+    swiftCode: "CITIUS33"
+    branchCode: "021000089"
+    country: "US"
+    currency: "USD"
+    region: "AMERICAS_NORTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "HIGH"
+    slaPostingMaxHours: 24
+    earlyEscalationEnabled: false
+    regulators:
+      - "OCC"
+      - "FED"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 5000000000
+      dailyLimit: 1500000000
+      singleTransactionLimit: 500000000
+      multiSigThreshold: 3
+
+  bofa:
+    enabled: true
+    name: "Bank of America, N.A."
+    swiftCode: "BOFAUS3N"
+    branchCode: "026009593"
+    country: "US"
+    currency: "USD"
+    region: "AMERICAS_NORTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 6
+    earlyEscalationEnabled: true
+    regulators:
+      - "OCC"
+      - "FED"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 5000000000
+      dailyLimit: 1500000000
+      singleTransactionLimit: 500000000
+      multiSigThreshold: 3
+
+  wells_fargo:
+    enabled: true
+    name: "Wells Fargo Bank, N.A."
+    swiftCode: "WFBIUS6S"
+    branchCode: "121000248"
+    country: "US"
+    currency: "USD"
+    region: "AMERICAS_NORTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 6
+    earlyEscalationEnabled: true
+    regulators:
+      - "OCC"
+      - "FED"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 5000000000
+      dailyLimit: 1500000000
+      singleTransactionLimit: 500000000
+      multiSigThreshold: 3
+
+  truist:
+    enabled: true
+    name: "Truist Bank"
+    swiftCode: "SABORAZJ"
+    branchCode: "061000104"
+    country: "US"
+    currency: "USD"
+    region: "AMERICAS_NORTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "OCC"
+      - "FED"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_REGIONAL"
+      weeklyLimit: 2000000000
+      dailyLimit: 600000000
+      singleTransactionLimit: 200000000
+      multiSigThreshold: 2
+
+  # =====================================================
+  # EUROPEAN BANKS
+  # =====================================================
+  deutsche_bank:
+    enabled: true
+    name: "Deutsche Bank AG"
+    swiftCode: "DEUTDEFF"
+    branchCode: "500700"
+    country: "DE"
+    currency: "EUR"
+    region: "EUROPE_WEST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM_LOW"
+    slaPostingMaxHours: 24
+    earlyEscalationEnabled: false
+    regulators:
+      - "BaFin"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 5000000000
+      dailyLimit: 1500000000
+      singleTransactionLimit: 500000000
+      multiSigThreshold: 3
+
+  abn_amro:
+    enabled: true
+    name: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    branchCode: "ABNA"
+    country: "NL"
+    currency: "EUR"
+    region: "EUROPE_WEST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "LOW"
+    slaPostingMaxHours: 36
+    earlyEscalationEnabled: false
+    regulators:
+      - "DNB"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_REGIONAL"
+      weeklyLimit: 2000000000
+      dailyLimit: 600000000
+      singleTransactionLimit: 200000000
+      multiSigThreshold: 2
+
+  ing:
+    enabled: true
+    name: "ING Bank N.V."
+    swiftCode: "INGBNL2A"
+    branchCode: "INGB"
+    country: "NL"
+    currency: "EUR"
+    region: "EUROPE_WEST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "LOW"
+    slaPostingMaxHours: 36
+    earlyEscalationEnabled: false
+    regulators:
+      - "DNB"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 3000000000
+      dailyLimit: 900000000
+      singleTransactionLimit: 300000000
+      multiSigThreshold: 2
+
+  rabobank:
+    enabled: true
+    name: "Cooperatieve Rabobank U.A."
+    swiftCode: "RABONL2U"
+    branchCode: "RABO"
+    country: "NL"
+    currency: "EUR"
+    region: "EUROPE_WEST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "LOW"
+    slaPostingMaxHours: 36
+    earlyEscalationEnabled: false
+    regulators:
+      - "DNB"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_REGIONAL"
+      weeklyLimit: 2000000000
+      dailyLimit: 600000000
+      singleTransactionLimit: 200000000
+      multiSigThreshold: 2
+
+  bnp:
+    enabled: true
+    name: "BNP Paribas S.A."
+    swiftCode: "BNPAFRPP"
+    branchCode: "30004"
+    country: "FR"
+    currency: "EUR"
+    region: "EUROPE_WEST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM_LOW"
+    slaPostingMaxHours: 24
+    earlyEscalationEnabled: false
+    regulators:
+      - "ACPR"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 5000000000
+      dailyLimit: 1500000000
+      singleTransactionLimit: 500000000
+      multiSigThreshold: 3
+
+  bper:
+    enabled: true
+    name: "BPER Banca S.p.A."
+    swiftCode: "BPMOIT22"
+    branchCode: "05387"
+    country: "IT"
+    currency: "EUR"
+    region: "EUROPE_SOUTH"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM_LOW"
+    slaPostingMaxHours: 24
+    earlyEscalationEnabled: false
+    regulators:
+      - "BANCA_DITALIA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_REGIONAL"
+      weeklyLimit: 1000000000
+      dailyLimit: 300000000
+      singleTransactionLimit: 100000000
+      multiSigThreshold: 2
+
+  barclays:
+    enabled: true
+    name: "Barclays Bank PLC"
+    swiftCode: "BABORAZJ"
+    branchCode: "203301"
+    country: "GB"
+    currency: "GBP"
+    region: "EUROPE_WEST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 24
+    earlyEscalationEnabled: false
+    regulators:
+      - "FCA"
+      - "PRA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 5000000000
+      dailyLimit: 1500000000
+      singleTransactionLimit: 500000000
+      multiSigThreshold: 3
+
+  hsbc:
+    enabled: true
+    name: "HSBC Holdings plc"
+    swiftCode: "HSBCHKHH"
+    branchCode: "400001"
+    country: "GB"
+    currency: "GBP"
+    region: "EUROPE_WEST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM_LOW"
+    slaPostingMaxHours: 24
+    earlyEscalationEnabled: false
+    regulators:
+      - "FCA"
+      - "PRA"
+      - "HKMA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 10000000000
+      dailyLimit: 3000000000
+      singleTransactionLimit: 1000000000
+      multiSigThreshold: 3
+
+  # =====================================================
+  # ASIA / MIDDLE EAST BANKS
+  # =====================================================
+  bank_of_china:
+    enabled: true
+    name: "Bank of China Limited"
+    swiftCode: "BKCHCNBJ"
+    branchCode: "104100"
+    country: "CN"
+    currency: "CNY"
+    region: "ASIA_EAST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 24
+    earlyEscalationEnabled: false
+    regulators:
+      - "PBOC"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_GLOBAL"
+      weeklyLimit: 10000000000
+      dailyLimit: 3000000000
+      singleTransactionLimit: 1000000000
+      multiSigThreshold: 3
+
+  emirates_nbd:
+    enabled: true
+    name: "Emirates NBD Bank PJSC"
+    swiftCode: "EABORAZJ"
+    branchCode: "033"
+    country: "AE"
+    currency: "AED"
+    region: "MIDDLE_EAST"
+    rtgsEnabled: true
+    achEnabled: true
+    riskClass: "MEDIUM"
+    slaPostingMaxHours: 12
+    earlyEscalationEnabled: false
+    regulators:
+      - "CBUAE"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "INSTITUTIONAL"
+      complianceLevel: "TIER_1_REGIONAL"
+      weeklyLimit: 2000000000
+      dailyLimit: 600000000
+      singleTransactionLimit: 200000000
+      multiSigThreshold: 2
+
+  # =====================================================
+  # GLOBAL PAYMENT PROVIDERS
+  # =====================================================
+  wise:
+    enabled: true
+    name: "Wise Payments Limited"
+    swiftCode: "TRWIBEB1"
+    branchCode: "WISE"
+    country: "GB"
+    currency: "GBP"
+    region: "GLOBAL"
+    rtgsEnabled: false
+    achEnabled: true
+    riskClass: "LOW"
+    slaPostingMaxHours: 1
+    earlyEscalationEnabled: true
+    regulators:
+      - "FCA"
+      - "FSCA"
+    config:
+      apiEndpoint: "https://api.korenet.cloud"
+      vaultType: "PAYMENT_PROVIDER"
+      complianceLevel: "TIER_1_FINTECH"
+      weeklyLimit: 500000000
+      dailyLimit: 150000000
+      singleTransactionLimit: 50000000
+      multiSigThreshold: 2
+
+# Regional overlays
+regionalOverlays:
+  AFRICA_SOUTH:
+    defaultTimezone: "Africa/Johannesburg"
+    defaultCutoffTime: "16:00"
+    defaultSettlementWindow: "T+0"
+    primaryRegulators:
+      - "SARB"
+      - "FSCA"
+    supportedRails:
+      - "RTGS"
+      - "SAMOS"
+      - "SASWITCH"
+      - "EFT"
+      - "SWIFT"
+    defaultCurrency: "ZAR"
+    complianceFramework: "FIC_ACT"
+
+  AMERICAS_NORTH:
+    defaultTimezone: "America/New_York"
+    defaultCutoffTime: "17:00"
+    defaultSettlementWindow: "T+0"
+    primaryRegulators:
+      - "OCC"
+      - "FED"
+      - "FDIC"
+    supportedRails:
+      - "FEDWIRE"
+      - "ACH"
+      - "CHIPS"
+      - "SWIFT"
+    defaultCurrency: "USD"
+    complianceFramework: "BSA_AML"
+
+  EUROPE_WEST:
+    defaultTimezone: "Europe/London"
+    defaultCutoffTime: "16:00"
+    defaultSettlementWindow: "T+0"
+    primaryRegulators:
+      - "ECB"
+      - "FCA"
+      - "BaFin"
+      - "DNB"
+    supportedRails:
+      - "TARGET2"
+      - "SEPA"
+      - "CHAPS"
+      - "BACS"
+      - "FPS"
+      - "SWIFT"
+    defaultCurrency: "EUR"
+    complianceFramework: "AMLD6"
+
+  EUROPE_SOUTH:
+    defaultTimezone: "Europe/Rome"
+    defaultCutoffTime: "16:00"
+    defaultSettlementWindow: "T+0"
+    primaryRegulators:
+      - "ECB"
+      - "BANCA_DITALIA"
+    supportedRails:
+      - "TARGET2"
+      - "SEPA"
+      - "SWIFT"
+    defaultCurrency: "EUR"
+    complianceFramework: "AMLD6"
+
+  ASIA_EAST:
+    defaultTimezone: "Asia/Shanghai"
+    defaultCutoffTime: "16:00"
+    defaultSettlementWindow: "T+0"
+    primaryRegulators:
+      - "PBOC"
+      - "CBIRC"
+    supportedRails:
+      - "CNAPS"
+      - "CIPS"
+      - "SWIFT"
+    defaultCurrency: "CNY"
+    complianceFramework: "PBOC_AML"
+
+  MIDDLE_EAST:
+    defaultTimezone: "Asia/Dubai"
+    defaultCutoffTime: "14:00"
+    defaultSettlementWindow: "T+0"
+    primaryRegulators:
+      - "CBUAE"
+    supportedRails:
+      - "UAEFTS"
+      - "SWIFT"
+    defaultCurrency: "AED"
+    complianceFramework: "CBUAE_AML"
+
+  GLOBAL:
+    defaultTimezone: "UTC"
+    defaultCutoffTime: "23:59"
+    defaultSettlementWindow: "T+0"
+    primaryRegulators:
+      - "FCA"
+      - "FSCA"
+    supportedRails:
+      - "SWIFT"
+      - "SEPA"
+      - "FPS"
+      - "WISE_INSTANT"
+    defaultCurrency: "GBP"
+    complianceFramework: "MULTI_JURISDICTION"
