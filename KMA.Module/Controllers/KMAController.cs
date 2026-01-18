@@ -167,6 +167,7 @@ namespace KMA.Module.Controllers
         /// Get all money sources for a KMA address
         /// </summary>
         [HttpGet("visibility/sources/{kmaAddress}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(List<MoneySource>), 200)]
         public async Task<IActionResult> GetMoneySources(
             [FromRoute] string kmaAddress,
@@ -183,6 +184,7 @@ namespace KMA.Module.Controllers
         /// Get total balance in USD for a KMA address with breakdown by source type
         /// </summary>
         [HttpGet("visibility/total-usd/{kmaAddress}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(object), 200)]
         public async Task<IActionResult> GetTotalBalanceUsd(
             [FromRoute] string kmaAddress,
@@ -190,28 +192,50 @@ namespace KMA.Module.Controllers
         {
             _logger.LogInformation("Getting total USD balance for: {KmaAddress}", kmaAddress);
 
-            var sources = await _kmaService.GetMoneySourcesAsync(kmaAddress, ct);
-            
-            // Calculate balances by source type
-            var vaultBalance = sources.Where(s => s.SourceType == "Vault").Sum(s => s.UsdValue);
-            var infinityBalance = sources.Where(s => s.SourceType == "Infinity").Sum(s => s.UsdValue);
-            var treasuryBalance = sources.Where(s => s.SourceType == "Treasury").Sum(s => s.UsdValue);
-            var cryptoBalance = sources.Where(s => s.SourceType == "Exchange" || s.Currency == "BTC" || s.Currency == "ETH" || s.Currency == "USDT" || s.Currency == "USDC").Sum(s => s.UsdValue);
-            var bankBalance = sources.Where(s => s.SourceType == "Bank").Sum(s => s.UsdValue);
-            
-            var totalValueUsd = sources.Sum(s => s.UsdValue);
+            try
+            {
+                var sources = await _kmaService.GetMoneySourcesAsync(kmaAddress, ct);
+                
+                // Calculate balances by source type
+                var vaultBalance = sources.Where(s => s.SourceType == "Vault").Sum(s => s.UsdValue);
+                var infinityBalance = sources.Where(s => s.SourceType == "Infinity").Sum(s => s.UsdValue);
+                var treasuryBalance = sources.Where(s => s.SourceType == "Treasury").Sum(s => s.UsdValue);
+                var cryptoBalance = sources.Where(s => s.SourceType == "Exchange" || s.Currency == "BTC" || s.Currency == "ETH" || s.Currency == "USDT" || s.Currency == "USDC").Sum(s => s.UsdValue);
+                var bankBalance = sources.Where(s => s.SourceType == "Bank").Sum(s => s.UsdValue);
+                
+                var totalValueUsd = sources.Sum(s => s.UsdValue);
 
-            return Ok(new { 
-                kmaAddress, 
-                totalValueUsd, 
-                vaultBalance,
-                infinityBalance,
-                treasuryBalance,
-                cryptoBalance,
-                bankBalance,
-                sourceCount = sources.Count,
-                timestamp = DateTime.UtcNow 
-            });
+                return Ok(new { 
+                    kmaAddress, 
+                    totalValueUsd, 
+                    vaultBalance,
+                    infinityBalance,
+                    treasuryBalance,
+                    cryptoBalance,
+                    bankBalance,
+                    sourceCount = sources.Count,
+                    timestamp = DateTime.UtcNow,
+                    status = "success"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to get money sources for {KmaAddress}, returning default values", kmaAddress);
+                
+                // Return default values when external APIs fail
+                return Ok(new { 
+                    kmaAddress, 
+                    totalValueUsd = 0m, 
+                    vaultBalance = 0m,
+                    infinityBalance = 0m,
+                    treasuryBalance = 0m,
+                    cryptoBalance = 0m,
+                    bankBalance = 0m,
+                    sourceCount = 0,
+                    timestamp = DateTime.UtcNow,
+                    status = "default"
+                });
+            }
         }
 
         #endregion
@@ -513,7 +537,9 @@ namespace KMA.Module.Controllers
             var linkedAccountId = Guid.NewGuid().ToString("N")[..12].ToUpper();
             
             // Record the linked account for activity history and linked accounts list
-            var koreId = $"KORE-{request.KmaAddress.GetHashCode():X8}";
+            // Use consistent KoreId generation from email in KMA address
+            var emailPart = request.KmaAddress?.Replace("$", "").Split('@')[0] ?? "user";
+            var koreId = GenerateKoreIdFromIdentifier(emailPart + "@korecollection.co.za");
             MoneyVisibilityService.RecordLinkAccount(
                 "bank",
                 request.AccountHolder ?? request.BankName ?? "Bank Account",
@@ -556,7 +582,9 @@ namespace KMA.Module.Controllers
             var linkedWalletId = Guid.NewGuid().ToString("N")[..12].ToUpper();
             
             // Record the linked wallet for activity history and linked accounts list
-            var koreId = $"KORE-{request.KmaAddress.GetHashCode():X8}";
+            // Use consistent KoreId generation from email in KMA address
+            var emailPart = request.KmaAddress?.Replace("$", "").Split('@')[0] ?? "user";
+            var koreId = GenerateKoreIdFromIdentifier(emailPart + "@korecollection.co.za");
             MoneyVisibilityService.RecordLinkAccount(
                 "wallet",
                 request.Label ?? $"{request.WalletType} Wallet",
@@ -598,7 +626,9 @@ namespace KMA.Module.Controllers
             }
 
             // Record the linked vault for activity history and linked accounts list
-            var koreId = $"KORE-{request.KmaAddress.GetHashCode():X8}";
+            // Use consistent KoreId generation from email in KMA address
+            var emailPart = request.KmaAddress?.Replace("$", "").Split('@')[0] ?? "user";
+            var koreId = GenerateKoreIdFromIdentifier(emailPart + "@korecollection.co.za");
             MoneyVisibilityService.RecordLinkAccount(
                 "vault",
                 $"Vault {request.VaultId}",
@@ -640,7 +670,9 @@ namespace KMA.Module.Controllers
             var newVaultId = $"VAULT-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             
             // Record the created vault for activity history and linked accounts list
-            var koreId = $"KORE-{request.KmaAddress.GetHashCode():X8}";
+            // Use consistent KoreId generation from email in KMA address
+            var emailPart = request.KmaAddress?.Replace("$", "").Split('@')[0] ?? "user";
+            var koreId = GenerateKoreIdFromIdentifier(emailPart + "@korecollection.co.za");
             MoneyVisibilityService.RecordLinkAccount(
                 "vault",
                 request.VaultName,
@@ -1243,6 +1275,331 @@ namespace KMA.Module.Controllers
             }
 
             var result = await orchestrator.OrchestrateRepeat10xKoreChainAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        #endregion
+
+        #region Parallel 20 Repeat 5 Omega Celestial Sovereign Quantum Orchestration
+
+        /// <summary>
+        /// Initialize Parallel 20 Repeat 5 Omega Celestial Sovereign Quantum State
+        /// Full ecosystem cross-integration with 97+ KoreNet modules
+        /// 5 repetition cycles with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/initialize")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> InitializeParallel20Repeat5OmegaState(CancellationToken ct)
+        {
+            _logger.LogInformation("Initializing Parallel 20 Repeat 5 Omega Celestial Sovereign Quantum State");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.InitializeParallel20Repeat5OmegaStateAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 full ecosystem operation
+        /// 5 cycles x 97+ modules = 485+ module integrations per operation
+        /// Parallel 20 concurrency for all operations
+        /// </summary>
+        [HttpPost("parallel20repeat5/orchestrate")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5Ecosystem(
+            [FromBody] OmegaOrchestrationRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 ecosystem operation: {Operation}", request.Operation);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5FullEcosystemAsync(
+                request.Operation,
+                request.Parameters ?? new Dictionary<string, object>(),
+                ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get Parallel 20 Repeat 5 ecosystem status
+        /// Returns status of all 5 cycles with parallel 20 concurrency
+        /// </summary>
+        [HttpGet("parallel20repeat5/status")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5CrossEcosystemStatus), 200)]
+        public async Task<IActionResult> GetParallel20Repeat5EcosystemStatus(CancellationToken ct)
+        {
+            _logger.LogInformation("Getting Parallel 20 Repeat 5 ecosystem status");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var status = await orchestrator.GetParallel20Repeat5EcosystemStatusAsync(ct);
+            return Ok(status);
+        }
+
+        /// <summary>
+        /// Execute Parallel 20 Repeat 5 military-grade audit
+        /// 5 cycles of military audit with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/military-audit/{operationId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5MilitaryAuditResult), 200)]
+        public async Task<IActionResult> ExecuteParallel20Repeat5MilitaryAudit(
+            [FromRoute] string operationId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Executing Parallel 20 Repeat 5 military audit for operation: {OperationId}", operationId);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.ExecuteParallel20Repeat5MilitaryAuditAsync(operationId, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Verify Parallel 20 Repeat 5 transcendental compliance
+        /// 5 cycles of compliance verification with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/transcendental-compliance/{entityId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5TranscendentalResult), 200)]
+        public async Task<IActionResult> VerifyParallel20Repeat5TranscendentalCompliance(
+            [FromRoute] string entityId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Verifying Parallel 20 Repeat 5 transcendental compliance for entity: {EntityId}", entityId);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.VerifyParallel20Repeat5TranscendentalComplianceAsync(entityId, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get Parallel 20 Repeat 5 quantum mesh state
+        /// 5 cycles of quantum mesh state with parallel 20 concurrency
+        /// </summary>
+        [HttpGet("parallel20repeat5/quantum-mesh")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5QuantumMeshResult), 200)]
+        public async Task<IActionResult> GetParallel20Repeat5QuantumMeshState(CancellationToken ct)
+        {
+            _logger.LogInformation("Getting Parallel 20 Repeat 5 quantum mesh state");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.GetParallel20Repeat5QuantumMeshStateAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 blockchain escrow operations
+        /// 5 cycles of escrow smart contract integration with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/blockchain-escrow")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5BlockchainEscrow(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 blockchain escrow operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5BlockchainEscrowAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 Passport and KoreID operations
+        /// 5 cycles of identity integration with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/passport-koreid")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5PassportKoreId(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 Passport/KoreID operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5PassportKoreIdAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 PayLockx and PayBlockx operations
+        /// 5 cycles of payment integration with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/paylockx-payblockx")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5PayLockxPayBlockx(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 PayLockx/PayBlockx operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5PayLockxPayBlockxAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 KoreChain operations
+        /// 5 cycles of blockchain anchoring with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/korechain")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5KoreChain(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 KoreChain operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5KoreChainAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 KoreQuest and OneKore operations
+        /// 5 cycles of quest orchestration with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/korequest-onekore")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5KoreQuestOneKore(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 KoreQuest/OneKore operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5KoreQuestOneKoreAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 GlobalPassport operations
+        /// 5 cycles of global passport integration with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/globalpassport")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5GlobalPassport(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 GlobalPassport operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5GlobalPassportAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 KoreVault operations
+        /// 5 cycles of vault integration with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/korevault")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5KoreVault(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 KoreVault operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5KoreVaultAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Parallel 20 Repeat 5 Transcendental operations
+        /// 5 cycles of transcendental integration with parallel 20 concurrency
+        /// </summary>
+        [HttpPost("parallel20repeat5/transcendental")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Parallel20Repeat5OrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateParallel20Repeat5Transcendental(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Parallel 20 Repeat 5 Transcendental operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Parallel 20 Repeat 5 Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateParallel20Repeat5TranscendentalAsync(parameters, ct);
             return Ok(result);
         }
 
