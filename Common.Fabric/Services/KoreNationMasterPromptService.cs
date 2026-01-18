@@ -106,8 +106,12 @@ namespace Common.Fabric.Services
         public const string GBCC_AUTHORITY = "General Benjii";
         public const string GFICH_ROLE = "Clearing & Truth only (NO FUNDS)";
 
-        // Supported Banks
-        private static readonly string[] SupportedBanks = new[]
+        // FLIP SWITCH: Enable ALL banks globally (SWIFT BIC Directory)
+        // When true, any bank identifier is accepted for Go-Live notices and operations
+        public const bool ENABLE_ALL_BANKS = true;
+
+        // Explicitly Listed Banks (used as reference when ENABLE_ALL_BANKS is false)
+        private static readonly string[] ExplicitlyListedBanks = new[]
         {
             // South Africa
             "FNB", "ABSA", "Capitec", "Investec", "Standard_Bank", "Nedbank",
@@ -132,6 +136,15 @@ namespace Common.Fabric.Services
             // Digital Banks
             "Xapo", "Revolut", "Wise"
         };
+
+        // Dynamic bank support - returns all explicitly listed banks, but IsBankSupported accepts any bank when ENABLE_ALL_BANKS is true
+        private static string[] SupportedBanks => ExplicitlyListedBanks;
+
+        /// <summary>
+        /// Checks if a bank is supported for flip switch operations.
+        /// When ENABLE_ALL_BANKS is true, ALL banks (entire SWIFT BIC directory) are supported.
+        /// </summary>
+        public static bool IsBankSupported(string bankCode) => ENABLE_ALL_BANKS || ExplicitlyListedBanks.Contains(bankCode);
 
         // Ledger States
         private static readonly string[] LedgerStateProgression = new[] { "SETTLED", "POSTED", "AVAILABLE", "SPENDABLE" };
