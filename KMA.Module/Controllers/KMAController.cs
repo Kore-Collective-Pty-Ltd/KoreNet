@@ -1015,6 +1015,238 @@ namespace KMA.Module.Controllers
         }
 
         #endregion
+
+        #region Repeat 10x Omega Celestial Sovereign Quantum Orchestration Endpoints
+
+        /// <summary>
+        /// Initialize Repeat 10x Omega Celestial Sovereign Quantum State
+        /// 10 repetition cycles x 97+ modules = 970+ module integrations
+        /// Parallel 50 concurrency for all operations
+        /// </summary>
+        [HttpPost("repeat10x/initialize")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xOrchestrationResult), 200)]
+        public async Task<IActionResult> InitializeRepeat10xOmegaState(CancellationToken ct)
+        {
+            _logger.LogInformation("Initializing Repeat 10x Omega Celestial Sovereign Quantum State");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.InitializeRepeat10xOmegaStateAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Repeat 10x full ecosystem operation
+        /// 10 cycles x all modules, blockchains, rails, compliance
+        /// </summary>
+        [HttpPost("repeat10x/orchestrate")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateRepeat10xEcosystem(
+            [FromBody] OmegaOrchestrationRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Repeat 10x ecosystem operation: {Operation}", request.Operation);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateRepeat10xFullEcosystemAsync(
+                request.Operation,
+                request.Parameters ?? new Dictionary<string, object>(),
+                ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get Repeat 10x ecosystem integration status
+        /// Status across all 10 cycles
+        /// </summary>
+        [HttpGet("repeat10x/status")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xCrossEcosystemStatus), 200)]
+        public async Task<IActionResult> GetRepeat10xEcosystemStatus(CancellationToken ct)
+        {
+            _logger.LogInformation("Getting Repeat 10x ecosystem integration status");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.GetRepeat10xEcosystemStatusAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Execute Repeat 10x military-grade sovereign audit
+        /// 10 cycles of military audit verification
+        /// </summary>
+        [HttpPost("repeat10x/audit/{operationId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xMilitaryAuditResult), 200)]
+        public async Task<IActionResult> ExecuteRepeat10xMilitaryAudit(
+            string operationId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Executing Repeat 10x military audit for operation: {OperationId}", operationId);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.ExecuteRepeat10xMilitaryAuditAsync(operationId, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Verify Repeat 10x transcendental compliance
+        /// 10 cycles of compliance verification
+        /// </summary>
+        [HttpPost("repeat10x/compliance/{entityId}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xTranscendentalResult), 200)]
+        public async Task<IActionResult> VerifyRepeat10xTranscendentalCompliance(
+            string entityId,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Verifying Repeat 10x transcendental compliance for entity: {EntityId}", entityId);
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.VerifyRepeat10xTranscendentalComplianceAsync(entityId, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get Repeat 10x quantum mesh state
+        /// 10 cycles of quantum mesh synchronization
+        /// </summary>
+        [HttpGet("repeat10x/quantum-mesh")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xQuantumMeshResult), 200)]
+        public async Task<IActionResult> GetRepeat10xQuantumMeshState(CancellationToken ct)
+        {
+            _logger.LogInformation("Getting Repeat 10x quantum mesh state");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.GetRepeat10xQuantumMeshStateAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Repeat 10x blockchain escrow operation
+        /// 10 cycles x 20 blockchains = 200 blockchain integrations
+        /// </summary>
+        [HttpPost("repeat10x/blockchain-escrow")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateRepeat10xBlockchainEscrow(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Repeat 10x blockchain escrow operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateRepeat10xBlockchainEscrowAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Repeat 10x passport and KoreId operation
+        /// 10 cycles of identity orchestration
+        /// </summary>
+        [HttpPost("repeat10x/passport-koreid")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateRepeat10xPassportKoreId(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Repeat 10x passport and KoreId operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateRepeat10xPassportKoreIdAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Repeat 10x PayLockx and PayBlockx operation
+        /// 10 cycles of vault and command orchestration
+        /// </summary>
+        [HttpPost("repeat10x/paylockx-payblockx")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateRepeat10xPayLockxPayBlockx(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Repeat 10x PayLockx and PayBlockx operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateRepeat10xPayLockxPayBlockxAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Orchestrate Repeat 10x KoreChain operation
+        /// 10 cycles of blockchain anchoring
+        /// </summary>
+        [HttpPost("repeat10x/korechain")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(Repeat10xOrchestrationResult), 200)]
+        public async Task<IActionResult> OrchestrateRepeat10xKoreChain(
+            [FromBody] Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Orchestrating Repeat 10x KoreChain operation");
+
+            var orchestrator = HttpContext.RequestServices.GetService<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+            if (orchestrator == null)
+            {
+                return StatusCode(503, new { error = "Repeat 10x Omega orchestrator not available" });
+            }
+
+            var result = await orchestrator.OrchestrateRepeat10xKoreChainAsync(parameters, ct);
+            return Ok(result);
+        }
+
+        #endregion
     }
 }
 
