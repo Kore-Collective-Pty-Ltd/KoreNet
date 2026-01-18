@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-SCM-20260118_181656-F548FA1A",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPE_WEST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "SCM",
+    "name": "9STREET CAPITAL MARKETS B.V.",
+    "swift": "TAAINL21",
+    "country": "NL",
+    "currency": "EUR",
+    "region": "EUROPE_WEST",
+    "risk_class": "MEDIUM_LOW",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "TARGET2/SEPA/CHAPS/BACS/FPS"
+  },
+  "settlement_system": "TARGET2",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "TARGET2 confirmation vs internal posting",
+    "Compliance desk post-settlement blocking"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-4A25E23540BA971CDA9D0A3581813193",
+  "confirmation_hash": "d3e843f895efc8c3835c09754f1540a85da130ca164f2404ee9a0ae34e494d7c"
+}
