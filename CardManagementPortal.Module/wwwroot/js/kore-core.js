@@ -76,17 +76,23 @@ const KoreCore = (() => {
     
     /**
      * Get current authenticated user info
+     * @param {Object} options - Options for the whoAmI call
+     * @param {boolean} options.redirectOnError - Whether to redirect to login on error (default: true)
      */
-    async function whoAmI() {
+    async function whoAmI(options = {}) {
+        const { redirectOnError = true } = options;
+        
         if (currentUser) {
             return currentUser;
         }
         
         try {
-            const userData = await bffFetch('/whoami');
+            const userData = await bffFetchSafe('/whoami');
             
-            if (!userData.authenticated) {
-                window.location.href = '/login';
+            if (!userData || !userData.authenticated) {
+                if (redirectOnError) {
+                    window.location.href = '/login';
+                }
                 return null;
             }
             
@@ -96,7 +102,49 @@ const KoreCore = (() => {
             return userData;
         } catch (error) {
             console.error('WhoAmI error:', error);
-            window.location.href = '/login';
+            if (redirectOnError) {
+                window.location.href = '/login';
+            }
+            return null;
+        }
+    }
+    
+    /**
+     * Safe fetch wrapper that doesn't redirect on 401 errors
+     */
+    async function bffFetchSafe(endpoint, options = {}) {
+        const url = endpoint.startsWith('http') ? endpoint : `${BFF_BASE}${endpoint}`;
+        
+        const defaultOptions = {
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        };
+        
+        const mergedOptions = { ...defaultOptions, ...options };
+        
+        try {
+            const response = await fetch(url, mergedOptions);
+            
+            // Don't redirect on 401, just return null
+            if (response.status === 401) {
+                console.warn('Unauthorized - not redirecting');
+                return null;
+            }
+            
+            if (response.ok) {
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    return await response.json();
+                }
+                return response;
+            }
+            
+            return null;
+        } catch (error) {
+            console.error('BFF Fetch Safe Error:', error);
             return null;
         }
     }
@@ -482,6 +530,7 @@ const KoreCore = (() => {
 
     return {
         bffFetch,
+        bffFetchSafe,
         whoAmI,
         hasRole,
         hasAnyRole,
