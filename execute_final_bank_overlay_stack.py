@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
 FINAL BANK OVERLAY EXECUTION - FORCED POSTING, VISIBILITY & CREDIT ELIGIBILITY
-Version: 10.0.0
+Version: 11.0.0
 Execution Mode: PRODUCTION CLOSE-OUT
 
 This script generates the complete overlay stack for deterministic resolution of funds
 that are settled but not visible, not posted, or not credit-eligible.
+
+SUPPORTS ALL 195 BANKS FROM KORENET CONFIGMAPS.
 
 KoreNet ledger truth is CANONICAL.
 Settlement finality has already occurred.
@@ -21,6 +23,8 @@ from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, field, asdict
 from enum import Enum
 import uuid
+import yaml
+from pathlib import Path
 
 # PDF generation
 from reportlab.lib import colors
@@ -59,321 +63,268 @@ class CoreBankingSystem(Enum):
     UNKNOWN = "Unknown"
 
 
+# Regional overlay configurations - maps regions to overlay types and settings
+REGIONAL_OVERLAYS = {
+    "AFRICA_SOUTH": {
+        "overlay_type": "Customer Sub-Ledger Attribution Directive",
+        "settlement_rail": "RTGS/SAMOS/SASWITCH",
+        "regulators": ["SARB", "FSCA"],
+        "compliance_framework": "FIC_ACT",
+        "aml_requirements": ["FICA", "POCA", "FATF"],
+        "default_currency": "ZAR",
+        "timezone": "Africa/Johannesburg",
+        "cutoff_time": "16:00",
+        "diversion_emphasis": ["Core ledger vs suspense mismatch", "Visibility != posting treated as breach"],
+        "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)"
+    },
+    "AMERICAS_NORTH": {
+        "overlay_type": "Balance Sheet Eligibility & Credit Utilisation Overlay",
+        "settlement_rail": "FEDWIRE/ACH/CHIPS",
+        "regulators": ["OCC", "FED", "FDIC"],
+        "compliance_framework": "BSA_AML",
+        "aml_requirements": ["BSA", "OFAC", "FATF"],
+        "default_currency": "USD",
+        "timezone": "America/New_York",
+        "cutoff_time": "17:00",
+        "diversion_emphasis": ["Fedwire IMAD/OMAD vs direction channel blocks", "Credit line backing verification"],
+        "default_action": "WITHDRAW ON SECOND BREACH"
+    },
+    "EUROPE_WEST": {
+        "overlay_type": "TARGET2/CHAPS Finality -> Customer Posting Assertion",
+        "settlement_rail": "TARGET2/SEPA/CHAPS/BACS/FPS",
+        "regulators": ["ECB", "FCA", "BaFin", "DNB"],
+        "compliance_framework": "AMLD6",
+        "aml_requirements": ["AMLD6", "FATF", "PSD2"],
+        "default_currency": "EUR",
+        "timezone": "Europe/London",
+        "cutoff_time": "16:00",
+        "diversion_emphasis": ["TARGET2 confirmation vs internal posting", "Compliance desk post-settlement blocking"],
+        "default_action": "ESCALATE BEFORE WITHDRAWAL"
+    },
+    "ASIA_EAST": {
+        "overlay_type": "CNAPS/CIPS Finality -> Customer Posting Assertion",
+        "settlement_rail": "CNAPS/CIPS/RTGS",
+        "regulators": ["PBOC", "CBIRC", "MAS", "HKMA"],
+        "compliance_framework": "PBOC_AML",
+        "aml_requirements": ["PBOC_AML", "FATF"],
+        "default_currency": "CNY",
+        "timezone": "Asia/Shanghai",
+        "cutoff_time": "16:00",
+        "diversion_emphasis": ["CNAPS finality vs customer posting", "Cross-border settlement complexity"],
+        "default_action": "ESCALATE BEFORE WITHDRAWAL"
+    },
+    "MIDDLE_EAST": {
+        "overlay_type": "UAEFTS Finality -> Customer Posting Assertion",
+        "settlement_rail": "UAEFTS/SWIFT",
+        "regulators": ["CBUAE", "SAMA", "QCB"],
+        "compliance_framework": "CBUAE_AML",
+        "aml_requirements": ["CBUAE_AML", "FATF"],
+        "default_currency": "AED",
+        "timezone": "Asia/Dubai",
+        "cutoff_time": "14:00",
+        "diversion_emphasis": ["UAEFTS finality vs customer posting", "Regional compliance requirements"],
+        "default_action": "ESCALATE BEFORE WITHDRAWAL"
+    },
+    "GLOBAL": {
+        "overlay_type": "Multi-Rail Finality -> Customer Posting Assertion",
+        "settlement_rail": "SWIFT/SEPA/FPS/WISE_INSTANT",
+        "regulators": ["FCA", "FSCA"],
+        "compliance_framework": "MULTI_JURISDICTION",
+        "aml_requirements": ["FATF", "AMLD6", "FCA_AML"],
+        "default_currency": "GBP",
+        "timezone": "UTC",
+        "cutoff_time": "23:59",
+        "diversion_emphasis": ["Multi-rail settlement complexity", "Cross-jurisdiction posting delays"],
+        "default_action": "ESCALATE BEFORE WITHDRAWAL"
+    }
+}
+
+
 @dataclass
 class BankProfile:
+    """Bank profile for overlay generation - supports all 195 banks from configmaps."""
     code: str
     name: str
     swift: str
     country: str
-    jurisdiction: str
-    core_system: CoreBankingSystem
-    risk_class: RiskClassification
+    region: str
+    currency: str
+    risk_class: str
     sla_posting_max_hours: int
     early_escalation_enabled: bool
-    regulators: List[RegulatorType]
+    regulators: List[str]
     diversion_emphasis: List[str]
     default_action: str
     internal_responsibility_domain: str
     treasury_desk: str
     compliance_desk: str
     ops_desk: str
+    overlay_type: str
+    settlement_rail: str
+    enabled: bool = True
 
 
-# Bank profiles for all impacted banks
-BANK_PROFILES: Dict[str, BankProfile] = {
-    # South Africa Banks
-    "FNB": BankProfile(
-        code="FNB",
-        name="First National Bank",
-        swift="FIRNZAJJ",
-        country="ZA",
-        jurisdiction="South Africa",
-        core_system=CoreBankingSystem.HOGAN,
-        risk_class=RiskClassification.HIGH,
-        sla_posting_max_hours=6,
-        early_escalation_enabled=True,
-        regulators=[RegulatorType.SARB_FSCA],
-        diversion_emphasis=["Hogan suspense vs core ledger mismatch", "Visibility != posting treated as breach"],
-        default_action="IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
-        internal_responsibility_domain="FNB Treasury Operations / Core Banking Reconciliation",
-        treasury_desk="FNB Treasury Operations",
-        compliance_desk="FNB Financial Crime & Compliance",
-        ops_desk="FNB Payment Operations"
-    ),
-    "ABSA": BankProfile(
-        code="ABSA",
-        name="ABSA Bank",
-        swift="ABSAZAJJ",
-        country="ZA",
-        jurisdiction="South Africa",
-        core_system=CoreBankingSystem.SAP,
-        risk_class=RiskClassification.MEDIUM,
-        sla_posting_max_hours=24,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.SARB_FSCA],
-        diversion_emphasis=["Nostro/Vostro reconciliation delay", "Compliance queue exposure"],
-        default_action="IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)",
-        internal_responsibility_domain="ABSA Treasury Services / Nostro Reconciliation",
-        treasury_desk="ABSA Treasury Services",
-        compliance_desk="ABSA Group Compliance",
-        ops_desk="ABSA Payment Operations Centre"
-    ),
-    "CAPITEC": BankProfile(
-        code="CAPITEC",
-        name="Capitec Bank",
-        swift="CABORAZJX",
-        country="ZA",
-        jurisdiction="South Africa",
-        core_system=CoreBankingSystem.FINACLE,
-        risk_class=RiskClassification.VERY_HIGH,
-        sla_posting_max_hours=2,
-        early_escalation_enabled=True,
-        regulators=[RegulatorType.SARB_FSCA],
-        diversion_emphasis=["Retail visibility masking", "Treasury credits treated as hostile"],
-        default_action="ALWAYS EXIT ON FIRST SLA BREACH",
-        internal_responsibility_domain="Capitec Treasury / Retail Banking Operations",
-        treasury_desk="Capitec Treasury",
-        compliance_desk="Capitec Compliance",
-        ops_desk="Capitec Operations"
-    ),
-    "INVESTEC": BankProfile(
-        code="INVESTEC",
-        name="Investec Bank",
-        swift="IVESZAJJXXX",
-        country="ZA",
-        jurisdiction="South Africa",
-        core_system=CoreBankingSystem.T24,
-        risk_class=RiskClassification.MEDIUM_LOW,
-        sla_posting_max_hours=6,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.SARB_FSCA],
-        diversion_emphasis=["Private banking visibility lag", "Treasury reconciliation delay"],
-        default_action="ESCALATE BEFORE WITHDRAWAL",
-        internal_responsibility_domain="Investec Treasury / Private Banking Operations",
-        treasury_desk="Investec Treasury",
-        compliance_desk="Investec Compliance",
-        ops_desk="Investec Operations"
-    ),
-    # United States Banks
-    "JPM": BankProfile(
-        code="JPM",
-        name="JPMorgan Chase",
-        swift="CHASUS33",
-        country="US",
-        jurisdiction="United States",
-        core_system=CoreBankingSystem.HOGAN,
-        risk_class=RiskClassification.MEDIUM,
-        sla_posting_max_hours=6,
-        early_escalation_enabled=True,
-        regulators=[RegulatorType.OCC_FED],
-        diversion_emphasis=["Fedwire IMAD/OMAD vs direction channel blocks"],
-        default_action="WITHDRAW ON SECOND BREACH",
-        internal_responsibility_domain="JPM Treasury Services / Wholesale Payments",
-        treasury_desk="JPM Treasury Services",
-        compliance_desk="JPM Global Financial Crimes Compliance",
-        ops_desk="JPM Wholesale Payments Operations"
-    ),
-    "CITI": BankProfile(
-        code="CITI",
-        name="Citibank",
-        swift="CITIUS33",
-        country="US",
-        jurisdiction="United States",
-        core_system=CoreBankingSystem.FLEXCUBE,
-        risk_class=RiskClassification.HIGH,
-        sla_posting_max_hours=24,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.OCC_FED],
-        diversion_emphasis=["Trust accounting breach risk", "Provisional credit without posting"],
-        default_action="ESCALATE BEFORE WITHDRAWAL",
-        internal_responsibility_domain="Citi Treasury and Trade Solutions / Trust Operations",
-        treasury_desk="Citi Treasury and Trade Solutions",
-        compliance_desk="Citi Global Compliance",
-        ops_desk="Citi Operations and Technology"
-    ),
-    "BOFA": BankProfile(
-        code="BOFA",
-        name="Bank of America",
-        swift="BOFAUS3N",
-        country="US",
-        jurisdiction="United States",
-        core_system=CoreBankingSystem.HOGAN,
-        risk_class=RiskClassification.MEDIUM,
-        sla_posting_max_hours=12,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.OCC_FED],
-        diversion_emphasis=["ACH vs wire posting discrepancy", "Treasury ledger lag"],
-        default_action="WITHDRAW ON SECOND BREACH",
-        internal_responsibility_domain="BofA Global Transaction Services",
-        treasury_desk="BofA Global Transaction Services",
-        compliance_desk="BofA Global Compliance",
-        ops_desk="BofA Operations"
-    ),
-    "WELLS_FARGO": BankProfile(
-        code="WELLS_FARGO",
-        name="Wells Fargo",
-        swift="WFBIUS6S",
-        country="US",
-        jurisdiction="United States",
-        core_system=CoreBankingSystem.HOGAN,
-        risk_class=RiskClassification.MEDIUM,
-        sla_posting_max_hours=12,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.OCC_FED],
-        diversion_emphasis=["Commercial banking posting delay", "Treasury reconciliation lag"],
-        default_action="WITHDRAW ON SECOND BREACH",
-        internal_responsibility_domain="Wells Fargo Treasury Management",
-        treasury_desk="Wells Fargo Treasury Management",
-        compliance_desk="Wells Fargo Compliance",
-        ops_desk="Wells Fargo Operations"
-    ),
-    "TRUIST": BankProfile(
-        code="TRUIST",
-        name="Truist Bank",
-        swift="BRBTUS33",
-        country="US",
-        jurisdiction="United States",
-        core_system=CoreBankingSystem.FINACLE,
-        risk_class=RiskClassification.MEDIUM,
-        sla_posting_max_hours=12,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.OCC_FED],
-        diversion_emphasis=["Post-merger system integration lag", "Treasury visibility delay"],
-        default_action="ESCALATE BEFORE WITHDRAWAL",
-        internal_responsibility_domain="Truist Treasury Solutions",
-        treasury_desk="Truist Treasury Solutions",
-        compliance_desk="Truist Compliance",
-        ops_desk="Truist Operations"
-    ),
-    # European Banks
-    "ABN_AMRO": BankProfile(
-        code="ABN_AMRO",
-        name="ABN AMRO",
-        swift="ABNANL2A",
-        country="NL",
-        jurisdiction="European Union",
-        core_system=CoreBankingSystem.FLEXCUBE,
-        risk_class=RiskClassification.LOW,
-        sla_posting_max_hours=36,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.DNB, RegulatorType.ECB],
-        diversion_emphasis=["Management sign-off delays", "Non-hostile but slow"],
-        default_action="NO EARLY WITHDRAWAL",
-        internal_responsibility_domain="ABN AMRO Treasury / Corporate Banking",
-        treasury_desk="ABN AMRO Treasury",
-        compliance_desk="ABN AMRO Compliance",
-        ops_desk="ABN AMRO Operations"
-    ),
-    "DEUTSCHE": BankProfile(
-        code="DEUTSCHE",
-        name="Deutsche Bank",
-        swift="DEUTDEFF",
-        country="DE",
-        jurisdiction="European Union",
-        core_system=CoreBankingSystem.T24,
-        risk_class=RiskClassification.MEDIUM_LOW,
-        sla_posting_max_hours=24,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.BAFIN, RegulatorType.ECB],
-        diversion_emphasis=["TARGET2 confirmation vs internal posting", "Ops queue latency"],
-        default_action="NO WITHDRAWAL UNTIL REPEAT_BREACH",
-        internal_responsibility_domain="Deutsche Bank Treasury / Cash Management",
-        treasury_desk="Deutsche Bank Treasury",
-        compliance_desk="Deutsche Bank Compliance",
-        ops_desk="Deutsche Bank Operations"
-    ),
-    "ING": BankProfile(
-        code="ING",
-        name="ING Bank",
-        swift="INGBNL2A",
-        country="NL",
-        jurisdiction="European Union",
-        core_system=CoreBankingSystem.T24,
-        risk_class=RiskClassification.MEDIUM,
-        sla_posting_max_hours=24,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.DNB, RegulatorType.ECB],
-        diversion_emphasis=["Wholesale banking posting delay", "TARGET2 finality lag"],
-        default_action="ESCALATE BEFORE WITHDRAWAL",
-        internal_responsibility_domain="ING Wholesale Banking / Treasury",
-        treasury_desk="ING Treasury",
-        compliance_desk="ING Compliance",
-        ops_desk="ING Operations"
-    ),
-    "RABOBANK": BankProfile(
-        code="RABOBANK",
-        name="Rabobank",
-        swift="RABONL2U",
-        country="NL",
-        jurisdiction="European Union",
-        core_system=CoreBankingSystem.SAP,
-        risk_class=RiskClassification.LOW,
-        sla_posting_max_hours=36,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.DNB, RegulatorType.ECB],
-        diversion_emphasis=["Cooperative banking structure delay", "Treasury approval chain"],
-        default_action="NO EARLY WITHDRAWAL",
-        internal_responsibility_domain="Rabobank Treasury / Wholesale Banking",
-        treasury_desk="Rabobank Treasury",
-        compliance_desk="Rabobank Compliance",
-        ops_desk="Rabobank Operations"
-    ),
-    "BNP": BankProfile(
-        code="BNP",
-        name="BNP Paribas",
-        swift="BNPAFRPP",
-        country="FR",
-        jurisdiction="European Union",
-        core_system=CoreBankingSystem.T24,
-        risk_class=RiskClassification.MEDIUM,
-        sla_posting_max_hours=24,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.ECB],
-        diversion_emphasis=["Cross-border posting complexity", "TARGET2 finality vs customer posting"],
-        default_action="ESCALATE BEFORE WITHDRAWAL",
-        internal_responsibility_domain="BNP Paribas Cash Management / Treasury",
-        treasury_desk="BNP Paribas Treasury",
-        compliance_desk="BNP Paribas Compliance",
-        ops_desk="BNP Paribas Operations"
-    ),
-    "BARCLAYS": BankProfile(
-        code="BARCLAYS",
-        name="Barclays",
-        swift="BARCGB2L",
-        country="GB",
-        jurisdiction="United Kingdom",
-        core_system=CoreBankingSystem.FINACLE,
-        risk_class=RiskClassification.MEDIUM,
-        sla_posting_max_hours=24,
-        early_escalation_enabled=False,
-        regulators=[RegulatorType.FCA, RegulatorType.PRA],
-        diversion_emphasis=["CHAPS finality vs customer posting", "Compliance desk post-settlement blocking"],
-        default_action="ESCALATE BEFORE WITHDRAWAL",
-        internal_responsibility_domain="Barclays Corporate Banking / Treasury",
-        treasury_desk="Barclays Treasury",
-        compliance_desk="Barclays Compliance",
-        ops_desk="Barclays Operations"
-    ),
-    # Lawyers Trust / IOLTA / Fiduciary
-    "LAWYERS_TRUST": BankProfile(
-        code="LAWYERS_TRUST",
-        name="Lawyers Trust Account (Generic)",
-        swift="VARIOUS",
-        country="MULTI",
-        jurisdiction="Multiple",
-        core_system=CoreBankingSystem.UNKNOWN,
-        risk_class=RiskClassification.HIGH,
-        sla_posting_max_hours=4,
-        early_escalation_enabled=True,
-        regulators=[RegulatorType.SARB_FSCA, RegulatorType.OCC_FED, RegulatorType.FCA],
-        diversion_emphasis=["Fiduciary duty breach", "Notification failure as breach"],
-        default_action="IMMEDIATE ESCALATION ON ANY DELAY",
-        internal_responsibility_domain="Trust Account Administrator / Fiduciary Operations",
-        treasury_desk="Trust Account Management",
-        compliance_desk="Legal Compliance",
-        ops_desk="Trust Operations"
-    ),
-}
+def load_banks_from_configmap(config_path: str = None) -> Dict[str, BankProfile]:
+    """
+    Load all 195 banks from the KoreNet configmap YAML file.
+    
+    Args:
+        config_path: Optional path to the YAML config file. If not provided,
+                    uses the default path relative to the script location.
+    
+    Returns:
+        Dictionary mapping bank codes to BankProfile objects.
+    """
+    if config_path is None:
+        script_dir = Path(__file__).parent
+        config_path = script_dir / "infra" / "helm" / "bank-overlays" / "values-all-banks.yaml"
+    
+    config_path = Path(config_path)
+    
+    if not config_path.exists():
+        print(f"Warning: Config file not found at {config_path}, using embedded bank profiles")
+        return {}
+    
+    with open(config_path, 'r') as f:
+        config = yaml.safe_load(f)
+    
+    banks = {}
+    bank_data = config.get('bankOverlays', {}).get('banks', {})
+    
+    for bank_code, bank_info in bank_data.items():
+        region = bank_info.get('region', 'GLOBAL')
+        regional_config = REGIONAL_OVERLAYS.get(region, REGIONAL_OVERLAYS['GLOBAL'])
+        
+        risk_class = bank_info.get('riskClass', 'MEDIUM')
+        early_escalation = risk_class in ['HIGH', 'VERY_HIGH']
+        bank_name = bank_info.get('bankName', bank_code)
+        
+        profile = BankProfile(
+            code=bank_code,
+            name=bank_name,
+            swift=bank_info.get('swiftCode', ''),
+            country=bank_info.get('country', ''),
+            region=region,
+            currency=bank_info.get('currency', regional_config['default_currency']),
+            risk_class=risk_class,
+            sla_posting_max_hours=bank_info.get('slaPostingMaxHours', 24),
+            early_escalation_enabled=early_escalation,
+            regulators=regional_config['regulators'],
+            diversion_emphasis=regional_config['diversion_emphasis'],
+            default_action=regional_config['default_action'],
+            internal_responsibility_domain=f"{bank_name} Treasury Operations / Core Banking",
+            treasury_desk=f"{bank_name} Treasury",
+            compliance_desk=f"{bank_name} Compliance",
+            ops_desk=f"{bank_name} Operations",
+            overlay_type=regional_config['overlay_type'],
+            settlement_rail=regional_config['settlement_rail'],
+            enabled=bank_info.get('enabled', True)
+        )
+        banks[bank_code] = profile
+    
+    return banks
+
+
+def get_fallback_bank_profiles() -> Dict[str, BankProfile]:
+    """Fallback embedded bank profiles for critical banks when configmap is not available."""
+    return {
+        # South Africa Banks
+        "FNB": BankProfile(
+            code="FNB", name="First National Bank", swift="FIRNZAJJ", country="ZA",
+            region="AFRICA_SOUTH", currency="ZAR", risk_class="HIGH", sla_posting_max_hours=6,
+            early_escalation_enabled=True, regulators=["SARB", "FSCA"],
+            diversion_emphasis=["Hogan suspense vs core ledger mismatch", "Visibility != posting treated as breach"],
+            default_action="IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+            internal_responsibility_domain="FNB Treasury Operations / Core Banking Reconciliation",
+            treasury_desk="FNB Treasury Operations", compliance_desk="FNB Financial Crime & Compliance",
+            ops_desk="FNB Payment Operations", overlay_type="Customer Sub-Ledger Attribution Directive",
+            settlement_rail="RTGS/SAMOS/SASWITCH"
+        ),
+        "ABL": BankProfile(
+            code="ABL", name="ABSA Bank", swift="ABSAZAJJ", country="ZA",
+            region="AFRICA_SOUTH", currency="ZAR", risk_class="MEDIUM", sla_posting_max_hours=24,
+            early_escalation_enabled=False, regulators=["SARB", "FSCA"],
+            diversion_emphasis=["Nostro/Vostro reconciliation delay", "Compliance queue exposure"],
+            default_action="IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)",
+            internal_responsibility_domain="ABSA Treasury Services / Nostro Reconciliation",
+            treasury_desk="ABSA Treasury Services", compliance_desk="ABSA Group Compliance",
+            ops_desk="ABSA Payment Operations Centre", overlay_type="Customer Sub-Ledger Attribution Directive",
+            settlement_rail="RTGS/SAMOS/SASWITCH"
+        ),
+        "CPT": BankProfile(
+            code="CPT", name="Capitec Bank", swift="CABORAZJX", country="ZA",
+            region="AFRICA_SOUTH", currency="ZAR", risk_class="VERY_HIGH", sla_posting_max_hours=2,
+            early_escalation_enabled=True, regulators=["SARB", "FSCA"],
+            diversion_emphasis=["Retail visibility masking", "Treasury credits treated as hostile"],
+            default_action="ALWAYS EXIT ON FIRST SLA BREACH",
+            internal_responsibility_domain="Capitec Treasury / Retail Banking Operations",
+            treasury_desk="Capitec Treasury", compliance_desk="Capitec Compliance",
+            ops_desk="Capitec Operations", overlay_type="Customer Sub-Ledger Attribution Directive",
+            settlement_rail="RTGS/SAMOS/SASWITCH"
+        ),
+        "INV": BankProfile(
+            code="INV", name="Investec Bank", swift="IVESZAJJXXX", country="ZA",
+            region="AFRICA_SOUTH", currency="ZAR", risk_class="MEDIUM_LOW", sla_posting_max_hours=6,
+            early_escalation_enabled=False, regulators=["SARB", "FSCA"],
+            diversion_emphasis=["Private banking visibility lag", "Treasury reconciliation delay"],
+            default_action="ESCALATE BEFORE WITHDRAWAL",
+            internal_responsibility_domain="Investec Treasury / Private Banking Operations",
+            treasury_desk="Investec Treasury", compliance_desk="Investec Compliance",
+            ops_desk="Investec Operations", overlay_type="Customer Sub-Ledger Attribution Directive",
+            settlement_rail="RTGS/SAMOS/SASWITCH"
+        ),
+        # United States Banks
+        "JPM": BankProfile(
+            code="JPM", name="JPMorgan Chase", swift="CHASUS33", country="US",
+            region="AMERICAS_NORTH", currency="USD", risk_class="MEDIUM", sla_posting_max_hours=6,
+            early_escalation_enabled=True, regulators=["OCC", "FED", "FDIC"],
+            diversion_emphasis=["Fedwire IMAD/OMAD vs direction channel blocks", "Credit line backing verification"],
+            default_action="WITHDRAW ON SECOND BREACH",
+            internal_responsibility_domain="JPM Treasury Services / Wholesale Payments",
+            treasury_desk="JPM Treasury Services", compliance_desk="JPM Global Financial Crimes Compliance",
+            ops_desk="JPM Wholesale Payments Operations", overlay_type="Balance Sheet Eligibility & Credit Utilisation Overlay",
+            settlement_rail="FEDWIRE/ACH/CHIPS"
+        ),
+        "WFC": BankProfile(
+            code="WFC", name="Wells Fargo", swift="WFBIUS6S", country="US",
+            region="AMERICAS_NORTH", currency="USD", risk_class="MEDIUM", sla_posting_max_hours=12,
+            early_escalation_enabled=False, regulators=["OCC", "FED", "FDIC"],
+            diversion_emphasis=["Commercial banking posting delay", "Treasury reconciliation lag"],
+            default_action="WITHDRAW ON SECOND BREACH",
+            internal_responsibility_domain="Wells Fargo Treasury Management",
+            treasury_desk="Wells Fargo Treasury Management", compliance_desk="Wells Fargo Compliance",
+            ops_desk="Wells Fargo Operations", overlay_type="Balance Sheet Eligibility & Credit Utilisation Overlay",
+            settlement_rail="FEDWIRE/ACH/CHIPS"
+        ),
+    }
+
+
+def initialize_bank_profiles(config_path: str = None) -> Dict[str, BankProfile]:
+    """
+    Initialize bank profiles from configmap with fallback to embedded profiles.
+    
+    This function first attempts to load all 195 banks from the configmap YAML file.
+    If the configmap is not available, it falls back to embedded profiles for critical banks.
+    
+    Args:
+        config_path: Optional path to the YAML config file.
+    
+    Returns:
+        Dictionary mapping bank codes to BankProfile objects.
+    """
+    banks = load_banks_from_configmap(config_path)
+    
+    if not banks:
+        print("Using fallback embedded bank profiles")
+        banks = get_fallback_bank_profiles()
+    else:
+        print(f"Loaded {len(banks)} banks from configmap")
+    
+    return banks
+
+
+# Initialize BANK_PROFILES at module load time
+BANK_PROFILES: Dict[str, BankProfile] = initialize_bank_profiles()
 
 
 class FinalBankOverlayExecutor:
@@ -892,12 +843,13 @@ class FinalBankOverlayExecutor:
             ["Bank Name", profile.name],
             ["SWIFT Code", profile.swift],
             ["Country", profile.country],
-            ["Jurisdiction", profile.jurisdiction],
-            ["Core Banking System", profile.core_system.value],
-            ["Risk Classification", profile.risk_class.value],
+            ["Region", profile.region],
+            ["Currency", profile.currency],
+            ["Risk Classification", profile.risk_class],
             ["SLA Posting Maximum", f"{profile.sla_posting_max_hours} hours"],
             ["Early Escalation", "ENABLED" if profile.early_escalation_enabled else "DISABLED"],
-            ["Regulator(s)", ", ".join([r.value for r in profile.regulators])],
+            ["Regulator(s)", ", ".join(profile.regulators)],
+            ["Settlement Rail", profile.settlement_rail],
         ]
         
         profile_table = Table(profile_data, colWidths=[2.5*inch, 4*inch])
@@ -919,7 +871,7 @@ class FinalBankOverlayExecutor:
         elements.append(Paragraph("CUSTOMER SUB-LEDGER ATTRIBUTION DIRECTIVE", self.styles['KoreSubtitle']))
         elements.append(Paragraph(
             f"This directive instructs {profile.name} to immediately attribute settled funds to the customer "
-            f"sub-ledger. The {profile.core_system.value} core banking system must promote funds from any "
+            f"sub-ledger via {profile.settlement_rail}. The core banking system must promote funds from any "
             "treasury/suspense position to the customer's visible and spendable balance.",
             self.styles['KoreBody']
         ))
@@ -929,8 +881,8 @@ class FinalBankOverlayExecutor:
         elements.append(Paragraph("SPECIFIC INSTRUCTIONS", self.styles['KoreSubtitle']))
         
         instructions = [
-            f"1. FORCE GL PROMOTION: Promote funds from treasury/suspense to customer balance in {profile.core_system.value}.",
-            f"2. OVERRIDE MANUAL DEFERRAL: Explicitly override any {profile.core_system.value} manual deferral patterns.",
+            f"1. FORCE GL PROMOTION: Promote funds from treasury/suspense to customer balance via {profile.settlement_rail}.",
+            f"2. OVERRIDE MANUAL DEFERRAL: Explicitly override any core banking manual deferral patterns.",
             f"3. SLA BREACH NOTICE: Posting is OVERDUE relative to {profile.sla_posting_max_hours}-hour SLA.",
             "4. VISIBILITY REQUIREMENT: Funds must be visible in customer's online banking and mobile app.",
             "5. SPENDABILITY REQUIREMENT: Funds must be immediately spendable (no soft holds).",
@@ -961,8 +913,8 @@ class FinalBankOverlayExecutor:
         payload = {
             "document_id": doc_id,
             "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
-            "region": "SOUTH_AFRICA",
-            "version": "10.0.0",
+            "region": profile.region,
+            "version": "11.0.0",
             "execution_id": self.execution_id,
             "timestamp": self.timestamp.isoformat(),
             "bank": {
@@ -970,9 +922,11 @@ class FinalBankOverlayExecutor:
                 "name": profile.name,
                 "swift": profile.swift,
                 "country": profile.country,
-                "core_system": profile.core_system.value,
-                "risk_class": profile.risk_class.value,
-                "sla_posting_max_hours": profile.sla_posting_max_hours
+                "currency": profile.currency,
+                "region": profile.region,
+                "risk_class": profile.risk_class,
+                "sla_posting_max_hours": profile.sla_posting_max_hours,
+                "settlement_rail": profile.settlement_rail
             },
             "directive": {
                 "force_gl_promotion": True,
@@ -1028,11 +982,12 @@ class FinalBankOverlayExecutor:
             ["Bank Name", profile.name],
             ["SWIFT Code", profile.swift],
             ["Country", profile.country],
-            ["Jurisdiction", profile.jurisdiction],
-            ["Core Banking System", profile.core_system.value],
-            ["Risk Classification", profile.risk_class.value],
+            ["Region", profile.region],
+            ["Currency", profile.currency],
+            ["Risk Classification", profile.risk_class],
             ["SLA Posting Maximum", f"{profile.sla_posting_max_hours} hours"],
-            ["Regulator(s)", ", ".join([r.value for r in profile.regulators])],
+            ["Regulator(s)", ", ".join(profile.regulators)],
+            ["Settlement Rail", profile.settlement_rail],
         ]
         
         profile_table = Table(profile_data, colWidths=[2.5*inch, 4*inch])
@@ -1054,7 +1009,7 @@ class FinalBankOverlayExecutor:
         elements.append(Paragraph("BALANCE SHEET ELIGIBILITY CONFIRMATION", self.styles['KoreSubtitle']))
         elements.append(Paragraph(
             f"This overlay confirms that settled balances at {profile.name} are valid for balance sheet "
-            "recognition and credit utilization purposes. Settlement has occurred via Fedwire/CHIPS/ACH "
+            f"recognition and credit utilization purposes. Settlement has occurred via {profile.settlement_rail} "
             "as confirmed by IMAD/OMAD references.",
             self.styles['KoreBody']
         ))
@@ -1117,8 +1072,8 @@ class FinalBankOverlayExecutor:
         payload = {
             "document_id": doc_id,
             "document_type": "BALANCE_SHEET_CREDIT_ELIGIBILITY_OVERLAY",
-            "region": "UNITED_STATES",
-            "version": "10.0.0",
+            "region": profile.region,
+            "version": "11.0.0",
             "execution_id": self.execution_id,
             "timestamp": self.timestamp.isoformat(),
             "bank": {
@@ -1126,9 +1081,11 @@ class FinalBankOverlayExecutor:
                 "name": profile.name,
                 "swift": profile.swift,
                 "country": profile.country,
-                "core_system": profile.core_system.value,
-                "risk_class": profile.risk_class.value,
-                "sla_posting_max_hours": profile.sla_posting_max_hours
+                "currency": profile.currency,
+                "region": profile.region,
+                "risk_class": profile.risk_class,
+                "sla_posting_max_hours": profile.sla_posting_max_hours,
+                "settlement_rail": profile.settlement_rail
             },
             "credit_eligibility": {
                 "credit_line_backing": "ELIGIBLE",
@@ -1189,12 +1146,12 @@ class FinalBankOverlayExecutor:
             ["Bank Name", profile.name],
             ["SWIFT Code", profile.swift],
             ["Country", profile.country],
-            ["Jurisdiction", profile.jurisdiction],
-            ["Settlement System", settlement_system],
-            ["Core Banking System", profile.core_system.value],
-            ["Risk Classification", profile.risk_class.value],
+            ["Region", profile.region],
+            ["Currency", profile.currency],
+            ["Settlement System", profile.settlement_rail],
+            ["Risk Classification", profile.risk_class],
             ["SLA Posting Maximum", f"{profile.sla_posting_max_hours} hours"],
-            ["Regulator(s)", ", ".join([r.value for r in profile.regulators])],
+            ["Regulator(s)", ", ".join(profile.regulators)],
         ]
         
         profile_table = Table(profile_data, colWidths=[2.5*inch, 4*inch])
@@ -1262,8 +1219,8 @@ class FinalBankOverlayExecutor:
         payload = {
             "document_id": doc_id,
             "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
-            "region": "EUROPEAN_UNION" if profile.country != "GB" else "UNITED_KINGDOM",
-            "version": "10.0.0",
+            "region": profile.region,
+            "version": "11.0.0",
             "execution_id": self.execution_id,
             "timestamp": self.timestamp.isoformat(),
             "bank": {
@@ -1271,9 +1228,11 @@ class FinalBankOverlayExecutor:
                 "name": profile.name,
                 "swift": profile.swift,
                 "country": profile.country,
-                "core_system": profile.core_system.value,
-                "risk_class": profile.risk_class.value,
-                "sla_posting_max_hours": profile.sla_posting_max_hours
+                "currency": profile.currency,
+                "region": profile.region,
+                "risk_class": profile.risk_class,
+                "sla_posting_max_hours": profile.sla_posting_max_hours,
+                "settlement_rail": profile.settlement_rail
             },
             "settlement_system": settlement_system,
             "settlement_finality": {
@@ -1524,7 +1483,7 @@ class FinalBankOverlayExecutor:
             ["1", f"T+{sla}h", "Internal Operations Escalation", profile.ops_desk],
             ["2", f"T+{sla*2}h", "Treasury / Credit Escalation", profile.treasury_desk],
             ["3", f"T+{sla*3}h", "Compliance Escalation", profile.compliance_desk],
-            ["4", f"T+{sla*4}h", "Regulator Notification Readiness", ", ".join([r.value for r in profile.regulators])],
+            ["4", f"T+{sla*4}h", "Regulator Notification Readiness", ", ".join(profile.regulators)],
             ["5", f"T+{sla*5}h", "External Counsel Notice Readiness", "Legal Department"],
             ["6", f"T+{sla*6}h", "Executive Escalation", "C-Suite / Board"],
         ]
@@ -1563,13 +1522,15 @@ class FinalBankOverlayExecutor:
         payload = {
             "document_id": doc_id,
             "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
-            "version": "10.0.0",
+            "version": "11.0.0",
             "execution_id": self.execution_id,
             "timestamp": self.timestamp.isoformat(),
             "bank": {
                 "code": profile.code,
                 "name": profile.name,
-                "swift": profile.swift
+                "swift": profile.swift,
+                "region": profile.region,
+                "currency": profile.currency
             },
             "internal_responsibility_domain": profile.internal_responsibility_domain,
             "desk_responsibilities": {
@@ -1589,7 +1550,7 @@ class FinalBankOverlayExecutor:
                 {"tier": 5, "trigger_hours": sla*5, "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"},
                 {"tier": 6, "trigger_hours": sla*6, "action": "EXECUTIVE_ESCALATION"},
             ],
-            "regulators": [r.value for r in profile.regulators],
+            "regulators": profile.regulators,
             "lick_signature": self._generate_lick_signature(doc_id),
             "confirmation_hash": self._generate_confirmation_hash({"doc_id": doc_id, "bank": bank_code})
         }
@@ -1763,12 +1724,23 @@ class FinalBankOverlayExecutor:
     
     def execute(self) -> dict:
         """
-        Execute the complete overlay stack generation.
+        Execute the complete overlay stack generation for all 195 banks from configmaps.
+        
+        Banks are dynamically loaded from the configmap and routed to the appropriate
+        overlay generator based on their region:
+        - AFRICA_SOUTH -> Customer Sub-Ledger Attribution Directive
+        - AMERICAS_NORTH -> Balance Sheet Eligibility & Credit Utilisation Overlay
+        - EUROPE_WEST -> TARGET2/CHAPS Finality -> Customer Posting Assertion
+        - ASIA_EAST -> CNAPS/CIPS Finality -> Customer Posting Assertion
+        - MIDDLE_EAST -> UAEFTS Finality -> Customer Posting Assertion
+        - GLOBAL -> Multi-Rail Finality -> Customer Posting Assertion
         """
         print(f"\n{'='*80}")
         print("FINAL BANK OVERLAY EXECUTION - FORCED POSTING, VISIBILITY & CREDIT ELIGIBILITY")
+        print(f"Version: 11.0.0 - ALL 195 BANKS FROM CONFIGMAPS")
         print(f"Execution ID: {self.execution_id}")
         print(f"Timestamp: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        print(f"Total Banks Loaded: {len(BANK_PROFILES)}")
         print(f"{'='*80}\n")
         
         # PHASE 1: Universal Overlay Stack
@@ -1787,48 +1759,60 @@ class FinalBankOverlayExecutor:
         self.generate_forensic_clearance_overlay()
         print("  [DONE]")
         
-        # PHASE 2: Bank-Specific Micro-Overlays
-        print("\nPHASE 2: BANK-SPECIFIC MICRO-OVERLAYS")
+        # PHASE 2: Bank-Specific Micro-Overlays (Region-Based Routing)
+        print("\nPHASE 2: BANK-SPECIFIC MICRO-OVERLAYS (ALL 195 BANKS)")
         print("-" * 40)
         
-        # South Africa Banks
-        print("  South Africa Banks:")
-        for bank in ["FNB", "ABSA", "CAPITEC", "INVESTEC"]:
-            print(f"    Generating {bank} overlay...")
-            self.generate_south_africa_overlay(bank)
-            print(f"    [DONE]")
+        # Group banks by region for organized processing
+        banks_by_region = {}
+        for bank_code, profile in BANK_PROFILES.items():
+            if not profile.enabled:
+                continue
+            region = profile.region
+            if region not in banks_by_region:
+                banks_by_region[region] = []
+            banks_by_region[region].append(bank_code)
         
-        # United States Banks
-        print("  United States Banks:")
-        for bank in ["JPM", "CITI", "BOFA", "WELLS_FARGO", "TRUIST"]:
-            print(f"    Generating {bank} overlay...")
-            self.generate_us_overlay(bank)
-            print(f"    [DONE]")
+        # Process each region
+        region_overlay_map = {
+            "AFRICA_SOUTH": ("South Africa Banks", self.generate_south_africa_overlay),
+            "AMERICAS_NORTH": ("North America Banks", self.generate_us_overlay),
+            "EUROPE_WEST": ("European Banks", self.generate_european_overlay),
+            "ASIA_EAST": ("Asia-Pacific Banks", self.generate_european_overlay),  # Uses similar overlay format
+            "MIDDLE_EAST": ("Middle East Banks", self.generate_european_overlay),  # Uses similar overlay format
+            "GLOBAL": ("Global/Multi-Jurisdiction Banks", self.generate_fiduciary_overlay),
+        }
         
-        # European Banks
-        print("  European Banks:")
-        for bank in ["ABN_AMRO", "DEUTSCHE", "ING", "RABOBANK", "BNP", "BARCLAYS"]:
-            print(f"    Generating {bank} overlay...")
-            self.generate_european_overlay(bank)
-            print(f"    [DONE]")
-        
-        # Fiduciary Accounts
-        print("  Fiduciary Accounts:")
-        print("    Generating Lawyers Trust / IOLTA overlay...")
-        self.generate_fiduciary_overlay()
-        print("    [DONE]")
+        for region, (region_name, overlay_func) in region_overlay_map.items():
+            if region in banks_by_region:
+                bank_list = banks_by_region[region]
+                print(f"  {region_name} ({len(bank_list)} banks):")
+                for bank_code in bank_list:
+                    print(f"    Generating {bank_code} overlay...")
+                    try:
+                        if overlay_func == self.generate_fiduciary_overlay:
+                            overlay_func()  # Fiduciary overlay doesn't take bank_code
+                        else:
+                            overlay_func(bank_code)
+                    except Exception as e:
+                        print(f"    [WARNING] Error generating overlay for {bank_code}: {e}")
+                        continue
+                    print(f"    [DONE]")
         
         # PHASE 3: Human Accountability & Escalation Layer
         print("\nPHASE 3: HUMAN ACCOUNTABILITY & ESCALATION LAYER")
         print("-" * 40)
         
-        all_banks = ["FNB", "ABSA", "CAPITEC", "INVESTEC", "JPM", "CITI", "BOFA", 
-                     "WELLS_FARGO", "TRUIST", "ABN_AMRO", "DEUTSCHE", "ING", 
-                     "RABOBANK", "BNP", "BARCLAYS"]
+        all_bank_codes = [code for code, profile in BANK_PROFILES.items() if profile.enabled]
+        print(f"  Generating escalation layers for {len(all_bank_codes)} banks...")
         
-        for bank in all_banks:
-            print(f"  Generating {bank} escalation layer...")
-            self.generate_escalation_layer(bank)
+        for bank_code in all_bank_codes:
+            print(f"  Generating {bank_code} escalation layer...")
+            try:
+                self.generate_escalation_layer(bank_code)
+            except Exception as e:
+                print(f"  [WARNING] Error generating escalation for {bank_code}: {e}")
+                continue
             print(f"  [DONE]")
         
         # PHASE 5: Execution Assertion
@@ -1843,9 +1827,20 @@ class FinalBankOverlayExecutor:
         with open(results_path, 'w') as f:
             json.dump(self.results, f, indent=2)
         
+        # Generate summary by region
+        region_summary = {}
+        for bank_code, profile in BANK_PROFILES.items():
+            if profile.enabled:
+                region = profile.region
+                region_summary[region] = region_summary.get(region, 0) + 1
+        
         print(f"\n{'='*80}")
         print("EXECUTION COMPLETE")
         print(f"Output Directory: {self.output_dir}")
+        print(f"Total Banks Processed: {len(all_bank_codes)}")
+        print(f"Regional Distribution:")
+        for region, count in sorted(region_summary.items()):
+            print(f"  - {region}: {count} banks")
         print(f"Total Documents Generated: {len(self.results['universal_overlays']) + len(self.results['bank_specific_overlays']) + len(self.results['escalation_layers']) + 1}")
         print(f"{'='*80}\n")
         
