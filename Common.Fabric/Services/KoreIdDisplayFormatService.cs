@@ -35,9 +35,44 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<KoreIdPair> GenerateKoreIdAsync(string context = "system")
         {
-            // PRODUCTION: KoreID generation requires cryptographically secure random number generator
-            _logger.LogError("PRODUCTION: GenerateKoreIdAsync requires cryptographically secure random number generator");
-            throw new InvalidOperationException("KoreID generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() KoreID generation allowed in production.");
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+            
+            var now = DateTime.UtcNow;
+            var datePrefix = now.ToString("ddMMyy");
+            var typeCode = GenerateHexSegmentInternal(rng, 2);
+            var uuid = Guid.NewGuid().ToString("D").ToLowerInvariant();
+            
+            var koreId = $"{datePrefix}{typeCode}/{uuid}";
+            
+            var result = new KoreIdPair
+            {
+                DisplayFormat = koreId,
+                IdFormat = koreId,
+                GeneratedAt = now,
+                GeneratedBy = context,
+                IsValid = true
+            };
+            
+            await _auditTrail.LogAsync("KoreIdGenerated", new
+            {
+                DisplayFormat = result.DisplayFormat,
+                IdFormat = result.IdFormat,
+                Context = context,
+                Timestamp = result.GeneratedAt,
+                Source = "KoreIdDisplayFormatService.GenerateKoreIdAsync"
+            });
+            
+            _logger.LogInformation("KoreID generated: Display='{DisplayFormat}', Context='{Context}'",
+                result.DisplayFormat, context);
+            
+            return result;
+        }
+        
+        private static string GenerateHexSegmentInternal(System.Security.Cryptography.RandomNumberGenerator rng, int length)
+        {
+            var bytes = new byte[length];
+            rng.GetBytes(bytes);
+            return Convert.ToHexString(bytes).ToLowerInvariant();
         }
 
         /// <summary>
