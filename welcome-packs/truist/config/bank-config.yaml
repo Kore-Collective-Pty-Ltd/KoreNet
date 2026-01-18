@@ -1,0 +1,35 @@
+bank:
+  name: "Truist Bank"
+  swiftCode: "SABORAZJ"
+  branchCode: "061000104"
+  country: "US"
+  currency: "USD"
+  jurisdiction: "OCC"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 12
+  earlyEscalationEnabled: false
+  
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_REGIONAL"
+  weeklyLimit: 2000000000.00
+  dailyLimit: 600000000.00
+  singleTransactionLimit: 200000000.00
+  multiSigThreshold: 2
+  
+paymentRails:
+  - type: "FEDWIRE"
+    enabled: true
+  - type: "ACH"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "OCC"
+  - "FED"
+
+branding:
+  primaryColorHex: "#5C068C"
+  secondaryColorHex: "#FFFFFF"
