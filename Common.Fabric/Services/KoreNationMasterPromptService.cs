@@ -114,7 +114,7 @@ namespace Common.Fabric.Services
             // International
             "JPMorgan", "ABN_AMRO", "HSBC", "HSBC_UK", "Barclays", "Deutsche_Bank", "Citibank",
             // Middle East & Europe
-            "Emirates_NBD", "BPER_Italy",
+            "Emirates_NBD", "BPER_Italy", "Dubai_Islamic_Bank", "FAB", "QNB", "Emirates_Islamic_Bank",
             // East Africa - Uganda
             "ABSA_Uganda", "Stanbic_Uganda", "Equity_Uganda", "Exim_Uganda", "Diamond_Trust_Uganda", "ABC_Uganda",
             // East Africa - Kenya
