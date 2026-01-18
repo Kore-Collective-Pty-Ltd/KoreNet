@@ -122,7 +122,7 @@ namespace Common.Fabric.Services
             // West Africa - Ghana
             "ABSA_Ghana", "Stanbic_Ghana",
             // Digital Banks
-            "Xapo", "Revolut"
+            "Xapo", "Revolut", "Wise"
         };
 
         // Ledger States
