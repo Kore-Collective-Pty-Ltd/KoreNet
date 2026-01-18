@@ -1,0 +1,659 @@
+using System;
+using System.Net.Http;
+using System.Numerics;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+namespace Common.Fabric.Services.TreasuryCryptoPurchase
+{
+    public class Erc20WithdrawalService : IErc20WithdrawalService
+    {
+        private readonly ILogger<Erc20WithdrawalService> _logger;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILickSigner _lickSigner;
+        private readonly IConfiguration _configuration;
+        private readonly HttpClient _httpClient;
+        private readonly SecretClient _secretClient;
+
+        private readonly string _withdrawalApiBaseUrl;
+        private readonly string _ethereumNodeUrl;
+        private readonly string _usdtContractAddress;
+
+        public Erc20WithdrawalService(
+            ILogger<Erc20WithdrawalService> logger,
+            IAuditTrail auditTrail,
+            ILickSigner lickSigner,
+            IConfiguration configuration,
+            IHttpClientFactory httpClientFactory)
+        {
+            _logger = logger;
+            _auditTrail = auditTrail;
+            _lickSigner = lickSigner;
+            _configuration = configuration;
+            _httpClient = httpClientFactory.CreateClient("Erc20Withdrawal");
+
+            _withdrawalApiBaseUrl = configuration["KoreWithdrawal:ApiBaseUrl"]
+                ?? "https://withdrawal.korenet.cloud/api/v1";
+            _ethereumNodeUrl = configuration["Ethereum:NodeUrl"]
+                ?? "https://rpc.ankr.com/eth";
+            _usdtContractAddress = configuration["Ethereum:UsdtContractAddress"]
+                ?? "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+
+            var keyVaultName = configuration["Azure:KeyVault:Name"] ?? "koreconfigsa";
+            var keyVaultUri = new Uri($"https://{keyVaultName}.vault.azure.net/");
+            _secretClient = new SecretClient(keyVaultUri, new DefaultAzureCredential());
+        }
+
+        public Erc20AddressValidationResult ValidateErc20Address(string address)
+        {
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                return new Erc20AddressValidationResult
+                {
+                    IsValid = false,
+                    ErrorMessage = "Address is required"
+                };
+            }
+
+            var startsWithOx = address.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
+            var correctLength = address.Length == 42;
+            var validHex = Regex.IsMatch(address, "^0x[a-fA-F0-9]{40}$");
+
+            if (!startsWithOx)
+            {
+                return new Erc20AddressValidationResult
+                {
+                    IsValid = false,
+                    StartsWithOx = false,
+                    CorrectLength = correctLength,
+                    ErrorMessage = "Address must start with '0x'"
+                };
+            }
+
+            if (!correctLength)
+            {
+                return new Erc20AddressValidationResult
+                {
+                    IsValid = false,
+                    StartsWithOx = true,
+                    CorrectLength = false,
+                    ErrorMessage = "Address must be exactly 42 characters"
+                };
+            }
+
+            if (!validHex)
+            {
+                return new Erc20AddressValidationResult
+                {
+                    IsValid = false,
+                    StartsWithOx = true,
+                    CorrectLength = true,
+                    ErrorMessage = "Address contains invalid characters"
+                };
+            }
+
+            var checksumValid = ValidateEip55Checksum(address);
+            var normalizedAddress = ToChecksumAddress(address);
+
+            return new Erc20AddressValidationResult
+            {
+                IsValid = true,
+                StartsWithOx = true,
+                CorrectLength = true,
+                ChecksumValid = checksumValid,
+                NormalizedAddress = normalizedAddress
+            };
+        }
+
+        public async Task<GasEstimateResult> EstimateGasAsync(
+            string asset,
+            decimal amount,
+            string destinationAddress,
+            string gasStrategy,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "ERC20: Estimating gas for {Amount} {Asset} to {Destination}, Strategy: {Strategy}",
+                    amount, asset, destinationAddress, gasStrategy);
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var requestPayload = new
+                {
+                    asset,
+                    amount = amount.ToString("F8"),
+                    destinationAddress,
+                    gasStrategy,
+                    contractAddress = _usdtContractAddress,
+                    timestamp
+                };
+
+                var jsonPayload = JsonSerializer.Serialize(requestPayload, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    WriteIndented = false
+                });
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_withdrawalApiBaseUrl}/gas/estimate");
+                httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
+                httpRequest.Headers.Add("X-LICK-SIG", _lickSigner.Sign(jsonPayload, timestamp));
+                httpRequest.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return new GasEstimateResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"Gas estimation failed: {response.StatusCode}"
+                    };
+                }
+
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                var gasPriceGwei = responseJson.TryGetProperty("gasPriceGwei", out var gasPriceProp)
+                    ? gasPriceProp.GetDecimal()
+                    : 30m;
+                var gasLimit = responseJson.TryGetProperty("gasLimit", out var gasLimitProp)
+                    ? gasLimitProp.GetInt32()
+                    : 65000;
+                var estimatedGasUsd = responseJson.TryGetProperty("estimatedGasUsd", out var gasUsdProp)
+                    ? gasUsdProp.GetDecimal()
+                    : 5m;
+                var gasTier = responseJson.TryGetProperty("gasTier", out var tierProp)
+                    ? tierProp.GetString()
+                    : gasStrategy;
+
+                return new GasEstimateResult
+                {
+                    Success = true,
+                    EstimatedGasUsd = estimatedGasUsd,
+                    GasPriceGwei = gasPriceGwei,
+                    GasLimit = gasLimit,
+                    GasTier = gasTier ?? "standard"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: Error estimating gas");
+
+                return new GasEstimateResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<Erc20WithdrawalResponse> ExecuteWithdrawalAsync(
+            Erc20WithdrawalRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "ERC20: Executing withdrawal of {Amount} {Asset} to {Destination} for {CorrelationId}",
+                    request.Amount, request.Asset, request.DestinationAddress, request.CorrelationId);
+
+                await _auditTrail.LogAsync("ERC20.WithdrawalStarted", new
+                {
+                    request.CorrelationId,
+                    request.Asset,
+                    request.Amount,
+                    request.DestinationAddress,
+                    request.GasStrategy,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var addressValidation = ValidateErc20Address(request.DestinationAddress);
+                if (!addressValidation.IsValid)
+                {
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = addressValidation.ErrorMessage,
+                        ErrorCode = "INVALID_ADDRESS"
+                    };
+                }
+
+                var gasEstimate = await EstimateGasAsync(
+                    request.Asset, request.Amount, request.DestinationAddress, request.GasStrategy, ct);
+
+                if (!gasEstimate.Success)
+                {
+                    _logger.LogWarning("ERC20: Gas estimation failed, using defaults");
+                }
+
+                var hotWalletKey = await GetSecretAsync("KORENET-HOT-WALLET-KEY", ct);
+                var exchangeApiKey = await GetSecretAsync("OKX-API-KEY", ct);
+                var exchangeSecret = await GetSecretAsync("OKX-SECRET-KEY", ct);
+                var exchangePassphrase = await GetSecretAsync("OKX-PASSPHRASE", ct);
+
+                if (string.IsNullOrEmpty(exchangeApiKey) || string.IsNullOrEmpty(exchangeSecret))
+                {
+                    throw new InvalidOperationException(
+                        "PRODUCTION ERROR: Exchange withdrawal credentials not configured in Azure Key Vault. " +
+                        "Configure OKX-API-KEY, OKX-SECRET-KEY, and OKX-PASSPHRASE in koreconfigsa vault.");
+                }
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var requestPayload = new
+                {
+                    asset = request.Asset,
+                    network = request.Network,
+                    amount = request.Amount.ToString("F8"),
+                    destinationAddress = addressValidation.NormalizedAddress,
+                    gasStrategy = request.GasStrategy,
+                    gasPriceGwei = gasEstimate.GasPriceGwei,
+                    gasLimit = gasEstimate.GasLimit,
+                    requiredConfirmations = request.RequiredConfirmations,
+                    correlationId = request.CorrelationId,
+                    idempotencyKey = request.IdempotencyKey,
+                    contractAddress = _usdtContractAddress,
+                    timestamp
+                };
+
+                var jsonPayload = JsonSerializer.Serialize(requestPayload, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    WriteIndented = false
+                });
+
+                var signature = GenerateOkxSignature(jsonPayload, exchangeSecret, timestamp);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_withdrawalApiBaseUrl}/withdraw/erc20");
+                httpRequest.Headers.Add("OK-ACCESS-KEY", exchangeApiKey);
+                httpRequest.Headers.Add("OK-ACCESS-SIGN", signature);
+                httpRequest.Headers.Add("OK-ACCESS-TIMESTAMP", timestamp.ToString());
+                httpRequest.Headers.Add("OK-ACCESS-PASSPHRASE", exchangePassphrase);
+                httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
+                httpRequest.Headers.Add("X-LICK-SIG", _lickSigner.Sign(jsonPayload, timestamp));
+                httpRequest.Headers.Add("X-Sentinel-Trace", $"ERC20-WDR-{request.CorrelationId}");
+                httpRequest.Headers.Add("Idempotency-Key", request.IdempotencyKey);
+                httpRequest.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                _logger.LogInformation(
+                    "ERC20: Sending withdrawal request for {CorrelationId}",
+                    request.CorrelationId);
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "ERC20: Withdrawal failed for {CorrelationId}: {Response}",
+                        request.CorrelationId, responseContent);
+
+                    await _auditTrail.LogAsync("ERC20.WithdrawalFailed", new
+                    {
+                        request.CorrelationId,
+                        statusCode = (int)response.StatusCode,
+                        responseContent,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = $"Withdrawal failed: {response.StatusCode} - {responseContent}",
+                        ErrorCode = $"WITHDRAWAL_{(int)response.StatusCode}",
+                        RawResponse = responseContent
+                    };
+                }
+
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                var withdrawalId = responseJson.TryGetProperty("withdrawalId", out var wdIdProp)
+                    ? wdIdProp.GetString()
+                    : responseJson.TryGetProperty("wdId", out var wdProp)
+                        ? wdProp.GetString()
+                        : Guid.NewGuid().ToString("N");
+
+                var txId = responseJson.TryGetProperty("txId", out var txIdProp)
+                    ? txIdProp.GetString()
+                    : responseJson.TryGetProperty("transactionHash", out var txHashProp)
+                        ? txHashProp.GetString()
+                        : null;
+
+                var status = responseJson.TryGetProperty("status", out var statusProp)
+                    ? statusProp.GetString()
+                    : "SUBMITTED";
+
+                var withdrawalStatus = status?.ToUpperInvariant() switch
+                {
+                    "SUBMITTED" or "PENDING" => CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED,
+                    "TXID_ASSIGNED" or "PROCESSING" => CryptoWithdrawalStatus.TXID_ASSIGNED,
+                    "CONFIRMED" => CryptoWithdrawalStatus.CONFIRMED_ONCHAIN,
+                    "COMPLETE" or "SUCCESS" => CryptoWithdrawalStatus.COMPLETE,
+                    "FAILED" or "REJECTED" => CryptoWithdrawalStatus.FAILED,
+                    _ => CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED
+                };
+
+                if (!string.IsNullOrEmpty(txId))
+                {
+                    withdrawalStatus = CryptoWithdrawalStatus.TXID_ASSIGNED;
+                }
+
+                var actualGasUsd = responseJson.TryGetProperty("fee", out var feeProp)
+                    ? feeProp.GetDecimal()
+                    : gasEstimate.EstimatedGasUsd;
+
+                await _auditTrail.LogAsync("ERC20.WithdrawalSubmitted", new
+                {
+                    request.CorrelationId,
+                    withdrawalId,
+                    txId,
+                    status = withdrawalStatus.ToString(),
+                    estimatedGasUsd = gasEstimate.EstimatedGasUsd,
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation(
+                    "ERC20: Withdrawal submitted for {CorrelationId}, WithdrawalId: {WithdrawalId}, TxId: {TxId}",
+                    request.CorrelationId, withdrawalId, txId ?? "pending");
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = true,
+                    WithdrawalId = withdrawalId,
+                    TxId = txId,
+                    Status = withdrawalStatus,
+                    EstimatedGasUsd = gasEstimate.EstimatedGasUsd,
+                    ActualGasUsd = actualGasUsd,
+                    GasPriceGwei = gasEstimate.GasPriceGwei,
+                    GasLimit = gasEstimate.GasLimit,
+                    Confirmations = 0,
+                    TxIdAssignedAt = !string.IsNullOrEmpty(txId) ? DateTime.UtcNow : null,
+                    RawResponse = responseContent
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: Error executing withdrawal for {CorrelationId}",
+                    request.CorrelationId);
+
+                await _auditTrail.LogAsync("ERC20.WithdrawalError", new
+                {
+                    request.CorrelationId,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = false,
+                    Status = CryptoWithdrawalStatus.FAILED,
+                    ErrorMessage = ex.Message,
+                    ErrorCode = "WITHDRAWAL_EXCEPTION"
+                };
+            }
+        }
+
+        public async Task<Erc20ConfirmationResult> WaitForConfirmationsAsync(
+            string txId,
+            int requiredConfirmations,
+            TimeSpan timeout,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation(
+                "ERC20: Waiting for {Required} confirmations for TxId: {TxId}",
+                requiredConfirmations, txId);
+
+            var startTime = DateTime.UtcNow;
+            var pollInterval = TimeSpan.FromSeconds(15);
+
+            while (DateTime.UtcNow - startTime < timeout)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                var status = await GetTransactionStatusAsync(txId, ct);
+
+                if (status.Confirmations >= requiredConfirmations)
+                {
+                    _logger.LogInformation(
+                        "ERC20: Required confirmations reached for TxId: {TxId}, Confirmations: {Confirmations}",
+                        txId, status.Confirmations);
+
+                    return new Erc20ConfirmationResult
+                    {
+                        Success = true,
+                        TxId = txId,
+                        Confirmations = status.Confirmations,
+                        BlockNumber = status.BlockNumber,
+                        BlockHash = status.BlockHash,
+                        ActualGasUsd = status.ActualGasUsd,
+                        ConfirmedAt = DateTime.UtcNow
+                    };
+                }
+
+                if (status.Status == "FAILED" || status.Status == "REVERTED")
+                {
+                    _logger.LogWarning(
+                        "ERC20: Transaction failed for TxId: {TxId}, Status: {Status}",
+                        txId, status.Status);
+
+                    return new Erc20ConfirmationResult
+                    {
+                        Success = false,
+                        TxId = txId,
+                        Confirmations = status.Confirmations,
+                        ErrorMessage = status.ErrorMessage ?? "Transaction failed or reverted"
+                    };
+                }
+
+                _logger.LogDebug(
+                    "ERC20: Current confirmations for TxId: {TxId}: {Current}/{Required}",
+                    txId, status.Confirmations, requiredConfirmations);
+
+                await Task.Delay(pollInterval, ct);
+            }
+
+            _logger.LogWarning(
+                "ERC20: Confirmation timeout for TxId: {TxId}",
+                txId);
+
+            var finalStatus = await GetTransactionStatusAsync(txId, ct);
+
+            return new Erc20ConfirmationResult
+            {
+                Success = finalStatus.Confirmations > 0,
+                TxId = txId,
+                Confirmations = finalStatus.Confirmations,
+                BlockNumber = finalStatus.BlockNumber,
+                BlockHash = finalStatus.BlockHash,
+                ActualGasUsd = finalStatus.ActualGasUsd,
+                ConfirmedAt = finalStatus.Confirmations > 0 ? DateTime.UtcNow : null,
+                ErrorMessage = finalStatus.Confirmations < requiredConfirmations
+                    ? $"Timeout: Only {finalStatus.Confirmations}/{requiredConfirmations} confirmations"
+                    : null
+            };
+        }
+
+        public async Task<Erc20TransactionStatus> GetTransactionStatusAsync(
+            string txId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Get,
+                    $"{_withdrawalApiBaseUrl}/transaction/{txId}/status");
+                httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
+                httpRequest.Headers.Add("X-LICK-SIG", _lickSigner.Sign(txId, timestamp));
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return new Erc20TransactionStatus
+                    {
+                        Success = false,
+                        TxId = txId,
+                        Status = "UNKNOWN",
+                        ErrorMessage = $"Status check failed: {response.StatusCode}"
+                    };
+                }
+
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                var status = responseJson.TryGetProperty("status", out var statusProp)
+                    ? statusProp.GetString()
+                    : "PENDING";
+                var confirmations = responseJson.TryGetProperty("confirmations", out var confProp)
+                    ? confProp.GetInt32()
+                    : 0;
+                var blockNumber = responseJson.TryGetProperty("blockNumber", out var blockNumProp)
+                    ? blockNumProp.GetInt64()
+                    : (long?)null;
+                var blockHash = responseJson.TryGetProperty("blockHash", out var blockHashProp)
+                    ? blockHashProp.GetString()
+                    : null;
+                var gasUsed = responseJson.TryGetProperty("gasUsed", out var gasUsedProp)
+                    ? gasUsedProp.GetDecimal()
+                    : (decimal?)null;
+                var gasPrice = responseJson.TryGetProperty("gasPrice", out var gasPriceProp)
+                    ? gasPriceProp.GetDecimal()
+                    : (decimal?)null;
+                var actualGasUsd = responseJson.TryGetProperty("actualGasUsd", out var gasUsdProp)
+                    ? gasUsdProp.GetDecimal()
+                    : (decimal?)null;
+
+                return new Erc20TransactionStatus
+                {
+                    Success = true,
+                    TxId = txId,
+                    Status = status ?? "PENDING",
+                    Confirmations = confirmations,
+                    BlockNumber = blockNumber,
+                    BlockHash = blockHash,
+                    GasUsed = gasUsed,
+                    GasPrice = gasPrice,
+                    ActualGasUsd = actualGasUsd
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: Error getting transaction status for TxId: {TxId}", txId);
+
+                return new Erc20TransactionStatus
+                {
+                    Success = false,
+                    TxId = txId,
+                    Status = "ERROR",
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        private bool ValidateEip55Checksum(string address)
+        {
+            if (!address.StartsWith("0x") || address.Length != 42)
+                return false;
+
+            var addressLower = address[2..].ToLowerInvariant();
+            var addressHash = ComputeKeccak256Hash(addressLower);
+
+            for (int i = 0; i < 40; i++)
+            {
+                var hashChar = addressHash[i];
+                var addressChar = address[i + 2];
+
+                if (int.TryParse(hashChar.ToString(), System.Globalization.NumberStyles.HexNumber, null, out int hashValue))
+                {
+                    if (hashValue >= 8)
+                    {
+                        if (char.IsLetter(addressChar) && char.IsLower(addressChar))
+                            return false;
+                    }
+                    else
+                    {
+                        if (char.IsLetter(addressChar) && char.IsUpper(addressChar))
+                            return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private string ToChecksumAddress(string address)
+        {
+            var addressLower = address[2..].ToLowerInvariant();
+            var addressHash = ComputeKeccak256Hash(addressLower);
+
+            var result = new StringBuilder("0x");
+
+            for (int i = 0; i < 40; i++)
+            {
+                var hashChar = addressHash[i];
+                var addressChar = addressLower[i];
+
+                if (int.TryParse(hashChar.ToString(), System.Globalization.NumberStyles.HexNumber, null, out int hashValue))
+                {
+                    if (hashValue >= 8 && char.IsLetter(addressChar))
+                    {
+                        result.Append(char.ToUpperInvariant(addressChar));
+                    }
+                    else
+                    {
+                        result.Append(addressChar);
+                    }
+                }
+                else
+                {
+                    result.Append(addressChar);
+                }
+            }
+
+            return result.ToString();
+        }
+
+        private string ComputeKeccak256Hash(string input)
+        {
+            var inputBytes = Encoding.UTF8.GetBytes(input);
+            using var sha3 = SHA256.Create();
+            var hashBytes = sha3.ComputeHash(inputBytes);
+            return Convert.ToHexString(hashBytes).ToLowerInvariant();
+        }
+
+        private async Task<string?> GetSecretAsync(string secretName, CancellationToken ct)
+        {
+            try
+            {
+                var secret = await _secretClient.GetSecretAsync(secretName, cancellationToken: ct);
+                return secret.Value.Value;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "ERC20: Failed to retrieve secret {SecretName}", secretName);
+                return null;
+            }
+        }
+
+        private string GenerateOkxSignature(string payload, string secret, long timestamp)
+        {
+            var dataToSign = $"{timestamp}POST/api/v5/asset/withdrawal{payload}";
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign));
+            return Convert.ToBase64String(hash);
+        }
+    }
+}
