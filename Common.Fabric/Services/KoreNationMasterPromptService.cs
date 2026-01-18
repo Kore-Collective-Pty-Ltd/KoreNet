@@ -113,6 +113,12 @@ namespace Common.Fabric.Services
             "FNB", "ABSA", "Capitec", "Investec", "Standard_Bank", "Nedbank",
             // International
             "JPMorgan", "ABN_AMRO", "HSBC", "HSBC_UK", "Barclays", "Deutsche_Bank", "Citibank",
+            // North America - USA
+            "Wells_Fargo", "Navy_Federal",
+            // North America - Canada
+            "CIBC", "Royal_Bank_of_Canada", "Bank_of_Canada", "Bank_of_Montreal",
+            // Georgia
+            "TBC_Bank",
             // Switzerland & Liechtenstein
             "UBS_Zurich", "Cantonal", "LGT",
             // Middle East & Europe
