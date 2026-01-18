@@ -114,7 +114,7 @@ namespace Common.Fabric.Services
             // International
             "JPMorgan", "ABN_AMRO", "HSBC", "HSBC_UK", "Barclays", "Deutsche_Bank", "Citibank",
             // North America - USA
-            "Wells_Fargo", "Navy_Federal", "Circle_One",
+            "Wells_Fargo", "Navy_Federal", "Central_One",
             // North America - Canada
             "CIBC", "Royal_Bank_of_Canada", "Bank_of_Canada", "Bank_of_Montreal",
             // Georgia
