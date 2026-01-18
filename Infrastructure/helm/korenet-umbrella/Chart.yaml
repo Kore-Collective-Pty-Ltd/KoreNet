@@ -446,6 +446,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel"
     condition: sentinel.enabled
+  # Sentinel Ledger Finality - Irreversible Ledger Finality Enforcement System
+  - name: sentinel-ledger-finality
+    version: 7.7.7
+    repository: "file://./charts/sentinel-ledger-finality"
+    condition: sentinel-ledger-finality.enabled
   # API KoreMesh - KoreMesh API Gateway
   - name: apikoremesh
     version: 7.7.7
