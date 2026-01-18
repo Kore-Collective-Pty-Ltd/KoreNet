@@ -396,6 +396,74 @@ namespace KoreNet.API.Controllers
 
         #endregion
 
+        #region Phase 5: Revoke Legacy Authority
+
+        /// <summary>
+        /// Execute Phase 5: Revoke Legacy Authority
+        /// - Revoke all legacy system authorities
+        /// - Invalidate legacy credentials and access tokens
+        /// - Transfer authority to KoreNet REV 7.7.7
+        /// - Log revocation with LICK signature
+        /// </summary>
+        [HttpPost("phase5/revoke-legacy-authority")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(RevokeLegacyAuthorityResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> RevokeLegacyAuthority(
+            [FromBody] RevokeLegacyAuthorityRequest request,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation("PHASE 5 - REVOKE LEGACY AUTHORITY: Execution requested by {RequestedBy}", request.RequestedBy);
+
+            try
+            {
+                var result = await _masterPromptService.RevokeLegacyAuthorityAsync(request, ct);
+                return result.Success ? Ok(result) : BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PHASE 5 - REVOKE LEGACY AUTHORITY: Execution failed");
+                return StatusCode(500, new { Error = ex.Message });
+            }
+        }
+
+        #endregion
+
+        #region Phase 6: Promote Single Source of Truth
+
+        /// <summary>
+        /// Execute Phase 6: Promote KoreNet as Single Source of Truth
+        /// - Establish KoreNet as the authoritative system for all financial data
+        /// - Configure all systems to reference KoreNet as canonical source
+        /// - Broadcast single source of truth status to all connected systems
+        /// - Log promotion with LICK signature
+        /// </summary>
+        [HttpPost("phase6/promote-single-source-of-truth")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(PromoteSingleSourceOfTruthResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> PromoteSingleSourceOfTruth(
+            [FromBody] PromoteSingleSourceOfTruthRequest request,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation("PHASE 6 - PROMOTE SINGLE SOURCE OF TRUTH: Execution requested by {RequestedBy}", request.RequestedBy);
+
+            try
+            {
+                var result = await _masterPromptService.PromoteSingleSourceOfTruthAsync(request, ct);
+                return result.Success ? Ok(result) : BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PHASE 6 - PROMOTE SINGLE SOURCE OF TRUTH: Execution failed");
+                return StatusCode(500, new { Error = ex.Message });
+            }
+        }
+
+        #endregion
+
         #region Status
 
         /// <summary>
