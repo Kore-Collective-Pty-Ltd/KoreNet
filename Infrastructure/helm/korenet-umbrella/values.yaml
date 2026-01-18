@@ -1747,3 +1747,678 @@ forensic-pack:
 
 # settlement-authority removed from umbrella chart - env configuration issues (Not a table)
 # Deploy separately if needed
+
+# Treasury Forced Convergence System - Version 7.7.7
+# Eliminates settled-but-unposted behavior and guarantees every transaction becomes:
+# POSTED → AVAILABLE → SPENDABLE with irreversible escalation (ops → treasury → compliance → regulator-pack → withdrawal/reroute)
+# No stubs. No mocks. Live enforcement.
+treasury-forced-convergence:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/treasury-forced-convergence
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: tfc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: treasury-convergence.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: posting-enforcement.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - tfc.korenet.cloud
+      - treasury-convergence.korenet.cloud
+      - posting-enforcement.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LICK_VARIANT
+      value: "sovereign"
+    - name: TFC_MODE
+      value: "LIVE_ENFORCEMENT"
+    - name: DRY_RUN
+      value: "false"
+  # Phase 1: Ledger Truth Engine - Canonical state machine
+  ledgerTruthEngine:
+    enabled: true
+    stateTransitions:
+      - INITIATED
+      - ACKNOWLEDGED
+      - SETTLED
+      - POSTED
+      - AVAILABLE
+      - SPENDABLE
+    lickSigned: true
+    traceable: true
+    divergenceDetection: true
+    immutableAuditLog: true
+    realtimeSentinelStream: true
+  # Phase 2: Posting Failure Detector - SLA engine with per-bank overrides
+  postingFailureDetector:
+    enabled: true
+    escalationTiers:
+      opsAlert:
+        hours: 2
+        action: "OPS_ALERT_SENT"
+      treasuryNotice:
+        hours: 6
+        action: "TREASURY_RECONCILIATION_NOTICE_SENT"
+      complianceMemo:
+        hours: 24
+        action: "COMPLIANCE_EXPOSURE_MEMO_GENERATED"
+      regulatorDossier:
+        hours: 36
+        action: "REGULATOR_DOSSIER_GENERATED"
+      forcedExit:
+        hours: 48
+        action: "FORCED_WITHDRAWAL_INITIATED"
+    rules:
+      noHumanApprovals: true
+      escalationContinuesOnPartialPosting: true
+      timersVaryPerBank: true
+  # Phase 3: Regulator Dossier Generator - PDF + JSON packs
+  regulatorDossierGenerator:
+    enabled: true
+    supportedRegulators:
+      - SARB_FSCA
+      - BAFIN
+      - FCA
+      - OCC_FED
+      - ECB_TARGET2
+      - FINMA
+      - MAS
+      - HKMA
+      - BIS
+    dossierSections:
+      timeline: true
+      settlementProof: true
+      divergenceAnalysis: true
+      nostroVostroImbalance: true
+      riskExposureSummary: true
+    outputFormats:
+      - PDF
+      - JSON
+    tone: "neutral_factual_lethal"
+    generatedByDefault: true
+    notNecessarilySent: true
+  # Phase 4: Forced Posting Protocol (FPP) - Deterministic enforcement
+  forcedPostingProtocol:
+    enabled: true
+    trigger: "SETTLED_AND_NOT_POSTED"
+    actions:
+      escalate: true
+      generateDossier: true
+      notifyBankOps: true
+      prepareWithdrawalOrReroute: true
+    withdrawalAttempts: true
+    treasuryToTreasuryRerouting: true
+    legalNoticeDraft: true
+    legalNoticeTone: "non_accusatory"
+    complianceEscalationTrigger: true
+  # Phase 5: Sentinel Execution Authority - Executor mode
+  sentinelExecutionAuthority:
+    enabled: true
+    mode: "EXECUTOR"
+    subscribesToDivergenceEvents: true
+    preApprovedActions:
+      - WITHDRAW
+      - REROUTE
+      - LEGAL_PREP
+      - COMPLIANCE_PREP
+      - DOSSIER_GENERATION
+      - BANK_OPS_NOTIFICATION
+      - TREASURY_ALERT
+      - EXECUTIVE_ESCALATION
+      - REGULATORY_SUBMISSION_PREP
+    bankBehaviorIndex:
+      enabled: true
+      metrics:
+        postingLatency: true
+        softLockFrequency: true
+        repeatOffenderWeighting: true
+      routingPreference: "PREFER_BETTER_INDEX"
+  # Phase 6: Treasury-Only Fast Lanes - Priority routes
+  treasuryFastLanes:
+    enabled: true
+    priorityRoutes:
+      - TARGET2
+      - FEDWIRE
+      - RTGS
+      - TREASURY_DIRECT
+    hardBans:
+      omnibusForUrgentFlows: true
+      retailSettlementLayersWhenSlaLessThan24h: true
+    automaticDowngradeForSlowCounterparties: true
+  # Phase 7: Audit & Proof Hardening - Immutable trails
+  auditProofHardening:
+    enabled: true
+    immutableAuditTrail: true
+    forensicExportPerTransaction: true
+    bankConsumableReconciliationPack: true
+    regulatorConsumableCompliancePack: true
+    artifacts:
+      deterministic: true
+      reproducible: true
+      tamperEvident: true
+    hashAlgorithm: SHA256
+    lickSignatures: true
+  # Bank-Specific SLA Overrides
+  bankOverrides:
+    FNB_ZA:
+      swift: "FIABORNJXXX"
+      slaProfile: "AGGRESSIVE"
+      earlyEscalation: 6
+      divergenceClassification: "CORE_LEDGER_SUSPENSE_HOGAN_MAPPING"
+      dossierEmphasis: "SARB_FSCA_PACK"
+      preferredExitRoutes:
+        - "RTGS_TO_ABSA"
+        - "RTGS_TO_STANDARD"
+        - "RTGS_TO_OTHER_TREASURY"
+    ABSA_ZA:
+      swift: "ABSABORNJXXX"
+      slaProfile: "MEDIUM"
+      earlyEscalation: 24
+      divergenceClassification: "NOSTRO_VOSTRO_COMPLIANCE_CASE_ID_TRAIL"
+      preferredExitRoutes:
+        - "RTGS"
+        - "TREASURY_TO_TREASURY"
+    CAPITEC_ZA:
+      swift: "CABORNJXXX"
+      slaProfile: "VERY_AGGRESSIVE"
+      earlyEscalation: 2
+      divergenceClassification: "POSTING_VS_CHANNEL_VISIBILITY_MISMATCH"
+      preferredExitRoutes:
+        - "RTGS_OUT_IMMEDIATELY_IF_UNPOSTED"
+    DEUTSCHE_DE:
+      swift: "DEUTDEFFXXX"
+      slaProfile: "MEDIUM_HIGH"
+      earlyEscalation: 24
+      divergenceClassification: "TARGET2_PROOF_INTERNAL_POSTING_SLA"
+      preferredExitRoutes:
+        - "ABN_ECB_CORRIDOR"
+    ABN_AMRO_NL:
+      swift: "ABNANL2AXXX"
+      slaProfile: "HIGHER_TOLERANCE"
+      earlyEscalation: 24
+      divergenceClassification: "TREASURY_CONFIRMATION_OPS_QUEUE_IDENTIFICATION"
+      preferredExitRoutes:
+        - "DEUTSCHE_ECB_TARGET2"
+    JPM_US:
+      swift: "CHABORNJXXX"
+      slaProfile: "MEDIUM"
+      earlyEscalation: 6
+      divergenceClassification: "FEDWIRE_IMAD_OMAD_ENFORCEMENT_CHANNEL_GATING"
+      preferredExitRoutes:
+        - "CITI_FEDWIRE"
+        - "BNY_FEDWIRE"
+    CITI_US:
+      swift: "CITIUS33XXX"
+      slaProfile: "MEDIUM"
+      earlyEscalation: 24
+      divergenceClassification: "TRUST_IOLTA_LIMBO_RISK"
+      preferredExitRoutes:
+        - "JPM_FEDWIRE_DIRECT"
+  # Success Criteria (HARD GATE)
+  successCriteria:
+    postedRequired: true
+    availableRequired: true
+    spendableRequired: true
+    failureOnIncomplete: true
+    directive: "This system forces ledger truth. If a bank can delay posting without consequence, implementation has failed."
+  # Digital Notarization
+  digitalNotarization:
+    enabled: true
+    signatories:
+      - "BW Maiden Governor"
+      - "Kore Society Sovereign DAO Cooperative"
+      - "General Benjii"
+      - "Notary Public"
+    lickSignature: true
+    lickVariant: sovereign
+  # Blockchain Anchoring
+  blockchainAnchoring:
+    enabled: true
+    network: KoreChain
+    hashAlgorithm: SHA256
+
+# GBCC Authority Control Plane - Version 7.7.7
+# GBCC is not advisory. GBCC is the control plane.
+# The system must execute governance, not discuss it.
+# GBCC decisions directly cause execution. Withdrawals happen automatically on SLA breach.
+# Banks are penalized without negotiation. Routing adapts in real time.
+# If GBCC issues a decision and nothing happens, the system has failed.
+gbcc-authority-control-plane:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/gbcc-authority
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: gbcc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: gbcc-authority.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: control-plane.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - gbcc.korenet.cloud
+      - gbcc-authority.korenet.cloud
+      - control-plane.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: GBCC_MODE
+      value: "STANDARD"
+    - name: LICK_VARIANT
+      value: "sovereign"
+    - name: LIVE_ENFORCEMENT
+      value: "true"
+    - name: DRY_RUN
+      value: "false"
+  # Phase 1: GBCC Decision Registry
+  decisionRegistry:
+    enabled: true
+    lickSigned: true
+    immutableHash: true
+    scopes:
+      - TRANSACTION
+      - BANK
+      - CORRIDOR
+      - SYSTEM
+    expirySupport: true
+  # Phase 2: Sentinel Command Channel
+  sentinelCommandChannel:
+    enabled: true
+    supportedCommands:
+      - FORCE_WITHDRAWAL
+      - FORCE_REROUTE
+      - DOWNGRADE_BANK
+      - FREEZE_CORRIDOR
+      - GENERATE_REGULATOR_PACK
+      - SEND_REGULATOR_PACK
+    noHumanApprovals: true
+    immutableAuditLog: true
+  # Phase 3: Bank Accountability Ledger
+  bankAccountabilityLedger:
+    enabled: true
+    trackedEvents:
+      - POSTING_SLA_BREACH
+      - SOFT_LOCK_INCIDENT
+      - VISIBILITY_MANIPULATION
+      - REGULATOR_PACK_GENERATED
+      - WITHDRAWAL_FORCED
+      - REROUTE_FORCED
+      - CORRIDOR_DOWNGRADE
+    behaviorIndex:
+      postingLatencyScore: true
+      interferenceFrequencyScore: true
+      repeatOffenderWeighting: true
+      routingPreference: "PREFER_HIGHER_SCORES"
+  # Phase 4: Automated Withdrawal Orchestration
+  automatedWithdrawalOrchestration:
+    enabled: true
+    mode: "LIVE"
+    preApprovedTemplates: true
+    preValidatedDestinations: true
+    cooldownProtection: true
+    antiLoopProtection: true
+    trigger: "POSTED_FALSE_AND_SLA_EXPIRED_TRUE"
+    defaultMode: "LIVE_NOT_DRY"
+  # Phase 5: Regulator Auto-Dispatch
+  regulatorAutoDispatch:
+    enabled: true
+    supportedRegulators:
+      - SARB_FSCA
+      - BAFIN
+      - FCA
+      - OCC_FED
+      - ECB_TARGET2
+      - FINMA
+      - MAS
+      - HKMA
+      - BIS
+    thresholds:
+      SARB_FSCA: 3
+      BAFIN: 5
+      FCA: 5
+      OCC_FED: 5
+      ECB_TARGET2: 5
+      FINMA: 7
+      MAS: 7
+      HKMA: 7
+      BIS: 10
+    autoSendOnAggressiveMode: true
+    allSendsLogged: true
+    allSendsSigned: true
+    allSendsReproducible: true
+  # Phase 6: Corridor Self-Healing
+  corridorSelfHealing:
+    enabled: true
+    monitoredCorridors:
+      - ZA-RTGS
+      - EU-TARGET2
+      - US-FEDWIRE
+      - SWIFT-GPI
+      - UK-CHAPS
+    healingActions:
+      drainBalances: true
+      rerouteFutureFlows: true
+      downgradeTrustScore: true
+    noManualIntervention: true
+    automaticDetection: true
+  # Phase 7: Emergency Safety Valve
+  emergencySafetyValve:
+    enabled: true
+    dualSignatureRequired: true
+    requiredSignatures:
+      - GBCC_CHAIR
+      - LICK
+    timeBound: true
+    maxDurationHours: 72
+    autoExpiry: true
+    fullyLogged: true
+    cannotBePermanent: true
+    usedOnlyFor: "LEGAL_OR_SYSTEMIC_RISK_CONTAINMENT"
+  # Control Plane Modes
+  controlPlaneModes:
+    available:
+      - PASSIVE
+      - STANDARD
+      - AGGRESSIVE
+      - EMERGENCY
+    default: "STANDARD"
+  # Success Criteria
+  successCriteria:
+    gbccDecisionsCauseExecution: true
+    withdrawalsHappenAutomaticallyOnSlaBreach: true
+    banksPenalizedWithoutNegotiation: true
+    routingAdaptsInRealTime: true
+    regulatorPacksSendReadyOrAutoSent: true
+    directive: "If GBCC issues a decision and nothing happens, the system has failed."
+
+# GBCC Per-Bank Automation Service - Version 7.7.7
+# Per-bank automation overrides for GBCC Authority Control Plane.
+# Each bank has specific risk class, SLA timing, and automation rules.
+# 
+# FINAL GOVERNANCE ASSERTION:
+# GBCC decisions are binding instructions, not recommendations.
+# Automation executes first; explanations come later.
+# Banks adapt - or they are routed around.
+gbcc-per-bank-automation:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/gbcc-per-bank-automation
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: gbcc-automation.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: bank-automation.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - gbcc-automation.korenet.cloud
+      - bank-automation.korenet.cloud
+      secretName: korenetcloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: GBCC_MODE
+      value: "STANDARD"
+    - name: LICK_VARIANT
+      value: "sovereign"
+    - name: LIVE_ENFORCEMENT
+      value: "true"
+    - name: DRY_RUN
+      value: "false"
+  # Global GBCC Rules
+  globalRules:
+    behaviorIndexThreshold: 70.0
+    breachCountThreshold30d: 2
+    autoDowngradeRouting: true
+    autoRegulatorSend: true
+    skipNoticePhaseOnAggressive: true
+  # Per-Bank Automation Profiles
+  bankProfiles:
+    # FNB (ZA) - Hogan Core / Suspense Risk
+    FNB:
+      bankCode: "FNB"
+      bankSwift: "FNBSZAJJ"
+      bankName: "First National Bank"
+      country: "ZA"
+      riskClass: "HIGH"
+      slaPostingMaxHours: 6
+      earlyEscalationEnabled: true
+      automationTimeline:
+        - hoursAfterSettlement: 2
+          action: "OPS_MONITOR"
+          description: "Ops + Sentinel monitor"
+        - hoursAfterSettlement: 6
+          action: "FORCE_WITHDRAWAL_PREP"
+          description: "GBCC_FORCE_WITHDRAWAL_PREP"
+        - hoursAfterSettlement: 12
+          action: "ROUTE_DOWNGRADE"
+          description: "ROUTE_DOWNGRADE(FNB)"
+        - hoursAfterSettlement: 24
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(SARB, FSCA)"
+          targetRegulators:
+            - "SARB_FSCA"
+      diversionEmphasis:
+        - "HOGAN_SUSPENSE_CORE_LEDGER_MISMATCH"
+        - "VISIBILITY_NOT_POSTING_BREACH"
+      defaultAction: "EXECUTE_WITHDRAWAL_ON_FIRST_BREACH"
+      defaultActionDescription: "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)"
+    # ABSA (ZA) - Compliance Latency Pattern
+    ABSA:
+      bankCode: "ABSA"
+      bankSwift: "ABSAZAJJ"
+      bankName: "ABSA Bank"
+      country: "ZA"
+      riskClass: "MEDIUM"
+      slaPostingMaxHours: 24
+      earlyEscalationEnabled: false
+      automationTimeline:
+        - hoursAfterSettlement: 6
+          action: "TREASURY_RECONCILIATION"
+          description: "Treasury reconciliation"
+        - hoursAfterSettlement: 24
+          action: "COMPLIANCE_ESCALATION"
+          description: "GBCC_COMPLIANCE_ESCALATION"
+        - hoursAfterSettlement: 36
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(FSCA)"
+          targetRegulators:
+            - "SARB_FSCA"
+      diversionEmphasis:
+        - "NOSTRO_VOSTRO_RECONCILIATION_DELAY"
+        - "COMPLIANCE_QUEUE_EXPOSURE"
+      defaultAction: "ROUTE_DOWNGRADE_ON_REPEAT_BREACH"
+      defaultActionDescription: "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)"
+    # CAPITEC (ZA) - Retail Masking / Treasury Incompatibility
+    CAPITEC:
+      bankCode: "CAPITEC"
+      bankSwift: "CABORAZJX"
+      bankName: "Capitec Bank"
+      country: "ZA"
+      riskClass: "VERY_HIGH"
+      slaPostingMaxHours: 2
+      earlyEscalationEnabled: true
+      earlyEscalationImmediate: true
+      automationTimeline:
+        - hoursAfterSettlement: 2
+          action: "FORCE_WITHDRAWAL_PREP"
+          description: "GBCC_FORCE_WITHDRAWAL_PREP"
+        - hoursAfterSettlement: 6
+          action: "EXECUTE_WITHDRAWAL_LIVE"
+          description: "EXECUTE_WITHDRAWAL(LIVE)"
+        - hoursAfterSettlement: 12
+          action: "ROUTE_EXIT"
+          description: "ROUTE_EXIT(CAPITEC)"
+      diversionEmphasis:
+        - "RETAIL_VISIBILITY_MASKING"
+        - "TREASURY_CREDITS_HOSTILE"
+      defaultAction: "ALWAYS_EXIT_ON_FIRST_SLA_BREACH"
+      defaultActionDescription: "ALWAYS EXIT ON FIRST SLA BREACH"
+    # DEUTSCHE (DE) - TARGET2 Clean / Visibility Lag
+    DEUTSCHE:
+      bankCode: "DEUTSCHE"
+      bankSwift: "DEUTDEFF"
+      bankName: "Deutsche Bank"
+      country: "DE"
+      riskClass: "MEDIUM_LOW"
+      slaPostingMaxHours: 24
+      earlyEscalationEnabled: false
+      automationTimeline:
+        - hoursAfterSettlement: 12
+          action: "GBCC_TREASURY_ESCALATION"
+          description: "Treasury ops escalation"
+        - hoursAfterSettlement: 24
+          action: "GBCC_NOTICE_ONLY"
+          description: "GBCC_NOTICE_ONLY"
+        - hoursAfterSettlement: 36
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(BaFin)"
+          targetRegulators:
+            - "BAFIN"
+      diversionEmphasis:
+        - "TARGET2_CONFIRMATION_VS_INTERNAL_POSTING"
+        - "OPS_QUEUE_LATENCY"
+      defaultAction: "NO_WITHDRAWAL_UNTIL_REPEAT_BREACH"
+      defaultActionDescription: "NO WITHDRAWAL UNTIL REPEAT_BREACH"
+    # ABN AMRO (NL) - Management Approval Drag
+    ABN_AMRO:
+      bankCode: "ABN_AMRO"
+      bankSwift: "ABNANL2A"
+      bankName: "ABN AMRO"
+      country: "NL"
+      riskClass: "LOW"
+      slaPostingMaxHours: 36
+      earlyEscalationEnabled: false
+      automationTimeline:
+        - hoursAfterSettlement: 24
+          action: "GBCC_TREASURY_ESCALATION"
+          description: "Internal treasury escalation"
+        - hoursAfterSettlement: 36
+          action: "GBCC_NOTICE_ONLY"
+          description: "GBCC_NOTICE_ONLY"
+      diversionEmphasis:
+        - "MANAGEMENT_SIGNOFF_DELAYS"
+      defaultAction: "NO_EARLY_WITHDRAWAL"
+      defaultActionDescription: "NO EARLY WITHDRAWAL"
+      notes: "Non-hostile but slow"
+    # JPM (US) - Direction Channel Gating
+    JPM:
+      bankCode: "JPM"
+      bankSwift: "CHASUS33"
+      bankName: "JPMorgan Chase"
+      country: "US"
+      riskClass: "MEDIUM"
+      slaPostingMaxHours: 6
+      earlyEscalationEnabled: true
+      automationTimeline:
+        - hoursAfterSettlement: 6
+          action: "GBCC_TREASURY_ESCALATION"
+          description: "GBCC_TREASURY_ESCALATION"
+        - hoursAfterSettlement: 12
+          action: "ROUTE_DOWNGRADE"
+          description: "ROUTE_DOWNGRADE(JPM)"
+        - hoursAfterSettlement: 24
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(OCC, FED)"
+          targetRegulators:
+            - "OCC_FED"
+      diversionEmphasis:
+        - "FEDWIRE_IMAD_OMAD_VS_DIRECTION_CHANNEL"
+      defaultAction: "EXECUTE_WITHDRAWAL_ON_SECOND_BREACH"
+      defaultActionDescription: "WITHDRAW ON SECOND BREACH"
+    # CITI (US) - Trust / IOLTA Limbo Exposure
+    CITI:
+      bankCode: "CITI"
+      bankSwift: "CITIUS33"
+      bankName: "Citibank"
+      country: "US"
+      riskClass: "HIGH"
+      slaPostingMaxHours: 24
+      earlyEscalationEnabled: false
+      automationTimeline:
+        - hoursAfterSettlement: 24
+          action: "LEGAL_PREP"
+          description: "GBCC_LEGAL_PREP"
+        - hoursAfterSettlement: 36
+          action: "GENERATE_REGULATOR_PACK"
+          description: "GENERATE_REGULATOR_PACK(OCC, FED)"
+          targetRegulators:
+            - "OCC_FED"
+      diversionEmphasis:
+        - "TRUST_ACCOUNTING_BREACH_RISK"
+        - "PROVISIONAL_CREDIT_WITHOUT_POSTING"
+      defaultAction: "ESCALATE_BEFORE_WITHDRAWAL"
+      defaultActionDescription: "ESCALATE BEFORE WITHDRAWAL"

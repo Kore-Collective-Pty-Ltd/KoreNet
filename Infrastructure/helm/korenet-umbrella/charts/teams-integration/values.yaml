@@ -15,7 +15,7 @@ serviceAccount:
   create: false
   automount: true
   annotations: {}
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 podAnnotations:
   prometheus.io/scrape: "true"
