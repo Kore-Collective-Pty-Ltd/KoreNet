@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>FPS-FITZ-1768496444</MsgId>
+      <CreDtTm>2026-01-15T17:00:44.810149+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>15012601/09AA5289-3CB2-4934-BB9C-2C61</InstrId>
+        <EndToEndId>9c962986-33f0-401e-908e-14ee4906a01d</EndToEndId>
+        <TxId>FPS-20260115-A671</TxId>
+        <UETR>9c962986-33f0-401e-908e-14ee4906a01d</UETR>
+      </PmtId>
+      <PmtTpInf>
+        <InstrPrty>HIGH</InstrPrty>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>FPS</Cd>
+        </LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="GBP">250000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-15</IntrBkSttlmDt>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>BARCGB22</BICFI>
+          <Nm>Barclays Bank Plc</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>NWBKGB2L</BICFI>
+          <Nm>NatWest Bank</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>BARC-SOVEREIGN-VAULT-UK-TREASURY</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>BARCGB22</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>NWBKGB2L</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>FITZGERALD-REA SC</Nm>
+        <PstlAdr>
+          <Ctry>GB</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>GB98NWBK55612078708192</IBAN>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>KC-FPS-FITZGERALD-REA-250K - 15012601/09AA5289-3CB2-4934-BB9C-2C61</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

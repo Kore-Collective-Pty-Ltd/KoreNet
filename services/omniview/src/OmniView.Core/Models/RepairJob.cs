@@ -6,9 +6,7 @@ namespace OmniView.Core.Models;
 /// </summary>
 public sealed class RepairJob
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    public Guid Id { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public RepairJobStatus Status { get; set; } = RepairJobStatus.Pending;
     public string? ApprovedBy { get; set; }
@@ -16,7 +14,7 @@ public sealed class RepairJob
     public DateTime? ExecutedAtUtc { get; set; }
     public string? ExecutionError { get; set; }
     public List<Guid> RepairActionIds { get; set; } = new();
-    public string? BatchId { get; set; }
+    public Guid? BatchId { get; set; }
 }
 
 /// <summary>
