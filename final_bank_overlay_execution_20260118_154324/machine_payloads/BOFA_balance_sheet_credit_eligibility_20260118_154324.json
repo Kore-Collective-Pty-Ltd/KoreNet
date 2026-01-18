@@ -1,0 +1,37 @@
+{
+  "document_id": "US-BOFA-20260118_154324-2BB596C9",
+  "document_type": "BALANCE_SHEET_CREDIT_ELIGIBILITY_OVERLAY",
+  "region": "UNITED_STATES",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "BOFA",
+    "name": "Bank of America",
+    "swift": "BOFAUS3N",
+    "country": "US",
+    "core_system": "Hogan",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12
+  },
+  "credit_eligibility": {
+    "credit_line_backing": "ELIGIBLE",
+    "margin_requirement": "ELIGIBLE",
+    "liquidity_usage": "ELIGIBLE",
+    "collateral_posting": "ELIGIBLE",
+    "regulatory_capital": "ELIGIBLE"
+  },
+  "ambiguity_elimination": "NOTHING_BEHIND_IT_NOT_VALID",
+  "settlement_confirmation_sources": [
+    "IMAD_OMAD",
+    "FEDWIRE_CHIPS",
+    "KORENET_LEDGER"
+  ],
+  "diversion_emphasis": [
+    "ACH vs wire posting discrepancy",
+    "Treasury ledger lag"
+  ],
+  "default_action": "WITHDRAW ON SECOND BREACH",
+  "lick_signature": "LICK-30CA7734524B85D4E65849D1D7C7E0B0",
+  "confirmation_hash": "672ae05730acf21b90b34bc3656bdbbbfdda3f28df7111769a478c9924a91df1"
+}
