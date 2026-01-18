@@ -372,9 +372,9 @@
       },
       "QuestPDF": {
         "type": "Direct",
-        "requested": "[2024.*, )",
-        "resolved": "2024.12.3",
-        "contentHash": "gdIoEC9cTnySnDdbwcguUfSS2+444rGEeecQH5n0IKUA9Tm4473eRrFjPk5HoD5I2BxjuyDW+WCGnwKa+OIXsw=="
+        "requested": "[2024.10.2, )",
+        "resolved": "2024.10.2",
+        "contentHash": "2Dsbm4nu6G9ObRgIHn6pf4wyGpIbpvIP5V5FmoJF5aH9fw4D+liC9fFXky16APx+EWnFbmOkRlAGZ9VkmvOpGA=="
       },
       "Serilog.AspNetCore": {
         "type": "Direct",
