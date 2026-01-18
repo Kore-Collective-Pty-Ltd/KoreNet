@@ -177,6 +177,17 @@ namespace Fabric.Data.Data
                 public DbSet<TeamsAuditLogEntity> TeamsAuditLogs { get; set; }
                 public DbSet<TeamsEscalationPackEntity> TeamsEscalationPacks { get; set; }
 
+                // Treasury Crypto Purchase Workflow entities (Version 7.7.7)
+                // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
+                public DbSet<TreasuryPaymentIntentEntity> TreasuryPaymentIntents { get; set; }
+                public DbSet<FedwireDetailsEntity> TreasuryFedwireDetails { get; set; }
+                public DbSet<TreasuryLiquidityCreditEntity> TreasuryLiquidityCredits { get; set; }
+                public DbSet<MarketOrderEntity> TreasuryMarketOrders { get; set; }
+                public DbSet<TreasuryCryptoWithdrawalEntity> TreasuryCryptoWithdrawals { get; set; }
+                public DbSet<TreasuryApprovalRecordEntity> TreasuryApprovalRecords { get; set; }
+                public DbSet<TreasuryCryptoPurchaseAuditTrailEntity> TreasuryCryptoPurchaseAuditTrail { get; set; }
+                public DbSet<WhitelistedWalletEntity> TreasuryWhitelistedWallets { get; set; }
+
                 protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
