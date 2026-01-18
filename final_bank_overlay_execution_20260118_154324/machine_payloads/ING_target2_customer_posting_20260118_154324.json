@@ -1,0 +1,39 @@
+{
+  "document_id": "EU-ING-20260118_154324-39FFD6B7",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPEAN_UNION",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "ING",
+    "name": "ING Bank",
+    "swift": "INGBNL2A",
+    "country": "NL",
+    "core_system": "T24 (Temenos)",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 24
+  },
+  "settlement_system": "TARGET2",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "Wholesale banking posting delay",
+    "TARGET2 finality lag"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-92E2F2FB6069F171B58230F56FB4D202",
+  "confirmation_hash": "f56190c00fb02ec1e534ffafa11f39fd7b33120434b1740561b48fc1291fe367"
+}
