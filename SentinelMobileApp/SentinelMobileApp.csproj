@@ -18,7 +18,7 @@
 		<!-- Disable AOT compilation entirely to resolve Microsoft.Build dependency conflicts -->
 		<RunAOTCompilation>false</RunAOTCompilation>
 		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
-		<!-- SuperAdmin APK build trigger -->
+		<!-- Build trigger: 2026-01-19T08:14 - includes ILickSigner fix and mobile-compatible types -->
 	</PropertyGroup>
 
 	<!-- Distribution build settings - disable Fast Deployment and embed assemblies for all configurations -->
@@ -77,8 +77,6 @@
 		<PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <ProjectReference Include="..\Sentinel.Core\Sentinel.Core.csproj" />
-	</ItemGroup>
+	<!-- Note: Sentinel.Core reference removed - it pulls in ASP.NET Core via Fabric.Data which is incompatible with Android builds -->
 
 </Project>

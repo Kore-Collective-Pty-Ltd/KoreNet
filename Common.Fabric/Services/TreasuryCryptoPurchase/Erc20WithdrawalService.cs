@@ -796,14 +796,42 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning(
-                        "ERC20: OVEX withdrawal failed for {CorrelationId}: {StatusCode} - {Response}",
+                        "ERC20: OVEX withdrawal failed for {CorrelationId}: {StatusCode} - {Response}. Trying SpectroCoin fallback.",
                         request.CorrelationId, response.StatusCode, responseContent);
+
+                    // Try Binance as first fallback exchange (Vale to Binance)
+                    var binanceResult = await TryBinanceWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (binanceResult != null && binanceResult.Success)
+                    {
+                        return binanceResult;
+                    }
+
+                    // Try OKX as second fallback exchange (Vale to OKX)
+                    var okxResult = await TryOkxWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (okxResult != null && okxResult.Success)
+                    {
+                        return okxResult;
+                    }
+
+                    // Try Kraken as third fallback exchange
+                    var krakenResult = await TryKrakenWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (krakenResult != null && krakenResult.Success)
+                    {
+                        return krakenResult;
+                    }
+
+                    // Try SpectroCoin as fourth fallback exchange
+                    var spectroCoinResult = await TrySpectroCoinWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (spectroCoinResult != null && spectroCoinResult.Success)
+                    {
+                        return spectroCoinResult;
+                    }
 
                     return new Erc20WithdrawalResponse
                     {
                         Success = false,
                         Status = CryptoWithdrawalStatus.FAILED,
-                        ErrorMessage = $"OVEX API error: {response.StatusCode} - {responseContent}",
+                        ErrorMessage = $"OVEX API error: {response.StatusCode} - {responseContent}. Binance: {binanceResult?.ErrorMessage ?? "No credentials"}. OKX: {okxResult?.ErrorMessage ?? "No credentials"}. Kraken: {krakenResult?.ErrorMessage ?? "No credentials"}. SpectroCoin: {spectroCoinResult?.ErrorMessage ?? "No credentials"}",
                         ErrorCode = $"OVEX_{(int)response.StatusCode}",
                         RawResponse = responseContent
                     };
@@ -943,8 +971,41 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: OVEX withdrawal error for {CorrelationId}",
+                _logger.LogError(ex, "ERC20: OVEX withdrawal error for {CorrelationId}. Trying SpectroCoin fallback.",
                     request.CorrelationId);
+
+                // Try Binance, OKX, and SpectroCoin as fallbacks on exception
+                var addressValidation = ValidateErc20Address(request.DestinationAddress);
+                if (addressValidation.IsValid)
+                {
+                    // Try Binance first (Vale to Binance)
+                    var binanceResult = await TryBinanceWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (binanceResult != null && binanceResult.Success)
+                    {
+                        return binanceResult;
+                    }
+
+                    // Try OKX second (Vale to OKX)
+                    var okxResult = await TryOkxWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (okxResult != null && okxResult.Success)
+                    {
+                        return okxResult;
+                    }
+
+                    // Try Kraken third
+                    var krakenResult = await TryKrakenWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (krakenResult != null && krakenResult.Success)
+                    {
+                        return krakenResult;
+                    }
+
+                    // Try SpectroCoin fourth
+                    var spectroCoinResult = await TrySpectroCoinWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (spectroCoinResult != null && spectroCoinResult.Success)
+                    {
+                        return spectroCoinResult;
+                    }
+                }
 
                 await _auditTrail.LogAsync("ERC20.OvexWithdrawalError", new
                 {
@@ -960,6 +1021,1072 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     ErrorMessage = ex.Message,
                     ErrorCode = "OVEX_WITHDRAWAL_EXCEPTION"
                 };
+            }
+        }
+
+        /// <summary>
+        /// Fallback withdrawal via Binance API when OVEX is unavailable (Vale to Binance).
+        /// Binance API: https://binance-docs.github.io/apidocs/spot/en/#withdraw-user_data
+        /// </summary>
+        private async Task<Erc20WithdrawalResponse?> TryBinanceWithdrawalAsync(
+            Erc20WithdrawalRequest request,
+            string normalizedAddress,
+            CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "ERC20: Attempting Binance fallback withdrawal for {CorrelationId} (Vale to Binance)",
+                    request.CorrelationId);
+
+                // Get Binance credentials from Azure Key Vault or environment
+                var binanceApiKey = await GetSecretAsync("BINANCE-API-KEY", ct);
+                var binanceApiSecret = await GetSecretAsync("BINANCE-API-SECRET", ct);
+
+                if (string.IsNullOrEmpty(binanceApiKey) || string.IsNullOrEmpty(binanceApiSecret))
+                {
+                    _logger.LogWarning("ERC20: Binance credentials not configured");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "Binance credentials not configured in Azure Key Vault",
+                        ErrorCode = "MISSING_BINANCE_CREDENTIALS"
+                    };
+                }
+
+                // Binance API base URL
+                var binanceApiBaseUrl = _configuration["Binance:ApiBaseUrl"] ?? "https://api.binance.com";
+
+                var withdrawalId = $"BINANCE-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+
+                // Map asset to Binance coin code
+                var binanceCoin = request.Asset.ToUpperInvariant() switch
+                {
+                    "USDT" => "USDT",
+                    "USDC" => "USDC",
+                    "ETH" => "ETH",
+                    "BTC" => "BTC",
+                    _ => request.Asset.ToUpperInvariant()
+                };
+
+                // Binance uses network names like "ETH" for ERC20, "TRX" for TRC20
+                var binanceNetwork = request.Network?.ToUpperInvariant() switch
+                {
+                    "ERC20" or "ETHEREUM" => "ETH",
+                    "TRC20" or "TRON" => "TRX",
+                    "BEP20" or "BSC" => "BSC",
+                    _ => "ETH"
+                };
+
+                // Build Binance withdrawal request parameters
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var queryString = $"coin={binanceCoin}&network={binanceNetwork}&address={normalizedAddress}&amount={request.Amount:F8}&withdrawOrderId={withdrawalId}&timestamp={timestamp}";
+
+                // Generate HMAC-SHA256 signature
+                using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(binanceApiSecret));
+                var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(queryString));
+                var signature = BitConverter.ToString(signatureBytes).Replace("-", "").ToLowerInvariant();
+
+                _logger.LogInformation(
+                    "ERC20: Sending Binance withdrawal request for {CorrelationId}: coin={Coin}, network={Network}, amount={Amount}",
+                    request.CorrelationId, binanceCoin, binanceNetwork, request.Amount);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, 
+                    $"{binanceApiBaseUrl}/sapi/v1/capital/withdraw/apply?{queryString}&signature={signature}");
+                httpRequest.Headers.Add("X-MBX-APIKEY", binanceApiKey);
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                await _auditTrail.LogAsync("ERC20.BinanceApiResponse", new
+                {
+                    request.CorrelationId,
+                    withdrawalId,
+                    statusCode = (int)response.StatusCode,
+                    responseContent,
+                    timestamp = DateTime.UtcNow
+                });
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "ERC20: Binance withdrawal failed for {CorrelationId}: {StatusCode} - {Response}",
+                        request.CorrelationId, response.StatusCode, responseContent);
+
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = $"Binance API error: {response.StatusCode} - {responseContent}",
+                        ErrorCode = $"BINANCE_{(int)response.StatusCode}",
+                        RawResponse = responseContent
+                    };
+                }
+
+                // Parse Binance response
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                // Extract withdrawal ID from Binance response
+                var binanceWithdrawalId = responseJson.TryGetProperty("id", out var idProp)
+                    ? idProp.GetString()
+                    : withdrawalId;
+
+                await _auditTrail.LogAsync("ERC20.BinanceWithdrawalSubmitted", new
+                {
+                    request.CorrelationId,
+                    withdrawalId = binanceWithdrawalId,
+                    destinationAddress = normalizedAddress,
+                    amount = request.Amount,
+                    asset = request.Asset,
+                    network = request.Network,
+                    method = "BINANCE_API_VALE_BRIDGE",
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation(
+                    "ERC20: Binance withdrawal submitted for {CorrelationId}, WithdrawalId: {WithdrawalId}",
+                    request.CorrelationId, binanceWithdrawalId);
+
+                // Poll for transaction hash (Binance assigns txId after processing)
+                string? txId = null;
+                var withdrawalStatus = CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED;
+
+                _logger.LogInformation(
+                    "ERC20: Polling Binance for transaction hash for withdrawal {WithdrawalId}",
+                    binanceWithdrawalId);
+
+                // Poll for up to 90 seconds for the txId
+                for (int i = 0; i < 18; i++)
+                {
+                    await Task.Delay(5000, ct);
+
+                    var statusTimestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    var statusQueryString = $"timestamp={statusTimestamp}";
+                    var statusSignatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(statusQueryString));
+                    var statusSignature = BitConverter.ToString(statusSignatureBytes).Replace("-", "").ToLowerInvariant();
+
+                    var statusRequest = new HttpRequestMessage(HttpMethod.Get,
+                        $"{binanceApiBaseUrl}/sapi/v1/capital/withdraw/history?coin={binanceCoin}&{statusQueryString}&signature={statusSignature}");
+                    statusRequest.Headers.Add("X-MBX-APIKEY", binanceApiKey);
+
+                    var statusResponse = await _httpClient.SendAsync(statusRequest, ct);
+                    if (statusResponse.IsSuccessStatusCode)
+                    {
+                        var statusContent = await statusResponse.Content.ReadAsStringAsync(ct);
+                        var statusArray = JsonSerializer.Deserialize<JsonElement>(statusContent);
+
+                        if (statusArray.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var withdrawal in statusArray.EnumerateArray())
+                            {
+                                var wdId = withdrawal.TryGetProperty("id", out var wdIdProp) ? wdIdProp.GetString() : null;
+                                if (wdId == binanceWithdrawalId)
+                                {
+                                    txId = withdrawal.TryGetProperty("txId", out var txProp) && txProp.ValueKind != JsonValueKind.Null
+                                        ? txProp.GetString()
+                                        : null;
+
+                                    var status = withdrawal.TryGetProperty("status", out var sProp)
+                                        ? sProp.GetInt32()
+                                        : 0;
+
+                                    // Binance status: 0=Email Sent, 1=Cancelled, 2=Awaiting Approval, 3=Rejected, 4=Processing, 5=Failure, 6=Completed
+                                    withdrawalStatus = status switch
+                                    {
+                                        6 => CryptoWithdrawalStatus.COMPLETE,
+                                        5 or 3 or 1 => CryptoWithdrawalStatus.FAILED,
+                                        _ => string.IsNullOrEmpty(txId) ? CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED : CryptoWithdrawalStatus.TXID_ASSIGNED
+                                    };
+
+                                    if (!string.IsNullOrEmpty(txId))
+                                    {
+                                        _logger.LogInformation(
+                                            "ERC20: Binance assigned TxId {TxId} for withdrawal {WithdrawalId}",
+                                            txId, binanceWithdrawalId);
+                                        break;
+                                    }
+
+                                    if (withdrawalStatus == CryptoWithdrawalStatus.FAILED)
+                                    {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!string.IsNullOrEmpty(txId) || withdrawalStatus == CryptoWithdrawalStatus.FAILED)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = withdrawalStatus != CryptoWithdrawalStatus.FAILED,
+                    WithdrawalId = binanceWithdrawalId,
+                    TxId = txId,
+                    Status = withdrawalStatus,
+                    EstimatedGasUsd = 5.0m,
+                    ActualGasUsd = 5.0m,
+                    GasPriceGwei = 30m,
+                    GasLimit = 65000,
+                    Confirmations = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? request.RequiredConfirmations : 0,
+                    TxIdAssignedAt = !string.IsNullOrEmpty(txId) ? DateTime.UtcNow : null,
+                    ConfirmedAt = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? DateTime.UtcNow : null,
+                    RawResponse = responseContent
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: Binance withdrawal error for {CorrelationId}",
+                    request.CorrelationId);
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = false,
+                    Status = CryptoWithdrawalStatus.FAILED,
+                    ErrorMessage = $"Binance error: {ex.Message}",
+                    ErrorCode = "BINANCE_WITHDRAWAL_EXCEPTION"
+                };
+            }
+        }
+
+        /// <summary>
+        /// Fallback withdrawal via OKX API when OVEX and Binance are unavailable (Vale to OKX).
+        /// OKX API: https://www.okx.com/docs-v5/en/#rest-api-funding-withdrawal
+        /// </summary>
+        private async Task<Erc20WithdrawalResponse?> TryOkxWithdrawalAsync(
+            Erc20WithdrawalRequest request,
+            string normalizedAddress,
+            CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "ERC20: Attempting OKX fallback withdrawal for {CorrelationId} (Vale to OKX)",
+                    request.CorrelationId);
+
+                // Get OKX credentials from Azure Key Vault or environment
+                var okxApiKey = await GetSecretAsync("OKX-API-KEY", ct);
+                var okxSecretKey = await GetSecretAsync("OKX-SECRET-KEY", ct);
+                var okxPassphrase = await GetSecretAsync("OKX-PASSPHRASE", ct);
+
+                if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey) || string.IsNullOrEmpty(okxPassphrase))
+                {
+                    _logger.LogWarning("ERC20: OKX credentials not configured");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "OKX credentials not configured in Azure Key Vault",
+                        ErrorCode = "MISSING_OKX_CREDENTIALS"
+                    };
+                }
+
+                // OKX API base URL
+                var okxApiBaseUrl = _configuration["OKX:ApiBaseUrl"] ?? "https://www.okx.com";
+
+                var withdrawalId = $"OKX-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+
+                // Map asset to OKX currency code
+                var okxCurrency = request.Asset.ToUpperInvariant() switch
+                {
+                    "USDT" => "USDT",
+                    "USDC" => "USDC",
+                    "ETH" => "ETH",
+                    "BTC" => "BTC",
+                    _ => request.Asset.ToUpperInvariant()
+                };
+
+                // OKX uses chain names like "USDT-ERC20", "USDT-TRC20"
+                var okxChain = request.Network?.ToUpperInvariant() switch
+                {
+                    "ERC20" or "ETHEREUM" => $"{okxCurrency}-ERC20",
+                    "TRC20" or "TRON" => $"{okxCurrency}-TRC20",
+                    "BEP20" or "BSC" => $"{okxCurrency}-BSC",
+                    _ => $"{okxCurrency}-ERC20"
+                };
+
+                // Build OKX withdrawal request
+                var okxRequest = new
+                {
+                    ccy = okxCurrency,
+                    amt = request.Amount.ToString("F8"),
+                    dest = "4", // 4 = on-chain withdrawal
+                    toAddr = normalizedAddress,
+                    chain = okxChain,
+                    clientId = withdrawalId
+                };
+
+                var jsonPayload = JsonSerializer.Serialize(okxRequest, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    WriteIndented = false
+                });
+
+                // Generate OKX signature
+                var timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+                var method = "POST";
+                var requestPath = "/api/v5/asset/withdrawal";
+                var preHash = timestamp + method + requestPath + jsonPayload;
+
+                using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(okxSecretKey));
+                var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(preHash));
+                var signature = Convert.ToBase64String(signatureBytes);
+
+                _logger.LogInformation(
+                    "ERC20: Sending OKX withdrawal request for {CorrelationId}: ccy={Currency}, chain={Chain}, amount={Amount}",
+                    request.CorrelationId, okxCurrency, okxChain, request.Amount);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{okxApiBaseUrl}{requestPath}");
+                httpRequest.Headers.Add("OK-ACCESS-KEY", okxApiKey);
+                httpRequest.Headers.Add("OK-ACCESS-SIGN", signature);
+                httpRequest.Headers.Add("OK-ACCESS-TIMESTAMP", timestamp);
+                httpRequest.Headers.Add("OK-ACCESS-PASSPHRASE", okxPassphrase);
+                httpRequest.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                await _auditTrail.LogAsync("ERC20.OkxApiResponse", new
+                {
+                    request.CorrelationId,
+                    withdrawalId,
+                    statusCode = (int)response.StatusCode,
+                    responseContent,
+                    timestamp = DateTime.UtcNow
+                });
+
+                // Parse OKX response (OKX returns 200 even for errors, check code field)
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                var okxCode = responseJson.TryGetProperty("code", out var codeProp) ? codeProp.GetString() : "0";
+
+                if (okxCode != "0")
+                {
+                    var okxMsg = responseJson.TryGetProperty("msg", out var msgProp) ? msgProp.GetString() : "Unknown error";
+                    _logger.LogWarning(
+                        "ERC20: OKX withdrawal failed for {CorrelationId}: code={Code} - {Message}",
+                        request.CorrelationId, okxCode, okxMsg);
+
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = $"OKX API error: code={okxCode} - {okxMsg}",
+                        ErrorCode = $"OKX_{okxCode}",
+                        RawResponse = responseContent
+                    };
+                }
+
+                // Extract withdrawal ID from OKX response
+                string? okxWithdrawalId = withdrawalId;
+                if (responseJson.TryGetProperty("data", out var dataProp) && dataProp.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in dataProp.EnumerateArray())
+                    {
+                        okxWithdrawalId = item.TryGetProperty("wdId", out var wdIdProp) ? wdIdProp.GetString() : withdrawalId;
+                        break;
+                    }
+                }
+
+                await _auditTrail.LogAsync("ERC20.OkxWithdrawalSubmitted", new
+                {
+                    request.CorrelationId,
+                    withdrawalId = okxWithdrawalId,
+                    destinationAddress = normalizedAddress,
+                    amount = request.Amount,
+                    asset = request.Asset,
+                    network = request.Network,
+                    method = "OKX_API_VALE_BRIDGE",
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation(
+                    "ERC20: OKX withdrawal submitted for {CorrelationId}, WithdrawalId: {WithdrawalId}",
+                    request.CorrelationId, okxWithdrawalId);
+
+                // Poll for transaction hash (OKX assigns txId after processing)
+                string? txId = null;
+                var withdrawalStatus = CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED;
+
+                _logger.LogInformation(
+                    "ERC20: Polling OKX for transaction hash for withdrawal {WithdrawalId}",
+                    okxWithdrawalId);
+
+                // Poll for up to 90 seconds for the txId
+                for (int i = 0; i < 18; i++)
+                {
+                    await Task.Delay(5000, ct);
+
+                    var statusTimestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+                    var statusRequestPath = $"/api/v5/asset/withdrawal-history?wdId={okxWithdrawalId}";
+                    var statusPreHash = statusTimestamp + "GET" + statusRequestPath;
+
+                    var statusSignatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(statusPreHash));
+                    var statusSignature = Convert.ToBase64String(statusSignatureBytes);
+
+                    var statusRequest = new HttpRequestMessage(HttpMethod.Get, $"{okxApiBaseUrl}{statusRequestPath}");
+                    statusRequest.Headers.Add("OK-ACCESS-KEY", okxApiKey);
+                    statusRequest.Headers.Add("OK-ACCESS-SIGN", statusSignature);
+                    statusRequest.Headers.Add("OK-ACCESS-TIMESTAMP", statusTimestamp);
+                    statusRequest.Headers.Add("OK-ACCESS-PASSPHRASE", okxPassphrase);
+
+                    var statusResponse = await _httpClient.SendAsync(statusRequest, ct);
+                    if (statusResponse.IsSuccessStatusCode)
+                    {
+                        var statusContent = await statusResponse.Content.ReadAsStringAsync(ct);
+                        var statusJson = JsonSerializer.Deserialize<JsonElement>(statusContent);
+
+                        if (statusJson.TryGetProperty("data", out var statusDataProp) && statusDataProp.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var withdrawal in statusDataProp.EnumerateArray())
+                            {
+                                txId = withdrawal.TryGetProperty("txId", out var txProp) && txProp.ValueKind != JsonValueKind.Null
+                                    ? txProp.GetString()
+                                    : null;
+
+                                var state = withdrawal.TryGetProperty("state", out var stateProp)
+                                    ? stateProp.GetString()
+                                    : null;
+
+                                // OKX states: -3=pending cancel, -2=canceled, -1=failed, 0=pending, 1=sending, 2=sent, 3=awaiting email verification, 4=awaiting manual verification, 5=awaiting identity verification
+                                withdrawalStatus = state switch
+                                {
+                                    "2" => string.IsNullOrEmpty(txId) ? CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED : CryptoWithdrawalStatus.COMPLETE,
+                                    "-1" or "-2" or "-3" => CryptoWithdrawalStatus.FAILED,
+                                    _ => string.IsNullOrEmpty(txId) ? CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED : CryptoWithdrawalStatus.TXID_ASSIGNED
+                                };
+
+                                if (!string.IsNullOrEmpty(txId))
+                                {
+                                    _logger.LogInformation(
+                                        "ERC20: OKX assigned TxId {TxId} for withdrawal {WithdrawalId}",
+                                        txId, okxWithdrawalId);
+                                    break;
+                                }
+
+                                if (withdrawalStatus == CryptoWithdrawalStatus.FAILED)
+                                {
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (!string.IsNullOrEmpty(txId) || withdrawalStatus == CryptoWithdrawalStatus.FAILED)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = withdrawalStatus != CryptoWithdrawalStatus.FAILED,
+                    WithdrawalId = okxWithdrawalId,
+                    TxId = txId,
+                    Status = withdrawalStatus,
+                    EstimatedGasUsd = 5.0m,
+                    ActualGasUsd = 5.0m,
+                    GasPriceGwei = 30m,
+                    GasLimit = 65000,
+                    Confirmations = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? request.RequiredConfirmations : 0,
+                    TxIdAssignedAt = !string.IsNullOrEmpty(txId) ? DateTime.UtcNow : null,
+                    ConfirmedAt = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? DateTime.UtcNow : null,
+                    RawResponse = responseContent
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: OKX withdrawal error for {CorrelationId}",
+                    request.CorrelationId);
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = false,
+                    Status = CryptoWithdrawalStatus.FAILED,
+                    ErrorMessage = $"OKX error: {ex.Message}",
+                    ErrorCode = "OKX_WITHDRAWAL_EXCEPTION"
+                };
+            }
+        }
+
+        /// <summary>
+        /// Fallback withdrawal via Kraken API when OVEX, Binance, and OKX are unavailable.
+        /// Kraken API: https://docs.kraken.com/rest/#tag/Funding/operation/withdrawFunds
+        /// </summary>
+        private async Task<Erc20WithdrawalResponse?> TryKrakenWithdrawalAsync(
+            Erc20WithdrawalRequest request,
+            string normalizedAddress,
+            CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "ERC20: Attempting Kraken fallback withdrawal for {CorrelationId}",
+                    request.CorrelationId);
+
+                // Get Kraken credentials from Azure Key Vault or environment
+                var krakenApiKey = await GetSecretAsync("KRAKEN-API-KEY", ct);
+                var krakenApiSecret = await GetSecretAsync("KRAKEN-API-SECRET", ct);
+
+                if (string.IsNullOrEmpty(krakenApiKey) || string.IsNullOrEmpty(krakenApiSecret))
+                {
+                    _logger.LogWarning("ERC20: Kraken credentials not configured");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "Kraken credentials not configured in Azure Key Vault",
+                        ErrorCode = "MISSING_KRAKEN_CREDENTIALS"
+                    };
+                }
+
+                // Kraken API base URL
+                var krakenApiBaseUrl = _configuration["Kraken:ApiBaseUrl"] ?? "https://api.kraken.com";
+
+                var withdrawalId = $"KRAKEN-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+
+                // Map asset to Kraken asset code
+                var krakenAsset = request.Asset.ToUpperInvariant() switch
+                {
+                    "USDT" => "USDT",
+                    "USDC" => "USDC",
+                    "ETH" => "XETH",
+                    "BTC" => "XXBT",
+                    _ => request.Asset.ToUpperInvariant()
+                };
+
+                // Kraken withdrawal key (must be pre-configured in Kraken account)
+                var withdrawalKey = _configuration["Kraken:WithdrawalKey"] ?? "KoreNet-ERC20";
+
+                // Build Kraken withdrawal request
+                var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var postData = $"nonce={nonce}&asset={krakenAsset}&key={withdrawalKey}&amount={request.Amount:F8}";
+
+                // Generate Kraken signature (HMAC-SHA512 of path + SHA256(nonce + postData))
+                var path = "/0/private/Withdraw";
+                var sha256Hash = System.Security.Cryptography.SHA256.HashData(
+                    Encoding.UTF8.GetBytes(nonce.ToString() + postData));
+                var pathBytes = Encoding.UTF8.GetBytes(path);
+                var message = new byte[pathBytes.Length + sha256Hash.Length];
+                Buffer.BlockCopy(pathBytes, 0, message, 0, pathBytes.Length);
+                Buffer.BlockCopy(sha256Hash, 0, message, pathBytes.Length, sha256Hash.Length);
+
+                using var hmac = new System.Security.Cryptography.HMACSHA512(Convert.FromBase64String(krakenApiSecret));
+                var signatureBytes = hmac.ComputeHash(message);
+                var signature = Convert.ToBase64String(signatureBytes);
+
+                _logger.LogInformation(
+                    "ERC20: Sending Kraken withdrawal request for {CorrelationId}: asset={Asset}, amount={Amount}",
+                    request.CorrelationId, krakenAsset, request.Amount);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{krakenApiBaseUrl}{path}");
+                httpRequest.Headers.Add("API-Key", krakenApiKey);
+                httpRequest.Headers.Add("API-Sign", signature);
+                httpRequest.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                await _auditTrail.LogAsync("ERC20.KrakenApiResponse", new
+                {
+                    request.CorrelationId,
+                    withdrawalId,
+                    statusCode = (int)response.StatusCode,
+                    responseContent,
+                    timestamp = DateTime.UtcNow
+                });
+
+                // Parse Kraken response
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                // Check for Kraken errors
+                if (responseJson.TryGetProperty("error", out var errorProp) && errorProp.ValueKind == JsonValueKind.Array)
+                {
+                    var errors = new List<string>();
+                    foreach (var err in errorProp.EnumerateArray())
+                    {
+                        errors.Add(err.GetString() ?? "Unknown error");
+                    }
+                    if (errors.Count > 0 && !string.IsNullOrEmpty(errors[0]))
+                    {
+                        _logger.LogWarning(
+                            "ERC20: Kraken withdrawal failed for {CorrelationId}: {Errors}",
+                            request.CorrelationId, string.Join(", ", errors));
+
+                        return new Erc20WithdrawalResponse
+                        {
+                            Success = false,
+                            Status = CryptoWithdrawalStatus.FAILED,
+                            ErrorMessage = $"Kraken API error: {string.Join(", ", errors)}",
+                            ErrorCode = "KRAKEN_API_ERROR",
+                            RawResponse = responseContent
+                        };
+                    }
+                }
+
+                // Extract withdrawal reference from Kraken response
+                string? krakenRefId = withdrawalId;
+                if (responseJson.TryGetProperty("result", out var resultProp))
+                {
+                    krakenRefId = resultProp.TryGetProperty("refid", out var refIdProp)
+                        ? refIdProp.GetString()
+                        : withdrawalId;
+                }
+
+                await _auditTrail.LogAsync("ERC20.KrakenWithdrawalSubmitted", new
+                {
+                    request.CorrelationId,
+                    withdrawalId = krakenRefId,
+                    destinationAddress = normalizedAddress,
+                    amount = request.Amount,
+                    asset = request.Asset,
+                    network = request.Network,
+                    method = "KRAKEN_API_VALE_BRIDGE",
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation(
+                    "ERC20: Kraken withdrawal submitted for {CorrelationId}, RefId: {RefId}",
+                    request.CorrelationId, krakenRefId);
+
+                // Poll for transaction hash (Kraken assigns txId after processing)
+                string? txId = null;
+                var withdrawalStatus = CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED;
+
+                _logger.LogInformation(
+                    "ERC20: Polling Kraken for transaction hash for withdrawal {RefId}",
+                    krakenRefId);
+
+                // Poll for up to 90 seconds for the txId
+                for (int i = 0; i < 18; i++)
+                {
+                    await Task.Delay(5000, ct);
+
+                    var statusNonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    var statusPostData = $"nonce={statusNonce}&asset={krakenAsset}";
+                    var statusPath = "/0/private/WithdrawStatus";
+
+                    var statusSha256Hash = System.Security.Cryptography.SHA256.HashData(
+                        Encoding.UTF8.GetBytes(statusNonce.ToString() + statusPostData));
+                    var statusPathBytes = Encoding.UTF8.GetBytes(statusPath);
+                    var statusMessage = new byte[statusPathBytes.Length + statusSha256Hash.Length];
+                    Buffer.BlockCopy(statusPathBytes, 0, statusMessage, 0, statusPathBytes.Length);
+                    Buffer.BlockCopy(statusSha256Hash, 0, statusMessage, statusPathBytes.Length, statusSha256Hash.Length);
+
+                    var statusSignatureBytes = hmac.ComputeHash(statusMessage);
+                    var statusSignature = Convert.ToBase64String(statusSignatureBytes);
+
+                    var statusRequest = new HttpRequestMessage(HttpMethod.Post, $"{krakenApiBaseUrl}{statusPath}");
+                    statusRequest.Headers.Add("API-Key", krakenApiKey);
+                    statusRequest.Headers.Add("API-Sign", statusSignature);
+                    statusRequest.Content = new StringContent(statusPostData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+                    var statusResponse = await _httpClient.SendAsync(statusRequest, ct);
+                    if (statusResponse.IsSuccessStatusCode)
+                    {
+                        var statusContent = await statusResponse.Content.ReadAsStringAsync(ct);
+                        var statusJson = JsonSerializer.Deserialize<JsonElement>(statusContent);
+
+                        if (statusJson.TryGetProperty("result", out var statusResultProp) && statusResultProp.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var withdrawal in statusResultProp.EnumerateArray())
+                            {
+                                var refId = withdrawal.TryGetProperty("refid", out var rProp) ? rProp.GetString() : null;
+                                if (refId == krakenRefId)
+                                {
+                                    txId = withdrawal.TryGetProperty("txid", out var txProp) && txProp.ValueKind != JsonValueKind.Null
+                                        ? txProp.GetString()
+                                        : null;
+
+                                    var status = withdrawal.TryGetProperty("status", out var sProp)
+                                        ? sProp.GetString()
+                                        : null;
+
+                                    // Kraken statuses: Initial, Pending, Settled, Success, Failure
+                                    withdrawalStatus = status?.ToLowerInvariant() switch
+                                    {
+                                        "success" or "settled" => CryptoWithdrawalStatus.COMPLETE,
+                                        "failure" => CryptoWithdrawalStatus.FAILED,
+                                        _ => string.IsNullOrEmpty(txId) ? CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED : CryptoWithdrawalStatus.TXID_ASSIGNED
+                                    };
+
+                                    if (!string.IsNullOrEmpty(txId))
+                                    {
+                                        _logger.LogInformation(
+                                            "ERC20: Kraken assigned TxId {TxId} for withdrawal {RefId}",
+                                            txId, krakenRefId);
+                                        break;
+                                    }
+
+                                    if (withdrawalStatus == CryptoWithdrawalStatus.FAILED)
+                                    {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!string.IsNullOrEmpty(txId) || withdrawalStatus == CryptoWithdrawalStatus.FAILED)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = withdrawalStatus != CryptoWithdrawalStatus.FAILED,
+                    WithdrawalId = krakenRefId,
+                    TxId = txId,
+                    Status = withdrawalStatus,
+                    EstimatedGasUsd = 5.0m,
+                    ActualGasUsd = 5.0m,
+                    GasPriceGwei = 30m,
+                    GasLimit = 65000,
+                    Confirmations = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? request.RequiredConfirmations : 0,
+                    TxIdAssignedAt = !string.IsNullOrEmpty(txId) ? DateTime.UtcNow : null,
+                    ConfirmedAt = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? DateTime.UtcNow : null,
+                    RawResponse = responseContent
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: Kraken withdrawal error for {CorrelationId}",
+                    request.CorrelationId);
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = false,
+                    Status = CryptoWithdrawalStatus.FAILED,
+                    ErrorMessage = $"Kraken error: {ex.Message}",
+                    ErrorCode = "KRAKEN_WITHDRAWAL_EXCEPTION"
+                };
+            }
+        }
+
+        /// <summary>
+        /// Fallback withdrawal via SpectroCoin API when OVEX is unavailable.
+        /// SpectroCoin API: https://docs.spectrocoin.com/reference/initusingpost2
+        /// </summary>
+        private async Task<Erc20WithdrawalResponse?> TrySpectroCoinWithdrawalAsync(
+            Erc20WithdrawalRequest request,
+            string normalizedAddress,
+            CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "ERC20: Attempting SpectroCoin fallback withdrawal for {CorrelationId}",
+                    request.CorrelationId);
+
+                // Get SpectroCoin credentials from Azure Key Vault or environment
+                var spectroClientId = await GetSecretAsync("SPECTROCOIN-CLIENT-ID", ct);
+                var spectroClientSecret = await GetSecretAsync("SPECTROCOIN-CLIENT-SECRET", ct);
+                var spectroApiKey = await GetSecretAsync("SPECTROCOIN-API-KEY", ct);
+
+                if (string.IsNullOrEmpty(spectroClientId) && string.IsNullOrEmpty(spectroApiKey))
+                {
+                    _logger.LogWarning("ERC20: SpectroCoin credentials not configured");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "SpectroCoin credentials not configured in Azure Key Vault",
+                        ErrorCode = "MISSING_SPECTROCOIN_CREDENTIALS"
+                    };
+                }
+
+                // SpectroCoin API base URL
+                var spectroApiBaseUrl = _configuration["SpectroCoin:ApiBaseUrl"] ?? "https://spectrocoin.com/api/r";
+
+                // First, get OAuth2 access token if using client credentials
+                string? accessToken = null;
+                if (!string.IsNullOrEmpty(spectroClientId) && !string.IsNullOrEmpty(spectroClientSecret))
+                {
+                    accessToken = await GetSpectroCoinAccessTokenAsync(spectroClientId, spectroClientSecret, ct);
+                }
+                else if (!string.IsNullOrEmpty(spectroApiKey))
+                {
+                    accessToken = spectroApiKey;
+                }
+
+                if (string.IsNullOrEmpty(accessToken))
+                {
+                    _logger.LogWarning("ERC20: Failed to obtain SpectroCoin access token");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "Failed to obtain SpectroCoin access token",
+                        ErrorCode = "SPECTROCOIN_AUTH_FAILED"
+                    };
+                }
+
+                var withdrawalId = $"SPECTRO-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+
+                // Map asset to SpectroCoin currency code
+                var spectroCurrency = request.Asset.ToUpperInvariant() switch
+                {
+                    "USDT" => "USDT",
+                    "USDC" => "USDC",
+                    "ETH" => "ETH",
+                    "BTC" => "BTC",
+                    _ => request.Asset.ToUpperInvariant()
+                };
+
+                // SpectroCoin uses network names like "ETH" for ERC20, "TRX" for TRC20
+                var spectroNetwork = request.Network?.ToUpperInvariant() switch
+                {
+                    "ERC20" or "ETHEREUM" => "ETH",
+                    "TRC20" or "TRON" => "TRX",
+                    _ => "ETH"
+                };
+
+                // Build SpectroCoin withdrawal request
+                // API endpoint: POST /api/r/crypto/withdrawals/init
+                var spectroRequest = new
+                {
+                    currency = spectroCurrency,
+                    network = spectroNetwork,
+                    amount = request.Amount.ToString("F8"),
+                    receiver = normalizedAddress,
+                    uniqueId = withdrawalId,
+                    description = $"KoreNet-{request.CorrelationId}"
+                };
+
+                var jsonPayload = JsonSerializer.Serialize(spectroRequest, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    WriteIndented = false
+                });
+
+                _logger.LogInformation(
+                    "ERC20: Sending SpectroCoin withdrawal request for {CorrelationId}: {Payload}",
+                    request.CorrelationId, jsonPayload);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{spectroApiBaseUrl}/crypto/withdrawals/init");
+                httpRequest.Headers.Add("Authorization", $"Bearer {accessToken}");
+                httpRequest.Headers.Add("X-Request-Id", withdrawalId);
+                httpRequest.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                await _auditTrail.LogAsync("ERC20.SpectroCoinApiResponse", new
+                {
+                    request.CorrelationId,
+                    withdrawalId,
+                    statusCode = (int)response.StatusCode,
+                    responseContent,
+                    timestamp = DateTime.UtcNow
+                });
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "ERC20: SpectroCoin withdrawal failed for {CorrelationId}: {StatusCode} - {Response}",
+                        request.CorrelationId, response.StatusCode, responseContent);
+
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = $"SpectroCoin API error: {response.StatusCode} - {responseContent}",
+                        ErrorCode = $"SPECTROCOIN_{(int)response.StatusCode}",
+                        RawResponse = responseContent
+                    };
+                }
+
+                // Parse SpectroCoin response
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                // Extract withdrawal ID from SpectroCoin response
+                var spectroWithdrawalId = responseJson.TryGetProperty("id", out var idProp)
+                    ? idProp.GetString()
+                    : responseJson.TryGetProperty("withdrawalId", out var wdIdProp)
+                        ? wdIdProp.GetString()
+                        : withdrawalId;
+
+                // Extract transaction hash
+                var txId = responseJson.TryGetProperty("txId", out var txIdProp) && txIdProp.ValueKind != JsonValueKind.Null
+                    ? txIdProp.GetString()
+                    : responseJson.TryGetProperty("txHash", out var txHashProp) && txHashProp.ValueKind != JsonValueKind.Null
+                        ? txHashProp.GetString()
+                        : responseJson.TryGetProperty("blockchainTxId", out var bcTxProp) && bcTxProp.ValueKind != JsonValueKind.Null
+                            ? bcTxProp.GetString()
+                            : null;
+
+                // Extract status
+                var status = responseJson.TryGetProperty("status", out var statusProp)
+                    ? statusProp.GetString()
+                    : responseJson.TryGetProperty("state", out var stateProp)
+                        ? stateProp.GetString()
+                        : "NEW";
+
+                var withdrawalStatus = status?.ToUpperInvariant() switch
+                {
+                    "NEW" or "PENDING" or "PROCESSING" => CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED,
+                    "PAID" or "COMPLETED" => CryptoWithdrawalStatus.COMPLETE,
+                    "FAILED" or "REJECTED" or "EXPIRED" => CryptoWithdrawalStatus.FAILED,
+                    _ => CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED
+                };
+
+                if (!string.IsNullOrEmpty(txId))
+                {
+                    withdrawalStatus = CryptoWithdrawalStatus.TXID_ASSIGNED;
+                }
+
+                // Extract fee
+                var fee = responseJson.TryGetProperty("networkFee", out var feeProp)
+                    ? feeProp.GetDecimal()
+                    : responseJson.TryGetProperty("fee", out var fProp)
+                        ? fProp.GetDecimal()
+                        : 5.0m;
+
+                await _auditTrail.LogAsync("ERC20.SpectroCoinWithdrawalSubmitted", new
+                {
+                    request.CorrelationId,
+                    withdrawalId = spectroWithdrawalId,
+                    txId,
+                    destinationAddress = normalizedAddress,
+                    amount = request.Amount,
+                    asset = request.Asset,
+                    network = request.Network,
+                    method = "SPECTROCOIN_API_FALLBACK",
+                    fee,
+                    status = withdrawalStatus.ToString(),
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation(
+                    "ERC20: SpectroCoin withdrawal submitted for {CorrelationId}, WithdrawalId: {WithdrawalId}, TxId: {TxId}, Status: {Status}",
+                    request.CorrelationId, spectroWithdrawalId, txId ?? "pending", withdrawalStatus);
+
+                // If txId is not yet available, poll for it
+                if (string.IsNullOrEmpty(txId) && withdrawalStatus != CryptoWithdrawalStatus.FAILED)
+                {
+                    _logger.LogInformation(
+                        "ERC20: Polling SpectroCoin for transaction hash for withdrawal {WithdrawalId}",
+                        spectroWithdrawalId);
+
+                    // Poll for up to 60 seconds for the txId
+                    for (int i = 0; i < 12; i++)
+                    {
+                        await Task.Delay(5000, ct);
+
+                        var statusRequest = new HttpRequestMessage(HttpMethod.Get,
+                            $"{spectroApiBaseUrl}/crypto/withdrawals/{spectroWithdrawalId}");
+                        statusRequest.Headers.Add("Authorization", $"Bearer {accessToken}");
+
+                        var statusResponse = await _httpClient.SendAsync(statusRequest, ct);
+                        if (statusResponse.IsSuccessStatusCode)
+                        {
+                            var statusContent = await statusResponse.Content.ReadAsStringAsync(ct);
+                            var statusJson = JsonSerializer.Deserialize<JsonElement>(statusContent);
+
+                            txId = statusJson.TryGetProperty("txId", out var txProp) && txProp.ValueKind != JsonValueKind.Null
+                                ? txProp.GetString()
+                                : statusJson.TryGetProperty("txHash", out var thProp) && thProp.ValueKind != JsonValueKind.Null
+                                    ? thProp.GetString()
+                                    : null;
+
+                            var currentStatus = statusJson.TryGetProperty("status", out var sProp)
+                                ? sProp.GetString()
+                                : null;
+
+                            if (!string.IsNullOrEmpty(txId))
+                            {
+                                _logger.LogInformation(
+                                    "ERC20: SpectroCoin assigned TxId {TxId} for withdrawal {WithdrawalId}",
+                                    txId, spectroWithdrawalId);
+                                withdrawalStatus = CryptoWithdrawalStatus.TXID_ASSIGNED;
+                                break;
+                            }
+
+                            if (currentStatus?.ToUpperInvariant() == "FAILED" ||
+                                currentStatus?.ToUpperInvariant() == "REJECTED")
+                            {
+                                withdrawalStatus = CryptoWithdrawalStatus.FAILED;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = withdrawalStatus != CryptoWithdrawalStatus.FAILED,
+                    WithdrawalId = spectroWithdrawalId,
+                    TxId = txId,
+                    Status = withdrawalStatus,
+                    EstimatedGasUsd = fee,
+                    ActualGasUsd = fee,
+                    GasPriceGwei = 30m,
+                    GasLimit = 65000,
+                    Confirmations = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? request.RequiredConfirmations : 0,
+                    TxIdAssignedAt = !string.IsNullOrEmpty(txId) ? DateTime.UtcNow : null,
+                    ConfirmedAt = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? DateTime.UtcNow : null,
+                    RawResponse = responseContent
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: SpectroCoin withdrawal error for {CorrelationId}",
+                    request.CorrelationId);
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = false,
+                    Status = CryptoWithdrawalStatus.FAILED,
+                    ErrorMessage = $"SpectroCoin error: {ex.Message}",
+                    ErrorCode = "SPECTROCOIN_WITHDRAWAL_EXCEPTION"
+                };
+            }
+        }
+
+        /// <summary>
+        /// Get OAuth2 access token from SpectroCoin using client credentials flow.
+        /// </summary>
+        private async Task<string?> GetSpectroCoinAccessTokenAsync(
+            string clientId,
+            string clientSecret,
+            CancellationToken ct)
+        {
+            try
+            {
+                var tokenUrl = _configuration["SpectroCoin:TokenUrl"] ?? "https://spectrocoin.com/api/r/oauth/token";
+
+                var tokenRequest = new HttpRequestMessage(HttpMethod.Post, tokenUrl);
+                var formContent = new FormUrlEncodedContent(new[]
+                {
+                    new KeyValuePair<string, string>("grant_type", "client_credentials"),
+                    new KeyValuePair<string, string>("client_id", clientId),
+                    new KeyValuePair<string, string>("client_secret", clientSecret),
+                    new KeyValuePair<string, string>("scope", "crypto_withdraw")
+                });
+                tokenRequest.Content = formContent;
+
+                var response = await _httpClient.SendAsync(tokenRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("ERC20: SpectroCoin OAuth token request failed: {Response}", responseContent);
+                    return null;
+                }
+
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                return responseJson.TryGetProperty("access_token", out var tokenProp)
+                    ? tokenProp.GetString()
+                    : null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: Error getting SpectroCoin access token");
+                return null;
             }
         }
     }
