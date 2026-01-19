@@ -384,7 +384,7 @@ public partial class PersonaViewModel : ObservableObject
                 TrainingType = "Individual"
             };
 
-            var trigger = new Sentinel.Core.Models.KrptTrigger
+            var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "persona_training",
                 ActionRequired = "TRAIN_MODULE",
@@ -435,7 +435,7 @@ public partial class PersonaViewModel : ObservableObject
                 ModuleCount = TrainingModules.Count
             };
 
-            var trigger = new Sentinel.Core.Models.KrptTrigger
+            var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "persona_training",
                 ActionRequired = "TRAIN_ALL_MODULES",
@@ -478,7 +478,7 @@ public partial class PersonaViewModel : ObservableObject
                 Action = "Activate"
             };
 
-            var trigger = new Sentinel.Core.Models.KrptTrigger
+            var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "persona_management",
                 ActionRequired = "ACTIVATE_PERSONA",
@@ -521,7 +521,7 @@ public partial class PersonaViewModel : ObservableObject
                 Action = "Deactivate"
             };
 
-            var trigger = new Sentinel.Core.Models.KrptTrigger
+            var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "persona_management",
                 ActionRequired = "DEACTIVATE_PERSONA",
