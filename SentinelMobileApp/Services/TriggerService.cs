@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
-using Sentinel.Core.Models;
+using SentinelMobileApp.Models;
 
 namespace SentinelMobileApp.Services;
 
