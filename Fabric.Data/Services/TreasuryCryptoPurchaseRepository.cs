@@ -173,7 +173,7 @@ namespace Fabric.Data.Services
 
         public async Task<TreasuryCryptoWithdrawalModel?> GetWithdrawalForOrderAsync(Guid orderId, CancellationToken ct = default)
         {
-            var entity = await _dbContext.TreasuryCryptoWithdrawals
+            var entity = await _dbContext.TreasuryCryptoPurchaseWithdrawals
                 .FirstOrDefaultAsync(x => x.MarketOrderId == orderId, ct);
             return entity != null ? MapToModel(entity) : null;
         }
@@ -181,13 +181,13 @@ namespace Fabric.Data.Services
         public async Task SaveWithdrawalAsync(TreasuryCryptoWithdrawalModel withdrawal, CancellationToken ct = default)
         {
             var entity = MapToEntity(withdrawal);
-            _dbContext.TreasuryCryptoWithdrawals.Add(entity);
+            _dbContext.TreasuryCryptoPurchaseWithdrawals.Add(entity);
             await _dbContext.SaveChangesAsync(ct);
         }
 
         public async Task UpdateWithdrawalAsync(TreasuryCryptoWithdrawalModel withdrawal, CancellationToken ct = default)
         {
-            var entity = await _dbContext.TreasuryCryptoWithdrawals.FindAsync(new object[] { withdrawal.Id }, ct);
+            var entity = await _dbContext.TreasuryCryptoPurchaseWithdrawals.FindAsync(new object[] { withdrawal.Id }, ct);
             if (entity != null)
             {
                 UpdateEntity(entity, withdrawal);
@@ -499,7 +499,7 @@ namespace Fabric.Data.Services
             entity.RawOrderResponse = model.RawOrderResponse;
         }
 
-        private static TreasuryCryptoWithdrawalModel MapToModel(TreasuryCryptoWithdrawalEntity entity)
+        private static TreasuryCryptoWithdrawalModel MapToModel(TreasuryCryptoPurchaseWithdrawalEntity entity)
         {
             return new TreasuryCryptoWithdrawalModel
             {
@@ -529,9 +529,9 @@ namespace Fabric.Data.Services
             };
         }
 
-        private static TreasuryCryptoWithdrawalEntity MapToEntity(TreasuryCryptoWithdrawalModel model)
+        private static TreasuryCryptoPurchaseWithdrawalEntity MapToEntity(TreasuryCryptoWithdrawalModel model)
         {
-            return new TreasuryCryptoWithdrawalEntity
+            return new TreasuryCryptoPurchaseWithdrawalEntity
             {
                 Id = model.Id,
                 MarketOrderId = model.MarketOrderId,
@@ -559,7 +559,7 @@ namespace Fabric.Data.Services
             };
         }
 
-        private static void UpdateEntity(TreasuryCryptoWithdrawalEntity entity, TreasuryCryptoWithdrawalModel model)
+        private static void UpdateEntity(TreasuryCryptoPurchaseWithdrawalEntity entity, TreasuryCryptoWithdrawalModel model)
         {
             entity.TxId = model.TxId;
             entity.Status = (Fabric.Data.Entities.CryptoWithdrawalStatus)(int)model.Status;
