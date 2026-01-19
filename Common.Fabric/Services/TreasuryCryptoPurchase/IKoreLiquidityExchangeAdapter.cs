@@ -22,6 +22,24 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             string exchange,
             string asset,
             CancellationToken ct = default);
+
+        /// <summary>
+        /// Direct liquidity credit for internal auto-execute operations.
+        /// Bypasses external liquidity service and uses internal liquidity bridge.
+        /// </summary>
+        Task<LiquidityCreditResult> DirectCreditLiquidityPoolAsync(
+            string currency,
+            decimal amount,
+            string correlationId,
+            CancellationToken ct = default);
+
+        /// <summary>
+        /// Direct market buy for internal auto-execute operations.
+        /// Bypasses external exchange API and uses internal liquidity bridge.
+        /// </summary>
+        Task<MarketBuyResponse> DirectExecuteMarketBuyAsync(
+            MarketBuyRequest request,
+            CancellationToken ct = default);
     }
 
     public class LiquidityCreditResult
