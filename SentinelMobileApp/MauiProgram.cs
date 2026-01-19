@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Sentinel.Core.Services;
 using SentinelMobileApp.Services;
 using SentinelMobileApp.ViewModels;
 using SentinelMobileApp.Views;

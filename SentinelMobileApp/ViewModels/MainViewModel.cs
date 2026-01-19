@@ -2,8 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Sentinel.Core.Models;
-using Sentinel.Core.Services;
+using SentinelMobileApp.Models;
 using SentinelMobileApp.Services;
 
 namespace SentinelMobileApp.ViewModels;
