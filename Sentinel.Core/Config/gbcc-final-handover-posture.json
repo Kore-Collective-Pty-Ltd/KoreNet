@@ -1,5 +1,5 @@
 {
-  "posture_id": "SENTINEL-POSTURE-20251221192119-9282A640",
+  "posture_id": "SENTINEL-POSTURE-20260119063655-F13CB799",
   "sentinel_mode": "EXECUTE_WITH_HUMAN_ACK",
   "krpt_tiers_armed": [
     "A"
@@ -17,12 +17,12 @@
     "funds_force_post",
     "manual_credit_without_treasury_ack"
   ],
-  "effective_from": "2025-12-21T19:21:19.062264Z",
+  "effective_from": "2026-01-19T06:36:55.691234+00:00Z",
   "broadcast_targets": [
     "sentinel-ops@korenet.cloud",
     "gbcc-ops@korenet.cloud",
     "treasury-oversight@korenet.cloud"
   ],
-  "lick_signature": "8043ad3cec0c3ede6c5bfab5ceeddd9a7a97f5a23238f36c96abb065d59f2453",
-  "created_at": "2025-12-21T19:21:19.062264Z"
+  "lick_signature": "8db6c28499721196dbe7f9ea6d20b7ac7c25095f5ba9e0c44b6a1975c141c492",
+  "created_at": "2026-01-19T06:36:55.691234+00:00Z"
 }
