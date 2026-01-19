@@ -334,6 +334,9 @@ namespace KoreNet.API.Controllers
                 "TreasuryCryptoPurchase API: InternalAutoExecute request received for {Amount} USD -> {Asset} ERC20",
                 request.AmountUsd, request.Asset);
 
+            // Set bypass flag for internal operations - whitelist check is bypassed for server-side auto-execute
+            request.BypassWhitelistCheck = true;
+
             // Step 1: Create intent
             var createResponse = await _orchestrator.CreateIntentAsync(request, ct);
             if (!createResponse.Success)
