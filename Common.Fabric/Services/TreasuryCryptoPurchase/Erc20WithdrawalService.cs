@@ -636,6 +636,24 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
         private async Task<string?> GetSecretAsync(string secretName, CancellationToken ct)
         {
+            // First check environment variables (for AKS deployments without Azure workload identity)
+            var envVarName = secretName.Replace("-", "_").ToUpperInvariant();
+            var envValue = Environment.GetEnvironmentVariable(envVarName);
+            if (!string.IsNullOrEmpty(envValue))
+            {
+                _logger.LogInformation("ERC20: Retrieved secret {SecretName} from environment variable {EnvVar}", secretName, envVarName);
+                return envValue;
+            }
+
+            // Also check with original name format
+            envValue = Environment.GetEnvironmentVariable(secretName);
+            if (!string.IsNullOrEmpty(envValue))
+            {
+                _logger.LogInformation("ERC20: Retrieved secret {SecretName} from environment variable", secretName);
+                return envValue;
+            }
+
+            // Fall back to Azure Key Vault
             try
             {
                 var secret = await _secretClient.GetSecretAsync(secretName, cancellationToken: ct);
@@ -643,7 +661,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "ERC20: Failed to retrieve secret {SecretName}", secretName);
+                _logger.LogWarning(ex, "ERC20: Failed to retrieve secret {SecretName} from Key Vault", secretName);
                 return null;
             }
         }
