@@ -151,7 +151,7 @@ jobs:
     - name: Upload release notes
       uses: actions/upload-artifact@v4
       with:
-        name: sentinel-mobile-release-notes
+        name: sentinel-mobile-${{ matrix.configuration }}-release-notes
         path: release-notes.md
         retention-days: 90
         
