@@ -26,9 +26,17 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Protobuf Include="Protos\*.proto" GrpcServices="Server" />
-  </ItemGroup>
+    <ItemGroup>
+      <Protobuf Include="Protos\*.proto" GrpcServices="Server" />
+    </ItemGroup>
+
+        <!-- Prevent appsettings.json from being copied to referencing projects during publish -->
+        <ItemGroup>
+          <Content Update="appsettings.json">
+            <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+            <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+          </Content>
+        </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />

@@ -1,0 +1,291 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/sentinel-ledger-finality
+  pullPolicy: IfNotPresent
+  tag: "7.7.7"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name: "korenet-deploy"
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
+    - port: 50051
+      targetPort: 50051
+      protocol: TCP
+      name: grpc
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: ledger-finality.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - ledger-finality.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Sentinel Ledger Finality specific configuration
+ledgerFinality:
+  # Database configuration
+  database:
+    connectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_ledger_finality;Username=korenet;Password=${POSTGRES_PASSWORD}"
+    schema: "ledger_finality"
+  
+  # Azure Service Bus configuration
+  serviceBus:
+    namespace: "korenet-servicebus.servicebus.windows.net"
+    topicName: "ledger-finality-events"
+    subscriptionName: "sentinel-ledger-finality"
+  
+  # LICK Signature configuration
+  lick:
+    secretKey: "${LICK_SECRET_KEY}"
+    variants:
+      - standard
+      - uv
+      - omniView
+      - omegaCelestial
+      - omegaUltraPrimeInfinity
+      - omegaCelestialSovereign0
+      - universal
+      - sovereign
+      - quantum
+      - audit
+      - global
+      - omegaUltraInfinityPrime
+      - infinite
+      - passport
+      - symbolic
+      - koreHQ
+      - kesf
+  
+  # Hard SLA Clock configuration (Phase 3)
+  hardSlaClock:
+    # T+X: PRE-NOTICE (internal + bank)
+    preNoticeHours: 24
+    # T+Y: Regulator Event Bundle auto-generated
+    regulatorBundleHours: 72
+    # T+Z: Treasury recall / offset instruction prepared
+    treasuryRecallHours: 168
+    # Rail-specific SLAs
+    railSlas:
+      FEDWIRE: 4
+      RTGS: 4
+      SEPA_INSTANT: 1
+      SWIFT: 24
+      INTERNAL: 1
+      ACH: 48
+      EFT: 24
+  
+  # Posting Attestation configuration (Phase 2)
+  postingAttestation:
+    slaHours: 24
+    reminderIntervalHours: 4
+    maxReminders: 3
+  
+  # Narrative Lock configuration (Phase 5)
+  narrativeLock:
+    driftThreshold: 30
+    credibilityBreachEnabled: true
+  
+  # Spendability Assertion configuration (Phase 7)
+  spendabilityAssertion:
+    microDebitAmount: 100  # Minor units (e.g., cents)
+    testTimeoutMinutes: 30
+    requiredTests:
+      - MICRO_DEBIT
+      - INTERNAL_TRANSFER
+  
+  # Pattern Correlation configuration (Phase 8)
+  patternCorrelation:
+    minOccurrences: 3
+    confidenceThreshold: 0.7
+    analysisIntervalMinutes: 5
+  
+  # Sentinel Auto-Execution configuration (Phase 9)
+  autoExecution:
+    enabled: true
+    operatorEmail: "bryan@korenet.cloud"
+    noApprovalRequired: true
+    actions:
+      - GENERATE_REGULATOR_BUNDLE
+      - DISPATCH_BANK_NOTICE
+      - TRIGGER_TREASURY_OFFSET
+      - ELEVATE_COUNTERPARTY_RISK
+      - NOTIFY_SENTINEL_OPERATOR
+      - LOG_AUDIT_TRAIL
+      - FREEZE_REPLAY_ACTIONS
+      - ASSEMBLE_REGULATORY_PACK
+  
+  # Escalation Tiers (6-tier system)
+  escalation:
+    tiers:
+      - tier: 0
+        name: OBSERVATION
+        autoTrigger: true
+        slaHours: 24
+      - tier: 1
+        name: TECHNICAL_NUDGE
+        autoTrigger: true
+        slaHours: 48
+      - tier: 2
+        name: OPERATIONS_ESCALATION
+        autoTrigger: true
+        slaHours: 72
+      - tier: 3
+        name: COMPLIANCE_NOTICE
+        autoTrigger: true
+        slaHours: 120
+      - tier: 4
+        name: EXECUTIVE_NOTICE
+        autoTrigger: true
+        slaHours: 168
+      - tier: 5
+        name: REGULATORY_READINESS
+        autoTrigger: false
+        humanGateRequired: true
+        requiredActor: "bryan@korenet.cloud"
+  
+  # Regulator configuration (Phase 4)
+  regulators:
+    - code: SARB
+      name: South African Reserve Bank
+      submissionHookUrl: ""
+    - code: FCA
+      name: Financial Conduct Authority
+      submissionHookUrl: ""
+    - code: SEC
+      name: Securities and Exchange Commission
+      submissionHookUrl: ""
+    - code: ECB
+      name: European Central Bank
+      submissionHookUrl: ""
+    - code: MAS
+      name: Monetary Authority of Singapore
+      submissionHookUrl: ""
+
+# Background workers configuration
+workers:
+  slaEvaluator:
+    enabled: true
+    intervalSeconds: 60
+  violationProcessor:
+    enabled: true
+    intervalSeconds: 30
+  patternAnalysis:
+    enabled: true
+    intervalMinutes: 5
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: DOTNET_ENVIRONMENT
+    value: "Production"
+  # Database
+  - name: ConnectionStrings__LedgerFinalityDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ledger-finality-db-connection
+        optional: true
+  # Azure Service Bus
+  - name: ServiceBus__Namespace
+    value: "korenet-servicebus.servicebus.windows.net"
+  - name: ServiceBus__TopicName
+    value: "ledger-finality-events"
+  - name: ServiceBus__SubscriptionName
+    value: "sentinel-ledger-finality"
+  # LICK Signature
+  - name: Lick__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: lick-secret-key
+        optional: true
+  # Hard SLA Clock
+  - name: LedgerFinality__PreNoticeHours
+    value: "24"
+  - name: LedgerFinality__RegulatorBundleHours
+    value: "72"
+  - name: LedgerFinality__TreasuryRecallHours
+    value: "168"
+  # Sentinel Operator
+  - name: LedgerFinality__OperatorEmail
+    value: "bryan@korenet.cloud"
+  # Auto-Execution
+  - name: LedgerFinality__AutoExecutionEnabled
+    value: "true"
+  - name: LedgerFinality__NoApprovalRequired
+    value: "true"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+metrics:
+  enabled: true
+  path: "/metrics"
+  port: 9090

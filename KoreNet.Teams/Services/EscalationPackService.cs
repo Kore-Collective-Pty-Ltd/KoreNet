@@ -337,10 +337,7 @@ public sealed class EscalationPackService : IEscalationPackService
                 new { From = "CORE_LEDGER", To = "ULL", Status = "MAPPED" },
                 new { From = "ULL", To = "BENEFICIARY_LEDGER", Status = "PENDING" }
             },
-            BlockchainAnchors = new[]
-            {
-                new { Network = "ETHEREUM", TxHash = $"0x{Guid.NewGuid():N}", BlockNumber = 19000000 + new Random().Next(1000) }
-            }
+            BlockchainAnchors = Array.Empty<object>() // PRODUCTION: Real blockchain anchors must come from actual KoreChain integration
         };
 
         return JsonSerializer.Serialize(ledgerMap, new JsonSerializerOptions { WriteIndented = true });
