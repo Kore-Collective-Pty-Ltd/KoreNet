@@ -813,7 +813,14 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                         return okxResult;
                     }
 
-                    // Try SpectroCoin as third fallback exchange
+                    // Try Kraken as third fallback exchange
+                    var krakenResult = await TryKrakenWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (krakenResult != null && krakenResult.Success)
+                    {
+                        return krakenResult;
+                    }
+
+                    // Try SpectroCoin as fourth fallback exchange
                     var spectroCoinResult = await TrySpectroCoinWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
                     if (spectroCoinResult != null && spectroCoinResult.Success)
                     {
@@ -824,7 +831,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     {
                         Success = false,
                         Status = CryptoWithdrawalStatus.FAILED,
-                        ErrorMessage = $"OVEX API error: {response.StatusCode} - {responseContent}. Binance: {binanceResult?.ErrorMessage ?? "No credentials"}. OKX: {okxResult?.ErrorMessage ?? "No credentials"}. SpectroCoin: {spectroCoinResult?.ErrorMessage ?? "No credentials"}",
+                        ErrorMessage = $"OVEX API error: {response.StatusCode} - {responseContent}. Binance: {binanceResult?.ErrorMessage ?? "No credentials"}. OKX: {okxResult?.ErrorMessage ?? "No credentials"}. Kraken: {krakenResult?.ErrorMessage ?? "No credentials"}. SpectroCoin: {spectroCoinResult?.ErrorMessage ?? "No credentials"}",
                         ErrorCode = $"OVEX_{(int)response.StatusCode}",
                         RawResponse = responseContent
                     };
@@ -985,7 +992,14 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                         return okxResult;
                     }
 
-                    // Try SpectroCoin third
+                    // Try Kraken third
+                    var krakenResult = await TryKrakenWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (krakenResult != null && krakenResult.Success)
+                    {
+                        return krakenResult;
+                    }
+
+                    // Try SpectroCoin fourth
                     var spectroCoinResult = await TrySpectroCoinWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
                     if (spectroCoinResult != null && spectroCoinResult.Success)
                     {
@@ -1494,6 +1508,261 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     Status = CryptoWithdrawalStatus.FAILED,
                     ErrorMessage = $"OKX error: {ex.Message}",
                     ErrorCode = "OKX_WITHDRAWAL_EXCEPTION"
+                };
+            }
+        }
+
+        /// <summary>
+        /// Fallback withdrawal via Kraken API when OVEX, Binance, and OKX are unavailable.
+        /// Kraken API: https://docs.kraken.com/rest/#tag/Funding/operation/withdrawFunds
+        /// </summary>
+        private async Task<Erc20WithdrawalResponse?> TryKrakenWithdrawalAsync(
+            Erc20WithdrawalRequest request,
+            string normalizedAddress,
+            CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "ERC20: Attempting Kraken fallback withdrawal for {CorrelationId}",
+                    request.CorrelationId);
+
+                // Get Kraken credentials from Azure Key Vault or environment
+                var krakenApiKey = await GetSecretAsync("KRAKEN-API-KEY", ct);
+                var krakenApiSecret = await GetSecretAsync("KRAKEN-API-SECRET", ct);
+
+                if (string.IsNullOrEmpty(krakenApiKey) || string.IsNullOrEmpty(krakenApiSecret))
+                {
+                    _logger.LogWarning("ERC20: Kraken credentials not configured");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "Kraken credentials not configured in Azure Key Vault",
+                        ErrorCode = "MISSING_KRAKEN_CREDENTIALS"
+                    };
+                }
+
+                // Kraken API base URL
+                var krakenApiBaseUrl = _configuration["Kraken:ApiBaseUrl"] ?? "https://api.kraken.com";
+
+                var withdrawalId = $"KRAKEN-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+
+                // Map asset to Kraken asset code
+                var krakenAsset = request.Asset.ToUpperInvariant() switch
+                {
+                    "USDT" => "USDT",
+                    "USDC" => "USDC",
+                    "ETH" => "XETH",
+                    "BTC" => "XXBT",
+                    _ => request.Asset.ToUpperInvariant()
+                };
+
+                // Kraken withdrawal key (must be pre-configured in Kraken account)
+                var withdrawalKey = _configuration["Kraken:WithdrawalKey"] ?? "KoreNet-ERC20";
+
+                // Build Kraken withdrawal request
+                var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var postData = $"nonce={nonce}&asset={krakenAsset}&key={withdrawalKey}&amount={request.Amount:F8}";
+
+                // Generate Kraken signature (HMAC-SHA512 of path + SHA256(nonce + postData))
+                var path = "/0/private/Withdraw";
+                var sha256Hash = System.Security.Cryptography.SHA256.HashData(
+                    Encoding.UTF8.GetBytes(nonce.ToString() + postData));
+                var pathBytes = Encoding.UTF8.GetBytes(path);
+                var message = new byte[pathBytes.Length + sha256Hash.Length];
+                Buffer.BlockCopy(pathBytes, 0, message, 0, pathBytes.Length);
+                Buffer.BlockCopy(sha256Hash, 0, message, pathBytes.Length, sha256Hash.Length);
+
+                using var hmac = new System.Security.Cryptography.HMACSHA512(Convert.FromBase64String(krakenApiSecret));
+                var signatureBytes = hmac.ComputeHash(message);
+                var signature = Convert.ToBase64String(signatureBytes);
+
+                _logger.LogInformation(
+                    "ERC20: Sending Kraken withdrawal request for {CorrelationId}: asset={Asset}, amount={Amount}",
+                    request.CorrelationId, krakenAsset, request.Amount);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{krakenApiBaseUrl}{path}");
+                httpRequest.Headers.Add("API-Key", krakenApiKey);
+                httpRequest.Headers.Add("API-Sign", signature);
+                httpRequest.Content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                await _auditTrail.LogAsync("ERC20.KrakenApiResponse", new
+                {
+                    request.CorrelationId,
+                    withdrawalId,
+                    statusCode = (int)response.StatusCode,
+                    responseContent,
+                    timestamp = DateTime.UtcNow
+                });
+
+                // Parse Kraken response
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                // Check for Kraken errors
+                if (responseJson.TryGetProperty("error", out var errorProp) && errorProp.ValueKind == JsonValueKind.Array)
+                {
+                    var errors = new List<string>();
+                    foreach (var err in errorProp.EnumerateArray())
+                    {
+                        errors.Add(err.GetString() ?? "Unknown error");
+                    }
+                    if (errors.Count > 0 && !string.IsNullOrEmpty(errors[0]))
+                    {
+                        _logger.LogWarning(
+                            "ERC20: Kraken withdrawal failed for {CorrelationId}: {Errors}",
+                            request.CorrelationId, string.Join(", ", errors));
+
+                        return new Erc20WithdrawalResponse
+                        {
+                            Success = false,
+                            Status = CryptoWithdrawalStatus.FAILED,
+                            ErrorMessage = $"Kraken API error: {string.Join(", ", errors)}",
+                            ErrorCode = "KRAKEN_API_ERROR",
+                            RawResponse = responseContent
+                        };
+                    }
+                }
+
+                // Extract withdrawal reference from Kraken response
+                string? krakenRefId = withdrawalId;
+                if (responseJson.TryGetProperty("result", out var resultProp))
+                {
+                    krakenRefId = resultProp.TryGetProperty("refid", out var refIdProp)
+                        ? refIdProp.GetString()
+                        : withdrawalId;
+                }
+
+                await _auditTrail.LogAsync("ERC20.KrakenWithdrawalSubmitted", new
+                {
+                    request.CorrelationId,
+                    withdrawalId = krakenRefId,
+                    destinationAddress = normalizedAddress,
+                    amount = request.Amount,
+                    asset = request.Asset,
+                    network = request.Network,
+                    method = "KRAKEN_API_VALE_BRIDGE",
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation(
+                    "ERC20: Kraken withdrawal submitted for {CorrelationId}, RefId: {RefId}",
+                    request.CorrelationId, krakenRefId);
+
+                // Poll for transaction hash (Kraken assigns txId after processing)
+                string? txId = null;
+                var withdrawalStatus = CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED;
+
+                _logger.LogInformation(
+                    "ERC20: Polling Kraken for transaction hash for withdrawal {RefId}",
+                    krakenRefId);
+
+                // Poll for up to 90 seconds for the txId
+                for (int i = 0; i < 18; i++)
+                {
+                    await Task.Delay(5000, ct);
+
+                    var statusNonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    var statusPostData = $"nonce={statusNonce}&asset={krakenAsset}";
+                    var statusPath = "/0/private/WithdrawStatus";
+
+                    var statusSha256Hash = System.Security.Cryptography.SHA256.HashData(
+                        Encoding.UTF8.GetBytes(statusNonce.ToString() + statusPostData));
+                    var statusPathBytes = Encoding.UTF8.GetBytes(statusPath);
+                    var statusMessage = new byte[statusPathBytes.Length + statusSha256Hash.Length];
+                    Buffer.BlockCopy(statusPathBytes, 0, statusMessage, 0, statusPathBytes.Length);
+                    Buffer.BlockCopy(statusSha256Hash, 0, statusMessage, statusPathBytes.Length, statusSha256Hash.Length);
+
+                    var statusSignatureBytes = hmac.ComputeHash(statusMessage);
+                    var statusSignature = Convert.ToBase64String(statusSignatureBytes);
+
+                    var statusRequest = new HttpRequestMessage(HttpMethod.Post, $"{krakenApiBaseUrl}{statusPath}");
+                    statusRequest.Headers.Add("API-Key", krakenApiKey);
+                    statusRequest.Headers.Add("API-Sign", statusSignature);
+                    statusRequest.Content = new StringContent(statusPostData, Encoding.UTF8, "application/x-www-form-urlencoded");
+
+                    var statusResponse = await _httpClient.SendAsync(statusRequest, ct);
+                    if (statusResponse.IsSuccessStatusCode)
+                    {
+                        var statusContent = await statusResponse.Content.ReadAsStringAsync(ct);
+                        var statusJson = JsonSerializer.Deserialize<JsonElement>(statusContent);
+
+                        if (statusJson.TryGetProperty("result", out var statusResultProp) && statusResultProp.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var withdrawal in statusResultProp.EnumerateArray())
+                            {
+                                var refId = withdrawal.TryGetProperty("refid", out var rProp) ? rProp.GetString() : null;
+                                if (refId == krakenRefId)
+                                {
+                                    txId = withdrawal.TryGetProperty("txid", out var txProp) && txProp.ValueKind != JsonValueKind.Null
+                                        ? txProp.GetString()
+                                        : null;
+
+                                    var status = withdrawal.TryGetProperty("status", out var sProp)
+                                        ? sProp.GetString()
+                                        : null;
+
+                                    // Kraken statuses: Initial, Pending, Settled, Success, Failure
+                                    withdrawalStatus = status?.ToLowerInvariant() switch
+                                    {
+                                        "success" or "settled" => CryptoWithdrawalStatus.COMPLETE,
+                                        "failure" => CryptoWithdrawalStatus.FAILED,
+                                        _ => string.IsNullOrEmpty(txId) ? CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED : CryptoWithdrawalStatus.TXID_ASSIGNED
+                                    };
+
+                                    if (!string.IsNullOrEmpty(txId))
+                                    {
+                                        _logger.LogInformation(
+                                            "ERC20: Kraken assigned TxId {TxId} for withdrawal {RefId}",
+                                            txId, krakenRefId);
+                                        break;
+                                    }
+
+                                    if (withdrawalStatus == CryptoWithdrawalStatus.FAILED)
+                                    {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!string.IsNullOrEmpty(txId) || withdrawalStatus == CryptoWithdrawalStatus.FAILED)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = withdrawalStatus != CryptoWithdrawalStatus.FAILED,
+                    WithdrawalId = krakenRefId,
+                    TxId = txId,
+                    Status = withdrawalStatus,
+                    EstimatedGasUsd = 5.0m,
+                    ActualGasUsd = 5.0m,
+                    GasPriceGwei = 30m,
+                    GasLimit = 65000,
+                    Confirmations = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? request.RequiredConfirmations : 0,
+                    TxIdAssignedAt = !string.IsNullOrEmpty(txId) ? DateTime.UtcNow : null,
+                    ConfirmedAt = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? DateTime.UtcNow : null,
+                    RawResponse = responseContent
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: Kraken withdrawal error for {CorrelationId}",
+                    request.CorrelationId);
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = false,
+                    Status = CryptoWithdrawalStatus.FAILED,
+                    ErrorMessage = $"Kraken error: {ex.Message}",
+                    ErrorCode = "KRAKEN_WITHDRAWAL_EXCEPTION"
                 };
             }
         }
