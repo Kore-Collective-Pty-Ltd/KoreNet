@@ -44,9 +44,10 @@ builder.Services.AddGrpcReflection();
 // Add Application Insights
 builder.Services.AddApplicationInsightsTelemetry();
 
-// Add DbContext
+// Add DbContext - Always use Azure PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
-    ?? "Host=localhost;Database=sentinel;Username=postgres;Password=postgres";
+    ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
+    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_sentinel;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
     options.UseNpgsql(connectionString, npgsqlOptions =>
