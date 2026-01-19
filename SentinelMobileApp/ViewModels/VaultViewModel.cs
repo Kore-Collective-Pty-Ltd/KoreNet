@@ -2,8 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Sentinel.Core.Models;
-using Sentinel.Core.Services;
+using SentinelMobileApp.Models;
 using SentinelMobileApp.Services;
 
 namespace SentinelMobileApp.ViewModels;
@@ -51,7 +50,7 @@ public partial class VaultViewModel : ObservableObject
     public ObservableCollection<VaultSecret> VaultSecrets { get; } = new();
     public ObservableCollection<LICKKey> LICKKeys { get; } = new();
     public ObservableCollection<ApiKey> ApiKeys { get; } = new();
-    public ObservableCollection<Sentinel.Core.Models.PaymentApproval> PendingPayments { get; } = new();
+    public ObservableCollection<PaymentApproval> PendingPayments { get; } = new();
 
     public VaultViewModel(IKeyVaultService keyVaultService, ITriggerService triggerService)
     {
