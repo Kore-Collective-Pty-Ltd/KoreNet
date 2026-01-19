@@ -24,6 +24,11 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
         /// </summary>
         public bool BypassWhitelistCheck { get; set; } = false;
+        /// <summary>
+        /// Internal flag to bypass compliance/KYC check for server-side auto-execute operations.
+        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
+        /// </summary>
+        public bool BypassComplianceCheck { get; set; } = false;
     }
 
     public class CreateTreasuryCryptoIntentResponse
