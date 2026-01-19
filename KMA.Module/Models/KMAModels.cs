@@ -532,6 +532,23 @@ namespace KMA.Module.Models
         public string Currency { get; set; } = "USD";
     }
 
+    /// <summary>
+    /// Request to link a bond to KMA address
+    /// </summary>
+    public class LinkBondRequest
+    {
+        public string KmaAddress { get; set; } = string.Empty;
+        public string BondName { get; set; } = string.Empty;
+        public string BondType { get; set; } = "Corporate";
+        public string Issuer { get; set; } = string.Empty;
+        public string Currency { get; set; } = "USD";
+        public decimal FaceValue { get; set; }
+        public decimal CouponRate { get; set; }
+        public DateTime? MaturityDate { get; set; }
+        public string ISIN { get; set; } = string.Empty;
+        public string CUSIP { get; set; } = string.Empty;
+    }
+
     #endregion
 
     #region Payment Models

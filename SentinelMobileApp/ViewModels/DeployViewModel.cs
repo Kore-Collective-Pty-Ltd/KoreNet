@@ -184,7 +184,7 @@ public partial class DeployViewModel : ObservableObject
                 }
             };
 
-            var trigger = new Sentinel.Core.Models.KrptTrigger
+            var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Type = "infrastructure_deployment",
                 ActionRequired = $"DEPLOY_{deploymentType.ToUpper()}",
