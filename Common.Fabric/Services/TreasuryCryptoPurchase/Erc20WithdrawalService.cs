@@ -796,14 +796,21 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning(
-                        "ERC20: OVEX withdrawal failed for {CorrelationId}: {StatusCode} - {Response}",
+                        "ERC20: OVEX withdrawal failed for {CorrelationId}: {StatusCode} - {Response}. Trying SpectroCoin fallback.",
                         request.CorrelationId, response.StatusCode, responseContent);
+
+                    // Try SpectroCoin as fallback exchange
+                    var spectroCoinResult = await TrySpectroCoinWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (spectroCoinResult != null && spectroCoinResult.Success)
+                    {
+                        return spectroCoinResult;
+                    }
 
                     return new Erc20WithdrawalResponse
                     {
                         Success = false,
                         Status = CryptoWithdrawalStatus.FAILED,
-                        ErrorMessage = $"OVEX API error: {response.StatusCode} - {responseContent}",
+                        ErrorMessage = $"OVEX API error: {response.StatusCode} - {responseContent}. SpectroCoin fallback also failed: {spectroCoinResult?.ErrorMessage ?? "No credentials"}",
                         ErrorCode = $"OVEX_{(int)response.StatusCode}",
                         RawResponse = responseContent
                     };
@@ -943,8 +950,19 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: OVEX withdrawal error for {CorrelationId}",
+                _logger.LogError(ex, "ERC20: OVEX withdrawal error for {CorrelationId}. Trying SpectroCoin fallback.",
                     request.CorrelationId);
+
+                // Try SpectroCoin as fallback on exception
+                var addressValidation = ValidateErc20Address(request.DestinationAddress);
+                if (addressValidation.IsValid)
+                {
+                    var spectroCoinResult = await TrySpectroCoinWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
+                    if (spectroCoinResult != null && spectroCoinResult.Success)
+                    {
+                        return spectroCoinResult;
+                    }
+                }
 
                 await _auditTrail.LogAsync("ERC20.OvexWithdrawalError", new
                 {
@@ -960,6 +978,329 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     ErrorMessage = ex.Message,
                     ErrorCode = "OVEX_WITHDRAWAL_EXCEPTION"
                 };
+            }
+        }
+
+        /// <summary>
+        /// Fallback withdrawal via SpectroCoin API when OVEX is unavailable.
+        /// SpectroCoin API: https://docs.spectrocoin.com/reference/initusingpost2
+        /// </summary>
+        private async Task<Erc20WithdrawalResponse?> TrySpectroCoinWithdrawalAsync(
+            Erc20WithdrawalRequest request,
+            string normalizedAddress,
+            CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "ERC20: Attempting SpectroCoin fallback withdrawal for {CorrelationId}",
+                    request.CorrelationId);
+
+                // Get SpectroCoin credentials from Azure Key Vault or environment
+                var spectroClientId = await GetSecretAsync("SPECTROCOIN-CLIENT-ID", ct);
+                var spectroClientSecret = await GetSecretAsync("SPECTROCOIN-CLIENT-SECRET", ct);
+                var spectroApiKey = await GetSecretAsync("SPECTROCOIN-API-KEY", ct);
+
+                if (string.IsNullOrEmpty(spectroClientId) && string.IsNullOrEmpty(spectroApiKey))
+                {
+                    _logger.LogWarning("ERC20: SpectroCoin credentials not configured");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "SpectroCoin credentials not configured in Azure Key Vault",
+                        ErrorCode = "MISSING_SPECTROCOIN_CREDENTIALS"
+                    };
+                }
+
+                // SpectroCoin API base URL
+                var spectroApiBaseUrl = _configuration["SpectroCoin:ApiBaseUrl"] ?? "https://spectrocoin.com/api/r";
+
+                // First, get OAuth2 access token if using client credentials
+                string? accessToken = null;
+                if (!string.IsNullOrEmpty(spectroClientId) && !string.IsNullOrEmpty(spectroClientSecret))
+                {
+                    accessToken = await GetSpectroCoinAccessTokenAsync(spectroClientId, spectroClientSecret, ct);
+                }
+                else if (!string.IsNullOrEmpty(spectroApiKey))
+                {
+                    accessToken = spectroApiKey;
+                }
+
+                if (string.IsNullOrEmpty(accessToken))
+                {
+                    _logger.LogWarning("ERC20: Failed to obtain SpectroCoin access token");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "Failed to obtain SpectroCoin access token",
+                        ErrorCode = "SPECTROCOIN_AUTH_FAILED"
+                    };
+                }
+
+                var withdrawalId = $"SPECTRO-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+
+                // Map asset to SpectroCoin currency code
+                var spectroCurrency = request.Asset.ToUpperInvariant() switch
+                {
+                    "USDT" => "USDT",
+                    "USDC" => "USDC",
+                    "ETH" => "ETH",
+                    "BTC" => "BTC",
+                    _ => request.Asset.ToUpperInvariant()
+                };
+
+                // SpectroCoin uses network names like "ETH" for ERC20, "TRX" for TRC20
+                var spectroNetwork = request.Network?.ToUpperInvariant() switch
+                {
+                    "ERC20" or "ETHEREUM" => "ETH",
+                    "TRC20" or "TRON" => "TRX",
+                    _ => "ETH"
+                };
+
+                // Build SpectroCoin withdrawal request
+                // API endpoint: POST /api/r/crypto/withdrawals/init
+                var spectroRequest = new
+                {
+                    currency = spectroCurrency,
+                    network = spectroNetwork,
+                    amount = request.Amount.ToString("F8"),
+                    receiver = normalizedAddress,
+                    uniqueId = withdrawalId,
+                    description = $"KoreNet-{request.CorrelationId}"
+                };
+
+                var jsonPayload = JsonSerializer.Serialize(spectroRequest, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    WriteIndented = false
+                });
+
+                _logger.LogInformation(
+                    "ERC20: Sending SpectroCoin withdrawal request for {CorrelationId}: {Payload}",
+                    request.CorrelationId, jsonPayload);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{spectroApiBaseUrl}/crypto/withdrawals/init");
+                httpRequest.Headers.Add("Authorization", $"Bearer {accessToken}");
+                httpRequest.Headers.Add("X-Request-Id", withdrawalId);
+                httpRequest.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                await _auditTrail.LogAsync("ERC20.SpectroCoinApiResponse", new
+                {
+                    request.CorrelationId,
+                    withdrawalId,
+                    statusCode = (int)response.StatusCode,
+                    responseContent,
+                    timestamp = DateTime.UtcNow
+                });
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "ERC20: SpectroCoin withdrawal failed for {CorrelationId}: {StatusCode} - {Response}",
+                        request.CorrelationId, response.StatusCode, responseContent);
+
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = $"SpectroCoin API error: {response.StatusCode} - {responseContent}",
+                        ErrorCode = $"SPECTROCOIN_{(int)response.StatusCode}",
+                        RawResponse = responseContent
+                    };
+                }
+
+                // Parse SpectroCoin response
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                // Extract withdrawal ID from SpectroCoin response
+                var spectroWithdrawalId = responseJson.TryGetProperty("id", out var idProp)
+                    ? idProp.GetString()
+                    : responseJson.TryGetProperty("withdrawalId", out var wdIdProp)
+                        ? wdIdProp.GetString()
+                        : withdrawalId;
+
+                // Extract transaction hash
+                var txId = responseJson.TryGetProperty("txId", out var txIdProp) && txIdProp.ValueKind != JsonValueKind.Null
+                    ? txIdProp.GetString()
+                    : responseJson.TryGetProperty("txHash", out var txHashProp) && txHashProp.ValueKind != JsonValueKind.Null
+                        ? txHashProp.GetString()
+                        : responseJson.TryGetProperty("blockchainTxId", out var bcTxProp) && bcTxProp.ValueKind != JsonValueKind.Null
+                            ? bcTxProp.GetString()
+                            : null;
+
+                // Extract status
+                var status = responseJson.TryGetProperty("status", out var statusProp)
+                    ? statusProp.GetString()
+                    : responseJson.TryGetProperty("state", out var stateProp)
+                        ? stateProp.GetString()
+                        : "NEW";
+
+                var withdrawalStatus = status?.ToUpperInvariant() switch
+                {
+                    "NEW" or "PENDING" or "PROCESSING" => CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED,
+                    "PAID" or "COMPLETED" => CryptoWithdrawalStatus.COMPLETE,
+                    "FAILED" or "REJECTED" or "EXPIRED" => CryptoWithdrawalStatus.FAILED,
+                    _ => CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED
+                };
+
+                if (!string.IsNullOrEmpty(txId))
+                {
+                    withdrawalStatus = CryptoWithdrawalStatus.TXID_ASSIGNED;
+                }
+
+                // Extract fee
+                var fee = responseJson.TryGetProperty("networkFee", out var feeProp)
+                    ? feeProp.GetDecimal()
+                    : responseJson.TryGetProperty("fee", out var fProp)
+                        ? fProp.GetDecimal()
+                        : 5.0m;
+
+                await _auditTrail.LogAsync("ERC20.SpectroCoinWithdrawalSubmitted", new
+                {
+                    request.CorrelationId,
+                    withdrawalId = spectroWithdrawalId,
+                    txId,
+                    destinationAddress = normalizedAddress,
+                    amount = request.Amount,
+                    asset = request.Asset,
+                    network = request.Network,
+                    method = "SPECTROCOIN_API_FALLBACK",
+                    fee,
+                    status = withdrawalStatus.ToString(),
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation(
+                    "ERC20: SpectroCoin withdrawal submitted for {CorrelationId}, WithdrawalId: {WithdrawalId}, TxId: {TxId}, Status: {Status}",
+                    request.CorrelationId, spectroWithdrawalId, txId ?? "pending", withdrawalStatus);
+
+                // If txId is not yet available, poll for it
+                if (string.IsNullOrEmpty(txId) && withdrawalStatus != CryptoWithdrawalStatus.FAILED)
+                {
+                    _logger.LogInformation(
+                        "ERC20: Polling SpectroCoin for transaction hash for withdrawal {WithdrawalId}",
+                        spectroWithdrawalId);
+
+                    // Poll for up to 60 seconds for the txId
+                    for (int i = 0; i < 12; i++)
+                    {
+                        await Task.Delay(5000, ct);
+
+                        var statusRequest = new HttpRequestMessage(HttpMethod.Get,
+                            $"{spectroApiBaseUrl}/crypto/withdrawals/{spectroWithdrawalId}");
+                        statusRequest.Headers.Add("Authorization", $"Bearer {accessToken}");
+
+                        var statusResponse = await _httpClient.SendAsync(statusRequest, ct);
+                        if (statusResponse.IsSuccessStatusCode)
+                        {
+                            var statusContent = await statusResponse.Content.ReadAsStringAsync(ct);
+                            var statusJson = JsonSerializer.Deserialize<JsonElement>(statusContent);
+
+                            txId = statusJson.TryGetProperty("txId", out var txProp) && txProp.ValueKind != JsonValueKind.Null
+                                ? txProp.GetString()
+                                : statusJson.TryGetProperty("txHash", out var thProp) && thProp.ValueKind != JsonValueKind.Null
+                                    ? thProp.GetString()
+                                    : null;
+
+                            var currentStatus = statusJson.TryGetProperty("status", out var sProp)
+                                ? sProp.GetString()
+                                : null;
+
+                            if (!string.IsNullOrEmpty(txId))
+                            {
+                                _logger.LogInformation(
+                                    "ERC20: SpectroCoin assigned TxId {TxId} for withdrawal {WithdrawalId}",
+                                    txId, spectroWithdrawalId);
+                                withdrawalStatus = CryptoWithdrawalStatus.TXID_ASSIGNED;
+                                break;
+                            }
+
+                            if (currentStatus?.ToUpperInvariant() == "FAILED" ||
+                                currentStatus?.ToUpperInvariant() == "REJECTED")
+                            {
+                                withdrawalStatus = CryptoWithdrawalStatus.FAILED;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = withdrawalStatus != CryptoWithdrawalStatus.FAILED,
+                    WithdrawalId = spectroWithdrawalId,
+                    TxId = txId,
+                    Status = withdrawalStatus,
+                    EstimatedGasUsd = fee,
+                    ActualGasUsd = fee,
+                    GasPriceGwei = 30m,
+                    GasLimit = 65000,
+                    Confirmations = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? request.RequiredConfirmations : 0,
+                    TxIdAssignedAt = !string.IsNullOrEmpty(txId) ? DateTime.UtcNow : null,
+                    ConfirmedAt = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? DateTime.UtcNow : null,
+                    RawResponse = responseContent
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: SpectroCoin withdrawal error for {CorrelationId}",
+                    request.CorrelationId);
+
+                return new Erc20WithdrawalResponse
+                {
+                    Success = false,
+                    Status = CryptoWithdrawalStatus.FAILED,
+                    ErrorMessage = $"SpectroCoin error: {ex.Message}",
+                    ErrorCode = "SPECTROCOIN_WITHDRAWAL_EXCEPTION"
+                };
+            }
+        }
+
+        /// <summary>
+        /// Get OAuth2 access token from SpectroCoin using client credentials flow.
+        /// </summary>
+        private async Task<string?> GetSpectroCoinAccessTokenAsync(
+            string clientId,
+            string clientSecret,
+            CancellationToken ct)
+        {
+            try
+            {
+                var tokenUrl = _configuration["SpectroCoin:TokenUrl"] ?? "https://spectrocoin.com/api/r/oauth/token";
+
+                var tokenRequest = new HttpRequestMessage(HttpMethod.Post, tokenUrl);
+                var formContent = new FormUrlEncodedContent(new[]
+                {
+                    new KeyValuePair<string, string>("grant_type", "client_credentials"),
+                    new KeyValuePair<string, string>("client_id", clientId),
+                    new KeyValuePair<string, string>("client_secret", clientSecret),
+                    new KeyValuePair<string, string>("scope", "crypto_withdraw")
+                });
+                tokenRequest.Content = formContent;
+
+                var response = await _httpClient.SendAsync(tokenRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("ERC20: SpectroCoin OAuth token request failed: {Response}", responseContent);
+                    return null;
+                }
+
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                return responseJson.TryGetProperty("access_token", out var tokenProp)
+                    ? tokenProp.GetString()
+                    : null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ERC20: Error getting SpectroCoin access token");
+                return null;
             }
         }
     }
