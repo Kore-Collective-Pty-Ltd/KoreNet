@@ -177,13 +177,23 @@ namespace Fabric.Data.Data
                 public DbSet<TeamsAuditLogEntity> TeamsAuditLogs { get; set; }
                 public DbSet<TeamsEscalationPackEntity> TeamsEscalationPacks { get; set; }
 
+                // Treasury Crypto entities (Citi NY Treasury USD -> USDT TRC20 workflow)
+                // Version 7.7.7 - Production Grade
+                public DbSet<TreasuryCryptoPaymentIntentEntity> TreasuryCryptoPaymentIntents { get; set; }
+                public DbSet<TreasuryCryptoFedwireDetailsEntity> TreasuryCryptoFedwireDetails { get; set; }
+                public DbSet<TreasuryCryptoLiquidityCreditEntity> TreasuryCryptoLiquidityCredits { get; set; }
+                public DbSet<TreasuryCryptoMarketOrderEntity> TreasuryCryptoMarketOrders { get; set; }
+                public DbSet<TreasuryCryptoWithdrawalEntity> TreasuryCryptoWithdrawals { get; set; }
+                public DbSet<TreasuryCryptoApprovalRecordEntity> TreasuryCryptoApprovalRecords { get; set; }
+                public DbSet<TreasuryCryptoAuditTrailEntity> TreasuryCryptoAuditTrail { get; set; }
+                public DbSet<TreasuryCryptoStateTransitionEntity> TreasuryCryptoStateTransitions { get; set; }
                 // Treasury Crypto Purchase Workflow entities (Version 7.7.7)
                 // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
                 public DbSet<TreasuryPaymentIntentEntity> TreasuryPaymentIntents { get; set; }
                 public DbSet<FedwireDetailsEntity> TreasuryFedwireDetails { get; set; }
                 public DbSet<TreasuryLiquidityCreditEntity> TreasuryLiquidityCredits { get; set; }
                 public DbSet<MarketOrderEntity> TreasuryMarketOrders { get; set; }
-                public DbSet<TreasuryCryptoWithdrawalEntity> TreasuryCryptoWithdrawals { get; set; }
+                public DbSet<TreasuryCryptoPurchaseWithdrawalEntity> TreasuryCryptoPurchaseWithdrawals { get; set; }
                 public DbSet<TreasuryApprovalRecordEntity> TreasuryApprovalRecords { get; set; }
                 public DbSet<TreasuryCryptoPurchaseAuditTrailEntity> TreasuryCryptoPurchaseAuditTrail { get; set; }
                 public DbSet<WhitelistedWalletEntity> TreasuryWhitelistedWallets { get; set; }
@@ -2395,6 +2405,125 @@ namespace Fabric.Data.Data
                 entity.HasOne(e => e.Case)
                     .WithMany()
                     .HasForeignKey(e => e.CaseId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Treasury Crypto Payment Intent entity configuration
+            model.Entity<TreasuryCryptoPaymentIntentEntity>(entity =>
+            {
+                entity.ToTable("treasury_crypto_payment_intents", "treasury_crypto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.CorrelationId).IsUnique();
+                entity.HasIndex(e => e.IdempotencyKey).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.Property(e => e.AmountUsd).HasPrecision(38, 2);
+            });
+
+            // Treasury Crypto Fedwire Details entity configuration
+            model.Entity<TreasuryCryptoFedwireDetailsEntity>(entity =>
+            {
+                entity.ToTable("treasury_crypto_fedwire_details", "treasury_crypto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.TreasuryCryptoPaymentIntentId).IsUnique();
+                entity.HasIndex(e => e.FedwireId);
+                entity.HasIndex(e => e.IMAD);
+                entity.HasIndex(e => e.Status);
+                entity.HasOne(e => e.PaymentIntent)
+                    .WithOne()
+                    .HasForeignKey<TreasuryCryptoFedwireDetailsEntity>(e => e.TreasuryCryptoPaymentIntentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.Property(e => e.Amount).HasPrecision(38, 2);
+            });
+
+            // Treasury Crypto Liquidity Credit entity configuration
+            model.Entity<TreasuryCryptoLiquidityCreditEntity>(entity =>
+            {
+                entity.ToTable("treasury_crypto_liquidity_credits", "treasury_crypto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.TreasuryCryptoPaymentIntentId).IsUnique();
+                entity.HasIndex(e => e.CreditId);
+                entity.HasIndex(e => e.Status);
+                entity.HasOne(e => e.PaymentIntent)
+                    .WithOne()
+                    .HasForeignKey<TreasuryCryptoLiquidityCreditEntity>(e => e.TreasuryCryptoPaymentIntentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.Property(e => e.AmountUsd).HasPrecision(38, 2);
+            });
+
+            // Treasury Crypto Market Order entity configuration
+            model.Entity<TreasuryCryptoMarketOrderEntity>(entity =>
+            {
+                entity.ToTable("treasury_crypto_market_orders", "treasury_crypto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.TreasuryCryptoLiquidityCreditId).IsUnique();
+                entity.HasIndex(e => e.OrderId);
+                entity.HasIndex(e => e.ExternalOrderId);
+                entity.HasIndex(e => e.Status);
+                entity.HasOne(e => e.LiquidityCredit)
+                    .WithOne()
+                    .HasForeignKey<TreasuryCryptoMarketOrderEntity>(e => e.TreasuryCryptoLiquidityCreditId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.Property(e => e.QuoteAmountUsd).HasPrecision(38, 2);
+                entity.Property(e => e.FilledAmount).HasPrecision(38, 8);
+                entity.Property(e => e.AvgPrice).HasPrecision(38, 8);
+                entity.Property(e => e.Fee).HasPrecision(38, 8);
+            });
+
+            // Treasury Crypto Withdrawal entity configuration
+            model.Entity<TreasuryCryptoWithdrawalEntity>(entity =>
+            {
+                entity.ToTable("treasury_crypto_withdrawals", "treasury_crypto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.TreasuryCryptoMarketOrderId).IsUnique();
+                entity.HasIndex(e => e.WithdrawalId);
+                entity.HasIndex(e => e.ExternalWithdrawalId);
+                entity.HasIndex(e => e.TxId);
+                entity.HasIndex(e => e.Status);
+                entity.HasOne(e => e.MarketOrder)
+                    .WithOne()
+                    .HasForeignKey<TreasuryCryptoWithdrawalEntity>(e => e.TreasuryCryptoMarketOrderId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.Property(e => e.Amount).HasPrecision(38, 8);
+                entity.Property(e => e.Fee).HasPrecision(38, 8);
+            });
+
+            // Treasury Crypto Approval Record entity configuration
+            model.Entity<TreasuryCryptoApprovalRecordEntity>(entity =>
+            {
+                entity.ToTable("treasury_crypto_approval_records", "treasury_crypto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.TreasuryCryptoPaymentIntentId);
+                entity.HasIndex(e => e.ApproverKoreId);
+                entity.HasIndex(e => new { e.TreasuryCryptoPaymentIntentId, e.ApproverKoreId }).IsUnique();
+                entity.HasOne(e => e.PaymentIntent)
+                    .WithMany()
+                    .HasForeignKey(e => e.TreasuryCryptoPaymentIntentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Treasury Crypto Audit Trail entity configuration
+            model.Entity<TreasuryCryptoAuditTrailEntity>(entity =>
+            {
+                entity.ToTable("treasury_crypto_audit_trail", "treasury_crypto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.CorrelationId);
+                entity.HasIndex(e => e.EventType);
+                entity.HasIndex(e => e.EntityType);
+                entity.HasIndex(e => e.CreatedAt);
+            });
+
+            // Treasury Crypto State Transition entity configuration
+            model.Entity<TreasuryCryptoStateTransitionEntity>(entity =>
+            {
+                entity.ToTable("treasury_crypto_state_transitions", "treasury_crypto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.TreasuryCryptoPaymentIntentId);
+                entity.HasIndex(e => e.TransitionedAt);
+                entity.HasOne(e => e.PaymentIntent)
+                    .WithMany()
+                    .HasForeignKey(e => e.TreasuryCryptoPaymentIntentId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }
