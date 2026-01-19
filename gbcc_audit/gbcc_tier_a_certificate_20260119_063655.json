@@ -1,0 +1,33 @@
+{
+  "certificate_id": "GBCC-CERT-TIER-A-20260119063655-DF174052",
+  "certificate_type": "GBCC_TIER_A_OPERATIONAL_HANDOVER",
+  "certificate_status": "ACTIVE",
+  "tiers_covered": [
+    "A"
+  ],
+  "totals": {
+    "USD": 97622364864.9,
+    "ZAR": 295801740000.0,
+    "EUR": 61640000000.0
+  },
+  "bank_level_totals": {
+    "JPMORGAN_CHASE": 159262364864.9,
+    "ABSA_GROUP": 295801740000.0
+  },
+  "authoritative_use": [
+    "treasury_ops",
+    "bank_ops_confirmation",
+    "audit_reference",
+    "settlement_visibility"
+  ],
+  "immutability": true,
+  "reference_hash": "e6394104d298212baa3980eaffc472d9cc21d7b5221f8f4017332564586e14ac",
+  "storage_locations": [
+    "GBCC_LEDGER",
+    "SENTINEL_REFERENCE_STORE",
+    "TREASURY_AUDIT_INDEX"
+  ],
+  "issued_at": "2026-01-19T06:36:55.692039+00:00Z",
+  "issued_by": "GBCC_SYSTEM",
+  "lick_signature": "89c8e9def9f5cffe15f7a3c6b025ef5e526fdc137dcb0b3fa3819b31e9ac9283"
+}

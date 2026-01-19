@@ -695,6 +695,55 @@ namespace KMA.Module.Controllers
             });
         }
 
+        /// <summary>
+        /// Link a bond to KMA address
+        /// </summary>
+        [HttpPost("accounts/link-bond")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> LinkBond(
+            [FromBody] LinkBondRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Linking bond for KMA address: {KmaAddress}", request.KmaAddress);
+
+            if (string.IsNullOrWhiteSpace(request.KmaAddress) || string.IsNullOrWhiteSpace(request.BondName))
+            {
+                return BadRequest(new { success = false, error = "KMA address and bond name are required" });
+            }
+
+            var linkedBondId = $"BOND-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+            
+            // Record the linked bond for activity history and linked accounts list
+            var emailPart = request.KmaAddress?.Replace("$", "").Split('@')[0] ?? "user";
+            var koreId = GenerateKoreIdFromIdentifier(emailPart + "@korecollection.co.za");
+            MoneyVisibilityService.RecordLinkBond(
+                request.BondName,
+                request.BondType ?? "Corporate",
+                request.Issuer ?? "KoreNet",
+                request.Currency ?? "USD",
+                request.FaceValue,
+                koreId
+            );
+            
+            return Ok(new
+            {
+                success = true,
+                linkedBondId = linkedBondId,
+                accountType = "bond",
+                bondName = request.BondName,
+                bondType = request.BondType ?? "Corporate",
+                issuer = request.Issuer ?? "KoreNet",
+                currency = request.Currency ?? "USD",
+                faceValue = request.FaceValue,
+                maturityDate = request.MaturityDate,
+                couponRate = request.CouponRate,
+                status = "active",
+                linkedAt = DateTime.UtcNow
+            });
+        }
+
         private static string MaskAccountNumber(string accountNumber)
         {
             if (string.IsNullOrEmpty(accountNumber) || accountNumber.Length < 4)
@@ -727,6 +776,11 @@ namespace KMA.Module.Controllers
 
             // Generate consistent KoreId from identifier (email or existing KoreId)
             var koreId = GenerateKoreIdFromIdentifier(identifier);
+            
+            // Ensure user is initialized with KoreSafe wallet and vault
+            var kmaAddress = $"${identifier}";
+            MoneyVisibilityService.EnsureUserInitialized(koreId, kmaAddress);
+            
             var activities = MoneyVisibilityService.GetRecentActivities(koreId, limit);
 
             return Ok(new
@@ -761,7 +815,15 @@ namespace KMA.Module.Controllers
 
             // Generate consistent KoreId from identifier (email or existing KoreId)
             var koreId = GenerateKoreIdFromIdentifier(identifier);
+            
+            // Ensure user is initialized with KoreSafe wallet and vault
+            var kmaAddress = $"${identifier}";
+            MoneyVisibilityService.EnsureUserInitialized(koreId, kmaAddress);
+            
             var accounts = MoneyVisibilityService.GetLinkedAccounts(koreId);
+            
+            // Get user balances to include in response
+            var userBalances = MoneyVisibilityService.GetUserBalances(koreId);
 
             return Ok(new
             {
@@ -776,25 +838,18 @@ namespace KMA.Module.Controllers
                     balance = a.Balance,
                     status = a.Status,
                     linkedAt = a.LinkedAt
-                }).ToList()
+                }).ToList(),
+                userBalances = userBalances
             });
         }
         
         /// <summary>
         /// Generate consistent KoreId from email or existing KoreId
+        /// Uses the centralized method from MoneyVisibilityService for consistency
         /// </summary>
         private string GenerateKoreIdFromIdentifier(string identifier)
         {
-            // If already a KoreId format, use it directly
-            if (identifier.StartsWith("KORE-"))
-            {
-                return identifier;
-            }
-            
-            // Generate deterministic KoreId from email/identifier
-            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identifier));
-            var hashString = BitConverter.ToString(hash).Replace("-", "").Substring(0, 16);
-            return $"KORE-{hashString}";
+            return MoneyVisibilityService.GenerateKoreIdFromIdentifier(identifier);
         }
 
         #endregion
