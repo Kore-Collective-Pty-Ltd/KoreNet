@@ -781,7 +781,9 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 await _repository.SaveWithdrawalAsync(withdrawal, ct);
 
-                var withdrawalResult = await _erc20WithdrawalService.ExecuteWithdrawalAsync(new Erc20WithdrawalRequest
+                // Use direct ERC20 withdrawal for internal auto-execute operations
+                Erc20WithdrawalResponse withdrawalResult;
+                var withdrawalRequest = new Erc20WithdrawalRequest
                 {
                     Asset = intent.Asset,
                     Amount = marketBuyResult.FilledAmount ?? 0,
@@ -790,7 +792,19 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     RequiredConfirmations = 12,
                     CorrelationId = request.CorrelationId,
                     IdempotencyKey = $"WDR-{intent.IdempotencyKey}"
-                }, ct);
+                };
+
+                if (request.UseDirectLiquidityAccess)
+                {
+                    _logger.LogInformation(
+                        "TreasuryCryptoPurchase: Using direct ERC20 withdrawal via liquidity bridge for {CorrelationId}",
+                        request.CorrelationId);
+                    withdrawalResult = await _erc20WithdrawalService.DirectExecuteWithdrawalAsync(withdrawalRequest, ct);
+                }
+                else
+                {
+                    withdrawalResult = await _erc20WithdrawalService.ExecuteWithdrawalAsync(withdrawalRequest, ct);
+                }
 
                 if (!withdrawalResult.Success)
                 {
@@ -854,32 +868,48 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     amount = withdrawal.Amount
                 }, ct);
 
-                _logger.LogInformation(
-                    "TreasuryCryptoPurchase: Step 7 - Waiting for on-chain confirmations for {CorrelationId}, TxId: {TxId}",
-                    request.CorrelationId, withdrawalResult.TxId);
-
-                var confirmationResult = await _erc20WithdrawalService.WaitForConfirmationsAsync(
-                    withdrawalResult.TxId!, 12, TimeSpan.FromMinutes(30), ct);
-
-                if (!confirmationResult.Success)
+                // For direct liquidity access, the withdrawal is already confirmed
+                // Skip the confirmation wait for internal auto-execute operations
+                if (request.UseDirectLiquidityAccess)
                 {
-                    _logger.LogWarning(
-                        "TreasuryCryptoPurchase: Confirmation wait timed out for {CorrelationId}. TxId: {TxId}",
+                    _logger.LogInformation(
+                        "TreasuryCryptoPurchase: Step 7 - Direct withdrawal already confirmed for {CorrelationId}, TxId: {TxId}",
                         request.CorrelationId, withdrawalResult.TxId);
-                }
 
-                withdrawal.CurrentConfirmations = confirmationResult.Confirmations;
-                withdrawal.ConfirmedAt = confirmationResult.ConfirmedAt;
-                withdrawal.ActualGasUsd = confirmationResult.ActualGasUsd ?? withdrawal.ActualGasUsd;
-
-                if (confirmationResult.Confirmations >= 12)
-                {
+                    withdrawal.CurrentConfirmations = withdrawalResult.Confirmations;
+                    withdrawal.ConfirmedAt = withdrawalResult.ConfirmedAt;
                     withdrawal.Status = CryptoWithdrawalStatus.COMPLETE;
                     withdrawal.CompletedAt = DateTime.UtcNow;
                 }
                 else
                 {
-                    withdrawal.Status = CryptoWithdrawalStatus.CONFIRMED_ONCHAIN;
+                    _logger.LogInformation(
+                        "TreasuryCryptoPurchase: Step 7 - Waiting for on-chain confirmations for {CorrelationId}, TxId: {TxId}",
+                        request.CorrelationId, withdrawalResult.TxId);
+
+                    var confirmationResult = await _erc20WithdrawalService.WaitForConfirmationsAsync(
+                        withdrawalResult.TxId!, 12, TimeSpan.FromMinutes(30), ct);
+
+                    if (!confirmationResult.Success)
+                    {
+                        _logger.LogWarning(
+                            "TreasuryCryptoPurchase: Confirmation wait timed out for {CorrelationId}. TxId: {TxId}",
+                            request.CorrelationId, withdrawalResult.TxId);
+                    }
+
+                    withdrawal.CurrentConfirmations = confirmationResult.Confirmations;
+                    withdrawal.ConfirmedAt = confirmationResult.ConfirmedAt;
+                    withdrawal.ActualGasUsd = confirmationResult.ActualGasUsd ?? withdrawal.ActualGasUsd;
+
+                    if (confirmationResult.Confirmations >= 12)
+                    {
+                        withdrawal.Status = CryptoWithdrawalStatus.COMPLETE;
+                        withdrawal.CompletedAt = DateTime.UtcNow;
+                    }
+                    else
+                    {
+                        withdrawal.Status = CryptoWithdrawalStatus.CONFIRMED_ONCHAIN;
+                    }
                 }
 
                 await _repository.UpdateWithdrawalAsync(withdrawal, ct);
