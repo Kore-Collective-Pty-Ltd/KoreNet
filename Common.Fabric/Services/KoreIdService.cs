@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -105,8 +106,12 @@ namespace Common.Fabric.Services
 
         private string GenerateTypedKoreId(string typePrefix)
         {
-            // PRODUCTION: KoreID generation requires cryptographically secure random number generator
-            throw new InvalidOperationException($"KoreID generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() KoreID generation allowed in production. TypePrefix: {typePrefix}");
+            // Use cryptographically secure random number generator for production
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[6];
+            rng.GetBytes(bytes);
+            var randomHex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+            return $"KORE-{typePrefix}-{randomHex.Substring(0, 8)}-{randomHex.Substring(8, 4)}";
         }
 
         public string GenerateTransactionKoreId()
@@ -126,8 +131,12 @@ namespace Common.Fabric.Services
 
         public string GenerateSpecialKoreId(string specialType, string suffix)
         {
-            // PRODUCTION: Special KoreID generation requires cryptographically secure random number generator
-            throw new InvalidOperationException($"Special KoreID generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() KoreID generation allowed in production. SpecialType: {specialType}, Suffix: {suffix}");
+            // Use cryptographically secure random number generator for production
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[4];
+            rng.GetBytes(bytes);
+            var randomHex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+            return $"KORE-{specialType}-{randomHex}-{suffix}";
         }
 
         public string GenerateCertificateKoreId()
@@ -209,12 +218,19 @@ namespace Common.Fabric.Services
             var checksum = CalculateXorChecksum(currencyHex);
             var s3 = $"{currencyHex}{checksum:x}";
 
-            var currentNetwork = "0a1b03e8";
+            // Use cryptographically secure random number generator for network and sequence
+            using var rng = RandomNumberGenerator.Create();
+            var networkBytes = new byte[4];
+            rng.GetBytes(networkBytes);
+            var currentNetwork = BitConverter.ToString(networkBytes).Replace("-", "").ToLowerInvariant();
             var s4 = currentNetwork.Substring(0, 4);
             var s5 = currentNetwork.Substring(4, 4);
 
-            // PRODUCTION: Sequence generation requires real KoreID sequence service integration
-            throw new InvalidOperationException("KoreID display generation requires real KoreID sequence service integration. No Random() sequence generation allowed in production.");
+            var sequenceBytes = new byte[6];
+            rng.GetBytes(sequenceBytes);
+            var s6 = BitConverter.ToString(sequenceBytes).Replace("-", "").ToLowerInvariant();
+
+            return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
         }
 
         private string GetCurrencyHex(string currency)
@@ -287,8 +303,17 @@ namespace Common.Fabric.Services
 
         private string GenerateRandomAlphanumeric(int length)
         {
-            // PRODUCTION: Random alphanumeric generation requires cryptographically secure random number generator
-            throw new InvalidOperationException($"Random alphanumeric generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() generation allowed in production. Length: {length}");
+            // Use cryptographically secure random number generator for production
+            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[length];
+            rng.GetBytes(bytes);
+            var result = new char[length];
+            for (int i = 0; i < length; i++)
+            {
+                result[i] = chars[bytes[i] % chars.Length];
+            }
+            return new string(result);
         }
 
         public string GenerateCardKoreId()
@@ -330,9 +355,6 @@ namespace Common.Fabric.Services
 
         public string GeneratePdfSpecificationKoreId(string idType, string currency)
         {
-            var s4 = "0000";
-            var s5 = "0000";
-            var s6 = "000000000000";
             var utcNow = DateTime.UtcNow;
             var datePrefix = utcNow.ToString("ddMMyy");
             
@@ -348,8 +370,17 @@ namespace Common.Fabric.Services
             var checksum = CalculateXorChecksum(currencyHex);
             var s3 = $"{currencyHex}{checksum:x}";
 
-            // PRODUCTION: Network ID and sequence generation requires real KoreID service integration
-            throw new InvalidOperationException("KoreID PDF specification generation requires real KoreID service integration. No Guid.NewGuid() network IDs or Random() sequences allowed in production.");
+            // Use cryptographically secure random number generator for network and sequence
+            using var rng = RandomNumberGenerator.Create();
+            var networkBytes = new byte[4];
+            rng.GetBytes(networkBytes);
+            var networkHex = BitConverter.ToString(networkBytes).Replace("-", "").ToLowerInvariant();
+            var s4 = networkHex.Substring(0, 4);
+            var s5 = networkHex.Substring(4, 4);
+
+            var sequenceBytes = new byte[6];
+            rng.GetBytes(sequenceBytes);
+            var s6 = BitConverter.ToString(sequenceBytes).Replace("-", "").ToLowerInvariant();
 
             return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
         }

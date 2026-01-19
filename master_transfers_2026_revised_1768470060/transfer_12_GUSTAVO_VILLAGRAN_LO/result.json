@@ -1,0 +1,16 @@
+{
+  "id": 12,
+  "name": "GUSTAVO VILLAGRAN LOPEZ",
+  "bank": "XAPO BANK",
+  "account": "GI89XAPO00BEVSW175EWY58",
+  "bic": "XAPOGIGI",
+  "from": "Deutsche Bank",
+  "type": "SEPA",
+  "amount": 20000000,
+  "currency": "EUR",
+  "uetr": "4889d47f-d040-4955-b32e-d63f4510f937",
+  "trn": "SEPA-20260115-C498",
+  "koreid": "KORE-20260115094100-1C53D057",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}

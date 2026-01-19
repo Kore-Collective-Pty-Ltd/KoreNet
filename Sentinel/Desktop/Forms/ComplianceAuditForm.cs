@@ -465,25 +465,9 @@ namespace SentinelDesktop.Forms
                 Environment.GetEnvironmentVariable("OPERATOR_EMAIL") ?? "operator@korenet.cloud", 
                 Environment.GetEnvironmentVariable("AUDITOR_EMAIL") ?? "auditor@korenet.cloud" 
             };
-            var actions = new[] { "Read", "Write", "Delete", "Execute", "Validate" };
-            var results = new[] { "Success", "Failed", "Warning" };
-            var random = Random.Shared;
-
-            for (int i = 0; i < count; i++)
-            {
-                events.Add(new AuditEvent
-                {
-                    Timestamp = DateTime.UtcNow.AddMinutes(-random.Next(0, 43200)),
-                    EventType = eventTypes[random.Next(eventTypes.Length)],
-                    User = users[random.Next(users.Length)],
-                    Resource = $"Resource_{random.Next(1, 100)}",
-                    Action = actions[random.Next(actions.Length)],
-                    Result = results[random.Next(results.Length)],
-                    IpAddress = $"192.168.1.{random.Next(1, 255)}"
-                });
-            }
-
-            return events.OrderByDescending(e => e.Timestamp).ToList();
+            // PRODUCTION: Audit events must come from real audit service integration
+            // No Random.Shared fake event generation allowed in production
+            return new List<AuditEvent>();
         }
 
         private async void RunValidationButton_Click(object sender, EventArgs e)

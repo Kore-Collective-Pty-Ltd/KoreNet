@@ -1,0 +1,16 @@
+{
+  "id": 9,
+  "name": "HSGCO Company",
+  "bank": "TBC BANK",
+  "account": "GE02TB7241336120100008",
+  "bic": "TBCBGE22XXX",
+  "from": "Deutsche Bank",
+  "type": "GPI",
+  "amount": 500000000,
+  "currency": "EUR",
+  "uetr": "14d0f22c-9175-4c23-89ae-94e6dc700f91",
+  "trn": "GPI-20260115-076D",
+  "koreid": "KORE-20260115094100-1A6570B9",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}

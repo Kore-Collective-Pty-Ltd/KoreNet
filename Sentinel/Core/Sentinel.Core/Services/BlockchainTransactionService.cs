@@ -411,20 +411,6 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         };
     }
 
-    public Task<string> GenerateSimulatedTransactionHashAsync(string currency, decimal amount)
-    {
-        _logger.LogWarning("GenerateSimulatedTransactionHashAsync called - simulation mode is deprecated in production");
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var hash = GenerateSecureHash($"SIM-{currency}-{amount}-{timestamp}");
-        return Task.FromResult($"SIM-0x{hash}");
-    }
-
-    public async Task<bool> IsSimulatedModeAsync()
-    {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        return _blockchainMode.ToUpper() == "SIMULATED";
-    }
-
     public async Task<string> DeliverCoinsViaValidators(string transferId, decimal amount, string currency, string targetAddress)
     {
         try
