@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Sentinel.Core.Services;
 using SentinelMobileApp.Services;
 using SentinelMobileApp.ViewModels;
 using SentinelMobileApp.Views;
@@ -23,8 +22,6 @@ public static class MauiProgram
         builder.Services.AddSingleton<ITriggerService, TriggerService>();
         builder.Services.AddSingleton<ISentinelEventService, SentinelEventService>();
         builder.Services.AddSingleton<IMonitorService, MonitorService>();
-        builder.Services.AddHttpClient();
-        
         builder.Services.AddSingleton<HttpClient>();
         builder.Services.AddSingleton<IKoreNetServiceClient, KoreNetServiceClient>();
         builder.Services.AddSingleton<ISentinelChatService, SentinelChatService>();
