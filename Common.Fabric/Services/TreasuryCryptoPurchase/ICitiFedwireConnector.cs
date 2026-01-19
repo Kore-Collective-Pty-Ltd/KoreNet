@@ -13,11 +13,13 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         Task<FedwireAckResponse> WaitForAcknowledgementAsync(
             string imad,
             TimeSpan timeout,
+            bool useDirectBankAccess = false,
             CancellationToken ct = default);
 
         Task<FedwireAckResponse> WaitForSettlementAsync(
             string imad,
             TimeSpan timeout,
+            bool useDirectBankAccess = false,
             CancellationToken ct = default);
 
         Task<FedwireAckResponse> GetFedwireStatusAsync(
