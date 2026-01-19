@@ -603,7 +603,7 @@ namespace Common.Fabric.Services
                 // Override auth/ack if requested
                 if (request.OverrideAuthAck)
                 {
-                    result.AuthAckOverrideResult = await ExecuteAuthAckOverrideAsync(result.BroadcastId, ct);
+                    result.AuthAckOverrideResult = await ExecuteAuthAckOverrideAsync(result.BroadcastId, "ALL_TARGETS", ct);
                 }
 
                 result.SuccessfulBroadcasts = broadcastResults.Count(r => r.Success);
@@ -1198,15 +1198,16 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<AuthAckOverrideResult> ExecuteAuthAckOverrideAsync(string operationId, CancellationToken ct)
+        private async Task<AuthAckOverrideResult> ExecuteAuthAckOverrideAsync(string operationId, string target, CancellationToken ct)
         {
-            _logger.LogInformation("Executing auth/ack override for {OperationId}", operationId);
+            _logger.LogInformation("Executing auth/ack override for {OperationId} targeting {Target}", operationId, target);
 
             var overrideResult = await _ullService.OverrideAuthAckAsync(operationId, ct);
 
             return new AuthAckOverrideResult
             {
                 OperationId = operationId,
+                Target = target,
                 Success = overrideResult.Success,
                 OverrideType = "FULL_AUTH_ACK_OVERRIDE",
                 AppliedAt = DateTime.UtcNow
@@ -1869,7 +1870,7 @@ namespace Common.Fabric.Services
                 {
                     result.GlobalForcedReleaseId,
                     request.RequestedBy,
-                    request.TargetPaymentIds?.Count ?? 0,
+                    TargetPaymentCount = request.TargetPaymentIds?.Count ?? 0,
                     request.ForceReleaseAll
                 });
 
@@ -2556,6 +2557,7 @@ namespace Common.Fabric.Services
     public class AuthAckOverrideResult
     {
         public string OperationId { get; set; } = string.Empty;
+        public string Target { get; set; } = string.Empty;
         public bool Success { get; set; }
         public string OverrideType { get; set; } = string.Empty;
         public DateTime AppliedAt { get; set; }
