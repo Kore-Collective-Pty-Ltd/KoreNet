@@ -845,19 +845,11 @@ namespace KMA.Module.Controllers
         
         /// <summary>
         /// Generate consistent KoreId from email or existing KoreId
+        /// Uses the centralized method from MoneyVisibilityService for consistency
         /// </summary>
         private string GenerateKoreIdFromIdentifier(string identifier)
         {
-            // If already a KoreId format, use it directly
-            if (identifier.StartsWith("KORE-"))
-            {
-                return identifier;
-            }
-            
-            // Generate deterministic KoreId from email/identifier
-            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identifier));
-            var hashString = BitConverter.ToString(hash).Replace("-", "").Substring(0, 16);
-            return $"KORE-{hashString}";
+            return MoneyVisibilityService.GenerateKoreIdFromIdentifier(identifier);
         }
 
         #endregion
