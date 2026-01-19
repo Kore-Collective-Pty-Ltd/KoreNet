@@ -2,8 +2,7 @@ using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.Core.Services;
-using Sentinel.Core.Models;
+using SentinelMobileApp.Models;
 using System.Text.Json;
 
 namespace SentinelMobileApp.Services;
@@ -105,7 +104,7 @@ public class KeyVaultService : IKeyVaultService
         return new List<ActivityLogEntry>();
     }
 
-    public async Task<List<Sentinel.Core.Models.PaymentApproval>> GetPaymentApprovalsAsync()
+    public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
     {
         try
         {
@@ -113,7 +112,7 @@ public class KeyVaultService : IKeyVaultService
             if (response.IsSuccessStatusCode)
             {
                 var json = await response.Content.ReadAsStringAsync();
-                return JsonSerializer.Deserialize<List<Sentinel.Core.Models.PaymentApproval>>(json, _jsonOptions) ?? new();
+                return JsonSerializer.Deserialize<List<PaymentApproval>>(json, _jsonOptions) ?? new();
             }
         }
         catch (Exception ex)
@@ -121,7 +120,7 @@ public class KeyVaultService : IKeyVaultService
             _logger.LogError(ex, "Error getting payment approvals");
         }
         
-        return new List<Sentinel.Core.Models.PaymentApproval>();
+        return new List<PaymentApproval>();
     }
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
