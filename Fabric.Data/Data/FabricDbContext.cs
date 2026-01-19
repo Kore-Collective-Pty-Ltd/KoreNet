@@ -193,7 +193,7 @@ namespace Fabric.Data.Data
                 public DbSet<FedwireDetailsEntity> TreasuryFedwireDetails { get; set; }
                 public DbSet<TreasuryLiquidityCreditEntity> TreasuryLiquidityCredits { get; set; }
                 public DbSet<MarketOrderEntity> TreasuryMarketOrders { get; set; }
-                public DbSet<TreasuryCryptoWithdrawalEntity> TreasuryCryptoWithdrawals { get; set; }
+                public DbSet<TreasuryCryptoPurchaseWithdrawalEntity> TreasuryCryptoPurchaseWithdrawals { get; set; }
                 public DbSet<TreasuryApprovalRecordEntity> TreasuryApprovalRecords { get; set; }
                 public DbSet<TreasuryCryptoPurchaseAuditTrailEntity> TreasuryCryptoPurchaseAuditTrail { get; set; }
                 public DbSet<WhitelistedWalletEntity> TreasuryWhitelistedWallets { get; set; }
