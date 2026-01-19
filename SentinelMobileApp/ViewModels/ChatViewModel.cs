@@ -184,13 +184,3 @@ public partial class ChatViewModel : ObservableObject
         };
     }
 }
-
-public class ChatMessage
-{
-    public string Role { get; set; } = "";
-    public string Sender { get; set; } = "";
-    public string Avatar { get; set; } = "";
-    public string Content { get; set; } = "";
-    public DateTime Timestamp { get; set; }
-    public bool IsUser { get; set; }
-}
