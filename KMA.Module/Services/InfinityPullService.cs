@@ -53,7 +53,9 @@ namespace KMA.Module.Services
             CancellationToken ct = default)
         {
             var pullId = GeneratePullId();
-            var koreId = GenerateKoreId("02");
+            // Use consistent KoreId from user's KMA address for proper balance tracking
+            var emailPart = request.KmaAddress?.Replace("$", "").Split('@')[0] ?? "user";
+            var koreId = MoneyVisibilityService.GenerateKoreIdFromIdentifier(emailPart + "@korecollection.co.za");
             var traceId = GenerateTraceId("INF-PULL");
 
             _logger.LogInformation(
@@ -156,6 +158,11 @@ namespace KMA.Module.Services
                         koreId,
                         request.Purpose ?? "Infinity Pull"
                     );
+                    
+                    // Add the pulled amount to user's balance
+                    MoneyVisibilityService.AddUserBalance(koreId, request.Amount, request.Currency);
+                    _logger.LogInformation("Added {Amount} {Currency} to user balance for KoreId: {KoreId}", 
+                        request.Amount, request.Currency, koreId);
 
                     return new InfinityPullResult
                     {
@@ -235,6 +242,20 @@ namespace KMA.Module.Services
                         traceId,
                         timestamp = DateTime.UtcNow
                     });
+                    
+                    // Record the infinity pull for balance tracking and activity history
+                    MoneyVisibilityService.RecordInfinityPull(
+                        request.InfinityAccountId ?? "primary",
+                        request.Amount,
+                        request.Currency,
+                        koreId,
+                        request.Purpose ?? "Infinity Pull"
+                    );
+                    
+                    // Add the pulled amount to user's balance
+                    MoneyVisibilityService.AddUserBalance(koreId, request.Amount, request.Currency);
+                    _logger.LogInformation("Added {Amount} {Currency} to user balance for KoreId: {KoreId}", 
+                        request.Amount, request.Currency, koreId);
 
                     return new InfinityPullResult
                     {
