@@ -329,22 +329,32 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     approverKoreId = request.ApproverKoreId
                 }, new JsonSerializerOptions { WriteIndented = false });
 
-                var lickValidation = await _lickService.ValidateLickSignatureAsync(
-                    payloadToSign, request.LickSignature, request.ApproverKoreId, ct);
-
-                if (!lickValidation.IsValid)
+                // Bypass LICK validation for internal auto-execute operations
+                if (!request.BypassLickValidation)
                 {
-                    _logger.LogWarning(
-                        "TreasuryCryptoPurchase: LICK signature validation failed for {CorrelationId}",
-                        request.CorrelationId);
+                    var lickValidation = await _lickService.ValidateLickSignatureAsync(
+                        payloadToSign, request.LickSignature, request.ApproverKoreId, ct);
 
-                    return new ApproveTreasuryCryptoIntentResponse
+                    if (!lickValidation.IsValid)
                     {
-                        Success = false,
-                        CorrelationId = request.CorrelationId,
-                        Message = $"LICK signature validation failed: {lickValidation.ErrorMessage}",
-                        ErrorCode = "LICK_VALIDATION_FAILED"
-                    };
+                        _logger.LogWarning(
+                            "TreasuryCryptoPurchase: LICK signature validation failed for {CorrelationId}",
+                            request.CorrelationId);
+
+                        return new ApproveTreasuryCryptoIntentResponse
+                        {
+                            Success = false,
+                            CorrelationId = request.CorrelationId,
+                            Message = $"LICK signature validation failed: {lickValidation.ErrorMessage}",
+                            ErrorCode = "LICK_VALIDATION_FAILED"
+                        };
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation(
+                        "TreasuryCryptoPurchase: LICK validation bypassed for internal auto-execute operation {CorrelationId}",
+                        request.CorrelationId);
                 }
 
                 var approval = new TreasuryApprovalRecordModel
