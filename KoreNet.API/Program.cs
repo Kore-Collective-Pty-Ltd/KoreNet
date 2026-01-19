@@ -1,5 +1,6 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
+using Sentinel.LedgerFinality;
 using global::Common.Fabric.Payments;
 using LICK.Module.Services;
 using KoreNet.API.Handlers;
@@ -159,6 +160,13 @@ builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, K
 // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionLayer, global::Common.Fabric.Services.UniversalAbstractionLayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
+
+// Sentinel Ledger Finality Services - Version 7.7.7
+// Irreversible Ledger Finality Enforcement System
+// Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
+// or triggers automated escalation with evidentiary force.
+builder.Services.AddSentinelLedgerFinality(builder.Configuration);
+builder.Services.AddSentinelLedgerFinalityWorkers();
 
 builder.Services.AddFabricData(builder.Configuration);
 
@@ -741,6 +749,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.S
 builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IFnbEWalletService, KoreNet.API.Services.FnbEWalletService>();
+builder.Services.AddHttpClient("FnbEWallet");
 builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
@@ -1517,3 +1527,4 @@ static bool IsPrivateIP(IPAddress ip)
 
 public partial class Program { }
 // Trigger rebuild with all 7 new controllers included
+// Trigger build for Ledger Finality integration - 2026-01-17T02:06:52Z

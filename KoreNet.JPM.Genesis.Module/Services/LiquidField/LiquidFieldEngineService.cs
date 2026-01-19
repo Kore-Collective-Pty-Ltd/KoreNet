@@ -62,25 +62,13 @@ public class LiquidFieldEngineService : ILiquidFieldEngineService
     public async Task<LiquidFieldResult> OptimizeLiquidityDistributionAsync(string fieldId)
     {
         _logger.LogInformation("Optimizing liquidity distribution: {FieldId}", fieldId);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        var optimizationResult = new Dictionary<string, object>
-        {
-            ["fieldId"] = fieldId,
-            ["optimizedAt"] = DateTime.UtcNow,
-            ["optimizationScore"] = 0.95m,
-            ["distributionEfficiency"] = 0.98m,
-            ["recommendations"] = new[]
-            {
-                "Increase flow rate by 5%",
-                "Rebalance pool allocations",
-                "Adjust pressure thresholds"
-            }
-        };
-
-        return new LiquidFieldResult(true, fieldId, 0, "Liquidity distribution optimized");
+        // PRODUCTION: Liquidity distribution optimization requires real liquidity field service integration
+        _logger.LogError("PRODUCTION: OptimizeLiquidityDistributionAsync requires real liquidity field service integration for field {FieldId}", fieldId);
+        throw new InvalidOperationException(
+            $"Liquidity distribution optimization for field '{fieldId}' requires real liquidity field service integration. " +
+            "No hardcoded optimization scores or recommendations allowed in production.");
     }
 }
 
@@ -105,31 +93,37 @@ public class LiquidityPoolService : ILiquidityPoolService
     public async Task<PoolResult> AddLiquidityAsync(string poolId, decimal amount, string currency)
     {
         _logger.LogInformation("Adding liquidity: {PoolId}, amount={Amount} {Currency}", poolId, amount, currency);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        return new PoolResult(true, poolId, amount, "Liquidity added successfully");
+        // PRODUCTION: Liquidity addition requires real liquidity pool service integration
+        _logger.LogError("PRODUCTION: AddLiquidityAsync requires real liquidity pool service integration for pool {PoolId}", poolId);
+        throw new InvalidOperationException(
+            $"Liquidity addition for pool '{poolId}' requires real liquidity pool service integration. " +
+            "No simulated liquidity operations allowed in production.");
     }
 
     public async Task<PoolResult> RemoveLiquidityAsync(string poolId, decimal amount, string currency)
     {
         _logger.LogInformation("Removing liquidity: {PoolId}, amount={Amount} {Currency}", poolId, amount, currency);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        return new PoolResult(true, poolId, -amount, "Liquidity removed successfully");
+        // PRODUCTION: Liquidity removal requires real liquidity pool service integration
+        _logger.LogError("PRODUCTION: RemoveLiquidityAsync requires real liquidity pool service integration for pool {PoolId}", poolId);
+        throw new InvalidOperationException(
+            $"Liquidity removal for pool '{poolId}' requires real liquidity pool service integration. " +
+            "No simulated liquidity operations allowed in production.");
     }
 
     public async Task<PoolResult> GetPoolStatusAsync(string poolId)
     {
         _logger.LogInformation("Getting pool status: {PoolId}", poolId);
-
-        // PRODUCTION: Real operation via service
         await Task.CompletedTask;
 
-        return new PoolResult(true, poolId, 1000000m, "Pool status retrieved");
+        // PRODUCTION: Pool status retrieval requires real liquidity pool service integration
+        _logger.LogError("PRODUCTION: GetPoolStatusAsync requires real liquidity pool service integration for pool {PoolId}", poolId);
+        throw new InvalidOperationException(
+            $"Pool status retrieval for pool '{poolId}' requires real liquidity pool service integration. " +
+            "No hardcoded pool balances allowed in production.");
     }
 }
 

@@ -1,7 +1,7 @@
 {
   "manifest_id": "CORPORATE-NCD-MANIFEST-20260101000000",
   "generated_at": "2026-01-01T13:20:00.000000Z",
-  "total_ncds": 42,
+  "total_ncds": 46,
   "ncds": [
     {
       "issuer": "Southern Sun Hotels (Pty) Ltd",
@@ -21,33 +21,33 @@
       "isin": "ZA9D4F6A2E18",
       "filename": "netcare_limited_ncd_zar_20251230.json"
     },
-        {
-          "issuer": "Mediclinic International plc",
-          "amount": 5000000000,
-          "currency": "ZAR",
-          "sector": "Healthcare",
-          "country": "ZA",
-          "isin": "ZA2C8B1D5E39",
-          "filename": "mediclinic_international_ncd_zar_20251230.json"
-        },
-        {
-          "issuer": "Hilton Hotels Corporation",
-          "amount": 5000000000,
-          "currency": "USD",
-          "sector": "Hospitality",
-          "country": "US",
-          "isin": "US4E7A9C3B15",
-          "filename": "hilton_hotels_corporation_ncd_usd_20251230.json"
-        },
-        {
-          "issuer": "Marriott International, Inc.",
-          "amount": 5000000000,
-          "currency": "USD",
-          "sector": "Hospitality",
-          "country": "US",
-          "isin": "US5F8B2D4E26",
-          "filename": "marriott_international_inc_ncd_usd_20251230.json"
-        },
+    {
+      "issuer": "Mediclinic International plc",
+      "amount": 5000000000,
+      "currency": "ZAR",
+      "sector": "Healthcare",
+      "country": "ZA",
+      "isin": "ZA2C8B1D5E39",
+      "filename": "mediclinic_international_ncd_zar_20251230.json"
+    },
+    {
+      "issuer": "Hilton Hotels Corporation",
+      "amount": 5000000000,
+      "currency": "USD",
+      "sector": "Hospitality",
+      "country": "US",
+      "isin": "US4E7A9C3B15",
+      "filename": "hilton_hotels_corporation_ncd_usd_20251230.json"
+    },
+    {
+      "issuer": "Marriott International, Inc.",
+      "amount": 5000000000,
+      "currency": "USD",
+      "sector": "Hospitality",
+      "country": "US",
+      "isin": "US5F8B2D4E26",
+      "filename": "marriott_international_inc_ncd_usd_20251230.json"
+    },
     {
       "issuer": "Vodacom Group Limited",
       "amount": 10000000000,
@@ -380,15 +380,52 @@
       "country": "HK",
       "isin": "HK448A3A3722",
       "filename": "cathay_pacific_airways_ncd_usd_20251230.json"
+    },
+    {
+      "issuer": "Lionsgate Entertainment Corp.",
+      "amount": 10000000000,
+      "currency": "USD",
+      "sector": "Entertainment/Media",
+      "country": "US",
+      "isin": "US3D8C5B89D9",
+      "filename": "lionsgate_entertainment_corp_ncd_usd_20260119.json"
+    },
+    {
+      "issuer": "Paramount Global",
+      "amount": 25000000000,
+      "currency": "USD",
+      "sector": "Entertainment/Media",
+      "country": "US",
+      "isin": "USE116517F25",
+      "filename": "paramount_global_ncd_usd_20260119.json"
+    },
+    {
+      "issuer": "Warner Bros. Discovery, Inc.",
+      "amount": 30000000000,
+      "currency": "USD",
+      "sector": "Entertainment/Media",
+      "country": "US",
+      "isin": "US82E3E0DE27",
+      "filename": "warner_bros_discovery_ncd_usd_20260119.json"
+    },
+    {
+      "issuer": "Marvel Entertainment, LLC",
+      "amount": 20000000000,
+      "currency": "USD",
+      "sector": "Entertainment/Media",
+      "country": "US",
+      "isin": "USBD043CCFA1",
+      "filename": "marvel_entertainment_ncd_usd_20260119.json"
     }
   ],
-        "summary": {
-          "by_region": {
-            "South Africa": 12,
-            "United States": 10,
-            "Europe": 8,
-            "Middle East": 4,
-            "Asia-Pacific": 8
-          }
-        }
+  "summary": {
+    "by_region": {
+      "South Africa": 12,
+      "United States": 10,
+      "Europe": 8,
+      "Middle East": 4,
+      "Asia-Pacific": 8
+    }
+  },
+  "last_updated": "2026-01-19T03:42:20.265959+00:00"
 }

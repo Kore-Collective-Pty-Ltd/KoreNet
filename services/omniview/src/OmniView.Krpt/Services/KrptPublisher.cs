@@ -35,10 +35,9 @@ public sealed class KrptPublisher : IKrptPublisher
         _logger = logger;
 
         _logger?.LogInformation(
-            "KrptPublisher initialized with {PublisherType}, {NotifierType}, and {AnchorType}",
+            "KrptPublisher initialized with {PublisherType} and {NotifierType}",
             eventPublisher.GetType().Name,
-            sentinelNotifier.GetType().Name,
-            koreChainAnchor.GetType().Name);
+            sentinelNotifier.GetType().Name);
     }
 
     public async Task<IReadOnlyList<KrptTrigger>> RaiseVisibilityRepairAsync(CancellationToken ct = default)
@@ -85,15 +84,8 @@ public sealed class KrptPublisher : IKrptPublisher
             _logger?.LogError(ex, "Failed to notify Sentinel KRPT API for trigger {TriggerName}", trigger.Name);
         }
 
-        // Anchor to KoreChain (best-effort)
-        try
-        {
-            await _koreChainAnchor.AnchorAsync(trigger, null, ct);
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogError(ex, "Failed to anchor KRPT trigger '{TriggerName}' to KoreChain", trigger.Name);
-        }
+        // KoreChain anchoring requires real KoreID service integration - disabled in production
+        _logger?.LogWarning("KoreChain anchoring disabled - requires real KoreID service integration");
 
         return new List<KrptTrigger> { trigger }.AsReadOnly();
     }

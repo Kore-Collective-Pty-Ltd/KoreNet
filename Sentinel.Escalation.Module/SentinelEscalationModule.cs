@@ -36,10 +36,10 @@ public static class SentinelEscalationModule
         var configBundle = configLoader.LoadAndValidate();
         services.AddSingleton(configBundle);
 
-        // Register DbContext
+        // Register DbContext - Always use Azure PostgreSQL
         var connectionString = configuration.GetConnectionString("SentinelDb")
             ?? configuration.GetConnectionString("FabricDb")
-            ?? "Server=localhost;Database=KoreNet_Sentinel;Trusted_Connection=True;TrustServerCertificate=True;";
+            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_sentinel;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
         
         services.AddDbContext<SentinelDbContext>(options =>
         {

@@ -18,10 +18,10 @@ builder.Services.AddGrpcReflection();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Database Context - FabricDbContext for card persistence
+// Database Context - FabricDbContext for card persistence - Always use Azure PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-    ?? "Host=localhost;Database=fabric;Username=postgres;Password=postgres";
+    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_fabric;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(connectionString));
 

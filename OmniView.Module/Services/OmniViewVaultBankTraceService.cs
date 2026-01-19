@@ -134,37 +134,6 @@ namespace OmniView.Module.Services
             // PRODUCTION: Repair job ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: CreateRepairJobAsync requires real KoreID service for job ID generation");
             throw new InvalidOperationException("Repair job ID generation requires real KoreID service integration. No Guid.NewGuid() job IDs allowed in production.");
-
-            var repairJob = new RepairJob
-            {
-                JobId = "PLACEHOLDER_UNREACHABLE",
-                JobType = "MissingPostingRepair",
-                Description = $"Repair missing posting from {missingPosting.ExpectedSource} to {missingPosting.ExpectedTarget}",
-                Status = RepairJobStatus.Pending,
-                TargetEntity = missingPosting.PostingId,
-                TargetSystem = missingPosting.ExpectedTarget,
-                Parameters = new Dictionary<string, object>
-                {
-                    ["ExpectedSource"] = missingPosting.ExpectedSource,
-                    ["ExpectedTarget"] = missingPosting.ExpectedTarget,
-                    ["ExpectedAmount"] = missingPosting.ExpectedAmount,
-                    ["ExpectedCurrency"] = missingPosting.ExpectedCurrency,
-                    ["ExpectedTimestamp"] = missingPosting.ExpectedTimestamp,
-                    ["Reason"] = missingPosting.Reason,
-                    ["CorrectionSuggestion"] = missingPosting.CorrectionSuggestion
-                },
-                CreatedAt = DateTime.UtcNow,
-                AuditTrail = new List<string>
-                {
-                    $"{DateTime.UtcNow:O} - Repair job created for missing posting {missingPosting.PostingId}"
-                }
-            };
-
-            missingPosting.RepairJobId = repairJob.JobId;
-            missingPosting.RepairStatus = RepairJobStatus.Pending;
-
-            _logger.LogInformation("Repair job created: {JobId}", repairJob.JobId);
-            return repairJob;
         }
 
         public async Task<BankOfficerLetter> GenerateBankOfficerLetterAsync(
