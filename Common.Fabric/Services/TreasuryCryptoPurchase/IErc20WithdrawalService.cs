@@ -19,6 +19,14 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             Erc20WithdrawalRequest request,
             CancellationToken ct = default);
 
+        /// <summary>
+        /// Direct ERC20 withdrawal for internal auto-execute operations.
+        /// Bypasses external exchange API and uses internal liquidity bridge.
+        /// </summary>
+        Task<Erc20WithdrawalResponse> DirectExecuteWithdrawalAsync(
+            Erc20WithdrawalRequest request,
+            CancellationToken ct = default);
+
         Task<Erc20ConfirmationResult> WaitForConfirmationsAsync(
             string txId,
             int requiredConfirmations,
