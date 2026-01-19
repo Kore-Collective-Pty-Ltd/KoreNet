@@ -113,7 +113,7 @@ public class SubmitKrptTriggerViewModel : INotifyPropertyChanged
 
         try
         {
-            var trigger = new Sentinel.Core.Models.KrptTrigger
+            var trigger = new SentinelMobileApp.Models.KrptTrigger
             {
                 Id = Guid.Empty,
                 Type = TriggerType,
