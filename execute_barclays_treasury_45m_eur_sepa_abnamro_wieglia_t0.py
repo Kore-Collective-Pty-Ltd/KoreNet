@@ -563,7 +563,7 @@ def generate_transfer_id() -> str:
     """Generate unique transfer ID"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
-    return f"BARC-ATREIDES-{timestamp}-{unique_id}"
+    return f"BARC-WIEGLIA-{timestamp}-{unique_id}"
 
 
 def generate_pid_code(prefix: str = "PID") -> str:
@@ -1595,7 +1595,7 @@ def save_results(result: TransferResult, output_dir: Path):
 def main():
     """Main execution function"""
     logger.info("=" * 80)
-    logger.info("BARCLAYS TREASURY 50M EUR SEPA TRANSFER TO ATREIDES PTE. LTD.")
+    logger.info("BARCLAYS TREASURY 45M EUR SEPA TRANSFER TO WIEGLIA BEHEER B.V.")
     logger.info("=" * 80)
     logger.info(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
     logger.info("=" * 80)
