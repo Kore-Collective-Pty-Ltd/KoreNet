@@ -156,6 +156,11 @@ namespace KMA.Module.Services
                         koreId,
                         request.Purpose ?? "Infinity Pull"
                     );
+                    
+                    // Add the pulled amount to user's balance
+                    MoneyVisibilityService.AddUserBalance(koreId, request.Amount, request.Currency);
+                    _logger.LogInformation("Added {Amount} {Currency} to user balance for KoreId: {KoreId}", 
+                        request.Amount, request.Currency, koreId);
 
                     return new InfinityPullResult
                     {
@@ -235,6 +240,20 @@ namespace KMA.Module.Services
                         traceId,
                         timestamp = DateTime.UtcNow
                     });
+                    
+                    // Record the infinity pull for balance tracking and activity history
+                    MoneyVisibilityService.RecordInfinityPull(
+                        request.InfinityAccountId ?? "primary",
+                        request.Amount,
+                        request.Currency,
+                        koreId,
+                        request.Purpose ?? "Infinity Pull"
+                    );
+                    
+                    // Add the pulled amount to user's balance
+                    MoneyVisibilityService.AddUserBalance(koreId, request.Amount, request.Currency);
+                    _logger.LogInformation("Added {Amount} {Currency} to user balance for KoreId: {KoreId}", 
+                        request.Amount, request.Currency, koreId);
 
                     return new InfinityPullResult
                     {
