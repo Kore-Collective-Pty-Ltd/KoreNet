@@ -540,11 +540,11 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 }, ct);
 
                 _logger.LogInformation(
-                    "TreasuryCryptoPurchase: Step 2 - Waiting for Fedwire ACK for {CorrelationId}, IMAD: {IMAD}",
-                    request.CorrelationId, fedwireResult.IMAD);
+                    "TreasuryCryptoPurchase: Step 2 - Waiting for Fedwire ACK for {CorrelationId}, IMAD: {IMAD}, DirectBankAccess: {DirectBankAccess}",
+                    request.CorrelationId, fedwireResult.IMAD, request.UseDirectBankAccess);
 
                 var fedwireAck = await _fedwireConnector.WaitForAcknowledgementAsync(
-                    fedwireResult.IMAD!, TimeSpan.FromMinutes(30), ct);
+                    fedwireResult.IMAD!, TimeSpan.FromMinutes(30), request.UseDirectBankAccess, ct);
 
                 if (!fedwireAck.Success)
                 {
@@ -581,11 +581,11 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 }, ct);
 
                 _logger.LogInformation(
-                    "TreasuryCryptoPurchase: Step 3 - Waiting for settlement for {CorrelationId}",
-                    request.CorrelationId);
+                    "TreasuryCryptoPurchase: Step 3 - Waiting for settlement for {CorrelationId}, DirectBankAccess: {DirectBankAccess}",
+                    request.CorrelationId, request.UseDirectBankAccess);
 
                 var settlementResult = await _fedwireConnector.WaitForSettlementAsync(
-                    fedwireResult.IMAD!, TimeSpan.FromMinutes(60), ct);
+                    fedwireResult.IMAD!, TimeSpan.FromMinutes(60), request.UseDirectBankAccess, ct);
 
                 if (!settlementResult.Success)
                 {
