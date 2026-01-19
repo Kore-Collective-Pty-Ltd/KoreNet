@@ -1135,6 +1135,24 @@ namespace KMA.Module.Services
         }
         
         /// <summary>
+        /// Generate consistent KoreId from email or identifier
+        /// This is the single source of truth for KoreId generation from user identifiers
+        /// </summary>
+        public static string GenerateKoreIdFromIdentifier(string identifier)
+        {
+            // If already a KoreId format, use it directly
+            if (identifier.StartsWith("KORE-"))
+            {
+                return identifier;
+            }
+            
+            // Generate deterministic KoreId from email/identifier using SHA256 hash
+            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identifier));
+            var hashString = BitConverter.ToString(hash).Replace("-", "").Substring(0, 16);
+            return $"KORE-{hashString}";
+        }
+        
+        /// <summary>
         /// Initialize KMA user with KoreSafe wallet and vault if not already initialized
         /// </summary>
         public static void EnsureUserInitialized(string koreId, string kmaAddress)
@@ -1201,11 +1219,21 @@ namespace KMA.Module.Services
             
             UserBalances[koreId][currency] += amount;
             
-            // Also update KoreSafe Vault balance
+            // Also update KoreSafe Vault balance - update the vault's currency if needed
             var vault = LinkedAccounts.FirstOrDefault(a => a.KoreId == koreId && a.AccountType == "koresafe_vault");
-            if (vault != null && vault.Currency == currency)
+            if (vault != null)
             {
-                vault.Balance += amount;
+                // If vault has no balance yet, set its currency to match the pulled currency
+                if (vault.Balance == 0 && vault.Currency == "USD" && currency != "USD")
+                {
+                    vault.Currency = currency;
+                }
+                
+                // Update balance if currencies match, or if vault is empty
+                if (vault.Currency == currency)
+                {
+                    vault.Balance += amount;
+                }
             }
         }
         
