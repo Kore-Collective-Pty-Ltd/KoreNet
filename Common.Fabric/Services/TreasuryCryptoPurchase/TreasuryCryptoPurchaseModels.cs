@@ -49,6 +49,11 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public string LickSignature { get; set; } = string.Empty;
         public long LickTimestamp { get; set; }
         public string? ApprovalComment { get; set; }
+        /// <summary>
+        /// Internal flag to bypass LICK signature validation for server-side auto-execute operations.
+        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
+        /// </summary>
+        public bool BypassLickValidation { get; set; } = false;
     }
 
     public class ApproveTreasuryCryptoIntentResponse
