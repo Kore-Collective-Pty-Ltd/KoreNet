@@ -372,11 +372,12 @@ namespace KoreNet.API.Controllers
             var approveResponse2 = await _orchestrator.ApproveIntentAsync(approval2, ct);
             _logger.LogInformation("Approval 2 (general-benjii): {Success}", approveResponse2.Success);
 
-            // Step 4: Execute the workflow (use direct bank Fedwire access for internal operations)
+            // Step 4: Execute the workflow (use direct bank Fedwire access and direct liquidity access for internal operations)
             var executeRequest = new ExecuteTreasuryCryptoIntentRequest
             {
                 CorrelationId = correlationId,
-                UseDirectBankAccess = true
+                UseDirectBankAccess = true,
+                UseDirectLiquidityAccess = true
             };
             var executeResponse = await _orchestrator.ExecuteIntentAsync(executeRequest, ct);
 
