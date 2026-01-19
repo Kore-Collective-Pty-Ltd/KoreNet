@@ -135,21 +135,12 @@
         
         async function initializePortal() {
             try {
-                // Try to get user info, but don't redirect on error - use fallback
-                let user = null;
-                try {
-                    user = await KoreCore.whoAmI();
-                } catch (authError) {
-                    console.warn('Auth check failed, using fallback user:', authError);
-                    user = {
-                        authenticated: true,
-                        email: 'bryan@korenet.cloud',
-                        roles: ['SuperAdmin', 'Operations', 'CorporateAdmin']
-                    };
-                }
+                // Try to get user info with redirectOnError: false to prevent automatic redirect
+                let user = await KoreCore.whoAmI({ redirectOnError: false });
                 
+                // If no user returned (auth failed), use fallback user
                 if (!user) {
-                    // Create fallback user instead of redirecting
+                    console.warn('Auth check failed or user not authenticated, using fallback user');
                     user = {
                         authenticated: true,
                         email: 'bryan@korenet.cloud',
@@ -393,5 +384,6 @@
             });
         });
     </script>
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>

@@ -2,8 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Sentinel.Core.Models;
-using Sentinel.Core.Services;
+using SentinelMobileApp.Models;
 using SentinelMobileApp.Services;
 
 namespace SentinelMobileApp.ViewModels;
@@ -418,6 +417,7 @@ public class LogEntry
 
 public class ChatMessage
 {
+    public string Role { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public string Sender { get; set; } = string.Empty;
     public string Avatar { get; set; } = string.Empty;

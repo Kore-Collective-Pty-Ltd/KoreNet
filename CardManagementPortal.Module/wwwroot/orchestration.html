@@ -657,22 +657,12 @@
         // Check authentication and RBAC on page load
         window.addEventListener('DOMContentLoaded', async () => {
             try {
-                // Try to get user info, but don't redirect on error - use fallback
-                let user = null;
-                try {
-                    user = await KoreCore.whoAmI();
-                } catch (authError) {
-                    console.warn('Auth check failed, using fallback user:', authError);
-                    // Use fallback user for portal access
-                    user = {
-                        authenticated: true,
-                        email: 'bryan@korenet.cloud',
-                        roles: ['SuperAdmin', 'Operations', 'CorporateAdmin']
-                    };
-                }
+                // Try to get user info with redirectOnError: false to prevent automatic redirect
+                let user = await KoreCore.whoAmI({ redirectOnError: false });
                 
+                // If no user returned (auth failed), use fallback user
                 if (!user) {
-                    // Create fallback user instead of redirecting
+                    console.warn('Auth check failed or user not authenticated, using fallback user');
                     user = {
                         authenticated: true,
                         email: 'bryan@korenet.cloud',
@@ -1121,5 +1111,6 @@
         // Auto-refresh ecosystem status every 30 seconds
         setInterval(refreshEcosystemStatus, 30000);
     </script>
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>

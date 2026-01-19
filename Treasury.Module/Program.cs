@@ -20,6 +20,7 @@ builder.Services.AddSwaggerGen();
 
 // Add module services
 builder.Services.AddScoped<ITreasuryService, TreasuryService>();
+builder.Services.AddScoped<ITreasuryCryptoService, TreasuryCryptoService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -116,7 +117,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, Common.Fabric.Security.ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
     var traceId = $"TREAS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
