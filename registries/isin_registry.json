@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-01-14T05:55:59.836934+00:00",
-    "total_isins": 83
+    "last_updated": "2026-01-19T03:42:20.262213+00:00",
+    "total_isins": 87
   },
   "isins": {
     "GB9BAFA78579": {
@@ -2915,6 +2915,150 @@
         "settlement_bank": "Bank of America",
         "settlement_routing": "026009593",
         "settlement_account": "325187123637"
+      }
+    },
+    "US3D8C5B89D9": {
+      "isin": "US3D8C5B89D9",
+      "coreledger_isin": "CLBK20260119D0B581",
+      "registration_id": "ISIN-REG-77C7DE74DE3A",
+      "instrument_type": "NCD",
+      "issuer": "Lionsgate Entertainment Corp.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 10000000000,
+      "currency": "USD",
+      "issue_date": "2026-01-19T03:42:20.251060+00:00",
+      "maturity_date": "2027-01-19T03:42:20.251066+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260119D0B581",
+      "deposit_reference": "CLR-LIONSGATE-20260119",
+      "registration_timestamp": "2026-01-19T03:42:20.251173+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "c53ad0bb1f9c1a15a70a0422f29a600867d0650d4460e91551083f68e977d623",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 1,
+        "interest_rate": 0.0,
+        "day_count": "365",
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "sector": "Entertainment/Media",
+        "lei": "5493000J2LDB3W3W1X46"
+      }
+    },
+    "USE116517F25": {
+      "isin": "USE116517F25",
+      "coreledger_isin": "CLBK2026011998B734",
+      "registration_id": "ISIN-REG-6C0F50A809C8",
+      "instrument_type": "NCD",
+      "issuer": "Paramount Global",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 25000000000,
+      "currency": "USD",
+      "issue_date": "2026-01-19T03:42:20.254782+00:00",
+      "maturity_date": "2027-01-19T03:42:20.254787+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026011998B734",
+      "deposit_reference": "CLR-PARAMOUNT-PICTU-20260119",
+      "registration_timestamp": "2026-01-19T03:42:20.254847+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "49c63e7934d5b16d565a304508cbe7fd0604b2f45915d9b4b36cc7fb9963eac1",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 1,
+        "interest_rate": 0.0,
+        "day_count": "365",
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "sector": "Entertainment/Media",
+        "lei": "5493006QSMH2JFTV4P32"
+      }
+    },
+    "US82E3E0DE27": {
+      "isin": "US82E3E0DE27",
+      "coreledger_isin": "CLBK20260119ADCB4C",
+      "registration_id": "ISIN-REG-F3DA62F9FAA7",
+      "instrument_type": "NCD",
+      "issuer": "Warner Bros. Discovery, Inc.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 30000000000,
+      "currency": "USD",
+      "issue_date": "2026-01-19T03:42:20.258398+00:00",
+      "maturity_date": "2027-01-19T03:42:20.258403+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260119ADCB4C",
+      "deposit_reference": "CLR-WARNER-BROTHERS-20260119",
+      "registration_timestamp": "2026-01-19T03:42:20.258459+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "a0809dfe09c7aefc43cc4fe7a6a726833dd56df3e1da7d04c93056b4e5616819",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 1,
+        "interest_rate": 0.0,
+        "day_count": "365",
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "sector": "Entertainment/Media",
+        "lei": "5493006ZCRFWKF6B1K26"
+      }
+    },
+    "USBD043CCFA1": {
+      "isin": "USBD043CCFA1",
+      "coreledger_isin": "CLBK20260119F6155B",
+      "registration_id": "ISIN-REG-F94DF1AA1288",
+      "instrument_type": "NCD",
+      "issuer": "Marvel Entertainment, LLC",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 20000000000,
+      "currency": "USD",
+      "issue_date": "2026-01-19T03:42:20.262131+00:00",
+      "maturity_date": "2027-01-19T03:42:20.262136+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260119F6155B",
+      "deposit_reference": "CLR-MARVEL-20260119",
+      "registration_timestamp": "2026-01-19T03:42:20.262193+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "086b8b53ceccc1adfc7bdf8f67f4d8c9195d01cd1f976159a8f27f60beeec25d",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_years": 1,
+        "interest_rate": 0.0,
+        "day_count": "365",
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "sector": "Entertainment/Media",
+        "lei": "549300SABBLW2W6RMS84"
       }
     }
   }
