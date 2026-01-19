@@ -54,6 +54,10 @@ public partial class ChatViewModel : ObservableObject
         "KoreNet Sovereign"
     };
 
+    public ChatViewModel() : this(new SentinelChatService())
+    {
+    }
+
     public ChatViewModel(ISentinelChatService chatService)
     {
         _chatService = chatService;
