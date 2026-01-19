@@ -4,6 +4,7 @@ global:
   namespace: korenet
   tlsSecret: korenetcloud
   tlsVipSecret: korenetvip
+  # TreasuryCryptoPurchase deployment trigger - 2026-01-18T23:26:00Z
   # Omega Ultra Sovereign Edition - GLOBALLY ACTIVATED
   omegaUltra: true
   omega777Enabled: true
