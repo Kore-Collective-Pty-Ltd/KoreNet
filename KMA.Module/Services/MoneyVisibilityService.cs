@@ -104,6 +104,12 @@ namespace KMA.Module.Services
         // Track linked accounts (in production, use database)
         private static readonly List<LinkedAccount> LinkedAccounts = new();
         
+        // Track user balances per currency (in production, use database)
+        private static readonly Dictionary<string, Dictionary<string, decimal>> UserBalances = new();
+        
+        // Track initialized KMA users (to auto-create KoreSafe wallet and vault)
+        private static readonly HashSet<string> InitializedUsers = new();
+        
         // Known treasury configurations with balances for visibility
         private static readonly List<KnownTreasuryConfig> KnownTreasuries = new()
         {
@@ -1126,6 +1132,204 @@ namespace KMA.Module.Services
         {
             var key = $"{treasuryId}:{currency}";
             return TreasuryPulledAmounts.TryGetValue(key, out var amount) ? amount : 0m;
+        }
+        
+        /// <summary>
+        /// Initialize KMA user with KoreSafe wallet and vault if not already initialized
+        /// </summary>
+        public static void EnsureUserInitialized(string koreId, string kmaAddress)
+        {
+            if (InitializedUsers.Contains(koreId))
+                return;
+            
+            InitializedUsers.Add(koreId);
+            
+            // Create KoreSafe Wallet
+            var walletId = $"KORESAFE-WALLET-{Guid.NewGuid():N}"[..24];
+            LinkedAccounts.Add(new LinkedAccount
+            {
+                AccountId = walletId,
+                AccountType = "koresafe_wallet",
+                AccountName = "KoreSafe Wallet",
+                Provider = "KoreSafe",
+                Currency = "USD",
+                Balance = 0,
+                Status = "Active",
+                LinkedAt = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            // Create KoreSafe Vault
+            var vaultId = $"KORESAFE-VAULT-{Guid.NewGuid():N}"[..24];
+            LinkedAccounts.Add(new LinkedAccount
+            {
+                AccountId = vaultId,
+                AccountType = "koresafe_vault",
+                AccountName = "KoreSafe Vault",
+                Provider = "KoreSafe",
+                Currency = "USD",
+                Balance = 0,
+                Status = "Active",
+                LinkedAt = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            // Record initialization activity
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}"[..20],
+                Type = "kma_initialized",
+                Description = "KMA account initialized with KoreSafe Wallet and Vault",
+                Amount = 0,
+                Currency = "USD",
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+        }
+        
+        /// <summary>
+        /// Add balance to user's account (after treasury/infinity pull)
+        /// </summary>
+        public static void AddUserBalance(string koreId, decimal amount, string currency)
+        {
+            if (!UserBalances.ContainsKey(koreId))
+                UserBalances[koreId] = new Dictionary<string, decimal>();
+            
+            if (!UserBalances[koreId].ContainsKey(currency))
+                UserBalances[koreId][currency] = 0;
+            
+            UserBalances[koreId][currency] += amount;
+            
+            // Also update KoreSafe Vault balance
+            var vault = LinkedAccounts.FirstOrDefault(a => a.KoreId == koreId && a.AccountType == "koresafe_vault");
+            if (vault != null && vault.Currency == currency)
+            {
+                vault.Balance += amount;
+            }
+        }
+        
+        /// <summary>
+        /// Deduct balance from user's account
+        /// </summary>
+        public static bool DeductUserBalance(string koreId, decimal amount, string currency)
+        {
+            if (!UserBalances.ContainsKey(koreId) || !UserBalances[koreId].ContainsKey(currency))
+                return false;
+            
+            if (UserBalances[koreId][currency] < amount)
+                return false;
+            
+            UserBalances[koreId][currency] -= amount;
+            
+            // Also update KoreSafe Vault balance
+            var vault = LinkedAccounts.FirstOrDefault(a => a.KoreId == koreId && a.AccountType == "koresafe_vault");
+            if (vault != null && vault.Currency == currency)
+            {
+                vault.Balance -= amount;
+            }
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Get user balance for a specific currency
+        /// </summary>
+        public static decimal GetUserBalance(string koreId, string currency)
+        {
+            if (!UserBalances.ContainsKey(koreId) || !UserBalances[koreId].ContainsKey(currency))
+                return 0;
+            
+            return UserBalances[koreId][currency];
+        }
+        
+        /// <summary>
+        /// Get all user balances
+        /// </summary>
+        public static Dictionary<string, decimal> GetUserBalances(string koreId)
+        {
+            if (!UserBalances.ContainsKey(koreId))
+                return new Dictionary<string, decimal>();
+            
+            return new Dictionary<string, decimal>(UserBalances[koreId]);
+        }
+        
+        /// <summary>
+        /// Update linked account balance
+        /// </summary>
+        public static void UpdateLinkedAccountBalance(string accountId, decimal balance)
+        {
+            var account = LinkedAccounts.FirstOrDefault(a => a.AccountId == accountId);
+            if (account != null)
+            {
+                account.Balance = balance;
+            }
+        }
+        
+        /// <summary>
+        /// Record linking an account with initial balance
+        /// </summary>
+        public static void RecordLinkAccountWithBalance(string accountType, string accountName, string provider, string currency, string koreId, decimal initialBalance)
+        {
+            var accountId = $"{accountType.ToUpper()}-{Guid.NewGuid():N}"[..20];
+            
+            LinkedAccounts.Add(new LinkedAccount
+            {
+                AccountId = accountId,
+                AccountType = accountType,
+                AccountName = accountName,
+                Provider = provider,
+                Currency = currency,
+                Balance = initialBalance,
+                Status = "Active",
+                LinkedAt = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}"[..20],
+                Type = "link_account",
+                Description = $"Linked {accountType}: {accountName} ({provider}) - Balance: {initialBalance:N2} {currency}",
+                Amount = initialBalance,
+                Currency = currency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+        }
+        
+        /// <summary>
+        /// Link a bond to user's account
+        /// </summary>
+        public static void RecordLinkBond(string bondName, string bondType, string issuer, string currency, decimal faceValue, string koreId)
+        {
+            var bondId = $"BOND-{Guid.NewGuid():N}"[..20];
+            
+            LinkedAccounts.Add(new LinkedAccount
+            {
+                AccountId = bondId,
+                AccountType = "bond",
+                AccountName = bondName,
+                Provider = issuer,
+                Currency = currency,
+                Balance = faceValue,
+                Status = "Active",
+                LinkedAt = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}"[..20],
+                Type = "link_bond",
+                Description = $"Linked {bondType} bond: {bondName} ({issuer}) - Face Value: {faceValue:N2} {currency}",
+                Amount = faceValue,
+                Currency = currency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
         }
         
         #endregion
