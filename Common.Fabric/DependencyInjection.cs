@@ -769,6 +769,60 @@ namespace Common.Fabric
             // SWIFT messages, UETR cutoff, ledger anchoring, Human Tier-A confirmation
             services.AddScoped<IEvidenceAnchoringService, EvidenceAnchoringService>();
 
+            // ============================================================================
+            // Treasury Crypto Purchase Workflow Services - Version 7.7.7
+            // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
+            // Non-Negotiables: No placeholders, No simulations, No bypasses
+            // Dual-control approvals enforced, LICK signing required, Idempotency enforced
+            // Full observability via KorePulse + AppInsights korenetai
+            // ============================================================================
+            
+            // Core Orchestrator - 10-step workflow execution
+            services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseOrchestrator, 
+                Services.TreasuryCryptoPurchase.TreasuryCryptoPurchaseOrchestrator>();
+            
+            // Repository - Data persistence for all treasury crypto purchase entities
+            // Note: In production, override with Fabric.Data.Services.TreasuryCryptoPurchaseRepository
+            // which uses Entity Framework Core for persistent storage
+            services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseRepository, 
+                Services.TreasuryCryptoPurchase.InMemoryTreasuryCryptoPurchaseRepository>();
+            
+            // Citi Fedwire Connector - Real Fedwire integration via Citi NY Treasury
+            services.AddScoped<Services.TreasuryCryptoPurchase.ICitiFedwireConnector, 
+                Services.TreasuryCryptoPurchase.CitiFedwireConnector>();
+            
+            // Liquidity Exchange Adapter - Market order execution on OKX/Binance/Kraken
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKoreLiquidityExchangeAdapter, 
+                Services.TreasuryCryptoPurchase.KoreLiquidityExchangeAdapter>();
+            
+            // ERC20 Withdrawal Service - Real blockchain withdrawals with gas estimation
+            services.AddScoped<Services.TreasuryCryptoPurchase.IErc20WithdrawalService, 
+                Services.TreasuryCryptoPurchase.Erc20WithdrawalService>();
+            
+            // Compliance Service - KYC/AML, sanctions screening, travel rule, limits
+            services.AddScoped<Services.TreasuryCryptoPurchase.IComplianceService, 
+                Services.TreasuryCryptoPurchase.TreasuryCryptoComplianceService>();
+            
+            // Whitelist Service - Wallet address whitelist management
+            services.AddScoped<Services.TreasuryCryptoPurchase.IWhitelistService, 
+                Services.TreasuryCryptoPurchase.TreasuryCryptoWhitelistService>();
+            
+            // KoreId Service Adapter - Generates KoreIDs using centralized KoreIdService
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKoreIdService, 
+                Services.TreasuryCryptoPurchase.KoreIdServiceAdapter>();
+            
+            // KorePulse Service Adapter - Event emission for observability
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKorePulseService, 
+                Services.TreasuryCryptoPurchase.KorePulseServiceAdapter>();
+            
+            // HTTP Clients for Treasury Crypto Purchase services
+            services.AddHttpClient("CitiFedwire");
+            services.AddHttpClient("KoreLiquidity");
+            services.AddHttpClient("Erc20Withdrawal");
+            services.AddHttpClient("Compliance");
+            services.AddHttpClient("Whitelist");
+            services.AddHttpClient("KorePulse");
+
             return services;
         }
     }
