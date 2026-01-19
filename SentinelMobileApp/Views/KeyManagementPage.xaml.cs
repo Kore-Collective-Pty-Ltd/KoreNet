@@ -1,4 +1,4 @@
-using Sentinel.Core.Services;
+using SentinelMobileApp.Services;
 
 namespace SentinelMobileApp.Views;
 
