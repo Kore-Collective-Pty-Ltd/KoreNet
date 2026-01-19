@@ -315,8 +315,8 @@ namespace Fabric.Data.Entities
     /// <summary>
     /// CryptoWithdrawal - Tracks USDT withdrawal on Ethereum (ERC20) to whitelisted destination wallet.
     /// </summary>
-    [Table("TreasuryCryptoWithdrawals")]
-    public class TreasuryCryptoWithdrawalEntity
+    [Table("TreasuryCryptoPurchaseWithdrawals")]
+    public class TreasuryCryptoPurchaseWithdrawalEntity
     {
         [Key]
         public Guid Id { get; set; }
