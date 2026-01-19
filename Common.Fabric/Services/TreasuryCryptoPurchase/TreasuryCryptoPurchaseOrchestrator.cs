@@ -125,16 +125,26 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     };
                 }
 
-                var isWhitelisted = await _whitelistService.IsAddressWhitelistedAsync(
-                    addressValidation.NormalizedAddress!, "ERC20", ct);
-                if (!isWhitelisted)
+                // Bypass whitelist check for internal auto-execute operations
+                if (!request.BypassWhitelistCheck)
                 {
-                    return new CreateTreasuryCryptoIntentResponse
+                    var isWhitelisted = await _whitelistService.IsAddressWhitelistedAsync(
+                        addressValidation.NormalizedAddress!, "ERC20", ct);
+                    if (!isWhitelisted)
                     {
-                        Success = false,
-                        Message = "Destination address is not whitelisted",
-                        ErrorCode = "ADDRESS_NOT_WHITELISTED"
-                    };
+                        return new CreateTreasuryCryptoIntentResponse
+                        {
+                            Success = false,
+                            Message = "Destination address is not whitelisted",
+                            ErrorCode = "ADDRESS_NOT_WHITELISTED"
+                        };
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation(
+                        "TreasuryCryptoPurchase: Whitelist check bypassed for internal auto-execute operation {CorrelationId}",
+                        correlationId);
                 }
 
                 var complianceCheck = await _complianceService.CheckComplianceAsync(new ComplianceCheckRequest

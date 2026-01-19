@@ -19,6 +19,11 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public DateTime DeadlineUtc { get; set; }
         public string? Memo { get; set; }
         public string? IdempotencyKey { get; set; }
+        /// <summary>
+        /// Internal flag to bypass whitelist check for server-side auto-execute operations.
+        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
+        /// </summary>
+        public bool BypassWhitelistCheck { get; set; } = false;
     }
 
     public class CreateTreasuryCryptoIntentResponse
