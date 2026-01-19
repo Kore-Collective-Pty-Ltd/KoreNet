@@ -497,7 +497,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     Reference = $"KORE-{request.CorrelationId}",
                     Memo = intent.Memo,
                     CorrelationId = request.CorrelationId,
-                    IdempotencyKey = $"FDW-{intent.IdempotencyKey}"
+                    IdempotencyKey = $"FDW-{intent.IdempotencyKey}",
+                    UseDirectBankAccess = request.UseDirectBankAccess
                 }, ct);
 
                 if (!fedwireResult.Success)

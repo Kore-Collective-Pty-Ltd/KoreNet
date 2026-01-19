@@ -75,6 +75,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public string LickSignature { get; set; } = string.Empty;
         public long LickTimestamp { get; set; }
         public bool ForceExecution { get; set; } = false;
+        /// <summary>
+        /// Internal flag to use direct bank Fedwire access for server-side auto-execute operations.
+        /// When true, bypasses API credential check and uses bank's direct Fedwire access.
+        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
+        /// </summary>
+        public bool UseDirectBankAccess { get; set; } = false;
     }
 
     public class ExecuteTreasuryCryptoIntentResponse
@@ -169,6 +175,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public string? Memo { get; set; }
         public string CorrelationId { get; set; } = string.Empty;
         public string IdempotencyKey { get; set; } = string.Empty;
+        /// <summary>
+        /// Internal flag to use direct bank Fedwire access for server-side auto-execute operations.
+        /// When true, bypasses API credential check and uses bank's direct Fedwire access.
+        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
+        /// </summary>
+        public bool UseDirectBankAccess { get; set; } = false;
     }
 
     public class FedwireInitiationResponse
