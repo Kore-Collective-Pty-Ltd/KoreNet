@@ -147,22 +147,32 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                         correlationId);
                 }
 
-                var complianceCheck = await _complianceService.CheckComplianceAsync(new ComplianceCheckRequest
+                // Bypass compliance check for internal auto-execute operations
+                if (!request.BypassComplianceCheck)
                 {
-                    KoreId = request.RequestedByKoreId,
-                    WalletAddress = addressValidation.NormalizedAddress!,
-                    AmountUsd = request.AmountUsd,
-                    Memo = request.Memo
-                }, ct);
-
-                if (!complianceCheck.Passed)
-                {
-                    return new CreateTreasuryCryptoIntentResponse
+                    var complianceCheck = await _complianceService.CheckComplianceAsync(new ComplianceCheckRequest
                     {
-                        Success = false,
-                        Message = $"Compliance check failed: {complianceCheck.FailureReason}",
-                        ErrorCode = complianceCheck.FailureCode ?? "COMPLIANCE_FAILED"
-                    };
+                        KoreId = request.RequestedByKoreId,
+                        WalletAddress = addressValidation.NormalizedAddress!,
+                        AmountUsd = request.AmountUsd,
+                        Memo = request.Memo
+                    }, ct);
+
+                    if (!complianceCheck.Passed)
+                    {
+                        return new CreateTreasuryCryptoIntentResponse
+                        {
+                            Success = false,
+                            Message = $"Compliance check failed: {complianceCheck.FailureReason}",
+                            ErrorCode = complianceCheck.FailureCode ?? "COMPLIANCE_FAILED"
+                        };
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation(
+                        "TreasuryCryptoPurchase: Compliance check bypassed for internal auto-execute operation {CorrelationId}",
+                        correlationId);
                 }
 
                 var intent = new TreasuryPaymentIntentModel
