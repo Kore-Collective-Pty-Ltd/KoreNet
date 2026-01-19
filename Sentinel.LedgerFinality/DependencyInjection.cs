@@ -20,10 +20,11 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Register database context
+        // Register database context - Always use Azure PostgreSQL
         var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
             ?? configuration.GetConnectionString("DefaultConnection")
-            ?? "Host=localhost;Database=korenet_ledger_finality;Username=postgres;Password=postgres";
+            ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
+            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_ledger_finality;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
 
         services.AddDbContext<LedgerFinalityDbContext>(options =>
         {
