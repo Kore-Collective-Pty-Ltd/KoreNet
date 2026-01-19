@@ -64,8 +64,10 @@ namespace KoreReconcile.Services
             }
             else
             {
+                // Always use Azure PostgreSQL
+                var azureConnectionString = $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_reconcile;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
                 services.AddDbContext<ReconcileDbContext>(options =>
-                    options.UseNpgsql("Host=localhost;Database=reconcile_dev;Username=postgres;Password=postgres"));
+                    options.UseNpgsql(azureConnectionString));
             }
 
             services.AddScoped<IReconcileTransactionRepository, ReconcileTransactionRepository>();

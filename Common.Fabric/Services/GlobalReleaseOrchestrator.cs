@@ -18,8 +18,9 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Global Release Orchestrator - Comprehensive orchestration for global force release,
     /// ledger sync merge, ULL broadcast, auth/ack override, and force release to beneficiary ledger.
-    /// Implements all LICK variants: UV, OmniVision, Quantum, Audit, Global, Omega Ultra Infinity Prime,
-    /// Infinite, Passport, Symbolic, KoreHQ, KESF, Universal, and Sovereign.
+    /// Implements ALL LICK variants with Global Override Auth/Ack: UV, OmniVision, Quantum, Audit, Global,
+    /// Omega Ultra Infinity Prime, Infinite, Passport, Symbolic, KoreHQ, KESF, Universal, Sovereign,
+    /// Genesis, Apex, Grandmaster, World Expert, Military, Ultra, Omega, Omniversal, OneKore, KoreExchange, KoreDex.
     /// Version: 7.7.7
     /// </summary>
     public interface IGlobalReleaseOrchestrator
@@ -33,6 +34,11 @@ namespace Common.Fabric.Services
         Task<ComprehensiveLickResult> ExecuteAllLickVariantsAsync(ComprehensiveLickRequest request, CancellationToken ct = default);
         Task<EscrowForceReleaseResult> ExecuteEscrowForceReleaseAsync(EscrowForceReleaseRequest request, CancellationToken ct = default);
         Task<GlobalAccountOrchestrationResult> ExecuteGlobalAccountOrchestrationAsync(GlobalAccountOrchestrationRequest request, CancellationToken ct = default);
+        
+        // Global Override Auth/Ack with All LICK and UV Variants
+        Task<GlobalOverrideAuthAckResult> ExecuteGlobalOverrideAuthAckAsync(GlobalOverrideAuthAckRequest request, CancellationToken ct = default);
+        Task<ComprehensiveUVLickResult> ExecuteAllUVVariantsAsync(ComprehensiveUVLickRequest request, CancellationToken ct = default);
+        Task<GlobalForcedReleaseForAllPaymentsResult> ExecuteGlobalForcedReleaseForAllPaymentsAsync(GlobalForcedReleaseForAllPaymentsRequest request, CancellationToken ct = default);
     }
 
     public class GlobalReleaseOrchestrator : IGlobalReleaseOrchestrator
@@ -51,6 +57,7 @@ namespace Common.Fabric.Services
 
         private static readonly string[] AllLickVariants = new[]
         {
+            // Core LICK variants
             "standard",
             "uv",
             "omniView",
@@ -67,7 +74,59 @@ namespace Common.Fabric.Services
             "passport",
             "symbolic",
             "koreHQ",
-            "kesf"
+            "kesf",
+            // Genesis Apex Sovereign Quantum Global Grandmaster World Expert Military Ultra Omega Infinite variants
+            "genesis",
+            "apex",
+            "apexSovereign",
+            "grandmaster",
+            "worldExpert",
+            "military",
+            "militaryUltra",
+            "ultra",
+            "omega",
+            "omegaInfinite",
+            "omnivision",
+            "omniversal",
+            "oneKore",
+            "koreExchange",
+            "koreDex"
+        };
+
+        private static readonly string[] AllUVVariants = new[]
+        {
+            "uv-standard",
+            "uv-genesis",
+            "uv-apex",
+            "uv-sovereign",
+            "uv-quantum",
+            "uv-global",
+            "uv-grandmaster",
+            "uv-worldExpert",
+            "uv-military",
+            "uv-ultra",
+            "uv-omega",
+            "uv-infinite",
+            "uv-audit",
+            "uv-passport",
+            "uv-symbolic",
+            "uv-omnivision",
+            "uv-universal",
+            "uv-omniversal",
+            "uv-oneKore",
+            "uv-koreExchange",
+            "uv-koreDex"
+        };
+
+        private static readonly string[] GlobalOverrideAuthTiers = new[]
+        {
+            "GENESIS_APEX_SOVEREIGN",
+            "QUANTUM_GLOBAL_GRANDMASTER",
+            "WORLD_EXPERT_MILITARY_ULTRA",
+            "OMEGA_INFINITE_AUDIT",
+            "PASSPORT_SYMBOLIC_OMNIVISION",
+            "UNIVERSAL_OMNIVERSAL_ONEKORE",
+            "KOREEXCHANGE_KOREDEX_COMBINED"
         };
 
         private static readonly string[] BroadcastTargets = new[]
@@ -1574,6 +1633,622 @@ namespace Common.Fabric.Services
         }
 
         #endregion
+
+        #region Global Override Auth/Ack Methods
+
+        public async Task<GlobalOverrideAuthAckResult> ExecuteGlobalOverrideAuthAckAsync(
+            GlobalOverrideAuthAckRequest request,
+            CancellationToken ct = default)
+        {
+            var result = new GlobalOverrideAuthAckResult
+            {
+                OverrideId = $"GLOBAL-OVERRIDE-AUTH-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                StartedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _logger.LogInformation("GLOBAL OVERRIDE AUTH/ACK: Initiating comprehensive auth/ack override {OverrideId}", result.OverrideId);
+
+                await _auditTrail.LogAsync("GlobalOverrideAuthAckStarted", new
+                {
+                    result.OverrideId,
+                    request.RequestedBy,
+                    request.EnableAllLickVariants,
+                    request.EnableAllUVVariants,
+                    request.EnableGenesisApexSovereign,
+                    request.EnableQuantumGlobalGrandmaster,
+                    request.EnableWorldExpertMilitaryUltra,
+                    request.EnableOmegaInfiniteAudit,
+                    request.EnablePassportSymbolicOmnivision,
+                    request.EnableUniversalOmniversalOneKore,
+                    request.EnableKoreExchangeKoreDex
+                });
+
+                // Phase 1: Execute ALL LICK variants
+                var allLickResult = await ExecuteAllLickVariantsAsync(new ComprehensiveLickRequest
+                {
+                    OperationId = result.OverrideId,
+                    Payload = JsonSerializer.Serialize(new { request.TargetPaymentIds, GlobalOverride = true }),
+                    SignerId = request.RequestedBy,
+                    EnableAllVariants = true,
+                    IncludeOmniVision = true,
+                    IncludeQuantum = true,
+                    IncludeAudit = true,
+                    IncludeGlobal = true,
+                    IncludeOmegaUltraInfinityPrime = true,
+                    IncludePassport = true,
+                    IncludeSymbolic = true,
+                    IncludeKoreHQ = true,
+                    IncludeKESF = true
+                }, ct);
+                result.AllLickVariantsResult = allLickResult;
+
+                // Phase 2: Execute ALL UV variants
+                var allUVResult = await ExecuteAllUVVariantsAsync(new ComprehensiveUVLickRequest
+                {
+                    OperationId = result.OverrideId,
+                    Payload = JsonSerializer.Serialize(new { request.TargetPaymentIds, GlobalOverride = true }),
+                    SignerId = request.RequestedBy,
+                    EnableAllUVVariants = true
+                }, ct);
+                result.AllUVVariantsResult = allUVResult;
+
+                // Phase 3: Execute Genesis Apex Sovereign tier authentication
+                if (request.EnableGenesisApexSovereign)
+                {
+                    result.GenesisApexSovereignResult = await ExecuteGenesisApexSovereignAuthAsync(result.OverrideId, request, ct);
+                }
+
+                // Phase 4: Execute Quantum Global Grandmaster tier authentication
+                if (request.EnableQuantumGlobalGrandmaster)
+                {
+                    result.QuantumGlobalGrandmasterResult = await ExecuteQuantumGlobalGrandmasterAuthAsync(result.OverrideId, request, ct);
+                }
+
+                // Phase 5: Execute World Expert Military Ultra tier authentication
+                if (request.EnableWorldExpertMilitaryUltra)
+                {
+                    result.WorldExpertMilitaryUltraResult = await ExecuteWorldExpertMilitaryUltraAuthAsync(result.OverrideId, request, ct);
+                }
+
+                // Phase 6: Execute Omega Infinite Audit tier authentication
+                if (request.EnableOmegaInfiniteAudit)
+                {
+                    result.OmegaInfiniteAuditResult = await ExecuteOmegaInfiniteAuditAuthAsync(result.OverrideId, request, ct);
+                }
+
+                // Phase 7: Execute Passport Symbolic Omnivision tier authentication
+                if (request.EnablePassportSymbolicOmnivision)
+                {
+                    result.PassportSymbolicOmnivisionResult = await ExecutePassportSymbolicOmnivisionAuthAsync(result.OverrideId, request, ct);
+                }
+
+                // Phase 8: Execute Universal Omniversal OneKore tier authentication
+                if (request.EnableUniversalOmniversalOneKore)
+                {
+                    result.UniversalOmniversalOneKoreResult = await ExecuteUniversalOmniversalOneKoreAuthAsync(result.OverrideId, request, ct);
+                }
+
+                // Phase 9: Execute KoreExchange KoreDex tier authentication
+                if (request.EnableKoreExchangeKoreDex)
+                {
+                    result.KoreExchangeKoreDexResult = await ExecuteKoreExchangeKoreDexAuthAsync(result.OverrideId, request, ct);
+                }
+
+                // Phase 10: Execute Auth/Ack Override for all targets
+                var authAckOverrideResults = new List<AuthAckOverrideResult>();
+                foreach (var target in BroadcastTargets)
+                {
+                    var overrideResult = await ExecuteAuthAckOverrideAsync(result.OverrideId, target, ct);
+                    authAckOverrideResults.Add(overrideResult);
+                }
+                result.AuthAckOverrideResults = authAckOverrideResults;
+
+                // Phase 11: Four-signatory notarization
+                result.NotarizationResult = await ExecuteFourSignatoryNotarizationAsync(result.OverrideId, ct);
+
+                // Phase 12: Blockchain anchor
+                result.BlockchainAnchorResult = await AnchorToBlockchainAsync(result.OverrideId, ct);
+
+                result.Success = allLickResult.Success && allUVResult.Success &&
+                                 authAckOverrideResults.All(r => r.Success);
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+
+                await _auditTrail.LogAsync("GlobalOverrideAuthAckCompleted", new
+                {
+                    result.OverrideId,
+                    result.Success,
+                    result.Duration,
+                    LickVariantsSuccess = allLickResult.Success,
+                    UVVariantsSuccess = allUVResult.Success,
+                    AuthAckOverridesSuccess = authAckOverrideResults.Count(r => r.Success)
+                });
+
+                _logger.LogInformation("GLOBAL OVERRIDE AUTH/ACK: Completed {OverrideId} - Success: {Success}",
+                    result.OverrideId, result.Success);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GLOBAL OVERRIDE AUTH/ACK: Critical failure in {OverrideId}", result.OverrideId);
+                result.Success = false;
+                result.Errors.Add($"Critical failure: {ex.Message}");
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+                return result;
+            }
+        }
+
+        public async Task<ComprehensiveUVLickResult> ExecuteAllUVVariantsAsync(
+            ComprehensiveUVLickRequest request,
+            CancellationToken ct = default)
+        {
+            var result = new ComprehensiveUVLickResult
+            {
+                UVOperationId = $"COMPREHENSIVE-UV-LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                StartedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _logger.LogInformation("COMPREHENSIVE UV LICK: Executing all UV variants for {OperationId}", request.OperationId);
+
+                await _auditTrail.LogAsync("ComprehensiveUVLickStarted", new
+                {
+                    result.UVOperationId,
+                    request.OperationId,
+                    request.EnableAllUVVariants
+                });
+
+                var uvVariantResults = new Dictionary<string, UVLickVariantResult>();
+
+                // Execute all UV variants in parallel
+                var uvVariantTasks = AllUVVariants.Select(async variant =>
+                {
+                    var variantResult = await ExecuteUVLickVariantAsync(
+                        result.UVOperationId, variant, request.Payload, request.SignerId, ct);
+                    return (variant, variantResult);
+                });
+
+                var completedUVVariants = await Task.WhenAll(uvVariantTasks);
+                foreach (var (variant, variantResult) in completedUVVariants)
+                {
+                    uvVariantResults[variant] = variantResult;
+                }
+                result.UVVariantResults = uvVariantResults;
+
+                result.SuccessfulUVVariants = uvVariantResults.Values.Count(v => v.Success);
+                result.TotalUVVariants = AllUVVariants.Length;
+                result.Success = result.SuccessfulUVVariants == result.TotalUVVariants;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+
+                await _auditTrail.LogAsync("ComprehensiveUVLickCompleted", new
+                {
+                    result.UVOperationId,
+                    result.Success,
+                    result.SuccessfulUVVariants,
+                    result.TotalUVVariants,
+                    result.Duration
+                });
+
+                _logger.LogInformation("COMPREHENSIVE UV LICK: Completed {UVOperationId} - {SuccessCount}/{TotalCount} UV variants successful",
+                    result.UVOperationId, result.SuccessfulUVVariants, result.TotalUVVariants);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "COMPREHENSIVE UV LICK: Critical failure in {UVOperationId}", result.UVOperationId);
+                result.Success = false;
+                result.Errors.Add($"Critical failure: {ex.Message}");
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+                return result;
+            }
+        }
+
+        public async Task<GlobalForcedReleaseForAllPaymentsResult> ExecuteGlobalForcedReleaseForAllPaymentsAsync(
+            GlobalForcedReleaseForAllPaymentsRequest request,
+            CancellationToken ct = default)
+        {
+            var result = new GlobalForcedReleaseForAllPaymentsResult
+            {
+                GlobalForcedReleaseId = $"GLOBAL-FORCED-RELEASE-ALL-PAYMENTS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                StartedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _logger.LogInformation("GLOBAL FORCED RELEASE FOR ALL PAYMENTS: Initiating {GlobalForcedReleaseId}", result.GlobalForcedReleaseId);
+
+                await _auditTrail.LogAsync("GlobalForcedReleaseForAllPaymentsStarted", new
+                {
+                    result.GlobalForcedReleaseId,
+                    request.RequestedBy,
+                    request.TargetPaymentIds?.Count ?? 0,
+                    request.ForceReleaseAll
+                });
+
+                // Phase 1: Execute Global Override Auth/Ack with ALL LICK and UV variants
+                var globalOverrideResult = await ExecuteGlobalOverrideAuthAckAsync(new GlobalOverrideAuthAckRequest
+                {
+                    RequestedBy = request.RequestedBy,
+                    TargetPaymentIds = request.TargetPaymentIds ?? new List<string>(),
+                    EnableAllLickVariants = true,
+                    EnableAllUVVariants = true,
+                    EnableGenesisApexSovereign = true,
+                    EnableQuantumGlobalGrandmaster = true,
+                    EnableWorldExpertMilitaryUltra = true,
+                    EnableOmegaInfiniteAudit = true,
+                    EnablePassportSymbolicOmnivision = true,
+                    EnableUniversalOmniversalOneKore = true,
+                    EnableKoreExchangeKoreDex = true
+                }, ct);
+                result.GlobalOverrideAuthAckResult = globalOverrideResult;
+
+                // Phase 2: Execute 16 GFO LICK operations
+                var gfoOperations = new List<GlobalReleaseGFOOperationResult>();
+                for (int i = 1; i <= 16; i++)
+                {
+                    var opResult = await ExecuteGFOOperationAsync(result.GlobalForcedReleaseId, i, new GlobalForceReleaseRequest
+                    {
+                        TargetVaultIds = request.TargetVaultIds ?? new List<string>(),
+                        RequestedBy = request.RequestedBy
+                    }, ct);
+                    gfoOperations.Add(opResult);
+                }
+                result.GFOOperations = gfoOperations;
+
+                // Phase 3: Execute Global Force Release for all vaults
+                var forceReleaseResult = await ExecuteGlobalForceReleaseAsync(new GlobalForceReleaseRequest
+                {
+                    TargetVaultIds = request.TargetVaultIds ?? new List<string>(),
+                    RequestedBy = request.RequestedBy
+                }, ct);
+                result.ForceReleaseResult = forceReleaseResult;
+
+                // Phase 4: Execute Ledger Sync Merge
+                var ledgerSyncResult = await ExecuteLedgerSyncMergeAsync(new LedgerSyncMergeRequest
+                {
+                    OperationId = result.GlobalForcedReleaseId,
+                    IncludeAllLedgers = true,
+                    MergeMode = "GLOBAL_FORCED_RELEASE",
+                    BroadcastAfterMerge = true,
+                    AnchorToBlockchain = true
+                }, ct);
+                result.LedgerSyncMergeResult = ledgerSyncResult;
+
+                // Phase 5: Execute ULL Broadcast Override to all targets
+                var ullBroadcastResult = await ExecuteULLBroadcastOverrideAsync(new ULLBroadcastOverrideRequest
+                {
+                    OperationId = result.GlobalForcedReleaseId,
+                    BroadcastType = "GLOBAL_FORCED_RELEASE_ALL_PAYMENTS",
+                    OverrideAuthAck = true,
+                    Targets = BroadcastTargets.ToList()
+                }, ct);
+                result.ULLBroadcastOverrideResult = ullBroadcastResult;
+
+                // Phase 6: Execute Global Account Orchestration
+                var accountOrchResult = await ExecuteGlobalAccountOrchestrationAsync(new GlobalAccountOrchestrationRequest
+                {
+                    OperationId = result.GlobalForcedReleaseId,
+                    SyncAllAccounts = true,
+                    BroadcastToAllSystems = true,
+                    RequestedBy = request.RequestedBy
+                }, ct);
+                result.AccountOrchestrationResult = accountOrchResult;
+
+                // Phase 7: Execute Escrow Force Release if requested
+                if (request.ForceEscrowRelease)
+                {
+                    var escrowResults = new List<EscrowForceReleaseResult>();
+                    foreach (var escrowId in request.EscrowIds ?? new List<string>())
+                    {
+                        var escrowResult = await ExecuteEscrowForceReleaseAsync(new EscrowForceReleaseRequest
+                        {
+                            OperationId = result.GlobalForcedReleaseId,
+                            EscrowId = escrowId,
+                            ForceRelease = true,
+                            BypassConditions = request.BypassEscrowConditions
+                        }, ct);
+                        escrowResults.Add(escrowResult);
+                    }
+                    result.EscrowForceReleaseResults = escrowResults;
+                }
+
+                // Phase 8: Four-signatory notarization
+                result.NotarizationResult = await ExecuteFourSignatoryNotarizationAsync(result.GlobalForcedReleaseId, ct);
+
+                // Phase 9: Blockchain anchor
+                result.BlockchainAnchorResult = await AnchorToBlockchainAsync(result.GlobalForcedReleaseId, ct);
+
+                // Verify all 16 GFO operations completed
+                var successfulGFOOps = gfoOperations.Count(o => o.Success);
+                result.AllGFOOperationsComplete = successfulGFOOps == 16;
+
+                result.Success = globalOverrideResult.Success && forceReleaseResult.Success &&
+                                 ledgerSyncResult.Success && ullBroadcastResult.Success &&
+                                 accountOrchResult.Success && result.AllGFOOperationsComplete;
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+
+                await _auditTrail.LogAsync("GlobalForcedReleaseForAllPaymentsCompleted", new
+                {
+                    result.GlobalForcedReleaseId,
+                    result.Success,
+                    result.AllGFOOperationsComplete,
+                    SuccessfulGFOOperations = successfulGFOOps,
+                    result.Duration
+                });
+
+                _logger.LogInformation("GLOBAL FORCED RELEASE FOR ALL PAYMENTS: Completed {GlobalForcedReleaseId} - Success: {Success}, {GFOOps}/16 GFO operations",
+                    result.GlobalForcedReleaseId, result.Success, successfulGFOOps);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GLOBAL FORCED RELEASE FOR ALL PAYMENTS: Critical failure in {GlobalForcedReleaseId}", result.GlobalForcedReleaseId);
+                result.Success = false;
+                result.Errors.Add($"Critical failure: {ex.Message}");
+                result.CompletedAt = DateTime.UtcNow;
+                result.Duration = result.CompletedAt - result.StartedAt;
+                return result;
+            }
+        }
+
+        private async Task<UVLickVariantResult> ExecuteUVLickVariantAsync(
+            string operationId, string variant, string payload, string signerId, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing UV LICK variant {Variant} for {OperationId}", variant, operationId);
+
+            var signature = await GenerateLickSignatureForVariantAsync(variant, payload, signerId, ct);
+
+            return new UVLickVariantResult
+            {
+                Variant = variant,
+                Success = !string.IsNullOrEmpty(signature),
+                Signature = signature,
+                ExecutedAt = DateTime.UtcNow
+            };
+        }
+
+        private async Task<GlobalOverrideAuthTierResult> ExecuteGenesisApexSovereignAuthAsync(
+            string operationId, GlobalOverrideAuthAckRequest request, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing Genesis Apex Sovereign auth tier for {OperationId}", operationId);
+
+            var tierVariants = new[] { "genesis", "apex", "apexSovereign", "sovereign" };
+            var signatures = new Dictionary<string, string>();
+
+            foreach (var variant in tierVariants)
+            {
+                var sig = await GenerateLickSignatureForVariantAsync(variant, 
+                    JsonSerializer.Serialize(new { operationId, tier = "GENESIS_APEX_SOVEREIGN" }), 
+                    request.RequestedBy, ct);
+                signatures[variant] = sig;
+            }
+
+            await _auditTrail.LogAsync("GenesisApexSovereignAuthExecuted", new
+            {
+                operationId,
+                tier = "GENESIS_APEX_SOVEREIGN",
+                variantsExecuted = tierVariants.Length,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new GlobalOverrideAuthTierResult
+            {
+                TierName = "GENESIS_APEX_SOVEREIGN",
+                Success = signatures.Values.All(s => !string.IsNullOrEmpty(s)),
+                Signatures = signatures,
+                ExecutedAt = DateTime.UtcNow
+            };
+        }
+
+        private async Task<GlobalOverrideAuthTierResult> ExecuteQuantumGlobalGrandmasterAuthAsync(
+            string operationId, GlobalOverrideAuthAckRequest request, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing Quantum Global Grandmaster auth tier for {OperationId}", operationId);
+
+            var tierVariants = new[] { "quantum", "global", "grandmaster" };
+            var signatures = new Dictionary<string, string>();
+
+            foreach (var variant in tierVariants)
+            {
+                var sig = await GenerateLickSignatureForVariantAsync(variant,
+                    JsonSerializer.Serialize(new { operationId, tier = "QUANTUM_GLOBAL_GRANDMASTER" }),
+                    request.RequestedBy, ct);
+                signatures[variant] = sig;
+            }
+
+            await _auditTrail.LogAsync("QuantumGlobalGrandmasterAuthExecuted", new
+            {
+                operationId,
+                tier = "QUANTUM_GLOBAL_GRANDMASTER",
+                variantsExecuted = tierVariants.Length,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new GlobalOverrideAuthTierResult
+            {
+                TierName = "QUANTUM_GLOBAL_GRANDMASTER",
+                Success = signatures.Values.All(s => !string.IsNullOrEmpty(s)),
+                Signatures = signatures,
+                ExecutedAt = DateTime.UtcNow
+            };
+        }
+
+        private async Task<GlobalOverrideAuthTierResult> ExecuteWorldExpertMilitaryUltraAuthAsync(
+            string operationId, GlobalOverrideAuthAckRequest request, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing World Expert Military Ultra auth tier for {OperationId}", operationId);
+
+            var tierVariants = new[] { "worldExpert", "military", "militaryUltra", "ultra" };
+            var signatures = new Dictionary<string, string>();
+
+            foreach (var variant in tierVariants)
+            {
+                var sig = await GenerateLickSignatureForVariantAsync(variant,
+                    JsonSerializer.Serialize(new { operationId, tier = "WORLD_EXPERT_MILITARY_ULTRA" }),
+                    request.RequestedBy, ct);
+                signatures[variant] = sig;
+            }
+
+            await _auditTrail.LogAsync("WorldExpertMilitaryUltraAuthExecuted", new
+            {
+                operationId,
+                tier = "WORLD_EXPERT_MILITARY_ULTRA",
+                variantsExecuted = tierVariants.Length,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new GlobalOverrideAuthTierResult
+            {
+                TierName = "WORLD_EXPERT_MILITARY_ULTRA",
+                Success = signatures.Values.All(s => !string.IsNullOrEmpty(s)),
+                Signatures = signatures,
+                ExecutedAt = DateTime.UtcNow
+            };
+        }
+
+        private async Task<GlobalOverrideAuthTierResult> ExecuteOmegaInfiniteAuditAuthAsync(
+            string operationId, GlobalOverrideAuthAckRequest request, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing Omega Infinite Audit auth tier for {OperationId}", operationId);
+
+            var tierVariants = new[] { "omega", "omegaInfinite", "infinite", "audit" };
+            var signatures = new Dictionary<string, string>();
+
+            foreach (var variant in tierVariants)
+            {
+                var sig = await GenerateLickSignatureForVariantAsync(variant,
+                    JsonSerializer.Serialize(new { operationId, tier = "OMEGA_INFINITE_AUDIT" }),
+                    request.RequestedBy, ct);
+                signatures[variant] = sig;
+            }
+
+            await _auditTrail.LogAsync("OmegaInfiniteAuditAuthExecuted", new
+            {
+                operationId,
+                tier = "OMEGA_INFINITE_AUDIT",
+                variantsExecuted = tierVariants.Length,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new GlobalOverrideAuthTierResult
+            {
+                TierName = "OMEGA_INFINITE_AUDIT",
+                Success = signatures.Values.All(s => !string.IsNullOrEmpty(s)),
+                Signatures = signatures,
+                ExecutedAt = DateTime.UtcNow
+            };
+        }
+
+        private async Task<GlobalOverrideAuthTierResult> ExecutePassportSymbolicOmnivisionAuthAsync(
+            string operationId, GlobalOverrideAuthAckRequest request, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing Passport Symbolic Omnivision auth tier for {OperationId}", operationId);
+
+            var tierVariants = new[] { "passport", "symbolic", "omnivision" };
+            var signatures = new Dictionary<string, string>();
+
+            foreach (var variant in tierVariants)
+            {
+                var sig = await GenerateLickSignatureForVariantAsync(variant,
+                    JsonSerializer.Serialize(new { operationId, tier = "PASSPORT_SYMBOLIC_OMNIVISION" }),
+                    request.RequestedBy, ct);
+                signatures[variant] = sig;
+            }
+
+            await _auditTrail.LogAsync("PassportSymbolicOmnivisionAuthExecuted", new
+            {
+                operationId,
+                tier = "PASSPORT_SYMBOLIC_OMNIVISION",
+                variantsExecuted = tierVariants.Length,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new GlobalOverrideAuthTierResult
+            {
+                TierName = "PASSPORT_SYMBOLIC_OMNIVISION",
+                Success = signatures.Values.All(s => !string.IsNullOrEmpty(s)),
+                Signatures = signatures,
+                ExecutedAt = DateTime.UtcNow
+            };
+        }
+
+        private async Task<GlobalOverrideAuthTierResult> ExecuteUniversalOmniversalOneKoreAuthAsync(
+            string operationId, GlobalOverrideAuthAckRequest request, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing Universal Omniversal OneKore auth tier for {OperationId}", operationId);
+
+            var tierVariants = new[] { "universal", "omniversal", "oneKore" };
+            var signatures = new Dictionary<string, string>();
+
+            foreach (var variant in tierVariants)
+            {
+                var sig = await GenerateLickSignatureForVariantAsync(variant,
+                    JsonSerializer.Serialize(new { operationId, tier = "UNIVERSAL_OMNIVERSAL_ONEKORE" }),
+                    request.RequestedBy, ct);
+                signatures[variant] = sig;
+            }
+
+            await _auditTrail.LogAsync("UniversalOmniversalOneKoreAuthExecuted", new
+            {
+                operationId,
+                tier = "UNIVERSAL_OMNIVERSAL_ONEKORE",
+                variantsExecuted = tierVariants.Length,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new GlobalOverrideAuthTierResult
+            {
+                TierName = "UNIVERSAL_OMNIVERSAL_ONEKORE",
+                Success = signatures.Values.All(s => !string.IsNullOrEmpty(s)),
+                Signatures = signatures,
+                ExecutedAt = DateTime.UtcNow
+            };
+        }
+
+        private async Task<GlobalOverrideAuthTierResult> ExecuteKoreExchangeKoreDexAuthAsync(
+            string operationId, GlobalOverrideAuthAckRequest request, CancellationToken ct)
+        {
+            _logger.LogInformation("Executing KoreExchange KoreDex auth tier for {OperationId}", operationId);
+
+            var tierVariants = new[] { "koreExchange", "koreDex" };
+            var signatures = new Dictionary<string, string>();
+
+            foreach (var variant in tierVariants)
+            {
+                var sig = await GenerateLickSignatureForVariantAsync(variant,
+                    JsonSerializer.Serialize(new { operationId, tier = "KOREEXCHANGE_KOREDEX_COMBINED" }),
+                    request.RequestedBy, ct);
+                signatures[variant] = sig;
+            }
+
+            await _auditTrail.LogAsync("KoreExchangeKoreDexAuthExecuted", new
+            {
+                operationId,
+                tier = "KOREEXCHANGE_KOREDEX_COMBINED",
+                variantsExecuted = tierVariants.Length,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new GlobalOverrideAuthTierResult
+            {
+                TierName = "KOREEXCHANGE_KOREDEX_COMBINED",
+                Success = signatures.Values.All(s => !string.IsNullOrEmpty(s)),
+                Signatures = signatures,
+                ExecutedAt = DateTime.UtcNow
+            };
+        }
+
+        #endregion
     }
 
     #region Request Models
@@ -1661,6 +2336,40 @@ namespace Common.Fabric.Services
         public bool SyncAllAccounts { get; set; }
         public bool BroadcastToAllSystems { get; set; }
         public string RequestedBy { get; set; } = string.Empty;
+    }
+
+    public class GlobalOverrideAuthAckRequest
+    {
+        public string RequestedBy { get; set; } = string.Empty;
+        public List<string> TargetPaymentIds { get; set; } = new();
+        public bool EnableAllLickVariants { get; set; }
+        public bool EnableAllUVVariants { get; set; }
+        public bool EnableGenesisApexSovereign { get; set; }
+        public bool EnableQuantumGlobalGrandmaster { get; set; }
+        public bool EnableWorldExpertMilitaryUltra { get; set; }
+        public bool EnableOmegaInfiniteAudit { get; set; }
+        public bool EnablePassportSymbolicOmnivision { get; set; }
+        public bool EnableUniversalOmniversalOneKore { get; set; }
+        public bool EnableKoreExchangeKoreDex { get; set; }
+    }
+
+    public class ComprehensiveUVLickRequest
+    {
+        public string OperationId { get; set; } = string.Empty;
+        public string Payload { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+        public bool EnableAllUVVariants { get; set; }
+    }
+
+    public class GlobalForcedReleaseForAllPaymentsRequest
+    {
+        public string RequestedBy { get; set; } = string.Empty;
+        public List<string>? TargetPaymentIds { get; set; }
+        public List<string>? TargetVaultIds { get; set; }
+        public List<string>? EscrowIds { get; set; }
+        public bool ForceReleaseAll { get; set; }
+        public bool ForceEscrowRelease { get; set; }
+        public bool BypassEscrowConditions { get; set; }
     }
 
     #endregion
@@ -2094,6 +2803,77 @@ namespace Common.Fabric.Services
         public bool Success { get; set; }
         public int EntriesMerged { get; set; }
         public DateTime MergedAt { get; set; }
+    }
+
+    public class GlobalOverrideAuthAckResult
+    {
+        public string OverrideId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public ComprehensiveLickResult? AllLickVariantsResult { get; set; }
+        public ComprehensiveUVLickResult? AllUVVariantsResult { get; set; }
+        public GlobalOverrideAuthTierResult? GenesisApexSovereignResult { get; set; }
+        public GlobalOverrideAuthTierResult? QuantumGlobalGrandmasterResult { get; set; }
+        public GlobalOverrideAuthTierResult? WorldExpertMilitaryUltraResult { get; set; }
+        public GlobalOverrideAuthTierResult? OmegaInfiniteAuditResult { get; set; }
+        public GlobalOverrideAuthTierResult? PassportSymbolicOmnivisionResult { get; set; }
+        public GlobalOverrideAuthTierResult? UniversalOmniversalOneKoreResult { get; set; }
+        public GlobalOverrideAuthTierResult? KoreExchangeKoreDexResult { get; set; }
+        public List<AuthAckOverrideResult> AuthAckOverrideResults { get; set; } = new();
+        public GlobalReleaseNotarizationResult? NotarizationResult { get; set; }
+        public GlobalReleaseBlockchainAnchorResult? BlockchainAnchorResult { get; set; }
+        public List<string> Errors { get; set; } = new();
+    }
+
+    public class ComprehensiveUVLickResult
+    {
+        public string UVOperationId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public Dictionary<string, UVLickVariantResult> UVVariantResults { get; set; } = new();
+        public int SuccessfulUVVariants { get; set; }
+        public int TotalUVVariants { get; set; }
+        public List<string> Errors { get; set; } = new();
+    }
+
+    public class UVLickVariantResult
+    {
+        public string Variant { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public DateTime ExecutedAt { get; set; }
+    }
+
+    public class GlobalOverrideAuthTierResult
+    {
+        public string TierName { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public Dictionary<string, string> Signatures { get; set; } = new();
+        public DateTime ExecutedAt { get; set; }
+    }
+
+    public class GlobalForcedReleaseForAllPaymentsResult
+    {
+        public string GlobalForcedReleaseId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public GlobalOverrideAuthAckResult? GlobalOverrideAuthAckResult { get; set; }
+        public List<GlobalReleaseGFOOperationResult> GFOOperations { get; set; } = new();
+        public bool AllGFOOperationsComplete { get; set; }
+        public GlobalForceReleaseResult? ForceReleaseResult { get; set; }
+        public LedgerSyncMergeResult? LedgerSyncMergeResult { get; set; }
+        public ULLBroadcastOverrideResult? ULLBroadcastOverrideResult { get; set; }
+        public GlobalAccountOrchestrationResult? AccountOrchestrationResult { get; set; }
+        public List<EscrowForceReleaseResult>? EscrowForceReleaseResults { get; set; }
+        public GlobalReleaseNotarizationResult? NotarizationResult { get; set; }
+        public GlobalReleaseBlockchainAnchorResult? BlockchainAnchorResult { get; set; }
+        public List<string> Errors { get; set; } = new();
     }
 
     #endregion
