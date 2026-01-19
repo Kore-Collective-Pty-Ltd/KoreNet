@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Net.Http;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SentinelMobileApp.Services;
@@ -54,7 +55,7 @@ public partial class ChatViewModel : ObservableObject
         "KoreNet Sovereign"
     };
 
-    public ChatViewModel() : this(new SentinelChatService())
+    public ChatViewModel() : this(new SentinelChatService(new HttpClient()))
     {
     }
 
