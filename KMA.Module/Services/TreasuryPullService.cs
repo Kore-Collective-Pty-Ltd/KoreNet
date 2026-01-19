@@ -246,6 +246,13 @@ namespace KMA.Module.Services
                         koreId,
                         request.Purpose ?? "Treasury Pull"
                     );
+                    
+                    // Add the pulled amount to user's balance
+                    var finalAmount = convertedAmount ?? request.Amount;
+                    var finalCurrency = targetCurrency ?? request.Currency;
+                    MoneyVisibilityService.AddUserBalance(koreId, finalAmount, finalCurrency);
+                    _logger.LogInformation("Added {Amount} {Currency} to user balance for KoreId: {KoreId}", 
+                        finalAmount, finalCurrency, koreId);
 
                     return new TreasuryPullResult
                     {
@@ -329,6 +336,11 @@ namespace KMA.Module.Services
                         koreId,
                         request.Purpose ?? "Treasury Pull"
                     );
+                    
+                    // Add the pulled amount to user's balance
+                    MoneyVisibilityService.AddUserBalance(koreId, request.Amount, request.Currency);
+                    _logger.LogInformation("Added {Amount} {Currency} to user balance for KoreId: {KoreId}", 
+                        request.Amount, request.Currency, koreId);
 
                     return new TreasuryPullResult
                     {
