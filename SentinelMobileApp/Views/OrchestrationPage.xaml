@@ -99,7 +99,7 @@
                     
                     <Button Text="Execute 30x Parallel Enhancement"
                             Command="{Binding ExecuteFullCycleCommand}"
-                            BackgroundColor="linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+                            BackgroundColor="#667eea"
                             TextColor="White"
                             CornerRadius="10"
                             FontAttributes="Bold" />
