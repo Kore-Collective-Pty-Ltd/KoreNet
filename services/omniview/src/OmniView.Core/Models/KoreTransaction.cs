@@ -10,9 +10,7 @@ public sealed class KoreTransaction
     /// <summary>
     /// Unique identifier for the transaction.
     /// </summary>
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    public Guid Id { get; set; }
 
     /// <summary>
     /// KoreID associated with this transaction.

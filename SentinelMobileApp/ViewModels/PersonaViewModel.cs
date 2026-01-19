@@ -361,10 +361,10 @@ public partial class PersonaViewModel : ObservableObject
 
     private void UpdateMetrics()
     {
-        var random = Random.Shared;
-        ReliabilityScore = $"{random.Next(85, 100)}%";
-        EfficiencyScore = $"{random.Next(80, 98)}%";
-        ExpertiseScore = $"{random.Next(88, 100)}%";
+        // PRODUCTION: Metrics must come from real persona performance tracking service
+        ReliabilityScore = "N/A";
+        EfficiencyScore = "N/A";
+        ExpertiseScore = "N/A";
     }
 
     [RelayCommand]

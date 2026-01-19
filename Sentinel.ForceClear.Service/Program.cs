@@ -130,7 +130,6 @@ public class Program
             }
 
             // Register bank adapters
-            builder.Services.AddSingleton<MockBankAdapter>();
             builder.Services.AddSingleton<IBankAdapterFactory, BankAdapterFactory>();
 
             // Register main service

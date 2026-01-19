@@ -1,0 +1,37 @@
+bank:
+  name: "Bidvest Bank Limited"
+  swiftCode: "BIDVZAJJ"
+  branchCode: "462005"
+  country: "ZA"
+  currency: "ZAR"
+  jurisdiction: "SARB"
+  riskClass: "MEDIUM"
+  slaPostingMaxHours: 12
+  earlyEscalationEnabled: false
+  
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "CORPORATE"
+  complianceLevel: "TIER_1_CORPORATE"
+  weeklyLimit: 300000000.00
+  dailyLimit: 100000000.00
+  singleTransactionLimit: 30000000.00
+  multiSigThreshold: 2
+  
+paymentRails:
+  - type: "RTGS"
+    enabled: true
+  - type: "EFT"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+  - type: "SASWITCH"
+    enabled: true
+
+regulators:
+  - "SARB"
+  - "FSCA"
+
+branding:
+  primaryColorHex: "#003366"
+  secondaryColorHex: "#FFD700"

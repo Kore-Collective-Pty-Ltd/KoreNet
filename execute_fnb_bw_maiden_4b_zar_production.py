@@ -182,22 +182,54 @@ class FNBBWMaiden4BProductionTransfer:
 
     def canonicalize_json(self, json_str: str) -> str:
         """Canonicalize JSON to match server-side LickHmac.Canonicalize()"""
-        obj = json.loads(json_str)
-        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False)
+        try:
+            obj = json.loads(json_str)
+            # Match C# JsonNamingPolicy.CamelCase behavior
+            return json.dumps(obj, separators=(",", ":"), ensure_ascii=False, sort_keys=False)
+        except json.JSONDecodeError:
+            return json_str.strip()
+
+    def get_server_timestamp(self) -> str:
+        """Fetch server timestamp for LICK synchronization"""
+        try:
+            # Try to get server time from KoreNet health endpoint
+            response = requests.get(
+                "https://api.korenet.cloud/api/health",
+                timeout=5,
+                headers={"Accept": "application/json"}
+            )
+            if response.status_code == 200:
+                data = response.json()
+                if "timestamp" in data:
+                    return str(int(data["timestamp"]))
+                if "serverTime" in data:
+                    return str(int(data["serverTime"]))
+        except Exception as e:
+            logger.debug(f"Could not fetch server time: {e}")
+        
+        # Fallback to local time in seconds (not milliseconds)
+        return str(int(dt.utcnow().timestamp()))
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
-        """Generate LICK HMAC-SHA256 signature"""
+        """Generate LICK HMAC-SHA256 signature matching server-side LickHmac.ComputeHexHmac()"""
         try:
             if not self.lick_key:
                 logger.warning("LICK key not found, using fallback")
                 return "FALLBACK_LICK_SIGNATURE"
+            
+            # Canonicalize body to match server-side format
             canonical_body = self.canonicalize_json(body)
+            
+            # Format: canonical + newline + timestamp (matches LickHmac.ComputeHexHmac)
             canonical_string = f"{canonical_body}\n{timestamp}"
+            
+            # Generate HMAC-SHA256 and return lowercase hex (matches Convert.ToHexString().ToLowerInvariant())
             signature = hmac.new(
                 self.lick_key.encode("utf-8"),
                 canonical_string.encode("utf-8"),
                 hashlib.sha256,
-            ).hexdigest()
+            ).hexdigest().lower()
+            
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
@@ -1177,13 +1209,14 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         return filename
 
     def apply_dual_lick_signatures(self, posting_data):
-        """Generate dual LICK signatures for Bryan and Benjii"""
+        """Generate dual LICK signatures for Bryan and Benjii using server-synchronized timestamp"""
         logger.info("=" * 80)
         logger.info("GENERATING DUAL LICK SIGNATURES")
         logger.info("=" * 80)
 
-        timestamp = str(int(dt.utcnow().timestamp()))
-        body = json.dumps(posting_data, sort_keys=True)
+        # Use server timestamp for LICK synchronization
+        timestamp = self.get_server_timestamp()
+        body = json.dumps(posting_data, separators=(",", ":"))
 
         bryan_signature = self.generate_lick_signature(body, timestamp)
         benjii_signature = self.generate_lick_signature(body, timestamp)
@@ -1203,8 +1236,9 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         }
 
     def make_api_call(self, endpoint, payload, description):
-        """Make actual API call with LICK authentication"""
-        timestamp = str(int(dt.utcnow().timestamp() * 1000))
+        """Make actual API call with LICK authentication using server-synchronized timestamp"""
+        # Use server timestamp for LICK synchronization (seconds, not milliseconds)
+        timestamp = self.get_server_timestamp()
         body = json.dumps(payload, separators=(",", ":"))
         signature = self.generate_lick_signature(body, timestamp)
 
@@ -1212,6 +1246,9 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
             "Content-Type": "application/json",
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
+            "x-sentinel-trace": str(uuid.uuid4()),
+            "x-krpt-route": "production",
+            "idempotency-key": str(uuid.uuid4()),
         }
 
         if self.jwt_token:
@@ -1219,11 +1256,17 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
 
         try:
             logger.info(f"   → Calling API: {endpoint}")
+            logger.info(f"   → LICK timestamp: {timestamp}")
+            logger.info(f"   → LICK signature: {signature[:32]}...")
             response = requests.post(endpoint, data=body, headers=headers, timeout=30)
 
             if response.status_code == 200:
                 logger.info(f"   ✓ API call successful: {description}")
                 return True, response.json()
+            elif response.status_code == 401:
+                logger.warning(f"   ⚠ LICK authentication failed ({response.status_code}): {description}")
+                logger.warning(f"   Response: {response.text[:200]}")
+                return False, {"error": "LICK authentication failed"}
             else:
                 logger.warning(
                     f"   ⚠ API call failed ({response.status_code}): {description}"
@@ -1335,12 +1378,13 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         }
 
     def apply_lick_finalization(self):
-        """Apply LICK authentication for manual finalization"""
+        """Apply LICK authentication for manual finalization using server-synchronized timestamp"""
         logger.info("=" * 80)
         logger.info("APPLYING LICK AUTHENTICATION FOR FINALIZATION")
         logger.info("=" * 80)
 
-        timestamp = str(int(dt.utcnow().timestamp() * 1000))
+        # Use server timestamp for LICK synchronization (seconds, not milliseconds)
+        timestamp = self.get_server_timestamp()
         body = json.dumps(
             {
                 "transfer_id": self.transfer_id,
@@ -1349,7 +1393,8 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
                 "amount": self.amount,
                 "currency": self.currency,
                 "action": "finalize_4b_production_transfer",
-            }
+            },
+            separators=(",", ":")
         )
 
         lick_signature = self.generate_lick_signature(body, timestamp)

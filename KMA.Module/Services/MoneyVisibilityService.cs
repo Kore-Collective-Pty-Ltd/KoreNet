@@ -861,6 +861,158 @@ namespace KMA.Module.Services
         
         #region Public Methods for Activity and Account Tracking
         
+        // Track pulled amounts per infinity account (in production, use Redis or database)
+        private static readonly Dictionary<string, decimal> InfinityPulledAmounts = new();
+        
+        // Track holding vaults (in production, use database)
+        private static readonly List<Models.HoldingVault> HoldingVaults = new();
+        
+        /// <summary>
+        /// Record an infinity pull and deduct from balance
+        /// </summary>
+        public static void RecordInfinityPull(string infinityAccountId, decimal amount, string currency, string koreId, string purpose)
+        {
+            // Track pulled amount
+            var key = $"{infinityAccountId}:{currency}";
+            if (InfinityPulledAmounts.ContainsKey(key))
+                InfinityPulledAmounts[key] += amount;
+            else
+                InfinityPulledAmounts[key] = amount;
+            
+            // Record activity
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
+                Type = "infinity_pull",
+                Description = $"Infinity Pull: {amount:N2} {currency} from {infinityAccountId}",
+                Amount = amount,
+                Currency = currency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            // Keep only last 100 activities
+            if (RecentActivities.Count > 100)
+                RecentActivities.RemoveRange(100, RecentActivities.Count - 100);
+        }
+        
+        /// <summary>
+        /// Get pulled amount for an infinity account
+        /// </summary>
+        public static decimal GetInfinityPulledAmount(string infinityAccountId, string currency)
+        {
+            var key = $"{infinityAccountId}:{currency}";
+            return InfinityPulledAmounts.TryGetValue(key, out var amount) ? amount : 0m;
+        }
+        
+        /// <summary>
+        /// Create a holding vault for interim storage
+        /// </summary>
+        public static Models.HoldingVault CreateHoldingVault(string kmaAddress, string koreId, decimal amount, string currency, string sourceType, string sourceId)
+        {
+            var holdingVault = new Models.HoldingVault
+            {
+                HoldingVaultId = $"HOLD-{Guid.NewGuid():N}".Substring(0, 20),
+                KmaAddress = kmaAddress,
+                KoreId = koreId,
+                Balance = amount,
+                Currency = currency,
+                SourceType = sourceType,
+                SourceId = sourceId,
+                Status = "active",
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(30)
+            };
+            
+            HoldingVaults.Add(holdingVault);
+            
+            // Record activity
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
+                Type = "holding_vault_created",
+                Description = $"Created holding vault: {amount:N2} {currency} from {sourceType}",
+                Amount = amount,
+                Currency = currency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            return holdingVault;
+        }
+        
+        /// <summary>
+        /// Get holding vaults for a user
+        /// </summary>
+        public static List<Models.HoldingVault> GetHoldingVaults(string koreId)
+        {
+            return HoldingVaults
+                .Where(v => string.IsNullOrEmpty(koreId) || v.KoreId == koreId)
+                .Where(v => v.Status == "active")
+                .OrderByDescending(v => v.CreatedAt)
+                .ToList();
+        }
+        
+        /// <summary>
+        /// Get a specific holding vault by ID
+        /// </summary>
+        public static Models.HoldingVault? GetHoldingVault(string holdingVaultId)
+        {
+            return HoldingVaults.FirstOrDefault(v => v.HoldingVaultId == holdingVaultId);
+        }
+        
+        /// <summary>
+        /// Release funds from a holding vault
+        /// </summary>
+        public static bool ReleaseHoldingVault(string holdingVaultId, decimal amount, string koreId)
+        {
+            var vault = HoldingVaults.FirstOrDefault(v => v.HoldingVaultId == holdingVaultId);
+            if (vault == null || vault.Status != "active" || vault.Balance < amount)
+                return false;
+            
+            vault.Balance -= amount;
+            if (vault.Balance <= 0)
+            {
+                vault.Status = "released";
+                vault.ReleasedAt = DateTime.UtcNow;
+            }
+            
+            // Record activity
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
+                Type = "holding_vault_release",
+                Description = $"Released {amount:N2} {vault.Currency} from holding vault {holdingVaultId}",
+                Amount = amount,
+                Currency = vault.Currency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Record a payment to linked account
+        /// </summary>
+        public static void RecordPaymentToLinkedAccount(string linkedAccountId, string linkedAccountType, decimal amount, string currency, string koreId)
+        {
+            RecentActivities.Insert(0, new RecentActivity
+            {
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
+                Type = "payment_to_linked",
+                Description = $"Payment to {linkedAccountType}: {amount:N2} {currency}",
+                Amount = amount,
+                Currency = currency,
+                Status = "completed",
+                Timestamp = DateTime.UtcNow,
+                KoreId = koreId
+            });
+        }
+        
         /// <summary>
         /// Record a treasury pull and deduct from balance
         /// </summary>

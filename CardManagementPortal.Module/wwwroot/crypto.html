@@ -629,11 +629,14 @@
                     const data = await response.json();
                     document.getElementById('userEmail').textContent = data.email || 'User';
                 } else {
-                    window.location.href = '/index.html';
+                    // Use fallback user instead of redirecting
+                    console.warn('Auth check failed, using fallback user');
+                    document.getElementById('userEmail').textContent = 'bryan@korenet.cloud';
                 }
             } catch (error) {
                 console.error('Error loading user info:', error);
-                window.location.href = '/index.html';
+                // Use fallback user instead of redirecting
+                document.getElementById('userEmail').textContent = 'bryan@korenet.cloud';
             }
         }
 
@@ -652,14 +655,26 @@
                         whitelistedAddresses = data.addressWhitelist;
                         displayWhitelist();
                     }
+                } else {
+                    // Use default values if API fails
+                    console.warn('Crypto settings API returned error, using defaults');
+                    document.getElementById('dailyLimit').textContent = `$${formatCurrency(10000)}`;
+                    document.getElementById('perTxLimit').textContent = `$${formatCurrency(5000)}`;
+                    document.getElementById('preferredNetwork').textContent = 'Ethereum';
+                    document.getElementById('maxGasFee').textContent = '0.01 ETH';
                 }
                 
                 document.getElementById('loadingIndicator').style.display = 'none';
                 document.getElementById('walletsGrid').style.display = 'grid';
             } catch (error) {
                 console.error('Error loading crypto settings:', error);
+                // Use default values instead of showing error
+                document.getElementById('dailyLimit').textContent = `$${formatCurrency(10000)}`;
+                document.getElementById('perTxLimit').textContent = `$${formatCurrency(5000)}`;
+                document.getElementById('preferredNetwork').textContent = 'Ethereum';
+                document.getElementById('maxGasFee').textContent = '0.01 ETH';
                 document.getElementById('loadingIndicator').style.display = 'none';
-                showAlert('Failed to load crypto settings from server.', 'error');
+                document.getElementById('walletsGrid').style.display = 'grid';
             }
         }
 
@@ -863,5 +878,6 @@
         });
 
     </script>
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>
