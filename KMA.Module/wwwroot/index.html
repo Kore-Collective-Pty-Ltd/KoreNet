@@ -1584,7 +1584,10 @@
                 'wallet': '&#128176;',
                 'vault': '&#128274;',
                 'escrow': '&#128176;',
-                'interim': '&#128179;'
+                'interim': '&#128179;',
+                'koresafe_wallet': '&#128179;',
+                'koresafe_vault': '&#128274;',
+                'bond': '&#128196;'
             };
             
             container.innerHTML = accounts.map(acc => `
@@ -1596,7 +1599,7 @@
                             <div class="activity-time">${acc.provider} - ${acc.accountType.toUpperCase()} - ${acc.status}</div>
                         </div>
                     </div>
-                    <div class="activity-amount positive">${acc.currency}</div>
+                    <div class="activity-amount positive">${acc.balance !== undefined && acc.balance !== null ? formatNumber(acc.balance) + ' ' : ''}${acc.currency}</div>
                 </div>
             `).join('');
         }
