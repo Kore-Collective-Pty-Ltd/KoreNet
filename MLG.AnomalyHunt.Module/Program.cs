@@ -81,9 +81,10 @@ namespace MLG.AnomalyHunt.Module
             configuration.GetSection("MLGAnomalyHunt").Bind(config);
             services.AddSingleton(config);
 
+            // Always use Azure PostgreSQL
             var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
                 ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
-                ?? "Host=localhost;Database=mlg_anomaly_hunt;Username=postgres;Password=postgres";
+                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=mlg_anomaly_hunt;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
 
             var useInMemory = configuration.GetValue<bool>("UseInMemoryDatabase")
                 || Environment.GetEnvironmentVariable("MLG_USE_IN_MEMORY_DB") == "true";
