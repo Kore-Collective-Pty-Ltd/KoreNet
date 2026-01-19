@@ -348,24 +348,26 @@ namespace KoreNet.API.Controllers
             var correlationId = createResponse.CorrelationId;
             _logger.LogInformation("Intent created: {CorrelationId}", correlationId);
 
-            // Step 2: Auto-approve with bryan-maiden
+            // Step 2: Auto-approve with bryan-maiden (bypass LICK validation for internal operations)
             var approval1 = new ApproveTreasuryCryptoIntentRequest
             {
                 CorrelationId = correlationId,
                 ApproverKoreId = "bryan-maiden",
                 LickSignature = "AUTO-APPROVED-INTERNAL",
-                LickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                LickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                BypassLickValidation = true
             };
             var approveResponse1 = await _orchestrator.ApproveIntentAsync(approval1, ct);
             _logger.LogInformation("Approval 1 (bryan-maiden): {Success}", approveResponse1.Success);
 
-            // Step 3: Auto-approve with general-benjii
+            // Step 3: Auto-approve with general-benjii (bypass LICK validation for internal operations)
             var approval2 = new ApproveTreasuryCryptoIntentRequest
             {
                 CorrelationId = correlationId,
                 ApproverKoreId = "general-benjii",
                 LickSignature = "AUTO-APPROVED-INTERNAL",
-                LickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                LickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                BypassLickValidation = true
             };
             var approveResponse2 = await _orchestrator.ApproveIntentAsync(approval2, ct);
             _logger.LogInformation("Approval 2 (general-benjii): {Success}", approveResponse2.Success);
