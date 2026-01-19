@@ -117,7 +117,9 @@ namespace KMA.Module.Services
             CancellationToken ct = default)
         {
             var pullId = GeneratePullId();
-            var koreId = GenerateKoreId("02");
+            // Use consistent KoreId from user's KMA address for proper balance tracking
+            var emailPart = request.KmaAddress?.Replace("$", "").Split('@')[0] ?? "user";
+            var koreId = MoneyVisibilityService.GenerateKoreIdFromIdentifier(emailPart + "@korecollection.co.za");
             var traceId = GenerateTraceId("TREAS-PULL");
 
             _logger.LogInformation(
